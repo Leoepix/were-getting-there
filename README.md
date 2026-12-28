@@ -38,7 +38,7 @@ Progress is saved in your browser, so it doesn't move with the folder.
 | Friends' Central School on City Avenue | Sort returns in the library. |
 | Switchback Apartments on Main Street in Manayunk | Check the lobby mailboxes and take a parcel upstairs. The building and apartment are fictional. |
 | The Velvet Room on Columbus Boulevard | Run the lighting desk for a 21+ club show. |
-| Pulse Rhythm Arcade on South Street | Play the three cabinets and earn a star on each. |
+| Pulse Rhythm Arcade on South Street | Earn one star on each cabinet in any mode to win a neon token. |
 | Heavy Rotation off Girard Avenue | Use **Phone → Studio** to route there. At the mixing desk, tap the six instrument rows to make a 16-step loop. Change the tempo, play it and save it by name. Load a saved beat before editing it. |
 
 Use **Phone → Career** to spend a point per promotion through level 13 on health, ice capacity, healing or pay. You can redistribute points and equip one of 18 quest items. Each level through 13 adds 3% to eligible job and prize income. Training and quest gear can bring the total bonus to 60%. The original 12-site reward still uses the original landmarks.
@@ -46,6 +46,19 @@ Use **Phone → Career** to spend a point per promotion through level 13 on heal
 **Rider IDs** lets you create alternate names and outfits. Sharing the name in a room is optional. **Hacks** locates the city's pulse boxes. Solve the three-light puzzle on foot to distract the crowd and choose a speed boost or a full BOO meter. In combat, press **B** when the crowd is ready. Boss fights have a live score that changes during the fight.
 
 Jump onto a hood and then the roof. Platforms, vehicle bodies and moving traffic support your feet. Explosions leave scorched wreckage and smoke. Use **O → Blood and dismemberment** to turn the effects off. Ragdoll movement still works.
+
+## Pulse Rhythm Arcade
+
+Pick a cabinet, then choose a mode, one of its two tracks and a difficulty. The cabinets need **55%, 65% and 75%** accuracy from left to right. You can switch modes between runs. Each song keeps separate best scores by mode and difficulty, including your previous Four Keys scores.
+
+| Mode | How to play |
+| --- | --- |
+| Four Keys | Press **D F J K** or tap a lane as the note reaches the line. Hold long notes through the tail. |
+| Drumline | Hit red circles with **F** or **J** and blue diamonds with **D** or **K**, or tap the matching pads. Hit every beat of a gold roll. |
+| Fruit Catch | Move with **A D** or the arrow keys and hold **Shift** to sprint. You can also drag the cart under falling fruit. |
+| Orbit | Use **Q W E / A D / Z X C** or tap the eight outer targets. Follow gold arrows by swiping or pressing the next key. |
+
+Use **Esc** to pause and **-** or **=** to change note speed. You can adjust the timing offset and remap the four lane and drum keys before you start.
 
 ## Last Load
 

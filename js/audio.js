@@ -3,7 +3,7 @@
 const Snd = {
   ctx: null, on: true, musicVol: .5, sfxVol: .8, voice: true, style: 'L', combat: false, quiet: false,
   init() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    if (this.ctx) { if (!this.rhythmPaused && this.ctx.state === 'suspended') this.ctx.resume(); return; }
     try {
       const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
       this.master = c.createGain(); this.master.gain.value = .8; const comp = c.createDynamicsCompressor(); this.master.connect(comp); comp.connect(c.destination);

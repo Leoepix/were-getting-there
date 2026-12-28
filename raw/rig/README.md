@@ -8,6 +8,7 @@ Use a fresh disposable browser profile for each check. The save test writes to t
 
 - `./j -f gameplay-check.js` checks saves, rail lookups, resize and switching between 2D and 3D play.
 - `./j -f gameplay-perf.js` times 600 simulation steps per location after warmup. With a virtual clock, use wall times between the console markers. The benchmark excludes drawing.
+- `./j -f pulse-arcade.js` checks mode selection, controls, pause, restart, records and returning to the arcade.
 
 From the repository root, run `node --test raw/rig/*.test.cjs` for the Node regressions.
 

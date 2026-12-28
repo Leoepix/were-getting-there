@@ -221,20 +221,14 @@
     B.crowd([[-2, -4.5, 2.8], [1, -5.2, 3.2, 'cheer'], [3.85, -6, 3.45]]);
   }
 
-  // Cabinet clears use the same settled scores as the rest of the city.
-  // The settings, charts, keyboard and touch controls come from Beat.
+  // One cabinet score for tournament progress. Each mode keeps its own records.
   const cabinets = [
     ['pulseEl', 'Last train', ['lastel', 'wooder'], [55, 75, 90], blue],
     ['pulseBridge', 'Over the bridge', ['truss', 'cantilever'], [65, 80, 93], gold],
     ['pulseRiver', 'After hours', ['marquee', 'schuyl'], [75, 88, 96], pink]
   ];
   for (const [id, name, tracks, stars] of cabinets) {
-    const game = beatGame(name, tracks, theatre, [
-      'Choose a track. Tap each lane as the note reaches the line. Hold the long notes to the end.',
-      'Score ' + stars[0] + '% on either track to clear this cabinet. Clear all three for a neon token.'
-    ]);
-    game.star = stars;
-    MGS[id] = game;
+    MGS[id] = Pulse.cabinet(name, tracks, stars);
   }
   function arcade(B) {
     const g = B.g, I = B.I, dark = '#18152a';
@@ -254,31 +248,53 @@
     }
     cabinets.forEach((cab, i) => {
       const [id, name, , goals, c] = cab, x = (i - 1) * 3.65;
-      const best = Math.round(Game.save.best[id] || 0);
+      const best = Game.save.best[id] || 0;
       g.bx(x, 0, -10.48, 2.59, 3.32, 1.32, '#111329');
       g.bx(x, 0, -9.72, 2.41, 1.07, .58, '#303354');
       B.hit(x, -10.31, 1.34, .93);
       for (const s of [-1, 1]) g.bx(x + s * 1.26, 0, -9.78, .08, 3.38, .08, c, { glow: 1.9 });
       B.sign(name.toUpperCase(), x, 3, -9.73, 0, 2.26, .42, { ink: dark, bg: c, glow: 1 });
       B.sign(cleared(cab) ? 'CLEARED ' + best + '%' : 'TARGET ' + goals[0] + '%', x, .68, -9.39, 0, 1.95, .36, { bg: navy, ink: c });
+      // Different marquees, same four choices. Keep the art in the room batch.
+      const led = { glow: 1.35 };
+      if (i === 1) {
+        g.box(x, 1.94, -9.77, 2.17, 1.44, .032, '#20203c');
+        g.box(x, 1.89, -9.74, 2, .025, .02, '#91a1ce', led);
+        g.add('torusT', x - .75, 1.89, -9.7, .21, .21, .21, '#57f1d5', led);
+        for (let j = 0; j < 4; j++) {
+          const a = x - .34 + j * .39;
+          if (j === 1) g.box(a, 1.89, -9.7, .2, .2, .05, blue, { rz: Math.PI / 4, glow: 1.4 });
+          else g.add('cyl', a, 1.89, -9.7, .12, .04, .12, '#ff635e', { rx: Math.PI / 2, glow: 1.4 });
+        }
+        for (let j = 0; j < 15; j++) g.bx(x - .91 + j * .13, 1.28, -9.73, .084, .12 + .17 * Math.sin(j * .7) ** 2, .02, gold, led);
+      } else if (i === 2) {
+        g.add('torusT', x, 1.94, -9.72, .565, .565, .35, '#57f1d5', led);
+        for (let j = 0; j < 8; j++) {
+          const a = j * Math.PI / 4;
+          g.box(x + .565 * Math.sin(a), 1.94 + .565 * Math.cos(a), -9.68, .18, .12, .045, j < 2 ? gold : pink, { rz: -a, glow: 1.8 });
+        }
+        g.add('torus', x, 1.94, -9.72, .14, .14, .14, gold, led);
+      }
       for (let j = 0; j < 4; j++) {
         const a = x - .78 + j * .52, col = LANEC[j];
-        g.box(a, 1.94, -9.77, .49, 1.44, .032, '#20203c');
-        g.box(a, 1.37 + (i * 2 + j * 3) % 5 * .26, -9.74, .34, .14, .04, col, { glow: 1.4 });
+        if (!i) {
+          g.box(a, 1.94, -9.77, .49, 1.44, .032, '#20203c');
+          g.box(a, 1.37 + (j * 3) % 5 * .26, -9.74, .34, .14, .04, col, led);
+        }
         g.box(a, 1.1, -9.57, .42, .09, .24, col, { glow: 1 });
         g.box(a, .015, -8.25, .45, .03, 1.58, col, { glow: .86 });
       }
       B.light(x, 3.2, -8.65, 25, c);
       B.use(x, -8.24, 1.74, 'Play ' + name + ' · best ' + best + '%', () =>
-        I.play(id, 'Pulse · ' + progress() + ' of 3 cleared', stars => { if (stars) Game.store(); }));
+        I.play(id, 'Pulse · ' + progress() + ' of 3 cleared', () => Game.store()));
     });
     for (const s of [-1, 1]) {
-      B.sign('FREE PLAY', s * 5.94, 2.9, -5, -s * Math.PI / 2, 3, .6, { bg: dark, ink: s < 0 ? blue : pink });
+      B.sign(s < 0 ? 'FOUR KEYS  /  DRUMLINE' : 'FRUIT CATCH  /  ORBIT', s * 5.94, 2.9, -5, -s * Math.PI / 2, 4.6, .55, { bg: dark, ink: s < 0 ? blue : pink });
       B.m('i_waitbench', s * 5.12, 0, -4.8, -s * Math.PI / 2, 1, null, [1.35, .44]);
       g.box(s * 5.8, 4.87, -6, .08, .1, 11.8, s < 0 ? blue : pink, { glow: 2.1 });
     }
     B.npc(3.2, -3.2, -.75, { t: 'Ask about the tournament' }, 'Attendant',
-      ['Left to right, the target gets higher. Pick any track and any difficulty. One star at every cabinet wins.']);
+      ['Try Four Keys, Drumline, Fruit Catch or Orbit. The targets get higher from left to right. Earn one star at each cabinet in any mode for a neon token.']);
     report();
   }
 
@@ -326,7 +342,7 @@
       }
     },
     pulse: {
-      n: 'Pulse Rhythm Arcade', hood: 'South Street', hi: 'Three cabinets, six tracks. Free play.',
+      n: 'Pulse Rhythm Arcade', hood: 'South Street', hi: 'Four modes, three cabinets, six tracks. Free play.',
       aim: 'clear all <b>three cabinets</b>.', ll: [39.942, -75.149, /South Street|Bainbridge/],
       bld: 1, extra: 1, w: 11, d: 11, sky: 1.1, hue: '#d9deff', build: arcade,
       out(g, G) {

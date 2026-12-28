@@ -1,7 +1,7 @@
-/* beat.js — the rhythm games. One engine: notes fall down four fixed lanes to a line, tap or hold them in time with the music.
+/* beat.js - shared rhythm clock, song scheduler, scoring and four-key gameplay.
    All timing comes from the audio clock and from when the key actually went down, not from the frame rate. Songs are original and played by the synthesiser. */
 'use strict';
-Object.assign(SAVE0_EXTRA, { beat: { keys: ['d', 'f', 'j', 'k'], speed: 6, off: 0, tick: 1, song: {}, diff: 1, best: {} } }); Game.save.beat = JSON.parse(JSON.stringify(SAVE0_EXTRA.beat));
+Object.assign(SAVE0_EXTRA, { beat: { keys: ['d', 'f', 'j', 'k'], speed: 6, off: 0, tick: 1, song: {}, diff: 1, best: {}, pulseMode: 'keys' } }); Game.save.beat = JSON.parse(JSON.stringify(SAVE0_EXTRA.beat));
 /* judgements: name, window in seconds, worth, colour */
 const JUDGE = [['PERFECT', .024, 100, '#fff3b0'], ['GREAT', .055, 100, '#5cd8ff'], ['GOOD', .095, 65, '#6dffa0'], ['OKAY', .135, 35, '#c7a0ff'], ['MISS', .17, 0, '#ff6a6a']];
 const LANEC = ['#ff5d8f', '#ffd23f', '#4ad8ff', '#8cff7a'], DIFFS = ['Easy', 'Normal', 'Hard'];
@@ -47,40 +47,111 @@ const Beat = {
   time(S, at) { const p = at === undefined ? S.pNow : at; return S.base + (p - S.pBase) / 1000; },
   tickClock(S) { const p = performance.now(), a = this.now() - S.t0 - this.lag(), e = this.time(S, p); S.pNow = p; if (S.base === undefined || Math.abs(a - e) > .045) { S.base = a; S.pBase = p; } else { S.base = e + (a - e) * .06; S.pBase = p; } },
   cfg() { return Game.save.beat; },
+  record(song, diff, mode) {
+    // Preserve unprefixed scores for the original four-key games.
+    return mode && mode !== 'keys' ? mode + ':' + song + diff : song + diff;
+  },
   judge(S, d) { const a = Math.abs(d); for (let i = 0; i < 4; i++) if (a <= JUDGE[i][1]) return i; return 4; },
   score(S, j, l) { S.cnt[j]++; S.got += JUDGE[j][2]; S.of += 100; if (j === 4) { if (S.combo > 9) Snd.nz(.12, 260, { v: .25 }); S.combo = 0; S.heat = Math.max(0, S.heat - .12); } else { S.combo++; S.max = Math.max(S.max, S.combo); S.heat = Math.min(1, S.heat + .02); if (S.combo % 50 === 0) { S.cheer = 1; Snd.play('crowd'); } } S.jd = { j, t: 0, l }; S.score = Math.floor(S.got / Math.max(1, S.of) * 1000) / 10; },
   press(S, l, at) { if (!S || S.over || S.wait > 0 || S.down[l]) return; S.down[l] = 1; S.fl[l] = 1; const t = this.time(S, at) - this.cfg().off / 1000; let b = null; for (let i = S.i0; i < S.n.length; i++) { const n = S.n[i]; if (n.t - t > .2) break; if (n.l === l && !n.j && Math.abs(n.t - t) <= JUDGE[3][1] && (!b || n.t < b.t)) b = n; } if (this.cfg().tick) Snd.nz(.03, b ? 3400 : 1200, { v: b ? .14 : .06 }); if (!b) return; const d = t - b.t, j = this.judge(S, d); b.j = j + 1; S.err.push(d); S.last = { d, t: 0 }; this.score(S, j, l); S.burst.push({ l, t: 0, j }); if (b.e) S.hold[l] = b; },
   release(S, l, at) { if (!S || !S.down[l]) { if (S) S.down[l] = 0; return; } S.down[l] = 0; const b = S.hold[l]; if (!b) return; S.hold[l] = null; const t = this.time(S, at) - this.cfg().off / 1000, d = Math.max(0, b.e - t), j = d < .11 ? 0 : d < .2 ? 1 : d < .32 ? 2 : 4; b.done = 1; if (j === 4) b.broke = 1; this.score(S, j, l); if (j < 4) S.burst.push({ l, t: 0, j }); }
 };
 /* real key events with their own timestamps */
-addEventListener('keydown', e => { const S = Mini.S; if (!Mini.cur || !Mini.cur.beat || UI.open || e.repeat || e.ctrlKey || e.metaKey) return; const k = e.key.toLowerCase(), c = Beat.cfg(); let l = c.keys.indexOf(k); if (l < 0) l = ['arrowleft', 'arrowdown', 'arrowup', 'arrowright'].indexOf(k); if (l >= 0) Beat.press(S, l, e.timeStamp); else if (k === '-' || k === '=' || k === '+') { c.speed = clamp(c.speed + (k === '-' ? -.5 : .5), 2, 12); S.msg = ['Scroll speed ' + c.speed, 1.2]; } });
-addEventListener('keyup', e => { const S = Mini.S; if (!Mini.cur || !Mini.cur.beat) return; const k = e.key.toLowerCase(), c = Beat.cfg(); let l = c.keys.indexOf(k); if (l < 0) l = ['arrowleft', 'arrowdown', 'arrowup', 'arrowright'].indexOf(k); if (l >= 0) Beat.release(S, l, e.timeStamp); });
+function beatKey(e, on) {
+  const S = Mini.S;
+  if (!Mini.cur?.beat || UI.open || S.wait > 0 || S.over || (on && (e.repeat || e.ctrlKey || e.metaKey))) return;
+  const k = e.key.toLowerCase(), c = Beat.cfg();
+  if (S.pulseGame && (!['-', '=', '+'].includes(k) || (S.pulseId === 'drum' && c.keys.includes(k)))) {
+    S.pulseGame.key(S, k, on, Beat.time(S, e.timeStamp) - c.off / 1000);
+    return;
+  }
+  if (!S.pulseGame) {
+    let lane = c.keys.indexOf(k);
+    if (lane < 0) lane = ['arrowleft', 'arrowdown', 'arrowup', 'arrowright'].indexOf(k);
+    if (lane >= 0) return on ? Beat.press(S, lane, e.timeStamp) : Beat.release(S, lane, e.timeStamp);
+  }
+  if (on && ['-', '=', '+'].includes(k)) {
+    c.speed = clamp(c.speed + (k === '-' ? -.5 : .5), 2, 12);
+    S.msg = ['Scroll speed ' + c.speed, 1.2];
+  }
+}
+addEventListener('keydown', e => beatKey(e, true));
+addEventListener('keyup', e => beatKey(e, false));
 const LX = 640, LW = 112, LY = 606; // lanes: centre, width, judgement line
 const beatGame = (title, list, back, how) => ({
   title, beat: 1, solid: 1, cursor: 'default', how, star: [60, 80, 93], goal: s => s + '% accuracy', fmt: s => s + '%', bg: '#0b0814',
   /* the start card grows a set list and settings */
   setup(el) {
-    const c = Beat.cfg(), key = title, draw = () => { const cur = c.song[key] || list[0]; el.innerHTML = `<div class="setl">${list.map(s => `<button data-s="${s}" class="${s === cur ? 'on' : ''}"><b>${esc(SONGS[s].name)}</b><span>${esc(SONGS[s].by)} · ${SONGS[s].bpm} BPM${c.best[s + c.diff] ? ' · best ' + c.best[s + c.diff] + '%' : ''}</span></button>`).join('')}</div><div class="seg">${DIFFS.map((d, i) => `<button data-d="${i}" class="${i === c.diff ? 'on' : ''}">${d}</button>`).join('')}</div><div class="bset"><label>Scroll speed <b>${c.speed}</b><input type="range" min="2" max="12" step=".5" value="${c.speed}" data-k="speed"></label><label>Timing offset <b>${c.off} ms</b><input type="range" min="-150" max="150" step="5" value="${c.off}" data-k="off"></label><div class="bkeys">Keys ${c.keys.map((k, i) => `<button data-b="${i}" style="--c:${LANEC[i]}">${esc(k === ' ' ? 'SPACE' : k.toUpperCase())}</button>`).join('')}<button data-t="1">${c.tick ? 'Hit sound on' : 'Hit sound off'}</button></div></div>`;
+    const c = Beat.cfg(), key = title, draw = () => {
+      const mode = this.pulse ? Pulse.selected() : null;
+      const cur = list.includes(c.song[key]) ? c.song[key] : list[0];
+      const best = s => c.best[Beat.record(s, c.diff, mode)];
+      el.innerHTML = `<div class="setl">${list.map(s => `<button data-s="${s}" class="${s === cur ? 'on' : ''}"><b>${esc(SONGS[s].name)}</b><span>${esc(SONGS[s].by)} · ${SONGS[s].bpm} BPM${best(s) ? ' · best ' + best(s) + '%' : ''}</span></button>`).join('')}</div><div class="seg">${DIFFS.map((d, i) => `<button data-d="${i}" class="${i === c.diff ? 'on' : ''}">${d}</button>`).join('')}</div><div class="bset"><label>Scroll speed <b>${c.speed}</b><input type="range" min="2" max="12" step=".5" value="${c.speed}" data-k="speed"></label><label>Timing offset <b>${c.off} ms</b><input type="range" min="-150" max="150" step="5" value="${c.off}" data-k="off"></label><div class="bkeys">Keys ${c.keys.map((k, i) => `<button data-b="${i}" style="--c:${LANEC[i]}">${esc(k === ' ' ? 'SPACE' : k.toUpperCase())}</button>`).join('')}<button data-t="1">${c.tick ? 'Hit sound on' : 'Hit sound off'}</button></div></div>`;
+      if (this.pulse) Pulse.setup(el, mode, draw);
       el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { c.song[key] = b.dataset.s; Snd.play('ui'); draw(); }); el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { c.diff = +b.dataset.d; Snd.play('ui'); draw(); }); el.querySelectorAll('[data-k]').forEach(r => r.oninput = () => { c[r.dataset.k] = +r.value; r.parentNode.querySelector('b').textContent = r.value + (r.dataset.k === 'off' ? ' ms' : ''); }); el.querySelector('[data-t]').onclick = () => { c.tick ^= 1; draw(); };
-      el.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { b.textContent = 'Press…'; b.classList.add('wait'); const h = e => { e.preventDefault(); e.stopPropagation(); removeEventListener('keydown', h, true); const k = e.key.toLowerCase(), i = +b.dataset.b; if (k !== 'escape' && k.length < 12 && !/^arrow|^(control|alt|meta|shift|tab)$/.test(k)) { const o = c.keys.indexOf(k); if (o >= 0) c.keys[o] = c.keys[i]; c.keys[i] = k; } draw(); }; addEventListener('keydown', h, true); }); }; draw();
+      // Scope rebinding to the button. Closing the card must never consume
+      // the next key the player presses in the street or another mode.
+      el.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
+        const label = b.textContent;
+        b.focus();
+        b.textContent = 'Press a key';
+        b.classList.add('wait');
+        b.onblur = () => { b.onkeydown = null; b.classList.remove('wait'); b.textContent = label; };
+        b.onkeydown = e => {
+          e.preventDefault(); e.stopPropagation();
+          const k = e.key.toLowerCase(), i = +b.dataset.b;
+          if (k !== 'escape' && k.length < 12 && !/^arrow|^(control|alt|meta|shift|tab)$/.test(k)) {
+            const o = c.keys.indexOf(k);
+            if (o >= 0) c.keys[o] = c.keys[i];
+            c.keys[i] = k;
+          }
+          draw();
+        };
+      });
+    }; draw();
   },
-  init(S) { const c = Beat.cfg(); S.song = list.includes(c.song[title]) ? c.song[title] : list[0]; S.diff = c.diff; const so = SONGS[S.song]; S.sg = so; S.mu = compose(S.song); S.n = chart(S.song, S.diff).map(n => ({ ...n })); Object.assign(S, { i0: 0, ev: 0, down: [0, 0, 0, 0], fl: [0, 0, 0, 0], hold: [null, null, null, null], cnt: [0, 0, 0, 0, 0], got: 0, of: 0, combo: 0, max: 0, heat: 0, err: [], burst: [], wait: 0, back: null, st: 0 }); Snd.quiet = true; Snd.init(); if (Snd.ctx && Snd.ctx.state === 'suspended') Snd.ctx.resume(); S.lead = 2.2; S.t0 = Beat.now() + S.lead; S.base = undefined; S.pBase = performance.now(); Beat.tickClock(S); S.score = 0; Mini.count = 0; S.end = S.mu.len + 1; },
+  init(S) { const c = Beat.cfg(); S.song = list.includes(c.song[title]) ? c.song[title] : list[0]; S.diff = c.diff; const so = SONGS[S.song]; S.sg = so; S.mu = compose(S.song); S.n = chart(S.song, S.diff).map(n => ({ ...n })); Object.assign(S, { i0: 0, ev: 0, down: [0, 0, 0, 0], fl: [0, 0, 0, 0], hold: [null, null, null, null], cnt: [0, 0, 0, 0, 0], got: 0, of: 0, combo: 0, max: 0, heat: 0, err: [], burst: [], wait: 0, back: null, st: 0 }); Snd.quiet = true; Snd.init(); if (Snd.ctx && Snd.ctx.state === 'suspended') Snd.ctx.resume(); S.lead = 2.2; S.t0 = Beat.now() + S.lead; S.base = undefined; S.pBase = performance.now(); Beat.tickClock(S); S.score = 0; Mini.count = 0; S.end = S.mu.len + 1;
+    if (this.pulse) Pulse.init(S);
+  },
   /* paused: freeze the audio clock itself, so nothing can drift */
-  pause(S, on) { if (on) { if (Snd.ctx) Snd.ctx.suspend(); S.pz = Beat.now(); [0, 1, 2, 3].forEach(l => { S.down[l] = 0; }); } else { S.wait = 1.5; S.waitAt = performance.now(); } },
+  pause(S, on) {
+    if (on) {
+      if (this.pulse) Pulse.reset(S);
+      Snd.rhythmPaused = true;
+      if (Snd.ctx) Snd.ctx.suspend();
+      if (!S.wait) S.pz = Beat.now();
+      S.down.fill(0); S.fg = {};
+    } else S.wait = 1.5;
+  },
   update(S, dt, I) {
-    if (S.wait > 0) { S.wait -= dt; if (S.wait <= 0) { if (Snd.ctx) Snd.ctx.resume(); else S.t0 += Beat.now() - S.pz; S.base = undefined; S.pNow = S.pBase = performance.now(); S.wait = 0; for (const l of [0, 1, 2, 3]) if (S.hold[l]) { S.hold[l].e = Math.max(S.hold[l].t, 0); S.hold[l].done = 1; S.hold[l] = null; } } return; }
+    if (S.wait > 0) { S.wait -= dt; if (S.wait <= 0) { Snd.rhythmPaused = false; if (Snd.ctx) Snd.ctx.resume(); else S.t0 += Beat.now() - S.pz; S.base = undefined; Beat.tickClock(S); S.wait = 0; for (const l of [0, 1, 2, 3]) if (S.hold[l]) { S.hold[l].e = Math.max(S.hold[l].t, 0); S.hold[l].done = 1; S.hold[l] = null; } } return; }
     Beat.tickClock(S); const t = Beat.time(S) - Beat.cfg().off / 1000, L = S.mu.E, ahead = Beat.now() - S.t0 + .16; while (S.ev < L.length && L[S.ev].t < ahead) { const e = L[S.ev++], at = S.t0 + e.t; if (at > Beat.now() - .03) Beat.play(e, Math.max(at, Beat.now()), S.sg); } S.pos = t;
+    if (S.pulseGame) S.pulseGame.update(S, t, dt, I);
+    else this.lanes(S, t, dt, I);
+    if (S.jd) S.jd.t += dt;
+    if (S.last) S.last.t += dt;
+    if (S.cheer) S.cheer = Math.max(0, S.cheer - dt);
+    if (S.msg && (S.msg[1] -= dt) < 0) S.msg = null;
+    if (t > S.end) { S.over = .6; S.score = S.of ? Math.round(S.got / S.of * 1000) / 10 : 0; }
+  },
+  lanes(S, t, dt, I) {
     if (I.auto) for (const n of S.n) { if (!n.j && n.t <= t + .008) { Beat.press(S, n.l, performance.now()); if (!n.e) Beat.release(S, n.l, performance.now()); } if (n.e && n.j && !n.done && n.e <= t) Beat.release(S, n.l, performance.now()); }
     for (let i = S.i0; i < S.n.length; i++) { const n = S.n[i]; if (n.t > t + .3) break; if (!n.j && t - n.t > JUDGE[3][1]) { n.j = 5; n.miss = 1; Beat.score(S, 4, n.l); if (n.e) { n.done = n.broke = 1; Beat.score(S, 4, n.l); } } if (n.e && n.j && !n.done && S.hold[n.l] === n && t >= n.e) { S.hold[n.l] = null; n.done = 1; Beat.score(S, 0, n.l); S.burst.push({ l: n.l, t: 0, j: 0 }); } } while (S.i0 < S.n.length && S.n[S.i0].j && (!S.n[S.i0].e || S.n[S.i0].done) && S.n[S.i0].t < t - 1) S.i0++;
-    for (let l = 0; l < 4; l++) S.fl[l] = S.down[l] ? 1 : damp(S.fl[l], 0, 12, dt); S.burst.forEach(b => b.t += dt); S.burst = S.burst.filter(b => b.t < .32); if (S.jd) S.jd.t += dt; if (S.last) S.last.t += dt; if (S.cheer) S.cheer = Math.max(0, S.cheer - dt); if (S.msg && (S.msg[1] -= dt) < 0) S.msg = null; if (t > S.end) { S.over = .6; S.score = S.of ? Math.round(S.got / S.of * 1000) / 10 : 0; }
+    for (let l = 0; l < 4; l++) S.fl[l] = S.down[l] ? 1 : damp(S.fl[l], 0, 12, dt); S.burst.forEach(b => b.t += dt); S.burst = S.burst.filter(b => b.t < .32);
   },
-  end(S) { if (Snd.ctx && Snd.ctx.state === 'suspended') Snd.ctx.resume(); },
+  end(S) {
+    if (this.pulse) { Pulse.reset(S); S.events.abort(); }
+    // A fast restart can arrive before the pending suspend changes ctx.state.
+    if (Snd.ctx && (Snd.rhythmPaused || Snd.ctx.state === 'suspended')) Snd.ctx.resume();
+    Snd.rhythmPaused = false;
+  },
   /* touch: each finger owns a lane */
   touch(S, id, x, y, on) { S.fg = S.fg || {}; if (on) { const l = clamp(Math.floor((x - LX) / LW + 2), 0, 3); S.fg[id] = l; Beat.press(S, l, performance.now()); } else if (S.fg[id] !== undefined) { Beat.release(S, S.fg[id], performance.now()); delete S.fg[id]; } },
   grade: a => a >= 98 ? 'S' : a >= 93 ? 'A' : a >= 85 ? 'B' : a >= 72 ? 'C' : 'D',
-  results(S) { const c = Beat.cfg(), k = S.song + S.diff, nb = S.score > (c.best[k] || 0); if (nb) c.best[k] = S.score; const m = S.err.length ? S.err.reduce((a, b) => a + b, 0) / S.err.length * 1000 : 0, g = this.grade(S.score), full = !S.cnt[4]; this.fixOff = Math.abs(m) > 12 && S.err.length > 20 ? clamp(Math.round((c.off + m) / 5) * 5, -150, 150) : null; return `<div class="bres"><div class="gr g${g}">${g}</div><div><p class="lead">${esc(S.sg.name)} · ${DIFFS[S.diff]}</p><p><b>${S.score}%</b> accuracy · <b>${S.max}×</b> best combo${full ? ' · <b>FULL COMBO</b>' : ''}${nb ? ' · new best' : ''}</p></div></div><div class="jrow">${JUDGE.map((j, i) => `<div style="--c:${j[3]}"><b>${S.cnt[i]}</b><span>${j[0]}</span></div>`).join('')}</div><p class="dim">On average you were ${Math.abs(m).toFixed(0)} ms ${m > 0 ? 'late' : 'early'}.${this.fixOff !== null ? ` <button id="bfix">Set offset to ${this.fixOff} ms</button>` : ' That’s tight.'}</p>`; },
+  results(S) { const c = Beat.cfg(), k = Beat.record(S.song, S.diff, S.pulseId), nb = S.score > (c.best[k] || 0); if (nb) c.best[k] = S.score; const m = S.err.length ? S.err.reduce((a, b) => a + b, 0) / S.err.length * 1000 : 0, g = this.grade(S.score), full = !S.cnt[4]; this.fixOff = Math.abs(m) > 12 && S.err.length > 20 ? clamp(Math.round((c.off + m) / 5) * 5, -150, 150) : null; return `<div class="bres"><div class="gr g${g}">${g}</div><div><p class="lead">${esc(S.sg.name)} · ${DIFFS[S.diff]}${this.pulse ? ' / ' + Pulse.modes[S.pulseId].name : ''}</p><p><b>${S.score}%</b> accuracy · <b>${S.max}×</b> best combo${full ? ' · <b>FULL COMBO</b>' : ''}${nb ? ' · new best' : ''}</p></div></div><div class="jrow">${JUDGE.map((j, i) => `<div style="--c:${j[3]}"><b>${S.cnt[i]}</b><span>${j[0]}</span></div>`).join('')}</div>${!S.err.length ? '' : `<p class="dim">On average you were ${Math.abs(m).toFixed(0)} ms ${m > 0 ? 'late' : 'early'}.${this.fixOff !== null ? ` <button id="bfix">Set offset to ${this.fixOff} ms</button>` : ' That’s tight.'}</p>`}`; },
   resultsUp() { const b = $('bfix'); if (b) b.onclick = () => { Beat.cfg().off = this.fixOff; b.textContent = 'Offset saved'; b.disabled = true; }; },
   draw(S, g) {
+    if (S.pulseGame) return Pulse.draw(S, g);
     const t = S.wait > 0 ? S.pos || 0 : S.pos === undefined ? -S.lead : Beat.time(S) - Beat.cfg().off / 1000, c = Beat.cfg(), beat = ((t / (60 / S.sg.bpm)) % 1 + 1) % 1, pulse = t > 0 ? (1 - beat) ** 3 : 0, X = l => LX + (l - 2) * LW, v = 190 + c.speed * 95, Y = d => LY - d * v; back(S, g, t, pulse);
     g.fillStyle = 'rgba(7,6,14,.9)'; g.fillRect(X(0) - 8, -400, LW * 4 + 16, VH + 800); g.fillStyle = '#ffffff22'; g.fillRect(X(0) - 8, -400, 3, VH + 800); g.fillRect(X(4) + 5, -400, 3, VH + 800);
     for (let l = 0; l < 4; l++) { if (S.fl[l] > .02) { const q = g.createLinearGradient(0, LY, 0, 180); q.addColorStop(0, LANEC[l] + '88'); q.addColorStop(1, LANEC[l] + '00'); g.globalAlpha = S.fl[l]; g.fillStyle = q; g.fillRect(X(l), 180, LW, LY - 180); g.globalAlpha = 1; } if (l) { g.fillStyle = '#ffffff12'; g.fillRect(X(l) - .5, -400, 1, VH + 800); } }
@@ -92,7 +163,7 @@ const beatGame = (title, list, back, how) => ({
     if (S.combo > 2) tx(g, S.combo, LX, 292, 78 + (S.jd && S.jd.t < .12 ? (1 - S.jd.t / .12) * 16 : 0), S.combo >= 50 ? '#ffd23f' : '#fff', 'center', 800, 1); if (S.jd && S.jd.t < .5) { g.globalAlpha = 1 - Math.max(0, S.jd.t - .25) * 4; tx(g, JUDGE[S.jd.j][0], LX, 366, 40 + (S.jd.t < .08 ? 8 : 0), JUDGE[S.jd.j][3], 'center', 800, 1); if (S.last && S.jd.j > 0 && S.jd.j < 4 && S.last.t < .5) tx(g, S.last.d > 0 ? 'late' : 'early', LX, 400, 22, '#ffffffb0', 'center', 700, 1); g.globalAlpha = 1; }
     // how early or late the last hits were
     g.fillStyle = '#ffffff30'; g.fillRect(LX - 110, 432, 220, 3); g.fillStyle = '#fff'; g.fillRect(LX - 1, 426, 2, 15); S.err.slice(-14).forEach((d, i, a) => { g.globalAlpha = (i + 1) / a.length * .9; g.fillStyle = JUDGE[Beat.judge(S, d)][3]; g.fillRect(LX + clamp(d / .135, -1, 1) * 110 - 2, 424, 4, 19); }); g.globalAlpha = 1;
-    rr(g, 958, 24, 298, 122, 14, 'rgba(12,10,20,.78)'); tx(g, (S.of ? S.score.toFixed(1) : '100.0') + '%', 1236, 64, 56, '#fff', 'right', 800); tx(g, this.grade(S.of ? S.score : 100), 984, 64, 56, '#ffd23f', 'left', 800); tx(g, 'best combo ' + S.max, 1236, 116, 24, '#ffffffa0', 'right', 600); rr(g, 24, 24, 300, 122, 14, 'rgba(12,10,20,.78)'); tx(g, S.sg.name, 44, 58, 34, '#fff', 'left', 800); tx(g, S.sg.by, 44, 90, 23, '#ffffffa0', 'left', 600); rr(g, 44, 118, 260, 8, 4, '#ffffff22'); rr(g, 44, 118, Math.max(8, 260 * clamp(t / S.mu.len)), 8, 4, '#ffd23f');
+    rr(g, 958, 24, 298, 122, 14, 'rgba(12,10,20,.78)'); tx(g, (S.of ? S.score.toFixed(1) : '100.0') + '%', 1236, 64, 46, '#fff', 'right', 800); tx(g, this.grade(S.of ? S.score : 100), 977, 64, 48, '#ffd23f', 'left', 800); tx(g, 'best combo ' + S.max, 1236, 116, 24, '#ffffffa0', 'right', 600); rr(g, 24, 24, 300, 122, 14, 'rgba(12,10,20,.78)'); tx(g, S.sg.name, 44, 58, 34, '#fff', 'left', 800); tx(g, S.sg.by, 44, 90, 23, '#ffffffa0', 'left', 600); rr(g, 44, 118, 260, 8, 4, '#ffffff22'); rr(g, 44, 118, Math.max(8, 260 * clamp(t / S.mu.len)), 8, 4, '#ffd23f');
     if (t < 0 && !(S.wait > 0)) tx(g, t > -.45 ? 'GO' : Math.ceil(-t - .2) + '', LX, 230, 120, '#ffd23f', 'center', 800, 1); if (S.wait > 0) tx(g, Math.ceil(S.wait * 2) + '', LX, 230, 120, '#ffd23f', 'center', 800, 1); if (S.msg) tx(g, S.msg[0], LX, 180, 32, '#fff', 'center', 700, 1); if (S.pos !== undefined && t < 3 && t > -2) tx(g, '- / + scroll speed     Esc pause', LX, 700, 21, '#ffffff80', 'center', 600);
   }, nohud: 1
 });
