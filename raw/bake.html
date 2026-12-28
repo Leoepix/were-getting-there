@@ -1,0 +1,46 @@
+<!DOCTYPE html><meta charset=utf-8><title>bake</title><body><canvas id=c width=1024 height=1024></canvas><pre id=o></pre><script>
+const LAT0=39.9524,LON0=-75.1636,S=0.3;
+const P=(lat,lon)=>[(lon-LON0)*111320*Math.cos(LAT0*Math.PI/180)*S, -(lat-LAT0)*110990*S];
+const log=s=>o.textContent+=s+'\n';
+const J=n=>fetch('/raw/'+n+'.json').then(r=>r.json());
+const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
+const IDS={7953595:'L',10693789:'B',1808234:'G',206539:'P',7953617:'M'};
+function rdp(p,e){if(p.length<3)return p;let m=0,k=0;const a=p[0],b=p[p.length-1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);for(let i=1;i<p.length-1;i++){const d=L<1e-6?Math.hypot(p[i][0]-a[0],p[i][1]-a[1]):Math.abs((p[i][0]-a[0])*dy-(p[i][1]-a[1])*dx)/L;if(d>m){m=d;k=i}}return m>e?rdp(p.slice(0,k+1),e).slice(0,-1).concat(rdp(p.slice(k),e)):[a,b]}
+const R=(v,k=1)=>Math.round(v*10**k)/10**k;
+async function bake(){
+ const [lines,stops,tall,water,parks]=await Promise.all(['lines','stops','tall','water','parks'].map(J));
+ const sn={};stops.elements.forEach(e=>sn[e.id]=e.tags||{});
+ const out={lines:{},skyline:[],water:[],parks:[]};
+ for(const r of lines.elements){const id=IDS[r.id];
+  // stitch ways in order
+  let ways=r.members.filter(m=>m.type=='way'&&m.geometry&&!/platform/.test(m.role)).map(m=>m.geometry.filter(Boolean).map(g=>P(g.lat,g.lon)));
+  let st=r.members.filter(m=>m.type=='node'&&/stop/.test(m.role)).map(m=>({n:(sn[m.ref]||{}).name,p:P(m.lat,m.lon)}));
+  let path=ways[0].slice(),gaps=0;
+  if(ways[1]){const e=path[path.length-1],a=ways[1][0],b=ways[1][ways[1].length-1],s=path[0];if(Math.min(d2(s,a),d2(s,b))<Math.min(d2(e,a),d2(e,b)))path.reverse()}
+  for(let i=1;i<ways.length;i++){let w=ways[i],e=path[path.length-1];if(d2(e,w[w.length-1])<d2(e,w[0]))w=w.slice().reverse();const g=Math.sqrt(d2(e,w[0]));if(g>8){gaps++;log(id+' gap '+g.toFixed(0)+' @way '+i)}path=path.concat(g<.05?w.slice(1):w)}
+  // stations arc position
+  const cum=[0];for(let i=1;i<path.length;i++)cum.push(cum[i-1]+Math.sqrt(d2(path[i],path[i-1])));
+  const proj=p=>{let best=1e9,bs=0;for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],l=d2(a,b)||1e-9;let t=((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/l;t=Math.max(0,Math.min(1,t));const q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],d=d2(p,q);if(d<best){best=d;bs=cum[i-1]+Math.sqrt(l)*t}}return[bs,Math.sqrt(best)]};
+  st=st.map(x=>{const q=proj(x.p);return[x.n,R(q[0]),R(q[1])]});
+  const sp=rdp(path,.35).map(p=>[R(p[0]),R(p[1])]);
+  out.lines[id]={pts:sp.flat(),st:st.map(x=>[x[0],x[1]])};
+  log(id+' len '+cum[cum.length-1].toFixed(0)+' pts '+sp.length+' gaps '+gaps+'\n  '+st.map(x=>x.join('|')).join('\n  '));
+ }
+ // skyline
+ for(const b of tall.elements){if(!b.geometry)continue;const t=b.tags;let h=parseFloat(t.height)||parseFloat(t['building:levels'])*3.7;if(!h)continue;const mh=parseFloat(t['min_height'])||0;
+  let g=rdp(b.geometry.map(p=>P(p.lat,p.lon)),.8);if(g.length<4)continue;out.skyline.push({h:R(h*S),m:R(mh*S),g:g.slice(0,-1).map(p=>[R(p[0]),R(p[1])]).flat(),n:h>150&&t.name||undefined})}
+ log('sky '+out.skyline.length+' named '+out.skyline.filter(b=>b.n).map(b=>b.n+':'+b.h).join(', '));
+ const rings=(els,minA,eps,keep)=>{const res=[];for(const e of els){let segs=[];if(e.type=='way'&&e.geometry)segs=[[e.geometry]];else if(e.members){const ws=e.members.filter(m=>m.geometry&&m.role!='inner').map(m=>m.geometry.filter(Boolean)).filter(g=>g.length>1);
+    // stitch
+    let pool=ws.map(w=>w.slice());while(pool.length){let c=pool.pop(),ch=true;const same=(a,b)=>Math.abs(a.lat-b.lat)<1e-6&&Math.abs(a.lon-b.lon)<1e-6;while(ch){ch=false;for(let i=0;i<pool.length;i++){const w=pool[i],s=c[0],f=c[c.length-1];if(same(f,w[0])){c=c.concat(w.slice(1))}else if(same(f,w[w.length-1])){c=c.concat(w.reverse().slice(1))}else if(same(s,w[w.length-1])){c=w.concat(c.slice(1))}else if(same(s,w[0])){c=w.reverse().concat(c.slice(1))}else continue;pool.splice(i,1);ch=true;break}}segs.push([c])}}
+   for(const[g]of segs){const p=rdp(g.map(q=>P(q.lat,q.lon)),eps);let A=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];A+=a[0]*b[1]-b[0]*a[1]}if(Math.abs(A/2)>minA)res.push(p.map(q=>[Math.round(q[0]),Math.round(q[1])]).flat())}}return res};
+ out.water=rings(water.elements,2500,1.5);out.parks=rings(parks.elements,2500,3);
+ log('water rings '+out.water.length+' parks '+out.parks.length);
+ const s='window.PHL='+JSON.stringify(out)+';';log('bytes '+s.length);
+ const g=c.getContext('2d');g.fillStyle='#ddd';g.fillRect(0,0,1024,1024);const T=(x,y)=>[(x+7000)/13000*1024,(y+6000)/13000*1024];
+ const poly=(p,f)=>{g.fillStyle=f;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(...T(p[i],p[i+1]));g.fill()};out.parks.forEach(p=>poly(p,'#7a7'));out.water.forEach(p=>poly(p,'#48c'));
+ const col={L:'#07c',B:'#f70',G:'#cb0',P:'#d02',M:'#83a'};for(const k in out.lines){g.strokeStyle=col[k];g.lineWidth=2;g.beginPath();const p=out.lines[k].pts;for(let i=0;i<p.length;i+=2)g.lineTo(...T(p[i],p[i+1]));g.stroke()}
+ await fetch('/save/data.js',{method:'POST',body:s});log('saved');
+}
+bake().catch(e=>log('ERR '+e.stack));
+</script>

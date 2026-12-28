@@ -1,0 +1,17 @@
+/* LIFE(ids): walks every minigame through start, pause, focus loss, start over, leave, win, play again and lose, using DOM events, and checks the pointer and clean-up at each step */
+window.LIFE = async ids => {
+  const out = [], key = (k, t = 'keydown') => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent(t, { key: k, bubbles: true, cancelable: true })), click = id => { const b = $(id); if (!b) throw Error('no button ' + id); b.click(); }, step = (n = 3) => { for (let i = 0; i < n; i++) Game.step(1 / 30); };
+  const base = () => ({ g: W.scene.children.length, vis: W.group.visible });
+  for (const id of ids || Object.keys(MGS)) {
+    const D = MGS[id], bad = [], ck = (c, m) => { if (!c) bad.push(m); }; let res = 'none', calls = 0;
+    try {
+      TT.clr && TT.clr(); UI.card(null); const b0 = base(), done = r => { res = r; calls++; Game.afterMini(); }; const cur = () => getComputedStyle($('mini')).cursor;
+      Mini.run(id, 'Test', done); ck(UI.open === 'card', 'no start card'); ck(!Inp.locked, 'locked on card'); click('mgo'); ck(Mini.cur === D, 'did not start'); ck(!UI.open, 'card stayed'); ck(Game.mode === 'mini', 'mode ' + Game.mode); ck(Mini.wantsLock() === !!D.lock, 'lock rule'); if (!D.lock) ck(!Inp.locked, 'locked in play'); if (!D.lock && cur() === 'none' && !['pretzel', 'dig', 'gulls', 'safari'].includes(id)) bad.push('hidden cursor'); step(8);
+      key('Escape'); key('Escape', 'keyup'); ck(UI.open === 'card' && $('qk'), 'esc no pause'); const t0 = Mini.S.t, l0 = Mini.S.left; step(20); ck(Mini.S.t === t0 && Mini.S.left === l0, 'runs while paused'); click('qk'); ck(!UI.open && Mini.cur === D, 'no resume'); step(5); Mini.count = 0; step(5);
+      dispatchEvent(new Event('blur')); ck(UI.open === 'card' && $('qr'), 'blur no pause'); click('qr'); ck(Mini.cur === D && !UI.open && Mini.S.t === 0, 'start over'); step(3); key('Escape'); click('ql'); ck(!Mini.cur && res === null && calls === 1, 'leave ' + res + calls); ck(Game.mode !== 'mini', 'mode after leave ' + Game.mode); let b1 = base(); ck(b1.g === b0.g, `scene leak ${b0.g}>${b1.g}`); ck(b1.vis, 'world hidden'); ck($('mini').style.display === 'none', 'canvas up'); ck(!Snd.quiet, 'music stays off');
+      for (const win of [1, 0]) { res = 'none'; calls = 0; Mini.run(id, 'Test', done); click('mgo'); Mini.count = 0; step(3); Mini.S.score = win ? D.star[1] : 0; if (D.beat) { Mini.S.got = win ? 85 : 1; Mini.S.of = 100; Mini.S.score = win ? 85 : 1; } Mini.S.over = .05; step(4); ck(UI.open === 'card' && $('mre'), 'no result card'); ck(!Inp.locked, 'locked on result'); if (win) { click('mre'); if (D.setup) { ck($('mgo'), 'no setlist on replay'); click('mgo'); } ck(Mini.cur === D && Mini.S.t === 0, 'replay'); Mini.count = 0; step(3); Mini.S.score = 0; if (D.beat) { Mini.S.got = 1; Mini.S.of = 100; } Mini.S.over = .05; step(4); click('mok'); ck(res === 2 && calls === 1, 'earlier win lost: ' + res); } else { click('mok'); ck(res === 0 && calls === 1, 'lose gives ' + res); } ck(!Mini.cur, 'still running'); for (let i = 0; i < 3; i++) step(1); }
+      b1 = base(); ck(b1.g === b0.g, `scene leak2 ${b0.g}>${b1.g}`); ck(Snd.ctx ? Snd.ctx.state !== 'suspended' : 1, 'audio left suspended');
+    } catch (e) { bad.push('ERR ' + e.stack.slice(0, 220)); try { if (Mini.cur) Mini.stop(); } catch (q) { } }
+    out.push(id + (bad.length ? ': ' + bad.join('; ') : ' ok')); await new Promise(r => setTimeout(r, 0));
+  } return window.LIFER = out.join('\n');
+};

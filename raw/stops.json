@@ -1,0 +1,2542 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.3.6",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-24T02:41:56Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 103427778,
+  "lat": 39.8968466,
+  "lon": -75.0365680,
+  "tags": {
+    "name": "Haddonfield",
+    "network": "PATCO",
+    "operator": "PATCO",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 103427855,
+  "lat": 39.8694359,
+  "lon": -75.0109135,
+  "tags": {
+    "name": "Woodcrest",
+    "network": "PATCO",
+    "operator": "PATCO",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 103427873,
+  "lat": 39.8582795,
+  "lon": -75.0092521,
+  "tags": {
+    "name": "Ashland",
+    "network": "PATCO",
+    "operator": "PATCO",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "station": "subway",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 109799928,
+  "lat": 39.9962059,
+  "lon": -75.3035377,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Ardmore Junction",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 109799946,
+  "lat": 39.9933804,
+  "lon": -75.2981579,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Wynnewood station",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 109799991,
+  "lat": 39.9866127,
+  "lon": -75.2915985,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Beechwood-Brookline",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "route_ref": "NHSL"
+  }
+},
+{
+  "type": "node",
+  "id": 112275192,
+  "lat": 40.0711022,
+  "lon": -75.3424375,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Gulph Mills",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 112275308,
+  "lat": 40.1048932,
+  "lon": -75.3481615,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Bridgeport",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 288311161,
+  "lat": 40.0340802,
+  "lon": -75.3440475,
+  "tags": {
+    "light_rail": "yes",
+    "local_ref": "1",
+    "name": "Villanova",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 296249463,
+  "lat": 40.0100182,
+  "lon": -75.3152724,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Haverford",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 448803984,
+  "lat": 39.8331592,
+  "lon": -75.0000158,
+  "tags": {
+    "name": "Lindenwold",
+    "network": "PATCO",
+    "operator": "PATCO",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 633956243,
+  "lat": 39.9732890,
+  "lon": -75.2117667,
+  "tags": {
+    "name": "Girard Avenue & Belmont Avenue",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & Belmont",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 651176962,
+  "lat": 39.9627423,
+  "lon": -75.2591428,
+  "tags": {
+    "light_rail": "yes",
+    "name": "69th Street Transportation Center",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 752180425,
+  "lat": 39.9610489,
+  "lon": -75.1401695,
+  "tags": {
+    "name": "Spring Garden",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 752180522,
+  "lat": 40.0109898,
+  "lon": -75.0886821,
+  "tags": {
+    "name": "Church",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 775937588,
+  "lat": 40.0000119,
+  "lon": -75.3094840,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Ardmore Avenue",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 775937605,
+  "lat": 39.9747108,
+  "lon": -75.2814878,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Township Line Road",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 775937606,
+  "lat": 39.9687040,
+  "lon": -75.2741999,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Parkview",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 775937626,
+  "lat": 40.0420830,
+  "lon": -75.3535797,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Radnor",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 775937635,
+  "lat": 40.0214000,
+  "lon": -75.3302285,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Roberts Road",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 775937638,
+  "lat": 40.0180091,
+  "lon": -75.3233224,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Bryn Mawr",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 775937643,
+  "lat": 40.0579442,
+  "lon": -75.3394464,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Matsonford",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 775937645,
+  "lat": 40.0499579,
+  "lon": -75.3474058,
+  "tags": {
+    "light_rail": "yes",
+    "name": "County Line",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 775937652,
+  "lat": 40.0988515,
+  "lon": -75.3520355,
+  "tags": {
+    "light_rail": "yes",
+    "name": "DeKalb Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 775937658,
+  "lat": 40.0812313,
+  "lon": -75.3488839,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Hughes Park",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 987769976,
+  "lat": 40.1135325,
+  "lon": -75.3452274,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Norristown Transportation Center",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "buffer_stop"
+  }
+},
+{
+  "type": "node",
+  "id": 1479292068,
+  "lat": 39.9740838,
+  "lon": -75.2046193,
+  "tags": {
+    "name": "Girard Avenue & 40th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 40th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 1572160918,
+  "lat": 39.9809910,
+  "lon": -75.2839658,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Penfield",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 1846327620,
+  "lat": 39.9650026,
+  "lon": -75.1344694,
+  "tags": {
+    "alt_name": "Northern Liberties Loop",
+    "name": "Frankford Avenue & Delaware Avenue",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Frankford & Delaware",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 3204131927,
+  "lat": 39.9068652,
+  "lon": -75.0463247,
+  "tags": {
+    "name": "Westmont",
+    "network": "PATCO",
+    "operator": "PATCO",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 3269911403,
+  "lat": 39.9749442,
+  "lon": -75.1968816,
+  "tags": {
+    "name": "Girard Avenue & 34th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 34th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 3277547384,
+  "lat": 40.0233696,
+  "lon": -75.0775094,
+  "tags": {
+    "name": "Frankford Transportation Center",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4524660817,
+  "lat": 39.9738600,
+  "lon": -75.2066099,
+  "tags": {
+    "name": "Girard Avenue & 41st Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 41st",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4524660818,
+  "lat": 39.9735899,
+  "lon": -75.2090514,
+  "tags": {
+    "name": "Girard Avenue & 42nd Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 42nd",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5365213016,
+  "lat": 39.9224643,
+  "lon": -75.0913988,
+  "tags": {
+    "name": "Ferry Avenue",
+    "network": "PATCO",
+    "operator": "PATCO",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5366447986,
+  "lat": 39.9133068,
+  "lon": -75.0637691,
+  "tags": {
+    "name": "Collingswood",
+    "network": "PATCO",
+    "operator": "PATCO",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5371761729,
+  "lat": 40.0277755,
+  "lon": -75.3361874,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Garrett Hill",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5371761731,
+  "lat": 40.0326940,
+  "lon": -75.3407486,
+  "tags": {
+    "light_rail": "yes",
+    "name": "Stadium-Ithan Avenue",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop"
+  }
+},
+{
+  "type": "node",
+  "id": 5372039292,
+  "lat": 39.9516924,
+  "lon": -75.1534200,
+  "tags": {
+    "name": "8th & Market",
+    "network": "PATCO",
+    "operator": "PATCO",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5372104212,
+  "lat": 39.9624758,
+  "lon": -75.2586149,
+  "tags": {
+    "name": "69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5372113678,
+  "lat": 39.9585562,
+  "lon": -75.2133490,
+  "tags": {
+    "name": "46th Street",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5372118373,
+  "lat": 39.9599051,
+  "lon": -75.2242165,
+  "tags": {
+    "name": "52nd Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5372122657,
+  "lat": 39.9642925,
+  "lon": -75.2516899,
+  "tags": {
+    "name": "Millbourne",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5376474419,
+  "lat": 39.9618744,
+  "lon": -75.2401099,
+  "tags": {
+    "name": "60th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5383674555,
+  "lat": 40.0169862,
+  "lon": -75.0834698,
+  "tags": {
+    "name": "Arrott Transportation Center",
+    "network": "SEPTA",
+    "old_name": "Margaret-Orthodox",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6300403738,
+  "lat": 39.9743813,
+  "lon": -75.2018965,
+  "tags": {
+    "name": "Girard Avenue & 39th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 39th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6300403750,
+  "lat": 39.9710134,
+  "lon": -75.1560158,
+  "tags": {
+    "name": "Girard Avenue & 12th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 12th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6300403752,
+  "lat": 39.9708040,
+  "lon": -75.1544008,
+  "tags": {
+    "name": "Girard Avenue & 11th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 11th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6300403755,
+  "lat": 39.9704928,
+  "lon": -75.1502179,
+  "tags": {
+    "name": "Girard Avenue & 8th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 8th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6300403757,
+  "lat": 39.9704419,
+  "lon": -75.1484229,
+  "tags": {
+    "name": "Girard Avenue & 7th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 7th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6300403759,
+  "lat": 39.9702094,
+  "lon": -75.1452097,
+  "tags": {
+    "name": "Girard Avenue & 5th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 5th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6300403762,
+  "lat": 39.9697736,
+  "lon": -75.1417384,
+  "tags": {
+    "name": "Girard Avenue & 3rd Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 3rd",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6300403764,
+  "lat": 39.9695361,
+  "lon": -75.1398192,
+  "tags": {
+    "bus": "yes",
+    "name": "Girard Avenue & 2nd Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 2nd",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6300403766,
+  "lat": 39.9689247,
+  "lon": -75.1364736,
+  "tags": {
+    "bus": "yes",
+    "name": "Girard Avenue & Front Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & Front",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6300442037,
+  "lat": 39.9699181,
+  "lon": -75.2395673,
+  "tags": {
+    "name": "Girard Avenue & 60th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 60th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6495361393,
+  "lat": 40.0417435,
+  "lon": -75.1366718,
+  "tags": {
+    "name": "Fern Rock Transportation Center",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6549549349,
+  "lat": 39.9570789,
+  "lon": -75.2013235,
+  "tags": {
+    "name": "40th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6549549350,
+  "lat": 39.9557512,
+  "lon": -75.1908814,
+  "tags": {
+    "name": "34th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6549549351,
+  "lat": 39.9548131,
+  "lon": -75.1834030,
+  "tags": {
+    "name": "30th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6549549374,
+  "lat": 39.9525521,
+  "lon": -75.1651300,
+  "tags": {
+    "name": "15th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 6549549378,
+  "lat": 39.9519778,
+  "lon": -75.1605590,
+  "tags": {
+    "name": "13th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6549549379,
+  "lat": 39.9516296,
+  "lon": -75.1577164,
+  "tags": {
+    "name": "11th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 6549549382,
+  "lat": 39.9510404,
+  "lon": -75.1529865,
+  "tags": {
+    "name": "8th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6549549384,
+  "lat": 39.9504554,
+  "lon": -75.1482692,
+  "tags": {
+    "name": "5th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6549551196,
+  "lat": 39.9499074,
+  "lon": -75.1437949,
+  "tags": {
+    "name": "2nd Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6551000529,
+  "lat": 39.9060049,
+  "lon": -75.1731401,
+  "tags": {
+    "name": "NRG",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6551282907,
+  "lat": 39.9550115,
+  "lon": -75.1494638,
+  "tags": {
+    "name": "Franklin Square",
+    "network": "PATCO",
+    "operator": "PATCO",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598185407,
+  "lat": 39.9684834,
+  "lon": -75.1344462,
+  "tags": {
+    "name": "Frankford Avenue & Girard Avenue",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Frankford & Girard",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598185408,
+  "lat": 39.9662303,
+  "lon": -75.1344315,
+  "tags": {
+    "name": "Frankford Avenue & Richmond Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Frankford & Richmond",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598185410,
+  "lat": 39.9714912,
+  "lon": -75.1597042,
+  "tags": {
+    "name": "Girard Avenue & Broad Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & Broad",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598207216,
+  "lat": 39.9721010,
+  "lon": -75.1644060,
+  "tags": {
+    "name": "Girard Avenue & 17th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 17th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598207217,
+  "lat": 39.9728893,
+  "lon": -75.1705215,
+  "tags": {
+    "name": "Girard Avenue & Corinthian Avenue",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & Corinthian",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598207219,
+  "lat": 39.9727668,
+  "lon": -75.2164456,
+  "tags": {
+    "name": "Girard Avenue & Merion Avenue",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & Merion",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598207220,
+  "lat": 39.9716884,
+  "lon": -75.1612415,
+  "tags": {
+    "name": "Girard Avenue & 16th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 16th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598207221,
+  "lat": 39.9725158,
+  "lon": -75.1676284,
+  "tags": {
+    "name": "Girard Avenue & 19th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 19th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598207228,
+  "lat": 39.9741895,
+  "lon": -75.1806223,
+  "tags": {
+    "name": "Girard Avenue & 27th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 27th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598207230,
+  "lat": 39.9749880,
+  "lon": -75.1867911,
+  "tags": {
+    "name": "Girard Avenue & 31st Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 31st",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598207231,
+  "lat": 39.9739838,
+  "lon": -75.1790327,
+  "tags": {
+    "name": "Girard Avenue & 26th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 26th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598207236,
+  "lat": 39.9727178,
+  "lon": -75.1691913,
+  "tags": {
+    "name": "Girard Avenue & 20th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 20th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598207237,
+  "lat": 39.9723904,
+  "lon": -75.1757295,
+  "tags": {
+    "name": "South College Avenue & 24th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "S College & 24th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598207238,
+  "lat": 39.9727792,
+  "lon": -75.1791086,
+  "tags": {
+    "name": "26th Street & Poplar Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "26th & Poplar",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598207240,
+  "lat": 39.9745864,
+  "lon": -75.1837053,
+  "tags": {
+    "name": "Girard Avenue & 29th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 29th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598207242,
+  "lat": 39.9725304,
+  "lon": -75.1782047,
+  "tags": {
+    "name": "Poplar Street & Stillman Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Poplar & Stillman",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598207244,
+  "lat": 39.9743767,
+  "lon": -75.1820496,
+  "tags": {
+    "name": "Girard Avenue & 28th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 28th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6598207245,
+  "lat": 39.9723973,
+  "lon": -75.1667152,
+  "tags": {
+    "name": "Girard Avenue & Ridge Avenue",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & Ridge",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6618056165,
+  "lat": 39.9718686,
+  "lon": -75.2237880,
+  "tags": {
+    "name": "Girard Avenue & 51st Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 51st",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6618056166,
+  "lat": 39.9710795,
+  "lon": -75.2288703,
+  "tags": {
+    "name": "Girard Avenue & 54th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 54th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6618056170,
+  "lat": 39.9704712,
+  "lon": -75.2343638,
+  "tags": {
+    "name": "Girard Avenue & 57th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 57th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6618056176,
+  "lat": 39.9713982,
+  "lon": -75.2260350,
+  "tags": {
+    "name": "Girard Avenue & 52nd Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 52nd",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6618056178,
+  "lat": 39.9706525,
+  "lon": -75.2327468,
+  "tags": {
+    "name": "Girard Avenue & 56th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 56th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6618056180,
+  "lat": 39.9701156,
+  "lon": -75.2432375,
+  "tags": {
+    "name": "Girard Avenue & 62nd Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 62nd",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6618056181,
+  "lat": 39.9701176,
+  "lon": -75.2376066,
+  "tags": {
+    "name": "Girard Avenue & 59th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 59th",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6618056182,
+  "lat": 39.9702974,
+  "lon": -75.2447184,
+  "tags": {
+    "alt_name": "Haddington Loop",
+    "name": "Girard Avenue & 63rd Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 63rd",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6618065285,
+  "lat": 39.9698739,
+  "lon": -75.2412822,
+  "tags": {
+    "name": "Girard Avenue & 61st Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & 61st",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6618065286,
+  "lat": 39.9729591,
+  "lon": -75.2186537,
+  "tags": {
+    "name": "Girard Avenue & Lancaster Avenue",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "tram_stop",
+    "short_name": "Girard & Lancaster",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7047512906,
+  "lat": 39.9450782,
+  "lon": -75.1213137,
+  "tags": {
+    "name": "City Hall",
+    "network": "PATCO",
+    "operator": "PATCO",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7192213115,
+  "lat": 39.9694634,
+  "lon": -75.1360405,
+  "tags": {
+    "name": "Girard",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7192213117,
+  "lat": 39.9790376,
+  "lon": -75.1334276,
+  "tags": {
+    "name": "Berks",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7192213120,
+  "lat": 39.9858890,
+  "lon": -75.1319587,
+  "tags": {
+    "name": "York-Dauphin",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7192213121,
+  "lat": 39.9890852,
+  "lon": -75.1268469,
+  "tags": {
+    "name": "Huntingdon",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7192213123,
+  "lat": 39.9918653,
+  "lon": -75.1217987,
+  "tags": {
+    "name": "Somerset",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7192213126,
+  "lat": 39.9967423,
+  "lon": -75.1129253,
+  "tags": {
+    "name": "Allegheny",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7192213127,
+  "lat": 40.0005544,
+  "lon": -75.1059647,
+  "tags": {
+    "name": "Tioga",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7192213129,
+  "lat": 40.0062088,
+  "lon": -75.0957013,
+  "tags": {
+    "name": "Erie-Torresdale",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7192213174,
+  "lat": 39.9608960,
+  "lon": -75.2322230,
+  "tags": {
+    "name": "56th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7192213176,
+  "lat": 39.9626175,
+  "lon": -75.2461101,
+  "tags": {
+    "name": "63rd Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194216058,
+  "lat": 39.9435869,
+  "lon": -75.1655630,
+  "tags": {
+    "name": "Lombard-South",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194216065,
+  "lat": 39.9356679,
+  "lon": -75.1672852,
+  "tags": {
+    "name": "Ellsworth-Federal",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194216075,
+  "lat": 39.9293364,
+  "lon": -75.1686625,
+  "tags": {
+    "name": "Tasker-Morris",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194216082,
+  "lat": 39.9231662,
+  "lon": -75.1697559,
+  "tags": {
+    "name": "Snyder",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194231788,
+  "lat": 39.9163807,
+  "lon": -75.1712260,
+  "tags": {
+    "name": "Oregon",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194424583,
+  "lat": 40.0382409,
+  "lon": -75.1449849,
+  "tags": {
+    "name": "Olney Transportation Center",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194462690,
+  "lat": 39.9709140,
+  "lon": -75.1597001,
+  "tags": {
+    "name": "Girard",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194462697,
+  "lat": 39.9941008,
+  "lon": -75.1546324,
+  "tags": {
+    "name": "North Philadelphia",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194462702,
+  "lat": 40.0086874,
+  "lon": -75.1514518,
+  "tags": {
+    "name": "Erie",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194462708,
+  "lat": 39.9518246,
+  "lon": -75.1639889,
+  "tags": {
+    "name": "City Hall",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 7194462718,
+  "lat": 39.9563222,
+  "lon": -75.1628706,
+  "tags": {
+    "name": "Race-Vine",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194462722,
+  "lat": 39.9618877,
+  "lon": -75.1616666,
+  "tags": {
+    "name": "Spring Garden",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194462731,
+  "lat": 39.9482616,
+  "lon": -75.1646213,
+  "tags": {
+    "name": "Walnut-Locust",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194494422,
+  "lat": 40.0292536,
+  "lon": -75.1469046,
+  "tags": {
+    "name": "Logan",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194499097,
+  "lat": 40.0240110,
+  "lon": -75.1480504,
+  "tags": {
+    "name": "Wyoming",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194499102,
+  "lat": 40.0170181,
+  "lon": -75.1495852,
+  "tags": {
+    "name": "Hunting Park",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194499105,
+  "lat": 40.0010310,
+  "lon": -75.1530692,
+  "tags": {
+    "name": "Allegheny",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194499111,
+  "lat": 39.9865355,
+  "lon": -75.1562374,
+  "tags": {
+    "name": "Susquehanna-Dauphin",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194499113,
+  "lat": 39.9781011,
+  "lon": -75.1580813,
+  "tags": {
+    "name": "Cecil B. Moore",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7194499118,
+  "lat": 39.9655110,
+  "lon": -75.1608223,
+  "tags": {
+    "name": "Fairmount",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7196301270,
+  "lat": 39.9471353,
+  "lon": -75.1561257,
+  "tags": {
+    "name": "9th-10th & Locust",
+    "network": "PATCO",
+    "operator": "PATCO",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7196301278,
+  "lat": 39.9477179,
+  "lon": -75.1608543,
+  "tags": {
+    "name": "12th-13th & Locust",
+    "network": "PATCO",
+    "operator": "PATCO",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7196301282,
+  "lat": 39.9483834,
+  "lon": -75.1662553,
+  "tags": {
+    "name": "15th-16th & Locust",
+    "network": "PATCO",
+    "operator": "PATCO",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7196303317,
+  "lat": 39.9430177,
+  "lon": -75.1188366,
+  "tags": {
+    "name": "Broadway",
+    "network": "PATCO",
+    "operator": "PATCO",
+    "public_transport": "stop_position",
+    "railway": "stop",
+    "subway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732516988,
+  "lat": 39.9649450,
+  "lon": -75.1345090,
+  "tags": {
+    "alt_name": "Northern Liberties Loop",
+    "name": "Frankford Avenue & Delaware Avenue",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732516990,
+  "lat": 39.9662165,
+  "lon": -75.1344954,
+  "tags": {
+    "name": "Frankford Avenue & Richmond Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732516992,
+  "lat": 39.9684854,
+  "lon": -75.1345083,
+  "tags": {
+    "name": "Frankford Avenue & Girard Avenue",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732516993,
+  "lat": 39.9714455,
+  "lon": -75.1597150,
+  "tags": {
+    "name": "Girard Avenue & Broad Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732516995,
+  "lat": 39.9716419,
+  "lon": -75.1612632,
+  "tags": {
+    "name": "Girard Avenue & 16th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732516997,
+  "lat": 39.9720519,
+  "lon": -75.1644270,
+  "tags": {
+    "bench": "no",
+    "bin": "no",
+    "name": "Girard Avenue & 17th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "no",
+    "tactile_paving": "no",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732516999,
+  "lat": 39.9723534,
+  "lon": -75.1667292,
+  "tags": {
+    "bench": "no",
+    "name": "Girard Avenue & Ridge Avenue",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "no",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517001,
+  "lat": 39.9724609,
+  "lon": -75.1675941,
+  "tags": {
+    "name": "Girard Avenue & 19th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517003,
+  "lat": 39.9726659,
+  "lon": -75.1691721,
+  "tags": {
+    "name": "Girard Avenue & 20th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517005,
+  "lat": 39.9728432,
+  "lon": -75.1705250,
+  "tags": {
+    "bench": "no",
+    "bin": "no",
+    "name": "Girard Avenue & Corinthian Avenue",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "no",
+    "tactile_paving": "no",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517006,
+  "lat": 39.9723548,
+  "lon": -75.1755911,
+  "tags": {
+    "bench": "no",
+    "bin": "no",
+    "lit": "yes",
+    "name": "South College Avenue & 24th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "ref": "21075",
+    "shelter": "no",
+    "tactile_paving": "no",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517009,
+  "lat": 39.9724925,
+  "lon": -75.1782127,
+  "tags": {
+    "bench": "no",
+    "bin": "no",
+    "name": "Poplar Street & Stillman Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "no",
+    "tactile_paving": "no",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517010,
+  "lat": 39.9727556,
+  "lon": -75.1791767,
+  "tags": {
+    "bench": "no",
+    "bin": "no",
+    "name": "26th Street & Poplar Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "no",
+    "tactile_paving": "no",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517012,
+  "lat": 39.9739301,
+  "lon": -75.1790269,
+  "tags": {
+    "bench": "no",
+    "bin": "no",
+    "name": "Girard Avenue & 26th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "no",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517014,
+  "lat": 39.9741302,
+  "lon": -75.1805963,
+  "tags": {
+    "bench": "no",
+    "bin": "yes",
+    "name": "Girard Avenue & 27th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "no",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517016,
+  "lat": 39.9743227,
+  "lon": -75.1820183,
+  "tags": {
+    "name": "Girard Avenue & 28th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517018,
+  "lat": 39.9745354,
+  "lon": -75.1836745,
+  "tags": {
+    "bench": "no",
+    "bin": "no",
+    "name": "Girard Avenue & 29th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "shelter": "no",
+    "tactile_paving": "no",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517019,
+  "lat": 39.9749223,
+  "lon": -75.1867953,
+  "tags": {
+    "name": "Girard Avenue & 31st Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517022,
+  "lat": 39.9727122,
+  "lon": -75.2164236,
+  "tags": {
+    "name": "Girard Avenue & Merion Avenue",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517023,
+  "lat": 39.9729340,
+  "lon": -75.2185811,
+  "tags": {
+    "name": "Girard Avenue & Lancaster Avenue",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517026,
+  "lat": 39.9718288,
+  "lon": -75.2237682,
+  "tags": {
+    "name": "Girard Avenue & 51st Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517028,
+  "lat": 39.9713571,
+  "lon": -75.2260306,
+  "tags": {
+    "name": "Girard Avenue & 52nd Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517030,
+  "lat": 39.9710472,
+  "lon": -75.2288631,
+  "tags": {
+    "name": "Girard Avenue & 54th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517032,
+  "lat": 39.9706119,
+  "lon": -75.2327422,
+  "tags": {
+    "name": "Girard Avenue & 56th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517034,
+  "lat": 39.9704331,
+  "lon": -75.2343576,
+  "tags": {
+    "name": "Girard Avenue & 57th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517036,
+  "lat": 39.9700785,
+  "lon": -75.2375755,
+  "tags": {
+    "name": "Girard Avenue & 59th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517038,
+  "lat": 39.9698848,
+  "lon": -75.2395805,
+  "tags": {
+    "name": "Girard Avenue & 60th Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517039,
+  "lat": 39.9698329,
+  "lon": -75.2412569,
+  "tags": {
+    "name": "Girard Avenue & 61st Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517040,
+  "lat": 39.9700785,
+  "lon": -75.2432561,
+  "tags": {
+    "name": "Girard Avenue & 62nd Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7732517044,
+  "lat": 39.9702640,
+  "lon": -75.2447310,
+  "tags": {
+    "alt_name": "Haddington Loop",
+    "name": "Girard Avenue & 63rd Street",
+    "network": "SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport": "platform",
+    "railway": "platform",
+    "tram": "yes"
+  }
+}
+
+  ]
+}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>We're Getting There 8.5</title>
+<meta name="claude:search" content="An open-world 3D adventure in first or third person, set across a walkable Philadelphia and its suburbs with the real street grid, hills and transit lines, including nearly every bus route. You walk, drive, ride or drive the trains, collect 30 stamps, go inside twelve landmarks, work odd jobs, play dozens of minigames, pull wheelies, rob banks, buy homes and beat six traffic-themed bosses on the way down to a seven-floor dungeon under City Hall. Afterward you build your own transit lines. Also known as a transit game, city sandbox, or Philly game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="mini"></canvas>
+<div id="flash"></div>
+
+<div id="hud" style="display:none">
+  <div id="vitals">
+    <div class="row1"><span class="lab">Patience</span><div id="hp"><i></i></div><span id="hpn">100</span></div>
+    <div class="row2"><span title="Cash" id="cash">$0</span><span class="kv">Stamps <b id="stamps">0/30</b></span><span class="kv">Water ice <b id="icen">2</b></span><span class="kv">Photos <b id="ph">0/16</b></span></div>
+    <div id="buffs"></div>
+  </div>
+  <div id="strip"></div>
+  <div id="goal"></div>
+  <div id="boss" style="display:none"></div>
+  <canvas id="mm" width="380" height="380"></canvas>
+  <div id="fightbar"><div id="arms"></div><div id="boo"><i></i><span><kbd>B</kbd> BOO</span></div></div>
+  <div id="style"></div>
+  <div id="cross"></div><div id="scope"></div><div id="cab"></div>
+  <div id="prompt" style="display:none"></div>
+  <div id="keyrow"><span><kbd>C</kbd>Camera</span><span><kbd>M</kbd>Map</span><span><kbd>F</kbd>Speed up</span><span><kbd>N</kbd>Nap</span><span><kbd>G</kbd>Bike</span><span><kbd>Q</kbd>Water ice</span></div>
+</div>
+<div id="vf" style="display:none"><span></span><span></span><span></span><span></span><b id="vft"></b><em>Click to shoot · scroll to zoom · C to put away</em></div>
+<div id="pola"></div>
+<div id="say" style="display:none"></div>
+<div id="toasts"></div>
+<div id="pops"></div>
+<div id="tb"><button id="b-a">Throw</button><button id="b-e">Use</button><button id="b-q">Ice</button><button id="b-j">Jump</button><button id="b-c">Photo</button><button id="b-m">Map</button><button id="b-w">Swap</button><button id="b-x">Dodge</button><button id="b-b">Boo</button><button id="b-f">Go</button></div>
+<button id="mq" style="display:none" onclick="Mini.quit()">Quit game</button>
+<div id="stick"><div id="knob"></div></div>
+
+<div id="hood"></div>
+<div id="booo">BOOOOO</div>
+<div id="talk" style="display:none"></div>
+<div id="card" style="display:none"></div>
+<div id="pass" style="display:none"></div>
+
+<div id="menu">
+  <div class="title">
+    <h1><span>We’re</span><span>Getting</span><span>There</span></h1>
+    <p>All of Philadelphia, wide open. Walk it, bike it, ride everything. Eat well. Don’t let traffic win.</p>
+    <div id="load"><div class="track"><i id="bar"></i></div><span id="lmsg">Opening the doors</span></div>
+    <div class="btns"><button class="big" id="go2" style="display:none"></button><button class="big" id="go" style="display:none">New ride</button></div>
+    <small>Unofficial fan game. Not affiliated with SEPTA, PATCO, NJ Transit or any business shown. Musicians appear as fictional cameos; they aren’t affiliated with this game and haven’t endorsed it. Streets, routes and building data © OpenStreetMap contributors and Overture Maps Foundation. Terrain: USGS 3D Elevation Program.</small>
+  </div>
+</div>
+<div id="fade"></div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/streets.js"></script>
+<script src="js/streets8.js"></script>
+<script src="js/rails8.js"></script>
+<script src="js/routes8.js"></script>
+<script src="js/blocks.js"></script>
+<script src="js/ground.js"></script>
+<script src="js/grade.js"></script>
+<script src="js/joins.js"></script>
+<script src="js/highways.js"></script>
+<script src="js/ramps.js"></script>
+<script src="js/util.js"></script>
+<script src="js/terrain.js"></script>
+<script src="js/meshes.js"></script>
+<script src="js/meshes6.js"></script>
+<script src="js/meshes85.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/people.js"></script>
+<script src="js/fleet.js"></script>
+<script src="js/models.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/lines.js"></script>
+<script src="js/world.js"></script>
+<script src="js/city.js"></script>
+<script src="js/highway.js"></script>
+<script src="js/knit.js"></script>
+<script src="js/fixes.js"></script>
+<script src="js/life.js"></script>
+<script src="js/burb.js"></script>
+<script src="js/town85.js"></script>
+<script src="js/hubdata.js"></script>
+<script src="js/train.js"></script>
+<script src="js/hubs.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/mini.js"></script>
+<script src="js/mini3d.js"></script>
+<script src="js/games6.js"></script>
+<script src="js/games7.js"></script>
+<script src="js/food.js"></script>
+<script src="js/places.js"></script>
+<script src="js/bus8.js"></script>
+<script src="js/sights.js"></script>
+<script src="js/sights6.js"></script>
+<script src="js/sets.js"></script>
+<script src="js/friends.js"></script>
+<script src="js/gfx8.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/play.js"></script>
+<script src="js/arms.js"></script>
+<script src="js/beat.js"></script>
+<script src="js/cab.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/player.js"></script>
+<script src="js/cars.js"></script>
+<script src="js/rides6.js"></script>
+<script src="js/homes.js"></script>
+<script src="js/crew.js"></script>
+<script src="js/six.js"></script>
+<script src="js/homes6.js"></script>
+<script src="js/air.js"></script>
+<script src="js/pitts.js"></script>
+<script src="js/story8.js"></script>
+<script src="js/bosses8.js"></script>
+<script src="js/dungeon8.js"></script>
+<script src="js/heist8.js"></script>
+<script src="js/final8.js"></script>
+<script src="js/moto8.js"></script>
+<script src="js/dev.js"></script>
+<script src="js/devmenu.js"></script>
+<script src="js/map.js"></script>
+<script src="js/pins8.js"></script>
+<script src="js/more8.js"></script>
+<script src="js/inside85.js"></script>
+<script src="js/landmarks85.js"></script>
+<script src="js/jobs85.js"></script>
+<script src="js/plus.js"></script>
+<script>boot();</script>
+</body>
+</html>

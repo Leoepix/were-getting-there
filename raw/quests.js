@@ -1,0 +1,14 @@
+﻿window.QT=async()=>{const out=[],G=Game;const go=(x,z)=>{TT.at(x,z,0);G.P.x=x;G.P.z=z;Marks.update(.01,G.P)},talk=(n=0)=>{let k=0;while((Talk.on||UI.open==='card')&&k++<40){if(UI.open==='card'){const b=['fk','mok','sk'].map($).find(Boolean);if($('mgo'))return 'mini';if(b)b.click();else UI.card(null);continue}const b=$('talk').querySelectorAll('button');b[Math.min(n,b.length-1)].click()}return ''};
+const meet=id=>{const F=FRIENDS[id];go(F.x+1,F.z);Pals.talk(id);return talk()};const win=()=>{let r='';if($('mgo')){$('mgo').click();Mini.count=0;Mini.S.t=1;Mini.S.score=Mini.D.star[2];Mini.S.over=.01;for(let i=0;i<8;i++)G.step(.05);$('mok')&&$('mok').click();talk()}};
+const marks=(tag,n=6)=>{for(let i=0;i<n;i++){const m=Marks.a.find(m=>m.tag===tag);if(!m)break;G.P.x=m.x;G.P.z=m.z;G.mode==='street'||go(m.x,m.z);UI.open=null;Marks.update(.01,G.P);talk()}};
+const T=async(id,f)=>{try{f();out.push(id+':'+Pals.stage(id)+(Pals.done(id)?' OK':' NOT DONE'))}catch(e){out.push(id+' ERR '+e.stack.slice(0,260))}TT.clr();await 0};
+await T('theo',()=>{meet('theo');marks('theo');meet('theo')});
+await T('isaac',()=>{meet('isaac');for(const k of['metro','tram','bus','tless','rail','bike'])G.save.modes[k]=1;meet('isaac')});
+await T('james',()=>{meet('james');win()});
+await T('luca',()=>{meet('luca');for(let i=0;i<3;i++){if(!Jobs.j)Jobs.start();let k=0;while(Jobs.j&&k++<4)marks('job',2)}meet('luca')});
+await T('lyle',()=>{meet('lyle');if(!Mates.has('lyle'))throw Error('no follow');go(-45,30);G.step(.05);talk()});
+await T('dox',()=>{meet('dox');marks('dox');if(!Mates.has('valerie'))throw Error('no cat');meet('dox')});
+await T('jameo',()=>{meet('jameo');if(!Mates.has('winston'))throw Error('no dog');marks('jameo');meet('jameo');win()});
+await T('leo',()=>{meet('leo');marks('leo',4)});
+await T('gabe',()=>{meet('gabe');marks('gabe')});
+return out.join(' | ')+' friends '+G.save.friends+' items '+Object.keys(G.save.items).join()+' cash '+(G.save.cash|0)+' del '+G.save.stats.del};

@@ -1,0 +1,6179 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.3.6",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-24T04:09:44Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "relation",
+  "id": 206515,
+  "tags": {
+    "colour": "#015DAB",
+    "from": "Philadelphia 30th Street",
+    "name": "NJ Transit Atlantic City Line: Philadelphia => Atlantic City",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "Atlantic City",
+    "route": "train",
+    "to": "Atlantic City",
+    "type": "route",
+    "website": "https://www.njtransit.com/",
+    "wikidata": "Q756350",
+    "wikipedia": "en:Atlantic City Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 1323973,
+  "tags": {
+    "fixme": "verify route at Plymouth Meeting Mall",
+    "from": "Erdenheim or Plymouth Meeting Mall",
+    "name": "Erdenheim or Plymouth Meeting Mall to Olney Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "L",
+    "route": "bus",
+    "to": "Olney Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 1359387,
+  "tags": {
+    "colour": "sienna",
+    "from": "Washington Union Station",
+    "name": "Amtrak Vermonter: Washington => Saint Albans",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Vermonter",
+    "route": "train",
+    "service": "long_distance",
+    "to": "Saint Albans",
+    "trip_ref": "56",
+    "type": "route",
+    "website": "https://www.amtrak.com/",
+    "wikidata": "Q1412872",
+    "wikipedia": "en:Vermonter (train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 1388638,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Philadelphia 30th Street",
+    "name": "SEPTA Chestnut Hill East Line: Center City <→ Chestnut Hill East",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R7",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "1",
+    "ref": "CHE",
+    "route": "train",
+    "to": "Chestnut Hill East",
+    "type": "route",
+    "wikidata": "Q5093950",
+    "wikipedia": "en:Chestnut Hill East Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 1388639,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Suburban Station",
+    "name": "SEPTA Cynwyd Line: Center City <→ Cynwyd",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R6",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "1",
+    "ref": "CYN",
+    "route": "train",
+    "to": "Cynwyd",
+    "type": "route",
+    "wikidata": "Q5200188",
+    "wikipedia": "en:Cynwyd Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 1388641,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Jefferson Station",
+    "name": "SEPTA Airport Line: Jefferson → PHL Airport",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R1",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "AIR",
+    "route": "train",
+    "to": "PHL Airport Terminals E & F",
+    "type": "route",
+    "wikidata": "Q4698916",
+    "wikipedia": "en:Airport Line (SEPTA)"
+  }
+},
+{
+  "type": "relation",
+  "id": 1388648,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Temple University",
+    "name": "SEPTA Chestnut Hill West Line: Center City <→ Chestnut Hill West",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R8",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "1",
+    "ref": "CHW",
+    "route": "train",
+    "to": "Chestnut Hill West",
+    "type": "route",
+    "wikidata": "Q5093959",
+    "wikipedia": "en:Chestnut Hill West Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 1390116,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Temple University",
+    "name": "SEPTA Trenton Line: Center City <→ Trenton",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R7",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "1",
+    "ref": "TRE",
+    "route": "train",
+    "to": "Trenton",
+    "type": "route",
+    "wikidata": "Q7838588",
+    "wikipedia": "en:Trenton Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 1390117,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Temple University",
+    "name": "SEPTA Media/Wawa Line: Center City → Wawa",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R3",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "MED",
+    "route": "train",
+    "to": "Wawa",
+    "type": "route",
+    "wikidata": "Q6805374",
+    "wikipedia": "en:Media/Wawa Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 1390118,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "University City",
+    "name": "SEPTA Manayunk/Norristown Line: Center City → Norristown",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R6",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "NOR",
+    "route": "train",
+    "to": "Elm Street",
+    "type": "route",
+    "wikidata": "Q6747157",
+    "wikipedia": "en:Manayunk/Norristown Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 1390133,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Temple University",
+    "name": "SEPTA Wilmington/Newark Line: Center City → Newark",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R2",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "1",
+    "ref": "WIL",
+    "route": "train",
+    "to": "Newark, Delaware",
+    "type": "route",
+    "wikidata": "Q8022734",
+    "wikipedia": "en:Wilmington/Newark Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 1390134,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "University City",
+    "name": "SEPTA West Trenton Line: Center City → West Trenton",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R3",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "WTR",
+    "route": "train",
+    "to": "West Trenton",
+    "type": "route",
+    "wikidata": "Q7986701",
+    "wikipedia": "en:West Trenton Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 1480053,
+  "tags": {
+    "from": "Chesterbrook",
+    "name": "Chesterbrook and King of Prussia to 13th-Market",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "124",
+    "route": "bus",
+    "to": "13th St & Market St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 1480085,
+  "tags": {
+    "from": "13th St & Market St",
+    "name": "SEPTA 124 (13th-Market to Chesterbrook and King of Prussia)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "note": "SEPTA Frontier Division",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "124",
+    "route": "bus",
+    "to": "Chesterbrook",
+    "type": "route",
+    "via": "King of Prussia"
+  }
+},
+{
+  "type": "relation",
+  "id": 1590286,
+  "tags": {
+    "colour": "mediumblue",
+    "fixme": "How does train stop at Fayetteville?",
+    "from": "New York Penn Station",
+    "name": "Amtrak Silver Meteor: New York => Miami",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "national",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Silver Meteor",
+    "route": "train",
+    "to": "Miami",
+    "trip_ref": "97",
+    "type": "route",
+    "wikidata": "Q389948",
+    "wikipedia": "en:Silver Meteor"
+  }
+},
+{
+  "type": "relation",
+  "id": 1809808,
+  "tags": {
+    "colour": "#000099",
+    "from": "New Orleans",
+    "name": "Amtrak Crescent: New Orleans => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "operator": "Amtrak",
+    "passenger": "national",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Crescent",
+    "route": "train",
+    "service": "night",
+    "to": "New York Penn Station",
+    "trip_ref": "20",
+    "type": "route",
+    "wikidata": "Q756508",
+    "wikipedia": "en:Crescent (train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 1897938,
+  "tags": {
+    "colour": "#333366",
+    "from": "New York Penn Station",
+    "name": "Amtrak Silver Star: New York => Miami",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "note": "The Capitol Limited and the Silver Star were temporary merged to create the Floridian on November 10, 2024.",
+    "operator": "Amtrak",
+    "passenger": "national",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Silver Star",
+    "route": "train",
+    "service": "night",
+    "to": "Miami",
+    "trip_ref": "91",
+    "type": "route",
+    "website": "https://www.amtrak.com/",
+    "wikidata": "Q665435",
+    "wikipedia": "en:Silver Star (Amtrak train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 1900976,
+  "tags": {
+    "colour": "skyblue",
+    "from": "New York Penn Station",
+    "name": "Amtrak Carolinian: New York => Charlotte",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "operator": "Amtrak",
+    "passenger": "national",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Carolinian",
+    "route": "train",
+    "service": "long_distance",
+    "to": "Charlotte",
+    "trip_ref": "79",
+    "type": "route",
+    "website": "https://www.amtrak.com/",
+    "wikidata": "Q283663",
+    "wikipedia": "en:Carolinian (train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 2629937,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Thorndale",
+    "name": "SEPTA Paoli/Thorndale Line: Thorndale → Center City",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "PAO",
+    "route": "train",
+    "to": "Temple University",
+    "type": "route",
+    "via": "Paoli"
+  }
+},
+{
+  "type": "relation",
+  "id": 2629938,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Temple University",
+    "name": "SEPTA Paoli/Thorndale Line: Center City → Thorndale",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "PAO",
+    "route": "train",
+    "to": "Thorndale",
+    "type": "route",
+    "via": "Paoli",
+    "wikidata": "Q7132125",
+    "wikipedia": "en:Paoli/Thorndale Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 2632087,
+  "tags": {
+    "from": "Oregon Av & Broad St",
+    "name": "SEPTA 23 (Center City to Chestnut Hill)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "operator:wikidata": "Q2037863",
+    "public_transport:version": "2",
+    "ref": "23",
+    "route": "bus",
+    "to": "Chestnut Hill",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2632088,
+  "tags": {
+    "from": "Chestnut Hill",
+    "name": "Center City to Chestnut Hill",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "23",
+    "route": "bus",
+    "to": "Oregon Av & Broad St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2632195,
+  "tags": {
+    "from": "Cedarbrook Plaza",
+    "name": "SEPTA 18 Express (Cedarbrook Plaza to Fox Chase)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "18",
+    "route": "bus",
+    "to": "Fox Chase",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2632196,
+  "tags": {
+    "from": "Fox Chase Loop",
+    "name": "Fox Chase to Cedarbrook Plaza",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "18",
+    "route": "bus",
+    "to": "Cedarbrook Plaza - 4",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2632197,
+  "tags": {
+    "from": "Fox Chase Loop",
+    "name": "Fox Chase to Cedarbrook Plaza",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "18",
+    "route": "bus",
+    "to": "Cedarbrook Plaza",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2632198,
+  "tags": {
+    "from": "Cedarbrook Plaza",
+    "name": "SEPTA 18 (Cedarbrook Plaza to Fox Chase)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "18",
+    "route": "bus",
+    "to": "Fox Chase",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2632294,
+  "tags": {
+    "from": "5th Str & Godfrey Av",
+    "name": "SEPTA 47 (5th-Godfrey to Whitman Plaza)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "47",
+    "route": "bus",
+    "to": "Whitman Plaza",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2632295,
+  "tags": {
+    "from": "Whitman Plaza",
+    "name": "Whitman Plaza to 5th-Godfrey",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "47",
+    "route": "bus",
+    "to": "5th Str & Godfrey Av",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2632368,
+  "tags": {
+    "from": "Youngs Ford Rd & Righters Mill Rd",
+    "name": "49th-Woodland to 54th-City or 50th-Parkside",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "52",
+    "route": "bus",
+    "to": "49th St & Woodland Av",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2632369,
+  "tags": {
+    "from": "54th St & City Av",
+    "name": "SEPTA 52 (54th-City or 50th-Parkside to 49th-Woodland)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "52",
+    "route": "bus",
+    "to": "49th St & Woodland Av",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2632400,
+  "tags": {
+    "from": "Broad St & Pattison Av",
+    "name": "Fern Rock Transportation Center to Broad-Pattison",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "4",
+    "route": "bus",
+    "to": "Fern Rock Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2632401,
+  "tags": {
+    "from": "Fern Rock Transportation Center",
+    "name": "SEPTA 4 Broad-Pattison",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "4",
+    "route": "bus",
+    "to": "Broad St & Pattison Av",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2633684,
+  "tags": {
+    "from": "Cheltenham & Ogontz",
+    "name": "SEPTA 16 (Cheltenham-Ogontz to City Hall)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "16",
+    "route": "bus",
+    "to": "City Hall",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2633685,
+  "tags": {
+    "from": "15th St & Market St",
+    "name": "Cheltenham-Ogontz to City Hall",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "16",
+    "route": "bus",
+    "to": "Cheltenham Av & Ogontz Av Loop",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2633740,
+  "tags": {
+    "from": "Penn's Landing",
+    "name": "SEPTA 33 (Penn's Landing to 23rd-Venango)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "33",
+    "route": "bus",
+    "to": "23rd St & Venango Av",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2633741,
+  "tags": {
+    "from": "23rd St & Venango Av",
+    "name": "Penn's Landing to 23rd-Venango",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "33",
+    "route": "bus",
+    "to": "Penn's Landing",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2633812,
+  "tags": {
+    "from": "Front St & Market St",
+    "name": "Front-Market to 20th-Johnston and Broad-Pattison",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "17",
+    "route": "bus",
+    "to": "Broad St & Pattison Av",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2633813,
+  "tags": {
+    "from": "Broad St & Pattison Av",
+    "name": "SEPTA 17 (20th-Johnston and Broad-Pattison to Penn's Landing)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "17",
+    "route": "bus",
+    "to": "Front St & Market St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2633903,
+  "tags": {
+    "from": "54th St & City Av",
+    "name": "SEPTA 1 (54th-City to Parx Casino)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "1",
+    "route": "bus",
+    "to": "Parx Casino",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2633904,
+  "tags": {
+    "from": "Parx Casino",
+    "name": "Parx Casino to 54th-City",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "note": "no trips go Parx-Decatur-Byberry/Evans",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "1",
+    "route": "bus",
+    "to": "54th St & City Av",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2637329,
+  "tags": {
+    "from": "4th St & Walnut St",
+    "name": "SEPTA 9 (Andorra to 4th-Walnut)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "9",
+    "route": "bus",
+    "to": "Andorra",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2639168,
+  "tags": {
+    "from": "50th St & Woodland Av",
+    "name": "SEPTA 12 (50th-Woodland to Columbus-Dock)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "12",
+    "route": "bus",
+    "to": "3rd St & Pine St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2639169,
+  "tags": {
+    "from": "3rd St & Pine St",
+    "name": "Columbus - Dock to 50th -Woodland",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "12",
+    "route": "bus",
+    "to": "50th St & Woodland Av",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2639263,
+  "tags": {
+    "from": "Conshohocken Av & Monument Rd",
+    "name": "2nd-Lombard to Conshohocken-Monument",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "40",
+    "route": "bus",
+    "to": "2nd St & Lombard St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2639264,
+  "tags": {
+    "from": "2nd St & Lombard St",
+    "name": "SEPTA 40 (2nd-Lombard to Conshohocken-Monument)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "40",
+    "route": "bus",
+    "to": "Conshohocken Av & Monument Rd",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2639597,
+  "tags": {
+    "from": "Pulaski Av & Hunting Park Av",
+    "name": "20th-Johnston to Pulaski-Hunting Park",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "2",
+    "route": "bus",
+    "to": "20th St & Johnston St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2639598,
+  "tags": {
+    "from": "20th St & Johnston St",
+    "name": "SEPTA 2 (20th-Johnston to Pulaski-Hunting Park)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "2",
+    "route": "bus",
+    "to": "Pulaski Av & Hunting Park Av",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2639632,
+  "tags": {
+    "from": "Frankford Transportation Center",
+    "name": "33rd-Cecil B. Moore to Frankford Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "3",
+    "route": "bus",
+    "to": "33rd St & Cecil B. Moore Av;Smith Memorial Playground",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2639633,
+  "tags": {
+    "from": "33rd St & Cecil B. Moore Av; Smith Memorial Playground",
+    "name": "SEPTA 3 (33rd-Cecil B. Moore to Frankford Transportation Center)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "3",
+    "route": "bus",
+    "to": "Frankford Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2639650,
+  "tags": {
+    "from": "Frankford Transportation Center",
+    "name": "SEPTA 5 (Frankford Transportation Center to Front-Market)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "5",
+    "route": "bus",
+    "to": "Front St & Market St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2639651,
+  "tags": {
+    "from": "Front St & Market St",
+    "name": "SEPTA 5 (Front-Market to Frankford Transportation Center)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "5",
+    "route": "bus",
+    "to": "Frankford Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2639686,
+  "tags": {
+    "from": "Pier 70",
+    "name": "SEPTA 7 (Pier 70 to 33rd-Dauphin)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "7",
+    "route": "bus",
+    "to": "33rd St & Dauphin St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2639687,
+  "tags": {
+    "from": "33rd St & Dauphin St",
+    "name": "SEPTA 7 (33rd-Dauphin to Pier 70)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "7",
+    "route": "bus",
+    "to": "Pier 70",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2640227,
+  "tags": {
+    "from": "Olney Transportation Center",
+    "name": "Olney Transportation Center to Frankford Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "8",
+    "route": "bus",
+    "to": "Frankford Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2640228,
+  "tags": {
+    "from": "Frankford Transportation Center",
+    "name": "SEPTA 8 (Frankford Transportation Center to Olney Transportation Center)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "8",
+    "route": "bus",
+    "to": "Olney Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2648181,
+  "tags": {
+    "colour": "deepskyblue",
+    "fixme": "How does train stop at Fayetteville?",
+    "from": "New York Penn Station",
+    "name": "Amtrak Palmetto: New York => Savannah",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "operator": "Amtrak",
+    "passenger": "national",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Palmetto",
+    "route": "train",
+    "service": "long_distance",
+    "to": "Savannah",
+    "trip_ref": "89",
+    "type": "route",
+    "website": "https://www.amtrak.com/",
+    "wikidata": "Q944742",
+    "wikipedia": "en:Palmetto (train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 2807121,
+  "tags": {
+    "colour": "#003399",
+    "from": "Chicago Union Station",
+    "name": "Amtrak Cardinal: Chicago => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "national",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Cardinal",
+    "route": "train",
+    "service": "night",
+    "to": "New York Penn Station",
+    "trip_ref": "50",
+    "type": "route",
+    "wikidata": "Q858400",
+    "wikipedia": "en:Cardinal (train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 3827781,
+  "tags": {
+    "fixme": "verify route at Plymouth Meeting Mall",
+    "from": "Plymouth Meeting Mall",
+    "name": "Broad-Carpenter to Plymouth Meeting Mall",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "27",
+    "route": "bus",
+    "to": "Broad St & Christian St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 3847104,
+  "tags": {
+    "from": "Ridge Avenue & Domino Lane",
+    "name": "Manayunk Roxborough Loop",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "35",
+    "route": "bus",
+    "to": "Ridge Avenue & Domino Lane",
+    "type": "route",
+    "via": "Wissahickon Transportation Center"
+  }
+},
+{
+  "type": "relation",
+  "id": 4044002,
+  "tags": {
+    "colour": "#FF9933",
+    "from": "Pittsburgh Union Station",
+    "name": "Amtrak Pennsylvanian: Pittsburgh => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Pennsylvanian",
+    "route": "train",
+    "service": "long_distance",
+    "to": "New York Penn Station",
+    "trip_ref": "42",
+    "type": "route",
+    "website": "https://www.amtrak.com/",
+    "wikidata": "Q654593",
+    "wikipedia": "en:Pennsylvanian (train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 4748609,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "Harrisburg",
+    "name": "Amtrak Keystone Service: Harrisburg => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "640",
+    "type": "route",
+    "via": "Middletown;Mount Joy;Parkesburg;Coatesville;Downingtown;Exton;Ardmore;North Philadelphia;Cornwells Heights",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 4799100,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Norfolk",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Norfolk",
+    "trip_ref": "95",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 4799101,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Springfield",
+    "name": "Amtrak Northeast Regional: Springfield => Roanoke",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Roanoke",
+    "trip_ref": "147",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 5716091,
+  "tags": {
+    "from": "Frankford Transportation Center - Rt 58",
+    "name": "Neshaminy Mall and Somerton to Frankford Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "58",
+    "route": "bus",
+    "to": "Tomlinson Rd & Bustleton Av - Mbfs",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5716092,
+  "tags": {
+    "name": "SEPTA 58 (Neshaminy Mall and Somerton to Frankford Transportation Center)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "58",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5718752,
+  "tags": {
+    "from": "Cheltenham Av & Ogontz Av Loop",
+    "name": "Olney Transportation Center to Cheltenham-Ogontz",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "6",
+    "route": "bus",
+    "to": "Olney Transportation Center - Onsit",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5719058,
+  "tags": {
+    "name": "SEPTA 6 (Olney Transportation Center to Cheltenham-Ogontz)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "6",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5719076,
+  "tags": {
+    "from": "Ridge Av & Cathedral Rd - FS",
+    "name": "4th-Walnut to Andorra",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "9",
+    "route": "bus",
+    "to": "4th St & Walnut St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5725385,
+  "tags": {
+    "from": "Frankford Transportation Center",
+    "name": "Oxford Valley and Neshaminy Malls to Frankford Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "14",
+    "route": "bus",
+    "to": "Oxford Valley Mall",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5725386,
+  "tags": {
+    "name": "SEPTA 14 (Oxford Valley and Neshaminy Malls to Frankford Transportation Center)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "14",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5727602,
+  "tags": {
+    "name": "SEPTA 19 (Frankford Transportation Center to Torresdale Station)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "19",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5727603,
+  "tags": {
+    "from": "Grant Av & James St - Torresdale Station",
+    "name": "Torresdale Station to Frankford Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "19",
+    "route": "bus",
+    "to": "Frankford Transportation Center - Main Dropoff",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5728300,
+  "tags": {
+    "name": "SEPTA 20 (Frankford Transportation Center to Philadelphia Mills)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "20",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5728301,
+  "tags": {
+    "name": "SEPTA 20 Express (Frankford Transportation Center to Philadelphia Mills)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "20",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5728302,
+  "tags": {
+    "from": "Philadelphia Mills & Marshalls",
+    "name": "Philadelphia Mills to Frankford Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "20",
+    "route": "bus",
+    "to": "Parx Casino",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5728303,
+  "tags": {
+    "name": "SEPTA 20 Express (Philadelphia Mills to Frankford Transportation Center)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "20",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5728592,
+  "tags": {
+    "name": "SEPTA 21 (Penn's Landing to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "21",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5728593,
+  "tags": {
+    "from": "69th St Transportation Center South Terminal",
+    "name": "Penn's Landing to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "21",
+    "route": "bus",
+    "to": "Penn'S Landing - 1",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5728940,
+  "tags": {
+    "name": "SEPTA 22 (Olney Transportation Center to Warminster and Willow Grove)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "22",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5728941,
+  "tags": {
+    "from": "Olney Transportation Center - Onsit",
+    "name": "Warminster and Willow Grove to Olney Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "22",
+    "route": "bus",
+    "to": "Potter St & Jacksonville Rd - FS Charter Arms Apts",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5742548,
+  "tags": {
+    "name": "SEPTA 24 (Frankford Transportation Center to Southampton and Rockledge)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "24",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5742549,
+  "tags": {
+    "from": "Frankford Transportation Center - Rt 24",
+    "name": "Southampton & Rockledge to Frankford Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "24",
+    "route": "bus",
+    "to": "Knowles Av & 2nd St Pk - Mbns",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5742650,
+  "tags": {
+    "from": "Frankford Transportation Center - Rt 25",
+    "name": "Frankford Transportation Center to Columbus Commons",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "25",
+    "route": "bus",
+    "to": "Weccacoe Av & Wolf St - Mbns",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5742651,
+  "tags": {
+    "name": "SEPTA 25 (Columbus Commons to Frankford Transportation Center)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "25",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5746871,
+  "tags": {
+    "name": "SEPTA 26 (Frankford Transportation Center to Chelten Avenue Station)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "26",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5746872,
+  "tags": {
+    "from": "Frankford Transportation Center - Main Dropoff",
+    "name": "Southeastern Pennsylvania Transportation Authority 26 Frankford Transportation Center - Main Dropoff - Chelten Av & Morris St - Mbns",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "26",
+    "route": "bus",
+    "to": "Chelten Av & Morris St - Mbns",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5749261,
+  "tags": {
+    "fixme": "verify route at Plymouth Meeting Mall",
+    "name": "SEPTA 27 (Plymouth Meeting Mall to Broad-Carpenter)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "27",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5749347,
+  "tags": {
+    "from": "Torresdale Av & Cottman Av Loop",
+    "name": "Fern Rock Transportation Center to Torresdale-Cottman",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "28",
+    "route": "bus",
+    "to": "Fern Rock Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5749348,
+  "tags": {
+    "name": "SEPTA 28 (Fern Rock Transportation Center to Torresdale-Cottman)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "28",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5749389,
+  "tags": {
+    "from": "Pier 70 Walmart & Home Depot",
+    "name": "Pier 70 to 33rd-Dickinson",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "29",
+    "route": "bus",
+    "to": "33rd St & Dickinson St Loop",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5749390,
+  "tags": {
+    "name": "SEPTA 29 (33rd-Dickinson to Pier 70)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "29",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5752706,
+  "tags": {
+    "from": "30th St & Market St - Mbns",
+    "name": "Amtrak 30th Street Station to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "30",
+    "route": "bus",
+    "to": "69th St Transportation Center North Terminal",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5752707,
+  "tags": {
+    "fixme": "verify that some trips go to the south terminal at 69th",
+    "name": "SEPTA 30 (Amtrak 30th Street Station to 69th Street Transportation Center)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "30",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5759775,
+  "tags": {
+    "name": "SEPTA 31 (City Hall to 76th-City)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "31",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5759776,
+  "tags": {
+    "from": "76th St & City Av - FS",
+    "name": "City Hall to 76th-City",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "31",
+    "route": "bus",
+    "to": "15th St & Ranstead St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5762080,
+  "tags": {
+    "from": "Lyceum Av & Ridge Av - Fs",
+    "name": "Broad-Carpenter to Ridge-Lyceum",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "32",
+    "route": "bus",
+    "to": "Broad St & Carpenter St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5762081,
+  "tags": {
+    "name": "SEPTA 32 (Broad-Carpenter to Ridge-Lyceum)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "32",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5762254,
+  "tags": {
+    "name": "SEPTA 37 (Broad-Snyder to Chester Transportation Center)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "37",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5762255,
+  "tags": {
+    "from": "Chester Transportation Center",
+    "name": "Chester Transportation Center to Broad-Snyder",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "37",
+    "route": "bus",
+    "to": "Broad St & Snyder Av",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5765007,
+  "tags": {
+    "name": "SEPTA 38 (5th-Market to Wissahickon Transportation Center)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "38",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5765008,
+  "tags": {
+    "from": "Wissahickon Transportation Center - Onsite",
+    "name": "5th-Market to Wissahickon Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "38",
+    "route": "bus",
+    "to": "5th St & Market St - Fs",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5809304,
+  "tags": {
+    "name": "SEPTA 39 (33rd-Dauphin to Richmond-Cumberland)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "39",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5809305,
+  "tags": {
+    "from": "33rd St & Dauphin St Loop",
+    "name": "Richmond-Cumberland to 33rd-Dauphin",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "39",
+    "route": "bus",
+    "to": "Cumberland St & Aramingo Av",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5809474,
+  "tags": {
+    "name": "SEPTA 42 (Wycombe or 61st-Pine to Penn's Landing)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "42",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5809475,
+  "tags": {
+    "from": "Walnut St & 5th St - Fs",
+    "name": "Penn's Landing to Wycombe",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "42",
+    "route": "bus",
+    "to": "Wycombe Loop",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5813261,
+  "tags": {
+    "from": "50th & Parkside Loop",
+    "name": "Richmond-Cumberland to 50th-Parkside",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "43",
+    "route": "bus",
+    "to": "Cumberland St & Richmond St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5813262,
+  "tags": {
+    "name": "SEPTA 43 (Richmond-Cumberland to 50th-Parkside)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "43",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5813366,
+  "tags": {
+    "from": "Youngs Ford Rd & Righters Mill Rd",
+    "name": "5th-Market to Ardmore",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "44",
+    "route": "bus",
+    "to": "5th St & Market St - Fs",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 5813367,
+  "tags": {
+    "name": "SEPTA 44 (5th-Market to Ardmore)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "44",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 7516201,
+  "tags": {
+    "name": "SEPTA 55 (Doylestown and Willow Grove to Olney Transportation Center)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "55",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 7516202,
+  "tags": {
+    "from": "Willow Grove Park Mall",
+    "name": "Doylestown and Willow Grove to Olney Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "55",
+    "route": "bus",
+    "to": "Olney Transportation Center - Onsit",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 7940933,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "West Trenton",
+    "name": "SEPTA West Trenton Line: West Trenton → Center City",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R3",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "WTR",
+    "route": "train",
+    "to": "University City",
+    "type": "route",
+    "wikidata": "Q7986701",
+    "wikipedia": "en:West Trenton Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 7942748,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Philadelphia 30th Street",
+    "name": "SEPTA Lansdale/Doylestown Line: Center City → Doylestown",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R5",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "LAN",
+    "route": "train",
+    "to": "Doylestown",
+    "type": "route",
+    "wikidata": "Q6487336",
+    "wikipedia": "en:Lansdale/Doylestown Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 7942749,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Doylestown",
+    "name": "SEPTA Lansdale/Doylestown Line: Doylestown → Center City",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R5",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "LAN",
+    "route": "train",
+    "to": "Philadelphia 30th Street",
+    "type": "route",
+    "wikidata": "Q6487336",
+    "wikipedia": "en:Lansdale/Doylestown Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 7942750,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Philadelphia 30th Street",
+    "name": "SEPTA Fox Chase Line: Center City → Fox Chase",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R8",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "FOX",
+    "route": "train",
+    "to": "Fox Chase",
+    "type": "route",
+    "wikidata": "Q8565193",
+    "wikipedia": "en:Fox Chase Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 7942751,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Fox Chase",
+    "name": "SEPTA Fox Chase Line: Fox Chase → Center City",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R8",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "FOX",
+    "route": "train",
+    "to": "Philadelphia 30th Street",
+    "type": "route",
+    "wikidata": "Q8565193",
+    "wikipedia": "en:Fox Chase Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 7942752,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "University City",
+    "name": "SEPTA Warminster Line: Center City → Warminster",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R2",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "WAR",
+    "route": "train",
+    "to": "Warminster",
+    "type": "route",
+    "wikidata": "Q7969637",
+    "wikipedia": "en:Warminster Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 7942753,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Warminster",
+    "name": "SEPTA Warminster Line: Warminster → Center City",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R2",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "WAR",
+    "route": "train",
+    "to": "University City",
+    "type": "route",
+    "wikidata": "Q7969637",
+    "wikipedia": "en:Warminster Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 8252232,
+  "tags": {
+    "fixme": "how does it serve the Philly Greyhound station eastbound??",
+    "from": "Cape May",
+    "name": "NJ Transit 316: NTJB - 316",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "316",
+    "route": "bus",
+    "to": "Philadelphia",
+    "type": "route",
+    "via": "Wildwood"
+  }
+},
+{
+  "type": "relation",
+  "id": 8252233,
+  "tags": {
+    "name": "NJTB - 317",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "317",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8252234,
+  "tags": {
+    "from": "Cape May",
+    "name": "NJTB - 315",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "315",
+    "route": "bus",
+    "to": "Philadelphia",
+    "type": "route",
+    "via": "Wildwood"
+  }
+},
+{
+  "type": "relation",
+  "id": 8252235,
+  "tags": {
+    "from": "Cape May",
+    "name": "NJTB - 313",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "313",
+    "route": "bus",
+    "to": "Philadelphia",
+    "type": "route",
+    "via": "Wildwood"
+  }
+},
+{
+  "type": "relation",
+  "id": 8262569,
+  "tags": {
+    "from": "20th St & Johnston St",
+    "name": "SEPTA 2 (20th-Johnston to Wayne Junction)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "2",
+    "route": "bus",
+    "to": "Wayne Junction Station",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8262570,
+  "tags": {
+    "from": "Wayne Junction Station",
+    "name": "SEPTA 2 (Wayne Junction to 20th-Johnston)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "2",
+    "route": "bus",
+    "to": "20th St & Johnston St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8262571,
+  "tags": {
+    "from": "Byberry East Industrial Park",
+    "name": "SEPTA 1 (Byberry East Industrial Park to 54th-City)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "1",
+    "route": "bus",
+    "to": "54th St & City Av",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8262572,
+  "tags": {
+    "from": "54th St & City Av",
+    "name": "SEPTA 1 (54th-City to Byberry East Industrial Park)",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "1",
+    "route": "bus",
+    "to": "Byberry East Industrial Park",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8262654,
+  "tags": {
+    "name": "NJTB - 402",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "402",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8262655,
+  "tags": {
+    "name": "NJTB - 401",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "operator": "New Jersey Transit",
+    "ref": "401",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8262656,
+  "tags": {
+    "fixme": "route at Camden County College needs verification",
+    "name": "NJTB - 400",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "400",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8262715,
+  "tags": {
+    "name": "NJTB - 405",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "405",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8262716,
+  "tags": {
+    "name": "NJTB - 404",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "404",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8262717,
+  "tags": {
+    "fixme": "route at Camden County College needs verification",
+    "name": "NJTB - 403",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "403",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8265170,
+  "tags": {
+    "name": "NJTB - 412",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "412",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8265171,
+  "tags": {
+    "name": "NJTB - 410",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "operator": "New Jersey Transit",
+    "ref": "410",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8265172,
+  "tags": {
+    "fixme": "verify northbound route at Moorestown Mall and in Trenton",
+    "name": "NJTB - 418",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "418",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8265173,
+  "tags": {
+    "name": "NJTB - 409",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "409",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8265174,
+  "tags": {
+    "fixme": "how does the Pitman express variant go?",
+    "name": "NJTB - 408",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "operator": "New Jersey Transit",
+    "ref": "408",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8265175,
+  "tags": {
+    "name": "NJTB - 407",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "407",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8265176,
+  "tags": {
+    "fixme": "schedule is unclear about Perina loop",
+    "name": "NJTB - 406",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "406",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8266045,
+  "tags": {
+    "name": "NJTB - 419",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "419",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8266046,
+  "tags": {
+    "fixme": "reroute to correct place (atlantic city, per https://content.njtransit.com/sites/default/files/bus_schedules/T1414.pdf)",
+    "name": "NJTB - 555",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "555",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8266047,
+  "tags": {
+    "fixme": "Reroute to Mt. Holly as per https://content.njtransit.com/sites/default/files/bus_schedules/T1414.pdf",
+    "name": "NJTB - 417",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "417",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8266048,
+  "tags": {
+    "name": "NJTB - 414",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "414",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8266049,
+  "tags": {
+    "name": "NJTB - 413",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "413",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8268430,
+  "tags": {
+    "name": "NJTB - 457",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "457",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8268432,
+  "tags": {
+    "name": "NJTB - 451",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "451",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8268433,
+  "tags": {
+    "name": "NJTB - 453",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "453",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8268434,
+  "tags": {
+    "name": "NJTB - 452",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "452",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8268435,
+  "tags": {
+    "name": "NJTB - 450",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "450",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8269728,
+  "tags": {
+    "name": "NJTB - 551",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "ref": "551",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8705768,
+  "tags": {
+    "from": "Richmond St & Westmoreland St",
+    "name": "Richmond-Westmoreland",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "15B",
+    "route": "bus",
+    "to": "Front St & Girard Av",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8705869,
+  "tags": {
+    "from": "Broad St & Oregon Av",
+    "name": "Broad-Oregon to Center City",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "45",
+    "route": "bus",
+    "to": "12th St & Vine St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8708357,
+  "tags": {
+    "fixme": "verify route",
+    "name": "SEPTA 36B",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "36B",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8710019,
+  "tags": {
+    "from": "Sedgwick St & Wayne Av Loop",
+    "name": "Wayne-Carpenter to Broad-Hunting Park or G-Hunting Park",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "53",
+    "route": "bus",
+    "to": "G St & Hunting Park Av - 2 Mbfs",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8710020,
+  "tags": {
+    "fixme": "verify route at Philadelphia Mills",
+    "from": "Frankford Transportation Center - Rts 20 & 50",
+    "name": "Parx Casino via Philadelphia Mills to Frankford Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "50",
+    "route": "bus",
+    "to": "Parx Casino",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8710021,
+  "tags": {
+    "from": "Front St & Market St Loop",
+    "name": "Front-Market to 27th-Allegheny",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "48",
+    "route": "bus",
+    "to": "27th St & Allegheny Av",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8710022,
+  "tags": {
+    "from": "Whitman Plaza",
+    "name": "Spring Garden via 9th Street",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "2",
+    "ref": "47M",
+    "route": "bus",
+    "to": "7th-Spring Garden",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8710023,
+  "tags": {
+    "fixme": "verify direction of short turn loop",
+    "from": "Malvern Av & 63rd St Loop - 2 Onsite",
+    "name": "58th-Baltimore to 63rd-Malvern",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "46",
+    "route": "bus",
+    "to": "58th St & Ellsworth St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8710114,
+  "tags": {
+    "from": "Fern Rock Transportation Center",
+    "name": "Whitman Plaza to Rising Sun-Olney or Fern Rock Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "57",
+    "route": "bus",
+    "to": "Whitman Plaza - 2",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8710115,
+  "tags": {
+    "fixme": "verify route at Bakers Centre",
+    "from": "Torresdale Av & Cottman Av Loop",
+    "name": "23rd-Venango or Bakers Centre to Torresdale-Cottman",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "56",
+    "route": "bus",
+    "to": "23rd St & Venango St Loop",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8710116,
+  "tags": {
+    "from": "Cambria St & Richmond St",
+    "name": "Richmond-Cambria to 33rd-Dauphin",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "54",
+    "route": "bus",
+    "to": "33rd St & Dauphin St Loop",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713721,
+  "tags": {
+    "from": "Philadelphia Mills and Bustleton",
+    "name": "Philadelphia Mills and Bustleton to Frankford Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "67",
+    "route": "bus",
+    "to": "Frankford Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713722,
+  "tags": {
+    "from": "Frankford Transportation Center",
+    "name": "Frankford Transportation Center to Frankford-Knights",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "66",
+    "route": "trolleybus",
+    "to": "Frankford-Knights",
+    "type": "route",
+    "wikidata": "Q7389792",
+    "wikipedia": "en:SEPTA Route 66"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713723,
+  "tags": {
+    "fixme": "verify that some trips go to (not just from) the south terminal at 69th",
+    "from": "Germantown-Chelten",
+    "name": "Germantown-Chelten to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "65",
+    "route": "bus",
+    "to": "69th Street Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713724,
+  "tags": {
+    "fixme": "verify direction of short turn loop",
+    "from": "50th & Parkside Loop",
+    "name": "50th-Parkside to Pier 70",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "64",
+    "route": "bus",
+    "to": "Pier 70 Walmart & Home Depot",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713725,
+  "tags": {
+    "from": "Wissahickon Av & Cathedral Rd - FS",
+    "name": "9th-Market to Andorra",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "62",
+    "route": "bus",
+    "to": "8th St & Market St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713726,
+  "tags": {
+    "from": "Flat Rock Rd & Container Loop",
+    "name": "9th-Market to Manayunk",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "61",
+    "route": "bus",
+    "to": "9th St & Cuthbert St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713727,
+  "tags": {
+    "from": "Richmond St & Westmoreland St Loop - Temporary",
+    "name": "35th-Allegheny to Richmond-Westmoreland",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "60",
+    "route": "bus",
+    "to": "35th St & Allegheny Av Loop",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713728,
+  "tags": {
+    "from": "Arrott Transportation Center",
+    "name": "Castor-Bustleton to Arrott Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "59",
+    "route": "trolleybus",
+    "to": "Bells Corner Loop",
+    "type": "route",
+    "wikidata": "Q7389790",
+    "wikipedia": "en:SEPTA Route 59"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713814,
+  "tags": {
+    "from": "Wayne Junction",
+    "name": "Wayne Junction to Arrott Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "75",
+    "route": "trolleybus",
+    "to": "Arrott Transportation Center",
+    "type": "route",
+    "wikidata": "Q7389794",
+    "wikipedia": "en:SEPTA Route 75"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713815,
+  "tags": {
+    "from": "Frankford Transportation Center",
+    "name": "Frankford Transportation Center to Richmond-Westmoreland",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "73",
+    "route": "bus",
+    "to": "Richmond-Westmoreland",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713816,
+  "tags": {
+    "from": "Frankford-Gregg and Torresdale-Cottman",
+    "name": "Frankford-Gregg and Torresdale-Cottman to Fern Rock Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "70",
+    "route": "bus",
+    "to": "Torresdale-Cottman to Fern Rock Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713817,
+  "tags": {
+    "from": "Broad-Oregon",
+    "name": "Broad-Oregon to UPS or 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "68",
+    "route": "bus",
+    "to": "UPS or 69th Street Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713945,
+  "tags": {
+    "from": "Arrott Transportation Center",
+    "name": "Front-Dauphin to Arrott Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "89",
+    "route": "bus",
+    "to": "Dauphin St & Front St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713954,
+  "tags": {
+    "from": "Frankford Transportation Center - Rt 88",
+    "name": "Bethayres and Holme-Pennypack to Frankford Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "88",
+    "route": "bus",
+    "to": "Frankford Av & Gregg St Loop & Huntingdon Pk & Holy Redeemer Hosp - Fs",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713955,
+  "tags": {
+    "from": "Frankford Transportation Center - Rt 84",
+    "name": "Bustleton-County Line and Philadelphia Mills to Frankford Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "84",
+    "route": "bus",
+    "to": "Philadelphia Mills & Marshalls & County Line Rd & Bustleton Av - FS",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713956,
+  "tags": {
+    "from": "Electronic Dr & Ups",
+    "name": "Express Horsham to Olney Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "80",
+    "route": "bus",
+    "to": "Olney Transportation Center - Onsit",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713957,
+  "tags": {
+    "from": "Columbus Commons",
+    "name": "Columbus Commons to 29th-Snyder",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "79",
+    "route": "bus",
+    "to": "29th-Snyder",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713958,
+  "tags": {
+    "from": "Express Cornwells Heights",
+    "name": "Express Cornwells Heights to Center City",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "78",
+    "route": "bus",
+    "to": "Center City",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8713959,
+  "tags": {
+    "from": "Roosevelt-St. Vincent",
+    "name": "Roosevelt-St. Vincent to Chestnut Hill",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "77",
+    "route": "bus",
+    "to": "Chestnut Hill",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8715499,
+  "tags": {
+    "from": "Broad-Erie",
+    "name": "Broad-Erie to Cheltenham-Ogontz",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "XH",
+    "route": "bus",
+    "to": "Cheltenham-Ogontz",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8715500,
+  "tags": {
+    "from": "Broad-Erie",
+    "name": "Broad-Erie to Cheltenham-Ogontz",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "H",
+    "route": "bus",
+    "to": "Cheltenham-Ogontz",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8715501,
+  "tags": {
+    "from": "Overbrook and Lankenau Med. Cntr",
+    "name": "Overbrook and Lankenau Med. Cntr. to Columbus Commons or Food Distribution Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "G",
+    "route": "bus",
+    "to": "to Columbus Commons or Food Distribution Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8718007,
+  "tags": {
+    "from": "Roosevelt Blvd.",
+    "name": "Boulevard Direct: Roosevelt Blvd. between FTC & Neshaminy Mall",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "BLVDDIR",
+    "route": "bus",
+    "to": "FTC & Neshaminy Mall",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8718008,
+  "tags": {
+    "from": "JFK Blvd & 30th St",
+    "name": "Loop through University City",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "LUCYGR",
+    "route": "bus",
+    "to": "JFK Blvd & 30th St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8718009,
+  "tags": {
+    "from": "JFK Blvd & 30th St",
+    "name": "Loop through University City",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "LUCYGO",
+    "route": "bus",
+    "to": "JFK Blvd & 30th St",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8718010,
+  "tags": {
+    "from": "Henry-Midvale and Wissahickon Transportation Center",
+    "name": "Henry-Midvale and Wissahickon Transportation Center to Frankford Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "R",
+    "route": "bus",
+    "to": "Frankford Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8718011,
+  "tags": {
+    "from": "Ridge-Midvale",
+    "name": "Ridge-Midvale to Arrott Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "K",
+    "route": "bus",
+    "to": "Arrott Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8718012,
+  "tags": {
+    "from": "Chelten-Wissahickon",
+    "name": "Chelten-Wissahickon to Richmond-Orthodox",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "J",
+    "route": "bus",
+    "to": "Richmond-Orthodox",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8721757,
+  "tags": {
+    "from": "Airport and Airport Business Center",
+    "name": "Airport and Airport Business Center to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "108",
+    "route": "bus",
+    "to": "69th Street Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8721758,
+  "tags": {
+    "fixme": "do normal inbound trips use Burmont-Dennison-Shadeland? outbound this is a special variant",
+    "from": "Lawrence Park",
+    "name": "Lawrence Park to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "107",
+    "route": "bus",
+    "to": "69th Street Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8721759,
+  "tags": {
+    "from": "Ardmore and Paoli",
+    "name": "Ardmore and Paoli to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "106",
+    "route": "bus",
+    "to": "69th Street Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8721760,
+  "tags": {
+    "from": "Rosemont",
+    "name": "Rosemont to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "105",
+    "route": "bus",
+    "to": "69th Street Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8721761,
+  "tags": {
+    "fixme": "verify that some trips go to (not just from) the south terminal at 69th",
+    "from": "West Chester University",
+    "name": "West Chester University to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "104",
+    "route": "bus",
+    "to": "69th Street Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8721762,
+  "tags": {
+    "from": "Ardmore",
+    "name": "Ardmore to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "103",
+    "route": "bus",
+    "to": "69th Street Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8722096,
+  "tags": {
+    "from": "Tri-State Mall and Darby Transportation Center",
+    "name": "Tri-State Mall and Darby Transportation Center to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "113",
+    "route": "bus",
+    "to": "69th Street Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8722097,
+  "tags": {
+    "from": "Delaware County Community College",
+    "name": "Delaware County Community College to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "112",
+    "route": "bus",
+    "to": "69th Street Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8722098,
+  "tags": {
+    "fixme": "how do \"B\" trips serve Granite Run?",
+    "from": "Chadds Ford and Penn State",
+    "name": "Chadds Ford and Penn State to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "111",
+    "route": "bus",
+    "to": "69th Street Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8722099,
+  "tags": {
+    "from": "Penn State and Springfield Mall",
+    "name": "Penn State and Springfield Mall to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "110",
+    "route": "bus",
+    "to": "69th Street Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8722100,
+  "tags": {
+    "fixme": "verify that some trips go to (not just from) the south terminal at 69th",
+    "from": "Chester Transportation Center",
+    "name": "Chester Transportation Center to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "109",
+    "route": "bus",
+    "to": "69th Street Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8722241,
+  "tags": {
+    "from": "Valley Forge and King of Prussia",
+    "name": "Valley Forge and King of Prussia to 13th-Market",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "125",
+    "route": "bus",
+    "to": "13th-Market",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8722242,
+  "tags": {
+    "from": "King of Prussia",
+    "name": "King of Prussia to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "123",
+    "route": "bus",
+    "to": "69th Street Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8722243,
+  "tags": {
+    "fixme": "verify that some trips go to (not just from) the south terminal at 69th",
+    "from": "Cheyney University",
+    "name": "Cheyney University to 69th Street TC",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "120",
+    "route": "bus",
+    "to": "69th Street TC",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8722247,
+  "tags": {
+    "fixme": "the order of Delmar Village in the schedule seems off",
+    "from": "Delaware County Community College",
+    "name": "Delaware County Community College to Airport",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "115",
+    "route": "bus",
+    "to": "Airport",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8722248,
+  "tags": {
+    "from": "Granite Run Mall and I-95 Industrial Park",
+    "name": "Granite Run Mall and I-95 Industrial Park to Darby Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "114",
+    "route": "bus",
+    "to": "Darby Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8722297,
+  "tags": {
+    "from": "Lawrence Park",
+    "name": "Lawrence Park to 69th Street Transportation Center",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "126",
+    "route": "bus",
+    "to": "69th Street Transportation Center",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8730414,
+  "tags": {
+    "fixme": "verify details",
+    "name": "SEPTA Broad Street Line Owl Bus",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "BSO",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 8730415,
+  "tags": {
+    "fixme": "delete, as this mirrors a NJT route (414?) and there is no way septa runs this (not even close to the MFL)",
+    "name": "SEPTA Market-Frankford Line Owl Bus",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "public_transport:version": "1",
+    "ref": "MFO",
+    "route": "bus",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 9796293,
+  "tags": {
+    "from": "Washington Union Station",
+    "name": "Amtrak Acela: Washington => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "2248;2250;2252;2254;2256",
+    "type": "route",
+    "via": "BWI Marshall Thurgood Airport;Metropark;Newark Penn Station;New Haven Union Station"
+  }
+},
+{
+  "type": "relation",
+  "id": 9796352,
+  "tags": {
+    "from": "Boston South Station",
+    "name": "Amtrak Acela: Boston => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "2249;2251;2253;2255;2257;2259",
+    "type": "route",
+    "via": "New Haven Union Station;Newark Penn Station;Metropark;BWI Marshall Thurgood Airport"
+  }
+},
+{
+  "type": "relation",
+  "id": 11735653,
+  "tags": {
+    "from": "Richmond St & Westmoreland St Loop - Temporary",
+    "name": "Richmond-Westmoreland",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "ref": "15",
+    "route": "bus",
+    "to": "Richmond St & Westmoreland St Loop - Temporary View full schedule",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 11746680,
+  "tags": {
+    "fixme": "Invalid route detected\n\nI think this represents the 36 trolley route when bus replacement is used during tunnel work.\n\nhttps://www.septa.org/schedules/T5\nhttps://wwww.septa.org/news/septa-trolley-tunnel-to-close-for-2024-trolley-tunnel-blitz-july-12-29/",
+    "from": "13th St Trolley Station",
+    "name": "13th-Market",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "ref": "36B",
+    "route": "bus",
+    "to": "Island Av & 80th St Eastwick Loop",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 11757030,
+  "tags": {
+    "from": "33rd St & Dauphin St",
+    "name": "33rd-Dauphin to 29th-Snyder",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "network:wikipedia": "en:SEPTA",
+    "operator": "Southeastern Pennsylvania Transportation Authority",
+    "ref": "49",
+    "route": "bus",
+    "to": "Vare Av & Snyder Av",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 11913832,
+  "tags": {
+    "colour": "#FF9933",
+    "from": "New York Penn Station",
+    "name": "Amtrak Pennsylvanian: New York => Pittsburgh",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Pennsylvanian",
+    "route": "train",
+    "service": "long_distance",
+    "to": "Pittsburgh Union Station",
+    "trip_ref": "43",
+    "type": "route",
+    "website": "https://www.amtrak.com/",
+    "wikidata": "Q654593",
+    "wikipedia": "en:Pennsylvanian (train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 11914025,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "New York Penn Station",
+    "name": "Amtrak Keystone Service: New York => Harrisburg",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "Harrisburg",
+    "trip_ref": "647",
+    "type": "route",
+    "via": "Newark Liberty Airport;Exton;Middletown",
+    "website": "https://www.amtrak.com/",
+    "wikidata": "Q606691",
+    "wikipedia": "en:Keystone Service"
+  }
+},
+{
+  "type": "relation",
+  "id": 11914026,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "Philadelphia 30th Street Station",
+    "name": "Amtrak Keystone Service: Philadelphia => Harrisburg",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "Harrisburg",
+    "trip_ref": "615",
+    "type": "route",
+    "via": "Exton;Downingtown;Coatesville;Parkesburg;Mount Joy;Middletown",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11914027,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "New York Penn Station",
+    "name": "Amtrak Keystone Service: New York => Harrisburg",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "Harrisburg",
+    "trip_ref": "643;645",
+    "type": "route",
+    "via": "Exton;Downingtown;Coatesville;Parkesburg;Mount Joy;Middletown",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11914028,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "Philadelphia 30th Street Station",
+    "name": "Amtrak Keystone Service: Philadelphia => Harrisburg",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "Harrisburg",
+    "trip_ref": "601;605;611;619;661",
+    "type": "route",
+    "via": "Ardmore;Downingtown;Coatesville;Parkesburg;Mount Joy;Middletown",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11914029,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "Harrisburg",
+    "name": "Amtrak Keystone Service: Harrisburg => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "644;648",
+    "type": "route",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11914031,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "Harrisburg",
+    "name": "Amtrak Keystone Service: Harrisburg => Philadelphia",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "Philadelphia 30th Street Station",
+    "trip_ref": "620;622",
+    "type": "route",
+    "via": "Middletown;Mount Joy;Parkesburg;Downingtown;Exton",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11914032,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "Harrisburg",
+    "name": "Amtrak Keystone Service: Harrisburg => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "600;642;664",
+    "type": "route",
+    "via": "Middletown;Mount Joy;Parkesburg;Coatesville;Downingtown;Exton",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11914033,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "Harrisburg",
+    "name": "Amtrak Keystone Service: Harrisburg => Philadelphia",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "Philadelphia 30th Street Station",
+    "trip_ref": "618",
+    "type": "route",
+    "via": "Middletown;Parkesburg;Downingtown;Exton;Ardmore",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11914034,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "Harrisburg",
+    "name": "Amtrak Keystone Service: Harrisburg => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "650",
+    "type": "route",
+    "via": "Middletown;Mount Joy;Downingtown;Exton;Ardmore",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11914036,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "Harrisburg",
+    "name": "Amtrak Keystone Service: Harrisburg => Philadelphia",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "Philadelphia 30th Street Station",
+    "trip_ref": "610;612;662;674",
+    "type": "route",
+    "via": "Middletown;Mount Joy;Parkesburg;Coatesville;Downingtown;Exton;Ardmore",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11914037,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "Harrisburg",
+    "name": "Amtrak Keystone Service: Harrisburg => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "652",
+    "type": "route",
+    "via": "Mount Joy;Parkesburg;Downingtown;Exton;Ardmore;Princeton Junction;New Brunswick;Metropark",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11914038,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "Harrisburg",
+    "name": "Amtrak Keystone Service: Harrisburg => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "660",
+    "type": "route",
+    "via": "Middletown;Mount Joy;Parkesburg;Coatesville;Downingtown;Exton;Ardmore;Princeton Junction;Newark Liberty Airport",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11914039,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "Harrisburg",
+    "name": "Amtrak Keystone Service: Harrisburg => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "654;656;662;666;670;672",
+    "type": "route",
+    "via": "Middletown;Mount Joy;Parkesburg;Coatesville;Downingtown;Exton;Ardmore",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11914040,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "New York Penn Station",
+    "name": "Amtrak Keystone Service: New York => Harrisburg",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "Harrisburg",
+    "trip_ref": "641",
+    "type": "route",
+    "via": "Princeton Junction;Exton;Downingtown;Coatesville;Parkesburg;Mount Joy;Middletown",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11914041,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "New York Penn Station",
+    "name": "Amtrak Keystone Service: New York => Harrisburg",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "Harrisburg",
+    "trip_ref": "653",
+    "type": "route",
+    "via": "North Philadelphia;Ardmore;Exton;Downingtown;Coatesville;Parkesburg;Mount Joy;Middletown",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11921087,
+  "tags": {
+    "colour": "sienna",
+    "from": "Saint Albans",
+    "name": "Amtrak Vermonter: Saint Albans => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Vermonter",
+    "route": "train",
+    "service": "long_distance",
+    "to": "Washington Union Station",
+    "trip_ref": "55",
+    "type": "route",
+    "website": "https://www.amtrak.com/",
+    "wikidata": "Q1412872",
+    "wikipedia": "en:Vermonter (train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 11960995,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "New York Penn Station",
+    "name": "Amtrak Keystone Service: New York => Harrisburg",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "Harrisburg",
+    "trip_ref": "663",
+    "type": "route",
+    "via": "Princeton Junction;Ardmore;Exton;Downingtown;Coatesville;Parkesburg;Mount Joy;Middletown",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11960996,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "New York Penn Station",
+    "name": "Amtrak Keystone Service: New York => Harrisburg",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "Harrisburg",
+    "trip_ref": "651;661;665;667;669;671",
+    "type": "route",
+    "via": "Ardmore;Exton;Downingtown;Coatesville;Parkesburg;Mount Joy;Middletown",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 11961030,
+  "tags": {
+    "colour": "sienna",
+    "from": "Washington Union Station",
+    "name": "Amtrak Vermonter: Washington => Saint Albans",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Vermonter",
+    "route": "train",
+    "service": "long_distance",
+    "to": "Saint Albans",
+    "trip_ref": "54",
+    "type": "route",
+    "via": "Metropark",
+    "website": "https://www.amtrak.com/",
+    "wikidata": "Q1412872",
+    "wikipedia": "en:Vermonter (train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 11961031,
+  "tags": {
+    "colour": "sienna",
+    "from": "Saint Albans",
+    "name": "Amtrak Vermonter: Saint Albans => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Vermonter",
+    "route": "train",
+    "service": "long_distance",
+    "to": "Washington Union Station",
+    "trip_ref": "57",
+    "type": "route",
+    "via": "Metropark",
+    "website": "https://www.amtrak.com/",
+    "wikidata": "Q1412872",
+    "wikipedia": "en:Vermonter (train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 11961666,
+  "tags": {
+    "from": "Washington Union Station",
+    "name": "Amtrak Acela: Washington => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "2218;2222;2224",
+    "type": "route",
+    "via": "BWI Marshall Thurgood Airport;Metropark;Newark Penn Station"
+  }
+},
+{
+  "type": "relation",
+  "id": 11961667,
+  "tags": {
+    "from": "Washington Union Station",
+    "name": "Amtrak Acela: Washington => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "2126",
+    "type": "route",
+    "via": "BWI Marshall Thurgood Airport;Trenton;Newark Penn Station"
+  }
+},
+{
+  "type": "relation",
+  "id": 11961668,
+  "tags": {
+    "from": "New York Penn Station",
+    "name": "Amtrak Acela: New York => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "2203;2205;2213",
+    "type": "route",
+    "via": "Newark Penn Station;Metropark;BWI Marshall Thurgood Airport"
+  }
+},
+{
+  "type": "relation",
+  "id": 11961669,
+  "tags": {
+    "from": "New York Penn Station",
+    "name": "Amtrak Acela: New York => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "2103",
+    "type": "route",
+    "via": "Newark Penn Station;Metropark;Trenton"
+  }
+},
+{
+  "type": "relation",
+  "id": 11961670,
+  "tags": {
+    "from": "Boston South Station",
+    "name": "Amtrak Acela: Boston => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "2155;2173",
+    "type": "route",
+    "via": "New Haven Union Station;Newark Penn Station;Metropark"
+  }
+},
+{
+  "type": "relation",
+  "id": 11961671,
+  "tags": {
+    "from": "Boston South Station",
+    "name": "Amtrak Acela: Boston => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "2151;2159;2163;2169",
+    "type": "route",
+    "via": "New Haven Union Station;Newark Penn Station;BWI Marshall Thurgood Airport"
+  }
+},
+{
+  "type": "relation",
+  "id": 11961672,
+  "tags": {
+    "from": "Washington Union Station",
+    "name": "Amtrak Acela: Washington => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "2170",
+    "type": "route",
+    "via": "BWI Marshall Thurgood Airport;Newark Penn Station"
+  }
+},
+{
+  "type": "relation",
+  "id": 11961673,
+  "tags": {
+    "from": "Washington Union Station",
+    "name": "Amtrak Acela: Washington => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "2152;2164;2172",
+    "type": "route",
+    "via": "Newark Penn Station;New Haven Union Station"
+  }
+},
+{
+  "type": "relation",
+  "id": 11961674,
+  "tags": {
+    "from": "Washington Union Station",
+    "name": "Amtrak Acela: Washington => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "2154",
+    "type": "route",
+    "via": "BWI Marshall Thurgood Airport;Trenton;Newark Penn Station;New Haven Union Station"
+  }
+},
+{
+  "type": "relation",
+  "id": 11976779,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => Springfield",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Springfield",
+    "trip_ref": "148",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11976780,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "122",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11976781,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => Springfield",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Springfield",
+    "trip_ref": "140",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11976782,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Springfield",
+    "name": "Amtrak Northeast Regional: Springfield => Norfolk",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Norfolk",
+    "trip_ref": "157",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11976783,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Springfield",
+    "name": "Amtrak Northeast Regional: Springfield => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "141",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977187,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Roanoke",
+    "name": "Amtrak Northeast Regional: Roanoke => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "156",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977188,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Roanoke",
+    "name": "Amtrak Northeast Regional: Roanoke => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "176",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977189,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Roanoke",
+    "name": "Amtrak Northeast Regional: Roanoke => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "66",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977190,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Newport News",
+    "name": "Amtrak Northeast Regional: Newport News => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "96;194",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977191,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Newport News",
+    "name": "Amtrak Northeast Regional: Newport News => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "174",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977192,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Norfolk",
+    "name": "Amtrak Northeast Regional: Norfolk => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "84",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977193,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Norfolk",
+    "name": "Amtrak Northeast Regional: Norfolk => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "94",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977194,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Norfolk",
+    "name": "Amtrak Northeast Regional: Norfolk => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "88",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977195,
+  "tags": {
+    "colour": "chocolate",
+    "from": "New York Penn Station",
+    "name": "Amtrak Northeast Regional: New York => Roanoke",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Roanoke",
+    "trip_ref": "145",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977196,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Roanoke",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Roanoke",
+    "trip_ref": "171",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977197,
+  "tags": {
+    "colour": "chocolate",
+    "from": "New York Penn Station",
+    "name": "Amtrak Northeast Regional: New York => Newport News",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Newport News",
+    "trip_ref": "125",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977198,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Newport News",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Newport News",
+    "trip_ref": "65;67",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977199,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Newport News",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Newport News",
+    "trip_ref": "99",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977200,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Norfolk",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Norfolk",
+    "trip_ref": "87",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977201,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Norfolk",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Norfolk",
+    "trip_ref": "93",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977831,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "178",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977832,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "172",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977833,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "184",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977834,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "168",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977835,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "166",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977836,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Richmond Main Street",
+    "name": "Amtrak Northeast Regional: Richmond => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "164",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977837,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "162",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977838,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Richmond Main Street",
+    "name": "Amtrak Northeast Regional: Richmond => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "86",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977839,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Richmond",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Richmond Main Street",
+    "trip_ref": "195",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977840,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "175",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977841,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "173",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977843,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "165",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977844,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "161",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977845,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "139",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977846,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "137",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977847,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "135",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977948,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "169",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977953,
+  "tags": {
+    "colour": "chocolate",
+    "from": "New York Penn Station",
+    "name": "Amtrak Northeast Regional: New York => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "193",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977954,
+  "tags": {
+    "colour": "chocolate",
+    "from": "New York Penn Station",
+    "name": "Amtrak Northeast Regional: New York => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "129",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977955,
+  "tags": {
+    "colour": "chocolate",
+    "from": "New York Penn Station",
+    "name": "Amtrak Northeast Regional: New York => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "155;183",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977956,
+  "tags": {
+    "colour": "chocolate",
+    "from": "New York Penn Station",
+    "name": "Amtrak Northeast Regional: New York => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "143;159;189",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977957,
+  "tags": {
+    "colour": "chocolate",
+    "from": "New York Penn Station",
+    "name": "Amtrak Northeast Regional: New York => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "121",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977958,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "134",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977959,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "126;146;182",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977960,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "180",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977961,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "192;196",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11977962,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Norfolk",
+    "name": "Amtrak Northeast Regional: Norfolk => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "138",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 11996020,
+  "tags": {
+    "colour": "skyblue",
+    "from": "Charlotte",
+    "name": "Amtrak Carolinian: Charlotte => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "operator": "Amtrak",
+    "passenger": "national",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Carolinian",
+    "route": "train",
+    "service": "long_distance",
+    "to": "New York Penn Station",
+    "trip_ref": "80",
+    "type": "route",
+    "website": "https://www.amtrak.com/",
+    "wikidata": "Q283663",
+    "wikipedia": "en:Carolinian (train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 12006219,
+  "tags": {
+    "colour": "deepskyblue",
+    "from": "Savannah",
+    "name": "Amtrak Palmetto: Savannah => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "operator": "Amtrak",
+    "passenger": "national",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Palmetto",
+    "route": "train",
+    "service": "long_distance",
+    "to": "New York Penn Station",
+    "trip_ref": "90",
+    "type": "route",
+    "website": "https://www.amtrak.com/",
+    "wikidata": "Q944742",
+    "wikipedia": "en:Palmetto (train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 12009839,
+  "tags": {
+    "colour": "mediumblue",
+    "from": "Miami",
+    "name": "Amtrak Silver Meteor: Miami => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "national",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Silver Meteor",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "98",
+    "type": "route",
+    "via": "Washington, DC",
+    "wikidata": "Q389948",
+    "wikipedia": "en:Silver Meteor"
+  }
+},
+{
+  "type": "relation",
+  "id": 12011066,
+  "tags": {
+    "colour": "#333366",
+    "from": "Miami",
+    "name": "Amtrak Silver Star: Miami => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "note": "The Capitol Limited and the Silver Star were temporary merged to create the Floridian on November 10, 2024.",
+    "operator": "Amtrak",
+    "passenger": "national",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Silver Star",
+    "route": "train",
+    "service": "night",
+    "to": "New York Penn Station",
+    "trip_ref": "92",
+    "type": "route",
+    "website": "https://www.amtrak.com/",
+    "wikidata": "Q665435",
+    "wikipedia": "en:Silver Star (Amtrak train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 12037189,
+  "tags": {
+    "colour": "#003399",
+    "from": "New York Penn Station",
+    "name": "Amtrak Cardinal: New York => Chicago",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "national",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Cardinal",
+    "route": "train",
+    "service": "night",
+    "to": "Chicago Union Station",
+    "trip_ref": "51",
+    "type": "route",
+    "wikidata": "Q858400",
+    "wikipedia": "en:Cardinal (train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 12041225,
+  "tags": {
+    "colour": "#000099",
+    "from": "New York Penn Station",
+    "name": "Amtrak Crescent: New York => New Orleans",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "operator": "Amtrak",
+    "passenger": "national",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Crescent",
+    "route": "train",
+    "service": "night",
+    "to": "New Orleans",
+    "trip_ref": "19",
+    "type": "route",
+    "wikidata": "Q756508",
+    "wikipedia": "en:Crescent (train)"
+  }
+},
+{
+  "type": "relation",
+  "id": 12347731,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "PHL Airport Terminals E & F",
+    "name": "SEPTA Airport Line: PHL Airport → Jefferson",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R1",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "AIR",
+    "route": "train",
+    "to": "Glenside",
+    "toilets": "Jefferson Station",
+    "type": "route",
+    "wikidata": "Q4698916",
+    "wikipedia": "en:Airport Line (SEPTA)"
+  }
+},
+{
+  "type": "relation",
+  "id": 12347905,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Temple University",
+    "name": "SEPTA Wilmington/Newark Line: Newark → Center City",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R2",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "1",
+    "ref": "WIL",
+    "route": "train",
+    "to": "Newark, Delaware",
+    "type": "route",
+    "wikidata": "Q8022734",
+    "wikipedia": "en:Wilmington/Newark Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 12577780,
+  "tags": {
+    "colour": "#015DAB",
+    "from": "Philadelphia 30th Street",
+    "name": "NJ Transit Atlantic City Line: Atlantic City => Philadelphia",
+    "network": "NJ Transit",
+    "network:short": "NJT",
+    "network:wikidata": "Q498553",
+    "network:wikipedia": "en:NJ Transit",
+    "operator": "New Jersey Transit",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "Atlantic City",
+    "route": "train",
+    "to": "Atlantic City",
+    "type": "route",
+    "website": "https://www.njtransit.com/",
+    "wikidata": "Q756350",
+    "wikipedia": "en:Atlantic City Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 12577781,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Wawa",
+    "name": "SEPTA Media/Wawa Line: Wawa → Center City",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R3",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "MED",
+    "route": "train",
+    "to": "Temple University",
+    "type": "route",
+    "wikidata": "Q6805374",
+    "wikipedia": "en:Media/Wawa Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 12580432,
+  "tags": {
+    "colour": "#4c748c",
+    "from": "Elm Street",
+    "name": "SEPTA Manayunk/Norristown Line: Norristown → Center City",
+    "network": "SEPTA",
+    "network:wikidata": "Q2037863",
+    "old_ref": "R6",
+    "operator": "SEPTA",
+    "passenger": "suburban",
+    "public_transport:version": "2",
+    "ref": "NOR",
+    "route": "train",
+    "to": "University City",
+    "type": "route",
+    "wikidata": "Q6747157",
+    "wikipedia": "en:Manayunk/Norristown Line"
+  }
+},
+{
+  "type": "relation",
+  "id": 14569293,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "Harrisburg",
+    "name": "Amtrak Keystone Service: Harrisburg => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "658",
+    "type": "route",
+    "via": "Middletown;Parkesburg;Downingtown;Exton;Ardmore",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 14569294,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "New York Penn Station",
+    "name": "Amtrak Keystone Service: New York => Harrisburg",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "Harrisburg",
+    "trip_ref": "649",
+    "type": "route",
+    "via": "Newark Liberty Airport;Cornwells Heights;North Philadelphia;Ardmore;Exton;Downingtown;Coatesville;Parkesburg;Mount Joy;Middletown",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 14569295,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "New York Penn Station",
+    "name": "Amtrak Keystone Service: New York => Harrisburg",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "Harrisburg",
+    "trip_ref": "657",
+    "type": "route",
+    "via": "Cornwells Heights;North Philadelphia;Ardmore;Exton;Downingtown;Coatesville;Parkesburg;Mount Joy;Middletown",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 14569296,
+  "tags": {
+    "colour": "#ffcc00",
+    "from": "New York Penn Station",
+    "name": "Amtrak Keystone Service: New York => Harrisburg",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "ref": "Keystone Service",
+    "route": "train",
+    "to": "Harrisburg",
+    "trip_ref": "609",
+    "type": "route",
+    "via": "Metropark;Exton;Downingtown;Coatesville;Parkesburg;Mount Joy;Middletown",
+    "website": "https://www.amtrak.com/"
+  }
+},
+{
+  "type": "relation",
+  "id": 14569819,
+  "tags": {
+    "from": "Boston South Station",
+    "name": "Amtrak Acela: Boston => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "2153;2167",
+    "type": "route",
+    "via": "New Haven Union Station"
+  }
+},
+{
+  "type": "relation",
+  "id": 14569820,
+  "tags": {
+    "from": "Washington Union Station",
+    "name": "Amtrak Acela: Washington => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "2160;2168",
+    "type": "route",
+    "via": "Metropark;Newark Penn Station;New Haven Union Station"
+  }
+},
+{
+  "type": "relation",
+  "id": 14569821,
+  "tags": {
+    "from": "Washington Union Station",
+    "name": "Amtrak Acela: Washington => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "2106",
+    "type": "route",
+    "via": "BWI Marshall Thurgood Airport"
+  }
+},
+{
+  "type": "relation",
+  "id": 14569822,
+  "tags": {
+    "from": "Washington Union Station",
+    "name": "Amtrak Acela: Washington => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "2122",
+    "type": "route",
+    "via": "Metropark;Newark Penn Station"
+  }
+},
+{
+  "type": "relation",
+  "id": 14569823,
+  "tags": {
+    "from": "New York Penn Station",
+    "name": "Amtrak Acela: New York => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Acela",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "2121",
+    "type": "route",
+    "via": "Newark Penn Station"
+  }
+},
+{
+  "type": "relation",
+  "id": 14573800,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "152",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 14573801,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "154",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 14573802,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Washington Union Station",
+    "name": "Amtrak Northeast Regional: Washington => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "132",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 14573803,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Washington",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Washington Union Station",
+    "trip_ref": "149;163",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 14573804,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Boston South Station",
+    "name": "Amtrak Northeast Regional: Boston => Richmond",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Richmond Main Street",
+    "trip_ref": "85",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 14573805,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Newport News",
+    "name": "Amtrak Northeast Regional: Newport News => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "186",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 14573806,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Newport News",
+    "name": "Amtrak Northeast Regional: Newport News => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "124",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 14573807,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Norfolk",
+    "name": "Amtrak Northeast Regional: Norfolk => Boston",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Boston South Station",
+    "trip_ref": "82",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 14573808,
+  "tags": {
+    "colour": "chocolate",
+    "from": "Norfolk",
+    "name": "Amtrak Northeast Regional: Norfolk => New York",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "New York Penn Station",
+    "trip_ref": "158",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 14573809,
+  "tags": {
+    "colour": "chocolate",
+    "from": "New York Penn Station",
+    "name": "Amtrak Northeast Regional: New York => Norfolk",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Norfolk",
+    "trip_ref": "153;185",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+},
+{
+  "type": "relation",
+  "id": 14573810,
+  "tags": {
+    "colour": "chocolate",
+    "from": "New York Penn Station",
+    "name": "Amtrak Northeast Regional: New York => Roanoke",
+    "network": "Amtrak",
+    "network:wikidata": "Q23239",
+    "network:wikipedia": "en:Amtrak",
+    "operator": "Amtrak",
+    "passenger": "regional",
+    "public_transport:version": "2",
+    "railway:atc": "yes",
+    "railway:ptc": "yes",
+    "ref": "Northeast Regional",
+    "route": "train",
+    "to": "Roanoke",
+    "trip_ref": "151",
+    "type": "route",
+    "wikidata": "Q1218597"
+  }
+}
+
+  ]
+}

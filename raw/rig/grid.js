@@ -1,0 +1,3 @@
+window.GRID=(cx,cz,hw,hd,st=2)=>{const o=[];for(let z=-hd;z<=hd;z+=st){let l=String(z).padStart(4)+' ';for(let x=-hw;x<=hw;x+=st){const X=cx+x,Z=cz+z,q=roadAt(X,Z,16),t=nearTrack(X,Z,12);let c='.';if(isWater(X,Z))c='~';if(t&&t.d<2.2)c='=';else if(t&&t.d<4.6)c='-';if(q&&q.d<q.r.w)c='#';else if(q&&q.d<q.r.w+SW)c='+';const s=solidAt(X,Z,0);if(s)c={place:'P',mark:'M',land:'L',lot:'h'}[s.tag]||(c==='.'?'o':c);if(x===0&&z===0)c='@';l+=c}o.push(l)}
+const h=[];for(let z=-hd;z<=hd;z+=hd/3)h.push([-1,-.5,0,.5,1].map(u=>terr(cx+u*hw,cz+z).toFixed(1)).join(' '));return o.join('\n')+'\nH\n'+h.join('\n')};
+const [x,z]=geoXZ(39.9622,-75.2592);return GRID(x,z,70,50,2)

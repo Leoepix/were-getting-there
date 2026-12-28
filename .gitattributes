@@ -1,0 +1,11 @@
+* text=auto
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.sh text eol=lf
+raw/rig/j text eol=lf
+*.bin binary
+*.blend binary
+js/people.js -diff
+js/fleet.js -diff
+js/ground.js -diff
+js/meshes*.js -diff

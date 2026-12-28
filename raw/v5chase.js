@@ -1,0 +1,7 @@
+/* flee along Broad street then turn */
+const G=Game,log=[];await (0,eval)(await(await fetch('/raw/v5.js')).text());
+UI.card(null);Heat.wipe();Miss.on&&Miss.end();if(G.veh){G.veh.gone=1;Drive.off(1)}
+const run=async(mot,n,path)=>{TT.geo(39.945,-75.164,0,.5,0);stp(5);const [x,z]=geoXZ(39.945,-75.164);const q=Race.on(/Broad Street/,x,z),p=q.r.pos(q.s,2);Drive.on('car',p.x,p.z,q.r.ang(q.s)+Math.PI,{mot,hot:1,hp:100,hush:1});stp(10);Heat.add(n,'t');let i=0,near=0,maxc=0,t=0,sum=0,seenT=0,box=0;const A=path.map(l=>{const b=geoXZ(...l),r=Race.on(l[2]||/./,...b);return r.r.pos(r.s)});for(;t<90&&Heat.n&&G.veh&&i<A.length;t+=.05){driveAt(...aim(path[i][2],A[i].x,A[i].z));if(Math.hypot(A[i].x-G.P.x,A[i].z-G.P.z)<9)i++;G.step(.05);const d=Math.min(...Heat.cops.map(c=>Math.hypot(c.x-G.P.x,c.z-G.P.z)),999);if(d<12)near+=.05;if(d<900){sum+=d;maxc++}box=Math.max(box,Heat.box)}keysOff();const o={v:G.veh&&G.veh.v|0,mot,n,t:+t.toFixed(1),heatEnd:Heat.n,way:i,cops:Heat.cops.length,avgD:+(sum/maxc).toFixed(0),near:+near.toFixed(1),box:+box.toFixed(1),veh:!!G.veh,hp:G.veh&&G.veh.hp|0,card:UI.open};Heat.wipe();if(G.veh){G.veh.gone=1;Drive.off(1)}await WAIT(900);UI.card(null);return o};
+const S1=[[39.930,-75.168,/Broad Street/],[39.916,-75.171,/Broad Street/],[39.9175,-75.157,/Oregon/],[39.925,-75.15,/4th Street/]];
+for(const [m,n] of [['pip',1],['commuter',2],['gt',4]])log.push(await run(m,n,S1));
+return log

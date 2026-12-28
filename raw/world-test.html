@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset=utf-8><title>world test</title><style>body{margin:0;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas>
+<script src="/lib/three.min.js"></script><script src="/js/data.js"></script><script src="/js/util.js"></script><script src="/js/lines.js"></script><script src="/js/world.js"></script>
+<script>
+buildWorld($('c'));
+window.view=(l,s,o=0,h=2,yaw=0,pitch=0,day=.7)=>{const L=LN[l];W.day=day;W.active=l;const p=L.pos(s,o),t=L.tan(s);W.group.updateMatrixWorld(true);const left=streamWorld(L,s,p,true);W.ug=L.under(s)?1:0;const y=L.y(s)+h;W.cam.position.set(p.x,y,p.z);W.cam.rotation.set(pitch,Math.atan2(-t.x,-t.z)+yaw,0,'YXZ');updateSky(0);updateWorld(0.01);updateTraffic(.01,L,s);updateShadow(W.cam.position);W.group.updateMatrixWorld(true);const t0=performance.now();renderFrame();const g=W.r.getContext();g.finish();return{chunks:W.chunks.size,ms:performance.now()-t0}};
+window.grid=async(name,vs,cols=2)=>{const w=760,h=480,c=document.createElement('canvas');c.width=w*cols;c.height=h*Math.ceil(vs.length/cols);const g=c.getContext('2d');const r=[];vs.forEach((v,i)=>{r.push(view(...v).ms|0);renderFrame();g.drawImage(W.r.domElement,0,0,W.r.domElement.width,W.r.domElement.height,(i%cols)*w,(i/cols|0)*h,w,h);g.fillStyle='#fff';g.font='18px Arial';g.fillText(v.join(','),(i%cols)*w+8,(i/cols|0)*h+20)});const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));await fetch('/save/'+name+'.jpg',{method:'POST',body:b});return r.join()};
+</script>

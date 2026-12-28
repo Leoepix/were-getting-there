@@ -1,0 +1,3 @@
+TT.start();const eye=(r,s,d,off)=>()=>{const a=r.pos(s,off*d),b=r.pos(clamp(s+d*50,0,r.len),off*d*.6);TT.fly(a.x,a.z,0,b.x,b.z,0,.45);W.cam.position.set(a.x,r.hs(s)+1.7,a.z);W.cam.lookAt(b.x,r.hs(clamp(s+d*50,0,r.len))+1.4,b.z);W.cam.updateMatrixWorld(true);const l=LLof(a.x,a.z);return r.n.slice(0,24)+" "+l.map(v=>v.toFixed(4))};
+const H=ROADS.filter(r=>!r.gone&&!r.c&&!r.ramp&&r.len>300&&!/Turnpike|Mid-County/.test(r.n)),L=[];for(const r of H){const n=Math.min(9,Math.ceil(r.len/900));for(let i=0;i<n;i++)L.push(eye(r,(i+.5)/n*r.len,i%2?1:-1,3))}
+window.SWH=L;await ROW("sw1",L.slice(0,30),5,370,240);await ROW("sw2",L.slice(30,60),5,370,240);return L.length

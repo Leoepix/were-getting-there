@@ -1,0 +1,6 @@
+﻿SK.cypher=SK.rhythm;
+SK.cooktrucks=SK.cookpork=SK.cookzep=SK.cookdiner=(S,I,t)=>{if(t<(S.nx||0))return;S.nx=t+rnd(.55,.95);if(S.i>=S.o.length){Inp.t.add(' ');return}const K=S.bin.map(b=>b.b);let k=K.indexOf(S.o[S.i]);if(Math.random()<.06)k=(k+1)%K.length;Inp.t.add(String(k+1))};
+SK.pinch=(S,I)=>{if(S.r<.28+(S.j??=rnd(-.15,.13))){Inp.t.add(' ');S.j=undefined}};
+SK.eatoff=(S,I,t)=>{if(S.ch>.68){Inp.t.add(' ');return}if(t<(S.nx||0))return;S.nx=t+rnd(.13,.2);Inp.t.add(S.la==='L'?'d':'a')};
+SK.scoop=(S,I)=>{if(S.wt>0||S.i>=S.o.length)return;S.j??=rnd(-.07,.07);if(S.f<S.o[S.i][1]+S.j){I.down=true}else{S.j=undefined}};
+window.SKR2=async(ids,sec=45)=>{const t0=performance.now(),out=[];for(const id of ids){if(performance.now()-t0>sec*1000){out.push('TIME before '+id);break}const D=MGS[id],r=[];let err='';for(let k=0;k<2;k++){try{TT.clr();Mini.run(id,'x',()=>{Game.afterMini()});$('mgo').click();Mini.count=0;const S=Mini.S;let t=0;while(Mini.cur&&t<150){Inp.k.clear();Inp.mini.down=false;Inp.mini.moved=true;SK[id](S,Inp.mini,t);Game.step(1/30);t+=1/30}r.push(S.score+(Mini.cur?' STUCK':'')+' '+t.toFixed(0)+'s');Inp.mini.down=false;UI.card(null)}catch(e){err=' ERR '+e.stack.slice(0,260);break}await new Promise(r=>setTimeout(r,0))}out.push(id+' ['+D.star+'] '+r.join(' / ')+err)}return out.join('\n')};

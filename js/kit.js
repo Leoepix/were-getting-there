@@ -1,0 +1,71 @@
+/* kit.js — unpacks the Blender models (meshes.js) and turns them into people, trees, cars, houses and street furniture */
+'use strict';
+const KIT = { m: {}, tex: null };
+/* the game drives every vehicle nose first towards -z. These came out of Blender (raw/blender/six6.py) facing +z, so they are turned round as they are unpacked */
+const NOSEFIX = /^(car_(wagon|minivan|muscle|micro|roadster|boxtruck|schoolbus|icecream|mail|trash)|ride_(scoot|cart))1?$/;
+async function loadKit() {
+  for (const D of [MESHD, MESHD6, MESHD85]) { const b = await unpack(D.bin, Uint8Array); for (const k in D.dir) { let [o, nv, ni, s, uv, lm] = D.dir[k]; const take = (T, n) => { const a = new T(b.buffer.slice(o, o + n * T.BYTES_PER_ELEMENT)); o += n * T.BYTES_PER_ELEMENT; o += o % 2; return a; }, P = take(Int16Array, nv * 3), I = take(Uint16Array, ni), N = take(Int8Array, nv * 3), S = take(Uint8Array, nv), p = new Float32Array(nv * 3), n = new Float32Array(nv * 3); for (let i = 0; i < p.length; i++) { p[i] = P[i] / 32000 * s; n[i] = N[i] / 127; } const M = { p, n, i: I, s: S, nv }; if (uv) { const u = take(Uint16Array, nv * 2); M.uv = new Float32Array(u.length); for (let i = 0; i < u.length; i++) M.uv[i] = u[i] / 65535; } if (lm) { const l = take(Int8Array, nv * 3); M.l = new Float32Array(l.length); for (let i = 0; i < l.length; i++) M.l[i] = l[i] / 60; } if (NOSEFIX.test(k)) for (let i = 0; i < p.length; i += 3) { p[i] *= -1; p[i + 2] *= -1; n[i] *= -1; n[i + 2] *= -1; } KIT.m[k] = M; } D.bin = null; }
+  await new Promise(r => { const im = new Image(); im.onload = im.onerror = () => { const t = KIT.tex = new T3.Texture(im); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = T3.LinearMipmapLinearFilter; t.needsUpdate = true; r(); }; im.src = MESHD.atlas; MESHD.atlas = null; });
+  buildKit();
+}
+/* glue parts into one geometry; col(slot) gives [colour, glow] for a part */
+function fuse(parts, o = {}) {
+  let nv = 0, ni = 0; for (const q of parts) { nv += q.m.nv; ni += q.m.i.length; } const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), K = new Float32Array(nv * 3), G = new Float32Array(nv), L = new Float32Array(nv * 3), I = nv < 65536 ? new Uint16Array(ni) : new Uint32Array(ni); let v = 0, j = 0;
+  for (const { m, col, f, at } of parts) { P.set(m.p, v * 3); N.set(m.n, v * 3); if (m.l) L.set(m.l, v * 3); const c = {}; for (let i = 0; i < m.nv; i++) { const s = m.s[i], q = c[s] || (c[s] = (w => [C(w[0]), w[1] || 0])([].concat(col(s)))), a = (v + i) * 3; K[a] = q[0].r; K[a + 1] = q[0].g; K[a + 2] = q[0].b; G[v + i] = q[1]; if (at) { P[a] += at[0]; P[a + 1] += at[1]; P[a + 2] += at[2]; } if (f) f(P, N, a); } for (let i = 0; i < m.i.length; i++) I[j++] = m.i[i] + v; v += m.nv; }
+  const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(P, 3)); g.setAttribute('normal', new T3.BufferAttribute(N, 3)); g.setAttribute('color', new T3.BufferAttribute(K, 3)); g.setAttribute('glow', new T3.BufferAttribute(G, 1)); if (o.limb) g.setAttribute('limb', new T3.BufferAttribute(L, 3)); g.setIndex(new T3.BufferAttribute(I, 1)); g.userData.shared = o.shared !== false; return g;
+}
+
+/* ---------------- people ---------------- */
+const JOINT = { hip: .93, knee: .5, sh: 1.41, el: 1.13 }, HAIRS = ['short', 'crop', 'side', 'long', 'bob', 'bun', 'pony', 'fro', 'braids', 'beanie', 'capb', 'hijab'], ACC = ['#e81828', '#004c54', '#1d4f91', '#f74902', '#2b2d33', '#8a3b9c', '#d9b04a', '#3f6b52'];
+/* choose a person: everything about them follows from the seed, unless told otherwise */
+function whois(o = {}) {
+  const R = new RNG(o.seed || Math.floor(Math.random() * 1e6)), b = o.body || R.pick(['m', 'm', 'f', 'f', 'f', 'h', 'm']), w = { b, h: o.h || R.r(b === 'f' ? .9 : .95, b === 'f' ? 1 : 1.06), skin: o.skin || R.pick(SKIN), shirt: o.shirt || R.pick(SHIRT), pants: o.pants || R.pick(PANT), hair: R.chance(.12) ? R.pick(['#8b8b8b', '#d8d3c8']) : o.hair || R.pick(HAIR), shoe: R.pick(['#e8e6e0', '#1c1c1c', '#5a3a26', '#8d1f22', '#33383f']), acc: o.hatc || R.pick(ACC), x: [] };
+  const kind = b === 'f' ? ['long', 'long', 'bob', 'bun', 'pony', 'pony', 'braids', 'fro', 'side', 'hijab', 'beanie'] : ['short', 'short', 'crop', 'crop', 'side', 'fro', 'braids', 'beanie', 'capb', 'none']; w.top = { beanie: 'beanie', cap: 'capb', none: 'none', fro: 'fro', long: 'long' }[o.hat] || (o.hat ? 'short' : R.pick(kind)); w.hat = o.hat;
+  w.long = R.chance(.55); w.shorts = !w.long && R.chance(.16); if (o.pose !== 'sit') { if (b === 'f' && R.chance(.2)) w.x.push('skirt'); else if (w.long && R.chance(.22)) w.x.push('coat'); } if (w.long && R.chance(.2) && w.top !== 'long' && w.top !== 'hijab') w.x.push('hood'); if (!o.plain && R.chance(.24)) w.x.push('pack'); else if (!o.plain && R.chance(.14) && o.pose !== 'sit') w.x.push('tote'); if (R.chance(.17)) w.x.push('glasses'); if (w.long && R.chance(.12) && w.top !== 'hijab') w.x.push('scarf'); if (b !== 'f' && R.chance(.24)) w.x.push('beard'); if (o.jersey) w.shirt = '#004c54'; return w;
+}
+function personParts(w, lod) {
+  const M = KIT.m, s = lod ? '1' : '', col = q => [w.skin, w.shirt, w.pants, w.shoe, w.hair, '#17130f', '#eeeae2', w.acc, w.long ? w.shirt : w.skin, w.shorts || w.x.includes('skirt') ? w.skin : w.pants, '#a5544c'][q], A = [{ m: M['body_' + w.b + s], col }]; if (w.top !== 'none') A.push({ m: M['hair_' + w.top + s], col }); if (w.top === 'beanie' || w.top === 'capb') A.push({ m: M['hair_crop' + s], col });
+  for (const x of w.x) { if (lod && (x === 'glasses' || x === 'scarf')) continue; if (x === 'hood' || x === 'beard') A.push({ m: M['hair_' + x + s], col }); else A.push({ m: M['x_' + x], col: x === 'skirt' ? q => q === 2 ? w.pants : col(q) : col }); } return A;
+}
+/* bend a part into a pose on the processor, for people who sit or stand still */
+function posed(g, pose) {
+  const P = g.attributes.position.array, N = g.attributes.normal.array, L = g.attributes.limb.array, rot = (a, y, z, t) => { const c = Math.cos(t), s = Math.sin(t), p = P[a + 1] - y, q = P[a + 2] - z; P[a + 1] = y + p * c - q * s; P[a + 2] = z + p * s + q * c; const n = N[a + 1], m = N[a + 2]; N[a + 1] = n * c - m * s; N[a + 2] = n * s + m * c; };
+  const roll = (a, x, y, t) => { const c = Math.cos(t), s = Math.sin(t), p = P[a] - x, q = P[a + 1] - y; P[a] = x + p * c - q * s; P[a + 1] = y + p * s + q * c; const n = N[a], m = N[a + 1]; N[a] = n * c - m * s; N[a + 1] = n * s + m * c; };
+  for (let i = 0; i < P.length / 3; i++) { const a = i * 3, k = L[a], w = L[a + 1], t = L[a + 2]; if (!k) continue; const sd = Math.sign(k); if (Math.abs(k) < 1.5) { if (pose === 'sit') { rot(a, JOINT.knee, 0, 1.5 * t); rot(a, JOINT.hip - .02, 0, -1.5 * w); } } else { const up = pose === 'cheer' || pose === 'wave' && sd > 0; if (up) { rot(a, JOINT.el, 0, -.5 * t); roll(a, sd * .2, JOINT.sh, sd * 2.55 * w); } else if (pose === 'sit') { rot(a, JOINT.el, 0, -1.05 * t); rot(a, JOINT.sh, 0, -.28 * w); } else { rot(a, JOINT.el, 0, -.16 * t); roll(a, sd * .2, JOINT.sh, sd * .04 * w); } } }
+  if (pose === 'sit') for (let i = 1; i < P.length; i += 3) P[i] -= .44; g.computeBoundingSphere(); return g;
+}
+function kitPerson(o = {}) {
+  const w = whois(o), g = fuse(personParts(w, o.lod), { limb: 1, shared: false }); posed(g, o.pose || 'stand'); g.deleteAttribute('limb'); const m = new T3.Mesh(g, MAT.soft); m.castShadow = m.receiveShadow = true; m.scale.setScalar(w.h); m.userData.bob = ((o.seed || 1) * 7919 % 628) / 100;
+  if (w.hat === 'conductor' || w.hat === 'ben') { const q = new GB(); if (w.hat === 'conductor') { q.cyl(0, 1.715, 0, .1, .07, '#1b2a44'); q.cyl(0, 1.775, 0, .118, .02, '#1b2a44'); q.box(0, 1.722, .115, .13, .012, .07, '#101820'); q.box(0, 1.75, .1, .045, .03, .012, '#ffd34d'); } else { q.add('sph', 0, 1.66, -.02, .098, .11, .11, '#cfcabd'); for (const s of [-1, 1]) { q.add('torusT', s * .032, 1.657, .1, .022, .022, .03, '#d4af37'); q.box(s * .09, 1.6, -.02, .03, .16, .1, '#cfcabd'); } } m.add(q.mesh()); } return m;
+}
+/* walking people: hips, knees, shoulders and elbows all move, worked out on the graphics chip. aPh = phase, stride, fade */
+function walkMat() {
+  const m = makeVC({ side: T3.FrontSide }), f = m.onBeforeCompile, J = JOINT, V = `attribute vec3 limb;attribute vec3 aPh;uniform float uT;varying float vFade;
+void rx(inout vec3 p,inout vec3 n,float y,float a){float c=cos(a),s=sin(a);vec2 q=vec2(p.y-y,p.z);p.y=y+q.x*c-q.y*s;p.z=q.x*s+q.y*c;q=n.yz;n.y=q.x*c-q.y*s;n.z=q.x*s+q.y*c;}
+void step1(inout vec3 p,inout vec3 n){float k=abs(limb.x),sd=sign(limb.x),t=uT*(5.6+aPh.y*2.4)+aPh.x,a=min(aPh.y,1.6);if(k<.5){p.y+=abs(cos(t))*.028*a-.014*a;return;}
+if(k<1.5){rx(p,n,${J.knee.toFixed(2)},max(0.,cos(t)*sd)*1.05*a*limb.z);rx(p,n,${J.hip.toFixed(2)},-sin(t)*sd*.52*a*limb.y);p.y+=abs(cos(t))*.028*a-.014*a;}
+else{rx(p,n,${J.el.toFixed(2)},-(.18+.4*a)*limb.z);rx(p,n,${J.sh.toFixed(2)},sin(t)*sd*.5*a*limb.y);p.y+=abs(cos(t))*.028*a-.014*a;}}`;
+  m.onBeforeCompile = s => { f(s); s.uniforms.uT = U.time; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + V).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{vec3 pp=position;step1(pp,objectNormal);}').replace('#include <begin_vertex>', '#include <begin_vertex>\n{vec3 nn=vec3(0.,1.,0.);step1(transformed,nn);}vFade=aPh.z;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFade;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + DITHER); }; return m;
+}
+/* fade by screen-door dots: no sorting, no transparency cost */
+const DITHER = 'if(vFade<.995){float d=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(d>vFade)discard;}';
+
+/* ---------------- trees ---------------- */
+/* leaf colours per species: late-October Philadelphia */
+const LEAFC = { oak: ['#7d8f3c', '#9a8a34', '#a8632a', '#8c4a26', '#6d8238', '#b5762c'], maple: ['#c8441f', '#d8642a', '#e08a2c', '#b8321e', '#dba02e', '#8a8f3a'], plane: ['#8f9a40', '#a89a3a', '#b88a34', '#7a8c3c'], pear: ['#8a2f2a', '#a8452a', '#7f8c3a', '#c07a2c', '#6d7f38'], spruce: ['#4f7a4a', '#5a8452', '#4a7050'], bush: ['#5a7a38', '#6d8a3c', '#4c6b34', '#8a7a34'] };
+function treeMat() {
+  const m = new T3.MeshStandardMaterial({ map: KIT.tex, vertexColors: true, roughness: .9, alphaTest: .42, side: T3.DoubleSide });
+  m.onBeforeCompile = s => { s.uniforms.uT = U.time; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;attribute float bark;varying float vBark;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBark=bark;\nif(bark<0.){transformed.x+=sin(uT*1.3+position.x*.35+position.y)*-bark*1.6;transformed.z+=cos(uT*1.05+position.z*.35+position.x)*-bark*1.6;}'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBark;').replace('#include <map_fragment>', 'if(vBark>.5){diffuseColor.rgb=vec3(.105,.078,.058);}else{\n#include <map_fragment>\n}').replace('#include <color_fragment>', 'if(vBark<.5){\n#include <color_fragment>\n}').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nif(vBark<.5)normal=normalize(vNormal);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(vBark<.5)totalEmissiveRadiance+=diffuseColor.rgb*.13;'); }; return m;
+}
+/* ---------------- cars, houses, street furniture ---------------- */
+const CARK = ['sedan', 'suv', 'hatch', 'sedan', 'van', 'suv', 'pickup', 'hatch'], CGEO = {};
+const carCol = s => [['#ffffff'], ['#141b22'], ['#b81a14', -2.2], ['#9aa0a6'], ['#f0ecdc'], ['#141416'], ['#fff2c8', -3.4], ['#c8ccd0'], ['#f0a020', -2], ['#c8202a'], ['#2f8f5a'], ['#f2f1ec'], ['#7a4e2e']][s], houseCol = v => s => [['#ffffff'], [['#4a4038', '#54484a', '#3d4248'][v % 3]], ['#6d8494', -1.55], ['#f1ece0'], [['#7a2a24', '#2f4a3a', '#24406a'][v % 3]], ['#8a5140'], [['#22302a', '#3a2a26', '#26324a'][v % 3]], ['#8a857a'], ['#b0aa9c']][s], propCol = s => [['#c8302a'], ['#23262a'], ['#8a6242'], ['#234f9a'], ['#d9ab22'], ['#4c7a3f'], ['#a49e92'], ['#f0ece2'], ['#d9702a'], ['#f07aa0'], ['#ffd27a', -2.4], ['#cfae62'], ['#17181b'], ['#9db4bd']][s];
+/* instance colour paints only the body, not the glass or tyres */
+function paintMat(o) { const m = makeVC(o), f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('#include <color_vertex>', '#if defined(USE_INSTANCING_COLOR)\nvColor=color;if(color.r>.99&&color.g>.99&&color.b>.99)vColor*=instanceColor.xyz;\n#else\nvColor=color;\n#endif'); }; return m; }
+function buildKit() {
+  /* a cab is the sedan with a roof light and checks */
+  CGEO.taxi = []; for (const l of ['', '1']) { const a = KIT.m['car_sedan' + l], b = KIT.m['taxi' + l], j = (T, x, y) => { const o = new T(x.length + y.length); o.set(x); o.set(y, x.length); return o; }; KIT.m['car_taxi' + l] = { p: j(Float32Array, a.p, b.p), n: j(Float32Array, a.n, b.n), i: j(Uint16Array, a.i, b.i.map(q => q + a.nv)), s: j(Uint8Array, a.s, b.s), nv: a.nv + b.nv }; }
+  for (const k of ['moto', 'quad', 'scoot', 'cart']) CGEO[k] = [fuse([{ m: KIT.m['ride_' + k], col: carCol }])];
+  MAT.soft = makeVC({ side: T3.FrontSide, roughness: .86 }); MAT.walk = walkMat(); MAT.tree = treeMat(); MAT.car = paintMat({ roughness: .32, metalness: .35 }); MAT.house = paintMat({ side: T3.FrontSide }); for (const k of new Set([...CARK, 'coupe', 'sport', 'hyper', 'lux', 'classic', 'wagon', 'minivan', 'muscle', 'micro', 'roadster', 'boxtruck', 'schoolbus', 'icecream', 'mail', 'trash'])) CGEO[k] = ['', '1'].map(l => fuse([{ m: KIT.m['car_' + k + l], col: carCol }]));
+for (const l of ['', '1']) CGEO.taxi[l ? 1 : 0] = fuse([{ m: KIT.m['car_taxi' + l], col: carCol }]);
+}

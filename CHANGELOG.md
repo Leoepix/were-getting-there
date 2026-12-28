@@ -1,0 +1,109 @@
+# Changelog
+
+Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
+
+## Version 8.5
+
+Come on in. Twelve famous buildings have doors that open, marked with a house on the map: City Hall (take the tower elevator to the deck), Reading Terminal Market, 30th Street Station, the Wanamaker Building, the Art Museum, Independence Hall, the Franklin Institute and its Giant Heart, Eastern State Penitentiary, King of Prussia mall, McGillin's, Ralph's and Dalessandro's.
+
+Each has people to talk to, plaques with the real story, and one thing to do.
+
+Ten new jobs, marked with an orange $: pretzels on the Boulevard's median, pumping gas in New Jersey, a crane at Packer Avenue, painting a mural, sorting scrap in Kensington, busking on South Street, walking dogs in Rittenhouse, guiding a tour of Old City, hauling crates on 9th Street and a snack cake route. The first shift of each day pays half again. 119 new Blender models. Neighborhoods have more kinds of houses, porches, bays and turrets, plus churches, schools, firehouses, strip malls, gas stations, lofts, and a lot more on the sidewalk.
+
+Sixteen new things for your homes, most of them usable: a pool table, piano, jukebox, drums, train set, telescope, a bell you can ring. Decorate to buy them, or put things away.
+
+Fixed: about 40% of the worst spots where buses and trains cut into things, bridges and platforms that touched, gaps in several routes, and a school run that sometimes refused to start.
+
+## Version 8
+
+Every SEPTA route. 142 bus and trackless trolley routes and all the Regional Rail lines from SEPTA's own schedule data, on the streets they really use.
+
+A new story in four acts. He gets stronger as you do. Six people run the street for him, and nobody will tell you their names.
+
+Beat all eleven, ride the El at night, and then go down: seven floors under City Hall. SEPTA+ opens when you finish it.
+
+Five banks to rob, loud in the day or quiet at night. The money is only yours once nobody is chasing you.
+
+Motorcycles and bikes: hold Space for a wheelie, and let go to balance it.
+
+Close passes add up. Ride clean to bank the points, or fall and lose them.
+
+The map has far more on it, with filters. A question mark gets a name when you go there. Orange marks are happening right now and don't wait.
+
+At home: a board on the wall with everything you know so far.
+
+New graphics: surface detail, reflections, a real sky, shadows in corners, motion blur, particles. Pause to choose Low, Medium, High or Ultra. It turns itself down if your computer struggles.
+
+Dev mode has every new boss, floor, bank and event, and his grip on a slider.
+
+Saved games from versions 1 to 7.1 still load. If you had SEPTA+, you keep it.
+
+## Version 7.1
+
+Cars no longer drive backwards. Twelve of the vehicle models had been built facing the wrong way, in traffic, parked and when you drove them.
+
+Jameo and Luca Sella look like their pictures. Jameo is on 52nd Street in West Philly. Luca is on Delancey Place, a street that was missing from the map and now runs from 18th to 21st.
+
+Every "E" pop-up fades as you walk away from the thing it is for.
+
+Dev mode (press `): the minimap stays on, and T opens a side menu you can click while the game keeps running. Go to any place, home, stop or street, start, finish or reset any mission, infinite money, any vehicle, time and weather. "Leave dev mode" puts your save back as it was. "Leave, keep changes" makes everything you did your real save.
+
+## Version 7
+
+Taking cars works from the moment you start. Walk up to any car and press E.
+
+Lock: press E when the marker is in the lit part.
+
+Wires: press E when the right colour is lit.
+
+Starter: hold E, let go in the lit part.
+
+A car with a driver: step in front so it stops, press E at the door, then tap E fast.
+
+A miss makes noise. Enough noise brings police.
+
+Roads and rails were rebuilt all over the map. Buses keep to the street, streets meet at one height, and the odd places were done by hand: the El in the middle of I-95 and Market Street, Girard Avenue Bridge, the trolley underpass at Clifton-Aldan, Gulph Road in King of Prussia, and more.
+
+Highway exits have signs and traffic uses them.
+
+Loading takes a few seconds longer than version 6.
+
+Saved games from versions 1 to 6 still load.
+
+## Version 6
+
+Twelve minigames, nine of them in the suburbs: mow a lawn in Havertown, blow leaves in Media, throw papers in Springfield, bowl in Drexel Hill, play pinball in Upper Darby, get lost in a corn maze, launch pumpkins, tend goal in Swarthmore, haggle at a Lansdowne yard sale, row the Schuylkill, play bocce with the uncles, and parallel park in South Philly.
+
+Stars add up to prizes.
+
+Ten more homes, most with a yard. Paint them, change the floor and sofa, buy an arcade cabinet that replays your games, have people over.
+
+Driving shifts: cab, ice cream truck, school bus.
+
+Thirteen more vehicles, and two more places to buy them.
+
+Forty garden gnomes to find. Sixteen real places with a plaque to read.
+
+Things that happen in the street. Three goals at a time.
+
+It is all listed in the passport (M) under City. Tap one for directions.
+
+Saved games from versions 1 to 5 still load.
+
+## Version 5
+
+Cars: eleven kinds. Break into parked ones, take one from its driver, or buy at five dealerships (three normal, two nice). Trouble brings police: lose them by getting out of sight, on a train, or at a body shop. Five races.
+
+Homes: eight to buy, from a room in Kensington ($450) to a Gladwyne estate ($45,000). Each gives a place to sleep and more, such as garage space.
+
+Friends: Trey in Narberth, Charlie in far Villanova, and CJ.
+
+Missions: Meek Mill in Strawberry Mansion ("Dream Run"), Lil Uzi Vert and Kur at a studio ("Two Rooms"). They are made-up cameos.
+
+SEPTA+: finish the story, then press M and open the SEPTA+ page. Build bus, trolley, subway, skytrain and flying bullet lines, and ride or drive them.
+
+A bullet line can go to Pittsburgh.
+
+To try SEPTA+ early: press ` for dev mode, press T, pick SEPTA+. Lines built in dev mode are not kept.
+
+Saved games from versions 1 to 4.5 still load.

@@ -1,0 +1,15 @@
+const o=[],fs=process.getBuiltinModule('fs');const sh=async n=>{fs.writeFileSync('../../shots/'+n+'.jpg',await p.screenshot({type:'jpeg',quality:80,timeout:60000}))};const E=f=>p.evaluate(f),W8=t=>p.waitForTimeout(t);
+const click=async(t,n=0)=>{await p.locator('#devp button',{hasText:t}).nth(n).click({timeout:8000})};
+await E(()=>{Game.hold=false;Game.begin(false)});await W8(2500);await E(()=>{UI.card(null);if(Talk.on)Talk.end(1);Game.mode!=='street'&&Game.exitStation()});await W8(3000);
+const cash=await E(()=>Game.save.cash);await p.keyboard.press('Backquote');await W8(600);
+o.push('dev '+await E(()=>Dev.on+' minimap '+getComputedStyle($('mm')).display));
+await p.keyboard.press('t');await W8(500);o.push('panel '+await E(()=>DevUI.on+' free '+Inp.free+' locked '+Inp.locked+' minimap '+getComputedStyle($('mm')).display));
+await p.fill('#dq','girard point');await W8(200);await p.click('#dvl button');await W8(1500);o.push('went '+await E(()=>LLof(Game.P.x,Game.P.z).map(v=>v.toFixed(3)).join()+' still open '+DevUI.on));
+await p.fill('#dq','');await click('People');await W8(200);await click('Luca Sella');await W8(2500);await sh('ui2');
+const y0=await E(()=>Game.P.yaw);await p.mouse.move(200,200);await p.mouse.down();await p.mouse.move(320,200,{steps:6});await W8(200);await p.mouse.up();o.push('drag turned '+((await E(()=>Game.P.yaw))-y0).toFixed(2)+' locked '+await E(()=>Inp.locked));
+await click('You');await click('Infinite money');await W8(400);o.push('cash '+await E(()=>Game.save.cash));await E(()=>{Game.save.cash-=500000});await W8(400);o.push('after spending '+await E(()=>Game.save.cash));await click('Infinite ammo');await click('Own every home');
+await click('Vehicles');await click('Drive',1);await W8(1500);o.push('veh '+await E(()=>Game.veh&&Game.veh.mot)+' '+await E(()=>DevUI.on));
+await click('Missions');await W8(300);await click('World');await click('Midnight');await W8(300);o.push('day '+await E(()=>W.day.toFixed(2)));
+await p.keyboard.press('Escape');await W8(400);o.push('closed '+await E(()=>!DevUI.on+' ui '+UI.open+' free '+Inp.free));
+await p.keyboard.press('t');await W8(200);await click('Leave dev mode');await W8(1500);o.push('left '+await E(()=>!Dev.on+' cash '+Game.save.cash+' homes '+Game.save.homes.length)+' was '+cash);
+return o.join('\n')

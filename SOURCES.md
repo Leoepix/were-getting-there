@@ -1,0 +1,64 @@
+# Photo and data sources for version 4.5
+Photos were looked at to get shapes, colours and layout. None are in the game or in this folder.
+
+69th Street: Wikimedia Commons, Category:69th_Street_Transportation_Center (SEPTA69thStreetTerminalExterior2007.jpg, SEPTA69thStreetTerminalExterior2017.jpg, 69th_Street.jpg, 69thStrTerminalFront1908.jpg, 69th_Street_Transportation_Center.jpg and _2.jpg, SEPTA_Light_Rail.jpg); SAH Archipedia node 18010 (McClatchy Building); Wikipedia, 69th Street Transit Center.
+
+Other places, from Wikimedia Commons searches and categories:
+- City Hall (Category:Philadelphia_City_Hall), Dilworth Park, Clothespin
+- 30th Street Station (William H. Gray III 30th Street Station (53585709922).jpg)
+- Suburban Station, Market East entrance (Jefferson Station), Fashion District
+- Frankford, Fern Rock, Olney (also Wikipedia, Olney Transit Center), 40th Street Portal, Broad and Erie
+- Walter Rand Transportation Center, Norristown Transit Center, Bryn Mawr station
+- Lincoln Financial Field aerials, Citizens Bank Park, South Philadelphia Sports Complex
+- Penn's Landing, Category:Temple_University, Main Street Manayunk, Philadelphia Museum of Art
+
+No good photo match, so not remodelled: Fishtown, the Italian Market (it keeps its version 4 awnings) and the Art Museum's wings. 15th Street is covered only by the Clothespin and the Dilworth Park entrances.
+
+Streets, tracks and bridge tags: (c) OpenStreetMap contributors, ODbL. Buildings and places: Overture Maps Foundation. Elevation: USGS 3D Elevation Program, public domain. No Google data.
+
+# Version 6 places
+Built from written descriptions. Four were then corrected against photos on Wikipedia (looked at only, none in the game): Media Theatre, Anthony Wayne Theater and Indian King Tavern (exterior photos in the Media, Wayne and Indian King Tavern articles), and the courthouse clock tower (an old postcard in the Delaware County Courthouse article, so it may not match today). A painting of Cliveden was also seen. The plaque texts in js/sights6.js use only facts from these pages or common history.
+- Delaware County Courthouse, Media Theatre: philadelphiaencyclopedia.org/locations/media-pennsylvania
+- St. Thomas of Villanova: sah-archipedia.org/node/18028. Parrish Hall: node/18003. Swedish cabin: node/18013 and swedishcabin.info/history. Cliveden: node/18572. Merion Friends Meeting: node/18317 and lowermerionhistory.org/?p=143145. Art Museum wings: node/18509
+- Indian King Tavern: nj.gov/dca/njht (Indian King Tavern page). Haddy: cbsnews.com/philadelphia (hadrosaurus-foulkii-bronze-sculpture-new-jersey)
+- Scottish Rite Auditorium: whyy.org/articles/collingswood-architectural-tour-photos. Sedgwick Theater: whyy.org/articles/look-art-deco-palace-mt-airy
+- Lansdowne Theater: cinematreasures.org/theaters/1808. Anthony Wayne Theater: cinematreasures.org/theaters/10430
+- Nitre Hall: haverfordhistoricalsociety.org/nitre_hall. Penn Treaty Park: philart.net/landmark/Penn_Treaty_Park/113.html. Fleisher Art Memorial: fleisher.org/?p=19670
+- The orchard is made up, in the spirit of the farm markets near Media (linvilla.com/about was read for what they do in October).
+Not certain: Cliveden's roof and dormers, the Swedish cabin's chimney, the Sedgwick's marquee are not described on those pages and are a best guess.
+
+# Version 7 places
+Wikimedia refused nearly all downloads. The Library of Congress survey photos (Historic American Engineering Record, public domain) were opened after the first version 7 build and compared with the game. No photo is in the game.
+Matched to a photo:
+- Spring Garden station on the El, in the middle of I-95: Spring_Garden_MFL;_Southbound_Train.jpg, Wikimedia Commons
+- The El over Market Street, columns at the kerb: HAER PA-3708 (56th Street), PA-3707 (63rd Street), PA-3711 (46th Street). These show the old steelwork; the line has since been rebuilt.
+- The El leaving Market Street near 66th Street: PA-3702. Crossbeams were shortened to end at their columns because of it.
+- Manayunk Bridge: PA-3761 (colour). Rebuilt from it: thick piers, deep round arches, small arches under the deck.
+Looked at, nothing changed: PA-3703 (69th Street Terminal), PA-3705 (Millbourne; the photo shows two side platforms, the game has one in the middle), PA-3746 (Mill Creek Bridge, not modelled).
+From written sources only:
+- The El's tunnel mouth in the median of I-95 beside the Ben Franklin Bridge, and its way out under the southbound lanes and over Front Street: railfanguides.us/septa/market, and Wikipedia, Spring Garden station (SEPTA Metro)
+- The El's west portal at 44th Street, in the middle of Market Street: railfanguides.us/septa/market
+- PATCO coming to the surface in Camden: Wikipedia, PATCO Speedline. That it runs between the roadways of I-676 there is from general knowledge.
+From general knowledge and the map data, not checked against any source: Girard Avenue Bridge over I-76, the Media trolley over I-476, the Sharon Hill trolley and Springfield Road under the Media line, North and South Gulph Road at DeKalb Pike, the Shawmont crossing, the parallel Regional Rail tracks, and everything else in js/fixes.js.
+
+# Version 8 sources
+Routes, stops and paths: SEPTA's public schedule feed (bus and rail files, winter 2026-27 schedule). Every route in it with scheduled trips that reaches the map is in the game. Route colors, numbers and end points come from the same feed.
+- 142 bus routes (139 buses, plus trackless trolleys 59, 66 and 75), 6 subway and El lines, 9 trolley lines, 13 Regional Rail lines.
+- In the feed but with no trips, so not built: MANN, T_BUS, D1_BUS, D2_BUS, M1_BUS, NOR_BUS, WTR_BUS.
+- Real routes that never reach the map: 127, 132, 135, 204, 206, 310.
+- SEPTA's network changes planned for February 21, 2027 are not applied.
+- Stops are thinned: the map is 0.3 scale, so about 4,117 are kept. Both directions share one path.
+- Where the map has no matching road there is a gap: 44, 111 and 123. Open ends: 52, 56, 97, 124 and 125.
+- The last stretch of the Fox Chase and Trenton lines is drawn from the feed because the track data stops short.
+Streets for the new routes: OpenStreetMap, the same extract and license as before (© OpenStreetMap contributors, ODbL).
+The textures, normal maps and roughness maps are generated by the game's own code. No photo or downloaded texture is in the game, and the sky is computed, not photographed.
+
+# Version 8.5 sources
+Everything on the plaques and in the new places was written from these pages (read December 27 and 28, 2026). No photo was used in the game, and no Google Street View or Earth.
+- City Hall: en.wikipedia.org/wiki/Philadelphia_City_Hall, visitphilly.com. Independence Hall and its Assembly Room: nps.gov/inde (Assembly Room page, and the furnishings article).
+- Wanamaker Building: en.wikipedia.org/wiki/John_Wanamaker_Store and Wanamaker_Organ (28,762 pipes; the store closed March 23, 2025). 30th Street Station: en.wikipedia.org/wiki/30th_Street_Station.
+- Reading Terminal Market: en.wikipedia.org/wiki/Reading_Terminal_Market. Eastern State: easternstate.org. Franklin Institute: en.wikipedia.org/wiki/The_Giant_Heart, fi.edu (Franklin memorial). Diana: associationforpublicart.org.
+- King of Prussia: en.wikipedia.org/wiki/King_of_Prussia_(mall). McGillin's: mcgillins.com/history. Ralph's: ralphsrestaurant.com/history, hmdb.org marker 239749, Inquirer July 7, 2020. Dalessandro's: en.wikipedia.org/wiki/Dalessandro%27s_Steaks.
+- Jobs: philaport.com (Packer Avenue Marine Terminal), an Inquirer list of iconic Philadelphia jobs (median pretzel seller), en.wikipedia.org/wiki/Filling_station_attendant (no self-serve gas in New Jersey), en.wikipedia.org/wiki/Mural_Arts_Program.
+- Old City tour: en.wikipedia.org pages for Christ Church, Elfreth's Alley, Betsy Ross and Christ Church Burial Ground.
+Rooms are simplified and smaller than the real ones, and the layouts are the game's own. The Wanamaker Building stands on part of its real block because the map is 0.3 scale. Menus, prices and everybody's lines are made up. The people inside are invented.

@@ -1,0 +1,3 @@
+const t=await(await fetch("/raw/gen/audit.js")).text();(0,eval)(t);const r=await AUDIT();const p=V3(),o=[];
+for(const w of [0]){for(const r of ROADS){if(r.gone)continue;let y=r.hs(0),c=0;for(let s=0;s<r.len;s++){r.pos(s,r.c?Math.min(2,r.w-1.5):3,p);const g=groundY(p.x,p.z,y);if(Math.abs(g-y)>.75){if(!c++){const q=roadAt(p.x,p.z,20,r.i);o.push([r.c,r.n,s,r.len|0,'y'+y.toFixed(1),'g'+g.toFixed(1),'hs'+r.hs(s).toFixed(1),'K'+r.kd(s),'t'+terr(p.x,p.z).toFixed(1),q?q.r.n+' d'+q.d.toFixed(0)+'/'+q.r.w+' '+q.r.hs(q.s).toFixed(1)+'K'+q.r.kd(q.s):'',LLof(p.x,p.z).map(v=>v.toFixed(4))].join(' '))}y=r.hs(s)}else y=g}}}
+return JSON.stringify([r.walk.n,r.drop,r.trainHit.n])+'\n'+o.filter((_,i)=>i%5==0).slice(0,40).join('\n')

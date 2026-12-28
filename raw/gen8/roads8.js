@@ -1,0 +1,2 @@
+/* run in the finished game (raw/rig/j -f): writes raw/roads8.json, the streets routes8.py lays the buses on */
+const o=ROADS.map(r=>({n:r.n,cl:r.c,ramp:r.ramp?1:0,gone:r.gone?1:0,ow:oneWay(r)?1:0,h:(r.K||r.ramp)?Array.from({length:Math.ceil(r.len/8)+1},(_,i)=>+r.hs(Math.min(i*8,r.len)).toFixed(1)):Array.from({length:Math.ceil(r.len/8)+1},(_,i)=>{const q=r.pos(Math.min(i*8,r.len));return +terr(q.x,q.z).toFixed(1)}),p:r.p.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)])}));await fetch('/save/../raw/x',{method:'POST',body:''}).catch(()=>0);return JSON.stringify(o)

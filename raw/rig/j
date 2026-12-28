@@ -1,0 +1,4 @@
+#!/bin/bash
+# j 'js' or j -f file ; env P port
+P=${P:-9000}
+if [ "$1" = -f ]; then curl -s --noproxy localhost,127.0.0.1 --data-binary @"$2" localhost:$P/; elif [ "$1" = -r ]; then curl -s --noproxy localhost,127.0.0.1 -X POST "localhost:$P/reload$2"; else curl -s --noproxy localhost,127.0.0.1 --data-binary "$1" localhost:$P/; fi
