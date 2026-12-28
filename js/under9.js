@@ -75,8 +75,12 @@ const Sub = {
   grades() {
     if (!LN.WIL) return;
     /* west of 30th Street: the Paoli and Airport lines start down together, then the Airport line goes on down under Market Street */
-{ const at = (id, L) => L.map(([q, y]) => { const p = LN[id].pos(q); return [p.x, p.z, y]; }); this.prof('PAO', at('PAO', [[528, 8.3], [552, 5.75], [580, 5.9], [606, 4.9]])); this.prof('AIR', at('AIR', [[744, 8.3], [768, 5.75], [812, .8], [834, -1.2], [876, -1.2]]), (x, z) => z > -134 && x < -581); }
+    { const at = (id, L) => L.map(([q, y]) => { const p = LN[id].pos(q); return [p.x, p.z, y]; }); this.prof('PAO', at('PAO', [[528, 8.3], [552, 5.75], [580, 5.9], [606, 4.9]])); this.prof('AIR', at('AIR', [[744, 8.3], [768, 5.75], [812, .8], [834, -1.2], [876, -1.2]]), (x, z) => z > -134 && x < -581); }
     const at = (id, L) => L.map(([q, y]) => { const p = LN[id].pos(q); return [p.x, p.z, y]; });
+    /* the El goes under the southbound lanes of I-95 and comes up between the two roadways */
+    this.prof('L', at('L', [[2932, -6.2], [2964, -7.9], [3068, -7.9], [3176, 1.1]]), (x, z) => z > 34);
+    /* Fern Rock's tracks lie low enough for North 11th Street to cross them */
+    { const q = at('B', [[0, 12], [54, 12], [82, 10.9], [100, 9.7]]); for (const id of ['B', 'B2', 'B3']) this.prof(id, q, (x, z) => x < 612); }
     /* PATCO: Franklin Square's platform just under 6th Street, then one grade up under 5th and 4th Streets and over 3rd to the bridge */
     this.prof('P', at('P', [[560, LN.P.y(560)], [590, -4], [658, -4], [676, -4], [766, 5.6], [800, LN.P.y(800)]]), x => x < 410);
     /* the Chestnut Hill East line passes under the Chestnut Hill West line before it climbs over Allegheny Avenue */
@@ -126,7 +130,7 @@ const Sub = {
         if (!any) continue; const Y = l.Y, own = S0.get(l), g0 = DS * (l.kind === 'tram' ? .1 : .065); for (let i = 0; i < l.n; i++) if (C2[i] < Y[i] - .005) { Y[i] = C2[i]; moved++; } for (const u of [1, -1]) for (let i = u > 0 ? 1 : l.n - 2; i >= 0 && i < l.n; i += u) if (l.K[i] === 2) { const v = Y[i - u] + Math.max(g0, Math.abs(own[i] - own[i - u])); if (v < Y[i] - .005) Y[i] = v; } }
       this.follow(); if (!moved) break; if (round === 11) this.log.push(['tunnels did not settle', moved]); }
     this.ease(); this.follow(); this.sweep(); this.overs(); this.follow(); this.log.push(...why.values()); for (const l of R) { let n = 0; const a = S0.get(l); for (let i = 0; i < l.n; i++) if (Math.abs(a[i] - l.Y[i]) > .3) n++; if (n) this.log.push([l.id, 'tunnel moved', n * DS]); } this.scan();
-    for (const a of STOPS) if (!a.curb) a.twin = null; for (const a of STOPS) if (!a.curb) a.twin = STOPS.find(b => b.g < a.g && !b.curb && !b.twin && b.line.kind === a.line.kind && Math.hypot(b.x - a.x, b.z - a.z) < 9 && Math.abs(b.line.tan(b.s).dot(a.line.tan(a.s))) > .95) || null; this.touch();
+    for (const a of STOPS) if (!a.curb) a.twin = null; for (const a of STOPS) if (!a.curb) a.twin = STOPS.find(b => b.g < a.g && !b.curb && !b.twin && b.line.kind === a.line.kind && Math.hypot(b.x - a.x, b.z - a.z) < 9 && Math.abs(b.line.tan(b.s).dot(a.line.tan(a.s))) > .95) || null; this.touch(); lineMaps(); lineCuts();
   },
   /* which other lines' tunnels open into this one, and where: they have to be drawn together */
   touch() { const T = this.T = new Map(); for (const l of this.R()) for (let i = 0; i < l.n; i += 4) { if (l.K[i] !== 2) continue; const h = this.half(l, i * DS); this.near(l.X[i], l.Z[i], l.dup[i] ? null : l, (q, d) => { if (q[0] === l || d > h + q[4] || Math.abs(q[0].Y[q[1]] - l.Y[i]) > 4.6) return; let c = T.get(l); if (!c) T.set(l, c = new Map()); const k = Math.floor(i * DS / 96), v = q[0].id + '_' + Math.floor(q[1] * DS / 96); if (!c.has(k)) c.set(k, new Map()); c.get(k).set(v, [q[0], Math.floor(q[1] * DS / 96)]); }); } },

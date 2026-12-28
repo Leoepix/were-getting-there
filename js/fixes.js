@@ -187,6 +187,8 @@ const Fix = {
     A(/Springfield Road/, -3265, 864, 5.4, 9, 30); A(/Springfield Road/, -3291, 848, 7.9, 1, 12); A(/Springfield Road/, -3304, 836, 9.9, 1, 12);
     /* John F. Kennedy Boulevard rises a little where the Airport and Media lines dive under it west of 30th Street */
     A(/^John F. Kennedy/, -585, -132, 6, 7);
+    /* 46th Street crosses the Media line on the level */
+    A(/^South 46th Street/, -1134, 318, 7.25, 5);
     /* Fernwood: Church Lane really crosses the Media line, and the platform stands clear of it */
     this.shift('MED', 'Fernwood', -2327, 412); this.lay('Church Lane', 2, 5.7, [[-2373.4, 414.5], [-2375.5, 422], [-2375.3, 431.5]]);
     /* PATCO climbs to the bridge over North 3rd Street, which dips a little to let it by */
