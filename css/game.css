@@ -174,3 +174,41 @@ body.phone:has(#menu:not(.off)) #b-p{display:none}
 .touch,.touch button,.touch canvas{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 /* the title fits a phone held sideways */
 @media(max-height:420px){.title{padding-bottom:max(12px,env(safe-area-inset-bottom));padding-left:max(5vw,env(safe-area-inset-left))}.title h1{font-size:50px}.title p{margin:8px 0}.title small{font-size:11px;line-height:1.3}}
+
+/* Keep the objective, combat HUD and arena radar in separate corners. */
+.guest-fight :is(#strip,#keyrow,#hood,#grip,#b-c,#b-f){display:none!important}
+.guest-fight #vitals,.guest-fight #boss,.guest-fight #goal{background:#100b20e8;border-radius:9px}
+.guest-fight #vitals{min-width:0}
+.guest-fight #boss{top:16px;left:auto;right:18px;transform:none;width:min(460px,42vw);padding:10px 18px 14px}
+.guest-fight #boss b{color:#ff84bc;font-size:30px}
+.guest-fight #boss span{color:#faeaff}
+.guest-fight #boss i{background:linear-gradient(90deg,#bd2683,#ff5e8b)}
+.guest-fight #boss.shielded b,.guest-fight #goal b{color:#ffbf63}
+.guest-fight #boss.shielded b:after{content:"  /  SHIELDED";font-size:.68em}
+.guest-fight #boss.shielded i{background:repeating-linear-gradient(-55deg,#ffba4b 0 9px,#db8528 9px 16px)}
+.guest-fight #goal{top:126px;max-width:min(330px,40vw);border-left:3px solid #57ffdf}
+.guest-fight #prompt{border:1px solid #57ffdf;color:#bfffee;background:#0d1823ed}
+.guest-fight #mm{top:auto;right:auto;left:12px;bottom:12px}
+.guest-fight #fightbar{top:auto;bottom:26px}
+.guest-fight #say{bottom:142px;max-width:min(54vw,630px)}
+.guest-fight #toasts{top:18%}
+@media(max-width:900px),(max-height:560px){
+  .guest-fight #vitals,.guest-fight #boss{top:8px;padding:6px 10px;width:46vw;min-width:0}
+  .guest-fight #vitals,.guest-fight #goal{left:8px}
+  .guest-fight #boss{right:8px}
+  .guest-fight #boss b{font-size:20px}
+  .guest-fight #boss div{height:10px}
+  .guest-fight #boss span,.guest-fight #vitals #cash,.guest-fight #vitals .kv:not(:has(#icen)),.guest-fight #buffs,.guest-fight #arms span:not(.on){display:none}
+  .guest-fight #goal{top:84px;font-size:15px;padding:7px 9px;max-width:46vw}
+  .guest-fight #mm{width:106px;height:106px}
+  .guest-fight #prompt{font-size:17px;padding:6px 10px}
+  .guest-fight #say{bottom:22%;font-size:15px}
+  .guest-fight.touch #fightbar{bottom:10px;transform:translateX(-72%) scale(.75)}
+}
+@media(max-width:560px){
+  .guest-fight #vitals .lab,.guest-fight #boss.shielded b:after{display:none}
+  .guest-fight #mm{top:82px;bottom:auto;right:8px;left:auto}
+  .guest-fight #goal{max-width:60vw}
+  .guest-fight.touch #fightbar{bottom:195px;transform:translateX(-50%) scale(.85)}
+  .guest-fight #say{bottom:auto;top:26%;max-width:90vw}
+}
