@@ -79,7 +79,48 @@ function noseMesh(l, z, back) { const M = new Merge(), c = l.car, P = [[c.stripe
 function makeTrain(l, dir, full) {
   const T = { line: l, dir, grp: new T3.Group(), cars: [], riders: [], v: 0, s: 0, doors: 0 }; for (let i = 0; i < l.cars; i++) { const c = i === 0 && full ? buildLead(l) : buildCarMesh(l, i === 0); T.grp.add(c.root); T.cars.push(c); } T.car = T.cars[0]; if (l.kind === 'sky' || l.kind === 'bullet') T.cars[T.cars.length - 1].root.add(noseMesh(l, dim(l).L / 2, 1)); W.group.add(T.grp); if (T.car.parts.dest) T.car.parts.dest(l.ends[dir > 0 ? 1 : 0]); return T;
 }
-function placeTrain(T) { T.cars.forEach((c, i) => placeCar(c.root, T.line, T.s - T.dir * i * (dim(T.line).L + .6), T.dir)); }
+// Use the same rendered rail limits as buildChunk. Account for the entire
+// consist rather than just the leading bogie (notably at 69th Street).
+function railLeadBounds(l,dir){
+  if(!l.tail||!l.rails||l.kind==='bus'||l.kind==='tless')return [-Infinity,Infinity];
+  const L=dim(l).L,back=(l.cars-1)*(L+.6)+L/2,front=L/2;
+  return [-l.tail[0]+(dir>0?back:front),l.len+l.tail[1]-(dir>0?front:back)];
+}
+function railLeadS(l,dir,s){
+  const [lo,hi]=railLeadBounds(l,dir);return lo<=hi?clamp(s,lo,hi):s;
+}
+function placeTrain(T) {
+  const s=railLeadS(T.line,T.dir,T.s);
+  T.cars.forEach((c,i)=>placeCar(c.root,T.line,s-T.dir*i*(dim(T.line).L+.6),T.dir));
+}
+// Test an NPC bus's body, not merely the route centre. Height-aware static
+// collision allows a bus on a different deck to pass below a building/vehicle.
+const busProbe=new T3.Group();
+function busClear(l,s,dir,self){
+  if(l.kind!=='bus'&&l.kind!=='tless')return true;
+  placeCar(busProbe,l,s,dir);
+  const p=busProbe.position,a=busProbe.rotation.y,fy=p.y-dim(l).fl,L=dim(l).L/2;
+  const sn=Math.sin(a),cs=Math.cos(a);
+  const other=(x,z,y,ox,oz,oy,oa,w,len)=>{
+    if(Math.abs(y-oy)>2.7)return false;
+    const dx=x-ox,dz=z-oz,c=Math.cos(oa),s=Math.sin(oa);
+    return Math.abs(dx*c-dz*s)<w+1.25&&Math.abs(dx*s+dz*c)<len+1.25;
+  };
+  const N=Math.max(1,Math.ceil((2*L-2)/2));
+  for(let i=0;i<=N;i++){const t=-L+1+i*(2*L-2)/N;
+    const x=p.x+sn*t,z=p.z+cs*t;
+    for(const y of [fy+.85,fy+2.25])if(collide({x,z,y},1.3))return false;
+    for(const h of Hail.a)if(h.T&&h.T!==self)for(const c of h.T.cars){
+      const q=c.root.position;if(other(x,z,fy,q.x,q.z,q.y-dim(h.l).fl,c.root.rotation.y,1.4,dim(h.l).L/2))return false;
+    }
+    for(const c of Cars.a)if(c.r&&c.f>.2&&other(x,z,fy,c.x,c.z,c.y,c.a,.95,2.35+(c.L6||0)))return false;
+  }
+  return true;
+}
+function busAdvance(T,delta){
+  if(!busClear(T.line,T.s+delta,T.dir,T)){T.v=0;return false;}
+  T.s+=delta;return true;
+}
 function setDoors(T, o) { T.doors = o; const u = o * o * (3 - 2 * o); T.cars.forEach(c => c.parts.doors.forEach(d => { const e = d.userData.sx === (T.side || -1) ? u : 0; d.position.z = d.userData.z0 + d.userData.s * e * .62; d.position.x = d.userData.sx * (CAR.W / 2 + e * .07); })); }
 
 /* ---------------- stations ---------------- */

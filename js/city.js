@@ -59,7 +59,7 @@ const roadY = (x, z, r, s) => r && r.lifted(s) ? surfY(r, s, x, z) : terr(x, z);
    Without cur, a point beside a road gets that road's own surface. */
 function groundY(x, z, cur) {
   if (cur === undefined) { const q = roadAt(x, z, 14); if (q && q.r.K && q.d < q.r.w + SW + .6) return roadY(x, z, q.r, q.s); return Math.max(terr(x, z), pierY(x, z)); }
-  const d = deckAt(x, z, cur), c = cutAt(x, z), t = terr(x, z), low = c && !(t < cur + 1.4 && onStreetDeck(x, z, c)), g = low ? c.f(x, z) : Math.max(t, pierY(x, z)); return d && (low || d.y > g - .4) ? d.y : g;
+  const d = deckAt(x, z, cur), c = cutAt(x, z), t = terr(x, z), low = c && !(t < cur + 1.4 && onStreetDeck(x, z, c)), g = low ? c.f(x, z) : Math.max(t, pierY(x, z)); return d && d.y > g - .4 ? d.y : g;
 }
 /* on an ordinary street where it crosses a cut */
 function onStreetDeck(x, z, c) {
@@ -90,7 +90,7 @@ function rmCol(o) { for (const k of o.k) { const a = COL.get(k); if (a) { const 
 function pushBox(q, r, o) { const dx = q.x - o.x, dz = q.z - o.z, u = dx * o.c - dz * o.s, v = dx * o.s + dz * o.c, cu = clamp(u, -o.w, o.w), cv = clamp(v, -o.d, o.d); let nu = u - cu, nv = v - cv, d = Math.hypot(nu, nv), m; if (d >= r) return false; if (d < 1e-5) { const pu = o.w - Math.abs(u), pv = o.d - Math.abs(v); if (pu < pv) { nu = Math.sign(u || 1); nv = 0; m = pu + r; } else { nu = 0; nv = Math.sign(v || 1); m = pv + r; } } else { nu /= d; nv /= d; m = r - d; } q.x += (nu * o.c + nv * o.s) * m; q.z += (-nu * o.s + nv * o.c) * m; return true; }
 /* q.y, when given, lets you pass under bridges whose railings have a height range */
 function collide(q, r) { let hit = false; const Y = q.y === undefined ? null : q.y; const i0 = Math.floor((q.x - r) / CC), i1 = Math.floor((q.x + r) / CC), j0 = Math.floor((q.z - r) / CC), j1 = Math.floor((q.z + r) / CC); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const a = COL.get(ckey(i, j)); if (a) for (const o of a) if ((Y === null ? o.y0 < -1e8 : Y > o.y0 && Y < o.y1) && ((o.vehicle || o.tag === 'jam') && Y !== null && typeof Contact !== 'undefined' ? Contact.parked(q, r, o) : pushBox(q, r, o))) hit = true; } return hit; }
-function solidAt(x, z, pad = 0) { const a = COL.get(ckey(Math.floor(x / CC), Math.floor(z / CC))); if (a) for (const o of a) { if (o.y0 > -1e8) continue; const dx = x - o.x, dz = z - o.z; if (Math.abs(dx * o.c - dz * o.s) < o.w + pad && Math.abs(dx * o.s + dz * o.c) < o.d + pad) return o; } return null; }
+function solidAt(x,z,pad=0) { const r=Math.max(0,pad); for(let i=Math.floor((x-r)/CC);i<=Math.floor((x+r)/CC);i++) for(let j=Math.floor((z-r)/CC);j<=Math.floor((z+r)/CC);j++){ const a=COL.get(ckey(i,j));if(!a)continue;for(const o of a){if(o.y0>-1e8)continue;const dx=x-o.x,dz=z-o.z;if(Math.abs(dx*o.c-dz*o.s)<o.w+pad&&Math.abs(dx*o.s+dz*o.c)<o.d+pad)return o;} } return null; }
 /* keep-out zones where ordinary houses are not built */
 const KEEP = []; let _keepH = null; const keepOut = (x, z) => { for (const k of KEEP) { const dx = x - k.x, dz = z - k.z; if (Math.abs(dx * k.c - dz * k.s) < k.w && Math.abs(dx * k.s + dz * k.c) < k.d) return true; } return false; };
 

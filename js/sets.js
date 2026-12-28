@@ -96,7 +96,11 @@ SETDEF.push({ n: 'City Hall', ll: [39.9524, -75.1636], ry: -.166, sc: [.97, 1, .
   } });
 /* William H. Gray III 30th Street Station: limestone, six tall columns on each long side, bronze window walls */
 SETDEF.push({ n: '30th Street Station', ll: [39.9557, -75.1819], off: [-5.3, 3.6], ry: -.166, w: 30, d: 42, sc: [.8, .92, .8], vis: 3000, pave: [[0, 0, 36, 50, '#a8a297']], keep: [[0, 0, 15.6, 21.6]],
-  cols: [[0, 0, 12.2, 19.2], [0, 0, 13.6, 8], ...[-1, 1].flatMap(s => [0, 1, 2, 3, 4, 5].map(i => [s * 14.6, -6 + i * 2.4, .5, .5]))],
+  // The limestone mass, side porticos and end vestibules have real heights.
+  // Previously these were infinite-height boxes, with vestibules missing.
+  cols: [[0, 0, 12.2, 19.2, -3.68, 12.4], [0, 0, 13.36, 8.8, -3.68, 18.7],
+    ...[-1, 1].flatMap(s => [[0,s*19.68,4,.78,0,4.3],[s*14.08,0,.96,.5,0,13.5],
+      ...[0,1,2,3,4,5].map(i=>[s*14.6,-6+i*2.4,.5,.5,0,13.5])])],
   draw(g, G) {
     const S = Sights, c = '#d3c8b2', t = '#e2d9c6', br = '#4b4337'; g.bx(0, -4, 0, 30, 16.4, 48, c); g.box(0, 12.6, 0, 31, .7, 49, t); g.bx(0, 12.9, 0, 29.4, .9, 47.4, c); g.bx(0, -4, 0, 33.4, 21.6, 22, c); g.box(0, 17.8, 0, 38.4, .9, 22.8, t); g.bx(0, 18.2, 0, 37.6, 1.5, 22, c); g.bx(0, 19.7, 0, 30, 1.6, 19, t);
     for (const s of [-1, 1]) { g.base = new T3.Matrix4().makeRotationY(s * Math.PI / 2); g.bx(0, 14.4, 17.7, 22, 3.2, 2.4, c); S.cols(g, -7.5, 7.5, 18.3, .3, 14, 6, .72, t); for (const e of [-1, 1]) g.bx(e * 10, 0, 17.7, 2, 14.6, 2.4, c); g.bx(0, 0, 18.4, 23, .32, 3.4, '#b8b1a2'); for (let i = 0; i < 5; i++) { const x = -6 + i * 3; g.box(x, 7.6, 16.74, 2, 12.6, .1, br); g.box(x, 8.6, 16.8, 1.6, 9.8, .08, '#54616a', { glow: -1.5 }); for (const k of [-.4, .4]) g.box(x + k, 8.6, 16.86, .08, 9.8, .06, br); g.box(x, 1.8, 16.82, 1.6, 2.6, .08, '#2b2a28'); } S.sign(G, '30TH STREET STATION', s * 18.94, 16, 0, 11, .8, '#d3c8b2', '#5a4f3e', { ry: s * Math.PI / 2, glow: .05 });

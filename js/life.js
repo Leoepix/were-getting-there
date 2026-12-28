@@ -48,6 +48,20 @@ const NOCAR = new T3.Matrix4().makeScale(0, 0, 0);
 function drawTrafficCar(c) {
   _e.set(c.pitch, c.a + Math.PI, 0, 'YXZ'); _q.setFromEuler(_e); _m.compose(_p.set(c.x, c.y + .05, c.z), _q, _s.setScalar(1)); const d = Math.hypot(c.x - EYE.p.x, c.z - EYE.p.z); const L = Cars.k[c.k], h = d < 46 ? 0 : 1; L[h].setMatrixAt(c.j, _m); L[1 - h].setMatrixAt(c.j, NOCAR); const fd = L[h].userData.fd; fd.array[c.j] = clamp(c.f); fd.needsUpdate = true; for (const m of L) m.instanceMatrix.needsUpdate = true;
 }
+// Recheck the actual interpolated body, including the ends of long cars.
+function trafficBodyBlocked(c,x,z,a,y){
+  const shape=typeof Coachwork!=='undefined'&&Coachwork.shapes.get(c.k),w=shape?.w||.9,L=shape?.L||2.2;
+  const fx=Math.sin(a),fz=Math.cos(a),N=Math.max(1,Math.ceil(2*(L-w)/1.5));
+  for(let i=0;i<=N;i++){
+    const t=lerp(-L+w,L-w,i/N),X=x+fx*t,Z=z+fz*t;
+    if(collide({x:X,z:Z,y:y+.65},w))return true;
+    for(const o of Cars.a)if(o!==c&&o.r&&o.f>.3&&Math.abs(y-o.y)<2.1){
+      const k=typeof Coachwork!=='undefined'&&Coachwork.shapes.get(o.k),dx=X-o.x,dz=Z-o.z;
+      if(Math.abs(dx*Math.cos(o.a)-dz*Math.sin(o.a))<(k?.w||.9)+w&&Math.abs(dx*Math.sin(o.a)+dz*Math.cos(o.a))<(k?.L||2.2)+w)return true;
+    }
+  }
+  return false;
+}
 function updateCars(dt, P, py) {
   eyeSync(); const night = U.night.value, want = (Dev.traffic === false ? 0 : 1) * (Miss.on && Miss.on.race ? Miss.on.clear ? 0 : .35 : 1) * Cars.n * lerp(1, .55, night) * ({ sub: .55, line: .55, ne: .75, stone: .7, twin: .75 }[hoodAt(P.x, P.z).k] || 1), near = P;
   Cars.a.forEach((c, i) => {
@@ -62,10 +76,20 @@ function updateCars(dt, P, py) {
     for (const p of Peds.a) if (p.r && p.xg && Math.abs((p.y || 0) - (c.y || 0)) < 2) { const u = ah(p.x, p.z, 1.6); if (u < 10) go = Math.min(go, Math.max(0, (u - 3.4) * 1.6)); }
     if (c.r.c && Math.sin(U.time.value * .35 + c.r.i) > .55) { const p = c.r.pos(clamp(c.s + c.d * 7, 0, c.r.len)), q = roadAt(p.x, p.z, 7, c.r.i); if (q && q.r.c <= 3 && q.r.c && q.d < q.r.w + 1.5 && q.d > q.r.w - 1.5) go = 0; }
     if (c.heldBy || c.hold && Steal.w?.car === c) c.v = go = 0; if (typeof Takeovers !== 'undefined') go = Takeovers.trafficLimit(c, go);
-    if (go < .5 && c.v < .3) { c.stk = (c.stk || 0) + dt; if (c.stk > 25 && !inView(c.x, c.z)) { c.out = 1; c.stk = 0; } } else c.stk = 0; c.v = damp(c.v, go, go < c.v ? 5 : 1.2, dt); c.s += c.d * c.v * dt; const p = c.r.pos(clamp(c.s, 0, c.r.len), side);
+    if (go < .5 && c.v < .3) { c.stk = (c.stk || 0) + dt; if (c.stk > 25 && !inView(c.x, c.z)) { c.out = 1; c.stk = 0; } } else c.stk = 0; const prior={s:c.s,x:c.x,z:c.z,a:c.a,y:c.y,nw:c.nw}; c.v = damp(c.v, go, go < c.v ? 5 : 1.2, dt); c.s += c.d * c.v * dt; const p = c.r.pos(clamp(c.s, 0, c.r.len), side);
     { const o = cutAt(p.x, p.z, 1.5); if (o && !c.r.lifted(c.s) && Math.abs(Math.cos(c.r.ang(clamp(c.s, 0, c.r.len)) - Math.atan2(o.ex, o.ez))) > .8) { if (inView(c.x, c.z) && d < 160 && c.f > .1) c.out = 1; else { c.r = null; return; } } }
     const ta = c.r.ang(clamp(c.s, 0, c.r.len)) + (c.d < 0 ? Math.PI : 0); if (c.nw) { c.x = p.x; c.z = p.z; c.a = ta; c.nw = 0; } else { const ex = p.x - c.x, ez = p.z - c.z, e = Math.hypot(ex, ez), m = Math.max(c.v * 1.35, 1.6) * dt; if (e > m) { c.x += ex / e * m; c.z += ez / e * m; } else { c.x = p.x; c.z = p.z; } const hd = e > .6 && c.v > .6 ? Math.atan2(ex, ez) : ta; c.a += clamp(angDiff(c.a, hd), -2.4 * dt, 2.4 * dt); }
-    const sx = Math.sin(c.a), sz = Math.cos(c.a), yo = c.y === undefined || c.f <= 0 ? c.r.hs(clamp(c.s, 0, c.r.len)) : c.y, ya = groundY(c.x + sx * 1.35, c.z + sz * 1.35, yo + .5), yb = groundY(c.x - sx * 1.35, c.z - sz * 1.35, yo + .5); c.y = (ya + yb) / 2; if (!c.out) c.f = Math.min(1, c.f + dt * 1.1); c.pitch = Math.atan2(ya - yb, 2.7); drawTrafficCar(c);
+    const sx = Math.sin(c.a), sz = Math.cos(c.a), yo = c.y === undefined || c.f <= 0 ? c.r.hs(clamp(c.s, 0, c.r.len)) : c.y, ya = groundY(c.x + sx * 1.35, c.z + sz * 1.35, yo + .5), yb = groundY(c.x - sx * 1.35, c.z - sz * 1.35, yo + .5); c.y = (ya + yb) / 2;
+    if(trafficBodyBlocked(c,c.x,c.z,c.a,c.y)){
+      if(prior.nw){c.r=null;c.f=0;c.x=1e6;c.pitch=0;drawTrafficCar(c);return;}
+      {
+        Object.assign(c,prior);c.v=0;
+        c.blocked=(c.blocked||0)+dt;
+        if(c.blocked>15&&!inView(c.x,c.z))c.out=1;
+        drawTrafficCar(c);return;
+      }
+    }else c.blocked=0;
+    if (!c.out) c.f = Math.min(1, c.f + dt * 1.1); c.pitch = Math.atan2(ya - yb, 2.7); drawTrafficCar(c);
   });
 }
 
