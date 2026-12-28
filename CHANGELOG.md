@@ -16,7 +16,7 @@ Things break. Cars have a body, a cabin and wheels to hit, and blow up. Trees, p
 
 Play together: a small server puts friends in the same city, on foot or driving, with their names over their heads.
 
-Plays on a phone: its own picture setting, smaller panels, a Pause button, full screen on its side. If the phone is slow the game turns itself down further.
+Plays on a phone: its own picture setting, smaller panels, a Pause button, full screen on its side. On an iPhone, open it in Safari and use Share, Add to Home Screen for full screen; sound comes back after a call. If the phone is slow the game turns itself down further.
 
 A more realistic look everywhere: weathered walls, slab pavements, patched streets and worn paint, windows that mirror the block opposite, light rippling in the shallows, haze and shafts of sun, and land coloured from a real aerial photo.
 
