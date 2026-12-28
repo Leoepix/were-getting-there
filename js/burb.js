@@ -26,7 +26,9 @@ const leafPaint = R => { const a = [[R.pick(['#c8641e', '#b8451e', '#d89a2e', '#
 
 /* what drives where: school buses and minivans in the suburbs, cabs and box trucks downtown */
 const TRAF = { wagon: 'sub line ne stone twin', minivan: 'sub line ne stone twin west', muscle: '', micro: 'cc old south fish yunk campus west', roadster: '', boxtruck: '', schoolbus: 'sub line stone ne twin yunk', icecream: 'south ne twin north west sub fish', mail: '', trash: '', taxi: 'cc old campus south fish' };
-const TRAFN = [[3, 'wagon'], [7, 'taxi'], [9, 'minivan'], [11, 'boxtruck'], [15, 'taxi'], [17, 'schoolbus'], [19, 'mail'], [22, 'micro'], [24, 'minivan'], [29, 'trash'], [31, 'muscle'], [33, 'wagon'], [36, 'icecream'], [38, 'roadster']];
+const TRAFN = [[0,'altima18'],[1,'charger20'],[2,'altima18'],[4,'challenger20'],[5,'altima18'],[6,'corvette_c8'],[8,'trackhawk'],[10,'slingshot'],[12,'raptor700'],[14,'crf450'],[16,'trx450'],[18,'yz450'],[20,'altima18'],[3, 'wagon'], [7, 'taxi'], [9, 'minivan'], [11, 'boxtruck'], [15, 'taxi'], [17, 'schoolbus'], [19, 'mail'], [22, 'micro'], [24, 'minivan'], [29, 'trash'], [31, 'muscle'], [33, 'wagon'], [36, 'icecream'], [38, 'roadster']];
 /* may this car turn up here? School buses only on weekday-looking hours, never on an expressway */
-const trafOK = (k, x, z, r) => { const h = TRAF[k]; if (h === undefined) return true; if (r.c === 0) return !/schoolbus|icecream|mail/.test(k); if (k === 'schoolbus' && (W.day < .28 || W.day > .7)) return false; return !h || h.split(' ').includes(hoodAt(x, z).k); };
+Object.assign(TRAF,{altima18:'',charger20:'',challenger20:'',trackhawk:'cc old line stone campus',corvette_c8:'cc old line stone',slingshot:'cc old north fish west south',raptor700:'north west fish',trx450:'north west fish',crf450:'north west fish',yz450:'north west fish'});
+const trafOK = (k, x, z, r) => { if(['corvette_c8','trackhawk','slingshot','raptor700','trx450','crf450','yz450'].includes(k)){if(r.c===0)return false;if(['raptor700','trx450','crf450','yz450'].includes(k)&&r.c>4)return false;} const h = TRAF[k]; if (h === undefined) return true; if (r.c === 0) return !/schoolbus|icecream|mail/.test(k); if (k === 'schoolbus' && (W.day < .28 || W.day > .7)) return false; return !h || h.split(' ').includes(hoodAt(x, z).k); };
 const carLong = { schoolbus: 1.9, boxtruck: 1.2, trash: 1.4, icecream: .8, mail: .6 };
+
