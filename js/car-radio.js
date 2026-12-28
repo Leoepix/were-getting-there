@@ -1,5 +1,4 @@
-/* car-radio.js — dashboard stereo and private, browser-local music library.
-   No music is fetched from the internet, committed, or sent to a server. */
+/* car-radio.js — dashboard stereo, bundled station catalog, and optional browser-local imports. */
 'use strict';
 const CarRadio = (() => {
   const STATIONS=[
@@ -10,12 +9,16 @@ const CarRadio = (() => {
   ];
   const KEY='wgt-car-radio-v1', DB='wgt-private-radio', STORE='tracks';
   const audio=new Audio();audio.preload='metadata';
-  const defaults={power:true,paused:false,volume:.58,station:'all',track:null,time:0,shuffle:false};
+  const defaults={power:true,paused:false,volume:.58,station:'all',track:null,time:0,shuffle:false,stationOverrides:{}};
   let settings={...defaults}, tracks=[], db=null, active=null, current=null, objectURL=null, blocked=false, fault='', status='', loaded=false, version=0, menuKey='', lastMix=-1, epoch=0, pendingSeek=null, seekDirty=0, screenTick=0;
   try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');settings={...defaults,...s};}catch(e){}
   const clamp01=x=>Math.min(1,Math.max(0,Number.isFinite(+x)?+x:defaults.volume));
   settings.volume=clamp01(settings.volume);
   if(!STATIONS.some(s=>s.id===settings.station))settings.station='all';
+  if(!settings.stationOverrides||typeof settings.stationOverrides!=='object'||Array.isArray(settings.stationOverrides))settings.stationOverrides={};
+  const bundled=(typeof RADIO_CATALOG==='undefined'?[]:RADIO_CATALOG).filter(t=>typeof t.url==='string'&&t.url.startsWith('audio/radio/')).map(t=>({...t,bundled:true,station:STATIONS.some(s=>s.id===settings.stationOverrides[t.id]&&s.id!=='all')?settings.stationOverrides[t.id]:t.station}));
+  tracks=bundled.slice();
+  const existingBundle=t=>bundled.find(b=>t.id.startsWith(b.sourceName+'|'+b.sourceBytes+'|'));
   const station=()=>STATIONS.find(s=>s.id===settings.station)||STATIONS[0];
   const playlist=()=>tracks.filter(t=>settings.station==='all'||t.station===settings.station);
   const titleOf=name=>String(name).replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim();
@@ -49,7 +52,13 @@ const CarRadio = (() => {
           db.onversionchange=()=>{db.close();db=null;};
           const tx=db.transaction(STORE,'readonly'),get=tx.objectStore(STORE).getAll();
           get.onerror=()=>resolve(false);
-          get.onsuccess=()=>{const merged=new Map(get.result.filter(t=>t.blob instanceof Blob).map(t=>[t.id,t]));for(const t of tracks)merged.set(t.id,t);tracks=[...merged.values()];sort();resolve(true);};
+          get.onsuccess=()=>{const merged=new Map();
+            for(const t of get.result.filter(t=>t.blob instanceof Blob)){
+              const b=existingBundle(t);
+              if(b){if(settings.track===t.id)settings.track=b.id;if(!settings.stationOverrides[b.id]&&t.station!==b.station&&STATIONS.some(s=>s.id===t.station&&s.id!=='all')){b.station=t.station;settings.stationOverrides[b.id]=t.station;}continue;}
+              merged.set(t.id,t);
+            }
+            for(const t of tracks)merged.set(t.id,t);tracks=[...merged.values()];sort();resolve(true);};
         };
       }catch(e){resolve(false);}
     });
@@ -87,7 +96,7 @@ const CarRadio = (() => {
     if(!t)return false;
     epoch++;audio.pause();if(objectURL)URL.revokeObjectURL(objectURL);
     current=t;settings.track=t.id;settings.time=Math.max(0,+resume||0);pendingSeek=settings.time;
-    objectURL=URL.createObjectURL(t.blob);audio.src=objectURL;blocked=false;fault='';
+    objectURL=t.bundled?null:URL.createObjectURL(t.blob);audio.src=t.bundled?t.url:objectURL;blocked=false;fault='';
     if(autoplay){settings.power=true;settings.paused=false;play();}
     save();refresh(true);return true;
   }
@@ -128,7 +137,7 @@ const CarRadio = (() => {
   async function importFiles(files,group='auto'){
     const accepted=[...files].filter(f=>!f.name.startsWith('.')&&/\.(mp3|ogg|opus|wav|m4a|aac|flac|webm)$/i.test(f.name));
     const seen=new Set(tracks.map(t=>t.id)),added=[];
-    for(const f of accepted){const id=f.name+'|'+f.size+'|'+f.lastModified;if(seen.has(id))continue;seen.add(id);
+    for(const f of accepted){const id=f.name+'|'+f.size+'|'+f.lastModified;if(seen.has(id)||existingBundle({id}))continue;seen.add(id);
       added.push({id,title:titleOf(f.name),station:STATIONS.some(s=>s.id===group&&s.id!=='all')?group:classify(f.name),blob:f});
     }
     if(!added.length){status=accepted.length?'Those songs are already in your library.':'No supported audio files selected.';refresh();return 0;}
@@ -144,7 +153,7 @@ const CarRadio = (() => {
   }
   async function assign(t,id){
     if(!t||!STATIONS.some(s=>s.id===id&&s.id!=='all'))return;
-    const was=playing();t.station=id;version++;await write([t]);
+    const was=playing();t.station=id;version++;if(t.bundled){settings.stationOverrides[t.id]=id;save();}else await write([t]);
     if(settings.station!=='all'&&!playlist().some(x=>x.id===current?.id))tune(settings.station,was);
     refresh(true);
   }
@@ -154,14 +163,14 @@ const CarRadio = (() => {
   audio.addEventListener('playing',()=>{blocked=false;fault='';if(!canPlay())audio.pause();mix(true);refresh();});
   audio.addEventListener('pause',()=>{mix(true);refresh();});
   audio.addEventListener('ended',()=>{if(canPlay())skip(1,true);else{mix(true);refresh();}});
-  audio.addEventListener('error',()=>{if(!current||!audio.getAttribute('src'))return;fault='File could not be decoded. Skip or re-import it.';mix(true);refresh();});
+  audio.addEventListener('error',()=>{if(!current||!audio.getAttribute('src'))return;fault='Track could not be loaded. Check that the game audio folder is present, or skip the track.';mix(true);refresh();});
   audio.addEventListener('timeupdate',()=>{if(++seekDirty>=10){seekDirty=0;save();}refreshProgress();});
   window.addEventListener('pagehide',save);
   const ready=openDB().then(ok=>{
-    loaded=true;version++;
+    loaded=true;sort();version++;
     if(!current)loadedTrack();
     if(active&&settings.power&&!settings.paused)play();
-    if(!ok)status='Browser storage is unavailable; imported tracks will last for this session.';
+    if(!ok)status=tracks.some(t=>t.bundled)?'Default stations ready. Custom imports last for this session when browser storage is disabled.':'Browser storage is unavailable; imported tracks will last for this session.';
     refresh(true);
   });
   function stateLabel(){if(!settings.power)return 'POWER OFF';if(fault)return 'FILE ERROR';if(blocked)return 'PRESS PLAY';if(!current)return loaded?'NO TRACKS':'LOADING';if(settings.paused)return 'PAUSED';return playing()?'PLAYING':'READY';}
@@ -177,7 +186,7 @@ const CarRadio = (() => {
     const st=station(),p=playlist(),k=settings.station+'|'+version+'|'+(current?.id||'');
     el.querySelector('#cr-station').value=st.id;
     el.querySelector('#cr-freq').textContent=st.fm+' FM  ·  '+st.name;
-    el.querySelector('#cr-title').textContent=current?.title||'Import your music';
+    el.querySelector('#cr-title').textContent=current?.title||'No tracks available';
     el.querySelector('#cr-state').textContent=stateLabel()+'  ·  '+p.length+' tracks';
     el.querySelector('#cr-msg').textContent=fault||status||(blocked?'Browser blocked autoplay. Press Play.':'');
     el.querySelector('#cr-power').textContent=settings.power?'Power: on':'Power: off';
@@ -203,7 +212,7 @@ const CarRadio = (() => {
     if(menu()){UI.card(null);return;}
     const options=STATIONS.map(s=>'<option value="'+s.id+'">'+s.fm+' FM — '+s.name+'</option>').join('');
     const groups='<option value="auto">Auto by song title</option>'+STATIONS.filter(s=>s.id!=='all').map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('');
-    UI.card('<section id="cr-menu"><div class="cr-header"><h2>Car radio</h2><button id="cr-close">Back to driving</button></div><div class="cr-deck"><div class="cr-display"><div id="cr-freq"></div><strong id="cr-title"></strong><div id="cr-state"></div><div class="cr-progress"><input id="cr-seek" type="range" min="0" max="1" step=".1" aria-label="Track position"><span id="cr-time"></span></div></div><div class="cr-buttons"><button id="cr-power">Power</button><button id="cr-prev">◀◀</button><button id="cr-play">Play</button><button id="cr-next">▶▶</button><button id="cr-shuffle">Shuffle</button></div><div class="cr-control"><label>Station <select id="cr-station">'+options+'</select></label><label>Volume <input id="cr-volume" type="range" min="0" max="100" aria-label="Radio volume"><b id="cr-volume-text"></b></label></div></div><div class="cr-import"><label>Import into <select id="cr-group">'+groups+'</select></label><button id="cr-files-btn">Add songs</button><button id="cr-folder-btn">Import folder</button><input id="cr-files" type="file" accept="audio/*,.mp3,.ogg,.m4a,.flac,.wav" multiple hidden><input id="cr-folder" type="file" webkitdirectory multiple hidden><p id="cr-msg" aria-live="polite"></p></div><div id="cr-tracks"></div><p class="dim cr-keys">K radio · J play/pause · [ / ] stations · , / . tracks · − / = volume</p></section>',1);
+    UI.card('<section id="cr-menu"><div class="cr-header"><h2>Car radio</h2><button id="cr-close">Back to driving</button></div><div class="cr-deck"><div class="cr-display"><div id="cr-freq"></div><strong id="cr-title"></strong><div id="cr-state"></div><div class="cr-progress"><input id="cr-seek" type="range" min="0" max="1" step=".1" aria-label="Track position"><span id="cr-time"></span></div></div><div class="cr-buttons"><button id="cr-power">Power</button><button id="cr-prev">◀◀</button><button id="cr-play">Play</button><button id="cr-next">▶▶</button><button id="cr-shuffle">Shuffle</button></div><div class="cr-control"><label>Station <select id="cr-station">'+options+'</select></label><label>Volume <input id="cr-volume" type="range" min="0" max="100" aria-label="Radio volume"><b id="cr-volume-text"></b></label></div></div><div class="cr-import"><label>Optional imports into <select id="cr-group">'+groups+'</select></label><button id="cr-files-btn">Add songs</button><button id="cr-folder-btn">Import folder</button><input id="cr-files" type="file" accept="audio/*,.mp3,.ogg,.m4a,.flac,.wav" multiple hidden><input id="cr-folder" type="file" webkitdirectory multiple hidden><p id="cr-msg" aria-live="polite"></p></div><div id="cr-tracks"></div><p class="dim cr-keys">K radio · J play/pause · [ / ] stations · , / . tracks · − / = volume</p></section>',1);
     const e=menu(),$r=id=>e.querySelector('#cr-'+id);
     $r('close').onclick=()=>UI.card(null);$r('power').onclick=power;$r('play').onclick=toggle;
     $r('prev').onclick=()=>skip(-1);$r('next').onclick=()=>skip(1);$r('shuffle').onclick=()=>{settings.shuffle=!settings.shuffle;save();refresh();};
@@ -258,7 +267,7 @@ const CarRadio = (() => {
   function enter(v){
     if(!v||v.type!=='car'||v.K?.noRadio)return;
     active=v;screen(v);if(settings.power&&!settings.paused&&current)play();
-    if(!tracks.length&&!CarRadio.hint){CarRadio.hint=true;UI.toast('Car radio',(Inp.touch?'Tap Radio':'Press K')+' to open the stereo and import your songs.',4);}
+    if(loaded&&!tracks.length&&!CarRadio.hint){CarRadio.hint=true;UI.toast('Car radio',(Inp.touch?'Tap Radio':'Press K')+' to open the stereo and import your songs.',4);}
   }
   function exit(){
     if(!active)return;pause();active=null;mix(true);
