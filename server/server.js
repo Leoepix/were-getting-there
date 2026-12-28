@@ -20,8 +20,29 @@ const serve = (q, s) => {
       h['content-length'] = b - a + 1; s.writeHead(code, h); if (q.method === 'HEAD') return s.end(); const r = fs.createReadStream(f, { start: a, end: b }); r.on('error', () => s.destroy()); s.on('close', () => r.destroy()); return r.pipe(s);
     }
     if (q.headers['if-none-match'] === tag) { s.writeHead(304, h); return s.end(); } const gz = /\.(js|css|html)$/.test(f) && /gzip/.test(q.headers['accept-encoding'] || '');
-    const send = b => { if (gz) h['content-encoding'] = 'gzip'; h['content-length'] = b.length; s.writeHead(200, h); s.end(q.method === 'HEAD' ? undefined : b); }, c = cache.get(f + gz); if (c && c.tag === tag) return send(c.b);
-    fs.readFile(f, (e, b) => { if (e) { s.writeHead(500); return s.end(); } const done = b => { cache.set(f + gz, { tag, b }); send(b); }; gz ? zlib.gzip(b, (e, z) => e ? s.destroy() : done(z)) : done(b); });
+    const send = b => {
+      if (s.destroyed) return;
+      if (!b) { s.writeHead(500); return s.end(); }
+      if (gz) h['content-encoding'] = 'gzip';
+      h['content-length'] = b.length;
+      s.writeHead(200, h); s.end(q.method === 'HEAD' ? undefined : b);
+    };
+    // Riders often load the large city and character scripts together. Share
+    // one read and compression job per file version and encoding.
+    const key = f + gz, cached = cache.get(key);
+    if (cached?.tag === tag) {
+      if (cached.b) return send(cached.b);
+      return cached.waiting.push(send);
+    }
+    const entry = { tag, waiting: [send] };
+    cache.set(key, entry);
+    const done = (error, b) => {
+      if (!error) entry.b = b;
+      else if (cache.get(key) === entry) cache.delete(key);
+      for (const reply of entry.waiting) reply(entry.b);
+      entry.waiting = null;
+    };
+    fs.readFile(f, (e, b) => e || !gz ? done(e, b) : zlib.gzip(b, done));
   });
 };
 const rooms = new Map(), wss = new WebSocketServer({ noServer: true, path: '/play', maxPayload: 4096 }); let ids = 0;
@@ -31,8 +52,13 @@ const door = (host, wifi, up, fail) => {
   d.on('error', fail); d.listen(PORT, host, up); return d;
 };
 const text = (v, n) => typeof v === 'string' ? Array.from(v.replace(/[^\p{L}\p{N} _.'-]/gu, '').trim()).slice(0, n).join('').trimEnd() : '';
-const tell = (w, o) => { if (w.readyState === 1 && w.bufferedAmount < 65536) w.send(JSON.stringify(o)); };
-const broadcast = (R, o) => { for (const q of R.values()) tell(q.w, o); };
+const writable = w => w.readyState === 1 && w.bufferedAmount < 65536;
+const tell = (w, o) => { if (writable(w)) w.send(JSON.stringify(o)); };
+const broadcast = (R, o, include) => {
+  let packet;
+  for (const q of R.values()) if ((!include || include(q)) && writable(q.w))
+    q.w.send(packet ||= JSON.stringify(o));
+};
 const roster = R => broadcast(R, { t: 'roster', a: Array.from(R.values(), q => [q.id, q.name]) });
 const street = require('./room.js')(tell, broadcast);
 // A full snapshot fits one frame, even at the sandbox limit of 60 props.
@@ -88,7 +114,7 @@ wss.on('connection', w => {
 setInterval(() => {
   for (const R of rooms.values()) for (const q of R.values()) if (q.changed) {
     q.changed = false;
-    for (const peer of R.values()) if (peer !== q) tell(peer.w, { t: 'ramps', id: q.id, a: q.ramps });
+    broadcast(R, { t: 'ramps', id: q.id, a: q.ramps }, peer => peer !== q);
   }
 }, 400);
 setInterval(() => {

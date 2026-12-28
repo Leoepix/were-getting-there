@@ -2,7 +2,7 @@
    Street events use room-play.js when supported. Each player keeps their own save. */
 'use strict';
 const Net = {
-  ws: null, id: 0, room: '', a: new Map(), t: 0, tries: 0, want: null, say: '',
+  ws: null, id: 0, room: '', a: new Map(), t: 0, elapsed: 0, tries: 0, want: null, say: '',
   mem: (() => { try { return JSON.parse(localStorage.getItem('wgt-net')) || {}; } catch (e) { return {}; } })(),
   roster: new Map(), name: '', modern: false,
   url(value) {
@@ -25,6 +25,9 @@ const Net = {
     if (!this.ws || this.ws.readyState !== 1) return false;
     this.ws.send(JSON.stringify(m)); return true;
   },
+  // Skip replaceable samples while the link drains. One-off actions such
+  // as boarding, object damage and chat still go through the regular send.
+  congested() { return this.ws?.bufferedAmount >= 16384; },
   join(o, retry = false) {
     if (!retry) { this.leave(); this.tries = 0; }
     this.want = o; this.remember(o); this.say = 'Connecting…';
@@ -45,8 +48,7 @@ const Net = {
         this.world = m.world === 1 && typeof RoomPlay !== 'undefined';
         this.modern = !!m.name; this.t = 0;
         if (this.world && Game.mode !== 'title') {
-          const m0 = this.me();
-          RoomPlay.pose(m0); this.send({t:'p',...m0});
+          this.sendPose();
           if (typeof RoomParking !== 'undefined') RoomParking.begin();
         }
         this.remember({ ...o, room: this.room, name: o.name ? this.name : '' });
@@ -113,10 +115,10 @@ const Net = {
     if (this.world) RoomPlay.clear();
     this.world = false;
     this.a.clear(); this.roster.clear(); this.name = this.room = ''; this.modern = false;
-    this.lp = null; this.sp = 0; RoomRamps.clear(); RoomChat.clear();
+    this.lp = null; this.elapsed = this.t = 0; RoomRamps.clear(); RoomChat.clear();
   },
   drop(q) { this.strip(q); q.tag.remove(); },
-  strip(q) { if (!q.m) return; q.m.removeFromParent(); if (q.own) q.m.geometry.dispose(); if (q.m.dispose) q.m.dispose(); q.m = null; },
+  strip(q) { if (!q.m) return; q.m.removeFromParent(); if (q.own) q.m.geometry.dispose(); if (q.m.dispose) q.m.dispose(); q.m = q.ph = q.stride = null; },
   hear(a) {
     const on = new Set();
     for (const [id, n, look, k, c, x, y, z, yaw, v, extra] of a) {
@@ -142,18 +144,81 @@ const Net = {
     if (Object.hasOwn(MOTORS, q.k)) { q.m = motorMesh(q.k, q.c || undefined); q.own = 0; } else { const g = fuse(personParts({ ...(LOOKS[q.look] || LOOKS[0]), h: 1, long: true, shorts: false }, false), { limb: 1, shared: false }); g.setAttribute('aPh', q.ph = new T3.InstancedBufferAttribute(new Float32Array([0, 0, 1]), 3)); q.m = new T3.InstancedMesh(g, MAT.walk, 1); q.m.setMatrixAt(0, new T3.Matrix4()); q.m.frustumCulled = false; q.m.castShadow = true; q.own = 1; }
     W.scene.add(q.m);
   },
-  me() { const G = Game, v = G.veh; if (v && G.mode === 'street') { const p = v.m ? v.m.position : G.P; return { k: v.mot || (v.type === 'car' ? Object.keys(MOTORS).find(k => !MOTORS[k].ride) : ''), c: v.col || '', p: [p.x, p.y, p.z, v.m ? v.m.rotation.y : G.P.yaw, v.v || 0] }; } if (G.mode === 'street') return { k: '', p: [G.P.x, G.P.y, G.P.z, G.P.yaw, this.sp || 0] }; const p = W.cam.getWorldPosition(V3()); return { k: '', p: [p.x, p.y - 1.62, p.z, G.P.yaw, 0] }; },
+  me() {
+    const G = Game, v = G.veh;
+    if (v && G.mode === 'street') {
+      const p = v.m ? v.m.position : G.P;
+      return { k: v.mot || (v.type === 'car' ? Object.keys(MOTORS).find(k => !MOTORS[k].ride) : ''), c: v.col || '',
+        p: [p.x, p.y, p.z, v.m ? v.m.rotation.y : G.P.yaw, v.v || 0] };
+    }
+    if (G.mode === 'street') {
+      const p = G.P, l = this.lp;
+      const speed = l && this.elapsed > 0 ? Math.min(9, Math.hypot(p.x - l[0], p.z - l[2]) / this.elapsed) : 0;
+      return { k: '', p: [p.x, p.y, p.z, p.yaw, speed] };
+    }
+    const p = W.cam.getWorldPosition(V3());
+    return { k: '', p: [p.x, p.y - 1.62, p.z, G.P.yaw, 0] };
+  },
+  sendPose() {
+    const m = this.me();
+    if (this.world) RoomPlay.pose(m);
+    this.send({ t: 'p', ...m });
+    this.lp = Game.mode === 'street' && !Game.veh ? m.p : null;
+    this.elapsed = 0;
+    // Carry a partial frame into the next sample to maintain 10 Hz at
+    // non-divisible frame rates. Never catch up a stalled link in a burst.
+    this.t = .1 + (this.t > -.1 ? this.t : 0);
+  },
+  tag(q, visible) {
+    if (q.tagVisible === visible) return;
+    q.tagVisible = visible;
+    q.tag.style.display = visible ? 'block' : 'none';
+  },
   tick(dt) {
     if (!this.id) return;
     if (this.modern) RoomRamps.tick(dt);
     if (this.world) RoomPlay.tick(dt);
-    this.t -= dt; if (this.t <= 0 && this.ws && this.ws.readyState === 1 && Game.mode !== 'title') { this.t = .1; const m = this.me(), l = this.lp; if (l) this.sp = Math.min(9, Math.hypot(m.p[0] - l[0], m.p[2] - l[2]) / .1); this.lp = m.p; if (this.world) RoomPlay.pose(m); this.ws.send(JSON.stringify({ t: 'p', ...m })); }
-    const cam = W.cam.getWorldPosition(V3()), hide = Game.mode === 'mini' || Game.mode === 'title' || !!UI.open;
+    this.t -= dt; this.elapsed += dt;
+    if (this.t <= 1e-9) {
+      if (this.ws?.readyState === 1 && Game.mode !== 'title' && !this.congested()) this.sendPose();
+      else this.t = 0;
+    }
+    if (!this.a.size) return;
+    const cam = W.cam.getWorldPosition(this.cam ||= V3()), hide = Game.mode === 'mini' || Game.mode === 'title' || !!UI.open;
+    const smooth = 1 - Math.exp(-dt * 9);
     for (const q of this.a.values()) {
-      const [x, y, z, yaw] = q.to, far = Math.hypot(x - q.x, z - q.z) > 40, k = far ? 1 : 1 - Math.exp(-dt * 9); q.x += (x - q.x) * k; q.y += (y - q.y) * k; q.z += (z - q.z) * k; q.yaw += Math.atan2(Math.sin(yaw - q.yaw), Math.cos(yaw - q.yaw)) * k; const d = Math.hypot(q.x - cam.x, q.y - cam.y, q.z - cam.z);
-      if (q.driver) { if (q.m) q.m.visible = false; q.tag.style.display = 'none'; continue; }
-      if (d < 420 && !q.m) this.make(q); if (q.m) { q.m.visible = d < 420; const car = !q.own; q.m.position.set(q.x, q.y, q.z); q.m.rotation.y = q.yaw + (car ? 0 : Math.PI); if (!car) { q.ph.setXYZ(0, 0, q.v > .4 ? Math.min(1, .35 + q.v * .12) : 0, 1); q.ph.needsUpdate = true; } }
-      const p = V3(q.x, q.y + (q.own ? 2.15 : 2.65), q.z).project(W.cam), see = !hide && d < 420 && p.z > -1 && p.z < 1 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1; q.tag.style.display = see ? 'block' : 'none'; if (see) q.tag.style.transform = `translate(${(p.x * .5 + .5) * innerWidth}px,${(.5 - p.y * .5) * innerHeight}px) translate(-50%,-100%)`;
+      const [x, y, z, yaw] = q.to, dx = x - q.x, dz = z - q.z;
+      const k = dx*dx + dz*dz > 40*40 ? 1 : smooth;
+      q.x += dx*k; q.y += (y-q.y)*k; q.z += dz*k; q.yaw += angDiff(q.yaw, yaw)*k;
+      // Map pins still move for distant riders and passengers, but their
+      // hidden meshes and labels need no per-frame GPU or DOM updates.
+      const cx = q.x - cam.x, cy = q.y - cam.y, cz = q.z - cam.z;
+      if (q.driver || cx*cx + cy*cy + cz*cz >= 420*420) {
+        if (q.m) q.m.visible = false;
+        this.tag(q, false);
+        continue;
+      }
+      if (!q.m) this.make(q);
+      q.m.visible = true;
+      q.m.position.set(q.x, q.y, q.z);
+      q.m.rotation.y = q.yaw + (q.own ? Math.PI : 0);
+      if (q.own) {
+        const stride = q.v > .4 ? Math.min(1, .35 + q.v * .12) : 0;
+        if (stride !== q.stride) {
+          q.stride = stride;
+          q.ph.setXYZ(0, 0, stride, 1); q.ph.needsUpdate = true;
+        }
+      }
+      if (hide) { this.tag(q, false); continue; }
+      const p = (this.projected ||= V3()).set(q.x, q.y + (q.own ? 2.15 : 2.65), q.z).project(W.cam);
+      const see = p.z > -1 && p.z < 1 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1;
+      this.tag(q, see);
+      if (!see) continue;
+      const tx = (p.x * .5 + .5) * innerWidth, ty = (.5 - p.y * .5) * innerHeight;
+      if (tx !== q.tx || ty !== q.ty) {
+        q.tx = tx; q.ty = ty;
+        q.tag.style.transform = `translate(${tx}px,${ty}px) translate(-50%,-100%)`;
+      }
     }
     if (this.world) RoomPlay.afterFrame(dt);
   },

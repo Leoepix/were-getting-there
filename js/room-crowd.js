@@ -19,7 +19,7 @@ const RoomCrowd = {
       }
     }
     this.followers = !!m.followers;
-    if (!this.followers || this.leader !== Net.id || performance.now() < this.at) return;
+    if (!this.followers || this.leader !== Net.id || performance.now() < this.at || Net.congested()) return;
     this.at = performance.now()+180;
     const a = [];
     for (const p of Peds.a) {
@@ -54,8 +54,10 @@ const RoomCrowd = {
       const p = this.roster.get(slot);
       if (!p || p.rag) continue;
       if (!p.remote || p.remote[1] !== serial)
-        Object.assign(p,{x,y,z,a,sc:scale,ph:phase,h:-1,out:0,st:0,fl:0,r:true});
-      p.remote = row; p.gv = stride; p.f = fade; p.hp = hp;
+        Object.assign(p,{x,y,z,a,sc:scale,h:-1,out:0,st:0,fl:0,r:true});
+      // walkMat already advances both local and remote gaits with uT.
+      // The host's phase is an offset, not a second animation clock.
+      p.remote = row; p.gv = stride; p.ph = phase; p.f = fade; p.hp = hp;
       next.add(slot);
     }
     for (const [slot,p] of this.roster) if (p.remote && !next.has(slot)) {
@@ -69,7 +71,6 @@ const RoomCrowd = {
       if (!r) continue;
       p.x += (r[2]-p.x)*t; p.y += (r[3]-p.y)*t; p.z += (r[4]-p.z)*t;
       p.a += angDiff(p.a,r[5])*t;
-      p.ph += dt*Math.max(.1,p.gv)*8;
       drawStreetPed(p);
     }
     showStreetPools();

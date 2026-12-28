@@ -50,7 +50,7 @@ function liftRoads() { const a = V3(), b = V3(); for (const r of ROADS) if (r.K 
 const RQ = { r: null, d: 0, s: 0, sd: 1 };
 function roadAt(x, z, max = 40, skip) {
   let bd = max, br = null, bs = 0, sd = 1; const n = Math.ceil((max + 12) / FC), ci = Math.floor(x / FC), cj = Math.floor(z / FC);
-  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const c = FH.get((ci + i) * 8192 + cj + j); if (!c) continue; for (const S of c) { if (S[0] === skip) continue; const ex = S[3] - S[1], ez = S[4] - S[2], l = ex * ex + ez * ez || 1; let t = ((x - S[1]) * ex + (z - S[2]) * ez) / l; t = t < 0 ? 0 : t > 1 ? 1 : t; const dx = x - S[1] - ex * t, dz = z - S[2] - ez * t, d = Math.hypot(dx, dz); if (d < bd) { bd = d; br = S[0]; bs = S[5] + Math.sqrt(l) * t; sd = ex * dz - ez * dx > 0 ? 1 : -1; } } }
+  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const c = FH.get((ci + i) * 8192 + cj + j); if (!c) continue; for (const S of c) { if (S[0] === skip) continue; const ex = S[3] - S[1], ez = S[4] - S[2], l = ex * ex + ez * ez || 1; let t = ((x - S[1]) * ex + (z - S[2]) * ez) / l; t = t < 0 ? 0 : t > 1 ? 1 : t; const dx = x - S[1] - ex * t, dz = z - S[2] - ez * t; if (Math.abs(dx) >= bd || Math.abs(dz) >= bd) continue; const d = Math.hypot(dx, dz); if (d < bd) { bd = d; br = S[0]; bs = S[5] + Math.sqrt(l) * t; sd = ex * dz - ez * dx > 0 ? 1 : -1; } } }
   if (br === null) return null; RQ.r = ROADS[br]; RQ.d = bd; RQ.s = bs; RQ.sd = sd; return RQ;
 }
 /* surface height of a road at a point beside its centreline */
@@ -102,7 +102,30 @@ const SIGNBG = ['#9d1f24', '#14406e', '#f2ede0', '#1e5b3c', '#f2c12e', '#1b1c20'
 function paintSign(g, s, x, y, seed) { const bg = SIGNBG[seed % SIGNBG.length], lt = /f2ede0|f2c12e|f6f3ea/.test(bg); g.fillStyle = bg; g.fillRect(x, y, 512, 64); g.strokeStyle = lt ? '#b3261e' : '#ffffff66'; g.lineWidth = 4; g.strokeRect(x + 5, y + 5, 502, 54); g.fillStyle = lt ? '#1c1d22' : '#fff'; g.save(); g.translate(x + 256, y + 34); g.scale(1.3, 1); g.textAlign = 'center'; g.textBaseline = 'middle'; fitText(g, s, 360, 46, seed % 3 ? 800 : 700); g.fillText(s, 0, 0); g.restore(); }
 /* the shops on this tile that carry their real names get a little sign sheet of their own */
 function nameMat(names) { const rows = Math.ceil(names.length / 2), t = canvasTex(1024, rows * 64, g => names.forEach((n, i) => { let h = 7; for (const c of n) h = h * 31 + c.charCodeAt(0) >>> 0; paintSign(g, n, (i % 2) * 512, (i >> 1) * 64, h); })); const m = new T3.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: new T3.Color(1, 1, 1), emissiveIntensity: .24, roughness: .8 }); m.userData.own = true; return m; }
-const bladeCache = new Map(); function bladeMat(n) { const t = n.replace(/^North /, 'N ').replace(/^South /, 'S ').replace(/^West /, 'W ').replace(/^East /, 'E ').replace(/ Street$/, ' St').replace(/ Avenue$/, ' Ave').replace(/ Boulevard$/, ' Blvd').replace(/ Road$/, ' Rd').replace(/ Lane$/, ' Ln').replace(/ Drive$/, ' Dr'); let m = bladeCache.get(t); if (!m) { const x = canvasTex(256, 48, g => { g.fillStyle = '#0c6b43'; g.fillRect(0, 0, 256, 48); g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeRect(3, 3, 250, 42); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; fitText(g, t, 236, 36, 700); g.fillText(t, 128, 26); }); m = new T3.MeshStandardMaterial({ map: x, emissiveMap: x, emissive: new T3.Color(1, 1, 1), emissiveIntensity: .18 }); if (bladeCache.size > 160) { const k = bladeCache.keys().next().value; bladeCache.delete(k); } bladeCache.set(t, m); } return m; }
+/* One atlas and one draw per close tile. Each name gets both faces on its own
+   geometry so a broken pole cannot damage street signs elsewhere. */
+function streetSigns(signs) {
+  const names = new Map();
+  for (const s of signs) if (!names.has(s.n)) names.set(s.n, names.size);
+  const rows = Math.ceil(names.size / 2), Q = new Quads(rows);
+  const tex = canvasTex(512, rows * 48, g => {
+    g.fillStyle = '#0c6b43'; g.fillRect(0, 0, 512, rows * 48);
+    g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 3;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const [n, i] of names) {
+      const x = i % 2 * 256, y = (i >> 1) * 48;
+      const t = n.replace(/^North /, 'N ').replace(/^South /, 'S ').replace(/^West /, 'W ').replace(/^East /, 'E ').replace(/ Street$/, ' St').replace(/ Avenue$/, ' Ave').replace(/ Boulevard$/, ' Blvd').replace(/ Road$/, ' Rd').replace(/ Lane$/, ' Ln').replace(/ Drive$/, ' Dr');
+      g.strokeRect(x + 3, y + 3, 250, 42); fitText(g, t, 236, 36, 700);
+      g.fillText(t, x + 128, y + 26, 236);
+    }
+  });
+  for (const { x, y, z, ry, n } of signs) for (const a of [ry, ry + Math.PI]) {
+    Q.add(x + Math.sin(a) * .012, y, z + Math.cos(a) * .012, a, 1.5, .28, names.get(n));
+  }
+  const m = new T3.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new T3.Color(1, 1, 1), emissiveIntensity: .18 });
+  m.userData.own = true;
+  return Q.mesh(m);
+}
 
 /* ---------------- tiles ---------------- */
 const FLAT = {}; const Tiles = new Map();
@@ -121,14 +144,45 @@ const keepNear = (x, z, own) => { if (!_keepH) { _keepH = new Map(); for (const 
 /* is a point usable for a lot fronting road r, o units from its centreline? */
 function lotOK(x, z, r, o, an) {
   if (isWater(x, z) || keepNear(x, z, r.i)) return false; const max = o + 12, n = Math.ceil((max + 12) / FC), ci = Math.floor(x / FC), cj = Math.floor(z / FC);
-  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const c = FH.get((ci + i) * 8192 + cj + j); if (!c) continue; for (const S of c) { if (S[0] === r.i) continue; const ex = S[3] - S[1], ez = S[4] - S[2], l = ex * ex + ez * ez || 1; let t = ((x - S[1]) * ex + (z - S[2]) * ez) / l; t = t < 0 ? 0 : t > 1 ? 1 : t; const d = Math.hypot(x - S[1] - ex * t, z - S[2] - ez * t), q = ROADS[S[0]], e = d - q.w; if (e > 13) continue; if (e < SW + .15) return false; if (r.hood) continue; /* its ground is already set aside */ let a = Math.abs(Math.atan2(ex, ez) - an) % Math.PI; if (a > Math.PI / 2) a = Math.PI - a; if (a < .62) { if (e < o - r.w - .01) return false; } else if (q.c && (q.c < r.c || q.c === r.c && q.i < r.i) && e < SW + 11.2) return false; } } const t = nearTrack(x, z, 12); if (t) { if (t.d < (t.y > 3 ? 9.7 : 7.2) && (t.y > .3)) return false; if (t.y < .4 && t.d < 8) return false; } return true; }
+  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const c = FH.get((ci + i) * 8192 + cj + j); if (!c) continue; for (const S of c) { if (S[0] === r.i) continue; const ex = S[3] - S[1], ez = S[4] - S[2], l = ex * ex + ez * ez || 1; let t = ((x - S[1]) * ex + (z - S[2]) * ez) / l; t = t < 0 ? 0 : t > 1 ? 1 : t; const dx = x - S[1] - ex * t, dz = z - S[2] - ez * t, q = ROADS[S[0]]; if (Math.abs(dx) > q.w + 13 || Math.abs(dz) > q.w + 13) continue; const e = Math.hypot(dx, dz) - q.w; if (e > 13) continue; if (e < SW + .15) return false; if (r.hood) continue; /* its ground is already set aside */ let a = Math.abs(Math.atan2(ex, ez) - an) % Math.PI; if (a > Math.PI / 2) a = Math.PI - a; if (a < .62) { if (e < o - r.w - .01) return false; } else if (q.c && (q.c < r.c || q.c === r.c && q.i < r.i) && e < SW + 11.2) return false; } } const t = nearTrack(x, z, 12); if (t) { if (t.d < (t.y > 3 ? 9.7 : 7.2) && (t.y > .3)) return false; if (t.y < .4 && t.d < 8) return false; } return true; }
 /* blocks.js holds one character per building slot, worked out ahead of time from real footprints (Overture / OpenStreetMap / Microsoft):
    how tall the real building there is, whether it is a church or a works, or nothing at all where the real block is open or two buildings would collide */
 const BLKA = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-./:;<=>?@[]^_{|}~';
-const SPOTS = [];
+/* Air.fresh clears SPOTS when player lines change. Build the two indexes
+   together so an edited stop immediately moves both exclusion zones. */
+const SPOTS = [], spotsByTile = new Map(), parkingByCell = new Map();
+let indexedCars = -1;
+function indexSpots() {
+  if (SPOTS.length && indexedCars === CARKEEP.length) return;
+  SPOTS.length = 0; spotsByTile.clear(); parkingByCell.clear();
+  const cover = (map, size, x, z, r, item) => {
+    for (let i = Math.floor((x - r) / size); i <= Math.floor((x + r) / size); i++)
+      for (let j = Math.floor((z - r) / size); j <= Math.floor((z + r) / size); j++) {
+        const k = tkey(i, j);
+        if (!map.has(k)) map.set(k, []);
+        map.get(k).push(item);
+      }
+  };
+  const spot = (x, z) => { const s = [x, z]; SPOTS.push(s); cover(spotsByTile, TILE, x, z, 30, s); };
+  const park = (x, z, r = 5) => cover(parkingByCell, FC, x, z, r, { x, z, r });
+  for (const e of ENTS) {
+    for (const u of [-1.2, .8, 3]) spot(e.x + Math.sin(e.ry) * u, e.z + Math.cos(e.ry) * u);
+    park(e.x, e.z);
+  }
+  for (const d of DOCKS) spot(d.x, d.z);
+  for (const s of STOPS) if (s.curb) for (const p of s.sp) { spot(p.x, p.z); park(p.x, p.z, 8); }
+  for (const P of PLACES) for (const u of [0, 5]) {
+    const m = P.mark || P.B.door || P.B.mark, q = L2W(P, m[0], Math.max(m[1], 0) + u);
+    park(q.x, q.z, 6);
+  }
+  for (const p of CARKEEP) park(p.x, p.z, p.r || 5);
+  indexedCars = CARKEEP.length;
+}
 function clearSpots(T) {
-  if (!SPOTS.length) { for (const e of ENTS) for (const u of [-1.2, .8, 3]) SPOTS.push([e.x + Math.sin(e.ry) * u, e.z + Math.cos(e.ry) * u]); for (const d of DOCKS) SPOTS.push([d.x, d.z]); for (const s of STOPS) if (s.curb) for (const p of s.sp) SPOTS.push([p.x, p.z]); }
-  const cx = (T.i + .5) * TILE, cz = (T.j + .5) * TILE, near = SPOTS.filter(s => Math.abs(s[0] - cx) < TILE / 2 + 30 && Math.abs(s[1] - cz) < TILE / 2 + 30); if (!near.length) return;
+  indexSpots();
+  const bucket = spotsByTile.get(tkey(T.i, T.j));
+  if (!bucket) return;
+  const cx = (T.i + .5) * TILE, cz = (T.j + .5) * TILE, near = bucket.filter(s => Math.abs(s[0] - cx) < TILE / 2 + 30 && Math.abs(s[1] - cz) < TILE / 2 + 30); if (!near.length) return;
   const hit = L => { const c = Math.cos(L.ry), s = Math.sin(L.ry); return near.some(p => { const dx = p[0] - L.x, dz = p[1] - L.z; return Math.abs(dx * c - dz * s) < L.w / 2 + 1 && Math.abs(dx * s + dz * c) < L.d / 2 + 1; }); };
   T.lots = T.lots.filter(L => { if (!hit(L)) return true; const r = ROADS[L.r], w = L.w, s0 = L.s; for (const k of [1, .8, .62, .45]) for (const e of k < 1 ? [-1, 1] : [0]) { L.w = w * k; L.s = s0 + e * w * (1 - k) / 2; const p = r.pos(L.s, L.sd * (L.f + L.d / 2)); L.x = p.x; L.z = p.z; if (L.w > 3.2 && !hit(L)) return true; } return false; });
 }
@@ -146,7 +200,22 @@ function planTile(i, j) { // decide every lot once; geometry layers are made fro
       const sc = (k + .5) * G + O; if (sc < s0 || sc - 11 < -13 || sc + 11 > r.len + 13) continue; const whole = sc - 11 > 0 && sc + 11 < r.len; const c = r.pos(sc, sd * (r.w + 9)), H = r.hood || hoodAt(c.x, c.z), S = H.st, Q = new RNG(ri * 131 + k * 17 + sd * 7), front0 = r.w + SW; if (r.c === 0) { continue; }
       if (inPark(c.x, c.z)) { for (let n = 0; n < 4; n++) { const p = r.pos(sc + Q.r(-10, 10), sd * (front0 + Q.r(1, 16))); if (!isWater(p.x, p.z) && !keepNear(p.x, p.z)) { const t = nearTrack(p.x, p.z, 9); if (!t || t.y < -3) T.trees.push([p.x, p.z, Q.r(1.5, 3.2), Q.i(0, 8)]); } } continue; }
       const shop = r.shop && !S.big, ang = r.ang(sc), a2 = ang + Math.PI / 2, face = sd > 0 ? a2 : a2 + Math.PI; // local +z faces the street
-      const put = (s, w, want, set, o) => { const f = front0 + set; let d = r.hood ? 5.7 : want; const ok = dd => { for (const e of [-w / 2 + .15, w / 2 - .15]) for (const g of [f + .2, f + dd]) { const p = r.pos(s + e, sd * g); if (!lotOK(p.x, p.z, r, g, ang)) return false; } return true; }; while (d > 4.4 && !ok(d)) d -= 1.6; if (d <= 4.4) { d = 4.6; if (!r.c || r.hood || !ok(d) || !Fix.byLane(r.pos(s).x, r.pos(s).z)) return null; } /* shallow houses back onto a lane */ if (r.K && Math.abs(r.rel(s)) > .7) return null; const p = r.pos(s, sd * (f + d / 2)), L = Object.assign({ x: p.x, z: p.z, w, d, ry: face, r: ri, s, sd, f, H, i4: ((k + 1) * 2 + (sd > 0 ? 1 : 0)) * 4 + (o.n !== undefined ? o.n : Math.abs(s - sc) < .1 ? 0 : s < sc ? 1 : 2) }, o); T.lots.push(L); return L; };
+      const put = (s, w, want, set, o) => {
+        const f = front0 + set; let d = r.hood ? 5.7 : want;
+        const ok = dd => {
+          const g = f + dd;
+          for (const e of [-w / 2 + .15, w / 2 - .15]) {
+            const p = r.pos(s + e, sd * g);
+            if (!lotOK(p.x, p.z, r, g, ang)) return false;
+          }
+          return true;
+        };
+        // Shortening a lot can clear its rear corners, never its frontage.
+        if (!ok(.2)) return null;
+        while (d > 4.4 && !ok(d)) d -= 1.6;
+        if (d <= 4.4) { d = 4.6; if (!r.c || r.hood || !ok(d) || !Fix.byLane(r.pos(s).x, r.pos(s).z)) return null; }
+        /* shallow houses back onto a lane */ if (r.K && Math.abs(r.rel(s)) > .7) return null; const p = r.pos(s, sd * (f + d / 2)), L = Object.assign({ x: p.x, z: p.z, w, d, ry: face, r: ri, s, sd, f, H, i4: ((k + 1) * 2 + (sd > 0 ? 1 : 0)) * 4 + (o.n !== undefined ? o.n : Math.abs(s - sc) < .1 ? 0 : s < sc ? 1 : 2) }, o); T.lots.push(L); return L;
+      };
       if (S.house) { for (const e of Q.chance(.55) ? [-5.6, 5.6] : [0]) { const L = put(sc + e, Q.r(8, 10), Q.r(8, 9.5), Q.r(4.2, 7), { k: 'house', h: Q.r(7.4, 9.4), c: S.stoneH && Q.chance(.65) ? Q.pick(BR.stone) : Q.pick(H.pal) }); if (L) { const p = r.pos(sc + e + Q.r(-4, 4), sd * (front0 + 1.8)); T.trees.push([p.x, p.z, Q.r(1.3, 2.8), Q.i(0, 8)]); if (S.stoneH) { const q = r.pos(sc + e, sd * (L.f + L.d + 3)); if (lotOK(q.x, q.z, r, L.f + L.d + 3, ang)) T.trees.push([q.x, q.z, Q.r(2, 3.8), Q.i(0, 8)]); } } } continue; }
       if (whole && (S.big || S.loft && Q.chance(S.loft))) { const st = S.big ? Q.pick(S.st) : 2, L = put(sc, 21.7, Q.r(12, 15), 0, { k: 'big', h: S.big ? lerp(S.h[0], S.h[1], Q.f() ** 1.7) : Q.pick([10.5, 14]), st, c: Q.pick(S.big && S.st[0] !== 2 ? BR.cc : BR.ind) }); if (L) { T.trees.push(...(Q.chance(S.tree * 2) ? [[...(p => [p.x, p.z])(r.pos(sc + 5, sd * (r.w + 1.1))), 1.1, Q.i(0, 8)]] : [])); if (S.mural && Q.chance(S.mural * .5)) L.mural = Q.i(0, 99); continue; } }
       if (S.vac && Q.chance(S.vac) && !shop) { for (let n = 0; n < 3; n++) { const p = r.pos(sc + Q.r(-9, 9), sd * (front0 + Q.r(2, 8))); if (lotOK(p.x, p.z, r, front0 + 5, ang)) T.trees.push([p.x, p.z, Q.r(1, 2), Q.i(0, 8)]); } continue; }
@@ -195,7 +264,7 @@ const duo = () => { const g = new GB(); g.up = new GB(); return g; };
 /* may something stand here? Not on any road, ramp or railway, above or below, whichever tile it belongs to */
 const _tr = V3();
 function inTheWay(x, z, pad = .3, tr = 2.2) {
-  const ci = Math.floor(x / FC), cj = Math.floor(z / FC); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const S of FH.get((ci + i) * 8192 + cj + j) || []) { const q = ROADS[S[0]], ex = S[3] - S[1], ez = S[4] - S[2], l = ex * ex + ez * ez || 1; let t = ((x - S[1]) * ex + (z - S[2]) * ez) / l; t = t < 0 ? 0 : t > 1 ? 1 : t; const d = Math.hypot(x - S[1] - ex * t, z - S[2] - ez * t); if (d < q.w + (q.c ? pad : pad + .9) && q.kd(S[5] + Math.sqrt(l) * t) !== 2) return q; }
+  const ci = Math.floor(x / FC), cj = Math.floor(z / FC); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const S of FH.get((ci + i) * 8192 + cj + j) || []) { const q = ROADS[S[0]], ex = S[3] - S[1], ez = S[4] - S[2], l = ex * ex + ez * ez || 1; let t = ((x - S[1]) * ex + (z - S[2]) * ez) / l; t = t < 0 ? 0 : t > 1 ? 1 : t; const dx = x - S[1] - ex * t, dz = z - S[2] - ez * t, reach = q.w + (q.c ? pad : pad + .9); if (Math.abs(dx) < reach && Math.abs(dz) < reach && Math.hypot(dx, dz) < reach && q.kd(S[5] + Math.sqrt(l) * t) !== 2) return q; }
   const k = nearTrack(x, z, 9); if (k && k.d < tr + LN[k.id].off(k.s)) { const l = LN[k.id], kd = l.kd(k.s); if (kd !== 2 && l.y(k.s) - terr(x, z) > -9) return l; } return null;
 }
 /* a building whose footprint reaches into a street, ramp or railway is left out */
@@ -206,7 +275,12 @@ function inBusLane(x, z, an) {
   if (!BUSWAY.size) for (const id in LN) { const l = LN[id]; if (!l.street) continue; const p = V3(), A = V3(), B = V3(); for (let s = -7.5; s < l.len + 8; s += 2.5) { if (l.kd(clamp(s, 0, l.len)) !== 9) continue; for (const d of [-1, 1]) { const at = (x, z) => { const k = Math.floor(x / 8) * 65536 + Math.floor(z / 8); if (!BUSWAY.has(k)) BUSWAY.set(k, []); BUSWAY.get(k).push(x, z); }; l.pos(s, d * l.off(s), p); at(p.x, p.z); /* a long bus swings wide at corners, so its nose, middle and tail count too */ l.pos(s + 4, d * l.off(s + 4), A); l.pos(s - 4, d * l.off(s - 4), B); const ux = (A.x - B.x) / 8, uz = (A.z - B.z) / 8, mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2; if (Math.hypot(mx - p.x, mz - p.z) > .15) for (const u of [-6, -3, 0, 3, 6]) at(mx + ux * u, mz + uz * u); } } }
   const c = Math.cos(an), s = Math.sin(an), a = Math.floor(x / 8), b = Math.floor(z / 8); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const q = BUSWAY.get((a + i) * 65536 + b + j); if (q) for (let n = 0; n < q.length; n += 2) { const dx = q[n] - x, dz = q[n + 1] - z; if (Math.abs(dx * c - dz * s) < 2.7 && Math.abs(dx * s + dz * c) < 4.4) return true; } } return false;
 }
-function noPark(x, z) { if (!CARKEEP.all) { CARKEEP.all = 1; for (const P of PLACES) for (const u of [0, 5]) { const m = P.mark || P.B.door || P.B.mark, q = L2W(P, m[0], Math.max(m[1], 0) + u); CARKEEP.push({ x: q.x, z: q.z, r: 6 }); } for (const s of STOPS) if (s.curb) for (const q of s.sp) CARKEEP.push({ x: q.x, z: q.z, r: 8 }); for (const e of ENTS) CARKEEP.push({ x: e.x, z: e.z, r: 5 }); } return CARKEEP.some(k => Math.abs(k.x - x) < (k.r || 5) && Math.abs(k.z - z) < (k.r || 5)); }
+function noPark(x, z) {
+  indexSpots();
+  const a = parkingByCell.get(tkey(Math.floor(x / FC), Math.floor(z / FC)));
+  if (a) for (const p of a) if (Math.abs(p.x - x) < p.r && Math.abs(p.z - z) < p.r) return true;
+  return false;
+}
 function layer0(T) { // seen from afar: buildings and asphalt
   const G = new T3.Group(), b = new Batch(), g = duo(), br = new GB(); groundTile(T, G);
   for (const L of T.lots) { if (L.k !== 'house' && L.k !== 'civic') b.box(L.x, L.y + .02, L.z, L.w, L.h, L.d, L.ry, L.c, L.st, L.q !== undefined ? L.q % 91 + L.n : L.s % 90, 1, .55, L.fd); }
@@ -257,21 +331,85 @@ function layer2(T) { T.col2 = []; const hyd = new Merge(); // up-close Philadelp
     if (R.chance(.28)) bx(1.4, f + .1, 3.72, .56, .36, .34, '#d8dadb'); if (R.chance(.16)) { bx(-1.2 + R.f(), f + .3, 0, .62, .8, .62, '#4b5a66'); } if (R.chance(.13)) { const p = at(1.9, f + .35, 3.4); g.rod(p, at(1.9, f + 1.3, 4), .025, '#ddd'); const q = at(1.9, f + .95, 3.35); g.box(q.x, q.y, q.z, .04, .75, .95, R.pick(['#0b4f4a', '#b3202a', '#e8602a', '#24508a']), { ry: L.ry }); } if (L.mod) { bx(1.2, f + .4, 3.2, 1.7, L.h - 4.4, .8, '#2f3438'); } if (R.chance(.3)) { bx(1.4, f + .3, 0, .9, .42, .42, '#8a5a40'); const p = at(1.4, f + .3, .62); g.add('ico', p.x, p.y, p.z, .42, .32, .3, R.pick(['#d94f91', '#5f8a3f', '#e8b83a', '#c8402a'])); }
     const S = L.H.st; if (S.chair && R.chance(S.chair * 1.6) && L.n === 1) { const r = ROADS[L.r], p = r.pos(L.s, L.sd * (r.w - .75)); if (!solidAt(p.x, p.z, 1.2) && !Route.hit(p.x, p.z, 1.2)) { g.base = new T3.Matrix4().makeTranslation(0, terr(p.x, p.z), 0); g.bx(p.x, .45, p.z, .5, .05, .5, '#e8e4d8'); g.bx(p.x, .5, p.z - .22, .5, .55, .05, '#e8e4d8'); for (const [a, b] of [[-.2, -.2], [.2, -.2], [.2, .2], [-.2, .2]]) g.bx(p.x + a, .05, p.z + b, .04, .42, .04, '#aaa'); { const a = r.ang(L.s); g.cone(p.x + Math.sin(a) * 1.1, .05, p.z + Math.cos(a) * 1.1, .22, .7, '#ff6a14'); }; g.base = null; } } }
   for (const [ri, s] of T.poles) { const r = ROADS[ri], o = r.w + .55, p = r.pos(s, o), an = r.ang(s), n = r.pos(Math.min(s + 24, r.len), o); if (isWater(p.x, p.z)) continue; const y0 = terr(p.x, p.z), y1 = terr(n.x, n.z); g.bx(p.x, y0 - .3, p.z, .24, 8.9, .24, '#6b5442'); g.box(p.x, y0 + 8, p.z, 2, .12, .12, '#5a4636', { ry: an }); if (hash2(ri, s) > .6) g.cyl(p.x + .35, y0 + 6.6, p.z, .28, .9, '#8a8f92'); for (const [e, y] of [[-.8, 8.1], [0, 8.1], [.8, 8.1], [0, 6.9]]) { const ex = Math.cos(an) * e, ez = -Math.sin(an) * e, A = [p.x + ex, y0 + y, p.z + ez], B = [n.x + ex, y1 + y, n.z + ez], M = [(A[0] + B[0]) / 2, (y0 + y1) / 2 + y - .5, (A[2] + B[2]) / 2]; for (const [u, v] of [[A, M], [M, B]]) g.quad(u, v, [v[0], v[1] + .035, v[2]], [u[0], u[1] + .035, u[2]], '#191a1c'); } }
-  const sg = new T3.Group(); let ns = 0; for (const X of T.x) { const A = ROADS[X.a], B = ROADS[X.b], maj = Math.min(A.c, B.c) <= 3 && Math.max(A.c, B.c) <= 4, u = Math.sin(X.aa), v = Math.cos(X.aa), side = [[1, 1], [-1, -1]]; for (const [i, j] of side) { const x = X.x + u * i * (B.w + .8) - v * j * (A.w + .8), z = X.z + v * i * (B.w + .8) + u * j * (A.w + .8); if (solidAt(x, z, .1) || isWater(x, z) || inTheWay(x, z, .1, 1.5) || Route.hit(x, z, .5)) continue; T.col2.push(addCol(x, z, .07, .07, 0, 'prop')); const hy = groundY(x, z, A.hs(nearS(A, X)) + .6); g.base = new T3.Matrix4().makeTranslation(0, hy, 0); g.bx(x, 0, z, .1, maj ? 4.6 : 3, .1, maj ? '#c9a018' : '#7d8284'); if (maj) { for (const [an, col] of [[X.aa, '#38ff7a'], [X.aa + Math.PI, '#38ff7a'], [X.ba, '#ff3a26'], [X.ba + Math.PI, '#ff3a26']]) { const ox = Math.sin(an) * .32, oz = Math.cos(an) * .32; g.box(x + ox * .6, 3.7, z + oz * .6, .42, 1.15, .3, '#d9ab18', { ry: an }); [['#ff3a26', 4.05], ['#ffb52a', 3.7], ['#38ff7a', 3.35]].forEach(([c, y]) => g.add('cyl', x + ox * 1.1, y, z + oz * 1.1, .13, .06, .13, c === col ? c : '#33300f', { rx: Math.PI / 2, ry: an, glow: c === col ? 3.4 : 0 })); } } else g.add('cyl6', x + u * .06, 2.5, z + v * .06, .36, .05, .36, '#c8202a', { rx: Math.PI / 2, ry: X.aa, glow: .15 }); if (ns < 14 && A.n && B.n) { ns++; for (const [r, an, y] of [[A, X.aa, maj ? 4.75 : 3.12], [B, X.ba, maj ? 5.03 : 3.4]]) { const m = new T3.Mesh(bladeGeo, bladeMat(r.n)); m.position.set(x, y + hy, z); m.rotation.y = an + Math.PI / 2; sg.add(m); } } g.base = null; } if (hash2(X.x | 0, X.z | 0) > .5) { const x = X.x - u * (B.w + 2) - v * (A.w + .6), z = X.z - v * (B.w + 2) + u * (A.w + .6); if (!solidAt(x, z, .15) && !isWater(x, z) && !inTheWay(x, z, .15, 1.5) && !Route.hit(x, z, .4)) { T.col2.push(addCol(x, z, .17, .17, 0, 'prop')); hyd.add('prop_hydrant', x, groundY(x, z), z, 1, 1, 1, X.aa, propCol); } } } { const m = hyd.mesh(MAT.vc); if (m) G.add(m); }
-  if (g.p.length) G.add(g.mesh()); if (Qd.p.length) G.add(Qd.mesh()); if (nk) G.add(Qn.mesh(nameMat(named))); G.add(sg); return G;
+  const signs = []; let ns = 0; for (const X of T.x) { const A = ROADS[X.a], B = ROADS[X.b], maj = Math.min(A.c, B.c) <= 3 && Math.max(A.c, B.c) <= 4, u = Math.sin(X.aa), v = Math.cos(X.aa), side = [[1, 1], [-1, -1]]; for (const [i, j] of side) { const x = X.x + u * i * (B.w + .8) - v * j * (A.w + .8), z = X.z + v * i * (B.w + .8) + u * j * (A.w + .8); if (solidAt(x, z, .1) || isWater(x, z) || inTheWay(x, z, .1, 1.5) || Route.hit(x, z, .5)) continue; T.col2.push(addCol(x, z, .07, .07, 0, 'prop')); const hy = groundY(x, z, A.hs(nearS(A, X)) + .6); g.base = new T3.Matrix4().makeTranslation(0, hy, 0); g.bx(x, 0, z, .1, maj ? 4.6 : 3, .1, maj ? '#c9a018' : '#7d8284'); if (maj) { for (const [an, col] of [[X.aa, '#38ff7a'], [X.aa + Math.PI, '#38ff7a'], [X.ba, '#ff3a26'], [X.ba + Math.PI, '#ff3a26']]) { const ox = Math.sin(an) * .32, oz = Math.cos(an) * .32; g.box(x + ox * .6, 3.7, z + oz * .6, .42, 1.15, .3, '#d9ab18', { ry: an }); [['#ff3a26', 4.05], ['#ffb52a', 3.7], ['#38ff7a', 3.35]].forEach(([c, y]) => g.add('cyl', x + ox * 1.1, y, z + oz * 1.1, .13, .06, .13, c === col ? c : '#33300f', { rx: Math.PI / 2, ry: an, glow: c === col ? 3.4 : 0 })); } } else g.add('cyl6', x + u * .06, 2.5, z + v * .06, .36, .05, .36, '#c8202a', { rx: Math.PI / 2, ry: X.aa, glow: .15 }); if (ns < 14 && A.n && B.n) { ns++; for (const [r, an, y] of [[A, X.aa, maj ? 4.75 : 3.12], [B, X.ba, maj ? 5.03 : 3.4]]) { signs.push({ x, y: y + hy, z, ry: an + Math.PI / 2, n: r.n }); } } g.base = null; } if (hash2(X.x | 0, X.z | 0) > .5) { const x = X.x - u * (B.w + 2) - v * (A.w + .6), z = X.z - v * (B.w + 2) + u * (A.w + .6); if (!solidAt(x, z, .15) && !isWater(x, z) && !inTheWay(x, z, .15, 1.5) && !Route.hit(x, z, .4)) { T.col2.push(addCol(x, z, .17, .17, 0, 'prop')); hyd.add('prop_hydrant', x, groundY(x, z), z, 1, 1, 1, X.aa, propCol); } } } { const m = hyd.mesh(MAT.vc); if (m) G.add(m); }
+  if (g.p.length) G.add(g.mesh()); if (Qd.p.length) G.add(Qd.mesh()); if (nk) G.add(Qn.mesh(nameMat(named))); if (signs.length) G.add(streetSigns(signs)); return G;
 }
 /* benches, bins, letterboxes and planters where people would use them */
 function furniture(T) { const M = new Merge(), col = k => propCol, put = (k, x, z, ry, w, d) => { if (solidAt(x, z, .45) || isWater(x, z) || overCut(x, z, .6) || inTheWay(x, z, .35, 1.8) || Route.hit(x, z, .8)) return; M.add('prop_' + k, x, groundY(x, z), z, 1, 1, 1, ry, propCol); T.col2.push(addCol(x, z, w, d, ry, 'prop')); }; for (const [ri, s0, s1] of T.rng) { const r = ROADS[ri]; if (!r.c || r.c > 4 || r.bfb || r.xt) continue; const h = hoodAt(r.pos((s0 + s1) / 2).x, r.pos((s0 + s1) / 2).z), city = CROWD[h.k] > 7; if (!city) continue; for (let s = Math.ceil(s0 / 13) * 13 + 5; s < s1; s += 13) for (const sd of [-1, 1]) { const q = hash2(ri * 31 + s | 0, sd * 5 + 9); if (q > (h.k === 'cc' || h.k === 'campus' ? .62 : .3) || r.lifted(s)) continue; const p = r.pos(s, sd * (r.w + .62)), o = roadAt(p.x, p.z, 12, ri); if (o && o.d < o.r.w + 2.2 || noPark(p.x, p.z)) continue; const a = r.ang(s) + (sd > 0 ? Math.PI / 2 : -Math.PI / 2), k = ['bin', 'bench', 'planter', 'mailbox', 'newsbox', 'rack', 'bin', 'planter'][hash2(s | 0, ri + sd) * 8 | 0]; put(k, p.x, p.z, a + (k === 'bench' ? Math.PI : 0), { bench: .85, newsbox: .7, planter: .55, rack: .75 }[k] || .3, .28); } } return M.mesh(MAT.vc); }
-const bladeGeo = (() => { const g = new T3.BufferGeometry(), w = .75, h = .14; g.setAttribute('position', new T3.Float32BufferAttribute([-w, -h, .012, w, -h, .012, w, h, .012, -w, h, .012, w, -h, -.012, -w, -h, -.012, -w, h, -.012, w, h, -.012], 3)); g.setAttribute('normal', new T3.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1], 3)); g.setAttribute('uv', new T3.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]); g.userData.shared = true; return g; })();
 function freeze(g) { g.traverse(o => { o.matrixAutoUpdate = false; o.updateMatrix(); }); g.updateMatrixWorld(true); }
 /* how far, in tiles, each layer of the grid reaches: r buildings, g1 street furniture, g2 close-up detail; k1 and k2 are where the last two are dropped again. A picture setting can bring its own (Gfx.L.phone.grid) */
 const GRID = { g1: 2.7, k1: 3.3, g2: 1.22, k2: 1.7 };
+/* Only touch mesh visibility when a layer changes. Restore the fallback in
+   the same frame as disposal, before the renderer or a reflection sees it. */
+function tileDetail(T) {
+  if (T.t0) T.t0.visible = !T.g1 && !T.g2;
+  if (T.h0) T.h0.visible = !T.g2;
+  if (T.t1) T.t1.visible = !T.g2;
+  if (T.c1) T.c1.visible = !T.g2;
+  if (T.f1) T.f1.visible = !T.g2;
+}
+function addTileLayer(g) { freeze(g); W.city.add(g); return g; }
 function streamTiles(pos, all, budget) {
-  const D = Gfx.q && Gfx.q.grid || GRID, R = D.r ? W.quality > .6 ? D.r : D.r - .5 : W.quality > .7 ? 5.4 : W.quality > .45 ? 4.4 : 3.5, ci = pos.x / TILE - .5, cj = pos.z / TILE - .5, jobs = []; const n = Math.ceil(R);
-  for (let i = Math.floor(ci) - n; i <= Math.ceil(ci) + n; i++) for (let j = Math.floor(cj) - n; j <= Math.ceil(cj) + n; j++) { const d = Math.hypot(i - ci, j - cj); if (d > R) continue; if (i * TILE < TX0) continue; const k = tkey(i, j), T = Tiles.get(k); if (!T) jobs.push([d, 0, i, j, k]); else { T.d = d; if (!T.g1 && d < D.g1) jobs.push([d + .4, 1, T]); if (!T.g2 && d < D.g2) jobs.push([d + .2, 2, T]); } }
-  jobs.sort((a, b) => a[0] - b[0]); const t0 = performance.now(); let c = 0; for (const q of jobs) { if (!all && c && performance.now() - t0 > budget) break; c++; if (q[1] === 0) { const T = planTile(q[2], q[3]); T.d = q[0]; T.g0 = layer0(T); freeze(T.g0); W.city.add(T.g0); Tiles.set(q[4], T); if (all) { if (q[0] < D.g1) { T.g1 = layer1(T); freeze(T.g1); W.city.add(T.g1); } if (q[0] < D.g2) { T.g2 = layer2(T); freeze(T.g2); W.city.add(T.g2); } } } else if (q[1] === 1) { const T = q[2]; T.g1 = layer1(T); freeze(T.g1); W.city.add(T.g1); } else { const T = q[2]; T.g2 = layer2(T); freeze(T.g2); W.city.add(T.g2); } } for (const T of Tiles.values()) { const v = (m, on) => { if (m) m.visible = on; }; v(T.t0, !T.g1); v(T.h0, !T.g2); v(T.t1, !T.g2); v(T.c1, !T.g2); v(T.f1, !T.g2); }
-  U.near.value.set((R - 1.5) * TILE, (R - .55) * TILE); for (const [k, T] of Tiles) { const d = Math.hypot(T.i - ci, T.j - cj); if (T.g2 && d > D.k2) { disposeTree(T.g2); T.g2 = null; T.col2.forEach(rmCol); T.col2 = []; } if (T.g1 && d > D.k1) { disposeTree(T.g1); T.g1 = null; } if (d > R + .9) { disposeTree(T.g0); for (const g of [T.g1, T.g2]) if (g) disposeTree(g); T.colO.forEach(rmCol); (T.col2 || []).forEach(rmCol); Tiles.delete(k); } }
-  return jobs.length - c;
+  const D = Gfx.q && Gfx.q.grid || GRID;
+  const R = D.r ? W.quality > .6 ? D.r : D.r - .5 : W.quality > .7 ? 5.4 : W.quality > .45 ? 4.4 : 3.5;
+  const ci = pos.x / TILE - .5, cj = pos.z / TILE - .5, jobs = [];
+  for (let i = Math.ceil(ci - R); i <= ci + R; i++) {
+    if (i * TILE < TX0) continue;
+    const dx = i - ci;
+    for (let j = Math.ceil(cj - R); j <= cj + R; j++) {
+      const dz = j - cj, d2 = dx * dx + dz * dz;
+      if (d2 > R * R) continue;
+      const k = tkey(i, j), T = Tiles.get(k), d = Math.sqrt(d2);
+      if (!T) jobs.push([d, 0, i, j, k]);
+      else {
+        T.d = d;
+        if (!T.g1 && d < D.g1) jobs.push([d + .2, 1, T]);
+        if (!T.g2 && d < D.g2) jobs.push([d + .4, 2, T]);
+      }
+    }
+  }
+  if (jobs.length > 1) jobs.sort((a, b) => a[0] - b[0]);
+  const t0 = performance.now(); let c = 0, pending = 0;
+  for (const q of jobs) {
+    if (!all && c && performance.now() - t0 > budget) break;
+    c++;
+    if (q[1] === 0) {
+      const T = planTile(q[2], q[3]);
+      T.d = q[0]; T.g0 = addTileLayer(layer0(T)); Tiles.set(q[4], T);
+      if (all) {
+        if (T.d < D.g1) T.g1 = addTileLayer(layer1(T));
+        if (T.d < D.g2) T.g2 = addTileLayer(layer2(T));
+        tileDetail(T);
+      } else {
+        // The next pass will queue the detail jobs for this new base tile.
+        if (T.d < D.g1) pending++;
+        if (T.d < D.g2) pending++;
+      }
+    } else {
+      const T = q[2];
+      if (q[1] === 1) T.g1 = addTileLayer(layer1(T));
+      else T.g2 = addTileLayer(layer2(T));
+      tileDetail(T);
+    }
+  }
+  U.near.value.set((R - 1.5) * TILE, (R - .55) * TILE);
+  for (const T of Tiles.values()) {
+    const dx = T.i - ci, dz = T.j - cj, d2 = dx * dx + dz * dz;
+    const drop = d2 > (R + .9) ** 2;
+    // A retained child still points back to its whole disposed group.
+    let changed = false;
+    if (T.g2 && (drop || d2 > D.k2 * D.k2)) {
+      disposeTree(T.g2); T.g2 = T.t2 = T.c2 = T.h2 = null;
+      T.col2.forEach(rmCol); T.col2 = []; changed = true;
+    }
+    if (T.g1 && (drop || d2 > D.k1 * D.k1)) {
+      disposeTree(T.g1); T.g1 = T.t1 = T.c1 = T.f1 = null; changed = true;
+    }
+    if (drop) {
+      disposeTree(T.g0); T.colO.forEach(rmCol); Tiles.delete(tkey(T.i, T.j));
+    } else if (changed) tileDetail(T);
+  }
+  return jobs.length - c + pending;
 }
 
 /* ---------------- traffic ---------------- */

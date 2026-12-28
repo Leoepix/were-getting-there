@@ -26,8 +26,6 @@ $('b-r').addEventListener('touchstart', e => { CarRadio.openMenu(); e.preventDef
 { const s = Game.step; Game.step = function (dt) { s.call(this, dt); const c = !!(this.veh && this.veh.type === 'car' && this.mode === 'street'); if (c !== Phone.car) document.body.classList.toggle('incar', Phone.car = c); const w = !!Mini.cur && Mini.cur === MGS.lastload; if (w !== !!Phone.wash) document.body.classList.toggle('wash', Phone.wash = w); }; }
 /* iPhone: a call, Siri or the lock button stops the sound, and only a lifted finger may start it again */
 addEventListener('touchend', () => { const c = Snd.ctx; if (c && c.state !== 'running' && c.state !== 'closed') { const p = c.resume(); if (p && p.catch) p.catch(() => { }); } }, { capture: true, passive: true });
-/* the system can take a touch away halfway (a swipe from the edge, a notification): let go of every button */
-addEventListener('touchcancel', () => { Inp.k.clear(); Inp.down = false; }, true);
 /* pinching must not zoom the page: Safari ignores the setting that forbids it */
 for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, e => e.preventDefault(), { passive: false });
 /* driving tips name the buttons a phone has */

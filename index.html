@@ -45,7 +45,7 @@
   <div id="style"></div>
   <div id="cross"></div><div id="scope"></div><div id="cab"></div>
   <div id="prompt" style="display:none"></div>
-  <div id="keyrow"><span><kbd>C</kbd>Camera</span><span><kbd>M</kbd>Map</span><span><kbd>F</kbd>Speed up</span><span><kbd>N</kbd>Nap</span><span><kbd>G</kbd>Bike</span><span><kbd>Q</kbd>Water ice</span></div>
+  <div id="keyrow" role="group" aria-label="Keyboard shortcuts"></div>
 </div>
 <div id="vf" style="display:none"><span></span><span></span><span></span><span></span><b id="vft"></b><em>Click to shoot · scroll to zoom · C to put away</em></div>
 <div id="pola"></div>
@@ -67,9 +67,11 @@
   <div class="title">
     <h1><span>We’re</span><span>Getting</span><span>There</span></h1>
     <p>All of Philadelphia, wide open. Walk it, bike it, ride everything. Eat well. Don’t let traffic win.</p>
-    <div id="load"><div class="track"><i id="bar"></i></div><span id="lmsg">Opening the doors</span></div>
+    <div id="load" role="status"><div class="track"><i id="bar"></i></div><span id="lmsg">Opening the doors</span></div>
+    <div id="ride-summary" hidden><b id="ride-level"></b><span id="ride-stamps"></span><span id="ride-time"></span></div>
     <label id="lan-name" hidden><span id="lan-room">Join as</span><input id="lan-rider" placeholder="Your name" maxlength="16" autocomplete="off"></label>
-    <div class="btns"><button class="big" id="go2" style="display:none"></button><button class="big" id="go" style="display:none">New ride</button></div>
+    <div id="ride-warning" role="status"></div>
+    <div class="btns"><button class="big" id="go2" style="display:none"></button><button class="big" id="go" style="display:none">New ride</button><button id="cancel-ride" hidden>Cancel</button></div>
     <small>Unofficial fan game. Not affiliated with SEPTA, PATCO, NJ Transit or any business shown. Musicians appear as fictional cameos; they aren’t affiliated with this game and haven’t endorsed it. Streets, routes and building data © OpenStreetMap contributors and Overture Maps Foundation. Terrain: USGS 3D Elevation Program.</small>
   </div>
 </div>

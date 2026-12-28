@@ -4,13 +4,45 @@ const Mini2 = {
   init() { // recolour the water/park mask once for use as a map base
     const n = 1024, c = this.base = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), k = n / MK.size, poly = (p, f) => { g.fillStyle = f; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo((p[i] - MK.x0) * k, (p[i + 1] - MK.z0) * k); g.fill(); }; g.fillStyle = '#1b222c'; g.fillRect(0, 0, n, n); PHL.parks.forEach(p => poly(p, '#24452f')); PHL.water.forEach(p => poly(p, '#1d4a72')); this.g = $('mm').getContext('2d'); this.t = 0;
   },
-  draw(dt) {
-    this.t -= dt; if (this.t > 0) return; this.t = .09; const G = Game, g = this.g, S = 380, R = S / 2, p = G.mapPos(), v = G.veh, k = v ? 1.05 : G.mode === 'train' ? .8 : 1.55, yaw = G.mode === 'street' ? G.P.yaw : p.a; g.save(); g.clearRect(0, 0, S, S); g.beginPath(); g.arc(R, R, R - 3, 0, TAU); g.clip(); g.fillStyle = '#1b222c'; g.fillRect(0, 0, S, S); g.translate(R, R); g.rotate(yaw); g.scale(k, k); g.translate(-p.x, -p.z); const r = R / k + 14; g.imageSmoothingEnabled = true; const q = 1024 / MK.size; g.drawImage(this.base, (p.x - r - MK.x0) * q, (p.z - r - MK.z0) * q, r * 2 * q, r * 2 * q, p.x - r, p.z - r, r * 2, r * 2);
+  // Only the streets, water and lines are static. Leave a margin around the
+  // circular view so walking and turning reuse a single north-up canvas.
+  background(p, k, R) {
+    const a = this.terrain, half = R + 90;
+    if (a && a.k === k && Math.max(Math.abs(p.x - a.x), Math.abs(p.z - a.z)) * k < half - R) return a;
+    if (!this.layer) {
+      this.layer = document.createElement('canvas');
+      this.layer.width = this.layer.height = half * 2;
+    }
+    const g = this.layer.getContext('2d'), r = half / k + 14;
+    g.save();
+    g.fillStyle = '#1b222c'; g.fillRect(0, 0, half * 2, half * 2);
+    g.translate(half, half); g.scale(k, k); g.translate(-p.x, -p.z);
+    const q = 1024 / MK.size; g.drawImage(this.base, (p.x - r - MK.x0) * q, (p.z - r - MK.z0) * q, r * 2 * q, r * 2 * q, p.x - r, p.z - r, r * 2, r * 2);
     if (p.x < TX0 + 400) Far.mini(g);
     const seen = new Set(), n = Math.ceil(r / TILE); const ci = Math.floor(p.x / TILE), cj = Math.floor(p.z / TILE); g.lineCap = 'round'; const L = []; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const [ri] of TR.get(tkey(ci + i, cj + j)) || []) if (!seen.has(ri)) { seen.add(ri); L.push(ROADS[ri]); } for (const pass of [0, 1]) for (const o of L) { if ((o.c <= 3) !== !!pass) continue; g.strokeStyle = o.c === 0 ? '#c98a3a' : o.c <= 2 ? '#8f98a6' : o.c === 3 ? '#76808f' : '#4d5766'; g.lineWidth = o.w * 1.5; g.beginPath(); for (const a of o.p) g.lineTo(a[0], a[1]); g.stroke(); }
     for (const id of LIST) { const l = LN[id]; if (!l || l.kind === 'bus') continue; g.strokeStyle = l.color; g.lineWidth = l.street ? 3 : 5; g.globalAlpha = l.kind === 'tless' ? .5 : .95; g.beginPath(); let on = false; for (let s = 0; s <= l.len; s += 14) { const x = l.X[s >> 1], z = l.Z[s >> 1]; if (Math.abs(x - p.x) < r + 30 && Math.abs(z - p.z) < r + 30) { on ? g.lineTo(x, z) : g.moveTo(x, z); on = true; } else on = false; } g.stroke(); } g.globalAlpha = 1; g.restore();
-    const c = Math.cos(yaw), s = Math.sin(yaw), put = (x, z, f, edge) => { let dx = (x - p.x) * k, dz = (z - p.z) * k, X = dx * c - dz * s, Y = dx * s + dz * c, d = Math.hypot(X, Y); if (d > R - 16) { if (!edge) return; X *= (R - 18) / d; Y *= (R - 18) / d; } f(R + X, R + Y); }, dot = (X, Y, t, bg, fg = '#fff', r = 13) => { disc(g, X, Y, r + 2, '#0b0e13'); disc(g, X, Y, r, bg); if (t) tx(g, t, X, Y + 1, r * 1.4, fg, 'center', 800); };
-    if (G.mode === 'street') { for (const e of ENTS) put(e.x, e.z, (X, Y) => dot(X, Y, e.st.line.id.length < 3 ? e.st.line.id[0] : 'R', e.st.line.color, e.st.line.ink, 11)); for (const t of STOPS) if (t.curb) put(t.x, t.z, (X, Y) => { g.fillStyle = t.line.color; g.fillRect(X - 5, Y - 5, 10, 10); }); for (const d of DOCKS) put(d.x, d.z, (X, Y) => disc(g, X, Y, 6, '#4aa8ff')); for (const h of SHARES) if (!h.taken) put(h.x, h.z, (X, Y) => { g.fillStyle = h.line ? '#ffb020' : h.own ? '#ff5a6e' : '#2fbf71'; g.fillRect(X - 6, Y - 6, 12, 12); }); if (G.save.items.finder) for (const q of Tok.a) if (!G.save.tok.includes(q.i)) put(q.x, q.z, (X, Y) => disc(g, X, Y, 5, '#ffd23f')); }
+    return this.terrain = { x: p.x, z: p.z, k, half };
+  },
+  draw(dt) {
+    this.t -= dt; if (this.t > 0) return; this.t = .09;
+    const G = Game, g = this.g, S = 380, R = S / 2, p = G.mapPos();
+    const k = G.veh ? 1.05 : G.mode === 'train' ? .8 : 1.55, yaw = p.a, bg = this.background(p, k, R);
+    g.save(); g.clearRect(0, 0, S, S); g.beginPath(); g.arc(R, R, R - 3, 0, TAU); g.clip();
+    g.translate(R, R); g.rotate(yaw); g.imageSmoothingEnabled = true;
+    g.drawImage(this.layer, (bg.x - p.x) * k - bg.half, (bg.z - p.z) * k - bg.half);
+    g.restore();
+    const c = Math.cos(yaw), s = Math.sin(yaw), put = (x, z, f, edge) => {
+      let dx = (x - p.x) * k, dz = (z - p.z) * k;
+      const d2 = dx * dx + dz * dz;
+      if (d2 > (R - 16) ** 2) {
+        if (!edge) return;
+        const scale = (R - 18) / Math.sqrt(d2);
+        dx *= scale; dz *= scale;
+      }
+      f(R + dx * c - dz * s, R + dx * s + dz * c);
+    };
+    const dot = (X, Y, t, bg, fg = '#fff', r = 13) => { disc(g, X, Y, r + 2, '#0b0e13'); disc(g, X, Y, r, bg); if (t) tx(g, t, X, Y + 1, r * 1.4, fg, 'center', 800); };
+    if (G.mode === 'street') { for (const e of ENTS) put(e.x, e.z, (X, Y) => dot(X, Y, e.st.line.id.length < 3 ? e.st.line.id[0] : 'R', e.st.line.color, e.st.line.ink, 11)); for (const t of nearbyStops(p.x, p.z, (R - 16) / k, 'curb')) put(t.x, t.z, (X, Y) => { g.fillStyle = t.line.color; g.fillRect(X - 5, Y - 5, 10, 10); }); for (const d of DOCKS) put(d.x, d.z, (X, Y) => disc(g, X, Y, 6, '#4aa8ff')); for (const h of SHARES) if (!h.taken) put(h.x, h.z, (X, Y) => { g.fillStyle = h.line ? '#ffb020' : h.own ? '#ff5a6e' : '#2fbf71'; g.fillRect(X - 6, Y - 6, 12, 12); }); if (G.save.items.finder) for (const q of Tok.a) if (!G.save.tok.includes(q.i)) put(q.x, q.z, (X, Y) => disc(g, X, Y, 5, '#ffd23f')); }
     for (const q of STORES) put(q.pos.x, q.pos.z, (X, Y) => dot(X, Y, '$', '#8f6ae0')); for (const j of JAMS) if (Jam.live(j)) put(j.x, j.z, (X, Y) => { g.fillStyle = '#ff6a14'; g.beginPath(); g.moveTo(X, Y - 11); g.lineTo(X - 10, Y + 8); g.lineTo(X + 10, Y + 8); g.fill(); }); for (const l of LOTS) if (Arms.live(l)) put(l.c.x, l.c.z, (X, Y) => dot(X, Y, l.boss ? 'R' : 'T', '#c8202a')); for (const h of HUBS) if (h.pos) put(h.pos.x, h.pos.z, (X, Y) => dot(X, Y, G.save.stamps[h.id] ? '✓' : h.kind === 'food' ? 'F' : 'G', G.save.stamps[h.id] ? '#2fbf71' : '#fff', G.save.stamps[h.id] ? '#fff' : '#14161a')); for (const q of cityPins()) put(q.x, q.z, (X, Y) => dot(X, Y, q.b, q.bg, q.fg)); for (const id in FRIENDS) if (!Mates.has(id)) put(FRIENDS[id].x, FRIENDS[id].z, (X, Y) => { const N = PN(id); dot(X, Y, N.b, N.bg); }); if (Combat.on && Combat.B.street) for (const e of Combat.list) if (!e.dead) put(e.m.position.x, e.m.position.z, (X, Y) => disc(g, X, Y, 6, '#ff4a3a'), 1);
     const w = G.guide; if (w && w.wx !== undefined) put(w.wx, w.wz, (X, Y) => { const a = Math.atan2(Y - R, X - R), d = Math.hypot(X - R, Y - R); if (d > 24) { g.strokeStyle = '#ffd23f'; g.lineWidth = 4; g.setLineDash([9, 8]); g.beginPath(); g.moveTo(R + Math.cos(a) * 16, R + Math.sin(a) * 16); g.lineTo(X, Y); g.stroke(); g.setLineDash([]); } disc(g, X, Y, 12, '#ffd23f'); disc(g, X, Y, 6, '#14161a'); }, 1);
     g.fillStyle = '#fff'; g.beginPath(); g.moveTo(R, R - 15); g.lineTo(R - 10, R + 11); g.lineTo(R, R + 5); g.lineTo(R + 10, R + 11); g.fill(); g.strokeStyle = '#0b0e13'; g.lineWidth = 6; g.beginPath(); g.arc(R, R, R - 3, 0, TAU); g.stroke(); { const X = R + Math.sin(yaw) * (R - 15), Y = R - Math.cos(yaw) * (R - 15); disc(g, X, Y, 12, '#0b0e13'); tx(g, 'N', X, Y + 1, 18, '#ffd23f', 'center', 800); }

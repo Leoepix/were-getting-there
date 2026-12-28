@@ -134,7 +134,29 @@ gl_FragColor=vec4(c,1.);}`,
     c.updateMatrixWorld(); const p = V3().setFromMatrixPosition(c.matrixWorld); if (p.y - M.y < .05) { M.ok = 0; return; } const rot = _m.extractRotation(c.matrixWorld), look = V3(0, 0, -1).applyMatrix4(rot), up = V3(0, 1, 0).applyMatrix4(rot), v = this.mc; v.position.set(p.x, 2 * M.y - p.y, p.z); v.up.set(up.x, -up.y, up.z); v.lookAt(v.position.x + look.x, v.position.y - look.y, v.position.z + look.z); v.near = c.near; v.far = Math.min(c.far, 4000); v.updateMatrixWorld(); v.projectionMatrix.copy(c.projectionMatrix);
     const T = this.u.uReflM.value; T.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1); T.multiply(v.projectionMatrix); T.multiply(v.matrixWorldInverse);
     const pl = new T3.Plane(V3(0, 1, 0), -M.y - .02).applyMatrix4(v.matrixWorldInverse), cp = new T3.Vector4(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant), E = v.projectionMatrix.elements, q = new T3.Vector4((Math.sign(cp.x) + E[8]) / E[0], (Math.sign(cp.y) + E[9]) / E[5], -1, (1 + E[10]) / E[14]); cp.multiplyScalar(2 / cp.dot(q)); E[2] = cp.x; E[6] = cp.y; E[10] = cp.z + 1; E[14] = cp.w;
-    const hid = [], hide = o => { if (o && o.visible) { o.visible = false; hid.push(o); } }; hide(W.rain); for (const o of c.children) hide(o); if (this.lv !== 'ultra') for (const t of Tiles.values()) hide(t.g2); if (typeof Peds === 'object' && this.lv !== 'ultra') for (const L of Peds.m) hide(L[0]); const a = this.u.uReflA.value; this.u.uReflA.value = 0; r.setRenderTarget(this.mt); r.render(W.scene, v); this.u.uReflA.value = a; for (const o of hid) o.visible = true; M.ok = 1;
+    // The cheaper reflection still needs the underlying houses, trees and cars.
+    const hidden = [], shown = [], hide = o => { if (o && o.visible) { o.visible = false; hidden.push(o); } };
+    const show = o => { if (o && !o.visible) { o.visible = true; shown.push(o); } };
+    hide(W.rain);
+    for (const o of c.children) hide(o);
+    if (this.lv !== 'ultra') {
+      for (const t of Tiles.values()) if (t.g2?.visible) {
+        hide(t.g2);
+        show(t.h0); show(t.t1 || t.t0); show(t.c1); show(t.f1);
+      }
+      if (typeof Peds === 'object') for (const L of Peds.m) hide(L[0]);
+    }
+    const a = this.u.uReflA.value;
+    try {
+      this.u.uReflA.value = 0;
+      r.setRenderTarget(this.mt);
+      r.render(W.scene, v);
+      M.ok = 1;
+    } finally {
+      this.u.uReflA.value = a;
+      for (const o of hidden) o.visible = true;
+      for (const o of shown) o.visible = false;
+    }
   },
   /* ---- after the picture is drawn: ambient occlusion, motion blur ---- */
   post() {

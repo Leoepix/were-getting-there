@@ -89,6 +89,9 @@ const Air = {
   },
   /* anything worked out from the lines is worked out again: kerbside models, the map, and the streets next to the route */
   fresh(l) {
+    TrackView.cell = null;
+    StopGrid.count = -1; // A replacement route can have the same number of stops.
+    Mini2.terrain = null;
     for (const [k, g] of Near.m) if (k[0] === 'e' || k[0] === 's') { if (g.userData.col) g.userData.col.forEach(rmCol); disposeTree(g); Near.m.delete(k); } if (l.street) BUSWAY.clear(); SPOTS.length = 0; _keepH = null; if (MapV.S) MapV.paths();
     for (const [k, T] of Tiles) { const x = (T.i + .5) * TILE, z = (T.j + .5) * TILE; let hit = 0; for (let i = 0; i < l.n && !hit; i += 16) if (Math.abs(l.X[i] - x) < 90 && Math.abs(l.Z[i] - z) < 90) hit = 1; if (!hit) continue; for (const g of [T.g0, T.g1, T.g2]) if (g) disposeTree(g); (T.colO || []).forEach(rmCol); (T.col2 || []).forEach(rmCol); Tiles.delete(k); }
   },
