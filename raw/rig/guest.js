@@ -13,6 +13,7 @@ check(place && !solidAt(place.x, place.z, .35), 'Street approach');
 Game.toStreet(place.x, place.z, place.a);
 const keys = Story.keys(), count = Game.count(), ice = Game.maxIce(), cash = S.cash;
 const outside = () => {
+  check(!Snd.score && !document.body.classList.contains('guest-break'), 'Set cleanup');
   check(!Under() && !F.on && !Combat.on && !Mini.cur && !UI.open && !F.scare && !Haz.a.length, 'Fight leaked');
   check(Game.mode === 'street' && W.city.visible && W.cam.parent === W.group && !Snd.quiet, 'Scene leak');
   check(Math.hypot(P.x - place.x, P.z - place.z) < 1 && count === Game.count() && keys === Story.keys(), 'City progress or location');
@@ -93,13 +94,14 @@ for (const i of [2, 0]) {
 }
 hit();
 ticks(18);
+check(Talk.who === 'CJ' && EN.guestHeadliner.name === 'CJ', 'Wrong headliner name');
 check(Talk.on && S.guest.checkpoint && !Combat.on && !F.wave, 'Missing checkpoint');
 const saved = JSON.parse(localStorage.getItem('wgt'));
 check(saved.guest.checkpoint && Math.hypot(saved.pos[0] - place.x, saved.pos[1] - place.z) < .2, 'Wrong saved checkpoint');
 check(saved.hp === 71 && saved.ice === 1, 'Stored borrowed health or ice');
 speak();
 speak();
-check(F.index === 1 && Combat.on, 'Missing headliner');
+check(F.index === 1 && Combat.on && !document.body.classList.contains('guest-break'), 'Missing headliner');
 knockout();
 click('guestLeave');
 outside();
@@ -128,15 +130,15 @@ ticks(18);
 check(!F.on && Talk.on, 'Missing final choice');
 speak();
 outside();
-check(S.guest.wins === 1 && !S.guest.checkpoint && S.cash === cash + 500 && S.guest.reward === 'crowd', 'First clear');
+check(S.guest.wins === 1 && !S.guest.checkpoint && S.cash === cash + 2000 && S.guest.reward === 'crowd', 'First clear');
 const paid = S.cash;
 enter(0, true);
 S.hp = 50;
 Game.boo = 100;
 Game.onKey('b');
-check(S.hp === 62, 'BOO did not heal');
+check(S.hp === 80, 'BOO did not heal');
 Game.onKey('b');
-check(S.hp === 62, 'Empty BOO healed');
+check(S.hp === 80, 'Empty BOO healed');
 Game.onKey('escape');
 click('p-map');
 outside();
@@ -193,14 +195,14 @@ try {
   }
 } finally { Math.random = random; }
 outside();
-check(S.guest.wins === 2 && S.cash === paid && S.guest.reward === 'crowd' && Game.maxIce() === ice, 'Repeat payout');
+check(S.guest.wins === 2 && S.cash === paid + 250 && S.guest.reward === 'crowd' && Game.maxIce() === ice, 'Repeat payout');
 // Simulate having closed the game after the win, before choosing a perk.
 S.guest.reward = '';
 Game.inter();
 Game.onKey('e');
 check(Talk.on && Talk.ch.length === 2, 'Unclaimed reward was lost');
 $('talk').querySelector('[data-i="1"]').click();
-check(Game.maxIce() === ice + 1 && S.ice === Game.maxIce() && S.cash === paid, 'Extra ice');
+check(Game.maxIce() === ice + 3 && S.ice === Game.maxIce() && S.cash === paid + 250, 'Extra ice');
 outside();
 const mission = () => DevUI.missions().find(m => m.n === pin.name);
 check(mission().d, 'Not in mission log');
