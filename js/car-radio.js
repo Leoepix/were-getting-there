@@ -77,14 +77,14 @@ const CarRadio = (() => {
     if(t){const resume=t.id===settings.track?settings.time:0;select(t,false,resume);}
   }
   function mix(force=false){
-    const narrative=(typeof Radio!=='undefined'&&Radio.cur)||(typeof speechSynthesis!=='undefined'&&speechSynthesis.speaking);
+    const spoken=typeof Voice!=='undefined'&&Voice.busy,narrative=spoken||(typeof Radio!=='undefined'&&Radio.cur)||(typeof speechSynthesis!=='undefined'&&speechSynthesis.speaking);
     const personal=portable?.mix(narrative);
     const live=playing()||personal;
     const nearby=streetMix(live,narrative);
     // Duck only the game soundtrack, never engines, dialogue, or sound effects.
     if(Snd.ctx&&Snd.mus){
       const party=typeof PartyEvents==='undefined'?0:PartyEvents.audibility;
-      const target=live?0:Snd.musicVol*.5*(1-nearby)*(1-.85*party);
+      const target=live?0:Snd.musicVol*.5*(1-nearby)*(1-.85*party)*(spoken?.45:1);
       if(force||!nearby&&target!==lastMix||Math.abs(target-lastMix)>.002){Snd.mus.gain.setTargetAtTime(target,Snd.ctx.currentTime,.12);lastMix=target;}
     }
     const v=clamp01(settings.volume)*(narrative ? .23 : 1);

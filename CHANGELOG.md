@@ -4,7 +4,13 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
-A new beginning. New games open with a short film (any key skips it), then Dolores meets you outside the Tower Theater for a first mission: walk, throw, stamp, ride. It shows one control at a time and you can turn it down. The first hour is kinder, and the start button fits on a small laptop.
+Voices. Dolores, Gridlock, your friends when you first meet them, and people on the street now have recorded voices that say what is written. Spoken announcements in Pause turns them off.
+
+The opening film no longer stops between shots. It starts with the El in trouble, a radio song builds behind a wall under it and drops out when Gridlock speaks, three of your friends say a line, and it ends on the exact spot where you start walking.
+
+The first mission talks less at you. Dolores speaks while you walk, you throw your first pretzel at a road sign, the Tower suggests an easy song at half length (pick any you like), and your first ride has an interruption.
+
+A new beginning. New games open with a short film (any key skips it), then Dolores meets you outside the Tower Theater for a first mission: walk, throw, stamp, ride. It shows one control at a time and you can turn it down (talk to Dolores). The first hour is kinder, and the start button fits on a small laptop.
 
 King of Prussia's escalators run. Stand and they carry you, up on the left and down on the right. Indoors, furniture, counters, statues and rubble are solid now, people walk about, stairs can't be walked under, and the Franklin Institute has more to do.
 

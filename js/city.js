@@ -395,14 +395,14 @@ function streamTiles(pos, all, budget) {
   U.near.value.set((R - 1.5) * TILE, (R - .55) * TILE);
   for (const T of Tiles.values()) {
     const dx = T.i - ci, dz = T.j - cj, d2 = dx * dx + dz * dz;
-    const drop = d2 > (R + .9) ** 2;
+    const drop = !W.keep && d2 > (R + .9) ** 2; // W.keep: the opening film is building its next place while this one is on screen
     // A retained child still points back to its whole disposed group.
     let changed = false;
-    if (T.g2 && (drop || d2 > D.k2 * D.k2)) {
+    if (T.g2 && (drop || !W.keep && d2 > D.k2 * D.k2)) {
       disposeTree(T.g2); T.g2 = T.t2 = T.c2 = T.h2 = null;
       T.col2.forEach(rmCol); T.col2 = []; changed = true;
     }
-    if (T.g1 && (drop || d2 > D.k1 * D.k1)) {
+    if (T.g1 && (drop || !W.keep && d2 > D.k1 * D.k1)) {
       disposeTree(T.g1); T.g1 = T.t1 = T.c1 = T.f1 = null; changed = true;
     }
     if (drop) {

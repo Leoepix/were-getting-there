@@ -17,3 +17,6 @@ raw/rig/A.txt
 
 # the copy of Node.js that PLAY.bat fetches
 runtime/
+
+raw/voice/lines.json
+raw/voice/take*.json

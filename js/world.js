@@ -415,7 +415,7 @@ function streamWorld(l, s, pos, all) {
   }
   if (!under) for (const chunk of TrackView.surface(pos)) need(chunk.line, chunk.k, chunk.distance, chunk.key);
   jobs.sort((a, b) => a[0] - b[0]); const t0 = performance.now(); let n = 0; for (const [, key, L, k] of jobs) { if (!all && n && performance.now() - t0 > 4) break; const g = buildChunk(L, k); g.traverse(o => { o.matrixAutoUpdate = false; o.updateMatrix(); }); W.group.add(g); W.chunks.set(key, g); n++; }
-  if (!jobs.length || all) for (const [k, g] of W.chunks) if (!want.has(k)) { disposeTree(g); W.chunks.delete(k); }
+  if (!W.keep && (!jobs.length || all)) for (const [k, g] of W.chunks) if (!want.has(k)) { disposeTree(g); W.chunks.delete(k); }
   let m = 0; if (!under) m = streamTiles(pos, all, n ? 2 : 5); return jobs.length - n + m;
 }
 /* ---------------- renderer + post ---------------- */

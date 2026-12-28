@@ -184,7 +184,7 @@ const PartyEvents=(()=>{
   }
   function mix(){
     if(!event||busy()||paused()||!Snd.musicVol||index<0){if(desired||level||audio&&!audio.paused)haltAudio();return;}
-    const a=initAudio(),p=spatial(Game.P,event,!!Game.veh),narrative=typeof Radio!=='undefined'&&Radio.cur||typeof speechSynthesis!=='undefined'&&speechSynthesis.speaking;
+    const a=initAudio(),p=spatial(Game.P,event,!!Game.veh),narrative=typeof Voice!=='undefined'&&Voice.busy||typeof Radio!=='undefined'&&Radio.cur||typeof speechSynthesis!=='undefined'&&speechSynthesis.speaking;
     const g=p.gain*(narrative?.25:1),volume=.8*g*clamp01(Snd.musicVol);
     if(volume<.001){if(desired||level||!a.paused)haltAudio();return;}
     desired=true;initGraph();
