@@ -1,7 +1,14 @@
 /* life.js — merged scenery (trees, houses, parked cars, street furniture), traffic, and the people on the pavement */
 'use strict';
 /* what kind of car stands or drives here: mostly ordinary, now and then something worth a second look */
-const parkKind = (x, z) => { const h = hash2(x | 0, z | 0); if (h > .93 && h < .985) { const k = hoodAt(x, z).k; if (/^(cc|stone|line|old|campus)$/.test(k)) return h > .967 ? 'sport' : h > .95 ? 'lux' : 'coupe'; } else if (h >= .985) return 'classic'; const g = hash2(z * 3 | 0, x * 5 | 0); if (g < .26 || g > .965) { if (g > .988) return 'muscle'; if (g > .98) return 'roadster'; const k = hoodAt(x, z).k; if (/^(sub|line|ne|stone|twin)$/.test(k)) { if (g < .22) return g < .13 ? 'minivan' : 'wagon'; } else if (g < .11) return 'micro'; } return CARK[(h * 8) | 0]; };
+const parkKind = (x, z) => { const h = hash2(x | 0, z | 0);
+  const district=hoodAt(x,z).k, roll=hash2((x*31)|0,(z*17)|0);
+  if(roll<.22)return 'altima18';
+  if(roll<.26&&/^(cc|old|line|stone)$/.test(district))return 'corvette_c8';
+  if(roll<.29&&/^(cc|old|line|stone)$/.test(district))return 'trackhawk';
+  if(roll>=.29&&roll<.34)return roll<.315?'charger20':'challenger20';
+  if(roll>=.34&&roll<.37&&/^(north|fish|west|south)$/.test(district))return roll<.355?'raptor700':'slingshot';
+   if (h > .93 && h < .985) { const k = hoodAt(x, z).k; if (/^(cc|stone|line|old|campus)$/.test(k)) return h > .967 ? 'sport' : h > .95 ? 'lux' : 'coupe'; } else if (h >= .985) return 'classic'; const g = hash2(z * 3 | 0, x * 5 | 0); if (g < .26 || g > .965) { if (g > .988) return 'muscle'; if (g > .98) return 'roadster'; const k = hoodAt(x, z).k; if (/^(sub|line|ne|stone|twin)$/.test(k)) { if (g < .22) return g < .13 ? 'minivan' : 'wagon'; } else if (g < .11) return 'micro'; } return CARK[(h * 8) | 0]; };
 /* many small models baked into one mesh, so a whole block of trees or cars costs one draw */
 class Merge {
   constructor() { this.a = []; this.nv = 0; this.ni = 0; }
@@ -33,7 +40,7 @@ const Cars = { n: 40, a: [], k: {}, jam: 0 };
 function initTraffic() {
   const cnt = {}; for (let i = 0; i < Cars.n; i++) { const t6 = TRAFN.find(q => q[0] === i), k = t6 ? t6[1] : i === 13 ? 'coupe' : i === 27 ? 'lux' : i === 34 ? 'classic' : CARK[i % CARK.length]; Cars.a.push({ L6: carLong[k] || 0, r: null, s: 0, d: 1, v: 0, x: 1e6, z: 0, k, j: cnt[k] = (cnt[k] === undefined ? -1 : cnt[k]) + 1, i, f: 0 }); }
   const mat = Cars.mat = paintMat({ roughness: .32, metalness: .35 }), g0 = mat.onBeforeCompile; mat.onBeforeCompile = s => { g0(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFd;varying float vFade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade=aFd;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFade;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + DITHER); };
-  for (const k in cnt) { const n = cnt[k] + 1; Cars.k[k] = [0, 1].map(l => { const g = CGEO[k][l].clone(); g.userData = {}; const fd = new T3.InstancedBufferAttribute(new Float32Array(n), 1); g.setAttribute('aFd', fd); const m = new T3.InstancedMesh(g, mat, n); m.frustumCulled = false; m.castShadow = !l; m.userData.fd = fd; for (let i = 0; i < n; i++) m.setMatrixAt(i, _m.makeScale(0, 0, 0)); W.city.add(m); return m; }); } for (const c of Cars.a) for (const m of Cars.k[c.k]) m.setColorAt(c.j, C(pick(CARC)));
+  for (const k in cnt) { const n = cnt[k] + 1; Cars.k[k] = [0, 1].map(l => { const g = (CGEO[k+'_traffic']||CGEO[k])[l].clone(); g.userData = {}; const fd = new T3.InstancedBufferAttribute(new Float32Array(n), 1); g.setAttribute('aFd', fd); const m = new T3.InstancedMesh(g, mat, n); m.frustumCulled = false; m.castShadow = !l; m.userData.fd = fd; for (let i = 0; i < n; i++) m.setMatrixAt(i, _m.makeScale(0, 0, 0)); W.city.add(m); return m; }); } for (const c of Cars.a) for (const m of Cars.k[c.k]) m.setColorAt(c.j, C(pick(CARC)));
 }
 const NOCAR = new T3.Matrix4().makeScale(0, 0, 0);
 function updateCars(dt, P, py) {
@@ -84,3 +91,4 @@ function updatePeds(dt, P, vehV) {
 /* a pool with nobody in it, or only people and cars behind you and too far off to throw a shadow into view, should not be drawn at all */
 const anyLive = m => { const a = m.instanceMatrix.array; for (let i = 5; i < a.length; i += 16) if (a[i] && inView(a[i + 7], a[i + 9], 38)) return true; return false; };
 function hidePed(p) { p.r = null; p.x = 1e6; p.out = 0; p.f = 0; p.h = -1; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } }
+
