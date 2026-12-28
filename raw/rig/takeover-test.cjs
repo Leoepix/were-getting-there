@@ -30,7 +30,8 @@ const ROADS=[
 function roadAt(x,z,max,skip){let d1=Math.abs(x-60),d2=Math.abs(z);return skip===1||d2<d1&&skip!==2?{r:ROADS[1],d:d2,s:40+x-60}:{r:ROADS[0],d:d1,s:z};}
 function hoodAt(){return {n:'Test district'}} function groundY(){return 0} function cutAt(){return null}
 function isWater(){return false} function solidAt(){return false}
-function whois(){return {h:1}}function personParts(){return []}function fuse(){return new T3.BoxGeometry(.4,1.7,.3)}function posed(){}
+function whois(){return {h:1}}function personParts(w,lod){return [{lod}]}
+function fuse(parts){const g=new T3.BoxGeometry(.4,1.7,.3);g.userData.lod=parts[0].lod;return g;}function posed(){}
 class GB{box(){} mesh(){return new T3.Group()}}
 function motorMesh(){return new T3.Group()}function disposeTree(o){o.removeFromParent();o.traverse(m=>m.geometry?.dispose());}
 function cityPins(){return []}const Dev={on:1};function esc(s){return s.replaceAll('&','&amp;')}const DevUI={sky(){return ''},step(){},h(s){return s},seg(a){return a.join('')},b(s){return s}};
@@ -53,6 +54,15 @@ assert(Takeovers.devStatus().includes('A & B'));assert(DevUI.sky().includes('A &
 Dev.on=0;assert.equal(Takeovers.devStatus(),'');assert(!DevUI.sky().includes('A &amp; B'));Dev.on=1;
 assert(!Takeovers.start(true),'cannot replace ongoing event');Game.P.x=e.x+8;Game.P.z=e.z;Takeovers.update(.05);
 assert(e.active);assert.equal(e.crowd.reduce((n,b)=>n+b.people.length,0),56);assert.equal(e.cars.length,2);assert.equal(cityPins().length,1);
+// Approach and leave the crowd. Every spectator should be in just one visible batch.
+for(const dx of [8,24,50,0]){
+  Game.P.x=e.x+dx;Takeovers.update(.05);
+  const counts=[0,0];
+  for(const m of e.root.children)if(m.isInstancedMesh&&m.visible)counts[m.geometry.userData.lod]+=m.count;
+  assert.equal(counts[0]+counts[1],56);
+  if(dx===24)assert(counts[0]>0&&counts[1]>0,'mixed crowd detail');
+  else assert.equal(counts[dx<24?0:1],56,'nearby spectators have detailed faces');
+}
 const approaching={r:ROADS[0],f:1,x:e.x,z:e.z-20,a:0},departing={...approaching,a:Math.PI};
 assert(Takeovers.trafficLimit(approaching,12)<12);assert.equal(Takeovers.trafficLimit(departing,12),12);
 Game.veh={type:'car',rd:donut,v:3};Game.P.x=e.x;Game.P.z=e.z;for(let i=0;i<75;i++)Takeovers.update(1/75);assert(e.total>0&&e.joined);

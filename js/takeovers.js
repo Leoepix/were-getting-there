@@ -66,23 +66,35 @@ const Takeovers = (() => {
     const crowd=[];
     for(let k=0;k<8;k++){
       const w=whois({seed:5521+k*127,plain:1,body:k%3===0?'f':'m'});
-      const g=fuse(personParts(w,1),{limb:1,shared:false});posed(g,k%3===0?'cheer':k%3===1?'wave':'stand');g.deleteAttribute('limb');
-      const m=new T3.InstancedMesh(g,MAT.soft,buckets[k].length);m.frustumCulled=false;m.castShadow=false;
-      e.root.add(m);crowd.push({m,people:buckets[k],height:w.h||1});
+      const lods=[0,1].map(lod=>{
+        const g=fuse(personParts(w,lod),{limb:1,shared:false});posed(g,k%3===0?'cheer':k%3===1?'wave':'stand');g.deleteAttribute('limb');
+        const m=new T3.InstancedMesh(g,MAT.soft,buckets[k].length);m.frustumCulled=false;m.castShadow=false;
+        e.root.add(m);return m;
+      });
+      crowd.push({lods,people:buckets[k],height:w.h||1});
     }
     return crowd;
   }
   const matrix=new T3.Matrix4(),position=new T3.Vector3(),quat=new T3.Quaternion(),scale=new T3.Vector3(),rot=new T3.Euler();
   function drawCrowd(e,dt,P){
-    for(const b of e.crowd){for(let i=0;i<b.people.length;i++){
-      const p=b.people[i],danger=Game.veh&&dist(P,p)<4.3&&Math.abs(Game.veh.v)>1.5;
-      p.hide=limit((p.hide||0)+(danger?dt*4:-dt*.65),0,1);
-      // Spectators duck out when approached; they are decorative event actors,
-      // not targets, and never modify the regular pedestrian pool.
-      const sc=b.height*(1-p.hide),bob=Math.sin(clock*3+p.seed*.8)*.025*(i%3===0?1:0);
-      position.set(p.x,p.y+bob,p.z);rot.set(0,Math.atan2(e.x-p.x,e.z-p.z),0);quat.setFromEuler(rot);scale.setScalar(sc);
-      matrix.compose(position,quat,scale);b.m.setMatrixAt(i,matrix);
-    }b.m.instanceMatrix.needsUpdate=true;}
+    for(const b of e.crowd){
+      for(const m of b.lods)m.count=0;
+      for(let i=0;i<b.people.length;i++){
+        const p=b.people[i],d=dist(P,p),danger=Game.veh&&d<4.3&&Math.abs(Game.veh.v)>1.5;
+        p.hide=limit((p.hide||0)+(danger?dt*4:-dt*.65),0,1);
+        // Spectators duck out when approached; they are decorative event actors,
+        // not targets, and never modify the regular pedestrian pool.
+        const sc=b.height*(1-p.hide),bob=Math.sin(clock*3+p.seed*.8)*.025*(i%3===0?1:0);
+        position.set(p.x,p.y+bob,p.z);rot.set(0,Math.atan2(e.x-p.x,e.z-p.z),0);quat.setFromEuler(rot);scale.setScalar(sc);
+        // Use the street pedestrian detail distance. Draw each spectator exactly once.
+        const m=b.lods[d<24?0:1];
+        matrix.compose(position,quat,scale);m.setMatrixAt(m.count++,matrix);
+      }
+      for(const m of b.lods){
+        m.visible=m.count>0;
+        if(m.visible)m.instanceMatrix.needsUpdate=true;
+      }
+    }
   }
   function build(e){
     const v=venueReady(e);if(!v)return false;
