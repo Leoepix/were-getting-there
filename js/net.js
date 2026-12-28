@@ -37,11 +37,31 @@ const Net = {
   },
   show() { const e = $('net-say'); if (!e) return; e.textContent = this.id ? `Online in “${this.room}” with ${this.a.size} other${this.a.size === 1 ? '' : 's'}.` : this.say || 'Everyone who types the same room name meets in the same city.'; $('net-go').textContent = this.want ? 'Leave' : 'Join'; }
 };
-{ const s = Game.step; Game.step = function (dt) { s.call(this, dt); Net.tick(dt); }; }
+/* Open to Wi-Fi: server/server.js --local answers /lan for the player at the computer, who can open and close the game to phones.
+   A phone that comes in that way is told the room, and joins it when its game starts. */
+const Lan = {
+  o: null, bad: false, busy: false, auto: null, home: location.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname),
+  async ask(body) { const r = await fetch('/lan', body ? { method: 'POST', headers: { 'content-type': 'application/json', 'x-wgt': 'lan' }, body: JSON.stringify(body) } : { cache: 'no-store' }); if (!r.ok) throw Error(r.status); return r.json(); },
+  async look() { try { this.o = await this.ask(); this.bad = false; } catch (e) { this.o = null; this.bad = true; } this.show(); },
+  async set(open) {
+    if (this.busy) return; this.busy = true; this.show(); const room = Net.id && !Net.want.server ? Net.room : ($('net-r') || {}).value || Net.mem.room || '', name = ($('net-n') || {}).value || Net.mem.name || '';
+    try { this.o = await this.ask({ open, room }); if (open && !(Net.id && !Net.want.server && Net.room === this.o.room)) Net.join({ name, room: this.o.room, server: '' }); if (open && $('net-r')) { $('net-r').value = this.o.room; $('net-s').value = ''; } if (!open) { Net.leave(); Net.show(); } } catch (e) { UI.toast('That didn’t work', 'Is the black window still open?'); }
+    this.busy = false; this.show();
+  },
+  show() {
+    const e = $('lan'), o = this.o; if (!e) return; if (!this.home || !o && !this.bad) { e.innerHTML = ''; return; }
+    if (!o) { e.innerHTML = '<p>To let phones on your Wi-Fi join, start the game with PLAY.bat. On a Mac or Linux, see the README.</p>'; return; }
+    const [a, ...more] = o.urls, plain = u => u.replace('http://', ''); let h = '';
+    if (o.open) h = a ? `<div class="lanbox"><svg viewBox="0 0 ${o.qr.n} ${o.qr.n}" role="img" aria-label="Code for the phone’s camera"><path fill="#fff" d="M0 0h${o.qr.n}v${o.qr.n}H0z"/><path d="${o.qr.d}"/></svg><div><b>${a}</b><p>On a phone on the same Wi-Fi, scan this with the camera or type the address into Safari.</p>${more.length ? `<p>If that doesn’t open, try ${more.map(plain).join(' or ')}.</p>` : ''}<p>If Windows asks, allow private networks.</p></div></div>` : '<p>This computer isn’t on a network. Connect it to your Wi-Fi first.</p>';
+    if (!o.always) h += `<button id="lan-go"${this.busy ? ' disabled' : ''}>${this.busy ? 'One moment…' : o.open ? 'Stop hosting' : 'Open to Wi-Fi'}</button>`; if (!o.open) h += '<p>Lets phones and computers on your Wi-Fi join this game.</p>'; e.innerHTML = h; if ($('lan-go')) $('lan-go').onclick = () => this.set(!o.open);
+  }
+};
+if (location.protocol === 'http:' && !Lan.home) Lan.ask().then(o => { if (o.join) Lan.auto = o.join; }).catch(() => { });
+{ const s = Game.step; Game.step = function (dt) { s.call(this, dt); Net.tick(dt); if (Lan.auto && this.mode !== 'title' && !UI.open) { const room = Lan.auto; Lan.auto = null; if (!Net.want) Net.join({ name: Net.mem.name || '', room, server: '' }); } }; }
 {
   const p = UI.pause; UI.pause = function () {
     const was = this.open; p.call(this); const row = document.querySelector('#card .row'); if (was || !row || !$('p-go')) return; const o = Net.mem;
-    row.insertAdjacentHTML('afterend', `<div class="net"><h3>Play with friends</h3><label>Your name<input id="net-n" maxlength="16"></label><label>Room<input id="net-r" maxlength="24" placeholder="philly"></label><label>Server<input id="net-s" placeholder="this one" autocapitalize="off" autocorrect="off"></label><button id="net-go">Join</button><p id="net-say"></p></div>`);
-    $('net-n').value = o.name || ''; $('net-r').value = o.room || ''; $('net-s').value = o.server || ''; $('net-go').onclick = () => { if (Net.want) { Net.leave(); Net.show(); } else Net.join({ name: $('net-n').value, room: $('net-r').value, server: $('net-s').value }); }; Net.show();
+    row.insertAdjacentHTML('afterend', `<div class="net"><h3>Play with friends</h3><div id="lan"></div><label>Your name<input id="net-n" maxlength="16"></label><label>Room<input id="net-r" maxlength="24" placeholder="philly"></label><label>Server<input id="net-s" placeholder="this one" autocapitalize="off" autocorrect="off"></label><button id="net-go">Join</button><p id="net-say"></p></div>`);
+    $('net-n').value = o.name || ''; $('net-r').value = o.room || ''; $('net-s').value = o.server || ''; $('net-go').onclick = () => { if (Net.want) { Net.leave(); Net.show(); } else Net.join({ name: $('net-n').value, room: $('net-r').value, server: $('net-s').value }); }; Net.show(); if (Lan.home) { Lan.show(); Lan.look(); }
   };
 }
