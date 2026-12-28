@@ -4,6 +4,15 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+A new beginning. New games open with a short film (any key skips it), then Dolores meets you outside the Tower Theater for a first mission: walk, throw, stamp, ride. It shows one control at a time and you can turn it down. The first hour is kinder, and the start button fits on a small laptop.
+
+King of Prussia's escalators run. Stand and they carry you, up on the left and down on the right. Indoors, furniture, counters, statues and rubble are solid now, people walk about, stairs can't be walked under, and the Franklin Institute has more to do.
+
+Sixteen landmarks were drawn again from photographs, among them the Divine Lorraine, the Masonic Temple, the Academy of Music, Christ Church, the Betsy Ross House, the cathedral and Camden City Hall.
+
+Walls, barriers, trees and parked cars are out of the traffic lanes: two in three of the bad overlaps that were left are gone. The aquarium and a South Philadelphia car lot moved out of the street.
+
+
 SEPTA rebuilt under the city. Trains and trolleys no longer go through walls, up tracks that should not be there, or into each other's tunnels. The El, the Broad Street lines, the trolleys, PATCO and Regional Rail each have their own tunnel again, platforms fit their trains, and curves are gentler. Tunnels stay whole near their ends, and the ground, cellars and foundations stay out of them.
 
 Above ground, far fewer buses, trolleys and cars cut into things: about nine in ten of the places found are gone. Buses 38, 124 and 125 take streets that really connect. T3's stops on Chester Avenue are back at their own corners.

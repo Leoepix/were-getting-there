@@ -23,10 +23,10 @@ const Open9 = {
   },
   next() {
     const o = this.on; if (o.off) { o.off(); o.off = null; } while (o.G.children.length) disposeTree(o.G.children[0]); this.card(); const s = SHOTS9[++o.i]; if (!s) { this.end(); return; }
-    o.t = 0; o.d = s.d; o.s = s; const e = this.el(); e.querySelector('.blk').style.opacity = 1; s.in(o); this.cam(0); const p = W.cam.position.clone(); streamWorld(LN.L, Game.T.s, p, true); streamNear(p, 90); this.say(...(s.say || ['', '']));
+    o.t = 0; o.now = 0; o.d = s.d; o.s = s; const e = this.el(); e.querySelector('.blk').style.opacity = 1; s.in(o); this.cam(0); const p = W.cam.position.clone(); streamWorld(LN.L, Game.T.s, p, true); streamNear(p, 90); this.say(...(s.say || ['', '']));
   },
   cam(dt) { const o = this.on, u = clamp(o.t / o.d), [p, q, f] = o.s.cam(u, o, dt); W.cam.position.copy(p); W.cam.up.set(0, 1, 0); W.cam.lookAt(q); if (W.cam.fov !== (f || 50)) { W.cam.fov = f || 50; W.cam.updateProjectionMatrix(); } W.cam.updateMatrixWorld(true); },
-  update(dt) { const o = this.on; o.t += Math.min(dt, .1); this.cam(dt); this.el().querySelector('.blk').style.opacity = Math.max(clamp(1 - o.t / .45), clamp((o.t - o.d + .4) / .4)); if (o.t >= o.d) this.next(); },
+  update(dt) { const o = this.on, now = performance.now(), real = Math.min(1, (now - (o.now || now)) / 1000); o.now = now; o.t += Game.hold ? dt : Math.max(dt, real); /* by the clock, so that a slow computer sees fewer frames and not a longer film */ this.cam(dt); this.el().querySelector('.blk').style.opacity = Math.max(clamp(1 - o.t / .45), clamp((o.t - o.d + .4) / .4)); if (o.t >= o.d) this.next(); },
   skip() { if (this.on && !this.on.out) this.end(); },
   /* put the game back as it was before the film */
   clear() { const o = this.on, G = Game; if (o.off) o.off(); disposeTree(o.G); if (G.T) G.kill(G.T); G.T = null; this.on = null; W.day = o.day; W.weather = o.w; this.say(); this.card(); this.el().classList.remove('on'); document.body.classList.remove('film'); UI.show('hud', true); G.hand.visible = true; },
