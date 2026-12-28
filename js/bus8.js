@@ -16,7 +16,7 @@ const Bus8 = {
   },
   /* some routes in the timetable data jump between roads that do not meet: here they take the streets that do. Stops further on move with the route */
   detour(id, at, cut, pieces) {
-    const b = BUS8[id]; if (!b) return; const len = L => L.reduce((a, e) => a + Math.abs(e[2] - e[1]), 0); if (b.r.slice(0, at + cut).some(e => e[0] < 0 && b.x[e[1]].length > 1)) return;
+    const b = BUS8[id]; if (!b) return; const len = L => L.reduce((a, e) => a + (e[0] < 0 ? b.x[e[1]].reduce((c, p, i, P) => i ? c + Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0, 0) : Math.abs(e[2] - e[1])), 0);
     const s0 = len(b.r.slice(0, at)), a = len(b.r.slice(at, at + cut)), c = len(pieces); b.r.splice(at, cut, ...pieces); for (const s of b.st) if (s[1] > s0 + a) s[1] += c - a; else if (s[1] > s0) s[1] = s0 + Math.min(s[1] - s0, c);
   },
   detours() {

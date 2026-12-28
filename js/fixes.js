@@ -183,10 +183,14 @@ const Fix = {
     { const b = this.by(/^Woodland Avenue/, -1060, 140, 24); if (b) this.flat(b.r, b.s - 100, b.s + 100); }
     /* Roslyn and Ardsley: the Warminster line crosses Easton, Susquehanna and Jenkintown Roads on the level */
     this.all(784, -5607, 29.15, 30); A(/^Easton Road/, 790, -5638, 29, 20); A(/^Susquehanna Road/, 771, -5620, 29.1, 12); this.shift('WAR', 'Ardsley', 282, -5418); A(/^Jenkintown Road/, 261, -5371, 29.25, 10);
+    /* 21st Street and JFK Boulevard beside it, low enough for a bus under the railway bridge */
+    A(/^John F/, -286, -77, 1, 14); A(/^North 21st Street/, -285, -86, .3, 14);
     /* Springfield Road and its trolley pass under the Media line at Clifton-Aldan */
     A(/Springfield Road/, -3265, 864, 5.4, 9, 30); A(/Springfield Road/, -3291, 848, 7.9, 1, 12); A(/Springfield Road/, -3304, 836, 9.9, 1, 12);
     /* John F. Kennedy Boulevard rises a little where the Airport and Media lines dive under it west of 30th Street */
-    A(/^John F. Kennedy/, -585, -132, 6, 7);
+    A(/^John F. Kennedy/, -585, -132, 7, 9);
+    /* buses 30 and 42 under the Airport Line's bridge */
+    A(/^Health Sciences Drive/, -789, 211, 1.9, 9);
     /* 46th Street crosses the Media line on the level */
     A(/^South 46th Street/, -1134, 318, 7.25, 5);
     /* Fernwood: Church Lane really crosses the Media line, and the platform stands clear of it */
