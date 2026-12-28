@@ -50,7 +50,7 @@ test('directional attenuation reacts to listener rotation and height',()=>{
 test('live graph remains bounded, respects settings and does not touch radio or shared music gain',()=>{
   const {A,snd,ctx,events,handlers,step}=setup();
   step(.3);const graph=A.graph,master=graph.master,bg=graph.bg;
-  assert.equal(master.output,snd.sfx);assert.equal(bg.output,snd.mus);assert.equal(graph.sources.length,8);
+  assert.equal(master.output,snd.sfx);assert.equal(bg.output,snd.mus);assert.equal(graph.sources.length,9);
   assert.equal(bg.gain.value,0);assert.equal(ctx.Game.save.exploreMusic,'intermittent');
   assert.equal(graph.layers.rain.gain.gain.value,0);
   ctx.W.weather='rain';ctx.Cars.a=[{r:true,f:1,x:3,y:0,z:0,v:10}];step(.4);
@@ -67,7 +67,7 @@ test('live graph remains bounded, respects settings and does not touch radio or 
   ctx.UI.open=null;step(.3);assert.equal(bg.gain.value,1);
   ctx.document.hidden=true;handlers.visibilitychange();assert.equal(master.gain.value,0);assert.equal(bg.gain.value,0);
   ctx.document.hidden=false;ctx.Game.save.exploreMusic='off';A.rest();step(.3);assert.equal(bg.gain.value,0);
-  assert.equal(A.graph,graph);assert.equal(graph.sources.length,8);
+  assert.equal(A.graph,graph);assert.equal(graph.sources.length,9);
 });
 test('scripted score owns the music scheduler and explicit juke still plays',()=>{
   const {A,snd,ctx,events,step}=setup();step(.3);A.request('riverDawn');step(.3);
@@ -75,4 +75,18 @@ test('scripted score owns the music scheduler and explicit juke still plays',()=
   assert(calls>0);assert.equal(A.graph.bg.gain.value,0);assert.equal(events.length,before);
   snd.score=null;ctx.Game.juke();assert.equal(A.state.key,'G');step(.25);
   assert.equal(A.graph.bg.gain.value,1);
+});
+test('downtown has an audible bed without nearby actors, suburbs fade and rails are localized',()=>{
+  const {A,ctx,step}=setup(),base={outdoor:true,weather:'clear',night:0,wind:.5,density:0,people:0};
+  const city=A.levels({...base,hood:'cc'}),sub=A.levels({...base,hood:'sub'});
+  assert(city.road>sub.road*5);assert(city.crowd>sub.crowd*10);
+  assert(A.levels({...base,hood:'cc',rail:1}).rail>0);
+  assert.equal(A.levels({...base,hood:'cc',rail:0}).rail,0);
+  step(.3);const initial=A.graph.layers.road.gain.gain.value;
+  ctx.hoodAt=()=>({k:'sub'});step(8);
+  assert(A.graph.layers.road.gain.gain.value<initial*.4);
+});
+test('all three shipped ambience assets exist',()=>{
+  for(const f of ['traffic-bed','sidewalk-walla','rail-pass'])
+    assert(fs.statSync(path.join(__dirname,'../../audio/ambience',f+'.mp3')).size>10000);
 });
