@@ -52,9 +52,15 @@ const Me = {
     const on = this.third() || Dev.fly && Dev.body; if (!on) { this.G.visible = false; this.d = 0; return false; }
     if (this.G.parent !== W.cam.parent) W.cam.parent.add(this.G); this.G.visible = true;
     if (v) {
-      if (v.type === 'car') { this.G.visible = false; return true; } this.G.position.copy(v.m.position); this.G.rotation.set(v.m.rotation.x, v.m.rotation.y, v.m.rotation.z, 'YXZ'); this.m.rotation.y = 0;
+      if (v.type === 'car' && !v.K?.offroad && v.mot!=='slingshot') { this.G.visible = false; return true; } this.G.position.copy(v.m.position); this.G.rotation.set(v.m.rotation.x, v.m.rotation.y, v.m.rotation.z, 'YXZ'); this.m.rotation.y = 0;
       if (v.T) { const [x, z] = Cab.seat(v.T.line), c = Math.cos(v.h), s = Math.sin(v.h); this.G.position.x += c * x + s * z; this.G.position.z += -s * x + c * z; this.G.position.y += dim(v.T.line).fl; this.G.rotation.y += Math.PI; this.seat([.62, 0], .05, [[.08, .5], [.08, .5]], [[.98, .46 + v.st * .05], [.98, .46 - v.st * .05]]); return true; }
       /* the bike points down its own -z, the body faces +z */
+      if(v.K?.animal||v.K?.offroad||v.mot==='slingshot'){
+        this.G.rotation.set(-v.m.rotation.x,v.m.rotation.y+Math.PI,-v.m.rotation.z,'YXZ');
+        if(v.K.animal)this.seat([1.44,-.12],.09,[[.91,.03],[.91,.03]],[[1.67,.48],[1.67,.48]]);
+        else if(v.K.offroad)this.seat([.90,-.18],.24,[[.39,.0],[.39,.0]],[[1.02,.41],[1.02,.41]]);
+        else {const rx=Math.cos(v.h),rz=-Math.sin(v.h);this.G.position.x-=rx*.36;this.G.position.z-=rz*.36;this.seat([.58,-.19],.06,[[.29,.55],[.29,.55]],[[.90,.38],[.90,.38]]);}return true;
+      }
       if (v.K) { this.G.rotation.set(-v.m.rotation.x, v.m.rotation.y + Math.PI, -v.m.rotation.z, 'YXZ'); this.seat([.93, -.3], .32, [[.36, .05], [.36, .05]], [[1.06, .36], [1.06, .36]]); return true; }
       this.G.rotation.set(-v.m.rotation.x, v.m.rotation.y + Math.PI, -v.m.rotation.z, 'YXZ'); this.ped = (this.ped || 0) + Math.max(0, v.v) * dt * 1.55; const a = v.v > .4 || v.v < -.4 ? this.ped : 1.57, idle = Math.abs(v.v) < .35 && !v.st, F = i => { const t = a + (i ? Math.PI : 0); return [.41 + Math.cos(t) * .16, Math.sin(t) * .16]; };
       this.seat([1.03, -.26], .5, idle ? [[.05, -.02], F(1)] : [F(0), F(1)], [[1.1, .36], [1.1, .36]]); if (idle) this.m.position.x = 0; return true;
@@ -82,3 +88,4 @@ const Me = {
   const of = Drive.off; Drive.off = function (q) { if (Me.G) Me.G.removeFromParent(); of.call(this, q); };
   const kp = UI.pause; UI.pause = function () { kp.call(this); const o = document.querySelector('#card .opts'); if (!o) return; const l = document.createElement('label'); l.innerHTML = 'Your look<button id="p-look" style="flex:1"></button>'; o.append(l); const b = $('p-look'), t = () => b.textContent = LOOKS[Game.save.look || 0].n; t(); b.onclick = () => { Game.save.look = ((Game.save.look || 0) + 1) % LOOKS.length; t(); Snd.play('ui'); Me.build(); Me.update(0); }; };
 }
+

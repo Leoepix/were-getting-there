@@ -215,7 +215,7 @@ const CarRadio = (() => {
   const commands={k:openMenu,j:toggle,'[':()=>stationStep(-1),']':()=>stationStep(1),',':()=>skip(-1),'.':()=>skip(1),'-':()=>setVolume(settings.volume-.05),'=':()=>setVolume(settings.volume+.05)};
   function screen(v){
     const group=new T3.Group(), m3=v.mot==='bmw_m3_f80';
-    group.position.set(m3 ? .59 : .10,m3?-.19:-.49,m3?-.805:-.65);
+    group.position.set(...(v.c.userData.radioAnchor||[m3 ? .59 : .10,m3?-.19:-.49,m3?-.805:-.65]));
     const g=new GB();
     g.box(0,0,0,.396,.196,.066,'#17191d');
     g.box(0,0,.036,.388,.19,.010,'#32353c');
@@ -256,7 +256,7 @@ const CarRadio = (() => {
     model.texture.needsUpdate=true;
   }
   function enter(v){
-    if(!v||v.type!=='car')return;
+    if(!v||v.type!=='car'||v.K?.noRadio)return;
     active=v;screen(v);if(settings.power&&!settings.paused&&current)play();
     if(!tracks.length&&!CarRadio.hint){CarRadio.hint=true;UI.toast('Car radio','Press K to open the stereo and import your songs.',4);}
   }
@@ -288,9 +288,10 @@ const CarRadio = (() => {
   const key=Game.onKey;Game.onKey=function(k){
     const ownMenu=document.getElementById('cr-menu');
     if(ownMenu&&(k==='escape'||k==='k')){UI.card(null);return;}
-    if(!UI.open&&this.veh?.type==='car'&&this.mode==='street'&&CarRadio.commands[k]){CarRadio.commands[k]();return;}
+    if(!UI.open&&this.veh?.type==='car'&&!this.veh.K?.noRadio&&this.mode==='street'&&CarRadio.commands[k]){CarRadio.commands[k]();return;}
     key.call(this,k);
   };
   const vol=Snd.setVol;Snd.setVol=function(){vol.call(this);CarRadio.mix(true);};
   addEventListener('mousedown',CarRadio.click,true);
 }
+

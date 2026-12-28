@@ -10,6 +10,7 @@ const RoadDrive = (() => {
   const approach=(a,b,d)=>a+limit(b-a,-d,d);
   const config=(K={},id='')=>{
     const heavy=!!K.haul||K.L>2.85, sport=K.t==='l'||K.acc>13, awd=['suv','pickup','hyper','lux','stoga','ridge','comet'].includes(K.k||id);
+    if(K.road)return {...K.road,idle:850,max:K.max,brk:K.brk,turn:K.turn,gears:K.offroad?[3.0,1.85,1.38,1.08,.88]:gears,final:K.offroad?3.8:3.45};
     if(id==='bmw_m3_f80')return {mass:1620,torque:550,red:7500,idle:850,wb:2.81,radius:.345,drive:'RWD',grip:1.10,max:K.max||36,brk:K.brk||25,turn:K.turn||1.72,gears,final:3.46};
     const mass=heavy?2400:awd?1950:sport?1550:1400;
     return {mass,torque:Math.max(130,(K.acc||8)*mass*.020),red:heavy?4700:sport?7100:6200,idle:heavy?700:850,wb:limit((K.L||2.15)*1.20,2.05,3.8),radius:heavy?.40:RAD,drive:awd?'AWD':(sport||heavy||K.k==='muscle'?'RWD':'FWD'),grip:heavy?.85:sport?1.09:.99,max:K.max||25,brk:K.brk||17,turn:K.turn||1.55,gears:heavy?[4.5,2.5,1.6,1.15,.86,.69]:gears,final:heavy?4.1:final};
@@ -184,7 +185,7 @@ const RoadDrive = (() => {
       if(c.position.distanceTo(V3(P.x,P.y,P.z))>18)c.position.set(cx,P.y+H,cz);
       c.lookAt(P.x+fx*3,P.y+1.1,P.z+fz*3);
     }else{
-      c.position.set(P.x-rx*.38-fx*.1,P.y+K.eye+s.heave,P.z-rz*.38-fz*.1);
+      const seat=K.offroad?0:.38;c.position.set(P.x-rx*seat-fx*.1,P.y+K.eye+s.heave,P.z-rz*seat-fz*.1);
       c.rotation.set(P.pitch+s.pitch+rnd(-j,j)*.2,P.yaw+rnd(-j,j)*.2,s.roll,'YXZ');
       v.c.rotation.set(-P.pitch,-P.look,0);
     }
@@ -211,8 +212,9 @@ const RoadDrive = (() => {
     const surface=gripAt(P);s.paved=surface.paved;
     const health=v.hp<=0?.17:v.hp<30?.63:1;
     const h=Math.min(dt,.12), n=Math.max(1,Math.ceil(h/(1/75))),d=h/n;
-    for(let i=0;i<n;i++){step(s,{gas,brake,steer,hand:I.has(' ')},surface.mu,Math.tan(s.pitch),d,health);sweep(v,s,d);}
+    for(let i=0;i<n;i++){step(s,{gas,brake,steer,hand:I.has(' ')},surface.mu*(v.K?.offroad&&!surface.paved?1.35:1),Math.tan(s.pitch),d,health);sweep(v,s,d);}
     draw(v,s,h);
   }
   return {config,state,step,vertical,update,sync};
 })();
+
