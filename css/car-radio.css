@@ -1,0 +1,28 @@
+/* Scoped car stereo UI, separate from the game's existing cards. */
+#cr-menu{color:#e8e9e8;max-width:760px;width:100%;margin:auto}
+#cr-menu .cr-header{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin-bottom:.65rem}
+#cr-menu h2{margin:0}
+#cr-menu .cr-header button{font-size:.9rem;padding:.48rem .7rem}
+#cr-menu .cr-deck{background:#20242a;border:1px solid #51565b;border-radius:8px;padding:12px;box-shadow:inset 0 1px 1px #ffffff19}
+#cr-menu .cr-display{background:#091913;border:1px solid #476353;border-radius:4px;padding:12px;color:#b4efc6;font-family:monospace}
+#cr-menu #cr-freq{font-size:.83rem;letter-spacing:.08em;color:#9bcdab}
+#cr-menu #cr-title{display:block;font-size:1.25rem;overflow-wrap:anywhere;margin:.45rem 0;line-height:1.2}
+#cr-menu #cr-state{font-size:.78rem;text-transform:uppercase;color:#84ba95}
+#cr-menu .cr-progress{display:flex;align-items:center;gap:10px;font-size:.73rem;margin-top:7px}
+#cr-menu input[type=range]{min-width:0;flex:1;accent-color:#9cdcb2}
+#cr-menu .cr-buttons{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
+#cr-menu .cr-buttons button{flex:1;min-width:52px;padding:.45rem .5rem}
+#cr-menu .cr-control{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+#cr-menu .cr-control label,#cr-menu .cr-import label{display:flex;align-items:center;gap:8px;font-size:.9rem}
+#cr-menu select{min-width:0;max-width:100%;color:#edece8;background:#2a3035;border:1px solid #596167;border-radius:4px;padding:.42rem;font:inherit}
+#cr-menu .cr-import{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 6px}
+#cr-menu .cr-import button{font-size:.9rem;padding:.4rem .6rem}
+#cr-menu .cr-import input[hidden]{display:none!important}
+#cr-menu #cr-msg{width:100%;font-size:.8rem;color:#b6cbbd;margin:0;min-height:1em}
+#cr-menu #cr-tracks{max-height:230px;overflow:auto;display:flex;flex-direction:column;gap:4px;padding-right:4px}
+#cr-menu .cr-track{display:flex;gap:6px;align-items:stretch}
+#cr-menu .cr-track button{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:.35rem .6rem;font-size:.9rem}
+#cr-menu .cr-track select{width:135px;flex-shrink:0;font-size:.75rem}
+#cr-menu .cr-track .cr-current{background:#304c3c;color:#d5ffe2;border-color:#78b996}
+#cr-menu .cr-keys{font-size:.78rem;margin:10px 0 0}
+@media(max-width:560px){#cr-menu .cr-control{grid-template-columns:1fr}#cr-menu .cr-track select{width:110px}#cr-menu .cr-progress{gap:4px}}
