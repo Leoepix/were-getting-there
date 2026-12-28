@@ -1,0 +1,6 @@
+/* innppl.js: lets everybody indoors walk their rounds for two minutes and lists who walks into something solid, or never gets round. IDS picks places */
+TT.start(); UI.fade=cb=>cb&&cb(); Snd.play=()=>{}; const R={};
+for(const id of (window.IDS||Object.keys(INN))){ if(Inn.on)Inn.out(); Heat.n=0; Inn.enter(id,1); UI.card(null); Game.P.x=IX; Game.P.z=60; const B=Inn.box.filter(b=>!b.walker), W2=Inn.box.filter(b=>b.walker), hit=new Map(), rng=W2.map(b=>[b.x,b.x,b.z,b.z,b.y0,b.y0]);
+ for(let t=0;t<120;t+=.05){for(const f of Inn.tick)f(.05); W2.forEach((w,i)=>{const r=rng[i];r[0]=Math.min(r[0],w.x);r[1]=Math.max(r[1],w.x);r[2]=Math.min(r[2],w.z);r[3]=Math.max(r[3],w.z);r[4]=Math.min(r[4],w.y0);r[5]=Math.max(r[5],w.y0); for(const o of B){if(o.off||w.y0>o.y1-.25||w.y0+1.6<o.y0)continue;const dx=w.x-o.x,dz=w.z-o.z;if(Math.abs(dx*o.c-dz*o.s)<o.w+.12&&Math.abs(dx*o.s+dz*o.c)<o.d+.12){hit.set(i+': '+(w.x-IX).toFixed(0)+' '+w.y0.toFixed(0)+' '+w.z.toFixed(0)+' in '+(o.x-IX).toFixed(1)+' '+o.z.toFixed(1),1)}}})}
+ R[id]={n:W2.length,hit:[...hit.keys()].slice(0,14),range:rng.map(r=>[r[1]-r[0],r[3]-r[2],r[5]-r[4]].map(v=>v.toFixed(0)).join('/')).join(' ')}}
+Inn.out(); return JSON.stringify(R).replace(/\},/g,'},\n');

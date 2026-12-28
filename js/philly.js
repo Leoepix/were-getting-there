@@ -112,11 +112,12 @@
     const parcel = parcels.mesh();
     B.G.add(parcel);
     parcel.position.set(-3.35, .01, -8.05);
+    const pbox = B.hit(-3.35, -8.05, .4, .26, 0, { low: 1, y1: .5, y0: 0 });
     let held = false;
     const done = () => !!s85().inn[I.k].sig;
-    if (done()) parcel.position.set(-2.4, top + 1, -13.4);
+    if (done()) { parcel.position.set(-2.4, top + 1, -13.4); pbox.off = 1; }
     B.use(-3.3, -7.4, 1.7, 'Pick up parcel for 2B', () => {
-      held = true; parcel.visible = false; Snd.play('good');
+      held = true; parcel.visible = false; pbox.off = 1; Snd.play('good');
       I.task = '<b>Parcel for 2B</b> Walk upstairs. Leave it on the kitchen counter.';
       I.tell();
     }, { off: () => held || done() });
@@ -290,7 +291,7 @@
     });
     for (const s of [-1, 1]) {
       B.sign(s < 0 ? 'FOUR KEYS  /  DRUMLINE' : 'FRUIT CATCH  /  ORBIT', s * 5.94, 2.9, -5, -s * Math.PI / 2, 4.6, .55, { bg: dark, ink: s < 0 ? blue : pink });
-      B.m('i_waitbench', s * 5.12, 0, -4.8, -s * Math.PI / 2, 1, null, [1.35, .44]);
+      B.m('i_waitbench', s * 5.12, 0, -4.8, -s * Math.PI / 2, 1);
       g.box(s * 5.8, 4.87, -6, .08, .1, 11.8, s < 0 ? blue : pink, { glow: 2.1 });
     }
     B.npc(3.2, -3.2, -.75, { t: 'Ask about the tournament' }, 'Attendant',
