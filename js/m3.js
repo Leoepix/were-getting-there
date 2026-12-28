@@ -3,8 +3,9 @@
 'use strict';
 const F80 = (() => {
   const id = 'bmw_m3_f80', metal = '#aeb6bf';
-  const detail = (lod = 0) => {
-    const a = Array.from({length: 13}, () => new GB());
+  const detail = (lod = 0, parts = false) => {
+    const slots13=()=>Array.from({length: 13}, () => new GB());
+    let a=slots13();
     const box = (s,x,y,z,w,h,d,o) => a[s].box(x,y,z,w,h,d,'#fff',o);
     const rod = (s,p,q,r) => a[s].rod(V3(...p),V3(...q),r,'#fff');
     // Planar polygons, deliberately faceted like a late PS2 model.
@@ -85,8 +86,11 @@ const F80 = (() => {
     box(5,0,.145,2.27,1.26,.08,.20);
     box(5,0,1.435,.63,.075,.055,.15);
     // Wheels with sunk dark centres, silver split spokes and brake hubs.
+    const body=a,wheels=[];
     for(const k of [-1,1])for(const z of axles){
+      a=slots13();
       const x=k*.865, edge=k*1.013;
+      wheels.push({x,y:wheelR,z,front:z<0,a});
       a[5].add(lod?'cyl':'cyl24',x,wheelR,z,wheelR,.28,wheelR,'#fff',{rz:Math.PI/2});
       a[3].add('cyl24',edge,wheelR,z,.275,.018,.275,'#fff',{rz:Math.PI/2});
       a[5].add('cyl24',edge+k*.012,wheelR,z,.245,.019,.245,'#fff',{rz:Math.PI/2});
@@ -99,11 +103,31 @@ const F80 = (() => {
       a[1].add('cyl',edge+k*.053,wheelR,z,.047,.014,.047,'#fff',{rz:Math.PI/2});
     }
     // Convert authored geometry to the same slot-based format used for all game cars.
-    const p=[],n=[],indices=[],slots=[];
-    for(let s=0;s<a.length;s++){const g=a[s],off=p.length/3;p.push(...g.p);n.push(...g.n);for(const i of g.i)indices.push(i+off);for(let i=0;i<g.p.length/3;i++)slots.push(s);}
-    if(p.length/3>=65536)throw Error('F80 mesh exceeds 16-bit vertex limit');
-    return {p:new Float32Array(p),n:new Float32Array(n),i:new Uint16Array(indices),s:new Uint8Array(slots),nv:p.length/3};
-  };
+    function pack(sets){
+      const p=[],n=[],indices=[],slots=[];
+      for(const a of sets)for(let s=0;s<a.length;s++){const g=a[s],off=p.length/3;p.push(...g.p);n.push(...g.n);for(const i of g.i)indices.push(i+off);for(let i=0;i<g.p.length/3;i++)slots.push(s);}
+      if(p.length/3>=65536)throw Error('F80 mesh exceeds 16-bit vertex limit');
+      return {p:new Float32Array(p),n:new Float32Array(n),i:new Uint16Array(indices),s:new Uint8Array(slots),nv:p.length/3};
+    }
+    if(parts)return {body:pack([body]),wheels:wheels.map(({a,...w})=>({...w,m:pack([a])}))};
+    return pack([body,...wheels.map(w=>w.a)]);
+  }
+  let driveParts;
+  function drivingMesh(col){
+    if(!driveParts){
+      const p=detail(0,true);
+      driveParts={body:fuse([{m:p.body,col:carCol}]),wheels:p.wheels.map(w=>({...w,g:fuse([{m:w.m,col:carCol,at:[-w.x,-w.y,-w.z]}])}))};
+    }
+    const group=new T3.Group(),body=new T3.InstancedMesh(driveParts.body,MAT.car,1);
+    body.setMatrixAt(0,new T3.Matrix4());body.setColorAt(0,C(col||'#c8ccd0'));body.castShadow=true;group.add(body);
+    group.userData.roadWheels=driveParts.wheels.map(w=>{
+      const pivot=new T3.Group(),spin=new T3.Group(),m=new T3.Mesh(w.g,MAT.car);
+      m.castShadow=true;spin.add(m);pivot.add(spin);group.add(pivot);
+      pivot.position.set(w.x,w.y,w.z);
+      return {front:w.front,pivot,spin};
+    });
+    return group;
+  }
   function install(){
     for(let l=0;l<2;l++){const m=detail(l);KIT.m['car_'+id+(l?'1':'')]=m;(CGEO[id]||(CGEO[id]=[])).push(fuse([{m,col:carCol}]));}
   }
@@ -162,7 +186,7 @@ const F80 = (() => {
     root.userData.f80={wheel,needles};
     return root;
   }
-  return {id,detail,install,interior};
+  return {id,detail,install,interior,drivingMesh};
 })();
 MOTORS[F80.id]={n:'BMW M3 (F80)',s:'M3',k:F80.id,t:'l',price:12800,acc:16,max:36,brk:25,turn:1.72,r:1.03,eye:1.14,L:2.34,slip:.39,tough:1.25,cols:['#c8ccd0','#24272b','#557c9e','#f0eee8'],say:'Carbon roof, four doors, and the long way home.'};
 K2M[F80.id]=F80.id;
@@ -172,11 +196,19 @@ if(f80Dealer) f80Dealer.stock=f80Dealer.stock.map(k=>k==='stoga'?F80.id:k);
 {
   const base=buildKit;buildKit=function(){base();F80.install();};
   const cab=cockpit;cockpit=function(t,col,M){return M&&M.k===F80.id?F80.interior(col):cab(t,col,M);};
+  const on=Drive.on;Drive.on=function(type,x,z,h,o){
+    on.call(this,type,x,z,h,o);
+    const v=Game.veh;if(!v||v.mot!==F80.id)return;
+    const old=v.m,parent=old.parent,mesh=F80.drivingMesh(v.col);
+    mesh.position.copy(old.position);mesh.rotation.copy(old.rotation);disposeTree(old);
+    parent.add(mesh);v.m=mesh;
+  };
   const upd=Drive.update;Drive.update=function(dt){
     upd.call(this,dt);
     const v=Game.veh, f=v&&v.c.userData.f80;if(!f)return;
     f.wheel.rotation.z=-(v.st||0)*.98;
     f.needles[0].rotation.z=-2.35+clamp(Math.abs(v.v)/v.K.max)*4.7;
-    f.needles[1].rotation.z=-2.35+clamp(.11+Math.abs(v.v)/v.K.max*.66+(Inp.k.has('w')?.18:0))*4.7;
+    f.needles[1].rotation.z=-2.35+clamp(v.rd?v.rd.rpm/v.rd.p.red:.11+Math.abs(v.v)/v.K.max*.66+(Inp.k.has('w')?.18:0))*4.7;
   };
 }
+
