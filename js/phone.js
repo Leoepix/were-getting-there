@@ -24,3 +24,11 @@ if (Phone.on) {
 /* any touch screen: a Radio button while you are in a car */
 $('b-r').addEventListener('touchstart', e => { CarRadio.openMenu(); e.preventDefault(); e.stopPropagation(); });
 { const s = Game.step; Game.step = function (dt) { s.call(this, dt); const c = !!(this.veh && this.veh.type === 'car' && this.mode === 'street'); if (c !== Phone.car) document.body.classList.toggle('incar', Phone.car = c); }; }
+/* iPhone: a call, Siri or the lock button stops the sound, and only a lifted finger may start it again */
+addEventListener('touchend', () => { const c = Snd.ctx; if (c && c.state !== 'running' && c.state !== 'closed') { const p = c.resume(); if (p && p.catch) p.catch(() => { }); } }, { capture: true, passive: true });
+/* the system can take a touch away halfway (a swipe from the edge, a notification): let go of every button */
+addEventListener('touchcancel', () => { Inp.k.clear(); Inp.down = false; }, true);
+/* pinching must not zoom the page: Safari ignores the setting that forbids it */
+for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, e => e.preventDefault(), { passive: false });
+/* driving tips name the buttons a phone has */
+{ const t = UI.toast; UI.toast = function (a, b = '', s) { if (Inp.touch && /\bW gas\b|\bE park\b/.test(b)) b = 'Left thumb: up is gas, down is brake, sideways steers. Jump is the handbrake, hold Dodge to boost, USE parks.'; t.call(this, a, b, s); }; }
