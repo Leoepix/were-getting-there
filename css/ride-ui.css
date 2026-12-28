@@ -1,0 +1,146 @@
+/* Pause and matching settings, including the ones added by later scripts. */
+.sheet:has(#pause-menu) { padding:0; scrollbar-color:#596579 #161c26 }
+#pause-menu { padding:0 24px 22px; --edge:#ffffff24 }
+#pause-menu [hidden],#lan-name[hidden],#pause-menu:not(.filtering):not([data-panel="friends"]) .net,
+#pause-menu:not(.filtering):not([data-panel="controls"]) .keys,
+#pause-menu:not(.filtering):not([data-panel="settings"]) :is(.opts,#overview),
+#pause-menu.filtering #overview { display:none }
+.pause-bar { position:sticky; top:0; z-index:1; background:#171b23; padding:18px 0 0; border-bottom:1px solid var(--edge) }
+.pause-bar div,.pause-bar nav,.net-actions,#room-chat header,#chat-form { display:flex; align-items:center; gap:8px }
+#pause-menu h2,#room-chat h2 { margin:0 auto 0 0; font-size:32px }
+.pause-bar button,#pause-menu .row button,.net button,#room-chat button { font-size:17px; padding:10px 16px; min-height:40px }
+#p-search::before { content:""; display:inline-block; width:10px; height:10px; margin-right:9px; border:2px solid; border-radius:50%; box-shadow:6px 6px 0 -5px currentColor; vertical-align:1px }
+#p-phone.match { box-shadow:0 0 0 2px var(--gold); color:var(--gold) }
+#p-search[aria-expanded="true"] { color:var(--gold) }
+#p-query { margin-top:12px }
+.pause-bar nav { margin-top:10px; gap:2px }
+.pause-bar nav button { flex:1; background:transparent; border-radius:0; color:#b4bece; padding:10px 0; border-bottom:3px solid transparent }
+.pause-bar nav button[aria-pressed=true] { border-color:var(--gold); color:var(--gold) }
+.pause-bar nav button:hover { background:#ffffff0d }
+#pause-menu .opts { gap:0; margin-bottom:0 }
+#pause-menu .opts label { padding:8px 0; border-bottom:1px solid #ffffff10; line-height:1.25 }
+#pause-menu .opts input { flex-shrink:0 }
+#pause-menu .keys { grid-template-columns:1fr 1fr; gap:12px 18px }
+#pause-menu .row { gap:6px; margin-top:16px }
+#pause-menu #p-new { color:#ffb2ac; order:5; background:transparent }
+#pause-menu .net { margin-top:12px; width:100%; gap:12px }
+#pause-menu .net h3 { font-size:21px }
+#pause-menu .net-actions { flex-wrap:wrap }
+#net-say { overflow-wrap:anywhere }
+#pause-menu #lan:not(:empty) { border-top:1px solid var(--edge); padding-top:12px }
+#pause-menu .lanbox { max-width:100% }
+#pause-menu .lanbox svg { width:124px; height:124px }
+#setting-search,#lan-rider,#chat-input { min-width:0; flex:1; padding:10px 12px; border-radius:7px; background:#0b1119; color:white; font:500 16px var(--b); border:1px solid #ffffff44; user-select:text; -webkit-user-select:text }
+#setting-search:focus,#lan-rider:focus,#chat-input:focus { outline:2px solid var(--gold); outline-offset:1px }
+.menu-close { position:sticky; top:0; float:right; margin:0 0 6px 12px; z-index:2; padding:9px 14px; min-height:38px; font-size:17px; box-shadow:0 2px 8px #0004 }
+.menu-close::before { content:"× "; color:var(--gold) }
+
+/* The ring shows twenty five-percent steps. The number keeps the extra 25 HP perk legible. */
+#hud #vitals { min-width:0; display:grid; align-items:center; grid-template-columns:auto auto; column-gap:12px; padding:8px 13px 8px 9px }
+#vitals #hp { --pips:20; --diameter:58px; grid-row:1 / span 2; width:var(--diameter); height:var(--diameter); position:relative; border-radius:50%; background:#0e141f; display:grid; place-items:center }
+#hp::before { content:""; position:absolute; inset:0; border-radius:inherit;
+  background:conic-gradient(#62ed9e calc(var(--pips) * 18deg),#46505a 0);
+  mask:radial-gradient(closest-side,transparent 73%,#000 76%),repeating-conic-gradient(#000 0deg 14deg,transparent 14deg 18deg);
+  mask-composite:intersect }
+#hp.low::before { background:conic-gradient(#ff795e calc(var(--pips) * 18deg),#5e4141 0) }
+#hp #hpn { text-align:center; font:800 20px/1 var(--d); font-variant-numeric:tabular-nums }
+#hpn::after { content:"HP"; display:block; color:#a0b3c8; font:700 10px/1.15 var(--b); letter-spacing:1px }
+#vitals .row2 { margin:0; display:grid; grid-template-columns:auto auto; gap:6px 16px; font-size:16px }
+#vitals #cash { font-size:20px }
+#vitals #buffs { font-size:14px; grid-column:2; margin-top:0 }
+#hud #loadout { position:absolute; right:18px; bottom:54px; border:1px solid #ffffff38; border-radius:10px; background:#101623e8; padding:8px 12px; gap:10px; font:800 22px/1 var(--d); font-variant-numeric:tabular-nums }
+#hud #loadout:empty { display:none }
+#hud #loadout kbd { font-size:13px }
+#hud #loadout svg { width:39px; color:var(--gold) }
+#hud #loadout.empty strong { color:#ff877d }
+
+/* Keep short notifications at the edge. Leave the reticle, timed prompts and boss tells clear. */
+body #toasts { top:122px; left:auto; right:18px; transform:none; width:min(294px,31vw); align-items:stretch; gap:6px }
+body .toast { text-align:left; padding:8px 12px; border-radius:7px; border-left:3px solid var(--gold); overflow-wrap:anywhere; line-height:1.2 }
+body .toast b { font-size:18px }
+body .toast span { font-size:14px; line-height:1.25 }
+body.devui #toasts { right:calc(min(420px,46vw) + 25px); left:auto }
+body #hood { font-size:27px }
+body #style { font-size:27px; top:auto; bottom:164px; right:20px }
+body #cut8 { left:auto; right:20px; bottom:106px; transform:none; justify-items:end }
+body #cut8 b { font-size:26px }
+body #cut8 em { font-size:17px }
+body #cut8 span { font-size:14px }
+body #booo { inset:auto 20px 23% auto; font-size:clamp(26px,4vw,52px); text-shadow:0 3px 0 #0b4f3c,0 4px 16px #000; transform-origin:right center }
+#pops .pop { font-size:20px }
+body #say { bottom:104px; font-size:16px; width:min(460px,50vw); padding:9px 14px; border-radius:9px }
+#hud #prompt { top:auto; bottom:18%; font-size:18px; padding:6px 12px; white-space:normal; text-align:center; max-width:48vw; width:max-content }
+
+/* Players have the same teal badge on the street, minimap and passport. */
+#lan-name { display:flex; gap:10px; align-items:center; margin-bottom:14px; font:700 19px var(--d); max-width:460px }
+#lan-rider { max-width:220px }
+#hud .nettag { background:#101925ed; border:1px solid #58f1db88; padding:4px 10px; box-shadow:0 3px 8px #0004 }
+.nettag::before { content:""; width:14px; height:14px; margin-right:6px; vertical-align:-1px; display:inline-block; border-radius:50%;
+  background:radial-gradient(circle at 50% 32%,#092b32 22%,transparent 24%),radial-gradient(ellipse at 50% 102%,#092b32 42%,transparent 44%),#58f1db }
+.nettag::after { content:""; position:absolute; top:100%; left:50%; transform:translateX(-50%); border:6px solid transparent; border-top-color:#58f1db }
+#chat-button { display:none; pointer-events:auto }
+.touch.chat-ready:not(.modal) #chat-button { position:absolute; bottom:var(--sb,12px); left:var(--sl,12px); display:block; font-size:16px; background:#101925d9 }
+#chat-feed { position:absolute; left:226px; bottom:14px; width:min(310px,26vw); font:500 15px/1.3 var(--b) }
+.modal #chat-feed,.devui #chat-feed { display:none }
+#chat-feed div { background:#101925dd; padding:5px 9px; border-radius:6px; margin-bottom:4px; overflow-wrap:anywhere }
+#chat-feed b,#chat-log b { color:#58f1db; margin-right:5px }
+#chat-feed .mine b,#chat-log .mine b { color:var(--gold) }
+#chat-log { overflow-y:auto; touch-action:pan-y; background:#0e151f; padding:12px; border-radius:8px; height:clamp(92px,36dvh,320px); margin:10px 0; user-select:text; -webkit-user-select:text }
+#chat-log div { overflow-wrap:anywhere; padding:4px 0 }
+#chat-log:empty::after { content:"Say hello to everyone in the room."; color:#aebac9 }
+@media (max-width:980px) {
+  #hud #loadout { bottom:16px; right:12px; font-size:18px }
+  #chat-feed { left:152px; bottom:10px }
+  body #toasts { top:102px; right:12px }
+  body .toast { padding:6px 9px }
+  body .toast b { font-size:16px }
+  body .toast span { font-size:13px }
+  #hud #vitals { padding:5px 9px; column-gap:7px }
+  #vitals #hp { --diameter:44px }
+  #hp #hpn { font-size:16px }
+  #hpn::after { font-size:8px }
+  #vitals .row2 { gap:3px 9px; font-size:14px }
+  #vitals #cash { font-size:17px }
+}
+.touch #hud #loadout { bottom:206px }
+.phone #hud #loadout { bottom:calc(var(--sb) + 107px); right:var(--sr); padding:4px 8px; font-size:16px }
+.phone #hud #loadout svg { width:27px }
+.touch #chat-feed { left:var(--sl,12px); bottom:calc(var(--sb,12px) + 48px); max-width:36vw; font-size:13px }
+.phone #toasts { right:calc(var(--sr) + 100px); top:calc(var(--st) + 80px); width:min(200px,25vw) }
+@media (max-height:560px) {
+  .toast:not(:last-child),#chat-feed div:not(:last-child) { display:none }
+  body #say { font-size:14px; bottom:14px; padding:6px 10px; max-width:37vw }
+  #hud #prompt { bottom:23%; font-size:15px }
+  body #hood { font-size:21px }
+  body #style,body #cut8 { right:14px; bottom:52px }
+  .phone #hud #prompt { bottom:12%; max-width:34vw; left:44% }
+  .phone #cut8 { right:calc(var(--sr) + 100px); bottom:106px }
+  .pause-bar { padding-top:8px }
+  .pause-bar nav { margin-top:5px }
+}
+@media (max-width:560px) {
+  #pause-menu { padding:0 13px 14px }
+  #pause-menu h2,#room-chat h2 { font-size:23px }
+  .pause-bar button,#room-chat button,#pause-menu .row button { padding:8px 10px; font-size:15px }
+  #pause-menu .keys { grid-template-columns:1fr }
+  #pause-menu .lanbox { flex-wrap:wrap }
+  #pause-menu .opts label { gap:10px; font-size:15px }
+  #pause-menu .opts input[type=range] { width:46% }
+  #overview { padding:10px }
+  #overview header { font-size:19px }
+  body #toasts,.phone #toasts { left:10px; top:auto; bottom:36%; right:auto; width:min(215px,46vw) }
+  body #say { width:85vw; bottom:190px }
+  .phone #hud #loadout { bottom:calc(var(--sb) + 112px) }
+  #hud #prompt,.phone #hud #prompt { bottom:26%; max-width:85vw }
+  .touch #chat-feed { bottom:calc(var(--sb,12px) + 158px); max-width:42vw }
+  .touch.chat-ready:not(.modal) #chat-button { top:var(--st,12px); bottom:auto }
+}
+@media (max-width:420px) {
+  #pause-menu h2 { font-size:20px }
+  .pause-bar div { gap:5px }
+  #p-search::before { display:none }
+  .pause-bar button { padding:8px 6px; font-size:14px }
+}
+@media (prefers-reduced-motion:reduce) {
+  body #booo.go { animation:hd 1.5s }
+}

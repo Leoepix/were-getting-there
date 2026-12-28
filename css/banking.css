@@ -1,0 +1,33 @@
+#bk { --mint: #75f1ca; font-variant-numeric: tabular-nums; }
+#bk header, #bk nav, .bk-actions, .bk-bal, .bk-list li, .bk-stock, #bk .bk-pin {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+#bk header small { color: var(--mint); letter-spacing: .14em; font: 700 12px var(--b); }
+#bk h2 { margin-top: 3px; font-size: clamp(26px, 4vw, 36px); }
+#bk h3 { margin: 18px 0 8px; font-size: 21px; }
+#bk nav, .bk-actions { flex-wrap: wrap; justify-content: flex-start; margin: 10px 0; }
+#bk button { padding: 10px 13px; font-size: 16px; }
+#bk nav button { flex: 1; }
+#bk button[aria-pressed=true], #bk-deposit, #bk-claim:enabled { background: var(--mint); color: #092922; }
+#bk button:focus-visible, #bk button:enabled:hover { outline: solid 2px white; }
+#bk button:disabled { opacity: .48; cursor: default; }
+#bk p { font: 500 15px/1.4 var(--b); color: #c8d7df; margin: 12px 0; }
+#bk-status:not(:empty) { padding: 8px 0 14px; color: var(--gold); }
+.bk-bal { background: linear-gradient(120deg,#095146,#183044); border: 1px solid #568c84; border-radius: 14px; padding: 15px; margin: 14px 0; flex-wrap: wrap; }
+.bk-bal div { color: #c0dfdc; font-size: 14px; }
+.bk-bal strong { display: block; color: white; font: 800 clamp(20px, 3vw, 30px) var(--d); }
+.bk-actions label { display: flex; align-items: center; background: #0e1520; padding: 8px 12px; border-radius: 8px; flex: 1; min-width: 120px; }
+#bk-amount { font: 600 18px var(--b); color: white; border: 0; background: transparent; width: 100%; padding: 2px 6px; }
+.bk-list { list-style: none; margin: 0; padding: 0; }
+.bk-list li, .bk-stock { border-top: 1px solid #ffffff20; padding: 12px 0; font: 600 16px var(--b); }
+.bk-list small, .bk-stock small, .bk-pin small { display: block; font: 500 14px var(--b); color: #b6c3ce; }
+.bk-list strong, .bk-stock span { color: var(--mint); }
+#bk .out { color: #ffa493; }
+.bk-stock { flex-wrap: wrap; }
+.bk-stock svg { width: 72px; vertical-align: middle; margin-right: 8px; }
+#bk .bk-pin { width: 100%; text-align: left; margin-top: 6px; }
+@media(max-width:520px) {
+  #bk button { padding: 10px; font-size: 15px; }
+  #bk nav { gap: 4px; }
+  .bk-stock div:last-child { flex: 1 1 auto; text-align: right; }
+}

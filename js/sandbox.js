@@ -1,13 +1,13 @@
 /* sandbox.js — hitboxes, bodies, explosions, things that break, and the sandbox menu (key O, or Pause). Falling is all in gravity.js, police are in law.js. */
 'use strict';
-SAVE0_EXTRA.sb = { cops: 1, god: 0, nos: 0, box: 0, g: 1, put: [] }; Game.save.sb = JSON.parse(JSON.stringify(SAVE0_EXTRA.sb));
+SAVE0_EXTRA.sb = { cops: 1, blood: 1, god: 0, nos: 0, box: 0, g: 1, put: [] }; Game.save.sb = JSON.parse(JSON.stringify(SAVE0_EXTRA.sb));
 const sb = () => { const S = Game.save, d = SAVE0_EXTRA.sb; if (!S.sb) S.sb = {}; for (const k in d) if (S.sb[k] === undefined) S.sb[k] = JSON.parse(JSON.stringify(d[k])); return S.sb; };
 const outside = () => Game.mode === 'street' && !Under();
 
 /* ---------------- hitboxes ----------------
    Only for damage; walking into things still uses the city's own solids. A person is a head, a chest and legs. A car is a body, a cabin and four wheels, turned with the car. */
 const Hit = {
-  PERSON: [['head', 1.5, 1.82, .15, 4], ['chest', .92, 1.5, .27, 1], ['legs', .02, .92, .21, .6]],
+  PERSON: [['head', 1.5, 1.82, .15, 4], ['chest', .92, 1.5, .205, 1], ['leftArm', .82, 1.44, .082, .75, .232], ['rightArm', .82, 1.44, .082, .75, -.232], ['leftLeg', .02, .92, .112, .6, .095], ['rightLeg', .02, .92, .112, .6, -.095]],
   /* where a line first meets an upright round-sided part */
   tube(o, d, max, x, z, y0, y1, r) {
     const ax = o.x - x, az = o.z - z, a = d.x * d.x + d.z * d.z, b = ax * d.x + az * d.z, c = ax * ax + az * az - r * r; let t; if (a < 1e-6) { if (c > 0) return -1; t = d.y > 0 ? y0 - o.y : o.y - y1; return t >= 0 && t < max ? t : -1; } const q = b * b - a * c; if (q < 0) return -1; const s = Math.sqrt(q), t0 = Math.max(0, (-b - s) / a), t1 = (-b + s) / a; if (t1 < 0) return -1; let lo = t0, hi = Math.min(t1, max);
@@ -24,22 +24,29 @@ const Hit = {
   mine() { const v = Game.veh; return v && v.type === 'car' ? { kind: 'mine', q: v, x: v.m.position.x, y: v.m.position.y, z: v.m.position.z, a: v.h + Math.PI, p: v.hb || (v.hb = this.carParts(.92, v.L || 2.1)) } : null; },
   one(o, d, max, T, best) {
     const dx = T.x - o.x, dz = T.z - o.z, u = dx * d.x + dz * d.z; if (u < -4 || u > max + 4) return best; const e = Math.abs(dx * d.z - dz * d.x); if (e > (T.p ? 4.5 : 1)) return best;
-    if (T.p) { for (const [n, cx, cy, cz, hx, hy, hz, m] of T.p) { const t = this.box(o, d, best ? best.t : max, T.x, T.y, T.z, T.a, cx, cy, cz, hx, hy, hz); if (t >= 0 && (!best || t < best.t)) best = { t, kind: T.kind, q: T.q, part: n, m, T }; } } else for (const [n, y0, y1, r, m] of this.PERSON) { const t = this.tube(o, d, best ? best.t : max, T.x, T.z, T.y + y0 * T.s, T.y + y1 * T.s, r * T.s); if (t >= 0 && (!best || t < best.t)) best = { t, kind: T.kind, q: T.q, part: n, m, T }; } return best;
+    if (T.p) { for (const [n, cx, cy, cz, hx, hy, hz, m] of T.p) { const t = this.box(o, d, best ? best.t : max, T.x, T.y, T.z, T.a, cx, cy, cz, hx, hy, hz); if (t >= 0 && (!best || t < best.t)) best = { t, kind: T.kind, q: T.q, part: n, m, T }; } } else {
+      const yaw = T.q.a ?? T.q.yaw ?? 0;
+      for (const [n, y0, y1, r, m, offset = 0] of this.PERSON) {
+        const t = this.tube(o, d, best ? best.t : max, T.x + Math.cos(yaw)*offset*T.s, T.z - Math.sin(yaw)*offset*T.s, T.y + y0*T.s, T.y + y1*T.s, r*T.s);
+        if (t >= 0 && (!best || t < best.t)) best = { t, kind: T.kind, q: T.q, part: n, m, T };
+      }
+    }
+    return best;
   },
   ray(o, d, max) {
     let b = null; for (const T of this.people()) b = this.one(o, d, max, T, b); for (const T of this.cars()) b = this.one(o, d, max, T, b);
     for (const q of Phys.a) if (q.prop) { const x = q.x - o.x, y = q.y - o.y, z = q.z - o.z, u = x * d.x + y * d.y + z * d.z, r = q.r + .12; if (u > 0 && u < (b ? b.t : max) && x * x + y * y + z * z - u * u < r * r) b = { t: Math.max(0, u - r), kind: 'prop', q, part: 'prop', m: 1 }; } return b;
   },
   /* a shot at the player: head, chest or legs, or the car around them */
-  me(o, d, max) { const T = this.mine(); if (T) return this.one(o, d, max, T, null); const P = Game.P; return this.one(o, d, max, { kind: 'me', q: P, x: P.x, y: P.y, z: P.z, s: 1 }, null); },
+  me(o, d, max) { const T = this.mine(); if (T) return this.one(o, d, max, T, null); const P = Game.P, hit = this.one(o, d, max, { kind: 'me', q: P, x: P.x, y: P.y, z: P.z, s: 1 }, null); if (hit?.part.endsWith('Leg')) hit.part = 'legs'; return hit; },
   strike(h, dmg, d, av = 1) {
     const k = h.kind; if (k === 'ped') Folk.hurt(h.q, dmg * h.m, d, 3 + dmg * .05, h.part); else if (k === 'cop') Law.hurt(h.q, dmg * h.m, d, h.part); else if (k === 'prop') Sand.hurt(h.q, dmg, d); else { this.spark(h.T, h.t, d); this.car(h, dmg * av, d); }
   },
   spark(T, t, d) { const p = W.cam.getWorldPosition(V3()); p.set(p.x + d.x * t, p.y + d.y * t, p.z + d.z * t); FX8.emit(5, p, { c: '#ffd27a', sp: 3, life: .3, s: .04, g: 9 }); Snd.play('hit'); },
   /* cars: the cabin hits the driver, wheels slow it down, the body burns in the end */
   car(h, dmg, d) {
-    const c = h.q; if (h.part === 'cabin' && dmg < 400) { c.drv = (c.drv === undefined ? 60 : c.drv) - dmg; if (c.drv <= 0 && !c.dead) { c.dead = 1; if (h.kind === 'cruiser') Law.killed(); else { Snd.play('honk'); Law.crime(1, 'Somebody shot a driver'); } } }
-    if (h.part === 'wheel') c.flat = Math.min(3, (c.flat || 0) + 1); c.hp = (c.hp === undefined ? 100 : c.hp) - dmg * (h.part === 'body' ? .55 : .25); if (c.hp <= 0 && !c.fuse) { c.fuse = .9; } if (h.kind === 'cruiser') Law.crime(Math.max(0, 2 - Heat.n), 'You shot at the police'); else Law.crime(Heat.n ? 0 : 1, 'Shots fired');
+    const c = h.q; if (h.part === 'cabin' && dmg < 400) { c.drv = (c.drv === undefined ? 60 : c.drv) - dmg; if (c.drv <= 0 && !c.dead) { c.dead = 1; if (h.kind === 'cruiser') { if (!h.remote) Law.killed(); } else { Snd.play('honk'); if (!h.remote) Law.crime(1, 'Somebody shot a driver'); } } }
+    if (h.part === 'wheel') c.flat = Math.min(3, (c.flat || 0) + 1); c.hp = (c.hp === undefined ? 100 : c.hp) - dmg * (h.part === 'body' ? .55 : .25); if (c.hp <= 0 && !c.fuse) { c.fuse = .9; c.remoteFuse = !!h.remote; } if (h.remote) return; if (h.kind === 'cruiser') Law.crime(Math.max(0, 2 - Heat.n), 'You shot at the police'); else Law.crime(Heat.n ? 0 : 1, 'Shots fired');
   },
   /* fists, hoagie or bat against anybody in front of you */
   melee(w, n, pw) {
@@ -50,7 +57,7 @@ const Hit = {
   draw() {
     if (!sb().box || !outside()) { if (this.w) this.w.visible = false; return; } if (!this.w) { const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(new Float32Array(24 * 3 * 260), 3)); g.setAttribute('color', new T3.BufferAttribute(new Float32Array(24 * 3 * 260), 3)); this.w = new T3.LineSegments(g, new T3.LineBasicMaterial({ vertexColors: true, depthTest: false, transparent: true })); this.w.frustumCulled = false; this.w.renderOrder = 40; W.city.add(this.w); }
     const A = this.w.geometry.attributes, p = A.position.array, col = A.color.array; let n = 0; const E = [0, 1, 1, 3, 3, 2, 2, 0, 4, 5, 5, 7, 7, 6, 6, 4, 0, 4, 1, 5, 2, 6, 3, 7], P = Game.P, put = (x, y, z, a, cx, cy, cz, hx, hy, hz, c) => { if (n >= 260 * 24) return; const s = Math.sin(a), k = Math.cos(a); for (const i of E) { const u = cx + (i & 1 ? hx : -hx), v = cy + (i & 2 ? hy : -hy), w = cz + (i & 4 ? hz : -hz); p[n * 3] = x + u * k + w * s; p[n * 3 + 1] = y + v; p[n * 3 + 2] = z - u * s + w * k; col[n * 3] = c[0]; col[n * 3 + 1] = c[1]; col[n * 3 + 2] = c[2]; n++; } }, K = { head: [1, .2, .2], chest: [1, .8, .1], legs: [.2, .9, 1], body: [.2, 1, .4], cabin: [1, .8, .1], wheel: [.2, .9, 1], prop: [1, .4, 1] };
-    const all = [...this.people(), ...this.cars()], m = this.mine(); if (m) all.push(m); all.filter(T => Math.hypot(T.x - P.x, T.z - P.z) < 60).forEach(T => { if (T.p) for (const [k, ...q] of T.p) put(T.x, T.y, T.z, T.a, ...q.slice(0, 6), K[k]); else for (const [k, a, b, r] of this.PERSON) put(T.x, T.y, T.z, 0, 0, (a + b) / 2 * T.s, 0, r * T.s, (b - a) / 2 * T.s, r * T.s, K[k]); }); for (const q of Phys.a) if (q.prop) put(q.x, q.y, q.z, q.ry, 0, 0, 0, q.r, q.r, q.r, K.prop);
+    const all = [...this.people(), ...this.cars()], m = this.mine(); if (m) all.push(m); all.filter(T => Math.hypot(T.x - P.x, T.z - P.z) < 60).forEach(T => { if (T.p) for (const [k, ...q] of T.p) put(T.x, T.y, T.z, T.a, ...q.slice(0, 6), K[k]); else for (const [k, a, b, r, , offset = 0] of this.PERSON) put(T.x, T.y, T.z, T.q.a || 0, offset*T.s, (a + b) / 2 * T.s, 0, r * T.s, (b - a) / 2 * T.s, r * T.s, K[k] || K.legs); }); for (const q of Phys.a) if (q.prop) put(q.x, q.y, q.z, q.ry, 0, 0, 0, q.r, q.r, q.r, K.prop);
     this.w.geometry.setDrawRange(0, n); A.position.needsUpdate = A.color.needsUpdate = true; this.w.visible = true;
   }
 };
@@ -61,17 +68,19 @@ const Folk = {
   /* a body with the same clothes, handed to gravity */
   body(w, key, x, y, z, yaw, d, f, o = {}) {
     let R = this.rest.get(key); if (!R) { const g = fuse(personParts({ ...w, long: w.long }, 1), { limb: 1, shared: false }); R = { g, p: g.attributes.position.array.slice(), n: g.attributes.normal.array.slice(), l: g.attributes.limb.array }; this.rest.set(key, R); if (this.rest.size > 40) { const k = this.rest.keys().next().value; this.rest.get(k).g.dispose(); this.rest.delete(k); } }
-    const g = R.g.clone(); g.userData = {}; g.deleteAttribute('limb'); const m = new T3.Mesh(g, MAT.soft); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; W.city.add(m); const h = Phys.STEP, vx = d.x * f + rnd(-.4, .4), vz = d.z * f + rnd(-.4, .4), vy = Math.max(0, d.y * f) + (o.up || .6);
-    const P = [[.15, .55], [1.55, 1.15]].map(([dy, k]) => ({ x, y: y + dy, z, px: x - vx * k * h, py: y + dy - vy * h, pz: z - vz * k * h })), old = Phys.a.filter(b => b.P && b !== Phys.a[0]); if (old.length > 11) Phys.gone(old[0]); return Phys.add({ m, rest: R, P, L: 1.4, yaw, seed: Math.random() * 9, w: 1, life: 26, sp: 9, ...o });
+    const g = R.g.clone(); g.userData = {}; g.deleteAttribute('limb'); const m = new T3.Mesh(g, MAT.soft); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; W.city.add(m);
+    const old = Phys.a.filter(b => b.P && !b.keep);
+    if (old.length >= 12) Phys.gone(old[0]);
+    return Impact.body(m, R, x, y, z, yaw, d, f, o);
   },
-  hurt(p, dmg, d, f = 3, part = 'chest', down) {
-    if (!p.r || p.rag) return; p.hp = (p.hp === undefined ? 60 : p.hp) - dmg; Game.pop && Game.popW(V3(p.x, p.y + 1.95, p.z), part === 'head' ? 'Head! ' + Math.round(dmg) : String(Math.round(dmg)), part === 'head' ? '#ffd23f' : '#fff'); Snd.play('hit'); FX8.emit(6, V3(p.x, p.y + 1.2, p.z), { k: 1, c: '#b8a898', sp: 1.2, life: .5, s: .25, g: 0 }); this.panic(p.x, p.z);
-    if (p.hp <= 0) { this.fall(p, d, f, 1); Law.crime(Heat.n < 3 ? 1 : 0, 'Somebody’s down. Witnesses called it in'); if (Math.random() < .5) Arms.drop(p.dx, p.dz, 'cash'); } else if (down || f > 5) this.fall(p, d, f, 0); else { p.fl = 6; p.st = 0; Law.crime(Heat.n ? 0 : 1, 'Assault'); }
+  hurt(p, dmg, d, f = 3, part = 'chest', down, remote = false) {
+    if (!p.r || p.rag) return; p.hp = (p.hp === undefined ? 60 : p.hp) - dmg; Game.pop && Game.popW(V3(p.x, p.y + 1.95, p.z), part === 'head' ? 'Head! ' + Math.round(dmg) : String(Math.round(dmg)), part === 'head' ? '#ffd23f' : '#fff'); Snd.play('hit'); Impact.hit(p.x, p.y, p.z, part, dmg, d); this.panic(p.x, p.z);
+    if (p.hp <= 0) { this.fall(p, d, f, 1, Impact.cut(part, dmg, d, p.a), remote); if (remote) return; Law.crime(Heat.n < 3 ? 1 : 0, 'Somebody’s down. Witnesses called it in'); if (Math.random() < .5) Arms.drop(p.dx, p.dz, 'cash'); } else if (down || f > 5) this.fall(p, d, f, 0); else { p.fl = 6; p.st = 0; if (!remote) Law.crime(Heat.n ? 0 : 1, 'Assault'); }
   },
   /* down for good, or knocked over and back up in a few seconds */
-  fall(p, d, f, dead) {
-    const x = p.x, y = p.y, z = p.z, b = this.body(Peds.w[p.v], 'p' + p.v, x, y, z, p.a, d, f, { up: f * .3 }); p.dx = x; p.dz = z; if (dead) { p.hp = undefined; hidePed(p); Game.save.stats.civ = (Game.save.stats.civ || 0) + 1; return b; }
-    p.rag = b; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } p.x = 1e6; b.off = () => { if (p.rag === b) { p.rag = null; hidePed(p); } }; b.tick = () => { if (p.rag !== b || b.t < 2.6 || b.sp > 1.2 && b.t < 7) return; const q = b.P[0]; p.rag = null; Object.assign(p, { x: q.x, z: q.z, y: q.y, h: -1, fl: 8, st: 0, gv: 0 }); Phys.gone(b); }; return b;
+  fall(p, d, f, dead, cut, remote = false) {
+    const x = p.x, y = p.y, z = p.z, b = this.body(Peds.w[p.v], 'p' + p.v, x, y, z, p.a, d, f, { up: f * .3, cut }); p.dx = x; p.dz = z; if (dead) { p.hp = undefined; hidePed(p); if (remote) return b; Game.save.stats.civ = (Game.save.stats.civ || 0) + 1; return b; }
+    p.rag = b; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } p.x = 1e6; b.off = () => { if (p.rag === b) { p.rag = null; hidePed(p); } }; b.tick = () => { if (p.rag !== b || b.t < 2.6 || b.sp > 1.2 && b.t < 7) return; const q = b.P[0]; p.rag = null; Object.assign(p, { x: q.x, z: q.z, y: groundY(q.x, q.z, q.y), h: -1, fl: 8, st: 0, gv: 0 }); Phys.gone(b); }; return b;
   },
   panic(x, z) { for (const q of Peds.a) if (q.r && !q.rag && Math.hypot(q.x - x, q.z - z) < 26) { q.fl = rnd(3, 6); q.st = 0; } },
   /* what a moving vehicle does to people: slow is a shove, quick is a fall, fast is the end */
@@ -98,7 +107,7 @@ const Boom = {
     const P = Game.P, dp = Math.hypot(P.x - x, P.y + .9 - y, P.z - z), gy = groundY(x, z, y + 1); this.show(x, y, z, R); if (y - gy < R * .5) this.mark(x, gy, z, R * 1.1); if (dp < 160) { Snd.play('boom'); Snd.nz(.9, 260, { v: .6 * (1 - dp / 160), to: 40, type: 'lowpass' }); Game.shake(clamp(1.1 - dp / 45, .05, .9)); }
     const k = (X, Y, Z) => clamp(1.15 - Math.hypot(X - x, (Y - y) * .7, Z - z) / R), dir = (X, Z) => { const l = Math.hypot(X - x, Z - z) || 1; return V3((X - x) / l, .7, (Z - z) / l); };
     for (const T of Hit.people()) { const f = k(T.x, T.y + 1, T.z); if (f <= 0) continue; const d = dir(T.x, T.z); if (T.kind === 'ped') Folk.hurt(T.q, dmg * f, d, 5 + 11 * f, 'chest', 1); else Law.hurt(T.q, dmg * f, d, 'chest', 5 + 11 * f); }
-    for (const T of Hit.cars()) { const f = k(T.x, T.y + .7, T.z); if (f > 0) { T.q.hp = (T.q.hp === undefined ? 100 : T.q.hp) - dmg * f; if (T.q.hp <= 0 && !T.q.fuse) T.q.fuse = rnd(.12, .5); } }
+    for (const T of Hit.cars()) { const f = k(T.x, T.y + .7, T.z); if (f > 0) { if (T.q.remoteTraffic) { RoomTraffic.action(T.q, 0, dmg*f/.55); continue; } T.q.hp = (T.q.hp === undefined ? 100 : T.q.hp) - dmg * f; if (T.q.hp <= 0 && !T.q.fuse) T.q.fuse = rnd(.12, .5); } }
     for (const e of [...Combat.list]) { if (e.dead || !outside()) continue; const p = e.m.position, f = k(p.x, p.y + 1, p.z); if (f > 0) Combat.hit(e, dmg * f * (e.boss ? .35 : 1), false, 1); }
     const f = k(P.x, P.y + .9, P.z); if (f > 0) { const v = Game.veh; if (v) { this.mine(v, dmg * f * .45); if (v.rd) { const d = dir(P.x, P.z); v.rd.vx += d.x * 7 * f; v.rd.vz += d.z * 7 * f; v.rd.vy = 7 * f; v.rd.grounded = false; v.rd.y += .06; } } else { const d = dir(P.x, P.z); P.kx += d.x * 14 * f; P.kz += d.z * 14 * f; P.vy = 6 * f; P.y += .05; } Game.inv = 0; Game.hurt(dmg * f * (v ? .2 : .42), 1); }
     for (const b of [...Phys.a]) if (b.prop) { const f = k(b.x, b.y, b.z); if (f > 0) Sand.hurt(b, dmg * f); }
@@ -116,12 +125,23 @@ const Boom = {
     r.p.addScaledVector(d, t); r.m.position.copy(r.p); r.m.lookAt(r.p.clone().sub(d)); FX8.emit(2, r.p.clone().addScaledVector(d, -.5), { k: 1, c: '#d8d2c8', sp: .5, life: 1.6, s: .34, g: -.3 }); FX8.emit(2, r.p.clone().addScaledVector(d, -.4), { c: '#ffb04a', sp: 1.5, life: .2, s: .12, g: 0 }); if (hit) { disposeTree(r.m); r.dead = 1; this.at(r.p.x, r.p.y, r.p.z, GUN.rocket.boom, GUN.rocket.d); }
   },
   /* a car goes up and what is left of it flies */
-  wreck(id, x, y, z, a, v = 0) { const M = MOTORS[id] || MOTORS.commuter, m = motorMesh(MOTORS[id] ? id : 'commuter', '#1b1a19'); Phys.piece(m, x, y + .5, z, { vx: Math.sin(a) * v * .5 + rnd(-2, 2), vz: Math.cos(a) * v * .5 + rnd(-2, 2), vy: rnd(6, 9), wx: rnd(-3.5, 3.5), wz: rnd(-3.5, 3.5), wy: rnd(-2, 2), ry: a + Math.PI, r: 1, h: 0, w: 9, up: M.ride ? .8 : 1.45, side: Math.PI, bounce: .22, fric: 3.4, life: 40, tick: (b, dt, d) => { b.sm = (b.sm || 0) - dt; if (b.sm < 0 && b.t < 24 && d < 90) { b.sm = .16; FX8.emit(2, V3(b.x, b.y + 1, b.z), { k: 1, c: '#2e2b28', sp: .5, life: 2.6, s: .8, g: -1.4 }); if (b.t < 14) FX8.emit(3, V3(b.x, b.y + .9, b.z), { c: '#ff9a3a', sp: 1, life: .5, s: .24, g: -3, r: .6 }); } } }); for (const s of [-1, 1]) { const g = new GB(); g.add('cyl24', 0, 0, 0, .33, .22, .33, '#141414', { rz: Math.PI / 2 }); Phys.piece(g.mesh(), x + s, y + .6, z, { vx: rnd(-7, 7), vy: rnd(5, 10), vz: rnd(-7, 7), wx: rnd(-9, 9), r: .33, h: .3, w: .6, bounce: .5, fric: 1.4 }); } this.at(x, y + .6, z, 5.6, 120, 0); },
+  wreck(id, x, y, z, a, v = 0) {
+    const b = Impact.wreck(MOTORS[id] || MOTORS.commuter, x, y, z, a, v);
+    this.at(x, y + .6, z, 5.6, 120, 0);
+    return b;
+  },
   tick(dt) {
     for (const e of [...this.a]) { e.t += dt; const u = clamp(e.t / .55), s = e.R * .62 * (1 - Math.pow(1 - u, 3)); e.f.scale.setScalar(Math.max(.01, s)); e.f.material.opacity = 1 - u * u; e.f.material.color.setRGB(2.6 * (1 - u * .75), 1.05 * (1 - u * .85), .22 * (1 - u)); e.f.rotation.y += dt * 2; e.c.scale.setScalar(Math.max(.01, s * .7 * (1 - u))); e.c.material.opacity = 1 - u; const q = clamp(e.t / .4); e.ring.scale.setScalar(.1 + e.R * 1.25 * q); e.ring.material.opacity = (1 - q) * .7; if (e.t > .6) { for (const m of [e.f, e.c, e.ring]) disposeTree(m); this.a.splice(this.a.indexOf(e), 1); } }
     for (const r of this.r) this.fly(r, dt); this.r = this.r.filter(r => !r.dead);
     for (const c of Cars.a) { if (!c.r) { if (c.hp !== undefined || c.dead) { c.hp = c.drv = undefined; c.dead = c.flat = c.fuse = 0; } continue; } if (c.dead) { c.vm = 0; c.v = damp(c.v, 0, 1.4, dt); } else if (c.flat) c.v = Math.min(c.v, 6 - c.flat * 1.6); if (c.hp < 45 && Math.random() < dt * 6) FX8.emit(1, V3(c.x + Math.sin(c.a) * 1.6, c.y + 1, c.z + Math.cos(c.a) * 1.6), { k: 1, c: '#4a4642', sp: .4, life: 1.6, s: .5, g: -1.2 }); if (c.fuse > 0 && (c.fuse -= dt) <= 0) { const { x, y, z, a, v } = c; c.r = null; c.x = 1e6; c.f = 0; c.hid = 0; c.fuse = c.dead = c.flat = 0; c.hp = c.drv = undefined; for (const m of Cars.k[c.k]) { m.setMatrixAt(c.j, NOCAR); m.instanceMatrix.needsUpdate = true; } this.wreck(K2M[c.k], x, y || 0, z, a, v); } }
-    for (const c of [...Heat.cops]) { if (c.dead) c.v = damp(c.v, 0, 3, dt); else if (c.flat) c.v = Math.min(c.v, 13 - c.flat * 3); if (c.fuse > 0 && (c.fuse -= dt) <= 0) { Heat.cops.splice(Heat.cops.indexOf(c), 1); disposeTree(c.m); this.wreck('commuter', c.x, c.y, c.z, c.a, c.v); Law.killed(); } }
+    for (const c of [...Heat.cops]) { if (c.dead) c.v = damp(c.v, 0, 3, dt); else if (c.flat) c.v = Math.min(c.v, 13 - c.flat * 3); if (c.fuse > 0 && (c.fuse -= dt) <= 0) { Heat.cops.splice(Heat.cops.indexOf(c), 1); disposeTree(c.m); this.wreck('commuter', c.x, c.y, c.z, c.a, c.v); if (!c.remoteFuse) Law.killed(); } }
+    for (const c of SHARES) if (!c.taken && c.fuse > 0) {
+      FX8.emit(2, V3(c.x,c.y+1,c.z), { c:'#ff9a3a', sp:1, life:.5, s:.3, g:-3 });
+      if ((c.fuse -= dt) <= 0) {
+        clearShare(SHARES.indexOf(c));
+        this.wreck(c.mot, c.x, c.y, c.z, c.h);
+      }
+    }
     const v = Game.veh; if (v && v.fuse > 0) { FX8.emit(2, V3(Game.P.x, Game.P.y + 1.1, Game.P.z), { c: '#ff9a3a', sp: 1, life: .5, s: .3, g: -3, r: .6 }); if ((v.fuse -= dt) <= 0) { const P = Game.P, id = v.mot, x = P.x, y = P.y, z = P.z, h = v.h + Math.PI; v.gone = 1; v.m.visible = false; Game.inv = 0; this.wreck(id || 'commuter', x, y, z, h, v.v); if (!Dev.god && !sb().god) Game.killed = 'You didn’t make it out'; Game.inv = 0; Game.hurt(999, 1); if (Game.veh === v && !Sand.dead) Drive.off(1); } }
   }
 };
@@ -138,7 +158,17 @@ const Wreck = {
   tree(o) { if (o.T === undefined) { o.T = null; for (const T of this.tile(o)) for (const t of T.trees) if (Math.abs(t[0] - o.x) < .05 && Math.abs(t[1] - o.z) < .05) o.T = t; } return o.T; },
   /* stations, bridges, tunnels, landmarks and the hubs you need for the game chip but never fall */
   hurt(o, dmg, p, push) {
-    const chip = (c, n) => FX8.emit(n, p, { k: 1, c, sp: 1.6, life: .9, s: .3, g: 1 }); if (o.gone) return; if (o.sand) { o.sand.hp -= dmg; chip('#a9a498', 4); if (o.sand.hp <= 0) Sand.smash(o.sand); return; } if (!/^(lot|prop|prop2|car)$/.test(o.tag)) { chip('#b5ada0', 5); if (dmg > 60) for (let i = 0; i < 4; i++) this.bit(p.x, p.y, p.z, '#9a9388', .22); return; }
+    const chip = (c, n) => FX8.emit(n, p, { k: 1, c, sp: 1.6, life: .9, s: .3, g: 1 }); if (o.gone) return;
+    if (o.tag==='share' && o.vehicle && o.vehicle.k!=='bus' && o.vehicle.k!=='horse' && o.vehicle.k!=='bike') {
+      const c = SHARES[o.vehicle.share]; if (!c || c.taken) return;
+      c.hp = Math.max(0,(c.hp ?? 100)-dmg);
+      const car = c.gid && Game.save.garage.find(g=>g.id===c.gid);
+      if (car) car.hp = c.hp;
+      if (!c.hp && !c.fuse) { c.fuse = .75; c.y = o.vehicle.y; }
+      chip('#746964',4);
+      return;
+    }
+    if (o.sand) { o.sand.hp -= dmg; chip('#a9a498', 4); if (o.sand.hp <= 0) Sand.smash(o.sand); return; } if (!/^(lot|prop|prop2|car)$/.test(o.tag)) { chip('#b5ada0', 5); if (dmg > 60) for (let i = 0; i < 4; i++) this.bit(p.x, p.y, p.z, '#9a9388', .22); return; }
     if (o.tag === 'prop2') return chip('#8a8f94', 3); const L = o.tag === 'lot' ? this.lot(o) : null, T = o.tag === 'prop' ? this.tree(o) : null; if (o.hp === undefined) o.hp = o.tag === 'car' ? 100 : T ? 90 + T[2] * 30 : o.tag === 'prop' ? 28 : 130 + o.w * o.d * 4 * (L ? L.h : 8) * .42; o.hp -= dmg; if (o.hp > 0) { chip(T ? '#6a5a3a' : '#a89c8c', dmg > 60 ? 12 : 3); if (dmg > 60) for (let i = 0; i < 5; i++) this.bit(p.x, p.y, p.z, o.tag === 'lot' ? '#8d5a44' : '#6b5442', .25); return; }
     o.gone = 1; if (o.tag === 'car') return this.car(o); this.down(o, L, T, push);
   },
@@ -165,7 +195,7 @@ const Wreck = {
   },
   /* tiles that load again stay broken until the city is repaired */
   again(T, G) { if (!this.cuts.length || !G) return G; const x = (T.i + .5) * TILE, z = (T.j + .5) * TILE; G.updateMatrixWorld(true); for (const n of this.cuts) if (Math.abs(n.x - x) < TILE * .8 && Math.abs(n.z - z) < TILE * .8) { if (n.k !== 'car') this.cut(G, n); for (const l of [T.colO, T.col2]) if (l) for (const o of l) if (o.tag === n.tag && Math.abs(o.x - n.x) < .05 && Math.abs(o.z - n.z) < .05) { o.gone = 1; rmCol(o); } } return G; },
-  fix() { this.cuts = []; for (const h of this.heaps) disposeTree(h); this.heaps = []; for (const m of Boom.marks) disposeTree(m); Boom.marks = []; for (const b of [...Phys.a]) if (!b.keep) Phys.gone(b); for (const [k, T] of [...Tiles]) { disposeTree(T.g0); for (const g of [T.g1, T.g2]) if (g) disposeTree(g); T.colO.forEach(rmCol); (T.col2 || []).forEach(rmCol); Tiles.delete(k); } streamTiles(Game.P, true); }
+  fix() { Impact.drops.length = 0; this.cuts = []; for (const h of this.heaps) disposeTree(h); this.heaps = []; for (const m of Boom.marks) disposeTree(m); Boom.marks = []; for (const b of [...Phys.a]) if (!b.keep) Phys.gone(b); for (const [k, T] of [...Tiles]) { disposeTree(T.g0); for (const g of [T.g1, T.g2]) if (g) disposeTree(g); T.colO.forEach(rmCol); (T.col2 || []).forEach(rmCol); Tiles.delete(k); } streamTiles(Game.P, true); }
 };
 planTile = (f => { const g = (i, j) => { const T = f(i, j); for (const n of Wreck.cuts) if (n.k === 'car') { const k = T.cars.findIndex(c => Math.hypot(c[0] - n.x, c[1] - n.z) < .1); if (k >= 0) { T.cars.splice(k, 1); const o = T.colO.find(o => o.tag === 'car' && Math.hypot(o.x - n.x, o.z - n.z) < .1); if (o) rmCol(o); } } return T; }; return Object.assign(g, f); })(planTile);
 layer0 = (f => T => Wreck.again(T, f(T)))(layer0); layer1 = (f => T => Wreck.again(T, f(T)))(layer1); layer2 = (f => T => Wreck.again(T, f(T)))(layer2);
@@ -186,15 +216,20 @@ const PUT = {
 for (const k of ['ramp', 'big']) PUT[k].wedge = PUT.wedge;
 const KINDS = ['ramp', 'big', 'wall', 'bounce', 'crate', 'barrel', 'cone'];
 const Sand = {
-  st: [], dead: 0,
+  st: [], shared: [], dead: 0,
   brawl(w) { return outside() && !Game.veh && !Combat.on && Game.wd > 0 && (w === 'hoagie' || w === 'bat'); },
-  place(k, x, z, ry, saved) {
-    const K = PUT[k], g = new GB(); if (!K) return; const y = groundY(x, z, Game.P.y + 1); K.mk(g); const m = g.mesh(); if (!saved) { const L = sb().put; L.push([k, +x.toFixed(2), +z.toFixed(2), +ry.toFixed(3)]); if (L.length > 60) L.shift(); }
+  place(k, x, z, ry, saved, sharedY) {
+    const K = PUT[k], g = new GB(); if (!K) return; const y = sharedY ?? groundY(x, z, Game.P.y + 1); K.mk(g); const m = g.mesh(); if (!saved) { const L = sb().put; L.push([k, +x.toFixed(2), +z.toFixed(2), +ry.toFixed(3)]); if (L.length > 60) L.shift(); }
     if (!K.st) { const b = Phys.piece(m, x, y + K.h + .3, z, { prop: k, r: K.r, h: K.h, w: K.w, hp: K.hp, ry, bounce: .25, fric: 3, life: 0, keep: 1, hit: (b, v) => { if (v > 9) Sand.hurt(b, v * 2); else if (v > 2.5 && Math.hypot(b.x - Game.P.x, b.z - Game.P.z) < 30) Snd.play('step'); } }); b.rec = [k, x, z]; return b; }
-    m.position.set(x, y, z); m.rotation.y = ry; W.city.add(m); const o = { k, m, x, y, z, ry, c: Math.cos(ry), s: Math.sin(ry), w: K.w, l: K.l, h: K.h, hp: K.hp, cols: [] }, col = (u, v, w, d, y0, y1) => { const q = addCol(x + u * o.c + v * o.s, z - u * o.s + v * o.c, w, d, ry, 'sand'); q.y0 = y0; q.y1 = y1; q.sand = o; o.cols.push(q); }; if (k === 'wall') col(0, 0, 2.4, .25, y - 1, y + 2.5); if (K.l) col(0, -K.l + .15, K.w, .12, y - 1, y + K.h - .7); this.st.push(o); return o;
+    m.position.set(x, y, z); m.rotation.y = ry; W.city.add(m); const o = { k, m, x, y, z, ry, c: Math.cos(ry), s: Math.sin(ry), w: K.w, l: K.l, h: K.h, hp: K.hp, cols: [] }, col = (u, v, w, d, y0, y1) => { const q = addCol(x + u * o.c + v * o.s, z - u * o.s + v * o.c, w, d, ry, 'sand'); q.y0 = y0; q.y1 = y1; q.sand = o; o.cols.push(q); }; if (k === 'wall') col(0, 0, 2.4, .25, y - 1, y + 2.5); if (K.l) col(0, -K.l + .15, K.w, .12, y - 1, y + K.h - .7); (sharedY === undefined ? this.st : this.shared).push(o); return o;
+  },
+  removeShared(o) {
+    const i = this.shared.indexOf(o);
+    if (i < 0) return;
+    this.shared.splice(i, 1); disposeTree(o.m); o.cols.forEach(rmCol);
   },
   /* the height of any ramp at a point, if you are already level with it */
-  ramp(x, z, cur) { let b = -1e9; for (const o of this.st) { if (!o.l) continue; const dx = x - o.x, dz = z - o.z; if (Math.abs(dx) > 12 || Math.abs(dz) > 12) continue; const u = dx * o.c - dz * o.s, v = dx * o.s + dz * o.c; if (Math.abs(u) > o.w || Math.abs(v) > o.l) continue; const h = o.y + (o.l - v) / (o.l * 2) * o.h; if (cur !== undefined && cur > h - 1.1) b = Math.max(b, h); } return b; },
+  ramp(x, z, cur, list = this.st) { let b = -1e9; for (const o of list) { if (!o.l) continue; const dx = x - o.x, dz = z - o.z; if (Math.abs(dx) > 12 || Math.abs(dz) > 12) continue; const u = dx * o.c - dz * o.s, v = dx * o.s + dz * o.c; if (Math.abs(u) > o.w || Math.abs(v) > o.l) continue; const h = o.y + (o.l - v) / (o.l * 2) * o.h; if (cur !== undefined && cur > h - 1.1) b = Math.max(b, h); } return b; },
   smash(o) { const i = this.st.indexOf(o); if (i < 0) return; this.st.splice(i, 1); disposeTree(o.m); o.cols.forEach(rmCol); for (let j = 0; j < 9; j++) Wreck.bit(o.x + rnd(-1.5, 1.5), o.y + rnd(.3, 2), o.z + rnd(-1.5, 1.5), pick(['#a9793f', '#8a5a30', '#33383f']), .35); this.forget(o.k, o.x, o.z); Snd.play('hit'); },
   forget(k, x, z) { const L = sb().put, i = L.findIndex(q => q[0] === k && Math.hypot(q[1] - x, q[2] - z) < .1); if (i >= 0) L.splice(i, 1); },
   hurt(b, dmg, d) { if (b.dead) return; Phys.wake(b); if (d) { b.vx += d.x * 3 / b.w; b.vz += d.z * 3 / b.w; b.vy += 1.4; b.wx += rnd(-4, 4); } b.hp -= dmg; if (b.hp > 0) return; b.dead = 1; this.forget(...b.rec); const { x, y, z } = b; Phys.gone(b); if (PUT[b.prop].bang) setTimeout(() => Boom.at(x, y, z, 6.4, 170), 60); else for (let i = 0; i < 6; i++) Wreck.bit(x, y, z, b.prop === 'cone' ? '#ff6a14' : '#a9793f', .28); },
@@ -202,9 +237,9 @@ const Sand = {
   load() { for (const o of this.st) { disposeTree(o.m); o.cols.forEach(rmCol); } this.st = []; for (const b of [...Phys.a]) if (b.prop) Phys.gone(b); for (const q of sb().put) if (Array.isArray(q)) this.place(...q, 1); this.on = 1; },
   put(k) { const P = Game.P, K = PUT[k], v = Game.veh, a = v ? v.h : P.yaw, d = (v ? 14 : 3) + (K.l || 1.4), x = P.x - Math.sin(a) * d, z = P.z - Math.cos(a) * d; if (isWater(x, z) && !deckAt(x, z, P.y)) { UI.toast('Not in the river', 'Find some dry ground.', 1.6); return; } this.place(k, x, z, a); Snd.play('stamp'); },
   tick(dt) {
-    const S = sb(), P = Game.P, v = Game.veh; Phys.g = Phys.BASE * S.g; if (S.god) Game.inv = Math.max(Game.inv || 0, .2); if (S.nos && v) v.nos = 1; if (!this.on) this.load(); Folk.run(dt); Phys.tick(dt); Boom.tick(dt);
-    for (const o of this.st) if (o.k === 'bounce' && Math.hypot(o.x - P.x, o.z - P.z) < 1.9 && Math.abs(P.y - o.y) < .5) { if (v && v.rd) { if (v.rd.grounded) { v.rd.vy = 11; v.rd.y += .1; v.rd.grounded = false; Snd.play('jump'); } } else if (!v && P.vy <= 0) { P.vy = 10.5; P.y += .06; Snd.play('jump'); } }
-    if (v && v.rd) { if (v.boosting && Math.random() < dt * 60) FX8.emit(2, V3(P.x + Math.sin(v.h) * 2.2, P.y + .4, P.z + Math.cos(v.h) * 2.2), { c: '#5cb8ff', sp: 1.4, life: .25, s: .2, g: 0 }); if (!v.rd.grounded) v.air = v.rd.airTime; else if (v.air) { if (v.air > 1) { const c = Math.floor(v.air * 6); UI.toast(`Air! ${v.air.toFixed(1)} seconds`, `+$${c}`, 2.2); Game.save.cash += c; UI.hud(); Snd.play('coin'); } v.air = 0; } }
+    const S = sb(), P = Game.P, v = Game.veh; Phys.g = Phys.BASE * S.g; if (S.god) Game.inv = Math.max(Game.inv || 0, .2); if (S.nos && v) v.nos = 1; if (!this.on) this.load(); Folk.run(dt); Phys.tick(dt); Impact.tick(dt); Boom.tick(dt);
+    for (const o of (this.shared.length ? this.st.concat(this.shared) : this.st)) if (o.k === 'bounce' && Math.hypot(o.x - P.x, o.z - P.z) < 1.9 && Math.abs(P.y - o.y) < .5) { if (v && v.rd) { if (v.rd.grounded) { v.rd.vy = 11; v.rd.y += .1; v.rd.grounded = false; Snd.play('jump'); } } else if (!v && P.vy <= 0) { P.vy = 10.5; P.y += .06; Snd.play('jump'); } }
+    if (v && v.rd) { if (!v.rd.grounded) v.air = v.rd.airTime; else if (v.air) { if (v.air > 1) { const c = Math.floor(v.air * 6); UI.toast(`Air! ${v.air.toFixed(1)} seconds`, `+$${c}`, 2.2); Game.save.cash += c; UI.hud(); Snd.play('coin'); } v.air = 0; } }
     Hit.draw();
   },
   /* the player goes down like anybody else, then wakes up at the nearest station */
@@ -214,13 +249,18 @@ const Sand = {
   dying(dt) { const G = Game, P = G.P, b = this.me && this.me.P[1], c = W.cam; this.dead -= dt; if (Me.G) Me.G.visible = false; if (G.hand) G.hand.visible = false; if (b) { const a = P.yaw + this.dead * .3, x = b.x + Math.sin(a) * 4.4, z = b.z + Math.cos(a) * 4.4; c.position.set(damp(c.position.x, x, 5, dt), damp(c.position.y, Math.max(b.y + 2.6, groundY(x, z, b.y + 2) + 1.2), 5, dt), damp(c.position.z, z, 5, dt)); c.lookAt(b.x, b.y + .3, b.z); } if (this.dead <= 0) { this.dead = 0; this.me = null; G.inv = 0; const f = this.done; this.done = null; f(); } },
   menu() {
     if (!outside() || UI.open || UI.fading) { UI.toast('Sandbox', 'Go out on the street first.', 1.8); return; } const S = sb(), G = Game, tg = (k, l) => `<button data-t="${k}" class="${S[k] ? 'on' : ''}">${l}</button>`, C = Object.keys(MOTORS); Snd.play('ui');
-    UI.card(`<div class="sbx"><h2>Sandbox</h2><h3>Put it in front of you</h3><div class="g">${KINDS.map(k => `<button data-p="${k}">${PUT[k].n}</button>`).join('')}<button data-a="undo">Undo</button><button data-a="clear">Clear all</button></div><h3>Get</h3><div class="g"><button data-a="guns">Every gun and ammo</button><select id="sb-car">${C.map(k => `<option value="${k}">${esc(MOTORS[k].n)}</option>`).join('')}</select><button data-a="car">Drive it</button></div><h3>Rules</h3><label>Gravity <input id="sb-g" type="range" min=".15" max="2" step=".05" value="${S.g}"><b id="sb-gn">${Math.round(S.g * 100)}%</b></label><div class="g">${tg('cops', 'Police')}${tg('god', 'No damage')}${tg('nos', 'Endless boost')}${tg('box', 'Show hitboxes')}</div><div class="g"><button data-a="less">Lose the police</button><button data-a="more">One more star</button><button data-a="fix">Repair the city</button></div><div class="row"><button class="big" id="sb-x">Back to the street</button></div></div>`);
+    UI.card(`<div class="sbx"><h2>Sandbox</h2><h3>Put it in front of you</h3><div class="g">${KINDS.map(k => `<button data-p="${k}">${PUT[k].n}</button>`).join('')}<button data-a="undo">Undo</button><button data-a="clear">Clear all</button></div><h3>Get</h3><div class="g"><button data-a="guns">Every gun and ammo</button><select id="sb-car">${C.map(k => `<option value="${k}">${esc(MOTORS[k].n)}</option>`).join('')}</select><button data-a="car">Drive it</button></div><h3>Rules</h3><label>Gravity <input id="sb-g" type="range" min=".15" max="2" step=".05" value="${S.g}"><b id="sb-gn">${Math.round(S.g * 100)}%</b></label><div class="g">${tg('cops', 'Police')}${tg('god', 'No damage')}${tg('nos', 'Endless boost')}${tg('box', 'Show hitboxes')}${tg('blood', 'Blood and dismemberment')}</div><div class="g"><button data-a="less">Lose the police</button><button data-a="more">One more star</button><button data-a="fix">Repair the city</button></div><div class="row"><button class="big" id="sb-x">Back to the street</button></div></div>`);
     const e = $('card'), go = f => { UI.card(null); f(); }; $('sb-x').onclick = () => UI.card(null); $('sb-g').oninput = q => { S.g = +q.target.value; $('sb-gn').textContent = Math.round(S.g * 100) + '%'; }; e.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const k = b.dataset.t; S[k] = S[k] ? 0 : 1; b.classList.toggle('on', !!S[k]); if (k === 'cops' && !S.cops) Heat.wipe(); }); e.querySelectorAll('[data-p]').forEach(b => b.onclick = () => go(() => this.put(b.dataset.p)));
     const act = { undo: () => { const L = S.put, q = L.pop(); if (q) this.load(); }, clear: () => this.clear(), guns: () => { for (const k of GUNS) { G.save.items[k] = 1; G.save.mag[k] = GUN[k].mag; G.save.ammo[k] = GUN[k].cap; } G.wpn = G.arms().indexOf('ak47'); G.wd = 6; UI.weapons(); }, car: () => { const k = $('sb-car').value, P = G.P; if (G.veh) Drive.off(1); Drive.on('car', P.x, P.z, P.yaw, { mot: k, col: pick(MOTORS[k].cols) }); }, less: () => Heat.wipe(), more: () => { S.cops = 1; Heat.add(1, 'You asked for it'); }, fix: () => Wreck.fix() }; e.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const f = act[b.dataset.a]; if (b.dataset.a === 'car') { const k = $('sb-car').value; UI.card(null); if (G.veh) Drive.off(1); Drive.on('car', G.P.x, G.P.z, G.P.yaw, { mot: k, col: pick(MOTORS[k].cols) }); } else go(f); });
   }
 };
 /* ramps count as ground for whoever is on them */
-groundY = (f => function (x, z, cur) { const y = f(x, z, cur); if (!Sand.st.length || cur === undefined) return y; const r = Sand.ramp(x, z, cur); return r > y ? r : y; })(groundY);
+groundY = (f => function (x, z, cur) {
+  const y = f(x, z, cur);
+  if (cur === undefined || !Sand.st.length && !Sand.shared.length) return y;
+  const r = Math.max(y, Sand.ramp(x, z, cur));
+  return Sand.shared.length ? Math.max(r, Sand.ramp(x, z, cur, Sand.shared)) : r;
+})(groundY);
 /* bikes leave the ground too: the same sums as the cars */
 { const up = Drive.update; Drive.update = function (dt) { const v = Game.veh, P = Game.P, b = v && v.type === 'bike' && !(v.K && v.K.animal) && !v.dirtAir && dt > 0; if (b && !v.fly) { const y = groundY(P.x, P.z, P.y); v.fly = { y, support: y, vy: 0, grounded: true, forward: 0, airTime: 0, heave: 0 }; } const y0 = P.y; up.call(this, dt); if (!b || Game.veh !== v || v.dirtAir) return; const a = v.fly; if (Math.abs(y0 - a.y) > 3) { a.y = a.support = P.y; a.vy = 0; a.grounded = true; } a.forward = v.v; RoadDrive.vertical(a, groundY(P.x, P.z, a.y), Math.min(dt, .08)); const d = a.y - P.y; P.y = a.y; v.m.position.y += d; W.cam.position.y += Game.save.chase ? 0 : d; v.airborne = !a.grounded; if (a.landing > 7) Game.shake(.3); }; }
 {
@@ -233,4 +273,21 @@ groundY = (f => function (x, z, cur) { const y = f(x, z, cur); if (!Sand.st.leng
   const ft = Game.fight; Game.fight = function (dt) { if (Sand.dead > 0) return; const w = this.arms()[this.wpn]; if (Inp.hit && outside() && !Combat.on && !this.veh && !(this.wd > 0) && (w === 'hoagie' || w === 'bat')) { this.wd = 6; Inp.hit = false; } ft.call(this, dt); };
   const ps = UI.pause; UI.pause = function () { const was = this.open; ps.call(this); const row = document.querySelector('#card .row'); if (was || !row || !$('p-go') || !outside()) return; row.insertAdjacentHTML('beforeend', '<button id="p-sb">Sandbox</button>'); $('p-sb').onclick = () => { this.card(null); Sand.menu(); }; };
   const ks = UI.keys; UI.keys = () => ks.call(UI).replace(/<\/div>$/, (Inp.touch ? '<span><b>Dodge</b> boost, in a car</span><span><b>Pause</b> has the Sandbox</span>' : '<span><kbd>O</kbd> sandbox</span><span><kbd>Shift</kbd> boost, in a car</span>') + '</div>');
+}
+
+// Leaving a burning car doesn't extinguish it. Transfer the remaining
+// fuse using its share slot, even if the player gets straight back in.
+{
+  const park = parkShare, take = takeShare;
+  parkShare = function(v,x,z) {
+    park(v,x,z);
+    if(v.gone || v.test) return;
+    const slot = SHARES[v.src-1] || SHARES.find(c=>!c.taken && c.x===x && c.z===z && c.mot===v.mot);
+    if(slot) slot.fuse = v.fuse || 0;
+  };
+  takeShare = function(i) {
+    const c=SHARES[i];
+    take(i);
+    if(c.taken && Game.veh?.src===i+1) { Game.veh.fuse = c.fuse || 0; c.fuse = 0; }
+  };
 }

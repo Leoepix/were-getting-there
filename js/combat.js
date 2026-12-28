@@ -37,8 +37,37 @@ const Combat = {
   throwPretzel(o, d) { const m = new T3.Mesh(pretzelGeo, MAT.vc); m.position.copy(o); m.scale.setScalar(1.25); this.host().add(m); const crit = Game.perk('crit') && Math.random() < .2; this.shots.push({ m, v: d.clone().multiplyScalar(17).add(V3(0, .9, 0)), t: 0, dmg: 20 * (Game.perk('dmg') ? 1.3 : 1) * (Game.buff.power > 0 ? 1.5 : 1) * (crit ? 2 : 1), crit }); if (crit) m.scale.setScalar(1.9); Snd.play('throw'); },
   host() { return this.on ? this.root : (Final.on ? Final.root : Game.space.parent); },
   ice(pos) { Snd.play('ice'); this.burst(pos.clone().setY(this.fl(pos) + 1.2), '#8fe8ff', 60, 7); for (const e of [...this.list]) if (!e.dead && Math.hypot(e.m.position.x - pos.x, e.m.position.z - pos.z) < 6.5) { e.frz = e.boss ? 1.8 : 4; this.hit(e, e.boss ? 25 : 14, false); } this.foe.forEach(f => f.dead = 1); if (Final.on) Final.ice(); },
-  hit(e, dmg, crit, quiet) { if (e.hp <= 0) return; Game.addBoo(dmg * .11); if (!quiet) Game.addStyle(crit ? 2 : 1); if (e.frz > 0) dmg *= 1.5; e.hp -= dmg; e.flash = .13; e.v.z -= e.boss ? 0 : 1.6; Game.pop(e.m, e.D.h + .3, (crit ? 'CRISPY! ' : '') + Math.max(1, Math.round(dmg)), crit ? '#ffd23f' : '#fff'); if (!quiet) Snd.play(crit ? 'crit' : 'hit'); if (!quiet || Math.random() < .4) this.burst(e.m.position.clone().setY(this.fl(e.m.position) + (e.D.h * .6 + (e.D.fly || 0)) * (e.D.scale || 1)), '#e8b34a', 7); if (e.hp <= 0) this.kill(e); },
-  kill(e) { if (e.dead) return; if (e.D.drop) e.D.drop(e, this); this.burst(e.m.position.clone().setY(this.fl(e.m.position) + e.D.h * .6), '#ffd23f', e.boss ? 120 : 30, e.boss ? 7 : 4); Snd.play(e.boss ? 'boom' : 'pop'); const c = Math.ceil(e.D.cash / 2); Game.earn(c, e.D.name, true); Game.save.stats.goons++; if (Game.save.stats.goons === 1) UI.toast('First goon down!', 'Every one you bonk drops cash and a bit of Health.'); Game.heal(e.boss ? 40 : 3, true); disposeTree(e.m); e.dead = 1; if (e.boss) { this.list.forEach(q => { if (!q.dead) { q.dead = 1; this.burst(q.m.position.clone().setY(this.fl(q.m.position) + .8), '#fff', 12); disposeTree(q.m); } }); this.queue = []; } },
+  // A BOO can clear the whole arena. Resolve scripted hits, drops and rounded
+  // rewards immediately, but render the crowd feedback only once per wave.
+  crowdHit() {
+    const wave = Game.crowdWave = this.wave = { boo:0, style:0, kills:0 };
+    try {
+      for (const e of [...this.list]) if (!e.dead) {
+        e.stun = e.boss ? 2.2 : 3.4;
+        this.hit(e,e.boss ? 60 : 45,true);
+      }
+    } finally { Game.crowdWave = this.wave = null; }
+    if (wave.boo) Game.addBoo(wave.boo);
+    if (wave.style) Game.addStyle(wave.style);
+    if (wave.kills) {
+      Snd.play('coin'); UI.hud();
+      if (wave.kills > 1) UI.toast(wave.kills + ' goons down!', 'The crowd goes wild.',1.5);
+    }
+  },
+  hit(e, dmg, crit, quiet) { if (e.hp <= 0 || e.dead) return;
+    if (this.wave) { this.wave.boo += dmg * .11; if (!quiet) this.wave.style += crit ? 2 : 1; }
+    else { Game.addBoo(dmg * .11); if (!quiet) Game.addStyle(crit ? 2 : 1); }
+    if (e.frz > 0) dmg *= 1.5; e.hp -= dmg; e.flash = .13; e.v.z -= e.boss ? 0 : 1.6; if (!this.wave || !this.wave.shown || e.boss) {
+      if (this.wave) this.wave.shown = true;
+      Game.pop(e.m, e.D.h + .3, (crit ? 'CRISPY! ' : '') + Math.max(1, Math.round(dmg)), crit ? '#ffd23f' : '#fff'); if (!quiet) Snd.play(crit ? 'crit' : 'hit'); if (!quiet || Math.random() < .4) this.burst(e.m.position.clone().setY(this.fl(e.m.position) + (e.D.h * .6 + (e.D.fly || 0)) * (e.D.scale || 1)), '#e8b34a', 7);
+    }
+    if (e.hp <= 0) this.kill(e); },
+  kill(e) { if (e.dead) return; if (e.D.drop) e.D.drop(e, this);
+    if (!this.wave || !this.wave.kills || e.boss) {
+      this.burst(e.m.position.clone().setY(this.fl(e.m.position) + e.D.h * .6), '#ffd23f', e.boss ? 120 : 30, e.boss ? 7 : 4); Snd.play(e.boss ? 'boom' : 'pop');
+    }
+    if (this.wave) this.wave.kills++;
+    const c = Math.ceil(e.D.cash / 2); Game.earn(c, e.D.name, true); Game.save.stats.goons++; if (Game.save.stats.goons === 1) UI.toast('First goon down!', 'Every one you bonk drops cash and a bit of Health.'); Game.heal(e.boss ? 40 : 3, true); disposeTree(e.m); e.dead = 1; if (e.boss) { this.list.forEach(q => { if (!q.dead) { q.dead = 1; if (!this.wave) this.burst(q.m.position.clone().setY(this.fl(q.m.position) + .8), '#fff', 12); disposeTree(q.m); } }); this.queue = []; } },
   burst(p, col, n = 12, sp = 3.4) { const g = new GB(); g.box(0, 0, 0, .07, .07, .07, col, { glow: .9 }); const m = new T3.InstancedMesh(g.geo(), MAT.vc, n), a = []; m.frustumCulled = false; for (let i = 0; i < n; i++) { const d = V3(rnd(-1, 1), rnd(-.2, 1.3), rnd(-1, 1)).normalize().multiplyScalar(rnd(.3, 1) * sp); a.push({ p: p.clone(), v: d, s: rnd(.5, 1.6) }); } this.host().add(m); this.fx.push({ m, a, t: 0 }); },
   shoot(e, from, to, geo, sp, kind) { const m = new T3.Mesh(geo, MAT.vc); m.position.copy(from); this.root.add(m); const d = to.clone().sub(from).normalize(); m.lookAt(this.root.localToWorld(to.clone())); this.foe.push({ m, v: d.multiplyScalar(sp), t: 0, dmg: e.D.dmg * (e.boss ? .75 : .8), kind }); },
   update(dt, pl) {

@@ -14,6 +14,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="css/game.css">
 <link rel="stylesheet" href="css/car-radio.css">
+<link rel="stylesheet" href="css/portable.css">
+<link rel="stylesheet" href="css/dev-search.css">
+<link rel="stylesheet" href="css/levels.css">
+<link rel="stylesheet" href="css/banking.css">
+<link rel="stylesheet" href="css/ride-ui.css">
+<link rel="stylesheet" href="css/handset.css">
+<link rel="stylesheet" href="css/progression.css">
+<link rel="stylesheet" href="css/streetapps.css">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -22,10 +30,13 @@
 
 <div id="hud" style="display:none">
   <div id="vitals">
-    <div class="row1"><span class="lab">Health</span><div id="hp"><i></i></div><span id="hpn">100</span><div id="loadout"></div></div>
+    <div id="hp" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="hpn">100</span></div>
     <div class="row2"><span title="Cash" id="cash">$0</span><span class="kv">Stamps <b id="stamps">0/30</b></span><span class="kv">Water ice <b id="icen">2</b></span><span class="kv">Photos <b id="ph">0/16</b></span></div>
     <div id="buffs"></div>
   </div>
+  <div id="loadout"></div>
+  <div id="chat-feed" role="log" aria-label="Recent room messages"></div>
+  <button id="chat-button">Chat</button>
   <div id="strip"></div>
   <div id="goal"></div>
   <div id="boss" style="display:none"></div>
@@ -57,6 +68,7 @@
     <h1><span>We’re</span><span>Getting</span><span>There</span></h1>
     <p>All of Philadelphia, wide open. Walk it, bike it, ride everything. Eat well. Don’t let traffic win.</p>
     <div id="load"><div class="track"><i id="bar"></i></div><span id="lmsg">Opening the doors</span></div>
+    <label id="lan-name" hidden><span id="lan-room">Join as</span><input id="lan-rider" placeholder="Your name" maxlength="16" autocomplete="off"></label>
     <div class="btns"><button class="big" id="go2" style="display:none"></button><button class="big" id="go" style="display:none">New ride</button></div>
     <small>Unofficial fan game. Not affiliated with SEPTA, PATCO, NJ Transit or any business shown. Musicians appear as fictional cameos; they aren’t affiliated with this game and haven’t endorsed it. Streets, routes and building data © OpenStreetMap contributors and Overture Maps Foundation. Terrain: USGS 3D Elevation Program.</small>
   </div>
@@ -115,6 +127,7 @@
 <script src="js/ui.js"></script>
 <script src="js/game.js"></script>
 <script src="js/play.js"></script>
+<script src="js/boo.js"></script>
 <script src="js/arms.js"></script>
 <script src="js/beat.js"></script>
 <script src="js/cab.js"></script>
@@ -160,11 +173,27 @@
 <script src="js/real-fleet.js"></script>
 <script src="js/radio-catalog.js"></script>
 <script src="js/car-radio.js"></script>
+<script src="js/portable.js"></script>
 <script src="js/sandbox.js"></script>
 <script src="js/law.js"></script>
+<script src="js/coachwork.js"></script>
+<script src="js/contact.js"></script>
+<script src="js/impact.js"></script>
 <script src="js/net.js"></script>
+<script src="js/room-play.js"></script>
+<script src="js/room-streets.js"></script>
+<script src="js/room-parking.js"></script>
+<script src="js/room-traffic.js"></script>
+<script src="js/room-crowd.js"></script>
 <script src="js/phone.js"></script>
 <script src="js/loadout.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/banking.js"></script>
+<script src="js/philly.js"></script>
+<script src="js/progression.js"></script>
+<script src="js/soundstage.js"></script>
+<script src="js/streetapps.js"></script>
+<script src="js/handset.js"></script>
 <script>boot();</script>
 </body>
 </html>

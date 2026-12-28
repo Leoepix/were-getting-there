@@ -94,7 +94,7 @@ const RealFleet = (() => {
     const mirror=(k,v)=>v.map(([x,y])=>[k*x,y]);
     const bar=(s,x,y,z,W,H)=>box(s,x,y,z,W,H,.018);
     function head(k,v,inner){front(5,mirror(k,v));face(6,mirror(k,inner).map(([x,y])=>[x,y,-L-.016]),[0,0,-1]);}
-    function exhaust(k,x,y){ell(3,k*x,y,L+.008,.07,.065,.10);ell(5,k*x,y,L+.078,.052,.048,.044);}
+    function exhaust(k,x,y){ell(3,k*x,y,L+.008,.07,.065,.10);ell(5,k*x,y,L+.078,.052,.048,.044);api.pipes.push([k*x,y,L+.122]);}
     function hoodLine(k,z,q,x1,x2){let y1=at(z)[2],y2=at(q)[2];rod(0,[k*x1,y1+.012,z],[k*x2,y2+.012,q],.017);}
     if(alt){
       front(5,[[-.47,.68],[.47,.68],[.31,.39],[-.31,.39]]);for(const k of [-1,1]){rod(3,[k*.50,.69,-L-.022],[k*.32,.38,-L-.022],.028);head(k,[[.42,.68],[.72,.73],[.75,.60],[.55,.57]],[[.48,.66],[.70,.70],[.71,.63],[.54,.61]]);rear(2,mirror(k,[[.46,.76],[.72,.79],[.76,.66],[.65,.61],[.45,.67]]));hoodLine(k,-2.17,-.93,.43,.48);bar(8,k*.69,.38,-L-.017,.065,.045);}
@@ -158,7 +158,7 @@ const RealFleet = (() => {
     box(5,0,.86,-.34,.18,.07,.12);box(2,0,.70,.91,.15,.045,.045);
   }
   function detail(id,lod=0){
-    const d=D[id],{L,w,kind,axle,radius:r}=d,body=newSlots(),wheels=[],legs=[];
+    const d=D[id],{L,w,kind,axle,radius:r}=d,body=newSlots(),wheels=[],legs=[],pipes=[];
     let a=body;
     const box=(s,x,y,z,W,H,Z,o)=>a[s].box(x,y,z,W,H,Z,'#fff',o);
     const ell=(s,x,y,z,W,H,Z,o)=>a[s].add(lod?'ico0':'sph',x,y,z,W,H,Z,'#fff',o);
@@ -191,8 +191,8 @@ const RealFleet = (() => {
       if(dirt&&!lod)for(let j=0;j<14;j++){const t=j*TAU/14;box(5,x,R+R*.98*Math.cos(t),z+R*.98*Math.sin(t),width*.95,.033,.075,{rx:t});}
       wheels.push({x,y:R,z,front,m:pack([a])});a=body;
     }
-    if(bodyProfiles[id]){sculptCar(id,d,lod,{box,ell,rod,face,wheel});}
-    else if(kind==='atv'){sculptATV(id,d,lod,{box,ell,rod,face,wheel});}
+    if(bodyProfiles[id]){sculptCar(id,d,lod,{box,ell,rod,face,wheel,pipes});}
+    else if(kind==='atv'){sculptATV(id,d,lod,{box,ell,rod,face,wheel});pipes.push([.24,.65,.85]);}
     else if(kind==='horse'){
       ell(0,0,1.02,.10,.34,.35,.82);ell(0,0,1.07,.63,.36,.35,.36);ell(0,0,1.10,-.48,.31,.36,.37);
       rod(0,[0,1.12,-.5],[0,1.73,-.88],.18);ell(0,0,1.68,-1.02,.16,.18,.32,{rx:-.23});ell(12,0,1.56,-1.24,.135,.11,.15);
@@ -211,6 +211,7 @@ const RealFleet = (() => {
       for(const k of [-1,1]){rod(3,[k*.10,r,-axle],[k*.09,.91,-.37],.035);rod(3,[k*.08,.88,-.37],[k*.31,1.02,-.41],.022);box(5,k*.31,1.02,-.41,.15,.05,.05);rod(3,[k*.11,.45,.02],[k*.11,.38,axle],.035);if(atv){box(0,k*.43,.59,-axle,.37,.14,.51);box(0,k*.43,.63,axle,.38,.12,.51);box(5,k*.33,.38,.02,.28,.065,.42);}}
       box(6,0,.79,-.39,.19,.09,.045);box(2,0,.69,axle+.24,.17,.055,.04);rod(3,[.16,.53,.18],[.18,.59,.83],.045);
     }else if(kind==='trike'){
+      pipes.push([-.28,.32,1.36],[.28,.32,1.36]);
       for(const k of [-1,1])wheel(k*.81,-axle,r,.23,true);wheel(0,axle,r,.31,false);
       box(5,0,.27,.07,1.05,.30,2.9);face(0,[[-w,.53,-L],[w,.53,-L],[.61,.77,-.46],[-.61,.77,-.46]],[0,1,0]);
       for(const k of [-1,1]){box(0,k*.69,.52,-.95,.48,.24,1.36,{ry:-k*.15});box(6,k*.66,.57,-1.65,.29,.10,.05);box(0,k*.54,.52,.44,.30,.30,1.21,{ry:k*.21});box(5,k*.36,.54,.18,.42,.12,.50);box(5,k*.36,.78,.48,.41,.54,.13,{rx:-.22});rod(5,[k*.55,.56,.47],[k*.31,1.12,.67],.05);rod(5,[k*.31,1.12,.67],[k*.13,.75,.69],.05);}
@@ -218,7 +219,7 @@ const RealFleet = (() => {
       box(0,0,.54,.96,.69,.25,.82);box(2,0,.65,1.30,.48,.08,.07);box(5,0,.37,-L,.68,.24,.09);
     }else{throw Error('No fleet bodywork for '+id);}
 
-    const m=pack([body]);return {body:m,wheels,legs,full:join([m,...wheels.map(w=>w.m),...legs.map(w=>w.m)])};
+    const m=pack([body]);return {body:m,wheels,legs,pipes,full:join([m,...wheels.map(w=>w.m),...legs.map(w=>w.m)])};
   }
   function join(ms){let p=[],n=[],i=[],s=[];for(const m of ms){let o=p.length/3;for(const x of m.p)p.push(x);for(const x of m.n)n.push(x);for(const x of m.i)i.push(x+o);for(const x of m.s)s.push(x);}if(p.length/3>=65536)throw Error('Fleet combined vertex limit');return {p:new Float32Array(p),n:new Float32Array(n),i:new Uint16Array(i),s:new Uint8Array(s),nv:p.length/3};}
   const parts={};function install(){
@@ -231,13 +232,75 @@ const RealFleet = (() => {
         const m=pack([rider]);CGEO[id+'_traffic']=[a.full,b.full].map(q=>fuse([{m:q,col:carCol},{m,col:carCol}]));
       }}
   }
-  function driving(id,col){const p=parts[id],root=new T3.Group(),mk=(m,at)=>{const g=fuse([{m,col:carCol,at}],{shared:false}),mesh=new T3.InstancedMesh(g,MAT.car,1);mesh.setMatrixAt(0,new T3.Matrix4());mesh.setColorAt(0,C(col||D[id].cols[0]));mesh.castShadow=true;return mesh;};root.add(mk(p.body));root.userData.roadWheels=p.wheels.map(w=>{let pivot=new T3.Group(),spin=new T3.Group();pivot.position.set(w.x,w.y,w.z);spin.add(mk(w.m,[-w.x,-w.y,-w.z]));pivot.add(spin);root.add(pivot);return {...w,pivot,spin};});root.userData.legs=p.legs.map(w=>{let pivot=new T3.Group();pivot.position.set(w.x,w.y,w.z);pivot.add(mk(w.m,[-w.x,-w.y,-w.z]));root.add(pivot);return pivot;});return root;}
+  function driving(id,col){const p=parts[id],root=new T3.Group(),mk=(m,at)=>{const g=fuse([{m,col:carCol,at}],{shared:false}),mesh=new T3.InstancedMesh(g,MAT.car,1);mesh.setMatrixAt(0,new T3.Matrix4());mesh.setColorAt(0,C(col||D[id].cols[0]));mesh.castShadow=true;return mesh;};root.add(mk(p.body));root.userData.pipes=p.pipes;root.userData.roadWheels=p.wheels.map(w=>{let pivot=new T3.Group(),spin=new T3.Group();pivot.position.set(w.x,w.y,w.z);spin.add(mk(w.m,[-w.x,-w.y,-w.z]));pivot.add(spin);root.add(pivot);return {...w,pivot,spin};});root.userData.legs=p.legs.map(w=>{let pivot=new T3.Group();pivot.position.set(w.x,w.y,w.z);pivot.add(mk(w.m,[-w.x,-w.y,-w.z]));root.add(pivot);return pivot;});return root;}
+  // Older Blender cars arrive as a single mesh. Split just the index buffer on
+  // first use, keeping all the parked cars and traffic on the original geometry.
+  const splitCars = new WeakMap();
+  function splitWheels(base, m) {
+    // things.py and rides.py put the two edges of each tyre at y=0 in slot 5.
+    // The matching top vertices give the actual diameter, including on trucks.
+    const P=m.p, axles=new Map(), wheels=[];
+    for(let i=0;i<m.nv;i++) {
+      const x=P[i*3],z=P[i*3+2];
+      if(m.s[i]!==5 || x<=0 || Math.abs(P[i*3+1])>.001) continue;
+      if(!axles.has(z)) axles.set(z,new Set());
+      axles.get(z).add(x);
+    }
+    if(axles.size<2) return;
+    for(const [z,edges] of axles) {
+      if(edges.size!==2) return;
+      const [a,b]=edges, x=(a+b)/2;
+      let y=0;
+      for(let i=0;i<m.nv;i++) if(m.s[i]===5 && P[i*3]===a && P[i*3+2]===z) y=Math.max(y,P[i*3+1]/2);
+      if(!y) return;
+      for(const side of [-1,1]) wheels.push({x:x*side,y,z,front:z<0,index:[]});
+    }
+    // Take rims and hubs inside the tyre, and only the tyre and inset rings
+    // from slot 5. Wheel arches, body trim and the taxi checks stay fixed.
+    const owner=new Uint8Array(m.nv), body=[];
+    wheels.forEach((w,j)=>{
+      for(let i=0;i<m.nv;i++) {
+        if(Math.abs(P[i*3]-w.x)>.18) continue;
+        const r=Math.hypot(P[i*3+1]-w.y,P[i*3+2]-w.z), slot=m.s[i];
+        if(slot===5 ? Math.abs(r-w.y)<.001 || Math.abs(r-.74*w.y)<.001 : (slot===3 || slot===7) && r<w.y) owner[i]=j+1;
+      }
+    });
+    for(let i=0;i<m.i.length;i+=3) {
+      const a=m.i[i],b=m.i[i+1],c=m.i[i+2],k=owner[a];
+      (k && owner[b]===k && owner[c]===k ? wheels[k-1].index : body).push(a,b,c);
+    }
+    if(wheels.some(w=>!w.index.length)) return;
+    const part=index=>{
+      const g=new T3.BufferGeometry();
+      Object.assign(g.attributes,base.attributes);
+      g.userData.shared=true;
+      return g.setIndex(index);
+    };
+    return {body:part(body),wheels:wheels.map(({index,...w})=>({...w,g:part(index)}))};
+  }
+  function rigKitCar(root,k) {
+    const base=CGEO[k]?.[0], car=root.isInstancedMesh?root:root.children.find(c=>c.isInstancedMesh);
+    if(!base || car?.geometry!==base || !KIT.m['car_'+k]) return;
+    const parts=splitCars.get(base)||splitWheels(base,KIT.m['car_'+k]);
+    if(!parts) return;
+    splitCars.set(base,parts);
+    car.geometry=parts.body;
+    if(!base.boundingBox) base.computeBoundingBox();
+    const tail=base.boundingBox.max.z, x=k==='coupe'?.5:k==='sport'||k==='hyper'?.16:.54;
+    root.userData.pipes=[[-x,.32,tail],[x,.32,tail]];
+    root.userData.roadWheels=parts.wheels.map(w=>{
+      const pivot=new T3.Group(),spin=new T3.Group(),tyre=new T3.Mesh(w.g,MAT.car);
+      pivot.position.set(w.x,w.y,w.z);tyre.position.copy(pivot.position).negate();
+      tyre.castShadow=true;spin.add(tyre);pivot.add(spin);root.add(pivot);
+      return {front:w.front,pivot,spin};
+    });
+  }
   // The first-person camera uses a separate unclipped cabin, with model-specific
   // dashboard architecture and a clear mounting surface for the existing radio.
   function roadCabin(id,d,col){
     const g=new GB(),root=new T3.Group(),suv=id==='trackhawk',c8=id==='corvette_c8',alt=id==='altima18',ch=id==='challenger20';
-    const eye=suv?1.48:c8?.97:1.13,y=d.hood-eye,center=c8?.48:.53;
-    const dark='#1b1d21',soft='#282b30',trim=alt?'#9ea5ac':suv?'#777c80':c8?'#677078':'#42464c',seam='#555a60';
+    const eye=d.eye||(suv?1.48:c8?.97:1.13),y=d.hood-eye,center=c8?.48:.53;
+    const dark=d.dark||'#1b1d21',soft=d.soft||'#282b30',trim=d.trim||(alt?'#9ea5ac':suv?'#777c80':c8?'#677078':'#42464c'),seam='#555a60';
     // Upper dashboard pad, stepped passenger side, lower footwell and doors.
     g.box(.38,y-.13,-.96,1.66,.26,.51,dark,{rx:-.08});
     g.box(.38,y+.006,-1.09,1.65,.065,.38,soft,{rx:-.10});
@@ -245,7 +308,7 @@ const RealFleet = (() => {
     g.box(.38,y-.20,-1.56,1.66,.065,1.12,col||d.cols[0],{rx:.025});
     g.box(.76,y-.09,-.665,.42,.045,.022,trim);
     for(const k of [-1,1]){let x=.38+k*.85;g.box(x,-.51,.04,.075,.29,1.42,soft);g.box(x-k*.034,-.41,-.03,.12,.065,.85,trim);g.box(x-k*.047,-.42,-.34,.035,.045,.14,dark);g.rod(V3(x,y+.025,-1.11),V3(.38+k*.65,.30,-.49),.034,dark);}
-    g.box(.38,.31,.15,1.34,.045,1.33,dark);g.box(.38,.19,-.70,.22,.075,.03,trim);
+    if(!d.open)g.box(.38,.31,.15,1.34,.045,1.33,dark);g.box(.38,.19,-.70,.22,.075,.03,trim);
     // Gauge binnacle: circular pods in the muscle cars and Altima, digital cluster in the C8.
     g.box(0,y-.035,-.72,c8?.47:.43,.21,.10,dark);
     if(suv||c8)g.box(0,y-.04,-.659,.40,.145,.016,'#101722');
@@ -291,7 +354,7 @@ const RealFleet = (() => {
       root.userData.radioAnchor=[.55,y+.06,-.70];
     }root.add(g.mesh(MAT.vc,false));return root;
   }
-  return {D,install,detail,driving,cabin};
+  return {D,install,detail,driving,cabin,roadCabin,rigKitCar};
 })();
 for(const [id,d] of Object.entries(RealFleet.D)){
   const ride=['dirt','horse'].includes(d.kind),small=d.kind==='atv',trike=d.kind==='trike',horse=d.kind==='horse';
@@ -301,7 +364,17 @@ for(const [id,d] of Object.entries(RealFleet.D)){
 {
   const bk=buildKit;buildKit=function(){bk();RealFleet.install();};
   const cp=cockpit;cockpit=function(t,c,M){return M&&RealFleet.D[M.k]?RealFleet.cabin(M.k,c):cp(t,c,M);};
-  const on=Drive.on;Drive.on=function(type,x,z,h,o={}){on.call(this,type,x,z,h,o);const v=Game.veh;if(!v||!RealFleet.D[v.mot])return;const old=v.m,parent=old.parent,m=RealFleet.driving(v.mot,v.col);m.position.copy(old.position);m.rotation.copy(old.rotation);disposeTree(old);parent.add(m);v.m=m;};
+  const on=Drive.on;Drive.on=function(type,x,z,h,o={}){
+    on.call(this,type,x,z,h,o);
+    const v=Game.veh;
+    if(!v || v.m.userData.roadWheels) return;
+    if(!RealFleet.D[v.mot]) {
+      if(v.type==='car') RealFleet.rigKitCar(v.m,v.K?.k || (o.share?'hatch':'sedan'));
+      return;
+    }
+    const old=v.m,parent=old.parent,m=RealFleet.driving(v.mot,v.col);
+    m.position.copy(old.position);m.rotation.copy(old.rotation);disposeTree(old);parent.add(m);v.m=m;
+  };
   const up=Drive.update;Drive.update=function(dt){
     const before=Game.veh,isDirt=before&&RealFleet.D[before.mot]?.kind==='dirt';
     if(isDirt&&!before.dirtAir){const y=groundY(Game.P.x,Game.P.z,Game.P.y);before.dirtAir={y,support:y,vy:0,grounded:true,forward:0,airTime:0,heave:0};}
