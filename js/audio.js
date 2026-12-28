@@ -70,11 +70,13 @@ const Snd = {
     boss: { bpm: 142, ch: [[45, 48, 52, 57], [45, 48, 52, 57], [41, 45, 48, 53], [43, 47, 50, 55]] }
   },
   seq() {
-    if (this.score) this.score.tick();
-    if (!this.ctx || this.quiet || this.musicVol <= 0) { if (this.ctx) this.next = Math.max(this.next, this.ctx.currentTime + .05); return; }
+    if (this.score) { this.score.tick(); return; }
+    const exploration=this.atmosphere?.selection();
+    if (exploration?.stop || !this.ctx || this.quiet || this.musicVol <= 0) { if (this.ctx) this.next = Math.max(this.next, this.ctx.currentTime + .05); return; }
     const c = this.ctx; if (this.next < c.currentTime - .3) this.next = c.currentTime + .05;
     while (this.next < c.currentTime + .14) {
-      const key = this.combat === 'boss' ? 'boss' : this.style, S = this.songs[key] || this.songs.L, bpm = S.bpm * (this.combat === true ? 1.22 : 1), st = this.step % 64, bar = st >> 4, s = st % 16, ch = S.ch[bar], at = this.next, bus = this.mus, hz = m => 440 * 2 ** ((m - 69) / 12), hot = !!this.combat;
+      const key = this.combat === 'boss' ? 'boss' : exploration?.key || this.style, S = this.songs[key] || this.songs.L, bpm = S.bpm * (this.combat === true ? 1.22 : 1), st = this.step % 64, bar = st >> 4, s = st % 16, ch = S.ch[bar], at = this.next, bus = exploration?.bus || this.mus, hz = m => 440 * 2 ** ((m - 69) / 12), hot = !!this.combat;
+      if(S.groove&&exploration&&this.atmosphere){this.atmosphere.render(S,this.step,at,bus);this.next+=60/bpm/4;this.step++;continue;}
       if (s === 0 || s === 6 && bar % 2 || s === 10 && !hot) ch.forEach((m, i) => { this.tone(hz(m + 12), s ? .5 : 1.5, { at: at + i * .012, v: .07, type: 'triangle', bus, a: .01 }); this.tone(hz(m + 24), .4, { at: at + i * .012, v: .018, bus }); });
       const bl = [0, 3, 6, 8, 11, 14]; if (hot ? s % 2 === 0 : bl.includes(s) && hash2(this.step >> 6, s) > .25) this.tone(hz(ch[0] - 12 + (s === 6 || s === 14 ? 7 : s === 11 ? 12 : 0)), .24, { at, v: .26, type: 'triangle', bus });
       if (s === 0 || s === 8 && hot || s === 10 || hot && s === 4) this.tone(130, .2, { at, v: .42, to: 42, bus }); if (s === 4 || s === 12) { this.nz(.16, 1700, { at, v: .2, bus, q: .6 }); } this.nz(.035, 8200, { at: at + (s % 2 ? .012 : 0), v: s % 4 === 2 ? .1 : .045, bus, type: 'highpass' });

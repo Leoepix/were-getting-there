@@ -192,7 +192,8 @@ const UI = {
       </header>
       <p id="matches" class="dim" role="status" hidden></p>
       ${Loadout.overview()}
-      <div class="opts">${volume('musicVol', 'Music')}${volume('sfxVol', 'Sound')}
+      <div class="opts">${volume('musicVol', 'Music')}${volume('sfxVol', 'Sound')}${volume('ambienceVol', 'City ambience')}
+        <label>Exploration soundtrack<select id="v-exploreMusic" aria-label="Exploration soundtrack"><option value="intermittent" ${Game.save.exploreMusic!=='continuous'&&Game.save.exploreMusic!=='off'?'selected':''}>Intermittent</option><option value="continuous" ${Game.save.exploreMusic==='continuous'?'selected':''}>Continuous</option><option value="off" ${Game.save.exploreMusic==='off'?'selected':''}>Ambient only</option></select></label>
         <label>Mouse speed<input type="range" min=".3" max="2.5" step=".1" value="${Game.save.sens}" id="v-sens"></label>
         <label class="ck"><input type="checkbox" id="v-voice" ${Snd.voice ? 'checked' : ''}> Spoken announcements</label>
         <label class="ck"><input type="checkbox" id="v-easy" ${Game.save.easy ? 'checked' : ''}> Easygoing mode (half damage)</label>
@@ -204,6 +205,7 @@ const UI = {
       const k = slider.dataset.k;
       Game.save[k] = Snd[k] = +slider.value; Snd.setVol();
     };
+    $('v-exploreMusic').onchange = e => { Game.save.exploreMusic=e.target.value; if(typeof Atmosphere!=='undefined'&&e.target.value==='off')Atmosphere.rest(); };
     $('v-sens').oninput = e => Game.save.sens = +e.target.value;
     $('v-voice').onchange = e => { Snd.voice = Game.save.voice = e.target.checked; };
     $('v-easy').onchange = e => Game.save.easy = e.target.checked;
@@ -220,7 +222,7 @@ const UI = {
     const menu = $('pause-menu'), input = $('setting-search'), bar = $('p-query'), trigger = $('p-search');
     const tabs = menu.querySelectorAll('nav button'), sheet = menu.closest('.sheet');
     const synonyms = {
-      'v-musicVol': 'audio volume soundtrack', 'v-sfxVol': 'audio volume effects sfx',
+      'v-musicVol': 'audio volume soundtrack', 'v-sfxVol': 'audio volume effects sfx', 'v-ambienceVol': 'audio ambience environment city birds wind rain crowd traffic weather', 'v-exploreMusic': 'audio music intermittent continuous soundtrack silence background',
       'v-sens': 'sensitivity camera look', 'v-voice': 'audio speech voice train',
       'v-easy': 'difficulty health', 'p-look': 'character outfit appearance avatar skin',
       'v-gfx': 'video quality resolution performance', 'v-gfxa': 'automatic downgrade performance resolution adaptive',
