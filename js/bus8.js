@@ -12,7 +12,7 @@ const Bus8 = {
       const b = BUS8[id], k = b.k; LMETA[id] = { name: b.n, lab: b.l, kind: k, color: b.c || (k === 'tless' ? '#2e7d6b' : '#5b6470'), ink: '#fff', vmax: b.f ? 18 : 14, cars: 1, ends: b.e, car: { ...base, stripe: k === 'tless' ? '#2e7d6b' : '#c8202f' }, real: b.a, note: b.o };
       const l = this.line(id, b); if (!l) continue; LN[id] = l; LIST.push(id); for (const s of l.st) { s.g = STOPS.length; STOPS.push(s); } this.n++;
     }
-    for (const id in LN) if (LN[id].kind === 'tram') this.tram(LN[id]); { const T = ['T1', 'T2', 'T3', 'T4', 'T5'].map(i => LN[i]).filter(Boolean); T.forEach((l, a) => { for (let i = 0; i < l.n; i++) if (l.dup[i] && !(l.mate && l.mate[i])) for (const m of T.slice(0, a)) { const j = Fix.on(m, l.X[i], l.Z[i], 2.2); if (j >= 0 && m.K[j] === l.K[i]) { if (Math.abs(m.Y[j] - l.Y[i]) < 4) l.Y[i] = m.Y[j]; break; } } }); } Sub.follow(); /* rails in a street are never under its paving */ for (const id in LN) { const l = LN[id]; if (l.kind === 'tram') for (let i = 0; i < l.n; i++) { const r = l.K[i] === 9 && ROADS[l.RR[i]]; if (!r || r.gone) continue; const y = r.hs(l.RT[i]) + .03; if (l.Y[i] < y && y - l.Y[i] < 1.2) l.Y[i] = y; } } this.share(); linkStops();
+    for (const id in LN) if (LN[id].kind === 'tram') this.tram(LN[id]); { const T = ['T1', 'T2', 'T3', 'T4', 'T5'].map(i => LN[i]).filter(Boolean); T.forEach((l, a) => { for (let i = 0; i < l.n; i++) if (l.dup[i] && !(l.mate && l.mate[i])) for (const m of T.slice(0, a)) { const j = Fix.on(m, l.X[i], l.Z[i], 2.2); if (j >= 0 && m.K[j] === l.K[i]) { if (Math.abs(m.Y[j] - l.Y[i]) < 4) l.Y[i] = m.Y[j]; break; } } }); } this.chester(); Sub.follow(); /* rails in a street are never under its paving */ for (const id in LN) { const l = LN[id]; if (l.kind === 'tram') for (let i = 0; i < l.n; i++) { const r = l.K[i] === 9 && ROADS[l.RR[i]]; if (!r || r.gone) continue; const y = r.hs(l.RT[i]) + .03; if (l.Y[i] < y && y - l.Y[i] < 1.2) l.Y[i] = y; } } this.share(); linkStops();
   },
   /* some routes in the timetable data jump between roads that do not meet: here they take the streets that do. Stops further on move with the route */
   detour(id, at, cut, pieces) {
@@ -24,6 +24,15 @@ const Bus8 = {
     for (const [id, i] of [['124', 3], ['125', 4]]) { const e = BUS8[id] && BUS8[id].r; if (e && e[i][0] === 266 && e[i + 1][0] === 1) this.detour(id, i, 2, [[266, e[i][1], 467], [4343, 37.5, 0], [4325, 103.5, 0], [113, 1031, 1055.5], [4421, 69.5, 0], [1, 3416, e[i + 1][2]]]); }
     /* 38: 20th Street stops on both sides of the railway ramp out of Suburban Station; 19th Street passes over the tunnel */
     { const e = BUS8['38'] && BUS8['38'].r, i = e ? e.findIndex((p, k) => p[0] === 1490 && e[k + 1][0] === 481) : -1; if (i > 0 && e[i + 2][0] === 318) this.detour('38', i, 3, [[1490, e[i][1], 7.5], [1312, 122, 77.5], [1531, 54, 122.5], [318, 162.5, e[i + 2][2]]]); }
+  },
+  /* T3's stops on Chester Avenue lay on top of each other and out of order: each goes back to its own cross street */
+  chester() {
+    const l = LN.T3; if (!l) return; for (const st of l.st) {
+      const m = /^Chester Av & (\d+\w\w) St$/.exec(st.name); if (!m) continue; const re = new RegExp('^South ' + m[1] + ' Street'); let b = -1, bd = 14;
+      for (let i = 300; i < l.n; i++) { if (l.K[i] !== 9) continue; Knit.near(-1, l.X[i], l.Z[i], 14, (r, d) => { if (!r.gone && re.test(r.n || '') && d < bd) { bd = d; b = i; } }); }
+      if (b >= 0) { st.s = clamp(b * DS - 5, 5, l.len - 5); l.pos(st.s, 0, _tr); st.x = _tr.x; st.z = _tr.z; }
+    }
+    l.st.sort((a, b) => a.s - b.s).forEach((s, i) => { s.i = i; });
   },
   /* one route: walk its pieces two units at a time */
   line(id, b) {
