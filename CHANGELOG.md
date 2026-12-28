@@ -22,6 +22,12 @@ Play together: a small server puts friends in the same city, on foot or driving,
 
 Plays on a phone: its own picture setting, smaller panels, a Pause button, full screen on its side. On an iPhone, open it in Safari and use Share, Add to Home Screen for full screen; sound comes back after a call. If the phone is slow the game turns itself down further.
 
+Music in every car. Fourteen songs come with the game on four stations; press K for the radio, and add your own if you like. They load one at a time as they play.
+
+Dead Air, an optional side story in Chamounix Woods, West Fairmount Park. Two boss fights at a rave nobody can leave, with a checkpoint between them and a reward to choose at the end.
+
+Last Load, a laundromat night shift across from Frankford Transit Center. Get three bags to the van before the Attendant gets you.
+
 A more realistic look everywhere: weathered walls, slab pavements, patched streets and worn paint, windows that mirror the block opposite, light rippling in the shallows, haze and shafts of sun, and land coloured from a real aerial photo.
 
 ## Version 8.5
