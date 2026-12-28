@@ -4,6 +4,7 @@ const ctx=vm.createContext({THREE,console,assert});
 const run=s=>vm.runInContext(s,ctx);
 run(String.raw`
 const T3=THREE,TILE=128,Game={mode:'street',P:{x:0,y:0,z:-6},step(){}},Dev={on:1};
+const INN={},INTER=[],Inn={on:false,k:null,enter(k){this.on=true;this.k=k;},leave(cb){this.on=false;this.k=null;cb?.();}};
 const W={city:new T3.Group(),day:.85},Home={},Miss={},Combat={},Jobs={},Net={id:0};
 const UI={open:false,toast(){}},MAT={soft:new T3.MeshStandardMaterial()},Takeovers={active:null};
 const DevUI={on:1,sky(){return ''},step(){},h(t){return t},b(t){return t},seg(a){return a.join('')}};
@@ -57,6 +58,14 @@ Snd.musicVol=0;PartyEvents.tick(.1);assert.equal(PartyEvents.audibility,0);asser
 Snd.musicVol=1;PartyEvents.tick(.1);assert(!audioInstance.paused);
 document.hidden=true;PartyEvents.tick(.1);assert(audioInstance.paused);document.hidden=false;
 assert(!PartyEvents.start('rave',true),'one event at a time');
+const entry=PartyEvents.active.entry;assert(entry,'safe exterior entry');
+Game.P.x=entry.x;Game.P.z=entry.z;assert(PartyEvents.enter());assert(Inn.on);assert.equal(Object.keys(INN).length,0,'temporary indoor room is not a permanent landmark');
+const before=audioInstance.src, remaining=PartyEvents.active.left;
+Game.P.x=19000;Game.P.z=-10;PartyEvents.tick(.1);assert(PartyEvents.active);assert.equal(PartyEvents.active.left,remaining);assert.equal(audioInstance.src,before);assert.equal(lastFilter.frequency.value,16000);assert(PartyEvents.audibility>.9);
+let exits=0,ticks=[];const g=new Proxy({},{get:()=>()=>{}});const B=new Proxy({g,I:{tick:ticks},npc(){return {position:{y:0},rotation:{y:0}}},exit(){exits++;}},{get:(o,k)=>o[k]||(()=>{})});
+INN.partyEncounter.build(B);assert.equal(exits,1);assert(ticks.length>=8);ticks.forEach(f=>f(.1));
+Inn.on=false;Inn.k=null;Game.P.x=entry.x;Game.P.z=entry.z;PartyEvents.tick(.1);assert(PartyEvents.active,'exit returns to the outdoor encounter');assert(lastFilter.frequency.value<16000);
+
 PartyEvents.stop();assert.equal(W.city.children.length,1);assert.equal(cityPins().length,0);assert.equal(audioInstance.src,'');
 Game.P.x=60;assert(PartyEvents.start('rave',true));assert(PartyEvents.active.people.length>=12);
 assert(audioInstance.src.includes('mock-rave'));const raveSrc=audioInstance.src;audioInstance.emit('ended');assert.notEqual(audioInstance.src,raveSrc,'ordered long mix section advancement');PartyEvents.tick(.1);assert(!audioInstance.paused);

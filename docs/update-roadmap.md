@@ -8,11 +8,11 @@ Keep each update reviewable and independently testable. Use a separate branch fr
 - [ ] Check floor/map, vehicle/building and vehicle/vehicle clipping, minigame triggers, and entrance/exit visibility.
 - [ ] Check UI on different monitor sizes.
 
-## Atmosphere (PR #25)
+## Atmosphere (PR #25, merged; repair PR #29 open)
 - [ ] Review birds, city bustle, wind and rain.
 - [ ] Verify intermittent soundtrack, quiet periods and appropriate spatial audio.
 
-## Progression and friend quests (this branch)
+## Progression and friend quests (PR #26, merged)
 - [x] Unique stamps from varied activities, rather than compulsory completion of every hub.
 - [x] Require all friend quests and 11 boss keys for Gridlock.
 - [x] Expand Gabe's fictional tribunal journey and Dox's gray sphynx search.
@@ -22,7 +22,7 @@ Keep each update reviewable and independently testable. Use a separate branch fr
 - [x] Delivery questline with escalating objectives, routes and rewards.
 - [x] Original momentum-based bunny-hop system with activation after three consecutive jumps; cap speed and test collisions.
 - [ ] Enterable house parties with spatial audio and safe entry/exit transitions.
-- [ ] First-person karambit and butterfly knife draw, idle, inspect, and attack animations.
+- [ ] First-person karambit and butterfly knife draw, idle, inspect, and attack animations (PR #27 ready for review).
 - [ ] Original timed kitchen management minigame with order preparation, cooking and serving.
 
 ## Housing and world detail
@@ -32,3 +32,9 @@ Keep each update reviewable and independently testable. Use a separate branch fr
 ## Cinematic and audio polish
 - [ ] Extend the opening after Gridlock appears: existing soundtrack gradually unmuffles, scenic Philadelphia shots, then fade into Dolores's briefing and gameplay.
 - [ ] Verify soundtrack timing and transition, without adding or reconstructing unprovided music.
+
+## Airport and library
+- [x] Add Terminal B to Airport Line, four terminal interiors, ambient aircraft and original Friends stories.
+- [ ] Verify placement, train boarding, airport visibility and all library entrances in a live game.
+
+See [update audit](update-audit.md) for remaining work and regression priorities.

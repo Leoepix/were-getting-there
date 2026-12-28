@@ -17,6 +17,54 @@ const PERKS = [[1, 'A bed: sleep to pass the time, heal and save'], [1, 'Lay low
 const furCol = (a, b, w, k) => s => [[Home.fab && /sofa|arm|bed/.test(k) ? Home.fab[0] : a], [Home.fab && /sofa|arm|bed/.test(k) ? Home.fab[1] : b], [w], ['#22252a'], ['#f2efe6'], ['#b9bec4'], ['#ffe2b0', 1.8]][s];
 function wallRun(g, o) { /* a wall along x (or z) with real openings. a,b ends; at where; out +1/-1 which way is outside */ const { ax, a, b, at, y, h, out, co, ci, ops = [], th = .16 } = o, put = (u0, u1, y0, y1) => { if (u1 - u0 < .02 || y1 - y0 < .02) return; const u = (u0 + u1) / 2, l = u1 - u0, v = y + (y0 + y1) / 2, k = y1 - y0; if (ax === 'x') { g.box(u, v, at + out * th / 2, l, k, th, co); g.box(u, v, at - out * th / 2, l, k, th, ci, { glow: .13 }); } else { g.box(at + out * th / 2, v, u, th, k, l, co); g.box(at - out * th / 2, v, u, th, k, l, ci, { glow: .13 }); } }; let u = a; for (const [p, q, s, t] of [...ops].sort((m, n) => m[0] - n[0])) { put(u, p, 0, h); put(p, q, 0, s); put(p, q, t, h); const f = (c, w, v, k) => ax === 'x' ? g.box(c, y + v, at, w, k, th * 2.2, '#efeae0') : g.box(at, y + v, c, th * 2.2, k, w, '#efeae0'); f(p, .09, (s + t) / 2, t - s + .09); f(q, .09, (s + t) / 2, t - s + .09); f((p + q) / 2, q - p, s, .09); f((p + q) / 2, q - p, t, .09); if (s > 0 && !o.nomul) { const n = Math.max(1, Math.round((q - p) / 1.3)); for (let i = 1; i < n; i++) f(lerp(p, q, i / n), .05, (s + t) / 2, t - s); if (t - s < 2.4) f((p + q) / 2, q - p, (s + t) / 2, .05); } u = q; } put(u, b, 0, h); }
 const glassPane = new T3.MeshBasicMaterial({ color: '#cfe4ee', transparent: true, opacity: .1, depthWrite: false, side: T3.DoubleSide });
+/* Measure the actual model rather than guessing half extents for each prop.
+   All furnished home plans use the same clearance and placement rules. */
+const HomeFurniture={
+  bounds(k,scale=1){
+    const m=KIT.m[k];if(!m||!m.p?.length)return null;
+    if(!m.bb){const b=m.bb=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){const j=i%3;b[j]=Math.min(b[j],m.p[i]);b[j+3]=Math.max(b[j+3],m.p[i]);}}
+    return m.bb.map(v=>v*scale);
+  },
+  box(b,x,z,ry){const cx=(b[0]+b[3])/2,cz=(b[2]+b[5])/2,c=Math.cos(ry),s=Math.sin(ry);return [x+cx*c+cz*s,z-cx*s+cz*c,(b[3]-b[0])/2,(b[5]-b[2])/2,ry];},
+  overlap(A,B,pad=.10){
+    // Separating axes for the two oriented rectangles.
+    const axis=q=>[[Math.cos(q[4]||0),-Math.sin(q[4]||0)],[Math.sin(q[4]||0),Math.cos(q[4]||0)]],a=axis(A),b=axis(B);
+    for(const u of [...a,...b]){const dot=v=>Math.abs(v[0]*u[0]+v[1]*u[1]),r=A[2]*dot(a[0])+A[3]*dot(a[1])+B[2]*dot(b[0])+B[3]*dot(b[1])+pad;if(Math.abs((A[0]-B[0])*u[0]+(A[1]-B[1])*u[1])>=r)return false;}return true;
+  },
+  fits(H,S,q){
+    const c=Math.abs(Math.cos(q[4])),s=Math.abs(Math.sin(q[4])),ex=c*q[2]+s*q[3],ez=s*q[2]+c*q[3];
+    if(Math.abs(q[0])+ex>H.w/2-.27||q[1]+ez>-.28||q[1]-ez<-H.d+.28)return false;
+    const door=[H.door??0,-1.05,.62,1.1,0];
+    return !this.overlap(q,door,.12)&&!S.some(o=>this.overlap(q,o,.11));
+  },
+  solve(H,S,pending,M){
+    const essential=['bed','stove','fridge'],priority=k=>essential.includes(k)?0:k==='sofa'?1:2;
+    for(const p of pending.slice().sort((a,b)=>priority(a.k)-priority(b.k))){
+      const {k,ry,a,c,wd,y}=p,key='fur_'+k;
+      const raw=this.bounds(key,p.s);if(!raw)continue;
+      let pick=null;
+      if(p.z>0||p.z<-H.d){pick={x:p.x,z:p.z,s:p.s,q:this.box(raw,p.x,p.z,ry)};}
+      else{
+        const offsets=[[0,0]];
+        for(let r=.3;r<=2.11;r+=.3)for(let i=0;i<12;i++){const t=i*Math.PI/6;offsets.push([Math.cos(t)*r,Math.sin(t)*r]);}
+        const critical=essential.includes(k);
+        if(critical){for(let z=-1.4;z>-H.d+.5;z-=.6)for(let x=-H.w/2+.6;x<H.w/2-.5;x+=.6)offsets.push([x-p.x,z-p.z]);}
+        offsets.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b));
+        for(const f of [1,.92,.82,.72]){
+          const n=p.s*f,b=this.bounds(key,n);
+          if(y+b[4]>H.h-.09)continue;
+          for(const [dx,dz] of offsets){const x=p.x+dx,z=p.z+dz,q=this.box(b,x,z,ry);if(this.fits(H,S,q)){pick={x,z,s:n,q};break;}}
+          if(pick)break;
+        }
+      }
+      if(!pick){if(essential.includes(k)){H.layoutMissing=(H.layoutMissing||[]).concat(k);}continue;}
+      // Interactive targets follow the original piece when it has to move.
+      const anchor=k==='bed'?'bed':k==='stove'?'stove':k==='scope'?'view':null;
+      if(anchor&&H[anchor]&&Math.hypot(H[anchor][0]-p.x,H[anchor][1]-p.z)<2.5)H[anchor]=[H[anchor][0]+pick.x-p.x,H[anchor][1]+pick.z-p.z];
+      M.add(key,pick.x,y,pick.z,pick.s,pick.s,pick.s,ry,furCol(a,c,wd,k));S.push(pick.q);
+    }
+  }
+};
 const Home = {
   in: null, tour: 0,
   own: id => Game.save.homes.includes(id) || !!HOMES[id].guest && Pals.done('charlie'), best() { return Game.save.homes.reduce((a, h) => !a || HOMES[h].tier > HOMES[a].tier ? h : a, null); },
@@ -41,7 +89,7 @@ const Home = {
   },
   /* what is inside, built when you get close */
   inside(H) {
-    const G = new T3.Group(), g = new GB(), M = new Merge(), { w, d, h, id } = H, hw = w / 2, S = H.sol = [], F = (k, x, z, ry, a = '#3f6b78', c = '#d6a02a', wd = '#7a4a2a', s = 1, y = 0) => { M.add('fur_' + k, x, y, z, s, s, s, ry, furCol(a, c, wd, k)); const B = { sofa: [1.2, .45], arm: [.55, .45], bed: [.95, 1.1], piano: [.8, .9], fridge: [.42, .38], stove: [.4, .36], scope: [.3, .3], lamp: [.12, .12], plantpot: [.2, .2], lounge: [.36, .9] }[k]; if (B) S.push([x, z, B[0], B[1], ry]); }, part = (ax, at, a, b, c = H.in, hh = h) => { const l = Math.abs(b - a), m = (a + b) / 2; if (ax === 'x') { g.box(m, hh / 2, at, l, hh, .14, c, { glow: .13 }); S.push([m, at, l / 2, .1, 0]); } else { g.box(at, hh / 2, m, .14, hh, l, c, { glow: .13 }); S.push([at, m, .1, l / 2, 0]); } };
+    const G = new T3.Group(), g = new GB(), M = new Merge(), { w, d, h, id } = H, hw = w / 2, S = H.sol = [], pending=[], F = (k, x, z, ry, a = '#3f6b78', c = '#d6a02a', wd = '#7a4a2a', s = 1, y = 0) => { pending.push({k,x,z,ry,a,c,wd,s,y}); }, part = (ax, at, a, b, c = H.in, hh = h) => { const l = Math.abs(b - a), m = (a + b) / 2; if (ax === 'x') { g.box(m, hh / 2, at, l, hh, .14, c, { glow: .13 }); S.push([m, at, l / 2, .1, 0]); } else { g.box(at, hh / 2, m, .14, hh, l, c, { glow: .13 }); S.push([at, m, .1, l / 2, 0]); } };
     const rug = (x, z, a, b, c, e) => { g.box(x, .014, z, a, .02, b, c); g.box(x, .02, z, a - .3, .02, b - .3, e); g.box(x, .026, z, a - .5, .02, b - .5, c); }, table = (x, z, a, b, y = .74, c = '#7a4a2a') => { g.box(x, y, z, a, .06, b, c); for (const s of [-1, 1]) for (const t of [-1, 1]) g.box(x + s * (a / 2 - .06), y / 2, z + t * (b / 2 - .06), .06, y, .06, c); S.push([x, z, a / 2, b / 2, 0]); }, counter = (x, z, l, ry = 0, c = '#e8e4da', t = '#4a4d52') => { const v = ry ? 1 : 0; g.box(x, .45, z, v ? .62 : l, .9, v ? l : .62, c); g.box(x, .92, z, v ? .68 : l + .04, .05, v ? l + .04 : .68, t); const n = Math.round(l / .6); for (let i = 0; i < n; i++) { const u = (i + .5) / n * l - l / 2; if (v) { const s = x > 0 ? -1 : 1; g.box(x + s * .315, .45, z + u, .015, .74, l / n - .06, shade(c, .92)); g.box(x + s * .34, .72, z + u, .02, .03, .16, '#b9bec4'); } else { g.box(x + u, .45, z + .315, l / n - .06, .74, .015, shade(c, .92)); g.box(x + u, .72, z + .34, .16, .03, .02, '#b9bec4'); } } S.push([x, z, v ? .36 : l / 2, v ? l / 2 : .36, 0]); }, tv = (x, y, z, s, ry) => { const q = new GB(); q.box(0, 0, 0, 1.6 * s, .92 * s, .05, '#14161a'); q.box(0, 0, .03, 1.52 * s, .84 * s, .02, '#3a7ac8', { glow: 1.1 }); q.box(0, -.25 * s, .045, 1.52 * s, .12 * s, .01, '#c8202a', { glow: 1.1 }); q.box(-.3 * s, .1 * s, .045, .36 * s, .4 * s, .01, '#f2efe6', { glow: 1 }); const m = q.mesh(MAT.vc, false); m.position.set(x, y, z); m.rotation.y = ry; G.add(m); }, art = (x, y, z, a, b, ry, i) => { const c = Math.sin(ry), e = Math.cos(ry), t = [['#c8641a', '#1c2440', '#f0c830'], ['#2f8f5a', '#f2efe6', '#14161a'], ['#b81430', '#f0c830', '#234a7c'], ['#7a3ad0', '#5cffb0', '#14161a']][i % 4]; const bx = (u, v, p, q, k, o) => g.box(x + e * u + c * o, y + v, z - c * u + e * o, p, q, .03, k, { ry }); bx(0, 0, a, b, '#22252a', 0); bx(0, 0, a - .08, b - .08, t[1], .02); bx(-a * .15, b * .1, a * .3, b * .45, t[0], .035); bx(a * .18, -b * .14, a * .28, b * .3, t[2], .045); }, bulb = (x, z, y = h - .12, r = .24) => { g.cyl(x, y, z, r, .1, '#fff2d0', { glow: 2.8, hi: 1 }); }, shelf = (x, z, ry, n = 4, a = 1.2) => { const v = Math.abs(Math.sin(ry)) > .5; g.box(x, n * .25, z, v ? .34 : a, n * .5, v ? a : .34, '#6b4a34'); for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) { const u = (k - 4) * a * .1, c = ['#c8202a', '#1677b8', '#f0c830', '#2f8f5a', '#e8e4da', '#7a3ad0'][(k * 7 + i * 3) % 6], s = v ? (x > 0 ? -1 : 1) : 1, hh = .26 + (k * 5 + i) % 4 * .035; if (v) g.box(x + s * .1, i * .5 + .06 + hh / 2, z + u, .2, hh, a * .08, c); else g.box(x + u, i * .5 + .06 + hh / 2, z + .1, a * .08, hh, .2, c); } S.push([x, z, v ? .2 : a / 2, v ? a / 2 : .2, 0]); }, locker = (x, z, ry) => { const s = Math.sin(ry), c = Math.cos(ry); g.box(x, .95, z, .9, 1.9, .5, '#3a5a4a', { ry }); for (const k of [-.22, .22]) { g.box(x + c * k + s * .26, .95, z - s * k + c * .26, .4, 1.74, .02, '#46705c', { ry }); g.box(x + c * k * .4 + s * .29, .95, z - s * k * .4 + c * .29, .03, .2, .03, '#d8b04a', { ry }); } S.push([x, z, .48, .3, ry]); H.lock = [x + s * .9, z + c * .9]; }, bed = (x, z, ry, ...c) => { F('bed', x, z, ry, ...c); const s = Math.sin(ry), e = Math.cos(ry); H.bed = [x, z]; };
     H.lock = null; H.stove = null; H.spk = null; H.view = null; H.pool = null; H.ind = [H.door, -1.1];
     if (id === 'ken') { /* mattress on the floor, hot plate, a chair, a stain with a history */
@@ -64,7 +112,7 @@ const Home = {
       bed(9.6, -12.6, 0, '#2a3a5a', '#e0c890', '#5a3a24', 1.25); part('x', -9.6, 6.4, hw - .3); F('lamp', 8, -14.2, 0); F('lamp', 11.2, -14.2, 0); F('arm', 11, -10.4, -2.4, '#2a3a5a'); locker(5, -14.3, 0); counter(8.6, -4.6, 3.6, 0, '#2a3a4a', '#f4f2ec'); counter(8.4, -8.9, 3.2, 0, '#f0ece0', '#3a3e46'); F('stove', 10.8, -8.95, 0, '#b9bec4', '#c8641a', 0, 1.15); H.stove = [10.6, -7.6]; F('fridge', 4.75, -8.9, 0, '#b9bec4', '#c8a45a', 0, 1.15); table(8, -1.9, 2.6, 1, .76, '#5a3a24'); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { g.bx(7.1 + i * .9, 0, -1.9 + s * .8, .42, .48, .42, '#7a1f2a'); g.box(7.1 + i * .9, .8, -1.9 + s * .99, .42, .64, .06, '#7a1f2a'); } M.add('fur_chand', -8, h, -7.3, 1.3, 1.3, 1.3, 0, furCol(0, 0, 0)); bulb(8, -6.4, h - .12, .4); bulb(9.6, -12, h - .12, .4); art(4.1, 2.2, -11.8, 1.8, 1.3, Math.PI / 2, 0);
       /* out back: terrace and pool */ g.box(0, -1.6, -d - 5, 24, 3, 10, '#cfc7b4'); g.box(-3, -.05, -d - 5.4, 10, .06, 5, '#f4f1e8'); g.box(-3, .0, -d - 5.4, 9.2, .05, 4.2, '#2fb0d0', { glow: .35 }); for (let i = 0; i < 4; i++) g.box(-6 + i * 2, .03, -d - 5.4 + Math.sin(i * 2) * 1.2, 1.2, .01, .06, '#bff0ff', { glow: .5 }); H.pool = [-3, -d - 2.6]; for (const x of [4.4, 6, 7.6]) F('lounge', x, -d - 5.2, .1, '#1c2440', 0, '#a8845a', 1, -.05);
     }
-    const kit = { G, g, M, F, part, rug, table, counter, tv, art, bulb, shelf, locker, bed, w, d, h, hw, S }; if (H.fit) H.fit(kit); this.extra(H, kit);
+    const kit = { G, g, M, F, part, rug, table, counter, tv, art, bulb, shelf, locker, bed, w, d, h, hw, S }; if (H.fit) H.fit(kit); H.layoutMissing=[]; HomeFurniture.solve(H,S,pending,M); this.extra(H, kit);
     const m = M.mesh(MAT.shiny); if (m) G.add(m); G.add(g.mesh()); const L = new T3.PointLight('#ffe2b8', 9, Math.max(w, d) * 1.4, 1.2); L.position.set(id === 'glad' ? 0 : 0, h - .6, H.estate ? -5 : -d * .45); G.userData.L = L; G.position.y = H.fy; return G;
   }
 };
@@ -84,7 +132,20 @@ Object.assign(Home, {
   empty(H) { if (!H.G) return; disposeTree(H.G); H.G = null; H.C.forEach(rmCol); for (let i = FLOORS.length; i--;) if (FLOORS[i].H === H) FLOORS.splice(i, 1); },
   enter(H, q) { const G = Game; if (G.veh) Drive.off(); if (Steal.w) Steal.stop(1); const go = () => { this.fill(H); this.in = H; this.tour = !this.own(H.id); const p = this.W(H, H.door, -1.2); G.P.x = p.x; G.P.z = p.z; G.P.y = H.Y; G.P.vy = 0; G.P.yaw = H.P.ry; G.P.pitch = 0; G.save.chase = false; H.G.add(H.G.userData.L); if (Heat.n) { if (this.own(H.id) && !Heat.cops.some(c => c.eye && !c.bye)) Heat.clear('Home. Nobody followed you.', 'Shades down.'); } G.wd = 0; UI.toast(H.n, this.tour ? 'Look around. The bed isn’t yours yet.' : pick(['Home.', 'Shoes off.', 'Smells like you. Mostly good.']), 2.6); if (!this.tour) G.store(); }; if (q) go(); else UI.fade(go, `<small>${esc(H.hood)}</small>${esc(H.n)}`, .25); },
   leave(q) { const H = this.in, G = Game; if (!H) return; const go = () => { this.in = null; if (H.G) H.G.userData.L.removeFromParent(); const p = L2W(H.P, H.door, 1); G.toStreet(p.x, p.z, H.P.ry + Math.PI); }; if (q) go(); else UI.fade(go, '', .1); },
-  card(H) { const S = Game.save, own = this.own(H.id), P = PERKS.filter(p => p[0] <= H.tier).map(p => p[1]); UI.card(`<h2>${esc(H.n)}</h2><p class="lead">${esc(H.hood)} · ${$n(H.price)}</p><p>${esc(H.say)}</p><ul>${P.map(p => `<li>${esc(p)}</li>`).join('')}${H.slots ? `<li>Parking for ${H.slots} more ${H.slots > 1 ? 'cars' : 'car'}</li>` : ''}</ul><p class="dim">You have ${$n(S.cash)}.${S.homes.length ? ' Homes you aren’t living in get rented out and pay you every day.' : ''}</p><div class="row"><button class="big ${S.cash >= H.price ? '' : 'no'}" id="hb">Buy it</button><button id="hl">Look inside</button><button id="mx">Keep walking</button></div>`); $('mx').onclick = () => UI.card(null); $('hl').onclick = () => { UI.card(null); this.enter(H); }; $('hb').onclick = () => { if (own) return; if (S.cash < H.price) { Snd.play('bad'); UI.toast(`${$n(H.price)}. You have ${$n(S.cash)}.`, 'Rush jobs, races and missions pay best.', 3.4); return; } S.cash -= H.price; S.homes.push(H.id); UI.card(null); Snd.play('win'); UI.hud(); Game.store(); UI.toast('Home.', H.n + ' is yours.', 4); if (this.in !== H) this.enter(H); else this.tour = 0; }; },
+  card(H) {
+    const S=Game.save,own=this.own(H.id),P=PERKS.filter(p=>p[0]<=H.tier).map(p=>p[1]),left=S.cash-H.price;
+    UI.card(`<h2>${esc(H.n)}</h2><p class="lead">${esc(H.hood)} · ${$n(H.price)}</p><p>${esc(H.say)}</p><p><b>${Math.round(H.w*H.d)} m² modeled floor area</b> · ${H.slots||0} vehicle spaces · tier ${H.tier}</p><ul>${P.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><p>Balance: <b>${$n(S.cash)}</b><br>${own?'Already owned':left>=0?'After purchase: '+$n(left):'Still needed: '+$n(-left)}</p><div class="row">${own?'':`<button class="big" id="hb" ${left<0?'disabled':''}>Review purchase</button>`}<button id="hl">${own?'Enter home':'Tour for free'}</button><button id="mx">Close</button></div>`);
+    $('mx').onclick=()=>UI.card(null);$('hl').onclick=()=>{UI.card(null);if(this.in!==H)this.enter(H);};if(own)return;
+    $('hb').onclick=()=>{
+      UI.card(`<h2>Confirm purchase</h2><p>${esc(H.n)}</p><p>Price <b>${$n(H.price)}</b> · Remaining balance <b>${$n(Math.max(0,Game.save.cash-H.price))}</b></p><div class="row"><button class="big" id="buy-home">Buy home</button><button id="back-home">Back</button></div>`);
+      $('back-home').onclick=()=>this.card(H);
+      $('buy-home').onclick=()=>{
+        if(this.own(H.id))return;if(Game.save.cash<H.price){UI.toast('Not enough funds','Your balance changed.',3);this.card(H);return;}
+        Game.save.cash-=H.price;Game.save.homes.push(H.id);UI.card(null);Snd.play('win');UI.hud();UI.toast('Home.',H.n+' is yours.',4);
+        if(this.in!==H){Game.store();this.enter(H);}else{this.tour=0;if(this.redo)this.redo(H);Game.store();}
+      };
+    };
+  },
   day() { return Math.floor(Game.save.stats.time / 700); }, once(k) { const S = Game.save, u = S.hday || (S.hday = {}); if (u[k] === this.day()) return false; u[k] = this.day(); return true; },
   sleep(H) { const S = Game.save, T = [['Dawn', .27], ['Noon', .5], ['Golden hour', .7], ['Midnight', .98]]; UI.card(`<h2>Sleep till…</h2><p class="lead">You wake up with ${H.sleep >= 1 ? 'full' : Math.round(H.sleep * 100) + '%'} Health</p><div class="list">${T.map((t, i) => `<button data-i="${i}"><span>${t[0]}</span></button>`).join('')}</div><div class="row"><button id="mx">Not tired</button></div>`); $('mx').onclick = () => UI.card(null); $('card').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const t = T[+b.dataset.i]; UI.card(null); UI.fade(() => { W.day = t[1]; if (Dev.on && Dev.lock !== null) Dev.lock = t[1]; W.weather = Math.random() < .7 ? 'clear' : W.weather; S.hp = Math.max(S.hp, Game.maxHp() * H.sleep); if (H.tier >= 4) { Game.buff.speed = 150; } S.stats.time += 240; UI.hud(); Game.store(); UI.toast(t[0], H.tier >= 4 ? 'Slept like a rock. You’ve got fast feet for a while.' : H.tier > 1 ? 'Slept okay. Saved.' : 'You slept. The El did not. Saved.', 3.4); }, 'zzz', .9); }); },
   cab(all) { const S = Game.save, L = S.homes.filter(h => HOMES[h] !== this.in), st = all ? ENTS.filter(e => S.modes && e.st).filter((e, i, a) => a.findIndex(q => q.st.name === e.st.name) === i).sort((a, b) => a.st.name.localeCompare(b.st.name)) : []; UI.card(`<h2>Where to?</h2><div class="list">${L.map(h => `<button data-h="${h}"><span>${esc(HOMES[h].n)}</span><em>${esc(HOMES[h].hood)}</em></button>`).join('')}</div>${all ? `<div class="tr"><span>Any stop</span><select id="cb">${st.map((e, i) => `<option value="${ENTS.indexOf(e)}">${esc(e.st.name)}</option>`).join('')}</select><button id="cg">Go</button></div>` : ''}<div class="row"><button id="mx">Stay in</button></div>`); $('mx').onclick = () => UI.card(null); $('card').querySelectorAll('[data-h]').forEach(b => b.onclick = () => { UI.card(null); const H = HOMES[b.dataset.h]; UI.fade(() => { this.leave(1); const p = L2W(H.P, H.door, 1); Game.toStreet(p.x, p.z, H.P.ry); this.enter(H, 1); }, '<small>Cab’s here</small>' + esc(H.n), .4); }); if ($('cg')) $('cg').onclick = () => { const e = ENTS[+$('cb').value]; UI.card(null); UI.fade(() => { this.leave(1); Game.toStreet(e.x - Math.sin(e.ry) * 2.4, e.z - Math.cos(e.ry) * 2.4, e.ry); }, '<small>Cab’s here</small>' + esc(e.st.name), .4); }; },

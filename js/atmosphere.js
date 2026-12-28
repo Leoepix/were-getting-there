@@ -1,5 +1,5 @@
 /* atmosphere.js — bounded procedural city soundscape and occasional original
-   exploration score. No downloaded recordings, no per-actor audio graph. */
+   exploration score. Original generated ambience clips plus bounded procedural fallback; no per-actor audio graph. */
 'use strict';
 const Atmosphere=(()=>{
   const unit=n=>Math.max(0,Math.min(1,Number.isFinite(n)?n:0)),
@@ -25,7 +25,9 @@ const Atmosphere=(()=>{
     parkWalk:{name:'A Sunday in Fairmount',bpm:80,groove:'air',ch:[[48,55,60,64],[45,52,55,60],[41,48,53,57],[43,50,57,62]]}
   };
   Object.assign(Snd.songs,cues);
-  const cityKeys=new Set(['cc','old','fish','ind','campus']), quietKeys=new Set(['sub','stone','twin','ne','west']);
+  const cityKeys=new Set(['cc','old','fish','ind','campus']), quietKeys=new Set(['sub','line','stone','twin','ne','west']);
+  const urbanWeight={cc:1,old:.88,fish:.82,campus:.9,south:.72,north:.68,ind:.45,west:.55,yunk:.36,twin:.24,ne:.20,stone:.16,line:.09,sub:.07};
+  const urban=s=>unit(s.urban??urbanWeight[s.hood]??.25);
   function pool(s){
     if(s.weather==='rain')return ['rainGlass','nightWindow','railMiles'];
     if(s.night>.57)return ['nightWindow','marketLights','rainGlass'];
@@ -62,26 +64,26 @@ const Atmosphere=(()=>{
     return {gain:near*near,pan:Math.max(-.9,Math.min(.9,(dx*Math.cos(h)-dz*Math.sin(h))/Math.max(1,Math.hypot(dx,dz)))),d};
   }
   function levels(s){
-    // Multiple small layers rather than the previous single constant rumble.
-    const open=s.outdoor?(1-unit(s.underground)) : 0,night=unit(s.night),
-      city=cityKeys.has(s.hood),quiet=quietKeys.has(s.hood),
+    const open=s.outdoor?(1-unit(s.underground)):0,night=unit(s.night),u=urban(s),
       wet=s.weather==='rain'?1:0,snow=s.weather==='snow'?1:0,
       wind=unit(s.wind??.5),pressure=unit(s.density??0),people=unit(s.people??0);
-    const exterior=s.cabin?.30:1;
+    const exterior=s.cabin?.36:1, park=s.park?.24:1,
+      dayTraffic=.55+.45*(1-night), dayCrowd=.22+.78*(1-night);
     return {
-      wind:open*exterior*(.025+.045*wind+.035*wet+.028*snow)*(s.park?1.4:1),
-      road:open*exterior*(.018+.045*pressure+(city?.024:quiet?.006:.013))*(1-night*.47)*(s.park?.42:1),
+      wind:open*exterior*(.018+.025*wind+.025*wet+.025*snow)*(s.park?1.5:1),
+      road:open*exterior*(.035+.54*u+.23*pressure)*dayTraffic*park,
       rain:open*exterior*wet*(s.cabin?.13:.10),
       drops:open*wet*(s.cabin?.045:.018),
-      crowd:(open*(s.cabin?.23:1)*people*.085+(s.station?.02:0))*(1-night*.25),
+      crowd:(open*(s.cabin?.23:1)*(.30*u*u+.62*people)*park+(s.station?.13:0))*dayCrowd,
+      rail:(s.indoor?0:unit(s.rail??0))*(s.cabin?.36:1)*.30,
       room:s.indoor?.035:s.underground>.6?.024:0,
-      bird:open*(s.cabin?.20:1)*(1-night)*(!wet&&!snow?1:0)*(s.park?1:quiet?.6:.28),
-      night:open*(s.cabin?.18:1)*night*(1-wet)*(1-snow)*(s.park?.85:quiet?.46:.12)
+      bird:open*(s.cabin?.20:1)*(1-night)*(!wet&&!snow?1:0)*(s.park?1:quietKeys.has(s.hood)?.6:.28),
+      night:open*(s.cabin?.18:1)*night*(1-wet)*(1-snow)*(s.park?.85:quietKeys.has(s.hood)?.46:.12)
     };
   }
 
-  let graph=null, clock=0, sample=0, scene=null, birdIn=5, footIn=2, nightIn=8, roomIn=7, currentKey=null, bgGain=-1;
-  const zero={wind:0,road:0,rain:0,drops:0,crowd:0,room:0,bird:0,night:0};
+  let graph=null, clock=0, sample=0, scene=null, birdIn=5, footIn=2, nightIn=8, roomIn=7, railIn=4, hornIn=5, currentKey=null, bgGain=-1;
+  const zero={wind:0,road:0,rain:0,drops:0,crowd:0,rail:0,room:0,bird:0,night:0};
   function gain(c,parent,value=0){
     const g=c.createGain();g.gain.value=value;g.connect(parent);return g;
   }
@@ -95,7 +97,7 @@ const Atmosphere=(()=>{
   function build(c){
     if(graph?.c===c)return graph;
     disposeGraph();
-    const g={c,sources:[],nodes:[],layers:{},cars:[]};graph=g;
+    const g={c,sources:[],nodes:[],layers:{},cars:[],assets:{},urban:null};graph=g;
     const node=n=>(g.nodes.push(n),n);
     // Separate trim for ambience only; still routed through Sound/SFX master.
     g.master=node(gain(c,Snd.sfx,0));
@@ -130,18 +132,36 @@ const Atmosphere=(()=>{
       const f=node(c.createBiquadFilter());f.type=type;f.frequency.value=hz;f.Q.value=q;
       const a=node(gain(c,g.master,0));
       let p=null;if(c.createStereoPanner){p=node(c.createStereoPanner());p.pan.value=pan;f.connect(p);p.connect(a);}else f.connect(a);
-      s.connect(f);s.start(c.currentTime,range(0,Math.max(.001,buf.duration-.1)));g.sources.push(s);g.layers[name]={gain:a,filter:f,pan:p};return g.layers[name];
+      s.connect(f);s.start(c.currentTime,range(0,Math.max(.001,buf.duration-.1)));g.sources.push(s);g.layers[name]={gain:a,filter:f,pan:p,source:s,recorded:false};return g.layers[name];
     }
     loop('wind',b,'lowpass',520,.65,-.18);
-    loop('road',b,'lowpass',370,.55,.13);
+    loop('road',b,'lowpass',1300,.55,.13);
     loop('rain',Snd.noise,'highpass',2700,.55,.12);
     loop('drops',b,'bandpass',1150,.8,-.25);
-    loop('crowd',babble,'lowpass',1450,.6,.1);
+    loop('crowd',babble,'lowpass',2600,.6,.1);
+    loop('rail',b,'bandpass',560,.9,-.12);
     loop('room',b,'lowpass',280,.65);
     // Two reusable spatial traffic voices. Tire hiss tracks speed and distance,
     // with naturally moving stereo balance; no per-car oscillators or nodes.
     for(let i=0;i<2;i++)g.cars.push(loop('car'+i,b,'bandpass',380,.8));
     g.events=node(gain(c,g.master,1));
+    // Recorded original loops replace fallback sources only after successful
+    // decode. Audio still works offline, on an older server, or during loading.
+    if(typeof fetch==='function'&&typeof c.decodeAudioData==='function'){
+      const assets={road:'traffic-bed.mp3',crowd:'sidewalk-walla.mp3',rail:'rail-pass.mp3'};
+      for(const [key,file] of Object.entries(assets)){
+        fetch('audio/ambience/'+file).then(r=>{if(!r.ok)throw Error('ambient asset unavailable');return r.arrayBuffer();})
+          .then(bytes=>c.decodeAudioData(bytes)).then(buf=>{
+            if(graph!==g)return;g.assets[key]=buf;
+            if(key==='rail')return; // one-shot train events, not a continuous train
+            const layer=g.layers[key],src=c.createBufferSource();src.buffer=buf;src.loop=true;
+            src.connect(layer.filter);src.start(c.currentTime,range(0,Math.max(0,buf.duration-.1)));
+            const old=layer.source,at=g.sources.indexOf(old);try{old.stop();old.disconnect();}catch(_){}
+            if(at>=0)g.sources[at]=src;else g.sources.push(src);
+            layer.source=src;layer.recorded=true;
+          }).catch(()=>{});
+      }
+    }
     if(Snd.amb?.g)param(Snd.amb.g.gain,0,c.currentTime,.25);
     graph=g;return g;
   }
@@ -170,41 +190,61 @@ const Atmosphere=(()=>{
     const outdoor=(street&&!inside||transit)&&underground<.98;
     const hood=outdoor&&typeof hoodAt==='function'?(hoodAt(P.x,P.z)?.k||'sub'):'sub';
     const park=outdoor&&typeof isPark==='function'&&isPark(P.x,P.z);
-    const nearby=(list,r)=>list.filter(o=>o.r&&o.f>.25&&!o.out&&!o.rag&&Math.abs((o.y??P.y)-P.y)<3.5).map(o=>({o,...spatial(P,o,r)})).filter(a=>a.gain>0).sort((a,b)=>b.gain-a.gain);
+    const nearby=(list,r,height=8)=>list.filter(o=>o.r&&(o.f??1)>.15&&!o.out&&!o.rag&&Math.abs((o.y??P.y)-P.y)<height).map(o=>({o,...spatial(P,o,r)})).filter(a=>a.gain>0).sort((a,b)=>b.gain-a.gain);
     const traffic=typeof Cars!=='undefined'?[...(Cars.a||[])]:[];
     if(typeof Hail!=='undefined')for(const h of Hail.a||[])if(h.T&&h.T.car?.root){
       const q=h.T.car.root.position;traffic.push({x:q.x,y:q.y,z:q.z,r:true,f:1,v:h.T.v});
     }
-    const cars=outdoor&&underground<.35?nearby(traffic,52):[];
-    const peds=outdoor&&!cabin&&underground<.35&&typeof Peds!=='undefined'?nearby(Peds.a||[],26):[];
+    const cars=outdoor&&underground<.35?nearby(traffic,145,12):[];
+    const peds=outdoor&&underground<.35&&typeof Peds!=='undefined'?nearby(Peds.a||[],85,5):[];
+    // Real track geometry decides audibility; an underground track far below
+    // the street cannot sound like an elevated train passing overhead.
+    let rail=0,railPan=0;
+    if(!inside&&typeof nearTrack==='function'){
+      const t=nearTrack(P.x,P.z,95);
+      if(t&&Number.isFinite(t.y)){
+        const dy=t.y-P.y;
+        if(transit||dy>-5)rail=unit(1-Math.hypot(t.d,dy*.9)/95);
+      }
+    }
+    const trains=[Game.opp,Game.leaving,...(Game.svc||[]).map(q=>q.T)].filter(t=>t&&t!==Game.T&&t.line&&!t.line.street);
+    for(const t of trains){const q=t.car?.root?.position;if(q){
+      const sp=spatial(P,q,130);
+      if((transit||q.y>P.y-5)&&sp.gain>rail*.35){rail=Math.max(rail,sp.gain);railPan=sp.pan;}
+    }}
+    const localUrban=urban({hood});
+    if(graph)graph.urban=graph.urban===null?localUrban:lerp(graph.urban,localUrban,.10);
     const pressure=cars.reduce((v,c)=>v+c.gain,0),people=peds.reduce((v,c)=>v+c.gain,0);
     const weather=W.weather||'clear',night=unit(Math.max(0,(W.day>.76? (W.day-.76)/.16:W.day<.29?(.29-W.day)/.18:0)));
     return {P,transit,cabin,underground,outdoor,indoor:inside||m==='hub',station:m==='platform',hood,park,weather,night,theme:Snd.style,
-      wind:.5+.28*Math.sin(clock*.31)+.16*Math.sin(clock*.113),density:unit(pressure/1.8),people:unit(people/2.7),cars,peds};
+      wind:.5+.28*Math.sin(clock*.31)+.16*Math.sin(clock*.113),urban:graph?.urban??localUrban,density:unit(pressure/2.4),people:unit(people/2.3),rail,railPan,cars,peds};
   }
   function layers(s,l,silent){
-    const c=graph.c,t=c.currentTime,spoken=speech(),duck=spoken?.32:1,inside=s?.cabin;
+    const c=graph.c,t=c.currentTime,spoken=speech(),duck=spoken?.58:1,inside=s?.cabin;
     const trim=unit(Game.save.ambienceVol??DEFAULT);
     param(graph.master.gain,silent?0:trim*duck,t,silent?.07:.32);
-    for(const k of ['wind','road','rain','drops','crowd','room'])param(graph.layers[k].gain.gain,silent?0:l[k],t,.45);
+    for(const k of ['wind','road','rain','drops','crowd','room','rail']) {
+      const layer=graph.layers[k],boost=k==='road'?(layer.recorded?1.4:2.8):k==='crowd'?(layer.recorded?1.7:2.15):1;
+      param(layer.gain.gain,silent?0:l[k]*boost,t,k==='road'||k==='crowd'?1.2:.45);
+    }
     param(graph.layers.wind.filter.frequency,inside?280:400+430*(s?.wind||0),t,.6);
-    param(graph.layers.road.filter.frequency,inside?220:420+(s?.density||0)*290,t,.35);
+    param(graph.layers.road.filter.frequency,inside?660:1500+(s?.density||0)*1800,t,.35);
     param(graph.layers.rain.filter.frequency,inside?1050:2450,t,.5);
     // Vary the babble rather than playing a constant hiss.
-    param(graph.layers.crowd.filter.frequency,inside?620:1250+300*Math.sin(clock*.83),t,.35);
+    param(graph.layers.crowd.filter.frequency,inside?950:2500+450*Math.sin(clock*.83),t,.35);
     const voices=s?.cars||[];
     graph.cars.forEach((a,i)=>{
-      const v=voices[i],speed=Math.abs(v?.o.v||0),g1=v?unit(speed/14)*v.gain:0;
-      param(a.gain.gain,silent?0:g1*(inside?.023:.10),t,.18);
-      param(a.filter.frequency,inside?200:220+speed*32,t,.16);
+      const v=voices[i],speed=Math.abs(v?.o.v||0),g1=v?(.22+.78*unit(speed/14))*v.gain:0;
+      param(a.gain.gain,silent?0:g1*(inside?.15:.62),t,.18);
+      param(a.filter.frequency,inside?340:400+speed*60,t,.16);
       if(a.pan)param(a.pan.pan,v?.pan||0,t,.14);
     });
   }
-  function eventBus(pan){
+  function eventBus(pan,life=3000){
     const c=graph.c;if(!c.createStereoPanner)return graph.events;
     // One short effect bus per scheduled event; released after its last note.
     const p=c.createStereoPanner();p.pan.value=pan;p.connect(graph.events);
-    setTimeout(()=>{try{p.disconnect();}catch(_){}},3000);return p;
+    setTimeout(()=>{try{p.disconnect();}catch(_){}},life);return p;
   }
   function birds(s,l){
     const c=graph.c,t=c.currentTime,bus=eventBus(range(-.8,.8)),v=l.bird*.043;
@@ -220,9 +260,31 @@ const Atmosphere=(()=>{
     for(let i=0;i<5;i++)Snd.nz(.045,range(4200,6000),{at:t+i*.12,v:l.night*.021,q:7,a:.008,bus});
   }
   function pedestrian(s){
-    const p=s.peds.find(v=>v.d<11&&!v.o.st&&v.o.sp>.3);if(!p)return;
-    const bus=eventBus(p.pan),v=p.gain*.053;
+    const p=s.peds.find(v=>v.d<22&&!v.o.st&&(v.o.gv??v.o.sp??0)>.25);if(!p)return;
+    const bus=eventBus(p.pan),v=p.gain*.11;
     for(let i=0;i<3;i++)Snd.nz(.075,range(260,520),{at:graph.c.currentTime+i*.38,v,q:1.2,bus});
+  }
+  function trainPass(s,l){
+    if(l.rail<.025)return;
+    const c=graph.c,amp=l.rail*(s.cabin?.6:1),bus=eventBus(s.railPan||range(-.65,.65),Math.max(3000,(graph.assets.rail?.duration||0)*1000+500));
+    if(graph.assets.rail){
+      const src=c.createBufferSource(),a=gain(c,bus,amp*2.5);src.buffer=graph.assets.rail;src.connect(a);
+      src.onended=()=>{try{src.disconnect();a.disconnect();}catch(_){}};
+      src.start();return;
+    }
+    // Audible substitute: rolling wheel rumble, staggered flange clacks,
+    // and a receding metallic pitch sweep; no dependency on a recording.
+    for(let i=0;i<8;i++){
+      const at=c.currentTime+i*.32,v=amp*(.35+.65*Math.sin((i+1)*Math.PI/9));
+      Snd.nz(.29,180+i*45,{at,v:v*.9,q:.75,a:.04,bus});
+      Snd.nz(.09,980,{at:at+.08,v:v*.38,q:2,bus});
+    }
+    Snd.tone(320,1.15,{at:c.currentTime+.75,to:155,type:'triangle',v:amp*.25,a:.13,bus});
+  }
+  function farHorn(s,l){
+    if(l.road<.08)return;
+    const t=graph.c.currentTime,bus=eventBus(range(-.9,.9)),v=l.road*.11;
+    Snd.tone(355,.3,{at:t,v,type:'triangle',a:.045,bus});Snd.tone(448,.28,{at:t,v:v*.5,type:'triangle',a:.045,bus});
   }
   function passingRain(l){
     if(l.drops<=.001)return;
@@ -249,6 +311,8 @@ const Atmosphere=(()=>{
     if((birdIn-=dt)<=0){birdIn=range(5,16);if(l.bird>.05&&Math.random()<l.bird)birds(scene,l);}
     if((nightIn-=dt)<=0){nightIn=range(4,11);if(l.night>.08&&Math.random()<l.night)nightLife(l);}
     if((footIn-=dt)<=0){footIn=range(1.2,3.8);if(!scene.cabin&&scene.peds.length)pedestrian(scene);}
+    if((railIn-=dt)<=0){railIn=range(12,34);if(l.rail>.025)trainPass(scene,l);}
+    if((hornIn-=dt)<=0){hornIn=range(12,36);if(Math.random()<urban(scene)&&!graph.layers.road.recorded)farHorn(scene,l);}
     if((roomIn-=dt)<=0){roomIn=range(.45,2.1);passingRain(l);}
   }
   // Called only by the base soundtrack scheduler. Other score/beat buses remain
@@ -305,5 +369,5 @@ const Atmosphere=(()=>{
       const s=score.state,desc=s.phase==='music'?(cues[s.key]?.name||s.key):'Ambient only';
       for(const e of document.querySelectorAll('[data-atmosphere-status]')){const t=desc+' · '+Math.ceil(s.left)+'s';if(e.textContent!==t)e.textContent=t;}};
   }
-  return {director,levels,spatial,pool,tick,selection,render,request,rest,get state(){return score.state;},get graph(){return graph;}};
+  return {director,levels,spatial,pool,tick,selection,render,request,rest,get state(){return score.state;},get graph(){return graph;},get scene(){return scene;}};
 })();
