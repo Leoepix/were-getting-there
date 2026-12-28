@@ -1,0 +1,99 @@
+'use strict';
+const Loadout = {
+  names: { pretzel:'Pretzel', hoagie:'Hoagie', bat:'Slugger', whiz:'Whiz', chair:'Lawn chair', cannon:'Cannon' },
+  paths: {
+    pretzel:'M12 25C-6 19 10 -4 21 11L31 25M28 25C46 19 30 -4 19 11L9 25M9 24Q20 19 31 24',
+    hoagie:'M5 18L28 5Q38 2 36 14L12 27Q2 29 5 18M6 21L34 6M12 15L16 16M21 10L25 11',
+    bat:'M4 26L32 4Q39 2 36 9L4 26M3 24L6 28',
+    chair:'M6 4L12 17H32L12 27M13 17L31 27M9 11H30V16',
+    whiz:'M5 10H33V17H18L13 26H7L10 17H5ZM13 9V4H21V9M34 13H38',
+    cannon:'M3 8H32V19H3ZM34 5V22M10 20V25H16V20',
+    pistol:'M4 6H36V13H21V18H14L11 25H5L9 13H4ZM14 13H21',
+    revolver:'M5 9H14V6H21V9H38V12H21V16H13L9 24H4L9 13Z',
+    shotgun:'M2 14L13 10H39M2 19L14 13H30M2 14V19M20 15H29',
+    smg:'M5 9H32V15H24V25H20V15H14L11 22H7L9 15H5ZM33 11H38',
+    rifle:'M2 18L12 12H28L38 12M2 14L12 11M15 14L13 20M21 14V20H24V14M17 8H24',
+    ak47:'M2 17L10 12H30V10H37M2 12H10M14 14L12 20M19 14Q19 20 25 23L28 20L23 14',
+    m4:'M2 10V16L11 13H32M12 10H32M32 11H39M14 14L12 20M20 14L22 21H25L23 14M15 9V6H21V9',
+    barrett:'M2 16L10 12H39M2 12H24M11 8H21M16 8V11M24 13L29 21M14 14L12 19',
+    rocket:'M3 8L9 11H27V8L38 13L27 18V15H9L3 18ZM13 15V22',
+    flare:'M8 8H29V15H19L13 24H8L12 15H8ZM30 6V17'
+  },
+  icon(w) {
+    return `<svg aria-hidden="true" viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="${this.paths[w]}"/></svg>`;
+  },
+  name(w) { return GUN[w]?.n || this.names[w]; },
+  ammo(w) {
+    const s = Game.save;
+    if (w === 'whiz') return Math.ceil(s.whiz) + '%';
+    if (!GUN[w]) return '';
+    if (Arms.rl > 0 && Arms.rw === w) return 'Reloading';
+    return `${s.mag[w] || 0} / ${s.ammo[w] || 0}`;
+  },
+  hud() {
+    const w = Game.arms()[Game.wpn], el = $('loadout');
+    if (!w) return;
+    el.innerHTML = `${this.icon(w)}<strong>${this.ammo(w) || this.name(w)}</strong>${Inp.touch ? '' : '<kbd>Z</kbd>'}`;
+    el.title = this.name(w);
+  },
+  overview() {
+    const s = Game.save, t = s.stats, w = Game.arms()[Game.wpn];
+    const bars = [['Health', Math.ceil(s.hp), Game.maxHp()], ['Stamps', Game.count(), HUBS.length],
+      ['Photos', Object.keys(s.photos).length, SIGHTS.length]];
+    return `<section id="overview"><header>Player overview <b>$${Math.floor(s.cash).toLocaleString()}</b></header>
+      <div class="profile">${this.icon(w)}<strong>${this.name(w)}</strong> ${this.ammo(w)}</div>
+      ${bars.map(([label,n,max]) => `<div class="progress">${label}<i><u style="width:${100*clamp(n/max)}%"></u></i><b>${n} / ${max}</b></div>`).join('')}
+      <footer>${t.rides} rides · ${(t.dist/300).toFixed(1)} km · ${Math.floor(t.time/60)} min · Heat ${Heat.n} · ${s.ice} water ice</footer></section>`;
+  },
+  open() {
+    if (!Game.playing() || UI.fading || Game.cam || Game.veh) return;
+    const list = Game.arms(), count = list.length;
+    let cursor = Game.wpn;
+    UI.card(`<div id="wheel" role="group" aria-label="Weapons">
+      ${list.map((w,i) => {
+        const a = i * 2 * Math.PI / count;
+        return `<button aria-label="${this.name(w)}" style="left:${50+39*Math.sin(a)}%;top:${50-39*Math.cos(a)}%">${this.icon(w)}${i<10 ? '<small>'+(i+1)%10+'</small>' : ''}</button>`;
+      }).join('')}
+      <div id="choice"></div></div><button id="stow">Cancel${Inp.touch ? '' : ' · Esc'}</button>`);
+    const wheel = $('wheel'), buttons = [...wheel.querySelectorAll('button')];
+    const preview = i => {
+      cursor = i;
+      const w = list[i];
+      buttons.forEach((b,j) => b.classList.toggle('selected', j === i));
+      $('choice').innerHTML = `<small>${i === Game.wpn ? 'Equipped' : 'Equip'}</small>${this.icon(w)}<strong>${this.name(w)}</strong><b>${this.ammo(w)}</b>`;
+    };
+    const close = i => {
+      if (i != null) {
+        Game.wpn = i;
+        Game.wd = 2;
+        UI.weapons();
+        Snd.play('ui');
+      }
+      UI.card(null);
+    };
+    buttons.forEach((b,i) => {
+      b.onpointerenter = b.onfocus = () => preview(i);
+      b.onclick = () => close(i);
+    });
+    $('stow').onclick = () => close();
+    preview(cursor);
+    wheel.onwheel = e => {
+      e.preventDefault();
+      preview((cursor + Math.sign(e.deltaY) + count) % count);
+    };
+    wheel.handleKey = k => {
+      if ((k === 'enter' || k === ' ') && document.activeElement === $('stow')) return close();
+      if (k === 'escape' || k === 'z') close();
+      else if (k === 'enter' || k === ' ') close(cursor);
+      else if (/^[0-9]$/.test(k) && (+k || 10) <= count) close((+k || 10)-1);
+      else if (k.startsWith('arrow')) preview((cursor + (['arrowup','arrowleft'].includes(k) ? -1 : 1) + count) % count);
+    };
+  }
+};
+addEventListener('keydown', e => {
+  const wheel = $('wheel');
+  if (!wheel || e.metaKey || e.ctrlKey || e.key === 'Tab') return;
+  e.stopImmediatePropagation();
+  e.preventDefault();
+  if (!e.repeat) wheel.handleKey(e.key.toLowerCase());
+}, true);
