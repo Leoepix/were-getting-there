@@ -12,7 +12,7 @@ const Fix = {
     ['L', 1262, 1420, /^Market Street/],            // the El's portal ramp stands in the middle of Market Street at 45th
   ],
   run(index) {
-    if (typeof GRADE === 'undefined' || BAKE) return; this.index = index; this.stops(); this.ends(); this.benches(); this.partings(); this.gaps(); this.small(); this.scanRails(); this.under(); for (const m of this.medians) this.split(...m); this.redo(); this.aside(); this.redo(); this.shy(); this.redo(); this.byHand(); this.loops(); this.redo(); this.cross(); this.levels(); this.tour(); this.redo(); this.scanRails(); this.cross();
+    if (typeof GRADE === 'undefined' || BAKE) return; this.index = index; this.stops(); this.ends(); this.benches(); this.partings(); this.gaps(); this.small(); this.scanRails(); this.under(); for (const m of this.medians) this.split(...m); this.redo(); this.aside(); this.redo(); this.shy(); this.redo(); this.byHand(); this.loops(); this.redo(); this.cross(); this.levels(); this.tour(); this.redo(); Sub.settle(1); /* the railways first, so that streets meet them at their final heights */ this.scanRails(); this.cross();
   },
   /* the subway-surface trolleys use one pair of rails downtown and wherever two routes run on one street: a later route follows the earlier one exactly */
   trams(ids) { const R = ids.map(i => LN[i]).filter(Boolean); R.forEach((l, a) => { if (!a) return; for (const k of ['X', 'Z', 'Y', 'K', 'dup']) l[k] = l[k].slice();

@@ -8,7 +8,7 @@
 'use strict';
 const Sub = {
   log: [], HT: 5.25,
-  R: () => LIST.map(i => LN[i]).filter(l => l && l.K && l.rails && l.kind !== 'sky' && l.kind !== 'bullet' && !l.r),
+  R() { return LIST.map(i => LN[i]).filter(l => l && l.K && l.rails && l.kind !== 'sky' && l.kind !== 'bullet' && !l.r && !(this.early && l.kind === 'tram')); },
   at(l, x, z, a = 0, b = l.n) { let q = -1, bd = 1e9; for (let i = a; i < b; i++) { const d = Math.hypot(l.X[i] - x, l.Z[i] - z); if (d < bd) { bd = d; q = i; } } return q; },
   /* give a line a new course: points [x, z, y, kind], and its stations as [station, point number] */
   course(l, P, S) {
@@ -119,8 +119,8 @@ const Sub = {
   near(x, z, not, f) { const a = Math.floor(x / 16), b = Math.floor(z / 16); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of this.G.get((a + i) * 8192 + b + j) || []) if (q[0] !== not) f(q, Math.hypot(q[2] - x, q[3] - z)); },
   /* a few yards of a street route that the baked heights took for a bridge or a bank are street like the rest */
   bits() { for (const l of this.R()) if (l.kind === 'tram') for (let i = 1; i < l.n - 1; i++) if (l.K[i] !== 9 && l.K[i - 1] === 9) { let e = i; while (e < l.n - 1 && l.K[e] !== 9) e++; if (e - i <= 8 && e < l.n - 1) { l.K = l.K.slice(); l.Y = l.Y.slice(); const a = l.Y[i - 1], b = l.Y[e]; for (let k = i; k < e; k++) { l.K[k] = 9; l.Y[k] = lerp(a, b, (k - i + 1) / (e - i + 1)); } } i = e; } },
-  settle() {
-    this.bits(); this.marry(); this.part(); const R = this.R(); this.scan(1);
+  settle(early) {
+    this.early = early;    this.bits(); this.marry(); this.part(); const R = this.R(); this.scan(1);
     /* where two tunnels part, they are at one height for as long as a train in one is in the other's way */
     R.forEach((l, a) => { const pin = new Map(), ok = k => k === 2 || l.kind === 'tram' && k === 1; for (let i = 0; i < l.n; i++) { if (l.dup[i] || !ok(l.K[i])) continue; let b = null, bd = 1e9; const t = l.tan(i * DS), o = l.off(i * DS); this.near(l.X[i], l.Z[i], l, (q, d) => { if (R.indexOf(q[0]) < a && d < bd && d < o + q[0].off(q[1] * DS) + 3.6 && Math.abs(q[0].Y[q[1]] - l.Y[i]) < 3 && Math.abs(t.dot(q[0].tan(q[1] * DS))) > .75) { bd = d; b = q; } }); if (b) pin.set(i, b[0].Y[b[1]]); } if (!pin.size) return; const own = l.Y.slice(); for (const [i, y] of pin) l.Y[i] = y; for (const u of [1, -1]) for (let i = u > 0 ? 1 : l.n - 2; i > 0 && i < l.n - 1; i += u) if (!pin.has(i) && !l.dup[i] && ok(l.K[i]) && (pin.has(i - u) || Math.abs(l.Y[i - u] - own[i - u]) > .01)) { const g = Math.max(DS * .07, Math.abs(own[i] - own[i - u])); l.Y[i] = clamp(l.Y[i], l.Y[i - u] - g, l.Y[i - u] + g); } this.log.push([l.id, 'one height where it parts', pin.size]); });
     this.scan(); /* tunnels that cross: the lower one goes low enough. Platforms stay level. Nothing is ever raised, so this comes to rest */
@@ -130,7 +130,7 @@ const Sub = {
         if (!any) continue; const Y = l.Y, own = S0.get(l), g0 = DS * (l.kind === 'tram' ? .1 : .065); for (let i = 0; i < l.n; i++) if (C2[i] < Y[i] - .005) { Y[i] = C2[i]; moved++; } for (const u of [1, -1]) for (let i = u > 0 ? 1 : l.n - 2; i >= 0 && i < l.n; i += u) if (l.K[i] === 2) { const v = Y[i - u] + Math.max(g0, Math.abs(own[i] - own[i - u])); if (v < Y[i] - .005) Y[i] = v; } }
       this.follow(); if (!moved) break; if (round === 11) this.log.push(['tunnels did not settle', moved]); }
     this.ease(); this.follow(); this.sweep(); this.overs(); this.follow(); this.log.push(...why.values()); for (const l of R) { let n = 0; const a = S0.get(l); for (let i = 0; i < l.n; i++) if (Math.abs(a[i] - l.Y[i]) > .3) n++; if (n) this.log.push([l.id, 'tunnel moved', n * DS]); } this.scan();
-    for (const a of STOPS) if (!a.curb) a.twin = null; for (const a of STOPS) if (!a.curb) a.twin = STOPS.find(b => b.g < a.g && !b.curb && !b.twin && b.line.kind === a.line.kind && Math.hypot(b.x - a.x, b.z - a.z) < 9 && Math.abs(b.line.tan(b.s).dot(a.line.tan(a.s))) > .95) || null; this.touch(); lineMaps(); lineCuts();
+    for (const a of STOPS) if (!a.curb) a.twin = null; for (const a of STOPS) if (!a.curb) a.twin = STOPS.find(b => b.g < a.g && !b.curb && !b.twin && b.line.kind === a.line.kind && Math.hypot(b.x - a.x, b.z - a.z) < 9 && Math.abs(b.line.tan(b.s).dot(a.line.tan(a.s))) > .95) || null; this.touch(); lineMaps(); lineCuts(); this.early = 0;
   },
   /* which other lines' tunnels open into this one, and where: they have to be drawn together */
   touch() { const T = this.T = new Map(); for (const l of this.R()) for (let i = 0; i < l.n; i += 4) { if (l.K[i] !== 2) continue; const h = this.half(l, i * DS); this.near(l.X[i], l.Z[i], l.dup[i] ? null : l, (q, d) => { if (q[0] === l || d > h + q[4] || Math.abs(q[0].Y[q[1]] - l.Y[i]) > 4.6) return; let c = T.get(l); if (!c) T.set(l, c = new Map()); const k = Math.floor(i * DS / 96), v = q[0].id + '_' + Math.floor(q[1] * DS / 96); if (!c.has(k)) c.set(k, new Map()); c.get(k).set(v, [q[0], Math.floor(q[1] * DS / 96)]); }); } },
