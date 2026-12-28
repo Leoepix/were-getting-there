@@ -1,4 +1,4 @@
-/* real-fleet.js — original procedural PS2-style Philadelphia vehicles. Nose -Z.
+/* real-fleet.js — original procedural Philadelphia vehicles. Nose -Z.
    All prices and performance limits are gameplay tuning, not official specs. */
 'use strict';
 const RealFleet = (() => {
@@ -33,13 +33,28 @@ const RealFleet = (() => {
     corvette_c8:{rows:[[-2.32,.78,.40,.53,.88],[-2.12,.91,.55,.63,.86],[-1.67,.99,.72,.77,.75],[-1.37,.99,.78,.79,.73],[-.83,.91,.71,.73,.86],[-.15,.87,.67,.70,.88],[.48,.92,.76,.79,.88],[1.37,.99,.86,.88,.81],[1.94,.97,.81,.84,.91],[2.32,.84,.68,.77,.96]],cab:[[-1.06,.77,.75],[-.58,.65,1.19],[-.30,.62,1.23],[.28,.62,1.22],[.69,.73,1.07],[1.43,.79,.88]],pillars:[.46],doors:[-.70,.43],handles:[.32],sill:.15,roofBlack:true}
   };
   function sculptCar(id,d,lod,api){
+    const hero=lod===0;lod=lod===1;
     const {box,rod,ell,face,wheel}=api,{L,w,axle,radius:r}=d,p=bodyProfiles[id],suv=id==='trackhawk',c8=id==='corvette_c8',ch=id==='challenger20',charger=id==='charger20',alt=id==='altima18';
-    function sample(rows,z){if(z<=rows[0][0])return rows[0].slice(1);for(let i=1;i<rows.length;i++)if(z<=rows[i][0]){const a=rows[i-1],b=rows[i],t=(z-a[0])/(b[0]-a[0]);return a.slice(1).map((v,j)=>lerp(v,b[j+1],t));}return rows.at(-1).slice(1);}
+    function sample(rows,z){
+      if(z<=rows[0][0])return rows[0].slice(1);
+      for(let i=1;i<rows.length;i++)if(z<=rows[i][0]){
+        const a=rows[i-1],b=rows[i],h=b[0]-a[0],t=(z-a[0])/h;
+        return a.slice(1).map((v,j)=>{
+          const c=j+1,w=b[c],s=(w-v)/h;
+          if(lod||!s)return lerp(v,w,t);
+          // Shape-preserving cubic: no overshoot at fender/hood extrema.
+          const slope=(p,q)=>!p||!q||Math.sign(p)!==Math.sign(q)?0:2*p*q/(p+q);
+          const prev=rows[i-2],next=rows[i+1],m0=prev?slope((v-prev[c])/(a[0]-prev[0]),s):s,m1=next?slope(s,(next[c]-w)/(next[0]-b[0])):s;
+          return (2*t*t*t-3*t*t+1)*v+(t*t*t-2*t*t+t)*h*m0+(-2*t*t*t+3*t*t)*w+(t*t*t-t*t)*h*m1;
+        });
+      }
+      return rows.at(-1).slice(1);
+    }
     const at=z=>sample(p.rows,z),arch=r+(suv?.062:.04),span=Math.sqrt(arch*arch-(r-p.sill)**2);
     function low(z){let h=p.sill;for(const a of [-axle,axle]){const v=z-a;if(Math.abs(v)<span+1e-6)h=Math.max(h,r+Math.sqrt(Math.max(0,arch*arch-v*v)));}return h;}
     // Wheel wells continue below the centreline at either end of the arch.
     const opening=z=>{for(const a of [-axle,axle])if(Math.abs(z-a)<span-1e-5)return Math.min(at(z)[1]-.015,low(z));return p.sill;};
-    const zs=p.rows.map(q=>q[0]);for(const a of [-axle,axle]){const n=lod?8:16;for(let j=0;j<=n;j++){const t=-1+2*j/n;zs.push(a+t*span);}zs.push(a-span-.003,a+span+.003);}
+    const steps=hero?5:2,zs=p.rows.map(q=>q[0]);if(!lod)for(let i=1;i<p.rows.length;i++){const a=p.rows[i-1][0],b=p.rows[i][0];for(let j=1;j<steps;j++)zs.push(lerp(a,b,j/steps));}for(const a of [-axle,axle]){const n=lod?8:hero?32:16;for(let j=0;j<=n;j++){const t=-1+2*j/n;zs.push(a+t*span);}zs.push(a-span-.003,a+span+.003);}
     const rows=[...new Set(zs.map(v=>+v.toFixed(6)))].sort((a,b)=>a-b);
     const baseFactor=suv?.93:c8?.89:.92;
     function side(k,z,y,offset=0){const [W,H,T,F]=at(z),mid=H-.13;let x=y>=H?lerp(W,W*F,Math.min(1,(y-H)/Math.max(.001,T-H))):y>=mid?lerp(W*.992,W,(y-mid)/.13):lerp(W*baseFactor,W*.992,Math.max(0,(y-p.sill)/Math.max(.05,mid-p.sill)));return [k*(x+offset),y,z];}
@@ -52,7 +67,9 @@ const RealFleet = (() => {
         face(5,[side(k,z,lo),side(k,q,hi),[k*(V-.22),hi,q],[k*(W-.22),lo,z]],[0,-1,0]);
         if(lo>p.sill+.02&&hi>p.sill+.02){const tint=charger||suv?0:5;face(tint,[side(k,z,lo+.025,.007),side(k,q,hi+.025,.007),side(k,q,hi,.008),side(k,z,lo,.008)],[k,0,0]);}
       }
-      face(0,[[-W*F,T,z],[W*F,T,z],[V*G,U,q],[-V*G,U,q]],[0,1,0]);
+      const crown=(f,h)=>lod?0:.022*(1-f*f)*Math.min(1,Math.max(0,(h-.44)/.25));
+      const n=lod?1:hero?8:4;
+      for(let j=0;j<n;j++){const a=-1+2*j/n,b=-1+2*(j+1)/n;face(0,[[W*F*a,T+crown(a,T),z],[W*F*b,T+crown(b,T),z],[V*G*b,U+crown(b,U),q],[V*G*a,U+crown(a,U),q]],[0,1,0]);}
     }
     for(const z of [-L,L]){const [W,H,T,F]=at(z),Z=Math.sign(z);face(0,[[-W,H,z],[-W*F,T,z],[W*F,T,z],[W,H,z],[W*baseFactor,p.sill,z],[-W*baseFactor,p.sill,z]],[0,0,Z]);}
     box(5,0,p.sill+.015,0,w*1.44,.11,L*1.86);
@@ -62,13 +79,21 @@ const RealFleet = (() => {
     const top=(k,z,extra=0)=>{const [W,H]=ca(z);return [k*(W+extra),H,z];};
     for(let i=1;i<cz.length;i++){const z=cz[i-1],q=cz[i];let a=top(-1,z),b=top(1,z),c=top(1,q),e=top(-1,q);
       face(i===1||i===cz.length-1||(c8&&i===cz.length-2)?1:p.roofBlack?5:0,[a,b,c,e],[0,1,0]);
-      for(const k of [-1,1])face(0,[top(k,z),top(k,q),belt(k,q),belt(k,z)],[k,0,0]);
+
     }
     const splits=[start+.075,...p.pillars.flatMap(z=>[z-.035,z+.035]),end-(suv?.085:c8?.28:ch?.27:.22)].filter(z=>z>start&&z<end).sort((a,b)=>a-b);
-    function glass(k,z,t){const a=belt(k,z),b=top(k,z);return [lerp(a[0],b[0],t)+k*.012,lerp(a[1],b[1],t),z];}
+    function glass(k,z,t){const a=belt(k,z),b=top(k,z);return [lerp(a[0],b[0],t)+k*.003,lerp(a[1],b[1],t),z];}
+    // Partition the painted cab into real pillars, sills and glass instead of
+    // layering opaque painted polys underneath every window.
+    const windowRows=[...new Set([...cz,...splits])].sort((a,b)=>a-b);
     for(const k of [-1,1]){
-      for(let i=1;i<splits.length;i+=2){const a=splits[i-1],b=splits[i],sub=[a,...cz.filter(v=>v>a&&v<b),b];
-        for(let j=1;j<sub.length;j++){const z=sub[j-1],q=sub[j],l=.09,h=.93;face(1,[glass(k,z,h),glass(k,q,h),glass(k,q,l),glass(k,z,l)],[k,0,0]);}
+      for(let j=1;j<windowRows.length;j++){
+        const z=windowRows[j-1],q=windowRows[j],mid=(z+q)/2,window=splits.some((a,i)=>i%2===0&&mid>a&&mid<splits[i+1]);
+        if(window){
+          face(1,[glass(k,z,.93),glass(k,q,.93),glass(k,q,.09),glass(k,z,.09)],[k,0,0]);
+          face(0,[top(k,z),top(k,q),glass(k,q,.93),glass(k,z,.93)],[k,0,0]);
+          face(0,[glass(k,z,.09),glass(k,q,.09),belt(k,q),belt(k,z)],[k,0,0]);
+        }else face(0,[top(k,z),top(k,q),belt(k,q),belt(k,z)],[k,0,0]);
       }
       for(let i=1;i<cz.length;i++){const z=cz[i-1],q=cz[i];rod(alt?3:5,glass(k,z,.09),glass(k,q,.09),.009);rod(5,top(k,z),top(k,q),.013);}
       for(const z of p.doors){const [W,H,T]=at(z),y=Math.max(p.sill+.055,opening(z)+.008);if(y<H-.08)rod(5,side(k,z,H-.025,.006),side(k,z,y,.008),.005);}
@@ -157,8 +182,8 @@ const RealFleet = (() => {
     for(let i=1;i<seat.length;i++){const [z,W,H]=seat[i-1],[q,V,J]=seat[i];face(5,[[-W,H,z],[W,H,z],[V,J,q],[-V,J,q]],[0,1,0]);for(const k of [-1,1])face(5,[[k*W,H,z],[k*V,J,q],[k*V,J-.095,q],[k*W,H-.085,z]],[k,0,0]);}
     box(5,0,.86,-.34,.18,.07,.12);box(2,0,.70,.91,.15,.045,.045);
   }
-  function detail(id,lod=0){
-    const d=D[id],{L,w,kind,axle,radius:r}=d,body=newSlots(),wheels=[],legs=[],pipes=[];
+  function detail(id,quality=0){
+    const lod=quality===1,hero=quality===0,d=D[id],{L,w,kind,axle,radius:r}=d,body=newSlots(),wheels=[],legs=[],pipes=[];
     let a=body;
     const box=(s,x,y,z,W,H,Z,o)=>a[s].box(x,y,z,W,H,Z,'#fff',o);
     const ell=(s,x,y,z,W,H,Z,o)=>a[s].add(lod?'ico0':'sph',x,y,z,W,H,Z,'#fff',o);
@@ -166,16 +191,50 @@ const RealFleet = (() => {
     function face(s,p,dir){let v=p.map(x=>V3(...x)),n=V3().subVectors(v[1],v[0]).cross(V3().subVectors(v[2],v[0]));if(n.lengthSq()<1e-12)return;if(n.dot(V3(...dir))<0){v.reverse();n.negate();}n.normalize();const g=a[s],o=g.p.length/3;for(const x of v){g.p.push(...x.toArray());g.n.push(...n.toArray());}for(let j=1;j<v.length-1;j++)g.i.push(o,o+j,o+j+1);}
     function wheel(x,z,R,width,front,dirt=false){
       a=newSlots();const edge=x+(x<0?-1:1)*width*.5;
-      a[5].add(lod?'cyl':'cyl24',x,R,z,R,width,R,'#fff',{rz:Math.PI/2});
+      if(hero&&bodyProfiles[id]){
+        // Circumferential shoulder and crown, sidewall relief and recessed bead.
+        // A lathed ring avoids the squared-off cylinder silhouette.
+        const rings=[[-.5,.79],[-.51,.85],[-.50,.92],[-.43,.97],[-.30,.992],[-.19,1],[.19,1],[.30,.992],[.43,.97],[.50,.92],[.51,.85],[.5,.79],[-.5,.79]];
+        const g=a[5],n=64;
+        for(let j=0;j<rings.length-1;j++){
+          const [a0,r0]=rings[j],[a1,r1]=rings[j+1],dx=(a1-a0)*width,dr=(r1-r0)*R;
+          // Profile tangent cross circumferential tangent gives outer normal.
+          for(let k=0;k<n;k++){
+            const off=g.p.length/3;
+            for(const [a,r,t] of [[a0,r0,k],[a0,r0,k+1],[a1,r1,k+1],[a1,r1,k]]){
+              const theta=t*TAU/n,C=Math.cos(theta),S=Math.sin(theta),len=Math.hypot(dr,dx)||1;
+              g.p.push(x+a*width,R+r*R*C,z+r*R*S);g.n.push(-dr/len,dx/len*C,dx/len*S);
+            }
+            g.i.push(off,off+1,off+2,off,off+2,off+3);
+          }
+        }
+        // Fine tread grooves read under close chase lighting without geometry
+        // spikes. Two shoulders remain solid; dark narrow channels follow the tread.
+        for(let j=0;j<48;j++){const t=j*TAU/48;
+          for(const side of [-1,1])box(5,x+side*width*.15,R+R*.995*Math.cos(t),z+R*.995*Math.sin(t),width*.23,.009,.014,{rx:t,ry:side*.34});
+        }
+      }else a[5].add(lod?'cyl':'cyl24',x,R,z,R,width,R,'#fff',{rz:Math.PI/2});
       const rebuilt=!!bodyProfiles[id]||kind==='atv';
       if(rebuilt){
         const outer=dirt?.59:.80,inner=dirt?.48:.72,slot=id==='charger20'||id==='challenger20'||id==='trackhawk'?5:3;
-        a[3].add(lod?'cyl':'cyl24',x,R,z,R*outer,width+.010,R*outer,'#fff',{rz:Math.PI/2});
-        a[5].add(lod?'cyl':'cyl24',x,R,z,R*inner,width+.019,R*inner,'#fff',{rz:Math.PI/2});
+        if(hero&&bodyProfiles[id]){
+          // Open rim barrel and lip, not two solid discs masquerading as spokes.
+          const strips=[[-width*.5,outer,-width*.5,inner,3],[-width*.5,inner,width*.5,inner,5],[width*.5,inner,width*.5,outer,3],[width*.5,outer,-width*.5,outer,3]];
+          for(const [a0,r0,a1,r1,slot] of strips){
+            const g=a[slot],dx=a1-a0,dr=(r1-r0)*R,len=Math.hypot(dx,dr);
+            for(let j=0;j<48;j++){const off=g.p.length/3;for(const [u,v,t] of [[a0,r0,j],[a0,r0,j+1],[a1,r1,j+1],[a1,r1,j]]){const C=Math.cos(t*TAU/48),S=Math.sin(t*TAU/48);g.p.push(x+u,R+v*R*C,z+v*R*S);g.n.push(-dr/len,dx*C/len,dx*S/len);}g.i.push(off,off+1,off+2,off,off+2,off+3);}
+          }
+        }else{
+          a[3].add(lod?'cyl':'cyl24',x,R,z,R*outer,width+.010,R*outer,'#fff',{rz:Math.PI/2});
+          a[5].add(lod?'cyl':'cyl24',x,R,z,R*inner,width+.019,R*inner,'#fff',{rz:Math.PI/2});
+        }
         for(const side of [-1,1]){
           const xx=x+side*(width*.5+.014),spokes=lod?5:dirt?4:id==='altima18'?10:5;
           a[3].add('cyl',x+side*(width*.5+.010),R,z,R*.17,.024,R*.17,'#fff',{rz:Math.PI/2});
-          if(!dirt&&!lod)a[9].add('cyl',x+side*(width*.5-.018),R,z,R*.48,.012,R*.48,'#fff',{rz:Math.PI/2});
+          if(!dirt&&!lod){
+            a[3].add('cyl24',x+side*(width*.5-(hero?.09:.03)),R,z,R*.58,.014,R*.58,'#fff',{rz:Math.PI/2});
+            for(let j=0;j<5;j++){const t=j*TAU/5;a[7].add('cyl6',xx,R+R*.115*Math.cos(t),z+R*.115*Math.sin(t),.010,.019,.010,'#fff',{rz:Math.PI/2});}
+          }
           for(let j=0;j<spokes;j++){const t=j*TAU/spokes;for(const split of !lod&&!dirt&&id!=='altima18'?[-.10,.10]:[0]){
             const a=t+split,reach=R*(outer-.035);rod(slot===5?7:3,[xx,R+R*.11*Math.cos(t),z+R*.11*Math.sin(t)],[xx,R+reach*Math.cos(a),z+reach*Math.sin(a)],dirt?.021:.012);
           }}
@@ -191,7 +250,7 @@ const RealFleet = (() => {
       if(dirt&&!lod)for(let j=0;j<14;j++){const t=j*TAU/14;box(5,x,R+R*.98*Math.cos(t),z+R*.98*Math.sin(t),width*.95,.033,.075,{rx:t});}
       wheels.push({x,y:R,z,front,m:pack([a])});a=body;
     }
-    if(bodyProfiles[id]){sculptCar(id,d,lod,{box,ell,rod,face,wheel,pipes});}
+    if(bodyProfiles[id]){sculptCar(id,d,quality,{box,ell,rod,face,wheel,pipes});}
     else if(kind==='atv'){sculptATV(id,d,lod,{box,ell,rod,face,wheel});pipes.push([.24,.65,.85]);}
     else if(kind==='horse'){
       ell(0,0,1.02,.10,.34,.35,.82);ell(0,0,1.07,.63,.36,.35,.36);ell(0,0,1.10,-.48,.31,.36,.37);
@@ -219,11 +278,19 @@ const RealFleet = (() => {
       box(0,0,.54,.96,.69,.25,.82);box(2,0,.65,1.30,.48,.08,.07);box(5,0,.37,-L,.68,.24,.09);
     }else{throw Error('No fleet bodywork for '+id);}
 
-    const m=pack([body]);return {body:m,wheels,legs,pipes,full:join([m,...wheels.map(w=>w.m),...legs.map(w=>w.m)])};
+    const m=pack([body]);if(!lod&&bodyProfiles[id])smoothShell(m);
+    return {body:m,wheels,legs,pipes,full:join([m,...wheels.map(w=>w.m),...legs.map(w=>w.m)])};
+  }
+  function smoothShell(m){
+    const vertices=new Map(),n=m.n,original=n.slice();
+    for(let i=0;i<m.nv;i++){if(m.s[i]!==0&&m.s[i]!==1)continue;const k=m.s[i]+':'+[m.p[i*3],m.p[i*3+1],m.p[i*3+2]].map(v=>Math.round(v*10000)).join(',');if(!vertices.has(k))vertices.set(k,[]);vertices.get(k).push(i);}
+    for(const group of vertices.values())if(group.length>1)for(const i of group){
+      const a=i*3;let x=0,y=0,z=0;for(const j of group){const b=j*3;if(original[a]*original[b]+original[a+1]*original[b+1]+original[a+2]*original[b+2]<.82)continue;x+=original[b];y+=original[b+1];z+=original[b+2];}const l=Math.hypot(x,y,z);if(l){n[a]=x/l;n[a+1]=y/l;n[a+2]=z/l;}
+    }
   }
   function join(ms){let p=[],n=[],i=[],s=[];for(const m of ms){let o=p.length/3;for(const x of m.p)p.push(x);for(const x of m.n)n.push(x);for(const x of m.i)i.push(x+o);for(const x of m.s)s.push(x);}if(p.length/3>=65536)throw Error('Fleet combined vertex limit');return {p:new Float32Array(p),n:new Float32Array(n),i:new Uint16Array(i),s:new Uint8Array(s),nv:p.length/3};}
   const parts={};function install(){
-    for(const [id,d] of Object.entries(D)){let a=detail(id),b=detail(id,1);parts[id]=a;const prefix=MOTORS[id].ride?'ride_':'car_';KIT.m[prefix+id]=a.full;KIT.m[prefix+id+'1']=b.full;KIT.m['car_'+id]=a.full;KIT.m['car_'+id+'1']=b.full;CGEO[id]=[a.full,b.full].map(m=>fuse([{m,col:carCol}]));
+    for(const [id,d] of Object.entries(D)){let hero=detail(id),a=bodyProfiles[id]?detail(id,2):hero,b=detail(id,1);parts[id]=hero;const prefix=MOTORS[id].ride?'ride_':'car_';KIT.m[prefix+id]=a.full;KIT.m[prefix+id+'1']=b.full;KIT.m['car_'+id]=a.full;KIT.m['car_'+id+'1']=b.full;CGEO[id]=[a.full,b.full].map(m=>fuse([{m,col:carCol}]));
       if(['dirt','atv','trike'].includes(d.kind)){
         const rider=newSlots(),x=d.kind==='trike'?-.35:0,y=d.kind==='trike'?.60:.89,z=d.kind==='trike'?.30:.20;
         rider[5].add('sph',x,y+.27,z-.08,.18,.32,.14,'#fff',{rx:.23});
@@ -358,7 +425,7 @@ const RealFleet = (() => {
 })();
 for(const [id,d] of Object.entries(RealFleet.D)){
   const ride=['dirt','horse'].includes(d.kind),small=d.kind==='atv',trike=d.kind==='trike',horse=d.kind==='horse';
-  MOTORS[id]={n:d.name,s:d.short,k:id,t:['c8','suv'].includes(d.kind)?'l':'n',price:d.price,ride:ride?1:0,animal:horse,noRadio:ride||small,acc:d.acc,max:d.max,brk:d.brk,turn:d.turn,r:small?.64:ride?.46:d.w,eye:horse?1.93:ride?1.39:small?1.38:d.kind==='suv'?1.48:d.kind==='c8'?.97:1.13,L:d.L,slip:ride?.38:.45,tough:horse?1:small||ride?.65:1.3,cols:d.cols,say:horse?'A calm trail horse. Walk, trot and gallop; no motor required.':'Original low-poly '+d.short+' with its own handling profile.',road:d.mass?{mass:d.mass,torque:d.torque,red:d.red,wb:d.axle*2,radius:d.radius,drive:d.drive,grip:d.grip}:null,offroad:small,open:trike||small};
+  MOTORS[id]={n:d.name,s:d.short,k:id,t:['c8','suv'].includes(d.kind)?'l':'n',price:d.price,ride:ride?1:0,animal:horse,noRadio:ride||small,acc:d.acc,max:d.max,brk:d.brk,turn:d.turn,r:small?.64:ride?.46:d.w,eye:horse?1.93:ride?1.39:small?1.38:d.kind==='suv'?1.48:d.kind==='c8'?.97:1.13,L:d.L,slip:ride?.38:.45,tough:horse?1:small||ride?.65:1.3,cols:d.cols,say:horse?'A calm trail horse. Walk, trot and gallop; no motor required.':'Original '+d.short+' with its own handling profile.',road:d.mass?{mass:d.mass,torque:d.torque,red:d.red,wb:d.axle*2,radius:d.radius,drive:d.drive,grip:d.grip}:null,offroad:small,open:trike||small};
   K2M[id]=id;
 }
 {

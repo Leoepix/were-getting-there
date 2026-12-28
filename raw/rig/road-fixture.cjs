@@ -27,8 +27,9 @@ async function setup() {
   run(src('cars').split('/* models that come and go')[0]);
   run(src('city').split('\n').filter(line=>/^const COL |^function (addCol|rmCol|pushBox|collide|solidAt)\(/.test(line)).join('\n'));
   run(src('city').slice(src('city').indexOf('function collideLive('),src('city').indexOf('/* ---------------- pedestrians:')));
-  for (const f of ['rides6', 'drive-physics', 'm3', 'real-fleet', 'gravity', 'sandbox', 'coachwork', 'contact', 'impact']) run(src(f));
+  for (const f of ['rides6', 'drive-physics', 'm3', 'real-fleet', 'gravity', 'sandbox', 'coachwork', 'vehicle-realism', 'contact', 'impact']) run(src(f));
   await run('loadKit()');
   return run('({Game, Inp, Drive, MOTORS, CGEO, RealFleet, F80, disposeTree, V3, W, KIT, Phys, Folk, Hit, Impact, Coachwork, Contact, sb, addCol, rmCol, collide, collideLive, Sta, Cars, Hail, Wreck, whois, FX8})');
 }
 module.exports = setup;
+
