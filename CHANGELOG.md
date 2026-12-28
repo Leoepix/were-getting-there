@@ -4,6 +4,8 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+Play together: a small server puts friends in the same city, on foot or driving, with their names over their heads.
+
 Plays on a phone: its own picture setting, smaller panels, a Pause button, full screen on its side. If the phone is slow the game turns itself down further.
 
 A more realistic look everywhere: weathered walls, slab pavements, patched streets and worn paint, windows that mirror the block opposite, light rippling in the shallows, haze and shafts of sun, and land coloured from a real aerial photo.
