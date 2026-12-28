@@ -4,6 +4,8 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+Fixed: the recorded voices and the party sounds were silent when the game was started with PLAY.bat, because its server did not hand out those files.
+
 Voices. Dolores, Dot, Gridlock, your friends when you first meet them, and people on the street now have recorded voices that say what is written. Spoken announcements in Pause turns them off.
 
 The opening film no longer stops between shots. It starts with the El in trouble, a radio song builds behind a wall under it and drops out when Gridlock speaks, three of your friends say a line, and it ends on the exact spot where you start walking.
