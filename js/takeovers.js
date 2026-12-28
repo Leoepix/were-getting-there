@@ -9,26 +9,28 @@ const Takeovers = (() => {
   const stats=()=>{const s=Game.save;if(!s.takeover)s.takeover={best:0,eventBest:0,entered:0,wins:0};return s.takeover;};
   SAVE0_EXTRA.takeover={best:0,eventBest:0,entered:0,wins:0};
   if(!Game.save.takeover)Game.save.takeover={...SAVE0_EXTRA.takeover};
-  let timer=75,event=null,combo=null,hud=null,lastVenue=null,clock=0,skids=null,skidIndex=0,skidPrev=null,skidCar=null;
+  let timer=75,event=null,combo=null,hud=null,lastVenue=null,clock=0,skids=null,skidIndex=0,skidPrev=null,skidCar=null,devMessage='';
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
   const roadOK=r=>r&&!r.gone&&!r.ramp&&!r.bfb&&!r.xt&&r.c>=1&&r.c<=4&&r.w>=4.5&&r.len>12;
-  function candidates(P,roads=ROADS,nearest=roadAt,random=Math.random){
+  function candidates(P,roads=ROADS,nearest=roadAt,random=Math.random,closest=false){
     const out=[];
     // Look at endpoints of actual in-game roads and require a second crossing road.
     // Bounded random probe rather than rebuilding the city's generated road map.
     const nearby=[];
     for(const r of roads){if(!roadOK(r))continue;
-      for(const s of [0,r.len]){const p=r.pos(s);const d=dist(p,P);if(d<430&&d>24)nearby.push({r,s,x:p.x,z:p.z,d});}}
-    for(let n=0;n<Math.min(520,nearby.length);n++){
-      const k=n+Math.floor(random()*(nearby.length-n));[nearby[n],nearby[k]]=[nearby[k],nearby[n]];
+      for(const s of [0,r.len]){const p=r.pos(s);const d=dist(p,P);if(d<430&&(closest||d>24))nearby.push({r,s,x:p.x,z:p.z,d});}}
+    if(closest)nearby.sort((a,b)=>a.d-b.d);
+    for(let n=0;n<(closest?nearby.length:Math.min(520,nearby.length));n++){
+      if(!closest){const k=n+Math.floor(random()*(nearby.length-n));[nearby[n],nearby[k]]=[nearby[k],nearby[n]];}
       const a=nearby[n];if(!a||a.r.lifted(a.s))continue;
       const q=nearest(a.x,a.z,4.2,a.r.i);
       if(!q||q.d>1.8||!roadOK(q.r)||q.r===a.r||q.r.n===a.r.n||q.r.lifted(q.s))continue;
       if(Math.abs(Math.sin(a.r.ang(a.s)-q.r.ang(q.s)))<.57)continue;
       const rad=limit(Math.min(a.r.w,q.r.w)-.65,3.8,6.6);
-      if(out.some(e=>dist(e,a)<15)||lastVenue&&dist(lastVenue,a)<45)continue;
-      out.push({x:a.x,z:a.z,radius:rad,label:hoodAt(a.x,a.z).n||'Philadelphia'});
-      if(out.length>=24)break;
+      if(!closest&&(out.some(e=>dist(e,a)<15)||lastVenue&&dist(lastVenue,a)<45))continue;
+      const intersection=[a.r.n||'Unnamed road',q.r.n||'Unnamed road'].sort().join(' & ');
+      out.push({x:a.x,z:a.z,radius:rad,label:hoodAt(a.x,a.z).n||'Philadelphia',intersection});
+      if(!closest&&out.length>=24)break;
     }
     return out;
   }
@@ -137,13 +139,32 @@ const Takeovers = (() => {
     if(!hud){hud=document.createElement('div');hud.id='takeover-hud';hud.style.cssText='position:fixed;left:50%;top:17%;transform:translateX(-50%);z-index:8;pointer-events:none;background:#15191fe8;color:#f7e8d4;border:1px solid #c58b48;border-radius:8px;padding:7px 16px;font:600 15px Barlow,sans-serif;text-align:center;white-space:pre-line;box-shadow:0 2px 15px #0007';document.body.appendChild(hud);}
     hud.textContent=text;hud.style.display=text?'':'none';
   }
+  const busy=()=>!!(UI.open||UI.fading||Miss.on||Combat.on||Jobs.j||Home.in||typeof Under==='function'&&Under()||typeof Net!=='undefined'&&Net.id);
+  const devOn=()=>typeof Dev!=='undefined'&&!!Dev.on;
+  function devStatus(){
+    if(!devOn())return '';
+    return event?(event.active?'Active: ':'Gathering at: ')+event.intersection+' · '+event.label+' · '+Math.ceil(event.left)+'s remaining'+(devMessage?' — '+devMessage:''):devMessage||'No takeover active.';
+  }
   function start(force=false){
-    if(event||Game.mode!=='street'||typeof Net!=='undefined'&&Net.id)return false;
-    const P=Game.P,list=candidates(P);
-    if(!list.length){if(force)UI.toast('No open stunt circle nearby','Try a different neighborhood.',3);timer=25;return false;}
-    const nearby=list.filter(e=>dist(e,P)<170),valid=nearby.filter(e=>venueReady(e));
-    const pool=valid.length?valid:nearby.length?nearby:list,chosen=pool[Math.floor(Math.random()*pool.length)];
+    if(force&&!devOn())return false;
+    if(event){if(force)devMessage='End the current takeover first.';return false;}
+    if(Game.mode!=='street'||busy()){if(force)devMessage='Takeovers require free-roam outdoor solo play.';return false;}
+    const P=Game.P,list=candidates(P,ROADS,roadAt,Math.random,force);
+    let chosen;
+    if(force){
+      // Unlike random scheduling, test in distance order, including the
+      // intersection under the player and the last used venue.
+      devMessage='';
+      chosen=list.find(e=>venueReady(e));
+      if(!chosen){devMessage='No eligible intersection nearby. Move elsewhere and retry.';return false;}
+    }else{
+      if(!list.length){timer=25;return false;}
+      const nearby=list.filter(e=>dist(e,P)<170),valid=nearby.filter(e=>venueReady(e));
+      const pool=valid.length?valid:nearby.length?nearby:list;
+      chosen=pool[Math.floor(Math.random()*pool.length)];
+    }
     event={...chosen,left:duration,live:0,root:null,active:false,score:newCombo(),total:0,joined:false};
+    devMessage='';
     lastVenue=chosen;
     UI.toast('Takeover gathering',chosen.label+' · open your map for the stunt circle.',5);
     return true;
@@ -151,7 +172,7 @@ const Takeovers = (() => {
   function stop(reason='ended',reward=true){
     const e=event;if(!e)return;
     event=null;if(e.root)disposeTree(e.root);
-    timer=interval();hudText('');
+    devMessage='';timer=interval();hudText('');
     if(e.joined&&reward){const S=stats(),points=Math.floor(e.total);S.eventBest=Math.max(S.eventBest||0,points);
       const pay=Math.min(300,Math.floor(points/15));
       if(pay>0){S.wins=(S.wins||0)+1;Game.earn(pay,'Takeover stunt bonus',1);}
@@ -192,8 +213,7 @@ const Takeovers = (() => {
   function update(dt){
     if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.12);clock+=dt;
     const P=Game.P;
-    const busy=!!(UI.open||UI.fading||Miss.on||Combat.on||Jobs.j||Home.in||typeof Under==='function'&&Under()||typeof Net!=='undefined'&&Net.id);
-    if(busy){if(event&&!UI.open&&!UI.fading)stop('ended',false);hudText('');return;}
+    if(busy()){if(event&&!UI.open&&!UI.fading)stop('ended',false);hudText('');return;}
     driftTick(dt);
     if(!event){if((timer-=dt)<=0)start();return;}
     const e=event,d=dist(P,e);e.left-=dt;
@@ -208,11 +228,22 @@ const Takeovers = (() => {
     }else{e.score.quiet+=dt;if(e.score.quiet>1.1)e.score.streak=0;}
     if(d<42)hudText('TAKEOVER   '+Math.ceil(e.left)+'s\n'+Math.floor(e.total)+' pts  ×'+(1+Math.min(3,e.score.streak/4)).toFixed(1)+(inside?' · YOUR TURN':' · 56 spectators'));
   }
-  return {start,stop,update,trafficLimit,score,newCombo,candidates,venueReady,hideHUD:()=>{skidPrev=null;hudText('');},get active(){return event;},get timer(){return timer;}};
+  return {start,stop,update,trafficLimit,score,newCombo,candidates,venueReady,devStatus,hideHUD:()=>{skidPrev=null;hudText('');},get active(){return event;},get timer(){return timer;}};
 })();
 {
   const street=Game.street;Game.street=function(dt){street.call(this,dt);if(this.mode==='street')Takeovers.update(dt);};
   const step=Game.step;Game.step=function(dt){step.call(this,dt);if(this.mode!=='street'){if(Takeovers.active)Takeovers.stop('ended',false);Takeovers.hideHUD();}};
   const pins=cityPins;cityPins=function(all){const list=pins(all),e=Takeovers.active;return e?[...list,{k:'event',key:'takeover',name:'Takeover gathering',d:'Timed fictional stunt circle · '+Math.ceil(e.left)+' seconds remaining',x:e.x,z:e.z,b:'D',bg:'#e8a348',big:1}]:list;};
-  const sky=DevUI.sky;DevUI.sky=function(){return sky.call(this)+this.h('Drifting and takeovers')+this.seg([this.b('Spawn takeover now',()=>Takeovers.start(true)),this.b('End takeover',()=>Takeovers.stop('ended',false))]);};
+  const sky=DevUI.sky;DevUI.sky=function(){
+    const base=sky.call(this);if(!Dev.on)return base;
+    return base+this.h('Drifting and takeovers')+this.seg([
+      this.b('Start takeover at nearest intersection',()=>Takeovers.start(true)),
+      this.b('End takeover',()=>{if(Dev.on)Takeovers.stop('ended',false);})
+    ])+'<p data-takeover-status role="status">'+esc(Takeovers.devStatus())+'</p>';
+  };
+  const devStep=DevUI.step;DevUI.step=function(){
+    devStep.call(this);if(!Dev.on||!this.on)return;
+    const status=Takeovers.devStatus();
+    for(const el of document.querySelectorAll('[data-takeover-status]'))if(el.textContent!==status)el.textContent=status;
+  };
 }
