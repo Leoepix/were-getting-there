@@ -16,6 +16,8 @@ No good photo match, so not remodelled: Fishtown, the Italian Market (it keeps i
 
 Streets, tracks and bridge tags: (c) OpenStreetMap contributors, ODbL. Buildings and places: Overture Maps Foundation. Elevation: USGS 3D Elevation Program, public domain. No Google data.
 
+Ground colours (img/aerial.jpg, built by raw/air/fetch.py): USGS The National Map, Imagery Only, public domain.
+
 # Version 6 places
 Built from written descriptions. Four were then corrected against photos on Wikipedia (looked at only, none in the game): Media Theatre, Anthony Wayne Theater and Indian King Tavern (exterior photos in the Media, Wayne and Indian King Tavern articles), and the courthouse clock tower (an old postcard in the Delaware County Courthouse article, so it may not match today). A painting of Cliveden was also seen. The plaque texts in js/sights6.js use only facts from these pages or common history.
 - Delaware County Courthouse, Media Theatre: philadelphiaencyclopedia.org/locations/media-pennsylvania

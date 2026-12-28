@@ -38,8 +38,13 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - story8.js: `s8()` is the story save. `Story.threat()` 0 to 1 drives everything he sends. `BEATS` run once each, in order. `Radio.play([[who, text]])`. `Story.name(id)`/`known` hide names. bosses8.js: goons and the six lieutenants (`LTS`, `Lair`), `Haz` marks danger on the ground, `Bits` are timed things.
 - dungeon8.js: `Dungeon`, at x about 15000, y -40 and down; `Under()` is the dungeon, the vault or null, and the world functions (groundY, collide, solidAt, terr, roadAt, hoodAt) are wrapped for x > 14000. final8.js: the last fight, the choice, `Game.finale` (the first win over the El boss only cracks his shell). heist8.js: `BANKS`, `Vault` at x 17000. moto8.js: `Cut` (near misses, wheelies).
 - pins8.js (after map.js): `Disc` discovery, `PN(id)` a friend's name or ???, `cityPins`, map filters, `Ev8` street events. more8.js: the board at home, story page in the passport, graphics options, dev mode entries.
+- under9.js (after fixes.js): `Sub`, where the tunnels run. `lay()` lays courses and smooths curves, `grades()` holds heights by hand, `settle()` runs last: one height on shared track (`marry()`, `follow()`), room between tunnels (`overs()`), bridges over roads (`spans()`), then rebuilds the maps and cuts. `below(x,z)` and `roof(x,z)` say if a tunnel is under a spot; anything with a foundation must ask. New track fixes go here. `Bus8.detours()` holds bus routes changed by hand.
 - `Steal` stages: `lock`, `wire`, `crank`, and `tug` for a car with a driver. The first theft (`first()`) is easy. `pull` frees a boxed-in car.
 - guestModels.js, guestStage.js, guestFight.js and guestSet.js: the Chamounix Woods side story. GuestFight uses street combat and the Under() hooks at x 22000. Progress is in save.guest. Load t2.js, then run raw/rig/guest.js in a fresh test page to check the story and replay both sets.
+- phone.js (last): `Phone`, on when the main pointer is a finger and the short side is under 900 px. Sets `body.phone` (HUD layout at the end of game.css), the `phone` picture setting, full screen and the wake lock. `Gfx.L.phone` and `.lite` carry their own streaming grid (`grid`, read by `streamTiles`), pixel budget `px`, samples `aa`, shadow size `sh` and shadow interval `sf`; `Gfx.slow` steps down to `lite`.
+- The look, in gfx8.js: `d8v` reads noise from layer 9 of the texture stack; rim light and scattering are in `dress`, soot, streaks and mirrored glass in `wall`, shallows and caustics in `ground('water')`, fog, light shafts (`vf` steps through the shadow map) and the ACES curve in the final pass, fed by `Gfx.fog()`. The land takes its colour from `img/aerial.jpg` (`uAer`, same square as `MK`; rebuilt by `raw/air/fetch.py`). facadeMat has already replaced `emissivemap_fragment` and `color_fragment`, so hooks on those do nothing there.
+- net.js and server/: playing together. `Net` sends where you are ten times a second and draws the others; `server/server.js` (needs `ws`) serves the game files and passes positions around a room. Nothing else is shared: stamps, missions, traffic and police are each player's own. A vehicle travels as its `MOTORS` id, so a new one shows up for friends as soon as it is in `MOTORS`; an id a player's copy doesn't know is drawn as a person.
+- Adding cars, cops or other models: put a car in `MOTORS` with a `car_*` kit model facing -z, and it gets the look, theft, driving and multiplayer without more code. Anything with its own `MeshStandardMaterial` needs `Gfx.adopt(mesh, kind)` once. Plain `MeshBasicMaterial` will look flat beside the rest.
 - ui.js: `Inp.wants()` is the only rule for capturing the pointer. game.js, play.js, nav.js.
 
 World is 0.3 map scale in every direction including height, x east, z south, City Hall at the origin. Save key is `wgt` in localStorage; old saves must keep loading. New fields go in SAVE0_EXTRA.
@@ -65,6 +70,12 @@ Models: `blender --background --factory-startup --python raw/blender/build.py`.
 - raw/rig/devms.js: starts, finishes and resets every mission from the dev panel (set PART and FROM first).
 - raw/rig: runs all of this headless in the cloud, with its own README and the 4.5 checks (steep streets, tight crossings, traffic against parked cars, live rides).
 - A hidden browser tab gets no animation frames: drive the game with `Game.step(dt)`.
+
+## State (2026-12-28, SEPTA tunnels)
+- Old clip scans skipped tunnels, so their "deep hits" figures for version 8.5 and before leave the worst out. With tunnels included: 5,674 distinct deep spots in 8.5, 607 now (bus 235, car 199, Regional Rail 77, metro 53, trolley 43); samples deep in something in tunnels 3,504, now 4.
+- Checked by script on the version merged with the sandbox update: the clip scan and all 170 lines ridden (ride.js). Before that merge only: pictures inside the tunnels, 123 of 131 dev-menu missions (the other 8, seven street events and dungeon level 7, fail that test in 8.5 too), saves made in 8.5, walking access to 492 rail and trolley stops (seven D1/D2 stops have no mapped street, as before), draw calls level with 8.5.
+- Known: L1 OWL at (484,-76); bus 450 at Woodhaven Road, 110 at Media Bypass, 27 at Vine Street; the Fox Chase wall at (1572,-3309); 84 of 4,311 bus stops with a pole or shelter a bus brushes; Regional Rail pantographs reach through the tunnel ceiling; short steep steps of up to 0.6 where T4, T5 and the Airport Line change track.
+- Not repeated: full playthrough, SEPTA+. Not tried by a person or on a real graphics card.
 
 ## State (2026-12-28, version 8.5)
 - Checked by script: every landmark flood-filled on foot (`raw/rig/innwalk.js`), entered from the street, its task finished and left again (`innsig.js`); all ten jobs played (`jobbot.js`); every mission in the dev menu started, finished and reset (`devms.js`); 14 seconds on every line in `LN`; the last act in one run from the door to the parade (`dgrun.js`, player can't die); an older save.
@@ -110,6 +121,13 @@ Known and not done:
 - Speed of 4.5 was compared with version 4 on a software renderer only: 1 to 10% slower at most spots, about 37% at City Hall, which is far more detailed now. It has not been measured on a real graphics card.
 - No human playthrough yet; not tried on a real phone.
 - Atlantic City is a separate scene, not part of the open world.
+
+## Gravity, hitboxes and the sandbox (branch sella-update-2)
+- `js/gravity.js` `Phys`: `Phys.g` is the only gravity (base 13; the sandbox slider scales it). Use `Phys.g`/`Phys.k` for anything new that falls. `Phys.piece(mesh, x, y, z, {...})` throws a loose lump, `Folk.body` a person. Fixed 1/60 s steps, at most five a frame.
+- `js/sandbox.js`: `Hit` (person = head/chest/legs, car = body/cabin/wheels; damage only, walking still uses `COL`), `Folk` (people on the street), `Boom` (explosions, rockets, car wrecks), `Wreck` (breaking the baked city: triangles are dropped from the tile's meshes, and city blocks, which are instanced boxes, are hidden), `Sand`/`PUT` (placeable things and the menu). Test destruction by raycasting for what is still standing, not by the `gone` flag.
+- Only `lot`, `prop` and `car` solids break. `place`, `mark`, `tower`, rails and bridges only chip, so missions can't be locked out. Broken things last until reload or "Repair the city"; placed things are saved in `save.sb`.
+- `js/law.js`: officers on foot and `Law.crime(n, why)`. New cop models: change `Law.mesh`. New traffic cars get hitboxes from `Hit.carParts` by themselves.
+- Known: another player in multiplayer does not see your damage, explosions or placed things, and players can't hurt each other.
 
 ## Working rules
 - Work on a branch and open a pull request; see CONTRIBUTING.md.
