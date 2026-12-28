@@ -12,7 +12,7 @@ The sandbox. Press O on the street (or Pause, then Sandbox) to put down ramps, w
 
 One gravity for everything: you, cars, bikes, bodies, wreckage and sparks. Cars are faster, have a boost on Shift (Dodge on a phone), leave the ground properly, and pay a little for air time.
 
-People can be hurt. Everyone on the street has a head, a chest and legs, and it matters which one you hit. One star and the police try to stop you; two or more and officers get out and shoot, and they can kill you.
+People can be hurt. Everyone on the street has a head, a chest and legs, and it matters which one you hit. One star and the police try to stop you; two or more and officers get out and shoot, and two or three seconds in the open is enough to kill you.
 
 New guns at Delco Sporting Goods: AK-47, M4A4, Barrett .50 with a scope, and a rocket launcher.
 
@@ -20,7 +20,7 @@ Things break. Cars have a body, a cabin and wheels to hit, and blow up. Trees, p
 
 Play together: a small server puts friends in the same city, on foot or driving, with their names over their heads.
 
-Plays on a phone: its own picture setting, smaller panels, a Pause button, full screen on its side. If the phone is slow the game turns itself down further.
+Plays on a phone: its own picture setting, smaller panels, a Pause button, full screen on its side. On an iPhone, open it in Safari and use Share, Add to Home Screen for full screen; sound comes back after a call. If the phone is slow the game turns itself down further.
 
 A more realistic look everywhere: weathered walls, slab pavements, patched streets and worn paint, windows that mirror the block opposite, light rippling in the shallows, haze and shafts of sun, and land coloured from a real aerial photo.
 
