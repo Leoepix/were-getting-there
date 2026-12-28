@@ -116,7 +116,7 @@ input[type=range]{accent-color:var(--gold)}.lab{display:grid;grid-template-colum
 .opts select{font:600 15px var(--f,Arial,sans-serif);padding:7px 10px;border-radius:6px;background:#2a3040;color:#fff;border:1px solid #475069}
 
 /* ---- phones (body.phone, set by js/phone.js): small panels round the edges, nothing on top of anything else ---- */
-#b-p{display:none}
+#b-p,#b-r{display:none}
 .phone{--sl:max(10px,env(safe-area-inset-left));--sr:max(10px,env(safe-area-inset-right));--sb:max(10px,env(safe-area-inset-bottom));--st:max(8px,env(safe-area-inset-top))}
 .phone #vitals{left:var(--sl);top:var(--st);min-width:0;padding:6px 10px;background:rgba(16,19,26,.58)}
 .phone .row1{font-size:14px;gap:8px}.phone #hp{height:9px}.phone #vitals .lab{display:block;margin:0;font-size:14px}.phone #vitals .row2{font-size:13px;margin-top:4px;gap:8px}.phone #cash{font-size:17px}
@@ -127,6 +127,7 @@ input[type=range]{accent-color:var(--gold)}.lab{display:grid;grid-template-colum
 .phone.touch #tb{right:var(--sr);bottom:var(--sb);left:auto;transform:none;grid-template-columns:repeat(5,56px);gap:6px}.phone.touch #tb button{height:46px;font-size:15px;background:rgba(20,24,32,.55)}
 .phone.touch:not(.modal) #b-p{display:block;position:fixed;z-index:4;left:50%;top:var(--st);transform:translateX(-50%);padding:8px 14px;font-size:15px;background:rgba(20,24,32,.55)}
 body.phone:has(#menu:not(.off)) #b-p{display:none}
+.touch.incar:not(.modal) #b-r{display:block;position:fixed;z-index:4;left:50%;top:calc(var(--st,8px) + 46px);transform:translateX(-50%);padding:8px 14px;font-size:15px;background:rgba(20,24,32,.55)}
 .phone #prompt{font-size:18px;padding:6px 13px}
 .phone .sheet{padding:16px 18px;overscroll-behavior:contain;touch-action:pan-y}.phone .sheet h2{font-size:26px}
 @media(orientation:portrait){.phone #vitals{top:calc(var(--st) + 46px)}.phone #goal{top:calc(var(--st) + 104px);max-width:calc(100vw - 130px)}.phone.touch #strip{top:calc(var(--st) + 198px);right:auto;left:var(--sl);max-width:calc(100vw - 130px)}.phone.touch #mm{top:calc(var(--st) + 104px)}.phone.touch #tb{right:50%;transform:translateX(50%)}}

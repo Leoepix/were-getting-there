@@ -21,3 +21,6 @@ if (Phone.on) {
   const g = Game.begin; Game.begin = function (c) { Phone.full(); g.call(this, c); const S = this.save; if (S.gfxA && S.gfx !== 'phone' && S.gfx !== 'lite') { S.gfx = 'phone'; Gfx.set('phone', 1); } };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Phone.lock) Phone.wake(); });
 }
+/* any touch screen: a Radio button while you are in a car */
+$('b-r').addEventListener('touchstart', e => { CarRadio.openMenu(); e.preventDefault(); e.stopPropagation(); });
+{ const s = Game.step; Game.step = function (dt) { s.call(this, dt); const c = !!(this.veh && this.veh.type === 'car' && this.mode === 'street'); if (c !== Phone.car) document.body.classList.toggle('incar', Phone.car = c); }; }
