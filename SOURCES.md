@@ -97,3 +97,12 @@ The Leor and CJ rigs in js/guestModels.js use proportions and outfit details fro
 ## Additional activities
 
 [Friends' Central School directions](https://www.friendscentral.org/about/directions) locates the City Avenue campus. The game uses an original, simplified building and library activity. Switchback Apartments, the Velvet Room, Pulse and Heavy Rotation are fictional.
+
+## Airport and reading locations
+- SEPTA Airport Line official route/stops/transfers: https://schedules.septa.org/current/AIR.pdf — reuses existing game track and adds the absent Terminal B platform at an interpolated game-scale position.
+- PHL passenger terminal and ground transportation guide: https://www.phl.org/about/accessibility/ground-transportation
+- PHL public airport overview and terminal configuration: https://www.phl.org/drupalbin/media/airportrevenuerefundingbondsseries2025a-bweb_compressed_0.pdf
+- Free Library Parkway Central: https://libwww.freelibrary.org/locations/parkway-central-library
+- Free Library Fishtown: https://libwww.freelibrary.org/locations/fishtown-community-library
+- Head House Books: https://headhousebooks.com/contact-us
+- Buildings and interiors are stylized original game models, not reproductions of real interiors; West Philly Book Nook is fictional. All Friends stories are original in-game fiction. Aircraft are ambient scenery, not a real-time flight simulator.
