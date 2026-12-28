@@ -18,6 +18,7 @@ const fwd=RoadDrive.state(RoadDrive.config({k:'sedan',acc:8,max:25},'commuter'))
 assert(!fwd.donut,'front-drive cannot rear-power donut');
 const coast=RoadDrive.state(p,0,16);rollStep(coast,{gas:0,brake:0,steer:0,hand:false},1);assert(Math.abs(coast.slipAngle)<.001);
 const SAVE0_EXTRA={},Game={mode:'street',P:{x:0,y:0,z:0},save:{},street(){},step(){},earn(){},store(){}};
+const Contact={runners:new Set()};
 const W={city:new T3.Group()},UI={toast(){},open:false},Miss={},Combat={},Jobs={},Home={},Net={id:0},Cars={a:[]};
 const document={body:{appendChild(){}},createElement(){return {style:{},textContent:''}}};
 const MOTORS={bmw_m3_f80:{k:'bmw_m3_f80',cols:['#fff']}},CGEO={bmw_m3_f80:[{}]};
@@ -53,10 +54,11 @@ assert.equal(e.x,60);assert.equal(e.z,0);assert.equal(e.intersection,'A & B');
 assert(Takeovers.devStatus().includes('A & B'));assert(DevUI.sky().includes('A &amp; B'));
 Dev.on=0;assert.equal(Takeovers.devStatus(),'');assert(!DevUI.sky().includes('A &amp; B'));Dev.on=1;
 assert(!Takeovers.start(true),'cannot replace ongoing event');Game.P.x=e.x+8;Game.P.z=e.z;Takeovers.update(.05);
-assert(e.active);assert.equal(e.crowd.reduce((n,b)=>n+b.people.length,0),56);assert.equal(e.cars.length,2);assert.equal(cityPins().length,1);
+assert(e.active);assert.equal(e.crowd.reduce((n,b)=>n+b.people.length,0),56);assert.equal(e.cars.length,2);assert.equal(Contact.runners.size,2);assert.equal(cityPins().length,1);
 // Approach and leave the crowd. Every spectator should be in just one visible batch.
 for(const dx of [8,24,50,0]){
   Game.P.x=e.x+dx;Takeovers.update(.05);
+  assert(e.cars.every(c=>c.m.visible),'approaching never hides either car');
   const counts=[0,0];
   for(const m of e.root.children)if(m.isInstancedMesh&&m.visible)counts[m.geometry.userData.lod]+=m.count;
   assert.equal(counts[0]+counts[1],56);
@@ -66,7 +68,7 @@ for(const dx of [8,24,50,0]){
 const approaching={r:ROADS[0],f:1,x:e.x,z:e.z-20,a:0},departing={...approaching,a:Math.PI};
 assert(Takeovers.trafficLimit(approaching,12)<12);assert.equal(Takeovers.trafficLimit(departing,12),12);
 Game.veh={type:'car',rd:donut,v:3};Game.P.x=e.x;Game.P.z=e.z;for(let i=0;i<75;i++)Takeovers.update(1/75);assert(e.total>0&&e.joined);
-Takeovers.stop('ended',false);assert.equal(W.city.children.length,0);assert.equal(cityPins().length,0);assert(!Takeovers.active);
+Takeovers.stop('ended',false);assert.equal(W.city.children.length,0);assert.equal(Contact.runners.size,0);assert.equal(cityPins().length,0);assert(!Takeovers.active);
 assert(Takeovers.start(true),'manual start can reuse the nearest intersection');Takeovers.stop('ended',false);
 Game.P.x=1000;assert(!Takeovers.start(true),'no nearby venue');assert(Takeovers.devStatus().includes('No eligible intersection'));
 Net.id=1;assert(!Takeovers.start(true),'solo scheduling only');

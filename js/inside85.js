@@ -92,7 +92,11 @@ class Rooms {
   sign(t, x, y, z, ry, w, h, o = {}) { const p = panel(signTex(t, { center: true, w: Math.round(Math.min(1024, 128 * w / h)), h: 128, bg: '#1b2a24', ink: '#f2e6c4', ...o }), w, h, o.glow === undefined ? .55 : o.glow); p.position.set(x, y, z); p.rotation.y = ry; this.G.add(p); return p; }
   pic(x, y, z, ry, w, h, draw, o = {}) { const p = panel(canvasTex(o.px || 192, Math.round((o.px || 192) * h / w), draw), w, h, o.glow === undefined ? .3 : o.glow); p.position.set(x + Math.sin(ry) * .05, y, z + Math.cos(ry) * .05); p.rotation.y = ry; this.G.add(p); if (!o.bare) this.m('i_frame', x - Math.sin(ry) * .06, y, z - Math.cos(ry) * .06, ry, [w / 1.0 * 1.0, h / 1.3, 1], o.frame ? s => s === 0 ? ['#1a1714'] : [o.frame] : s => s === 0 ? ['#1a1714'] : propCol(s)); return p; }
   use(x, z, r, t, f, o = {}) { const q = { x: IX + x, z, r, t, f, y: o.y || 0, off: o.off, pr: o.pr, out: o.out }; this.I.th.push(q); return q; }
-  exit(x = 0, z = -1, t = 'Walk out', to) { this.use(x, z, 2, t, () => this.I.leave(null, typeof to === 'function' ? to() : to), { out: 1 }); }
+  exit(x = 0, z = -1, t = 'Walk out', to) { this.use(x, z, 2, t, () => this.I.leave(null, typeof to === 'function' ? to() : to), { out: 1 });
+    // Two-sided exit sign and flush illuminated threshold, never a new wall.
+    this.sign('EXIT',x,2.65,z,0,1.35,.38,{bg:'#135b35',ink:'#fff',glow:1});
+    this.sign('EXIT',x,2.65,z,Math.PI,1.35,.38,{bg:'#135b35',ink:'#fff',glow:1});
+    this.g.box(x,.035,z,1.7,.045,.12,'#7edba7',{glow:.8}); }
   /* a brass plaque on a post, or on the wall when post is 0 */
   plaque(id, x, z, ry, t, body, o = {}) { const y = o.y || 0; if (o.wall) { this.g.box(x, y + 1.55, z, .9, .6, .05, '#b08d3a', { ry }); this.g.box(x + Math.sin(ry) * .03, y + 1.55, z + Math.cos(ry) * .03, .78, .48, .04, '#2b2a26', { ry }); } else { this.g.bx(x, y, z, .08, 1.05, .08, '#5a5248'); this.g.box(x, y + 1.12, z, .8, .06, .5, '#b08d3a', { ry, rx: .5 }); this.g.box(x, y + 1.155, z + .01, .7, .05, .42, '#2b2a26', { ry, rx: .5 }); this.hit(x, z, .2, .2, 0, { low: 1, y0: y, y1: y + 1.2 }); } this.use(x + (o.wall ? Math.sin(ry) * .8 : 0), z + (o.wall ? Math.cos(ry) * .8 : 0), 1.6, 'Read: ' + t, () => this.I.read(id, t, body), { y }); }
   /* somebody standing there. With lines, you can talk to them */
