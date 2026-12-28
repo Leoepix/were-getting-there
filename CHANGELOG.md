@@ -4,6 +4,10 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+SEPTA rebuilt under the city. Trains and trolleys no longer go through walls, up tracks that should not be there, or into each other's tunnels. The El, the Broad Street lines, the trolleys, PATCO and Regional Rail each have their own tunnel again, platforms fit their trains, and curves are gentler. Tunnels stay whole near their ends, and the ground, cellars and foundations stay out of them.
+
+Above ground, far fewer buses, trolleys and cars cut into things: about nine in ten of the places found are gone. Buses 38, 124 and 125 take streets that really connect. T3's stops on Chester Avenue are back at their own corners.
+
 The sandbox. Press O on the street (or Pause, then Sandbox) to put down ramps, walls, trampolines, crates, cones and fuel barrels, take any car or gun, change gravity, show hitboxes, and repair the city. What you build is saved.
 
 One gravity for everything: you, cars, bikes, bodies, wreckage and sparks. Cars are faster, have a boost on Shift (Dodge on a phone), leave the ground properly, and pay a little for air time.

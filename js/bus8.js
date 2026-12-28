@@ -7,11 +7,32 @@ const Bus8 = {
   poles: new Map(), n: 0,
   build() {
     const base = { shell: '#f1f2f2', wall: '#eceeed', seat: '#2f5fa8', floor: '#474b52', trim: '#c3c9cc' };
+    this.detours();
     for (const id in BUS8) {
       const b = BUS8[id], k = b.k; LMETA[id] = { name: b.n, lab: b.l, kind: k, color: b.c || (k === 'tless' ? '#2e7d6b' : '#5b6470'), ink: '#fff', vmax: b.f ? 18 : 14, cars: 1, ends: b.e, car: { ...base, stripe: k === 'tless' ? '#2e7d6b' : '#c8202f' }, real: b.a, note: b.o };
       const l = this.line(id, b); if (!l) continue; LN[id] = l; LIST.push(id); for (const s of l.st) { s.g = STOPS.length; STOPS.push(s); } this.n++;
     }
-    for (const id in LN) if (LN[id].kind === 'tram') this.tram(LN[id]); { const T = ['T1', 'T2', 'T3', 'T4', 'T5'].map(i => LN[i]).filter(Boolean); T.forEach((l, a) => { for (let i = 0; i < l.n; i++) if (l.dup[i] && !(l.mate && l.mate[i])) for (const m of T.slice(0, a)) { const j = Fix.on(m, l.X[i], l.Z[i], 1.2); if (j >= 0) { if (Math.abs(m.Y[j] - l.Y[i]) < 2.5) l.Y[i] = m.Y[j]; break; } } }); } Sub.follow(); this.share(); linkStops();
+    for (const id in LN) if (LN[id].kind === 'tram') this.tram(LN[id]); { const T = ['T1', 'T2', 'T3', 'T4', 'T5'].map(i => LN[i]).filter(Boolean); T.forEach((l, a) => { for (let i = 0; i < l.n; i++) if (l.dup[i] && !(l.mate && l.mate[i])) for (const m of T.slice(0, a)) { const j = Fix.on(m, l.X[i], l.Z[i], 2.2); if (j >= 0 && m.K[j] === l.K[i]) { if (Math.abs(m.Y[j] - l.Y[i]) < 4) l.Y[i] = m.Y[j]; break; } } }); } this.chester(); Sub.follow(); /* rails in a street are never under its paving */ for (const id in LN) { const l = LN[id]; if (l.kind === 'tram') for (let i = 0; i < l.n; i++) { const r = l.K[i] === 9 && ROADS[l.RR[i]]; if (!r || r.gone) continue; const y = r.hs(l.RT[i]) + .03; if (l.Y[i] < y && y - l.Y[i] < 1.2) l.Y[i] = y; } } this.share(); linkStops();
+  },
+  /* some routes in the timetable data jump between roads that do not meet: here they take the streets that do. Stops further on move with the route */
+  detour(id, at, cut, pieces) {
+    const b = BUS8[id]; if (!b) return; const len = L => L.reduce((a, e) => a + (e[0] < 0 ? b.x[e[1]].reduce((c, p, i, P) => i ? c + Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0, 0) : Math.abs(e[2] - e[1])), 0);
+    const s0 = len(b.r.slice(0, at)), a = len(b.r.slice(at, at + cut)), c = len(pieces); b.r.splice(at, cut, ...pieces); for (const s of b.st) if (s[1] > s0 + a) s[1] += c - a; else if (s[1] > s0) s[1] = s0 + Math.min(s[1] - s0, c);
+  },
+  detours() {
+    /* 124 and 125: from JFK Boulevard down 30th Street to the real ramp at Walnut Street. The expressway passes under JFK in a cut, with no way down */
+    for (const [id, i] of [['124', 3], ['125', 4]]) { const e = BUS8[id] && BUS8[id].r; if (e && e[i][0] === 266 && e[i + 1][0] === 1) this.detour(id, i, 2, [[266, e[i][1], 467], [4343, 37.5, 0], [4325, 103.5, 0], [113, 1031, 1055.5], [4421, 69.5, 0], [1, 3416, e[i + 1][2]]]); }
+    /* 38: 20th Street stops on both sides of the railway ramp out of Suburban Station; 19th Street passes over the tunnel */
+    { const e = BUS8['38'] && BUS8['38'].r, i = e ? e.findIndex((p, k) => p[0] === 1490 && e[k + 1][0] === 481) : -1; if (i > 0 && e[i + 2][0] === 318) this.detour('38', i, 3, [[1490, e[i][1], 7.5], [1312, 122, 77.5], [1531, 54, 122.5], [318, 162.5, e[i + 2][2]]]); }
+  },
+  /* T3's stops on Chester Avenue lay on top of each other and out of order: each goes back to its own cross street */
+  chester() {
+    const l = LN.T3; if (!l) return; for (const st of l.st) {
+      const m = /^Chester Av & (\d+\w\w) St$/.exec(st.name); if (!m) continue; const re = new RegExp('^South ' + m[1] + ' Street'); let b = -1, bd = 14;
+      for (let i = 300; i < l.n; i++) { if (l.K[i] !== 9) continue; Knit.near(-1, l.X[i], l.Z[i], 14, (r, d) => { if (!r.gone && re.test(r.n || '') && d < bd) { bd = d; b = i; } }); }
+      if (b >= 0) { st.s = clamp(b * DS - 5, 5, l.len - 5); l.pos(st.s, 0, _tr); st.x = _tr.x; st.z = _tr.z; }
+    }
+    l.st.sort((a, b) => a.s - b.s).forEach((s, i) => { s.i = i; });
   },
   /* one route: walk its pieces two units at a time */
   line(id, b) {
@@ -24,11 +45,11 @@ const Bus8 = {
     for (const c of cut) { const i = Math.round(C[Math.min(c, C.length - 1)] / DS); for (let k = -7; k <= 7; k++) if (i + k > 0 && i + k < n - 1) near[i + k] = 1; }
     /* round the corners */ for (let q = 0; q < 3; q++) { const X = l.X.slice(), Z = l.Z.slice(); for (let i = 1; i < n - 1; i++) if (near[i]) { let x = 0, z = 0, c = 0; for (let k = -3; k <= 3; k++) { const j = clamp(i + k, 0, n - 1); x += X[j]; z += Z[j]; c++; } l.X[i] = x / c; l.Z[i] = z / c; } } { const O = l.O.slice(); for (let i = 0; i < n; i++) { let a = 0, c = 0; for (let k = -5; k <= 5; k++) if (O[i + k] !== undefined) { a += O[i + k]; c++; } l.O[i] = a / c; } }
     for (const [nm, s] of b.st) { const st = { name: nm, raw: nm, s: clamp(s, 5, l.len - 5), i: l.st.length, line: l, closed: false, kd: 9, under: false, curb: true }; l.pos(st.s, 0, q); st.x = q.x; st.z = q.z; l.st.push(st); }
-    l.fillY(); this.hops(l); this.climb(l, near); return l.st.length > 1 ? l : null;
+    l.fillY(); this.hops(l); this.climb(l, near); /* no bus drops off a ledge where two roads do not quite meet */ { const Y = l.Y, g = DS * .15; for (let i = 1; i < n; i++) Y[i] = Math.max(Y[i], Y[i - 1] - g); for (let i = n - 2; i >= 0; i--) Y[i] = Math.max(Y[i], Y[i + 1] - g); } return l.st.length > 1 ? l : null;
   },
   /* trolleys on their own ground beside a street ride over any roadway or pavement they touch, instead of ploughing through its edge */
   tram(l) { const Y = l.Y, n = l.n, p = V3(), H = new Float32Array(n), g = DS * .09; let any = 0; for (let i = 0; i < n; i++) { if (l.K[i] !== 9 && l.K[i] !== 3 && l.K[i] !== 4 && l.K[i] !== 0) continue; let m = 0; for (const o of [-l.off(i * DS) - 1, 0, l.off(i * DS) + 1]) { l.pos(i * DS, o, p); Knit.near(-1, p.x, p.z, 10, (r, d, s) => { if (r.gone || !r.c || r.i === l.RR[i] || d > r.w + SW + .4 || r.kd(s) === 2) return; const u = r.hs(s) + (d < r.w ? .06 : .16) - Y[i]; if (u > .05 && u < 1.7 && u > m) m = u; }); } if (m) { H[i] = Y[i] + m; any++; } }
-    if (!any) return; const Q = Y.slice(), G = (i, k) => Math.max(g, Y[k] - Y[i] + .01); /* the raised part eases back no steeper than the track already was, and never into a tunnel */ for (let i = 0; i < n; i++) if (H[i]) Q[i] = H[i]; for (let i = 1; i < n; i++) if (l.K[i] !== 2 && Q[i - 1] > Y[i - 1] + .01 && Q[i] < Q[i - 1] - G(i, i - 1)) Q[i] = Q[i - 1] - G(i, i - 1); for (let i = n - 2; i >= 0; i--) if (l.K[i] !== 2 && Q[i + 1] > Y[i + 1] + .01 && Q[i] < Q[i + 1] - G(i, i + 1)) Q[i] = Q[i + 1] - G(i, i + 1); l.Y = Q; },
+    if (!any) return; const Q = Y.slice(), G = (i, k) => Math.max(g, Y[k] - Y[i] + (l.K[i] === 1 ? .05 : .01)); /* the raised part eases back no steeper than the track already was, and never into a tunnel */ for (let i = 0; i < n; i++) if (H[i]) Q[i] = H[i]; for (let i = 1; i < n; i++) if (l.K[i] !== 2 && Q[i - 1] > Y[i - 1] + .01 && Q[i] < Q[i - 1] - G(i, i - 1)) Q[i] = Q[i - 1] - G(i, i - 1); for (let i = n - 2; i >= 0; i--) if (l.K[i] !== 2 && Q[i + 1] > Y[i + 1] + .01 && Q[i] < Q[i + 1] - G(i, i + 1)) Q[i] = Q[i + 1] - G(i, i + 1); l.Y = Q; },
   /* across a gap with no street of its own the bus keeps to the heights at either end, not to whatever expressway happens to pass overhead */
   hops(l) { const Y = l.Y, p = V3(); for (let i = 0; i < l.n; i++) if (l.RR[i] < 0) { let e = i; while (e < l.n - 1 && l.RR[e + 1] < 0) e++; const a = i ? Y[i - 1] : NaN, b = e < l.n - 1 ? Y[e + 1] : NaN, y0 = a === a ? a : b, y1 = b === b ? b : a; if (y0 === y0) for (let k = i; k <= e; k++) { const y = lerp(y0, y1, (k - i + 1) / (e - i + 2)); l.pos(k * DS, 0, p); let v = Math.max(terr(p.x, p.z) + .06, -99), bd = Math.abs(v - y); Knit.near(-1, p.x, p.z, 12, (r, d, s) => { if (r.gone || d > r.w + 2) return; const h = r.hs(s) + .06; if (Math.abs(h - y) < bd) { bd = Math.abs(h - y); v = h; } }); Y[k] = bd < 2 ? v : y; } i = e; } },
   /* where a route goes from one road up onto another, the bus rides on whichever surface is higher, not up through it */
@@ -37,7 +58,7 @@ const Bus8 = {
     if (!any) return; this.up = (this.up || 0) + any; const Q = Y.slice(); for (let i = 0; i < n; i++) if (H[i]) Q[i] = H[i]; for (let i = 1; i < n; i++) if (Q[i] < Q[i - 1] - g && Q[i - 1] > Y[i - 1] + .01) Q[i] = Q[i - 1] - g; for (let i = n - 2; i >= 0; i--) if (Q[i] < Q[i + 1] - g && Q[i + 1] > Y[i + 1] + .01) Q[i] = Q[i + 1] - g; for (let i = 0; i < n; i++) Y[i] = Q[i]; },
   /* is this spot where a bus drives? Kerb walls and railings leave a gap there, since a real route always has a real way through */
   way(x, z, y, own = -2) {
-    if (!this.n) return false; if (!this.G) { const G = this.G = new Map(); for (const id in BUS8) { const l = LN[id]; if (l && l.X) for (let i = 0; i < l.n; i++) { const k = Math.floor(l.X[i] / 8) * 8192 + Math.floor(l.Z[i] / 8); let c = G.get(k); if (!c) G.set(k, c = []); if (!c.some(q => Math.abs(q[0] - l.X[i]) + Math.abs(q[1] - l.Z[i]) < .6 && q[4] === l.RR[i])) c.push([l.X[i], l.Z[i], l.Y[i], (l.O[i] + 1.75) ** 2, l.RR[i]]); } } }
+    if (!this.n) return false; if (!this.G) { const G = this.G = new Map(); for (const id in BUS8) { const l = LN[id]; if (l && l.X) for (let i = 0; i < l.n; i++) { /* on a bend from one road into the next the bus cuts its own road's corner too */ const own = ROADS[l.RR[i]], o = own && own.pos(l.RT[i], 0, this.v || (this.v = V3())), at = o && Math.hypot(o.x - l.X[i], o.z - l.Z[i]) > .45 ? -1 : l.RR[i], k = Math.floor(l.X[i] / 8) * 8192 + Math.floor(l.Z[i] / 8); let c = G.get(k); if (!c) G.set(k, c = []); if (!c.some(q => Math.abs(q[0] - l.X[i]) + Math.abs(q[1] - l.Z[i]) < .6 && q[4] === at)) c.push([l.X[i], l.Z[i], l.Y[i], (l.O[i] + 1.95) ** 2, at]); } } }
     const a = Math.floor(x / 8), b = Math.floor(z / 8); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = this.G.get((a + i) * 8192 + b + j); if (c) for (const q of c) { const u = q[0] - x, v = q[1] - z; if (q[4] !== own && u * u + v * v < q[3] && Math.abs(q[2] - y) < 2.1) return true; } } return false;
   },
   /* one pole per corner */
