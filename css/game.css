@@ -114,3 +114,22 @@ input[type=range]{accent-color:var(--gold)}.lab{display:grid;grid-template-colum
 #cut8{position:absolute;left:50%;bottom:27%;transform:translateX(-50%);display:grid;justify-items:center;font-family:var(--d);color:#fff;text-shadow:0 2px 0 #000,0 0 14px #000a;line-height:1}#cut8 b{font-size:46px;font-weight:800;color:#ffd23f}#cut8 em{font-style:normal;font-size:23px;font-weight:800;color:#fff}#cut8 span{font-size:16px;font-weight:600;margin-top:3px}#cut8 i{height:4px;background:#ffd23f;border-radius:2px;margin-top:6px;justify-self:start}#cut8.up b{color:#5cffb0}
 #mapf{position:absolute;left:10px;top:10px;right:64px;display:flex;flex-wrap:wrap;gap:5px;pointer-events:none}#pass #mapf button{pointer-events:auto;min-height:0;display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:6px;background:rgba(16,19,26,.88);color:#fff;font:600 12.5px/1 var(--d);border:0;cursor:pointer}#mapf i{width:10px;height:10px;border-radius:50%}#pass #mapf .off{opacity:.45;text-decoration:line-through}
 .opts select{font:600 15px var(--f,Arial,sans-serif);padding:7px 10px;border-radius:6px;background:#2a3040;color:#fff;border:1px solid #475069}
+
+/* ---- phones (body.phone, set by js/phone.js): small panels round the edges, nothing on top of anything else ---- */
+#b-p,#b-r{display:none}
+.phone{--sl:max(10px,env(safe-area-inset-left));--sr:max(10px,env(safe-area-inset-right));--sb:max(10px,env(safe-area-inset-bottom));--st:max(8px,env(safe-area-inset-top))}
+.phone #vitals{left:var(--sl);top:var(--st);min-width:0;padding:6px 10px;background:rgba(16,19,26,.58)}
+.phone .row1{font-size:14px;gap:8px}.phone #hp{height:9px}.phone #vitals .lab{display:block;margin:0;font-size:14px}.phone #vitals .row2{font-size:13px;margin-top:4px;gap:8px}.phone #cash{font-size:17px}
+.phone #goal{left:var(--sl);top:calc(var(--st) + 58px);max-width:290px;padding:6px 10px;font-size:14px;background:rgba(16,19,26,.58)}
+.phone.touch #strip{top:var(--st);right:var(--sr);left:auto;bottom:auto;transform:none;max-width:270px;padding:6px 9px;overflow:hidden;background:rgba(16,19,26,.58)}
+.phone .arr{min-width:0;width:100%;gap:4px}.phone .arr div{font-size:13px;gap:7px}.phone .arr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.phone .arr em{white-space:nowrap}.phone .arr .bul{height:19px;min-width:24px;font-size:12px;padding:0 6px}
+.phone.touch #mm{width:92px;height:92px;left:auto;bottom:auto;right:var(--sr);top:calc(var(--st) + 90px)}
+.phone.touch #tb{right:var(--sr);bottom:var(--sb);left:auto;transform:none;grid-template-columns:repeat(5,56px);gap:6px}.phone.touch #tb button{height:46px;font-size:15px;background:rgba(20,24,32,.55)}
+.phone.touch:not(.modal) #b-p{display:block;position:fixed;z-index:4;left:50%;top:var(--st);transform:translateX(-50%);padding:8px 14px;font-size:15px;background:rgba(20,24,32,.55)}
+body.phone:has(#menu:not(.off)) #b-p{display:none}
+.touch.incar:not(.modal) #b-r{display:block;position:fixed;z-index:4;left:50%;top:calc(var(--st,8px) + 46px);transform:translateX(-50%);padding:8px 14px;font-size:15px;background:rgba(20,24,32,.55)}
+.phone #prompt{font-size:18px;padding:6px 13px}
+.phone .sheet{padding:16px 18px;overscroll-behavior:contain;touch-action:pan-y}.phone .sheet h2{font-size:26px}
+@media(orientation:portrait){.phone #vitals{top:calc(var(--st) + 46px)}.phone #goal{top:calc(var(--st) + 104px);max-width:calc(100vw - 130px)}.phone.touch #strip{top:calc(var(--st) + 198px);right:auto;left:var(--sl);max-width:calc(100vw - 130px)}.phone.touch #mm{top:calc(var(--st) + 104px)}.phone.touch #tb{right:50%;transform:translateX(50%)}}
+.nettag{position:fixed;left:0;top:0;z-index:2;display:none;pointer-events:none;background:rgba(16,19,26,.72);border-radius:6px;padding:2px 8px;font:700 15px/1.3 var(--d);white-space:nowrap}
+.net{margin-top:18px;display:grid;gap:9px;justify-items:start}.net h3{margin:0;font:800 24px/1 var(--d)}.net label{display:grid;grid-template-columns:100px 1fr;align-items:center;width:100%;font:600 17px/1.2 var(--d)}.net input{font:500 16px var(--b);padding:9px 11px;border-radius:7px;border:1px solid #fff3;background:#0b1119;color:#fff;min-width:0;user-select:text;-webkit-user-select:text}.net p{margin:0;font-size:15px;color:#c4ccd6}
