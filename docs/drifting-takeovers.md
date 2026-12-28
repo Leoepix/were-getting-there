@@ -13,7 +13,7 @@ The event is marked D on the map. Walk or drive toward it to activate the scene.
 Drive a road car into the circle to participate. Controlled slip and donuts earn points and a combo multiplier; stationary burnout scoring is capped, collision or airborne movement interrupts scoring. A completed event awards up to $300 based on score. Best scores and event counts are stored with the local save. The first pass is solo-only; the normal driving physics also work in multiplayer, but shared stunt events and scoring are not synchronized yet.
 
 ## Test immediately
-Enter developer mode (F2), open the menu (T), select World, and click Spawn takeover now. If no valid space is nearby, try a different in-game neighborhood. A map pin appears; End takeover cleans up the current event. No merge to main until playtested.
+Enter developer mode (F2), open the menu (T), select World, and click **Start takeover at nearest intersection**. This bypasses the random timer and picks the closest eligible in-game intersection within 430 world units, including the one under you. The World tab shows both street names, neighborhood and remaining time for active or pending takeovers; the exact intersection label is not added to normal gameplay HUD or notifications. A map pin appears and the scene activates when you approach. End takeover cleans up the current event; end an active gathering before starting another. If no valid space is nearby, try a different in-game neighborhood. The controls are only available in developer mode and in outdoor solo play.
 
 ## Validation
 Run:
