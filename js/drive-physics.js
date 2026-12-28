@@ -24,7 +24,7 @@ const RoadDrive = (() => {
       spring:17/Math.sqrt(massRatio),
       travel:limit(p.radius*.45,.12,.20)
     };
-    return {p,chassis,h,vx:-Math.sin(h)*speed,vz:-Math.cos(h)*speed,steer:0,steerAngle:0,yaw:0,gas:0,brake:0,gear:1,rpm:p.idle,shift:0,slip:0,wspin:0,lockRear:false,wheelFront:0,wheelRear:0,forward:speed,lateral:0,ax:0,ay:0,frontLoad:chassis.front,y:ground,vy:0,support:ground,grounded:true,airTime:0,landing:0,pitch:0,roll:0,grade:0,heave:0,boostFX:0};
+    return {p,chassis,h,vx:-Math.sin(h)*speed,vz:-Math.cos(h)*speed,steer:0,steerAngle:0,yaw:0,gas:0,brake:0,gear:1,rpm:p.idle,shift:0,slip:0,wspin:0,drift:0,slipAngle:0,frontSlip:0,rearSlip:0,donut:false,burnout:false,lockRear:false,wheelFront:0,wheelRear:0,forward:speed,lateral:0,ax:0,ay:0,frontLoad:chassis.front,y:ground,vy:0,support:ground,grounded:true,airTime:0,landing:0,pitch:0,roll:0,grade:0,heave:0,boostFX:0};
   }
   function step(s,input,mu,slope,dt,health=1){
     const p=s.p, body=s.chassis, grip=mu*p.grip, ground=s.grounded, hand=!!input.hand;
@@ -32,7 +32,8 @@ const RoadDrive = (() => {
     s.steer=blend(s.steer,input.steer,input.steer?8:11,dt);
     let fx=-Math.sin(s.h),fz=-Math.cos(s.h),rx=Math.cos(s.h),rz=-Math.sin(s.h);
     let f=s.vx*fx+s.vz*fz,l=s.vx*rx+s.vz*rz,spd=Math.hypot(f,l);
-    const burnout=input.gas>.75&&input.brake>.75&&spd<5&&ground;
+    const burnout=input.gas>.75&&input.brake>.75&&spd<5&&ground, poweredRear=p.drive!=='FWD';
+    const donut=ground&&poweredRear&&input.gas>.75&&Math.abs(input.steer)>.65&&spd<8&&(hand||burnout);
     const reverse=!burnout&&((s.gear===-1&&!input.gas)||(input.brake>.5&&f<.35&&!input.gas));
     if(reverse)s.gear=-1;else if(s.gear<1)s.gear=1;
     const ratio=()=>s.gear===-1?3.45:p.gears[s.gear-1];
@@ -71,40 +72,61 @@ const RoadDrive = (() => {
     if(ground){
       if(input.boost&&f>-.25&&!burnout)f+=15*limit((cap-f)/cap*1.6,0,1)*limit(grip,.42,1)*health*dt;
       if(!burnout) f+=acc*dt;
-      const handA=hand?grip*3.4:0;
-      f=approach(f,0,(drag+brakeA+handA)*dt);
-      if(burnout)f=approach(f,0,12*dt);
+      const handA=hand&&!donut?grip*3.4:0;
+      f=approach(f,0,(drag+(donut?0:brakeA)+handA)*dt);
+      if(burnout&&!donut)f=approach(f,0,12*dt);
+      if(donut)f=blend(f,2.9,5.8,dt);
       if(Math.abs(f)>.06||drivePedal>.1)f-=G*limit(slope,-.55,.55)*dt*.82;
       if(drivePedal<.06&&Math.abs(f)<.1)f=0;
     }else{f=approach(f,0,.035*dt);}
-    const steerAngle=s.steer*(.55/(1+Math.pow(spd/12,1.45))+.08)*limit(p.turn/1.55,.75,1.2);
+    // Rear-axle slip persists after the handbrake is released. The front
+    // tyres keep their authority, so steering against the slide recovers it.
+    // FWD cars can handbrake-slide but cannot sustain rear power oversteer.
+    const slipNow=Math.atan2(l,Math.max(1.2,Math.abs(f)));
+    const counter=s.steer*slipNow<-.10, overAngle=limit((Math.abs(slipNow)-.70)/.55,0,1);
+    const demand=ground&&f>1.5&&!input.boost ? Math.max(
+      hand&&Math.abs(s.steer)>.14&&spd>3?.92:0,
+      poweredRear&&s.gas>.66&&Math.abs(s.steer)>.43&&spd>5
+        ?limit((s.wspin+.30)*Math.abs(s.steer)*(p.drive==='AWD'?.65:1),0,.89):0,
+      s.drift>.12&&s.gas>.25&&Math.abs(slipNow)>.19
+        ?limit(Math.abs(slipNow)*1.48,0,.84)*(poweredRear?1:.48):0,
+      donut?1:0):donut?1:0;
+    s.drift=blend(s.drift||0,demand*(counter?.48:1)*(1-overAngle*.72),demand>(s.drift||0)?6.5:3.4,dt);
+    s.donut=donut;s.burnout=burnout;
+    const steerAngle=s.steer*(.55/(1+Math.pow(spd/12,1.45))+.08+.24*s.drift)*limit(p.turn/1.55,.75,1.2);
     const steerYaw=f*Math.tan(steerAngle)/p.wb*1.12;
-    // Share grip between braking and cornering. Keep normal yaw below what
-    // the tyres can hold, unless the driver deliberately locks the rear.
     const braking=limit(brakeA/Math.max(1,grip*G),0,1);
     const sideGrip=grip*G*Math.sqrt(1-.62*braking*braking);
-    const maxYaw=Math.min(1.65,sideGrip/Math.max(4,Math.abs(f))*(hand?2.15:1.02));
-    const targetYaw=ground?limit(steerYaw*(hand?1.5:1),-maxYaw,maxYaw):s.yaw*.94;
-    s.yaw=blend(s.yaw,targetYaw,ground?(hand?.62:1)/body.yawTime:.8,dt);
+    const maxYaw=Math.min(1.42,sideGrip/Math.max(6,Math.abs(f))*(1.02+.70*s.drift));
+    const driftYaw=slipNow*.28;
+    const targetYaw=ground?(donut?s.steer*1.35:limit(steerYaw*(1+.22*s.drift)+driftYaw*s.drift,-maxYaw,maxYaw)*(1-overAngle*.80)):s.yaw*.94;
+    s.yaw=blend(s.yaw,targetYaw,ground?(1-.38*s.drift)/body.yawTime:.8,dt);
     s.vx=fx*f+rx*l;s.vz=fz*f+rz*l;
     s.h+=s.yaw*dt;
     fx=-Math.sin(s.h);fz=-Math.cos(s.h);rx=Math.cos(s.h);rz=-Math.sin(s.h);
     f=s.vx*fx+s.vz*fz;l=s.vx*rx+s.vz*rz;
     const preLat=l;
     if(ground){
-      const availableSide=sideGrip*(hand?.23:1.32-.22*limit(s.wspin,0,1));
-      const recover=hand?1.25:limit(14*mu,5,15);
+      const availableSide=sideGrip*(1.32-.22*limit(s.wspin,0,1))*(1-.70*s.drift)*(1+overAngle*2+(counter?.7:0));
+      const recover=limit(14*mu,5,15)*(1-.76*s.drift)*(1+overAngle+(counter?.4:0));
       l=approach(l,0,Math.min(Math.abs(l)*-Math.expm1(-recover*dt),availableSide*dt));
-      if(!hand&&Math.abs(l)<.09)l=0;
+      // Loss of grip is not infinite. Countersteer or lifting restores grip;
+      // keep the low-speed stunt in a stable, controllable arcade envelope.
+      if(donut){f=blend(f,2.8,4,dt);l=blend(l,s.steer*2.6,5,dt);}
+      if(!hand&&s.drift<.12&&Math.abs(l)<.09)l=0;
       if(Math.abs(f)<.15&&Math.abs(l)<.16&&!drivePedal)l=0;
     }
+    s.slipAngle=Math.atan2(l,Math.max(1.2,Math.abs(f)));
+    s.frontSlip=s.slipAngle-steerAngle+Math.atan2(s.yaw*p.wb*.48,Math.max(2,Math.abs(f)));
+    s.rearSlip=s.slipAngle-Math.atan2(s.yaw*p.wb*.52,Math.max(2,Math.abs(f)));
     s.vx=fx*f+rx*l;s.vz=fz*f+rz*l;
     s.forward=f;s.lateral=l;s.ax=blend(s.ax,(f-before)/dt,12,dt);s.ay=blend(s.ay,(l-preLat)/dt,9,dt);
     s.slip=blend(s.slip,limit(Math.abs(l)/Math.max(1.4,Math.abs(f))+(hand?Math.abs(s.steer)*.25:0),0,1.5),9,dt);
     s.steerAngle=steerAngle;
     // Only a burnout or free wheels in the air add drive spin to road travel.
-    const poweredSpeed=burnout||!ground?f+direction*s.wspin*(7+spd*.15):f;
-    s.lockRear=hand&&!burnout;
+    const spin=ground&&s.drift>.2&&drivePedal>.4?Math.max(s.wspin,s.drift*.85):s.wspin;
+    const poweredSpeed=burnout||donut||!ground||spin>.16?f+direction*spin*(7+spd*.15):f;
+    s.lockRear=hand&&!burnout&&!donut;
     s.wheelRear=s.lockRear?0:p.drive==='FWD'?f:poweredSpeed;
     s.wheelFront=p.drive==='RWD'?f:poweredSpeed;
     return s;
@@ -278,7 +300,7 @@ const RoadDrive = (() => {
     const P=Game.P,K=v.K||VEH.car,c=W.cam,fx=-Math.sin(s.h),fz=-Math.cos(s.h),rx=Math.cos(s.h),rz=-Math.sin(s.h);
     suspension(v,s,dt);
     v.h=s.h;v.st=s.steer;v.sl=Math.tan(s.pitch);v.v=s.vx*fx+s.vz*fz;v.d=(v.d||0)+v.v*dt;
-    v.rpm=s.rpm;v.gear=s.gear;v.wheelspin=s.wspin;v.airborne=!s.grounded;s.published=v.v;s.lastX=P.x;s.lastZ=P.z;
+    v.rpm=s.rpm;v.gear=s.gear;v.wheelspin=s.wspin;v.driftAngle=s.slipAngle;v.drifting=s.drift>.18;v.airborne=!s.grounded;s.published=v.v;s.lastX=P.x;s.lastZ=P.z;
     v.m.position.set(P.x,P.y+.05+s.heave,P.z);v.m.rotation.set(s.pitch,v.h,s.roll,'YXZ');
     v.c.visible=!Game.save.chase;v.m.visible=!!Game.save.chase;
     P.look=limit((P.look||0)-Inp.dx*.0022*Game.save.sens,-2.2,2.2);
@@ -305,7 +327,7 @@ const RoadDrive = (() => {
     if(Snd.ctx&&Snd.motor){const t=Snd.ctx.currentTime;Snd.motor.o.frequency.setTargetAtTime(s.rpm/60*(s.p.drive==='RWD'?3:2),t,.055);Snd.motor.g.gain.setTargetAtTime(.022+s.gas*.045,t,.08);}
     if(Inp.k.has('h')&&!(v.hn>0)){v.hn=.5;Snd.play('honk');}v.hn=(v.hn||0)-dt;
     s.fxT=(s.fxT||0)-dt;
-    if(s.grounded&&(s.wspin>.24||s.slip>.26||!s.paved&&Math.abs(v.v)>9)&&s.fxT<=0){
+    if(s.grounded&&(s.wspin>.24||s.donut||s.drift>.28||s.slip>.26||!s.paved&&Math.abs(v.v)>9)&&s.fxT<=0){
       s.fxT=.09;const col=s.paved?'#b3b1b0':'#9f8d76';
       for(const k of [-1,1])FX8.emit(2,V3(P.x-fx*1.25+rx*k*.78,P.y+.16,P.z-fz*1.25+rz*k*.78),{k:1,c:col,life:.8,s:.18+limit(s.wspin,.0,1)*.10,sp:.7,g:-.3});
       if(s.paved&&(s.slip>.33||s.wspin>.4)&&!(s.squeal>0)){Snd.nz(.20,2100,{v:.10+limit(s.slip+s.wspin,0,1)*.07,to:1300,q:2});s.squeal=.20;}
