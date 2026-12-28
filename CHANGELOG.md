@@ -18,7 +18,7 @@ New guns at Delco Sporting Goods: AK-47, M4A4, Barrett .50 with a scope, and a r
 
 Things break. Cars have a body, a cabin and wheels to hit, and blow up. Trees, poles, hydrants, benches and ordinary buildings come down. Stations, bridges, landmarks and story places only chip, so the game can still be finished.
 
-Play together: a small server puts friends in the same city, on foot or driving, with their names over their heads.
+Play together: a small server puts friends in the same city, on foot or driving, with their names over their heads. On your own Wi-Fi, choose Open to Wi-Fi in the Pause menu and friends scan the code to join.
 
 Plays on a phone: its own picture setting, smaller panels, a Pause button, full screen on its side. On an iPhone, open it in Safari and use Share, Add to Home Screen for full screen; sound comes back after a call. If the phone is slow the game turns itself down further.
 

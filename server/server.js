@@ -1,12 +1,15 @@
-/* Serves the game and connects its players.  cd server && npm install && npm start   (PORT, default 8123)
+/* Serves the game and connects its players.  node server/server.js   (PORT, default 8123)
+     --local   only this computer can connect, until the player opens the game to the Wi-Fi from its Pause menu (PLAY.bat does this)
+     --open    shows the game in the browser once it is running
    It passes on where people are and nothing else: no accounts, nothing stored, every player keeps their own save. */
 'use strict';
-const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), os = require('os'), { WebSocketServer } = require('ws');
-const ROOT = path.resolve(__dirname, '..'), PORT = +process.env.PORT || 8123, ROOM = 16, ROOMS = 200, RATE = 30;
+const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), os = require('os'), dgram = require('dgram'), { WebSocketServer } = require('./lib/ws.js'), qrcode = require('./lib/qrcode.js');
+const ROOT = path.resolve(__dirname, '..'), PORT = +process.env.PORT || 8123, ROOM = 16, ROOMS = 200, RATE = 30, LOCAL = process.argv.includes('--local'), SHOW = process.argv.includes('--open');
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
 const OPEN = /^\/(index\.html|models\.html|manifest\.webmanifest|(js|css|lib|img|audio\/radio)\/[\w.-]+)$/, cache = new Map();
-const server = http.createServer((q, s) => {
+const serve = (q, s) => {
   let u; try { u = decodeURIComponent(q.url.split('?')[0]); } catch (e) { u = ''; } if (u === '/') u = '/index.html';
+  if (u === '/lan') return lan(q, s);
   if (q.method !== 'GET' && q.method !== 'HEAD' || !OPEN.test(u)) { s.writeHead(404); return s.end('Not found'); }
   const f = path.join(ROOT, u); fs.stat(f, (e, st) => {
     if (e || !st.isFile()) { s.writeHead(404); return s.end('Not found'); } const ext = path.extname(f), tag = `"${st.size}-${st.mtimeMs | 0}"`, h = { 'content-type': TYPE[ext] || 'application/octet-stream', etag: tag, 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', vary: 'accept-encoding' };
@@ -20,8 +23,13 @@ const server = http.createServer((q, s) => {
     const send = b => { if (gz) h['content-encoding'] = 'gzip'; h['content-length'] = b.length; s.writeHead(200, h); s.end(q.method === 'HEAD' ? undefined : b); }, c = cache.get(f + gz); if (c && c.tag === tag) return send(c.b);
     fs.readFile(f, (e, b) => { if (e) { s.writeHead(500); return s.end(); } const done = b => { cache.set(f + gz, { tag, b }); send(b); }; gz ? zlib.gzip(b, (e, z) => e ? s.destroy() : done(z)) : done(b); });
   });
-});
-const rooms = new Map(), wss = new WebSocketServer({ server, path: '/play', maxPayload: 1024 }); let ids = 0;
+};
+const rooms = new Map(), wss = new WebSocketServer({ noServer: true, path: '/play', maxPayload: 1024 }); let ids = 0;
+/* one door per address; they all lead to the same rooms */
+const door = (host, wifi, up, fail) => {
+  const d = http.createServer(serve); d.on('upgrade', (q, sock, head) => { if (!wss.shouldHandle(q)) return sock.destroy(); wss.handleUpgrade(q, sock, head, w => { w.wifi = wifi; wss.emit('connection', w, q); }); });
+  d.on('error', fail); d.listen(PORT, host, up); return d;
+};
 const text = (v, n) => String(v === undefined ? '' : v).replace(/[^\p{L}\p{N} _.'-]/gu, '').trim().slice(0, n), tell = (w, o) => { if (w.readyState === 1 && w.bufferedAmount < 65536) w.send(JSON.stringify(o)); };
 wss.on('connection', w => {
   const me = { id: ++ids, w, room: null, p: null, n: 0 }; w.alive = true; w.on('pong', () => { w.alive = true; }); w.on('error', () => { }); const late = setTimeout(() => { if (!me.room) w.close(); }, 10000);
@@ -37,4 +45,33 @@ wss.on('connection', w => {
 /* ten times a second everyone hears where the others in their room are */
 setInterval(() => { for (const R of rooms.values()) { const a = []; for (const q of R.values()) { q.n = Math.max(0, q.n - RATE / 10); if (q.p) a.push([q.id, q.name, q.look, q.k, q.c, ...q.p]); } for (const q of R.values()) tell(q.w, { t: 's', a }); } }, 100);
 setInterval(() => { for (const w of wss.clients) { if (!w.alive) { w.terminate(); continue; } w.alive = false; w.ping(); } }, 20000);
-server.listen(PORT, () => { console.log(`On this computer: http://localhost:${PORT}`); for (const a of Object.values(os.networkInterfaces()).flat()) if (a.family === 'IPv4' && !a.internal) console.log(`On a phone on the same Wi-Fi: http://${a.address}:${PORT}`); });
+/* ---- open to the Wi-Fi ---- */
+const doors = new Map(); let room = null; // address: its door, and the room everyone who comes in by one is shown to
+const VIRTUAL = /virtual|vmware|vbox|vethernet|hyper-v|wsl|docker|tailscale|zerotier|bluetooth|^(br-|veth|utun|tun|tap)/i;
+const addresses = () => Object.entries(os.networkInterfaces()).flatMap(([n, l]) => l.filter(a => (a.family === 'IPv4' || a.family === 4) && !a.internal && !a.address.startsWith('169.254.')).map(a => ({ ip: a.address, v: VIRTUAL.test(n) }))).sort((a, b) => a.v - b.v).map(a => a.ip);
+/* the address this computer goes online with is the one phones can reach. Nothing is sent: a UDP connect only picks a route */
+const main = () => new Promise(r => { const u = dgram.createSocket('udp4'), end = ip => { try { u.close(); } catch (e) { } r(ip); }; u.on('error', () => end('')); try { u.connect(53, '1.1.1.1', () => end(u.address().address)); } catch (e) { end(''); } });
+/* only the player sitting at this computer may open or close it: not a phone, not another website, not a tunnel */
+const here = q => /^(::ffff:)?127\.|^::1$/.test(q.socket.remoteAddress || '') && /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(q.headers.host || '') && !q.headers['x-forwarded-for'] && !q.headers['cf-connecting-ip'] && (!q.headers.origin || q.headers.origin === 'http://' + q.headers.host);
+const shut = ip => { const d = doors.get(ip); if (!d) return; doors.delete(ip); d.close(); for (const w of wss.clients) if (w.wifi === ip) w.terminate(); if (d.closeAllConnections) d.closeAllConnections(); };
+const match = async () => { const want = room === null ? [] : addresses(); for (const ip of [...doors.keys()]) if (!want.includes(ip)) shut(ip); await Promise.all(want.filter(ip => !doors.has(ip)).map(ip => new Promise(r => { const d = door(ip, ip, r, e => { if (doors.get(ip) === d) doors.delete(ip); console.log(`Could not open ${ip}: ${e.message}`); r(); }); doors.set(ip, d); }))); };
+const qr = t => { const c = qrcode(0, 'M'); c.addData(t); c.make(); const n = c.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (c.isDark(y, x)) d += `M${x + 2} ${y + 2}h1v1h-1z`; return { n: n + 4, d }; };
+const state = async () => { const m = await main(), l = LOCAL ? [...doors.keys()] : addresses(), all = addresses().filter(ip => l.includes(ip)); if (all.includes(m)) { all.splice(all.indexOf(m), 1); all.unshift(m); } const urls = all.map(ip => `http://${ip}:${PORT}`); return { host: true, always: !LOCAL, open: !LOCAL || room !== null, room, urls, qr: urls[0] ? qr(urls[0]) : null }; };
+const lan = (q, s) => {
+  const say = (code, o) => { s.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); s.end(JSON.stringify(o)); };
+  if (!here(q)) return q.method === 'GET' && room !== null && doors.has((q.socket.localAddress || '').replace('::ffff:', '')) ? say(200, { join: room }) : say(404, {});
+  if (q.method === 'GET') return state().then(o => say(200, o));
+  if (q.method !== 'POST' || !LOCAL || q.headers['x-wgt'] !== 'lan') return say(403, {}); // the header makes a browser ask first, and other sites get no yes
+  let b = ''; q.on('data', d => { b += d; if (b.length > 500) q.destroy(); }); q.on('end', async () => {
+    let o; try { o = JSON.parse(b); } catch (e) { return say(400, {}); } if (!o || typeof o !== 'object') return say(400, {}); const was = room; room = o.open ? text(o.room, 24).toLowerCase() || 'philly' : null; await match(); const a = await state();
+    if (room !== null) console.log(`Open to the Wi-Fi. On a phone: ${a.urls[0] || 'no network found'}`); else if (was !== null) console.log('Closed. Only this computer can play now.'); say(200, a);
+  });
+};
+if (LOCAL) setInterval(() => { if (room !== null) match(); }, 5000).unref(); // the Wi-Fi changed, or the computer woke up
+const show = () => { if (!SHOW) return; const u = `http://localhost:${PORT}/`, [c, a] = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', u]] : [process.platform === 'darwin' ? 'open' : 'xdg-open', [u]]; require('child_process').spawn(c, a, { stdio: 'ignore', detached: true }).on('error', () => { }).unref(); };
+const busy = e => {
+  if (e.code !== 'EADDRINUSE') { console.log(e.message); process.exit(1); }
+  http.get(`http://127.0.0.1:${PORT}/lan`, { headers: { host: `localhost:${PORT}` } }, r => { r.resume(); if (r.statusCode === 200) { console.log('The game is already running in another window. Showing that one.'); show(); setTimeout(() => process.exit(0), 1500); } else { console.log(`Another program is using port ${PORT}. Close it, then start the game again.`); process.exit(1); } }).on('error', () => { console.log(`Another program is using port ${PORT}. Close it, then start the game again.`); process.exit(1); });
+};
+if (LOCAL) { door('127.0.0.1', '', () => { console.log(`The game is running: http://localhost:${PORT}\nLeave this window open while you play. To let phones join, press Pause in the game, then "Open to Wi-Fi".`); show(); }, busy); door('::1', '', () => { }, () => { }); }
+else door(undefined, '', async () => { console.log(`On this computer: http://localhost:${PORT}`); for (const u of (await state()).urls) console.log(`On a phone on the same Wi-Fi: ${u}`); show(); }, busy);

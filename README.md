@@ -26,17 +26,17 @@ You have 100 seconds to get three bags into the van. Hold **E** at the marked wa
 
 ## Play on a phone, or with friends
 
-This needs [Node.js](https://nodejs.org) 18 or newer on one computer:
+**On your Wi-Fi:** one computer runs the game and everyone else joins it.
 
-```sh
-cd server
-npm install
-npm start
-```
+1. Start the game with `PLAY.bat` on Windows. On a Mac or Linux, install [Node.js](https://nodejs.org) 18 or newer and run `node server/server.js --local --open` in this folder.
+2. Start a ride, press **Pause**, and choose **Open to Wi-Fi** under *Play with friends*. If Windows asks, allow private networks.
+3. On the phone, scan the code with the camera, or type the address shown into the browser. Start a ride there and it joins your room by itself.
 
-It prints two addresses: one for that computer, one for phones and laptops on the same Wi-Fi. Open it, start a ride, press **Pause**, type a name and a room under *Play with friends*, and join. Everyone in the same room sees each other. Each player keeps their own stamps, money and missions.
+Until you open it, only your computer can reach the game. **Stop hosting** closes it again, and so does closing the black window. A room holds 16 people. Everyone sees each other, and each player keeps their own stamps, money and missions. A phone's progress is saved under the address it used, so it starts fresh if your computer's address changes.
 
-To play over the internet, run the same folder on any host that runs Node and allows WebSockets (start command `npm start` in `server/`; it listens on `PORT`).
+The first time, `PLAY.bat` downloads a copy of Node.js (about 35 MB) from nodejs.org into the `runtime` folder, unless it's already installed. Nothing is installed on the computer; delete the folder to remove it.
+
+**Over the internet:** run the same folder on any host that runs Node and allows WebSockets (start command `npm start` in `server/`; it listens on `PORT`). Players press **Pause**, type a name and a room under *Play with friends*, and join.
 
 ## Work on it
 
@@ -60,6 +60,6 @@ In the game, press <kbd>`</kbd> for dev mode and then <kbd>T</kbd> for a menu th
 - Buildings and places: Overture Maps Foundation.
 - Routes and stops: SEPTA's public schedule feed.
 - Terrain: USGS 3D Elevation Program, public domain.
-- [three.js](https://threejs.org), MIT license.
+- [three.js](https://threejs.org), MIT license. The game server includes [ws](https://github.com/websockets/ws) and [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), both MIT ([licenses](server/lib/LICENSES.txt)).
 
 Unofficial fan game. Not affiliated with SEPTA, PATCO, NJ Transit or any business shown. Musicians appear as fictional cameos; they aren't affiliated with this game and haven't endorsed it.
