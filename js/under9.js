@@ -28,6 +28,8 @@ const Sub = {
     const X = Float64Array.from(l.X), Z = Float64Array.from(l.Z), idx = []; for (let i = 2; i < n - 2; i++) if (W[i] > .01) idx.push(i); const D = (A, i) => A[i - 2] - 4 * A[i - 1] + 6 * A[i] - 4 * A[i + 1] + A[i + 2]; for (let q = 0; q < 3000; q++) for (const i of idx) { X[i] -= .11 * W[i] * D(X, i); Z[i] -= .11 * W[i] * D(Z, i); const a = X[i] - l.X[i], b = Z[i] - l.Z[i], d = Math.hypot(a, b); if (d > 6) { X[i] = l.X[i] + a * 6 / d; Z[i] = l.Z[i] + b * 6 / d; } }
     l.X = Float32Array.from(X); l.Z = Float32Array.from(Z); this.log.push([l.id, 'sharp curves eased', bad.length]);
   },
+  /* straight track beside a platform that the map put on a bend */
+  straight(l, name) { const st = l.st.find(q => q.name === name), c = l.pos(st.s), A = l.pos(st.s - 24), B = l.pos(st.s + 24), n = Math.hypot(B.x - A.x, B.z - A.z), tx = (B.x - A.x) / n, tz = (B.z - A.z) / n; for (let i = 0; i < l.n; i++) { const d = i * DS - st.s, v = 1 - smooth(36, 84, Math.abs(d)); if (v > 0) { l.X[i] = lerp(l.X[i], c.x + tx * d, v); l.Z[i] = lerp(l.Z[i], c.z + tz * d, v); } } },
   /* one even curve between two samples of a line, leaving in the direction d if one is given */
   bez(l, i0, i1, d) { const p = i => new T3.Vector3(l.X[i], 0, l.Z[i]), a = p(i0), b = p(i1), u = d ? new T3.Vector3(d.x, 0, d.z) : p(i0).sub(p(i0 - 6)).normalize(), v = p(i1 + 6).sub(b).normalize(), h = a.distanceTo(b) * .4, c = new T3.CubicBezierCurve3(a, a.clone().addScaledVector(u, h), b.clone().addScaledVector(v, -h), b); for (let i = i0 + 1; i < i1; i++) { const q = c.getPointAt((i - i0) / (i1 - i0)); l.X[i] = q.x; l.Z[i] = q.z; } },
   /* a platform beside a curve would be in the way of the cars' ends: it slides along to the straightest track nearby */
@@ -57,7 +59,7 @@ const Sub = {
     { const l = LN.CHW, t = LN.TRE, k = this.at(t, 148, -1460) * DS; this.bez(l, this.at(l, 147.6, -1461.5), this.at(l, 183.3, -1505), t.pos(k + 12).sub(t.pos(k)).normalize()); }
     for (const l of this.R()) if (!/^(B2|B3|T3|T4|T5)$/.test(l.id)) this.round(l);
     for (const l of this.R()) if (l.kind !== 'tram') this.slide(l);
-    LN.B.st.find(q => q.name === 'Fairmount').s -= 10; { const q = LN.CHE.st.find(q => q.name === 'Gravers'); q.s += 14; }
+    LN.B.st.find(q => q.name === 'Fairmount').s -= 10; this.straight(LN.CHE, 'Gravers');
     /* the express runs on the local's own rails, all the way */
     { const l = LN.B2, B = LN.B; this.course(l, this.pts(B, 0, B.n - 1), l.st.map(s => { const o = B.st.reduce((a, b) => Math.hypot(b.x - s.x, b.z - s.z) < Math.hypot(a.x - s.x, a.z - s.z) ? b : a); return [s, Math.round((Math.hypot(o.x - s.x, o.z - s.z) < 46 ? o.s : this.at(B, s.x, s.z) * DS) / DS)]; })); }
     /* the Wilmington line is on the Airport line's rails until they part in Southwest Philadelphia */
@@ -73,7 +75,7 @@ const Sub = {
   grades() {
     if (!LN.WIL) return;
     /* west of 30th Street: the Paoli and Airport lines start down together, then the Airport line goes on down under Market Street */
-    this.prof('PAO', [[-520, -148.5, 8.3], [-541, -160, 6.4], [-568, -225, 4.9]]); this.prof('AIR', [[-520, -148.5, 8.3], [-540, -150, 6.4], [-583, -135, -1.1], [-604, -78, -1.2]], (x, z) => z > -137 && x < -581);
+{ const at = (id, L) => L.map(([q, y]) => { const p = LN[id].pos(q); return [p.x, p.z, y]; }); this.prof('PAO', at('PAO', [[528, 8.3], [552, 5.75], [580, 5.9], [606, 4.9]])); this.prof('AIR', at('AIR', [[744, 8.3], [768, 5.75], [812, .8], [834, -1.2], [876, -1.2]]), (x, z) => z > -134 && x < -581); }
     const at = (id, L) => L.map(([q, y]) => { const p = LN[id].pos(q); return [p.x, p.z, y]; });
     /* PATCO: Franklin Square's platform just under 6th Street, then one grade up under 5th and 4th Streets and over 3rd to the bridge */
     this.prof('P', at('P', [[560, LN.P.y(560)], [590, -4], [658, -4], [676, -4], [766, 5.6], [800, LN.P.y(800)]]), x => x < 410);
