@@ -27,6 +27,13 @@ const CarRadio = (() => {
   const format=t=>Number.isFinite(+t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
   const menu=()=>document.getElementById('cr-menu');
   const playing=()=>!!(active&&settings.power&&!settings.paused&&!audio.paused&&!audio.ended&&!blocked&&!fault);
+  // Only a position in the built-in catalog can leave this browser. In particular,
+  // local tracks have file names in their IDs, so never serialize a track object.
+  function broadcast(){
+    if(!playing()||!current?.bundled||current.blob||!settings.volume||!Number.isFinite(audio.currentTime))return null;
+    const i=RADIO_CATALOG.findIndex(t=>t.id===current.id&&t.url===current.url);
+    return i<0?null:[i,Math.round(audio.currentTime*10),Math.max(1,Math.round(settings.volume*100))];
+  }
   const canPlay=()=>!!(active&&settings.power&&!settings.paused&&current);
   const sort=()=>tracks.sort((a,b)=>a.title.localeCompare(b.title,undefined,{numeric:true,sensitivity:'base'}));
   function save(){
@@ -73,14 +80,57 @@ const CarRadio = (() => {
     const narrative=(typeof Radio!=='undefined'&&Radio.cur)||(typeof speechSynthesis!=='undefined'&&speechSynthesis.speaking);
     const personal=portable?.mix(narrative);
     const live=playing()||personal;
+    const nearby=streetMix(live,narrative);
     // Duck only the game soundtrack, never engines, dialogue, or sound effects.
     if(Snd.ctx&&Snd.mus){
-      const target=live?0:Snd.musicVol*.5;
-      if(force||target!==lastMix){Snd.mus.gain.setTargetAtTime(target,Snd.ctx.currentTime,.12);lastMix=target;}
+      const target=live?0:Snd.musicVol*.5*(1-nearby);
+      if(force||!nearby&&target!==lastMix||Math.abs(target-lastMix)>.002){Snd.mus.gain.setTargetAtTime(target,Snd.ctx.currentTime,.12);lastMix=target;}
     }
     const v=clamp01(settings.volume)*(narrative ? .23 : 1);
     if(Math.abs(audio.volume-v)>.002)audio.volume=v;
   }
+  // One nearest stereo, played from our own game files. Hysteresis prevents two
+  // passing cars from taking turns every frame. A passenger hears their driver.
+  let street=null, source=null, stationIndex=-1, lastAttempt=0;
+  function quietStreet(){
+    if(source===null)return;
+    street.pause();source=null;stationIndex=-1;
+    street.removeAttribute('src');street.load();
+  }
+  function streetMix(live,narrative){
+    const driver=typeof RoomPlay!=='undefined'&&RoomPlay.driver;
+    if(live||active||typeof Net==='undefined'||!Net.world||!Net.id||!outside()||(Game.veh&&!driver)||
+       document.hidden||!Snd.musicVol||Snd.combat==='boss'||Snd.score||Snd.beatSession){
+      quietStreet();return 0;
+    }
+    const now=performance.now(),P=Game.P;
+    let best=24,tune=null;
+    for(const [id,q] of Net.a){
+      if(!q.open||driver&&id!==driver||!Array.isArray(q.radio)||!Number.isFinite(q.radioAt)||now-q.radioAt>1500)continue;
+      const [i,time,vol]=q.radio,t=RADIO_CATALOG[i];
+      if(!Number.isInteger(i)||!t||!t.url.startsWith('audio/radio/')||!Number.isInteger(time)||time<0||time>864000||
+         !Number.isInteger(vol)||vol<1||vol>100)continue;
+      const dist=driver?0:Math.hypot(q.x-P.x,q.y-P.y,q.z-P.z);
+      const d=dist-(source===id?1.5:0);
+      if(dist>=24||!(d<best))continue;
+      best=d;tune={id,i,time:time/10+(now-q.radioAt)/1000,vol:vol/100,dist,url:t.url};
+    }
+    if(!tune){quietStreet();return 0;}
+    if(!street)street=new Audio();
+    if(source!==tune.id||stationIndex!==tune.i){
+      street.pause();source=tune.id;stationIndex=tune.i;street.src=tune.url;lastAttempt=-Infinity;
+    }
+    if(street.readyState>=1&&Number.isFinite(street.duration)&&Math.abs(street.currentTime-tune.time)>.85&&!street.seeking)
+      street.currentTime=Math.min(tune.time,Math.max(0,street.duration-.1));
+    const gain=driver?1:.68*(1-tune.dist/24)**2;
+    street.volume=clamp01(gain*tune.vol*Snd.musicVol*(narrative ? .23 : 1));
+    if(street.paused&&!street.ended&&now-lastAttempt>3000){
+      lastAttempt=now;street.play()?.catch(()=>{});
+    }
+    return street.paused?0:gain*tune.vol;
+  }
+  window.addEventListener('pagehide',quietStreet);
+  window.addEventListener('visibilitychange',()=>{if(document.hidden)quietStreet();});
   function pause(){
     epoch++;audio.pause();mix(true);save();refresh();
   }
@@ -268,6 +318,7 @@ const CarRadio = (() => {
     model.texture.needsUpdate=true;
   }
   function enter(v){
+    quietStreet();
     if(v)portable?.suspend();
     if(!v||v.type!=='car'||v.K?.noRadio)return;
     active=v;screen(v);if(settings.power&&!settings.paused&&current)play();
@@ -292,7 +343,7 @@ const CarRadio = (() => {
     const hit=ray.intersectObjects(active.c.userData.carRadio.hits,false)[0];
     if(hit&&hit.object.userData.action){e.preventDefault();e.stopImmediatePropagation();commands[hit.object.userData.action]();}
   }
-  return {ready,stations:STATIONS,enter,exit,tick,click,commands,openMenu,importFiles,assign,tune,skip,toggle,power,setVolume,seek,mix,
+  return {ready,stations:STATIONS,enter,exit,tick,click,commands,openMenu,importFiles,assign,tune,skip,toggle,power,setVolume,seek,mix,broadcast,
     connectPortable(player){portable=player;},get active(){return !!active;},get status(){return status;},
     get tracks(){return tracks.slice();},get current(){return current;},get settings(){return {...settings};},get audio(){return audio;},get playing(){return playing();}};
 })();

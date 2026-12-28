@@ -91,6 +91,17 @@ const Bank = (() => {
     const eligible = wage, old = this.save.cash;
     wage = false;
     earn.apply(this, args);
+    // Apply the career bonus to actual take-home pay (including cash perks).
+    // Keep it separate from the base amount on the job or minigame receipt.
+    const prize = this.mode === 'mini' && Mini.D?.title && args[1] === Mini.D.title;
+    if (!Dev.on && (eligible || prize) && typeof Career !== 'undefined') {
+      const pct = Career.rate(), extra = Math.round((this.save.cash - old) * pct / 100);
+      if (extra > 0) {
+        this.save.cash += extra;
+        UI.hud();
+        UI.toast('+' + money(extra) + ' career bonus', pct + '% on ' + (eligible ? 'this paycheck' : 'this prize'), 3);
+      }
+    }
     if (eligible) payroll(Math.round(this.save.cash - old));
   };
   function redeem() {

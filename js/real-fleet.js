@@ -299,8 +299,8 @@ const RealFleet = (() => {
   // dashboard architecture and a clear mounting surface for the existing radio.
   function roadCabin(id,d,col){
     const g=new GB(),root=new T3.Group(),suv=id==='trackhawk',c8=id==='corvette_c8',alt=id==='altima18',ch=id==='challenger20';
-    const eye=suv?1.48:c8?.97:1.13,y=d.hood-eye,center=c8?.48:.53;
-    const dark='#1b1d21',soft='#282b30',trim=alt?'#9ea5ac':suv?'#777c80':c8?'#677078':'#42464c',seam='#555a60';
+    const eye=d.eye||(suv?1.48:c8?.97:1.13),y=d.hood-eye,center=c8?.48:.53;
+    const dark=d.dark||'#1b1d21',soft=d.soft||'#282b30',trim=d.trim||(alt?'#9ea5ac':suv?'#777c80':c8?'#677078':'#42464c'),seam='#555a60';
     // Upper dashboard pad, stepped passenger side, lower footwell and doors.
     g.box(.38,y-.13,-.96,1.66,.26,.51,dark,{rx:-.08});
     g.box(.38,y+.006,-1.09,1.65,.065,.38,soft,{rx:-.10});
@@ -308,7 +308,7 @@ const RealFleet = (() => {
     g.box(.38,y-.20,-1.56,1.66,.065,1.12,col||d.cols[0],{rx:.025});
     g.box(.76,y-.09,-.665,.42,.045,.022,trim);
     for(const k of [-1,1]){let x=.38+k*.85;g.box(x,-.51,.04,.075,.29,1.42,soft);g.box(x-k*.034,-.41,-.03,.12,.065,.85,trim);g.box(x-k*.047,-.42,-.34,.035,.045,.14,dark);g.rod(V3(x,y+.025,-1.11),V3(.38+k*.65,.30,-.49),.034,dark);}
-    g.box(.38,.31,.15,1.34,.045,1.33,dark);g.box(.38,.19,-.70,.22,.075,.03,trim);
+    if(!d.open)g.box(.38,.31,.15,1.34,.045,1.33,dark);g.box(.38,.19,-.70,.22,.075,.03,trim);
     // Gauge binnacle: circular pods in the muscle cars and Altima, digital cluster in the C8.
     g.box(0,y-.035,-.72,c8?.47:.43,.21,.10,dark);
     if(suv||c8)g.box(0,y-.04,-.659,.40,.145,.016,'#101722');
@@ -354,7 +354,7 @@ const RealFleet = (() => {
       root.userData.radioAnchor=[.55,y+.06,-.70];
     }root.add(g.mesh(MAT.vc,false));return root;
   }
-  return {D,install,detail,driving,cabin,rigKitCar};
+  return {D,install,detail,driving,cabin,roadCabin,rigKitCar};
 })();
 for(const [id,d] of Object.entries(RealFleet.D)){
   const ride=['dirt','horse'].includes(d.kind),small=d.kind==='atv',trike=d.kind==='trike',horse=d.kind==='horse';

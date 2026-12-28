@@ -1,10 +1,10 @@
 /* Serves the game and connects its players.  node server/server.js   (PORT, default 8123)
      --local   only this computer can connect, until the player opens the game to the Wi-Fi from its Pause menu (PLAY.bat does this)
      --open    shows the game in the browser once it is running
-   It passes on positions, names and room chat. No accounts or chat history. Everyone keeps their own save. */
+   It relays player actions and holds a temporary street map for each room. No accounts or chat history. Everyone keeps their own save. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), os = require('os'), dgram = require('dgram'), { WebSocketServer } = require('./lib/ws.js'), qrcode = require('./lib/qrcode.js');
-const ROOT = path.resolve(__dirname, '..'), PORT = +process.env.PORT || 8123, ROOM = 16, ROOMS = 200, RATE = 30, LOCAL = process.argv.includes('--local'), SHOW = process.argv.includes('--open');
+const ROOT = path.resolve(__dirname, '..'), PORT = +process.env.PORT || 8123, ROOM = 16, ROOMS = 200, RATE = 50, LOCAL = process.argv.includes('--local'), SHOW = process.argv.includes('--open');
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
 const OPEN = /^\/(index\.html|models\.html|manifest\.webmanifest|(js|css|lib|img|audio\/radio)\/[\w.-]+)$/, cache = new Map();
 const serve = (q, s) => {
@@ -34,6 +34,7 @@ const text = (v, n) => typeof v === 'string' ? Array.from(v.replace(/[^\p{L}\p{N
 const tell = (w, o) => { if (w.readyState === 1 && w.bufferedAmount < 65536) w.send(JSON.stringify(o)); };
 const broadcast = (R, o) => { for (const q of R.values()) tell(q.w, o); };
 const roster = R => broadcast(R, { t: 'roster', a: Array.from(R.values(), q => [q.id, q.name]) });
+const street = require('./room.js')(tell, broadcast);
 // A full snapshot fits one frame, even at the sandbox limit of 60 props.
 function ramps(me, rows) {
   if (!Array.isArray(rows) || rows.length > 60) return;
@@ -66,7 +67,8 @@ wss.on('connection', w => {
       const k = text(m.room, 24).toLowerCase() || room || 'philly'; let R = rooms.get(k); if (!R) { if (rooms.size >= ROOMS) return tell(w, { t: 'no', why: 'The server is full.' }); rooms.set(k, R = new Map()); } if (R.size >= ROOM) return tell(w, { t: 'no', why: 'That room is full.' });
       me.key = k; me.room = R; me.name = text(m.name, 16) || 'Rider ' + me.id; me.look = Math.max(0, Math.min(5, m.look | 0));
       me.credit = 4; me.lastChat = Date.now();
-      R.set(me.id, me); tell(w, { t: 'hi', id: me.id, room: k, name: me.name }); roster(R);
+      R.set(me.id, me); tell(w, { t: 'hi', id: me.id, room: k, name: me.name, world: 1 }); roster(R);
+      street.join(me, m);
       for (const q of R.values()) if (q.ramps?.length) tell(w, { t: 'ramps', id: q.id, a: q.ramps });
     } else if (m.t === 'ramps' && me.room) {
       ramps(me, m.a);
@@ -77,9 +79,10 @@ wss.on('connection', w => {
       if (n && n !== me.name && (!me.renameAt || Date.now() >= me.renameAt)) {
         me.name = n; me.renameAt = Date.now() + 1000; roster(me.room);
       } else tell(w, { t: 'name', name: me.name });
-    } else if (m.t === 'p' && me.room) { const a = m.p; if (Array.isArray(a) && a.length === 5 && a.every(v => Number.isFinite(v) && Math.abs(v) < 1e5)) { me.p = a.map(v => Math.round(v * 100) / 100); me.k = text(m.k, 16); me.c = /^#[0-9a-f]{6}$/i.test(m.c) ? m.c : ''; } }
+    } else if (m.t === 'p' && me.room) { const a = m.p; if (Array.isArray(a) && a.length === 5 && a.every(v => Number.isFinite(v) && Math.abs(v) < 1e5)) { me.p = a.map(v => Math.round(v * 100) / 100); me.k = text(m.k, 16); me.c = /^#[0-9a-f]{6}$/i.test(m.c) ? m.c : ''; street.pose(me, m); } }
+    else if (me.room) street.event(me, m);
   });
-  w.on('close', () => { clearTimeout(late); if (me.room) { me.room.delete(me.id); if (!me.room.size) rooms.delete(me.key); else roster(me.room); } });
+  w.on('close', () => { clearTimeout(late); if (me.room) { street.leave(me); me.room.delete(me.id); if (!me.room.size) rooms.delete(me.key); else roster(me.room); } });
 });
 /* ten times a second everyone hears where the others in their room are */
 setInterval(() => {
@@ -88,7 +91,12 @@ setInterval(() => {
     for (const peer of R.values()) if (peer !== q) tell(peer.w, { t: 'ramps', id: q.id, a: q.ramps });
   }
 }, 400);
-setInterval(() => { for (const R of rooms.values()) { const a = []; for (const q of R.values()) { q.n = Math.max(0, q.n - RATE / 10); if (q.p) a.push([q.id, q.name, q.look, q.k, q.c, ...q.p]); } for (const q of R.values()) tell(q.w, { t: 's', a }); } }, 100);
+setInterval(() => {
+  for (const R of rooms.values()) {
+    for (const q of R.values()) q.n = Math.max(0, q.n - RATE / 10);
+    street.frame(R);
+  }
+}, 100);
 setInterval(() => { for (const w of wss.clients) { if (!w.alive) { w.terminate(); continue; } w.alive = false; w.ping(); } }, 20000);
 /* ---- open to the Wi-Fi ---- */
 const doors = new Map(); let room = null; // address: its door, and the room everyone who comes in by one is shown to

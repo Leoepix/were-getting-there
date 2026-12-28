@@ -1,0 +1,21 @@
+#overview #cr-open { margin-top: 6px; font-size: 14px; padding: 6px 12px; width: 100%; }
+#career { text-align: left; }
+#career header, .cr-tabs, .cr-list b { display: flex; align-items: center; gap: 8px; }
+#career header h2 { margin: 0 auto 0 0; }
+#career button { padding: 9px 12px; font-size: 16px; }
+#career .cr-stat { font: 700 18px/1.4 var(--d); color: var(--gold); margin: 8px 0 14px; }
+#career p { font: 500 15px/1.35 var(--b); margin: 12px 0; }
+#career small { display: block; color: #cccbe0; font: 500 13px/1.4 var(--b); margin-top: 6px; }
+.cr-tabs button { flex: 1; }
+#career button[aria-pressed=true] { color: #1d1729; background: var(--gold); }
+#career button[aria-pressed=true] small { color: #3a2744; }
+#career .cr-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; max-height: 42vh; overflow-y: auto; padding: 3px; }
+#career .cr-list button { text-align: left; display: block; }
+#career .cr-list button:disabled { opacity: .8; background: #1b192b; color: #e0dfee; cursor: default; }
+.cr-list b { justify-content: space-between; margin-bottom: 4px; }
+.cr-list em, .cr-list span { font: 500 14px/1.3 var(--b); }
+.cr-list em { white-space: nowrap; }
+@media (max-width: 540px) {
+  #career .cr-list { grid-template-columns: 1fr; }
+  #career button { padding: 8px; font-size: 14px; }
+}

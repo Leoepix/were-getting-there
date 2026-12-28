@@ -1,0 +1,40 @@
+/* Rider ID, pulse box and the recording desk */
+.street-app { text-align:left; }
+.street-app [hidden] { display:none!important; }
+.street-app header, .street-app .sa-row, .street-app label { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.street-app header { margin-bottom:14px; }
+.street-app h2 { font-size:31px; margin:0 auto 0 0; }
+.street-app h3 { margin:16px 0 8px; }
+.street-app button, .street-app select, .street-app input { min-height:38px; font:600 17px var(--d); padding:8px 12px; }
+.street-app input, .street-app select { border:1px solid #596472; border-radius:6px; background:#101721; color:#fff; min-width:0; max-width:100%; }
+.street-app input[type=range] { accent-color:var(--gold); padding:0; width:130px; }
+.street-app .sa-row { margin:12px 0; }
+.street-app button[aria-pressed=true] { color:#111720; background:var(--gold); }
+.street-app #sa-status, #beat-note { color:#a9bfda; }
+.alias-card { display:grid; padding:18px 22px; gap:4px; border-left:8px solid var(--coat); border-radius:12px; background:linear-gradient(120deg,#ffffff17,#ffffff05); }
+.alias-card strong { font:800 29px/1.2 var(--d); }
+.alias-card code { letter-spacing:2px; color:#a9f3cf; }
+#pulse-sites { display:grid; gap:5px; }
+#pulse-sites button { text-align:left; }
+#pulse-sites button:disabled { opacity:.55; }
+#pulse-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:16px 0; }
+#pulse-grid button { min-height:82px; color:#141721; font-size:20px; }
+#pulse-grid [data-light="0"] { background:#ffb64a; }
+#pulse-grid [data-light="1"] { background:#c4a0ff; }
+#pulse-grid [data-light="2"] { background:#42ebba; }
+#beat-list { flex:1; min-width:140px; }
+.beat-scroll { overflow:auto; touch-action:pan-x pan-y; padding:6px 3px; }
+#beat-grid { display:grid; grid-template-columns:58px repeat(16,minmax(32px,1fr)); gap:4px; align-items:center; text-align:center; }
+#beat-grid span { color:#9bb3ce; font:600 13px monospace; }
+#beat-grid span.cursor { color:white; }
+#beat-grid button { border-radius:4px; background:#394458; border:0; min-height:38px; }
+#beat-grid button:nth-child(17n+2), #beat-grid button:nth-child(17n+6),
+#beat-grid button:nth-child(17n+10), #beat-grid button:nth-child(17n+14) { background:#525c70; }
+#beat-grid button[aria-pressed=true] { background:#55edcd; box-shadow:inset 0 -4px #243f4b55; }
+#beat-grid button.cursor { outline:2px solid #ffd23f; outline-offset:-2px; }
+#beat-grid button:hover { filter:brightness(1.25); }
+@media(max-width:580px) {
+  .street-app h2 { font-size:25px; }
+  .street-app button { padding:7px 11px; }
+  #alias-name,#alias-look { flex:1; min-width:125px; }
+}

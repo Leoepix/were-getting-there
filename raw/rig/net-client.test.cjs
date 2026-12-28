@@ -81,7 +81,7 @@ test('join addresses accept a bare LAN IP or pasted game and WebSocket URLs', ()
 test('a dropped connection retries, but leaving or replacing the room invalidates stale callbacks', () => {
   const { Net, RoomChat, sockets, tick, join } = setup();
   const a = join();
-  assert.deepEqual(a.sent[0], { t: 'join', name: 'Lee', room: 'six', look: 3 });
+  assert.deepEqual(a.sent[0], { t: 'join', world: 1, name: 'Lee', room: 'six', look: 3 });
   a.close();
   tick();
   assert.equal(sockets.length, 2);

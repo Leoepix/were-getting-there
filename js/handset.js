@@ -8,6 +8,10 @@ const Handset = (() => {
     chat: 'M3 4h18v13H9l-5 4v-4H3zM7 9h10m-10 4h6',
     bank: 'M2 9l10-6 10 6H2zm3 3v6m5-6v6m4-6v6m5-6v6M3 21h18',
     music: 'M9 17V6l11-3v11M9 9l11-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0m11-3a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
+    studio: 'M3 9v6m4-9v12m5-15v18m5-14v10m4-8v6',
+    alias: 'M2 4h20v16H2zM7 15h5m-2.5-8a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5M15 9h4m-4 4h4',
+    pulse: 'M3 4v5h5m8-5h5v5M3 15v5h5m8 0h5v-5M6 12h4l2-5 2 10 2-5h2',
+    career: 'M2 7h20v14H2zM8 7V3h8v4M2 12h20M10 12v3h4v-3',
     social: 'M6 11a5 5 0 1 1 4 5l-4 4v-4a5 5 0 0 1 0-5M15 4q5 1 5 6m-5-2q1 0 1 2',
     people: 'M11 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20v-2a5 4 0 0 1 11 0v2m2-15a4 4 0 0 1 0 7m2 2q5 1 5 6',
     city: 'M2 21h20M4 21V9h6M10 21V3h6v18m0-10h4v10M13 7v1m0 3v1M7 13v2',
@@ -45,7 +49,7 @@ const Handset = (() => {
       if (online) {
         if (!Net.send({ t: 'chat', text, post: true })) { $('feed-status').textContent = 'Disconnected. Reopen the app to try again.'; return; }
       } else {
-        drafts.unshift({ name:'You', text }); drafts.length = Math.min(drafts.length, 20); renderPosts();
+        drafts.unshift({ name:StreetApps.rider(), text }); drafts.length = Math.min(drafts.length, 20); renderPosts();
       }
       $('post-text').value = '';
     };
@@ -74,6 +78,8 @@ const Handset = (() => {
     const limited = Final.on || GuestFight.on;
     const apps = [
       ['map','Map',tab('map'),limited], ['bank','Bank',() => Bank.open()], ['music','Music',() => Portable.open(open)], ['social','On Broad',feed],
+      ['studio','Studio',StreetApps.studio,limited], ['alias','Rider IDs',StreetApps.identities],
+      ['pulse','Hacks',StreetApps.scanner,limited], ['career','Career',() => Career.open(open)],
       ['chat','Chat',() => { if (!Net.id || !Net.modern) pause('friends'); else RoomChat.open(); }],
       ['people','Friends',tab('friends'),limited], ['city','City',tab('city'),limited], ['stamp','Stamps',tab('stamps'),limited],
       ['photo','Photos',tab('photos'),limited], ['gear','Gear',tab('perks'),limited],
@@ -91,12 +97,13 @@ const Handset = (() => {
       <nav aria-label="Apps">${apps.map(([k,label,,off],i) => `<button data-app="${k}" ${off ? 'disabled' : ''}>
         <svg viewBox="0 0 24 24" aria-hidden="true" style="--app:${['#167e72','#4164be','#b12c5d','#793eab','#246b96','#b45424'][i%6]}"><path d="${icons[k]}"/></svg>${label}</button>`).join('')}</nav>
       <footer>${Game.count()} / ${HUBS.length} stamps · ${Object.keys(S.photos).length} photos</footer></article>`);
-    $('signal').textContent = Net.id ? Net.room : 'Philadelphia';
+    $('signal').textContent = StreetApps.rider() + ' · ' + (Net.id ? Net.room : 'Philadelphia');
     $('apps-close').onclick = back;
     $('handset').querySelectorAll('[data-app]').forEach((el, i) => el.onclick = apps[i][2]);
   }
   const key = Game.onKey;
   Game.onKey = function (k) {
+    if (($('street-apps') || $('beat-room')) && (k === 'y' || k === 'escape')) { Soundstage.stop(); UI.card(null); return; }
     if ($('handset') && (k === 'y' || k === 'escape')) { UI.card(null); return; }
     if (k === 'y' && this.playing() && !UI.fading && !Inp.free && !Sand.dead) { open(); return; }
     return key.call(this, k);

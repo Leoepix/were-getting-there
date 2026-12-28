@@ -1,5 +1,5 @@
 /* net.js — playing together: joins a room on the server (server/server.js) and shows the other players in it.
-   Names, positions and room chat are shared. Stamps, money, missions and traffic stay your own. */
+   Street events use room-play.js when supported. Each player keeps their own save. */
 'use strict';
 const Net = {
   ws: null, id: 0, room: '', a: new Map(), t: 0, tries: 0, want: null, say: '',
@@ -33,7 +33,7 @@ const Net = {
     catch (e) { this.say = 'Check the server address and port.'; this.want = null; this.show(); return; }
     this.ws = w;
     w.onopen = () => {
-      if (this.ws === w) this.send({ t: 'join', room: o.room, name: o.name, look: Game.save.look || 0 });
+      if (this.ws === w) this.send({ t: 'join', world: 1, room: o.room, name: o.name, look: Game.save.look || 0 });
     };
     w.onmessage = e => {
       if (this.ws !== w) return;
@@ -42,7 +42,13 @@ const Net = {
       if (m.t === 'hi') {
         this.id = m.id; this.room = m.room; this.tries = 0; this.say = '';
         this.name = m.name || o.name || 'Rider ' + m.id;
+        this.world = m.world === 1 && typeof RoomPlay !== 'undefined';
         this.modern = !!m.name; this.t = 0;
+        if (this.world && Game.mode !== 'title') {
+          const m0 = this.me();
+          RoomPlay.pose(m0); this.send({t:'p',...m0});
+          if (typeof RoomParking !== 'undefined') RoomParking.begin();
+        }
         this.remember({ ...o, room: this.room, name: o.name ? this.name : '' });
         if ($('net-r')) $('net-r').value = this.room;
         UI.toast(this.name + ' joined ' + this.room, this.modern ? (Inp.touch ? 'Tap Chat to talk.' : 'Press Enter for room chat.') : '');
@@ -57,7 +63,10 @@ const Net = {
         UI.toast('Name unchanged', 'Use letters or numbers and wait a moment between changes.');
       } else if (m.t === 'chat') RoomChat.receive(m);
       else if (m.t === 'slow') RoomChat.notice('Give others a turn. Try again in a moment.');
-      else if (m.t === 's') this.hear(m.a);
+      else if (m.t === 's') {
+        this.hear(m.a);
+        if (this.world) RoomPlay.frame(m);
+      } else if (this.world) RoomPlay.receive(m);
     };
     w.onclose = () => {
       if (this.ws !== w) return;
@@ -86,6 +95,7 @@ const Net = {
       if (q && q.n !== n) { q.n = n; q.tag.textContent = n; }
     }
     for (const [id, n] of this.roster) if (!next.has(id)) {
+      if (this.world) RoomPlay.drop(id);
       RoomRamps.owners.delete(id); RoomRamps.time = 0;
       const q = this.a.get(id);
       if (q) { this.drop(q); this.a.delete(id); }
@@ -100,31 +110,52 @@ const Net = {
   },
   clear() {
     for (const q of this.a.values()) this.drop(q);
+    if (this.world) RoomPlay.clear();
+    this.world = false;
     this.a.clear(); this.roster.clear(); this.name = this.room = ''; this.modern = false;
     this.lp = null; this.sp = 0; RoomRamps.clear(); RoomChat.clear();
   },
   drop(q) { this.strip(q); q.tag.remove(); },
   strip(q) { if (!q.m) return; q.m.removeFromParent(); if (q.own) q.m.geometry.dispose(); if (q.m.dispose) q.m.dispose(); q.m = null; },
   hear(a) {
-    const on = new Set(); for (const [id, n, look, k, c, x, y, z, yaw, v] of a) { if (id === this.id) continue; on.add(id); let q = this.a.get(id); if (!q) { q = { x, y, z, yaw, tag: document.createElement('div') }; q.tag.className = 'nettag'; q.tag.textContent = n; $('hud').append(q.tag); this.a.set(id, q); if (!this.modern) UI.toast(n + ' is here'); } if (n !== q.n) q.tag.textContent = n; if (q.m && (q.k !== k || q.c !== c)) this.strip(q); Object.assign(q, { n, look, k, c, v, to: [x, y, z, yaw] }); }
+    const on = new Set();
+    for (const [id, n, look, k, c, x, y, z, yaw, v, extra] of a) {
+      if (id === this.id) continue;
+      on.add(id);
+      let q = this.a.get(id);
+      if (!q) {
+        q = { id, x, y, z, yaw, tag: document.createElement('div') };
+        q.tag.className = 'nettag'; $('hud').append(q.tag);
+        this.a.set(id, q);
+        if (!this.modern) UI.toast(n + ' is here');
+      }
+      if (n !== q.n) q.tag.textContent = n;
+      if (q.m && (q.k !== k || q.c !== c || q.look !== look)) this.strip(q);
+      Object.assign(q, { n, look, k, c, v, to: [x, y, z, yaw], open: !!extra?.open,
+        seats: extra?.seats || 0, driver: extra?.driver || 0, radio: extra?.radio || null });
+      if (q.radio) q.radioAt = performance.now();
+    }
     for (const [id, q] of this.a) if (!on.has(id)) { if (!this.modern) UI.toast(q.n + ' left'); this.drop(q); this.a.delete(id); }
   },
   /* a car or bike they drive, or the person themselves, walking with the crowd's own legs */
   make(q) {
-    if (MOTORS[q.k]) { q.m = motorMesh(q.k, q.c || undefined); q.own = 0; } else { const g = fuse(personParts({ ...(LOOKS[q.look] || LOOKS[0]), h: 1, long: true, shorts: false }, false), { limb: 1, shared: false }); g.setAttribute('aPh', q.ph = new T3.InstancedBufferAttribute(new Float32Array([0, 0, 1]), 3)); q.m = new T3.InstancedMesh(g, MAT.walk, 1); q.m.setMatrixAt(0, new T3.Matrix4()); q.m.frustumCulled = false; q.m.castShadow = true; q.own = 1; }
+    if (Object.hasOwn(MOTORS, q.k)) { q.m = motorMesh(q.k, q.c || undefined); q.own = 0; } else { const g = fuse(personParts({ ...(LOOKS[q.look] || LOOKS[0]), h: 1, long: true, shorts: false }, false), { limb: 1, shared: false }); g.setAttribute('aPh', q.ph = new T3.InstancedBufferAttribute(new Float32Array([0, 0, 1]), 3)); q.m = new T3.InstancedMesh(g, MAT.walk, 1); q.m.setMatrixAt(0, new T3.Matrix4()); q.m.frustumCulled = false; q.m.castShadow = true; q.own = 1; }
     W.scene.add(q.m);
   },
   me() { const G = Game, v = G.veh; if (v && G.mode === 'street') { const p = v.m ? v.m.position : G.P; return { k: v.mot || (v.type === 'car' ? Object.keys(MOTORS).find(k => !MOTORS[k].ride) : ''), c: v.col || '', p: [p.x, p.y, p.z, v.m ? v.m.rotation.y : G.P.yaw, v.v || 0] }; } if (G.mode === 'street') return { k: '', p: [G.P.x, G.P.y, G.P.z, G.P.yaw, this.sp || 0] }; const p = W.cam.getWorldPosition(V3()); return { k: '', p: [p.x, p.y - 1.62, p.z, G.P.yaw, 0] }; },
   tick(dt) {
     if (!this.id) return;
     if (this.modern) RoomRamps.tick(dt);
-    this.t -= dt; if (this.t <= 0 && this.ws && this.ws.readyState === 1 && Game.mode !== 'title') { this.t = .1; const m = this.me(), l = this.lp; if (l) this.sp = Math.min(9, Math.hypot(m.p[0] - l[0], m.p[2] - l[2]) / .1); this.lp = m.p; this.ws.send(JSON.stringify({ t: 'p', ...m })); }
+    if (this.world) RoomPlay.tick(dt);
+    this.t -= dt; if (this.t <= 0 && this.ws && this.ws.readyState === 1 && Game.mode !== 'title') { this.t = .1; const m = this.me(), l = this.lp; if (l) this.sp = Math.min(9, Math.hypot(m.p[0] - l[0], m.p[2] - l[2]) / .1); this.lp = m.p; if (this.world) RoomPlay.pose(m); this.ws.send(JSON.stringify({ t: 'p', ...m })); }
     const cam = W.cam.getWorldPosition(V3()), hide = Game.mode === 'mini' || Game.mode === 'title' || !!UI.open;
     for (const q of this.a.values()) {
       const [x, y, z, yaw] = q.to, far = Math.hypot(x - q.x, z - q.z) > 40, k = far ? 1 : 1 - Math.exp(-dt * 9); q.x += (x - q.x) * k; q.y += (y - q.y) * k; q.z += (z - q.z) * k; q.yaw += Math.atan2(Math.sin(yaw - q.yaw), Math.cos(yaw - q.yaw)) * k; const d = Math.hypot(q.x - cam.x, q.y - cam.y, q.z - cam.z);
+      if (q.driver) { if (q.m) q.m.visible = false; q.tag.style.display = 'none'; continue; }
       if (d < 420 && !q.m) this.make(q); if (q.m) { q.m.visible = d < 420; const car = !q.own; q.m.position.set(q.x, q.y, q.z); q.m.rotation.y = q.yaw + (car ? 0 : Math.PI); if (!car) { q.ph.setXYZ(0, 0, q.v > .4 ? Math.min(1, .35 + q.v * .12) : 0, 1); q.ph.needsUpdate = true; } }
       const p = V3(q.x, q.y + (q.own ? 2.15 : 2.65), q.z).project(W.cam), see = !hide && d < 420 && p.z > -1 && p.z < 1 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1; q.tag.style.display = see ? 'block' : 'none'; if (see) q.tag.style.transform = `translate(${(p.x * .5 + .5) * innerWidth}px,${(.5 - p.y * .5) * innerHeight}px) translate(-50%,-100%)`;
     }
+    if (this.world) RoomPlay.afterFrame(dt);
   },
   show() {
     document.body.classList.toggle('chat-ready', !!this.id && this.modern);
@@ -163,14 +194,16 @@ const RoomRamps = {
     if (body !== this.last && Net.send({ t: 'ramps', a: local })) this.last = body;
     if (!this.owners.size && !this.active.size) return;
     const p = Game.mapPos(), near = new Map();
-    for (const rows of this.owners.values()) for (const r of rows) {
-      if (Math.abs(p.x - r[1]) < 420 && Math.abs(p.z - r[3]) < 420) near.set(r.join(), r);
-    }
+    for (const [owner, rows] of this.owners) rows.forEach((r, ramp) => {
+      if (Math.abs(p.x - r[1]) < 420 && Math.abs(p.z - r[3]) < 420) near.set([owner,ramp,...r].join(), { owner, ramp, r });
+    });
     for (const [key, o] of this.active) if (!near.has(key)) {
       Sand.removeShared(o); this.active.delete(key);
     }
-    for (const [key, [k, x, y, z, ry]] of near) if (!this.active.has(key)) {
-      this.active.set(key, Sand.place(k, x, z, ry, true, y));
+    for (const [key, {owner, ramp, r:[k, x, y, z, ry]}] of near) if (!this.active.has(key)) {
+      const o = Sand.place(k, x, z, ry, true, y);
+      o.peer = { id:owner, ramp };
+      this.active.set(key, o);
     }
   }
 };

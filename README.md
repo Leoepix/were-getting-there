@@ -1,6 +1,6 @@
 # We're Getting There
 
-An open-world Philadelphia you can walk, bike, drive and ride. The street grid, hills and transit lines are real, including 142 SEPTA bus and trackless trolley routes, Regional Rail, the subway, the El and the trolleys. Collect 30 stamps, go inside twelve landmarks, work odd jobs, buy a home, and beat Gridlock in the dungeon under City Hall.
+An open-world Philadelphia you can walk, bike, drive and ride. The street grid, hills and transit lines are real, including 142 SEPTA bus and trackless trolley routes, Regional Rail, the subway, the El and the trolleys. Collect 30 stamps, explore landmarks, work odd jobs, buy a home, and beat Gridlock in the dungeon under City Hall.
 
 This is version 8.5. See [CHANGELOG.md](CHANGELOG.md) for what each version added.
 
@@ -31,6 +31,22 @@ Progress is saved in your browser, so it doesn't move with the folder.
 | Drive | Use **W** to accelerate, **Shift** for nitrous, **Space** for the handbrake and **V** to see the suspension, wheels and exhaust from outside. Boost blur follows your motion blur setting. |
 | Search the dev menu | Press **F2**, then **T**. The search field looks across all tabs. Search for **Drop police heat** to clear a pursuit. |
 
+### New stops
+
+| Place | What to try |
+| --- | --- |
+| Friends' Central School on City Avenue | Sort returns in the library. |
+| Switchback Apartments on Main Street in Manayunk | Check the lobby mailboxes and take a parcel upstairs. The building and apartment are fictional. |
+| The Velvet Room on Columbus Boulevard | Run the lighting desk for a 21+ club show. |
+| Pulse Rhythm Arcade on South Street | Play the three cabinets and earn a star on each. |
+| Heavy Rotation off Girard Avenue | Use **Phone → Studio** to route there. At the mixing desk, tap the six instrument rows to make a 16-step loop. Change the tempo, play it and save it by name. Load a saved beat before editing it. |
+
+Use **Phone → Career** to spend a point per promotion through level 13 on health, ice capacity, healing or pay. You can redistribute points and equip one of 18 quest items. Each level through 13 adds 3% to eligible job and prize income. Training and quest gear can bring the total bonus to 60%. The original 12-site reward still uses the original landmarks.
+
+**Rider IDs** lets you create alternate names and outfits. Sharing the name in a room is optional. **Hacks** locates the city's pulse boxes. Solve the three-light puzzle on foot to distract the crowd and choose a speed boost or a full BOO meter. In combat, press **B** when the crowd is ready. Boss fights have a live score that changes during the fight.
+
+Jump onto a hood and then the roof. Platforms, vehicle bodies and moving traffic support your feet. Explosions leave scorched wreckage and smoke. Use **O → Blood and dismemberment** to turn the effects off. Ragdoll movement still works.
+
 ## Last Load
 
 Take the L to Frankford Transit Center and cross to **Last Load Laundromat** on Frankford Avenue. Look for the teal washer sign and press **E** at the door. This fictional storefront hosts a solo horror shift, even when you're in a shared city.
@@ -49,7 +65,16 @@ Until you open it, only your computer can reach the game. **Stop hosting** close
 
 **Pause → Multiplayer** shows the room roster and lets you change your name. Teal markers identify other riders on the street and map. Use **Enter** or **Chat** to talk, then **Esc** or **Back to game** to return. Online posts in **On Broad** also go to room chat. Offline posts and likes stay local. Chat history clears when you disconnect.
 
-Place a **Ramp** or **Mega ramp** in the sandbox with **O**. Everyone in the room can use it while you are connected. The owner can undo or remove it. Copies never enter another player's save.
+### Shared streets
+
+- Stand beside a stopped player's car and press **E** or tap **Use**. Use the same control to get out. The driver controls the car. Seat counts vary by vehicle.
+- Nearby riders hear the nearest playing car stereo when the track is in the game's bundled catalog. Imported songs and your own recordings stay on your device.
+- Players can hurt one another outdoors with melee attacks, gunfire and explosions. Each pursuit follows the wanted player. Others can see and hit the same officers and patrol cars.
+- **O** opens the sandbox. Ramps, walls, trampolines, barrels, cones and crates disappear from other players' games when their owner leaves. Only the owner's save stores the placements.
+- The room tracks building damage, removed street props, taken parked cars and public vehicle checkouts. Late arrivals see the changes. Rebuilding the city repairs damage for the room. Emptying the room clears its temporary map.
+- Players close together share traffic and pedestrians. Time, weather and pulse-box diversions are shared outdoors. Debris and ragdolls use local physics. Personal garages, bank accounts, progression, quest and minigame sessions, and individual transit rides stay with each player.
+
+Use the same game and server version on every device for the shared street features.
 
 The first time, `PLAY.bat` downloads a copy of Node.js (about 35 MB) from nodejs.org into the `runtime` folder, unless it's already installed. Nothing is installed on the computer; delete the folder to remove it.
 

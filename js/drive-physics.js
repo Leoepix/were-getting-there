@@ -173,10 +173,12 @@ const RoadDrive = (() => {
     let hit=false;
     // Use the existing collision system, but sweep in bounded substeps and
     // project velocity against collision normals rather than reversing all motion.
-    for(const a of [1,-1]){
+    const count=Math.ceil(2*len/(K.r*1.4));
+    for(let j=0;j<=count;j++){
+      const a=1-2*j/count;
       const q={x:x+fx*len*a,z:z+fz*len*a,y:s.y+.35},qx=q.x,qz=q.z;
       const solid=collide(q,K.r);
-      const live=s.y-s.support<1.5&&collideLive(q,K.r,s.y,v);
+      const live=collideLive(q,K.r,s.y,v);
       if(solid||live){hit=true;x+=q.x-qx;z+=q.z-qz;}
     }
     if(Game.wet(x,z)){x=ox;z=oz;hit=true;}

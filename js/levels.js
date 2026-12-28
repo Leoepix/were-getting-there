@@ -5,7 +5,7 @@ const Levels = (() => {
   const fresh = () => ({ xp: 0, best: {} });
   SAVE0_EXTRA.levels = fresh();
   Game.save.levels = fresh();
-  const points = { stamp: 40, star: 10, quest: 75, boss: 120, finale: 250 };
+  const points = { stamp: 40, star: 10, quest: 75, landmark: 25, boss: 120, finale: 250 };
   let pending = false;
 
   function progress(xp = Game.save.levels?.xp || 0) {
@@ -32,6 +32,9 @@ const Levels = (() => {
     for (const s of SIGHTS) if (S.photos?.[s.id]) award('photo:' + s.id, points.star);
     for (const id in FRIENDS) if (S.q?.[id] >= 99) award('friend:' + id, points.quest);
     for (const id of ['meek', 'uzi']) if (S.ms?.[id] >= 9) award('artist:' + id, points.quest);
+    if (typeof INN !== 'undefined') {
+      for (const id in INN) if (S.s85?.inn?.[id]?.sig) award('landmark:' + id, points.landmark);
+    }
     for (const id in BOSSKEY) if (S.bosses?.includes(id)) award('boss:' + id, points.boss);
     for (const id in LTS) if (S.s8?.lt?.includes(id)) award('lt:' + id, points.boss);
     if (S.guest?.wins > 0) award('guest', points.boss);
@@ -90,7 +93,7 @@ const Levels = (() => {
       <summary title="How to earn XP"><b>Level ${p.level}</b><i aria-hidden="true"><u style="width:${100 * p.current / p.target}%"></u></i><span>${p.current} / ${p.target} XP</span></summary>
       <div><strong>${p.xp} XP total</strong> · ${p.target - p.current} XP to level ${p.level + 1}<br>
         Earn ${points.star} XP per new photo, star or race medal, ${points.stamp} per stamp and ${points.quest} per friend or artist quest.
-        First wins over bosses and lieutenants earn ${points.boss} XP. The finale earns ${points.finale}.
+        Complete a landmark activity for ${points.landmark} XP. First wins over bosses and lieutenants earn ${points.boss} XP. The finale earns ${points.finale}.
         ${Dev.on ? 'XP is paused in dev mode.' : ''}</div>
     </details>`;
     return overview.call(this).replace('</header>', '</header>' + row);

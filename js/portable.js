@@ -61,8 +61,8 @@ const Portable = (() => {
   const pose = Me.pose;
   Me.pose = function (q) { pose.call(this, q); if (equipped) wear(q.head); };
 
-  const available = () => !CarRadio.active && !Game.veh && !Game.down && !document.hidden &&
-    ['street', 'platform', 'train', 'hub'].includes(Game.mode) && !Cab.on && !Snd.score && Snd.combat !== 'boss';
+  const available = () => !CarRadio.active && !Game.veh && !(typeof RoomPlay !== 'undefined' && RoomPlay.driver) && !Game.down && !document.hidden &&
+    ['street', 'platform', 'train', 'hub'].includes(Game.mode) && !Cab.on && !Snd.score && !Snd.beatSession && Snd.combat !== 'boss';
   const playing = () => started && !audio.paused && !audio.ended;
   function mix(speech) {
     const volume = deck.volume * Math.min(1, Math.max(0, +Snd.musicVol || 0)) * (speech ? .23 : 1);

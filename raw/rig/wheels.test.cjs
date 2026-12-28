@@ -1,32 +1,7 @@
 // node --test raw/rig/wheels.test.cjs
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
-const fs = require('node:fs'), vm = require('node:vm'), zlib = require('node:zlib');
-const THREE = require('../../lib/three.min.js');
-const src = name => fs.readFileSync(__dirname + '/../../js/' + name + '.js', 'utf8');
-
-// Real meshes and driver on a flat road. No WebGL or browser needed.
-async function setup() {
-  const ctx = vm.createContext({
-    THREE, Image: class { set src(url) { this.onload(); } },
-    unpack: b64 => b64 ? new Uint8Array(zlib.inflateRawSync(Buffer.from(b64, 'base64'))) : new Uint8Array(),
-    MESHD85: { dir: {} }, SAVE0_EXTRA: {}, DEALERS: [], Cut: {}, initTraffic() {}, initPlaces() {},
-    Inp: { k: new Set(), stick: { x: 0, y: 0 }, dx: 0, dy: 0 },
-    Game: { P: { pitch: 0, y: 0 }, save: { sens: 1, chase: true, items: {} }, sh: 0, wet: () => false, reguide() {} },
-    W: { city: new THREE.Group(), cam: new THREE.PerspectiveCamera(), weather: 'clear' },
-    Snd: { play() {}, train() {}, nz() {} }, FX8: { emit() {} }, Motor: { crash() {} },
-    groundY: () => 0, roadAt: () => ({ d: 0, r: { w: 4 } }), collide() {}, collideLive() {}, solidAt() {}
-  });
-  const run = s => vm.runInContext(s, ctx);
-  for (const f of ['util', 'meshes', 'meshes6', 'kit']) run(src(f));
-  run('signTex = () => new T3.Texture()');
-  run(src('places').split('\n').find(line => line.startsWith('function carMesh(')));
-  run(src('play').split('/* anything you park')[0].slice(src('play').indexOf('const VEH =')));
-  run(src('cars').split('/* models that come and go')[0]);
-  for (const f of ['rides6', 'drive-physics', 'm3', 'real-fleet']) run(src(f));
-  await run('loadKit()');
-  return run('({Game, Inp, Drive, MOTORS, CGEO, RealFleet, F80, disposeTree})');
-}
+const setup = require('./road-fixture.cjs');
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-7, a + ' != ' + b);
 
 test('every drivable car rolls according to signed travel and tyre radius, including share cars', async () => {

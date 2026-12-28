@@ -6,10 +6,10 @@ const { EventEmitter } = require('node:events');
 const local = '127.0.0.1', wifi = '192.0.2.10', guest = '192.0.2.20';
 
 // Exercise the actual --local request, upgrade and message handlers without opening a port.
-function setup() {
+function setup(clock = Date) {
   const listeners = new Map(), ticks = [];
   const modules = {
-    fs, path, zlib: require('node:zlib'), './lib/qrcode.js': require('../../server/lib/qrcode.js'),
+    fs, path, './room.js': (tell, send) => require('../../server/room.js')(tell,send,clock), zlib: require('node:zlib'), './lib/qrcode.js': require('../../server/lib/qrcode.js'),
     os: { networkInterfaces: () => ({ WiFi: [{ family: 'IPv4', address: wifi }] }) },
     dgram: { createSocket: () => ({ on() {}, connect(port, ip, done) { done(); }, address: () => ({ address: wifi }), close() {} }) },
     http: { createServer(fn) {
@@ -30,7 +30,7 @@ function setup() {
   };
   const dir = path.join(__dirname, '../../server');
   vm.runInNewContext(fs.readFileSync(path.join(dir, 'server.js'), 'utf8'), {
-    __dirname: dir, process: { env: {}, argv: ['node', 'server.js', '--local'] },
+    Date: clock, __dirname: dir, process: { env: {}, argv: ['node', 'server.js', '--local'] },
     require(id) { assert.ok(id in modules, id); return modules[id]; },
     setTimeout() {}, clearTimeout() {},
     setInterval(fn, ms) { if (ms === 100 || ms === 400) ticks.push(fn); return { unref() {} }; }
@@ -166,4 +166,144 @@ test('ramp snapshots are per-owner and per-room, including late arrivals and und
   a.write({ t:'ramps', a:[] }); tick();
   assert.deepEqual(late.last('ramps').a, []);
   assert.deepEqual(b.last('ramps').a, []);
+});
+
+
+function rider(connect, name, room = 'crew') {
+  const peer = connect();
+  peer.write({t:'join',world:1,name,room});
+  const {id,world} = peer.last('hi');
+  assert.equal(world,1);
+  peer.id = id;
+  peer.move = (x,more={}) => peer.write({t:'p',open:true,p:[x,20,0,0,0],...more});
+  peer.move(0);
+  return peer;
+}
+
+test('boarding is proximity limited, exclusive and follows the driver until exit or disconnect', () => {
+  const {connect,tick} = setup();
+  const a = rider(connect,'Driver'), b = rider(connect,'One'), c = rider(connect,'Two'), d = rider(connect,'Three');
+  const car = {k:'commuter',seats:2,radio:[2,113,85],look:4,sky:[70000,1]};
+  const board = q => q.write({t:'seat',id:a.id});
+  a.move(80,car); board(b);
+  a.move(1,{...car,p:[1,20,0,0,5]}); board(b);
+  assert.equal(b.all('busy').length,2);
+  a.move(1,car); board(b); board(c); board(d);
+  assert.equal(b.last('seat').seat,1);
+  assert.equal(c.last('seat').seat,2);
+  assert.ok(d.last('busy'));
+  b.move(200); a.move(100,car); tick();
+  const s = d.last('s');
+  assert.equal(s.a[1][5],100);
+  assert.equal(s.a[1][10].driver,a.id);
+  assert.deepEqual(s.a[0][10].radio,car.radio);
+  assert.equal(s.a[0][2],4);
+  assert.deepEqual(s.sky,[a.id,...car.sky]);
+  c.write({t:'seat',id:0}); d.move(101); board(d);
+  assert.equal(d.last('seat').seat,2);
+  a.move(100);
+  assert.equal(d.last('seat').id,0);
+  a.move(100,car); board(d); a.close();
+  assert.equal(d.last('seat').id,0);
+});
+test('room combat uses the sender, target and range, plus real active units', () => {
+  const {connect,tick} = setup();
+  const a = rider(connect,'A'), b = rider(connect,'B'), c = rider(connect,'C','away'), d = rider(connect,'D');
+  const hit = {t:'strike',id:b.id,power:36,part:1};
+  c.write(hit); a.write({...hit,power:5000}); a.write({...hit,unit:1});
+  a.move(300); a.write(hit); a.move(7); a.write({...hit,melee:true});
+  assert.equal(b.all('strike').length,0);
+  a.write(hit); a.write(hit);
+  assert.deepEqual(b.all('strike'),[{...hit,id:a.id,unit:0}]);
+  const units = [[1,2,20,20,0,1,2,1234],[2,0,31,20,3,3,30,0]];
+  b.move(0,{units}); tick();
+  assert.deepEqual(a.last('s').units,[[b.id,units]]);
+  assert.equal(c.last('s').units,undefined);
+  assert.equal(b.last('s').units,undefined);
+  d.write({...hit,unit:1});
+  assert.equal(b.last('strike').unit,1);
+  b.move(0,{units:[...units,[1,2,20,null,0,1,2,1234]]}); tick();
+  assert.equal(a.last('s').units,undefined);
+});
+test('shared destruction sums damage, replays totals, resets and stays in the room', () => {
+  const {connect} = setup();
+  const a = rider(connect,'A'), b = rider(connect,'B'), outsider = rider(connect,'X','elsewhere');
+  const shot = {t:'district',a:[['lot',100,200,500],['prop',10,20,222],['station',20,30,999],['car',90100,20,999]]};
+  a.write(shot); b.write(shot);
+  assert.deepEqual(a.last('district').a,[['lot',100,200,1000],['prop',10,20,444]]);
+  assert.equal(outsider.last('district'),undefined);
+  const late = rider(connect,'C');
+  assert.deepEqual(late.last('district'),b.last('district'));
+  a.write({t:'rebuild'}); assert.ok(late.last('rebuild'));
+  assert.equal(rider(connect,'D').last('district'),undefined);
+  a.write(shot);
+  a.close(); b.close(); late.close();
+  assert.equal(outsider.last('district'),undefined);
+});
+test('moving props, pulse, explosions and wrecks cannot escape the room or echo to their sender', () => {
+  const {connect,tick} = setup();
+  const a = rider(connect,'A'), b = rider(connect,'B'), c = rider(connect,'C','elsewhere');
+  const rows = [['crate',12,1,20,5,.23],['wall',13,1,21,2,0]];
+  a.write({t:'objects',a:rows});
+  const late = rider(connect,'Late');
+  assert.deepEqual(late.last('objects'),{t:'objects',id:a.id,a:rows});
+  a.write({t:'objects',a:[['unknown',1,2,3,4,5]]});
+  b.write({t:'objectHit',id:a.id,i:12,power:25});
+  b.write({t:'objectHit',id:a.id,i:1,power:25});
+  assert.deepEqual(a.all('objectHit'),[{t:'objectHit',i:12,power:25}]);
+  for (const m of [{t:'blast',a:[1,2,3,6,120]},{t:'wreck',model:'commuter',a:[1,2,3,0]},{t:'pulse',id:'studio'}]) {
+    a.write(m);
+    assert.ok(b.last(m.t)); assert.equal(a.last(m.t),undefined); assert.equal(c.last(m.t),undefined);
+  }
+  a.write({t:'blast',a:[1,2,3,1000,50000]}); a.write({t:'pulse',id:'bad'});
+  assert.equal(b.all('blast').length,1); assert.equal(b.all('pulse').length,1);
+  for (const radio of [['my song.mp3',0,100],[123456,0,50],[1,-2,50],[0,0,120]]) {
+    a.move(0,{k:'commuter',seats:3,radio}); tick();
+    assert.equal(b.last('s').a[0][10].radio,null);
+  }
+});
+
+test('street groups share traffic, crowds and interactions only with the local leader', () => {
+  let now = 5000;
+  const {connect,tick} = setup({now:()=>now});
+  const a = rider(connect,'Driver'), b = rider(connect,'Buddy'), c = rider(connect,'Away');
+  const ambient = {ambient:true,sky:[50000,1]};
+  a.move(0,{...ambient,k:'commuter',seats:3,radio:[1,330,80]});
+  b.move(3,ambient); c.move(150,ambient); tick();
+  assert.equal(a.last('s').followers,true);
+  assert.equal(b.last('s').leader,a.id);
+  assert.equal(c.last('s').leader,c.id);
+  const traffic = {t:'traffic',a:[[0,3,1,20,3,0,0,20,0xffffff,.9,56]]};
+  const crowd = {t:'crowd',a:[[0,1,2,20,3,1,.99,1.3,4.44,1,60]]};
+  a.write(traffic); a.write(crowd); b.write(traffic); c.write(crowd);
+  assert.deepEqual(b.last('traffic'),{...traffic,id:a.id});
+  assert.deepEqual(b.last('crowd'),{...crowd,id:a.id});
+  assert.equal(c.last('traffic'),undefined); assert.equal(a.last('crowd'),undefined);
+  const tag = {t:'crowdHit',id:a.id,slot:0,serial:1,part:1,power:22,d:[1,0,0],force:4,down:false};
+  c.write(tag); b.write({...tag,serial:2}); b.write({...tag,force:1000}); b.write(tag);
+  assert.deepEqual(a.all('crowdHit'),[{...tag,id:b.id}]);
+  const take = {t:'trafficHit',id:a.id,slot:0,serial:3,part:5,power:0};
+  b.write(take); a.write({...take,id:b.id,part:6});
+  assert.equal(a.last('trafficHit').id,b.id);
+  assert.equal(b.last('trafficHit').part,6);
+  b.write({t:'seat',id:a.id}); assert.equal(b.last('seat').seat,1);
+  now += 1600;
+  b.move(2,ambient); tick();
+  assert.equal(b.last('seat').id,0);
+  assert.equal(b.last('s').leader,b.id);
+  assert.equal(b.last('s').sky[0],b.id);
+  assert.equal(b.last('s').a[0][10].radio,null);
+});
+test('a share can only be returned by its current driver and disconnects release it', () => {
+  const {connect} = setup();
+  const a = rider(connect,'A'), b = rider(connect,'B'), ask = {t:'share',i:5};
+  a.write(ask); b.write(ask);
+  assert.equal(b.last('share').id,a.id);
+  b.write({...ask,p:null}); assert.equal(a.last('share').id,a.id);
+  a.write({...ask,p:[1,2,3,4,59]}); assert.equal(b.last('share').id,0);
+  b.write(ask); b.close();
+  const late = rider(connect,'C');
+  assert.deepEqual(late.last('share'),{...ask,id:0,p:[1,2,3,4,59]});
+  late.write({...ask,i:800});
+  assert.equal(late.all('share').length,1);
 });

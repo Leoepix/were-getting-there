@@ -25,15 +25,17 @@ const Phys = {
     if (on && Math.abs(b.vy) < .6) { const st = b.side || Math.PI / 2, k = 1 - Math.exp(-9 * h); b.wx *= .8; b.wz *= .8; b.rx += (Math.round(b.rx / st) * st - b.rx) * k; b.rz += (Math.round(b.rz / st) * st - b.rz) * k; if (Math.hypot(b.vx, b.vz) < .12) { b.idle += h; if (b.idle > .7) b.zz = 1; } else b.idle = 0; }
     if (isWater(b.x, b.z) && !deckAt(b.x, b.z, b.y) && terr(b.x, b.z) < waterY(b.x, b.z)) this.gone(b);
   },
-  /* a body: feet and head as two weights on a rod, so gravity itself tips it over */
   rag(b, h) {
-    let mv = 0; for (const p of b.P) { const vx = (p.x - p.px) * .996, vy = (p.y - p.py) * .996, vz = (p.z - p.pz) * .996; p.px = p.x; p.py = p.y; p.pz = p.z; p.x += vx; p.y += vy - this.g * h * h; p.z += vz; const q = { x: p.x, z: p.z, y: p.y + .1 }; if (collide(q, .16)) { p.x = q.x; p.z = q.z; } const gy = groundY(p.x, p.z, p.y + .5) + .15; if (p.y < gy) { p.y = gy; if (p.py < gy - .2) p.py = gy; else p.py = gy - Math.min(0, vy) * -.12; p.px += (p.x - p.px) * .16; p.pz += (p.z - p.pz) * .16; } mv += Math.abs(vx) + Math.abs(vy) + Math.abs(vz); }
-    const [A, B] = b.P, dx = B.x - A.x, dy = B.y - A.y, dz = B.z - A.z, l = Math.hypot(dx, dy, dz) || 1, k = (l - b.L) / l * .5; A.x += dx * k; A.y += dy * k; A.z += dz * k; B.x -= dx * k; B.y -= dy * k; B.z -= dz * k; b.sp = mv / h; if (b.sp < .5) { b.idle += h; if (b.idle > .8) b.zz = 1; } else b.idle = 0;
+    if (b.pole && !b.links) {
+      const [A,B] = b.P;
+      A.r = B.r = .15;
+      b.links = [{A,B,len:b.L}];
+    }
+    Impact.step(b, h);
   },
   draw(b) {
     if (!b.P) { b.m.position.set(b.x, b.y - b.h, b.z); b.m.rotation.set(b.rx, b.ry, b.rz, 'YXZ'); if (b.up) { const c = Math.cos(b.rx) * Math.cos(b.rz); b.m.position.y = b.y - b.h + (1 - c) * .5 * b.up; } return; }
-    const [A, B] = b.P, u = V3(B.x - A.x, B.y - A.y, B.z - A.z).normalize(), q = new T3.Quaternion().setFromUnitVectors(V3(0, 1, 0), u); b.m.quaternion.copy(q).multiply(new T3.Quaternion().setFromAxisAngle(V3(0, 1, 0), b.yaw)); b.m.position.set(A.x - u.x * .12, A.y - u.y * .12, A.z - u.z * .12);
-    const f = clamp((b.sp || 0) / 14), t = b.t * 11, s = b.seed, w = (i, m) => Math.sin(s * (i + 1) * 7.3) * m + Math.sin(t + s + i * 2.1) * f * m; Me.pose.call(b, { hp: [w(0, .5), w(1, .5)], kn: [.25 + Math.abs(w(2, .7)), .25 + Math.abs(w(3, .7))], sh: [w(4, 1.1), w(5, 1.1)], el: [-.3 - Math.abs(w(6, .6)), -.3 - Math.abs(w(7, .6))], head: w(8, .3), out: [.35 + Math.abs(w(9, .8)), .35 + Math.abs(w(10, .8))] });
+    Impact.draw(b);
   },
   /* throw things about: everything loose near a blast flies away from it */
   blast(x, y, z, R, v) { for (const b of this.a) for (const p of b.P || [b]) { const dx = p.x - x, dy = p.y - y + .8, dz = p.z - z, d = Math.hypot(dx, dy, dz); if (d > R * 1.4) continue; const f = v * (1 - d / (R * 1.4)) / Math.max(d, .5) / (b.w || 1); this.wake(b); if (b.P) { p.px -= dx * f * this.STEP; p.py -= (Math.abs(dy) * f + v * .25) * this.STEP; p.pz -= dz * f * this.STEP; } else { b.vx += dx * f; b.vy += Math.abs(dy) * f + v * .3 / (b.w || 1); b.vz += dz * f; b.wx += rnd(-6, 6) / (b.w || 1); b.wz += rnd(-6, 6) / (b.w || 1); } } },
