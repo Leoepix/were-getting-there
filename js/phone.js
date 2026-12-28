@@ -18,6 +18,6 @@ if (Phone.on) {
   document.body.classList.add('phone');
   { const p = $('b-p'); p.addEventListener('touchstart', e => { Game.onKey('escape'); e.preventDefault(); e.stopPropagation(); }); }
   const b = buildWorld; buildWorld = function (c) { b(c); Gfx.set('phone', 1); };
-  const g = Game.begin; Game.begin = function (c) { Phone.full(); g.call(this, c); const S = this.save; if (S.gfxA && S.gfx !== 'phone') { S.gfx = 'phone'; Gfx.set('phone', 1); } };
+  const g = Game.begin; Game.begin = function (c) { Phone.full(); g.call(this, c); const S = this.save; if (S.gfxA && S.gfx !== 'phone' && S.gfx !== 'lite') { S.gfx = 'phone'; Gfx.set('phone', 1); } };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Phone.lock) Phone.wake(); });
 }
