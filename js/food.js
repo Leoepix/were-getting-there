@@ -96,3 +96,60 @@ MGS.scoop = {
   update(S, dt, I) { const h = I.down || I.key(' '); if (S.wt > 0) { S.wt -= dt; if (S.wt <= 0) this.nw(S); return; } if (h) { S.h = 1; S.f += dt * S.sp; if (Math.random() < dt * 12) Snd.nz(.06, 4200, { v: .1 }); } else if (S.h) { S.h = 0; const T = S.o[S.i], e = Math.abs(S.f - T[1]); const p = e < .02 ? 50 : e < .05 ? 34 : e < .1 ? 18 : 0; S.score += p; fx(S, p === 50 ? 'PERFECT' : p ? '+' + p : S.f > T[1] ? 'Too much!' : 'That’s it?', 640, 170, p > 20 ? '#ffd23f' : p ? '#fff' : '#ff9a8a', 56); Snd.play(p > 20 ? 'coin' : p ? 'good' : 'bad'); S.lv.push([T[0], S.f]); S.i++; if (S.i >= S.o.length) S.wt = .55; } if (S.f > 1.12) { S.f = 0; S.h = 0; S.score = Math.max(0, S.score - 15); fx(S, 'ON YOUR SHOES −15', 640, 170, '#ff9a8a', 56); Snd.play('splash'); S.wt = .7; S.lv = []; } },
   draw(S, g) { g.fillStyle = grad(g, '#1c8ab0', '#0c4258'); g.fillRect(-400, 0, 2080, VH); for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#fff' : '#e0243a'; g.fillRect(i * 84 - 30, 0, 84, 60); g.beginPath(); g.arc(i * 84 + 12, 60, 42, 0, Math.PI); g.fill(); } rr(g, -400, 590, 2080, 200, 0, '#e8ecee'); this.F.forEach((f, i) => { const x = 110 + i * 78; disc(g, x, 640, 33, '#7d8a92'); disc(g, x, 636, 28, f[1]); }); const x = 640, y0 = 580, H = 340, W0 = 90, W1 = 130, lv = (a, b, c) => { const w = t => W0 + (W1 - W0) * Math.min(1, t); g.fillStyle = c; g.beginPath(); g.moveTo(x - w(a), y0 - a * H); g.lineTo(x + w(a), y0 - a * H); g.lineTo(x + w(b), y0 - b * H); for (let i = 8; i >= -8; i--) g.lineTo(x + w(b) * i / 8, y0 - b * H - Math.abs(Math.sin(i * 1.3)) * 14); g.lineTo(x - w(b), y0 - b * H); g.fill(); }; g.fillStyle = '#ffffffcc'; g.beginPath(); g.moveTo(x - W0 - 8, y0 + 8); g.lineTo(x + W0 + 8, y0 + 8); g.lineTo(x + W1 + 10, y0 - H * 1.02); g.lineTo(x - W1 - 10, y0 - H * 1.02); g.fill(); let p = 0; for (const [f, t] of S.lv) { lv(p, t, this.F[f][1]); p = t; } if (S.f > p && S.i < S.o.length) lv(p, S.f, this.F[S.o[S.i][0]][1]); S.o.forEach(([f, t], i) => { const y = y0 - t * H; g.strokeStyle = i === S.i ? '#14161a' : '#14161a66'; g.lineWidth = 5; g.setLineDash([14, 8]); g.beginPath(); g.moveTo(x - 180, y); g.lineTo(x + 180, y); g.stroke(); g.setLineDash([]); tx(g, this.F[f][0], x + 196, y, 34, this.F[f][1], 'left', 800, 1); }); rr(g, 930, 120, 280, 110, 16, '#fffdf4'); tx(g, 'ORDER', 950, 146, 22, '#8a8f96'); tx(g, S.o.map(o => this.F[o[0]][0]).join(' / '), 950, 188, 38, '#14161a', 'left', 800); if (S.h) { g.save(); g.translate(x + 60 + Math.sin(S.t * 30) * 8, y0 - S.f * H - 50); g.rotate(-.6); rr(g, -12, -120, 24, 110, 8, '#8a8f96'); disc(g, 0, 0, 34, '#c8ccd0'); g.restore(); } }
 };
+
+/* Market Shift: original real-time ticket management, separate from the
+   existing ingredient-assembly games. No copied game levels or presentation. */
+const MarketShift=(()=>{
+  const recipes=[{name:'Roast pork sandwich',prep:2.2,cook:4.6,hold:4.7},{name:'Scrapple breakfast',prep:1.8,cook:5.4,hold:3.8},{name:'Pierogi platter',prep:2.8,cook:4.0,hold:5.2},{name:'Grilled provolone',prep:1.5,cook:3.3,hold:3.8}];
+  function create(S,rng=Math.random){Object.assign(S,{orders:[],selected:null,prep:null,burners:[null,null],serial:0,served:0,missed:0,burned:0,score:0,arrive:0,notice:'Select a ticket to begin.',rng});for(let i=0;i<3;i++)newOrder(S);}
+  function newOrder(S){const r=recipes[Math.floor(S.rng()*recipes.length)%recipes.length],id=++S.serial;S.orders.push({id,r,stage:'new',left:21+S.rng()*6,progress:0});if(S.selected===null)S.selected=id;}
+  function find(S,id=S.selected){return S.orders.find(o=>o.id===id);}
+  function remove(S,o,why){if(!o)return;S.orders=S.orders.filter(q=>q!==o);if(S.prep===o.id)S.prep=null;S.burners=S.burners.map(id=>id===o.id?null:id);if(S.selected===o.id)S.selected=S.orders[0]?.id??null;if(why==='served'){S.served++;S.score++;S.notice='Order out! '+o.r.name;}else{S.missed++;S.notice=why==='burned'?'Burned: '+o.r.name:'Ticket lost: '+o.r.name;if(why==='burned')S.burned++;}}
+  function action(S,key){
+    if(/^[123]$/.test(key)){const o=S.orders[Number(key)-1];if(o)S.selected=o.id;return !!o;}
+    const o=find(S);if(!o)return false;
+    if(key==='q'&&!S.prep&&o.stage==='new'){S.prep=o.id;o.stage='prep';o.progress=0;S.notice='Preparing '+o.r.name;return true;}
+    if((key==='a'||key==='s')&&o.stage==='ready'){
+      const i=key==='a'?0:1;if(S.burners[i]!==null)return false;S.burners[i]=o.id;o.stage='cook';o.progress=0;S.notice='On burner '+(i+1);return true;
+    }
+    if(key===' '&&o.stage==='cooked'){remove(S,o,'served');return true;}
+    if(key==='x'){remove(S,o,'discarded');return true;}
+    return false;
+  }
+  function tick(S,dt){
+    for(const o of [...S.orders]){
+      o.left-=dt;if(o.left<=0){remove(S,o,'expired');continue;}
+      o.progress+=dt;
+      if(o.stage==='prep'&&o.progress>=o.r.prep){o.stage='ready';o.progress=0;S.prep=null;S.notice='Prep complete: '+o.r.name;}
+      else if(o.stage==='cook'&&o.progress>=o.r.cook){o.stage='cooked';o.progress=0;S.notice='Serve now: '+o.r.name;}
+      else if(o.stage==='cooked'&&o.progress>=o.r.hold)remove(S,o,'burned');
+    }
+    S.arrive-=dt;if(S.arrive<=0&&S.orders.length<3){newOrder(S);S.arrive=1.6;}
+  }
+  return {create,action,tick,find};
+})();
+MGS.marketshift={
+  title:'Market Shift',time:90,star:[4,7,10],goal:n=>n+' orders served',fmt:n=>n+' orders served',
+  how:['Keep three tickets moving through a prep counter and two hot stations. Select a ticket with <kbd>1</kbd>–<kbd>3</kbd> (or click it).','Press <kbd>Q</kbd> to prep, <kbd>A</kbd> or <kbd>S</kbd> to load a free burner. When it turns green, select it and press <kbd>Space</kbd> to serve.','Each order has a time limit. Cooked food burns if it sits too long. Press <kbd>X</kbd> to discard an order.'],
+  init(S){MarketShift.create(S);},
+  update(S,dt,I){
+    if(S.over)return;MarketShift.tick(S,dt);
+    const keys=['1','2','3','q','a','s',' ','x'],pads=[['q',50,448],['a',286,448],['s',522,448],[' ',758,448],['x',994,448]];
+    let k=keys.find(q=>I.tap(q));if(I.hit){for(let i=0;i<3;i++)if(inR(I,50+i*400,145,380,230))k=String(i+1);for(const [q,x,y] of pads)if(inR(I,x,y,220,140))k=q;}
+    if(k!==undefined){if(MarketShift.action(S,k))Snd.play(k===' '?'good':'ui');else Snd.play('bad');}
+  },
+  draw(S,g){
+    g.fillStyle='#202b31';g.fillRect(0,0,1280,720);tx(g,'MARKET SHIFT',640,46,35,'#f5e5c4','center',800);tx(g,'ORDER QUEUE',50,114,23,'#a7bbc4','left',700);
+    for(let i=0;i<3;i++){
+      const o=S.orders[i],x=50+i*400;rr(g,x,145,380,230,12,o?.id===S.selected?'#f0e8d6':'#35434b');
+      if(!o){tx(g,'Waiting for ticket',x+190,250,25,'#aab8bd','center');continue;}
+      const selected=o.id===S.selected,ink=selected?'#26343a':'#edf1ec',stage={new:'Needs prep',prep:'Preparing',ready:'Ready for burner',cook:'Cooking',cooked:'SERVE NOW'}[o.stage];
+      tx(g,'['+(i+1)+']  #'+o.id,x+18,172,21,ink);tx(g,o.r.name,x+18,214,26,ink);tx(g,stage,x+18,265,26,o.stage==='cooked'?'#249552':ink);
+      rr(g,x+18,307,344,13,6,selected?'#bdb8ab':'#1e2a31');rr(g,x+18,307,344*Math.max(0,Math.min(1,o.left/27)),13,6,o.left<6?'#e26656':'#52b28f');tx(g,Math.ceil(o.left)+'s left',x+18,343,20,ink);
+    }
+    const slot=id=>S.orders.find(o=>o.id===id),station=(x,title,key,o,available)=>{rr(g,x,448,220,140,10,o?.stage==='cooked'?'#28754f':available?'#465b63':'#303a41');tx(g,title,x+12,472,20,'#f7f2e6');tx(g,'['+key+']',x+205,472,19,'#f7e0a0','right');tx(g,o?o.r.name.split(' ').slice(0,2).join(' '):available?'Ready':'Select ticket',x+12,520,22,'#fff');if(o){const limit=o.stage==='prep'?o.r.prep:o.stage==='cook'?o.r.cook:o.r.hold;rr(g,x+12,554,196,12,5,'#263138');rr(g,x+12,554,196*Math.max(0,Math.min(1,o.progress/limit)),12,5,o.stage==='cooked'?'#ffcf65':'#81cfab');}};
+    station(50,'Prep','Q',slot(S.prep),S.prep===null);station(286,'Burner 1','A',slot(S.burners[0]),S.burners[0]===null);station(522,'Burner 2','S',slot(S.burners[1]),S.burners[1]===null);station(758,'Serve','SPACE',null,MarketShift.find(S)?.stage==='cooked');station(994,'Discard','X',null,!!MarketShift.find(S));
+    tx(g,S.notice,50,638,25,'#f7e0a0');tx(g,'Served '+S.served+'   •   Lost '+S.missed+'   •   Burned '+S.burned,50,683,24,'#d0d8dd');
+  },
+  hud:S=>S.score+' served'
+};
