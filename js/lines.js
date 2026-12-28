@@ -79,12 +79,20 @@ const skey = (x, z) => Math.floor(x / 64) * 4096 + Math.floor(z / 64);
 async function loadGrades() {
   if (typeof GRADE === 'undefined' || BAKE) return; TER.lines = {}; for (const id in GRADE.l) { const g = GRADE.l[id], u = await unpack(g.d, Uint8Array), n = g.n, X = new Float32Array(n), Z = new Float32Array(n), Y = new Float32Array(n), K = u.slice(n * 4, n * 5), dup = u.slice(n * 5, n * 6), s8 = v => v > 127 ? v - 256 : v; let x = g.x, z = g.z, y = 0; for (let i = 0; i < n; i++) { if (i) { x += s8(u[i]); z += s8(u[n + i]); } const d = u[n * 2 + i] | u[n * 3 + i] << 8; y += (d >>> 1) ^ -(d & 1); X[i] = x / 40; Z[i] = z / 40; Y[i] = y === -5000 ? NaN : y / 50; } TER.lines[id] = { X, Z, Y, K, dup, st: g.st }; }
 }
+/* where every track is, for whatever asks what is nearby; and the holes in the ground it needs. Both are made again once the tunnels and ramps are final (Sub.settle) */
+function lineMaps() {
+  TRK.clear(); SURF.clear();
+  for (const id in LN) { const l = LN[id]; for (let s = -60; s <= l.len + 60; s += 6) { const k = l.kd(s); if (k === 2) continue; const y = k === 3 ? 6 : k === 9 ? .06 : .2, p = l.pos(s), q = skey(p.x, p.z), t = l.tan(s), v = [p.x, p.z, id, s, Math.atan2(t.x, t.z), y]; if (l.kind !== 'bus') { if (!TRK.has(q)) TRK.set(q, []); TRK.get(q).push(v); } if (k !== 9) { if (!SURF.has(q)) SURF.set(q, []); SURF.get(q).push(v); } } }
+}
+function lineCuts() {
+  if (CUTS.length) { const keep = CUTS.filter(o => !o.rail); CUTS.length = 0; CH2.clear(); keep.forEach(addCut); }
+  for (const id in LN) { const l = LN[id]; if (l.rails) for (let s = 0; s < l.len; s += 6) { const k = l.kd(s + 3); if (k !== 0 && k !== 4 || l.dup[Math.min(l.n - 1, (s + 3) / DS | 0)]) continue; const e = Math.min(s + 6, l.len), p = l.pos(s), q = l.pos(e); addCut({ ax: p.x, az: p.z, bx: q.x, bz: q.z, w: Math.max(l.off(s), l.off(e)) + 1.9, soft: 1, rail: 1, l, f: () => l.y(s) }); }
+    for (let s = 0; s < l.len; s += 6) { if (l.kd(s) !== 1 && l.kd(s + 3) !== 1 || l.dup[Math.min(l.n - 1, (s + 3) / DS | 0)]) continue; const e = Math.min(s + 6, l.len), p = l.pos(s), q = l.pos(e); addCut({ ax: p.x, az: p.z, bx: q.x, bz: q.z, w: Math.max(l.off(s), l.off(e)) + 2.4, rail: 1, l, s0: s, s1: e, f: () => l.y(s) }); } }
+}
 function buildLines() {
   for (const id of LIST) if (PHL.lines[id]) LN[id] = new Line(id);
   if (typeof GRADE !== 'undefined' && !BAKE && !/nofix/.test(location.search)) Fix.share();
-  for (const id in LN) { const l = LN[id]; for (let s = -60; s <= l.len + 60; s += 6) { const k = l.kd(s); if (k === 2) continue; const y = k === 3 ? 6 : k === 9 ? .06 : .2, p = l.pos(s), q = skey(p.x, p.z), t = l.tan(s), v = [p.x, p.z, id, s, Math.atan2(t.x, t.z), y]; if (l.kind !== 'bus') { if (!TRK.has(q)) TRK.set(q, []); TRK.get(q).push(v); } if (k !== 9) { if (!SURF.has(q)) SURF.set(q, []); SURF.get(q).push(v); } } }
-  for (const id in LN) { const l = LN[id]; if (l.rails) for (let s = 0; s < l.len; s += 6) { const k = l.kd(s + 3); if (k !== 0 && k !== 4 || l.dup[Math.min(l.n - 1, (s + 3) / DS | 0)]) continue; const e = Math.min(s + 6, l.len), p = l.pos(s), q = l.pos(e); addCut({ ax: p.x, az: p.z, bx: q.x, bz: q.z, w: Math.max(l.off(s), l.off(e)) + 1.9, soft: 1, l, f: () => l.y(s) }); }
-    for (let s = 0; s < l.len; s += 6) { if (l.kd(s) !== 1 && l.kd(s + 3) !== 1 || l.dup[Math.min(l.n - 1, (s + 3) / DS | 0)]) continue; const e = Math.min(s + 6, l.len), p = l.pos(s), q = l.pos(e); addCut({ ax: p.x, az: p.z, bx: q.x, bz: q.z, w: Math.max(l.off(s), l.off(e)) + 2.4, l, s0: s, s1: e, f: () => l.y(s) }); } }
+  lineMaps(); lineCuts();
   for (const id in LN) for (const s of LN[id].st) { s.g = STOPS.length; STOPS.push(s); }
   /* where two lines share a station on the same track, only the first one draws it for people in the street */
   for (const a of STOPS) if (!a.curb) a.twin = STOPS.find(b => b.g < a.g && !b.curb && !b.twin && b.line.kind === a.line.kind && Math.hypot(b.x - a.x, b.z - a.z) < 9 && Math.abs(b.line.tan(b.s).dot(a.line.tan(a.s))) > .95) || null;

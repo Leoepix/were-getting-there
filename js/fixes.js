@@ -12,8 +12,10 @@ const Fix = {
     ['L', 1262, 1420, /^Market Street/],            // the El's portal ramp stands in the middle of Market Street at 45th
   ],
   run(index) {
-    if (typeof GRADE === 'undefined' || BAKE) return; this.index = index; this.stops(); this.ends(); this.benches(); this.partings(); this.gaps(); this.small(); this.scanRails(); this.under(); for (const m of this.medians) this.split(...m); this.redo(); this.aside(); this.redo(); this.shy(); this.redo(); this.byHand(); this.loops(); this.redo(); this.cross(); this.levels(); this.tour(); this.redo(); this.scanRails(); this.cross();
+    if (typeof GRADE === 'undefined' || BAKE) return; this.index = index; this.stops(); this.ends(); this.benches(); this.partings(); this.gaps(); this.small(); this.scanRails(); this.under(); for (const m of this.medians) this.split(...m); this.redo(); this.aside(); this.redo(); this.shy(); this.redo(); this.byHand(); this.loops(); this.redo(); this.cross(); this.levels(); this.tour(); this.redo(); Sub.settle(1); /* the railways first, so that streets meet them at their final heights */ this.scanRails(); this.cross(); this.sunk();
   },
+  /* a road marked as a bank but lying below the land needs a cutting, or grass shows through the asphalt */
+  sunk() { const p = V3(); let n = 0; for (const r of ROADS) if (!r.gone && r.K && !r.bfb) for (let i = 0; i < r.K.length; i++) if (r.K[i] === 4) { r.pos(Math.min(i * RS, r.len), 0, p); if (terr(p.x, p.z) - r.Y[i] > .3) { r.K[i] = 1; n++; } } this.log.push(['roads below the land', n]); },
   /* the subway-surface trolleys use one pair of rails downtown and wherever two routes run on one street: a later route follows the earlier one exactly */
   trams(ids) { const R = ids.map(i => LN[i]).filter(Boolean); R.forEach((l, a) => { if (!a) return; for (const k of ['X', 'Z', 'Y', 'K', 'dup']) l[k] = l[k].slice();
       if (/T[345]/.test(l.id)) { /* and no route surfaces at 36th Street but the first: the others stay in the tunnel under it */ const m = LN.T2; for (let i = 0; i < l.n; i++) { if (l.K[i] === 9 || Math.hypot(l.X[i] + 760, l.Z[i] + 98) > 70) continue; let b = 6, q = -1; for (let j = 0; j < m.n; j++) if (m.K[j] === 2) { const d = Math.hypot(m.X[j] - l.X[i], m.Z[j] - l.Z[i]); if (d < b) { b = d; q = j; } } if (q >= 0) { l.Y[i] = m.Y[q]; l.K[i] = 2; } } }
@@ -56,7 +58,7 @@ const Fix = {
       for (const u of [1, -1]) for (let i = u > 0 ? 1 : l.n - 2; i > 0 && i < l.n - 1; i += u) if (isNaN(pin[i]) && l.K[i] !== 2 && (!isNaN(pin[i - u]) || Math.abs(Y[i - u] - own[i - u]) > .01)) { const q = Math.max(g, Math.abs(own[i] - own[i - u]) * 1.15); Y[i] = clamp(Y[i], Y[i - u] - q, Y[i - u] + q); } l.Y = Y;
       for (let i = 0; i < l.n; i++) if (l.K[i] !== 2 && l.K[i] !== 9 && Math.abs(Y[i] - own[i]) > .3) { l.pos(i * DS, 0, p); const h = Y[i] - terr(p.x, p.z); l.K[i] = h > 2 ? 3 : h > .9 ? 4 : h > -.5 ? 0 : 1; } }); this.log.push(['partings', n]); },
   /* how far the track runs on past each end of a line: not into a street, and not through the houses across it */
-  tail(l, sd, hs) { const p = V3(); for (let u = 0; u <= 96; u += 2) { const s = sd < 0 ? -u : l.len + u; if (l.kd(s) === 2) continue; l.pos(s, 0, p); let hit = false; Knit.near(-1, p.x, p.z, 14, (r, d, s2) => { if (r.gone || d > r.w + l.off(s) + 1.5) return; const h = r.hs(s2) - (hs ? l.y(s) : p.y); if (h < 4 && h > -4.2) hit = true; }); if (this.G && !hit) this.rails(p.x, p.z, 11, (q, d) => { if (q[2] !== l && !(q[2].st[0] && l.st[0] && Math.abs(l.tan(sd < 0 ? 0 : l.len).dot(q[2].tan(q[3]))) > .97 && q[2].kind === l.kind) && d < l.off(s) + q[2].off(q[3]) + 2.6 && Math.abs(q[2].y(q[3]) - (hs ? l.y(s) : p.y)) < 4.4) hit = true; }); if (hit) return Math.max(0, u - 1); } return 96; },
+  tail(l, sd, hs) { const p = V3(); for (let u = 0; u <= 96; u += 2) { const s = sd < 0 ? -u : l.len + u; if (l.kd(s) === 2) continue; l.pos(s, 0, p); let hit = false; Knit.near(-1, p.x, p.z, 14, (r, d, s2) => { if (r.gone || d > r.w + l.off(s) + 1.5) return; const h = r.hs(s2) - (hs ? l.y(s) : p.y); if (h < 4 && h > -4.2) hit = true; }); if (this.G && !hit) this.rails(p.x, p.z, 11, (q, d) => { if (q[2] !== l && !(q[2].st[0] && l.st[0] && Math.abs(l.tan(sd < 0 ? 0 : l.len).dot(q[2].tan(q[3]))) > .97 && q[2].kind === l.kind && Math.abs(q[2].y(q[3]) - (hs ? l.y(s) : p.y)) < 1.5) && d < l.off(s) + q[2].off(q[3]) + 2.6 && Math.abs(q[2].y(q[3]) - (hs ? l.y(s) : p.y)) < 6) hit = true; }); if (hit) return Math.max(0, u - 1); } return 96; },
   /* a terminal that would stand in the cross street stops short of it */
   ends() { const p = V3(); for (const id in LN) { const l = LN[id]; if (l.kind === 'bus' || l.kind === 'tless' || l.r || !l.st.length) continue; for (const sd of [-1, 1]) { const st = l.st[sd < 0 ? 0 : l.st.length - 1]; if (st.kd === 9 && id !== 'D2' || st.kd === 2 || Math.abs(st.s - (sd < 0 ? 0 : l.len)) > 20) continue; const t = this.tail(l, sd, 1), w = (l.kind === 'rail' ? 37 : 13) - Math.max(0, t); if (w <= 0 || l.kd(l.len / 2) === 9 && id !== 'D2') continue; st.s -= sd * w; l.pos(st.s, 0, p); st.x = p.x; st.z = p.z; if (l.kind === 'rail') { /* the platform has moved, so the straight track beside it moves too */ const c = l.pos(st.s), A = l.pos(st.s - 14), B = l.pos(st.s + 14), n = Math.hypot(B.x - A.x, B.z - A.z), tx = (B.x - A.x) / n, tz = (B.z - A.z) / n; for (let i = 0; i < l.n; i++) { const d = i * DS - st.s, v = 1 - smooth(34, 90, Math.abs(d)); if (v <= 0) continue; l.X[i] = lerp(l.X[i], c.x + tx * d, v); l.Z[i] = lerp(l.Z[i], c.z + tz * d, v); } } this.wide(l, st); this.log.push([id, st.name, 'terminal stops short', w]); } } },
   tails() { for (const id in LN) { const l = LN[id]; if (l.kind === 'bus' || l.kind === 'tless' || l.r) continue; l.tail = [-1, 1].map(sd => Sub.G && l.kd(sd < 0 ? 0 : l.len) === 2 ? Sub.tail(l, sd) : this.tail(l, sd, 1)).map(t => l.K && t < 96 ? Math.max(0, t) : t); } },
@@ -175,7 +177,7 @@ const Fix = {
     /* the trolleys to Media and Sharon Hill end beside the West Terminal at 69th Street, not inside its front wall */
     for (const id of ['D1', 'D2']) { const l = LN[id]; for (let i = 0; i < l.n && i * DS < 72; i++) l.Z[i] -= 11.6 * (1 - smooth(20, 70, i * DS)); for (const st of l.st) { const q = l.pos(st.s); st.x = q.x; st.z = q.z; } }
     /* the railways that pass under each other at 58th Street */
-    this.rail('AIR', -1564, 763, -.6, 12); this.rail('WIL', -1564, 763, 5, 8);
+    this.rail('AIR', -1564, 763, -1.5, 12); this.rail('WIL', -1564, 763, 5, 8);
   },
   tour() {
     const A = (...a) => this.at(...a);
@@ -183,6 +185,16 @@ const Fix = {
     { const b = this.by(/^Woodland Avenue/, -1060, 140, 24); if (b) this.flat(b.r, b.s - 100, b.s + 100); }
     /* Roslyn and Ardsley: the Warminster line crosses Easton, Susquehanna and Jenkintown Roads on the level */
     this.all(784, -5607, 29.15, 30); A(/^Easton Road/, 790, -5638, 29, 20); A(/^Susquehanna Road/, 771, -5620, 29.1, 12); this.shift('WAR', 'Ardsley', 282, -5418); A(/^Jenkintown Road/, 261, -5371, 29.25, 10);
+    /* 21st Street and JFK Boulevard beside it, low enough for a bus under the railway bridge */
+    A(/^John F/, -286, -77, 1, 14); A(/^North 21st Street/, -285, -86, .3, 14);
+    /* Springfield Road and its trolley pass under the Media line at Clifton-Aldan */
+    A(/Springfield Road/, -3265, 864, 5.4, 9, 30); A(/Springfield Road/, -3291, 848, 7.9, 1, 12); A(/Springfield Road/, -3304, 836, 9.9, 1, 12);
+    /* John F. Kennedy Boulevard rises a little where the Airport and Media lines dive under it west of 30th Street */
+    A(/^John F. Kennedy/, -585, -132, 7, 9);
+    /* buses 30 and 42 under the Airport Line's bridge */
+    A(/^Health Sciences Drive/, -789, 211, 1.9, 9);
+    /* 46th Street crosses the Media line on the level */
+    A(/^South 46th Street/, -1134, 318, 7.25, 5);
     /* Fernwood: Church Lane really crosses the Media line, and the platform stands clear of it */
     this.shift('MED', 'Fernwood', -2327, 412); this.lay('Church Lane', 2, 5.7, [[-2373.4, 414.5], [-2375.5, 422], [-2375.3, 431.5]]);
     /* PATCO climbs to the bridge over North 3rd Street, which dips a little to let it by */
