@@ -18,6 +18,20 @@ python3 -m http.server 8123
 
 Progress is saved in your browser, so it doesn't move with the folder.
 
+## Play on a phone, or with friends
+
+This needs [Node.js](https://nodejs.org) 18 or newer on one computer:
+
+```sh
+cd server
+npm install
+npm start
+```
+
+It prints two addresses: one for that computer, one for phones and laptops on the same Wi-Fi. Open it, start a ride, press **Pause**, type a name and a room under *Play with friends*, and join. Everyone in the same room sees each other. Each player keeps their own stamps, money and missions.
+
+To play over the internet, run the same folder on any host that runs Node and allows WebSockets (start command `npm start` in `server/`; it listens on `PORT`).
+
 ## Work on it
 
 It is plain JavaScript with three.js r160, with no build step: edit a file in `js/` and reload the page.

@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const code=fs.readFileSync(__dirname+'/../../js/drive-physics.js','utf8');
+const ctx=vm.createContext({console,assert});
+vm.runInContext(code+`
+const p=RoadDrive.config({max:36,brk:25,turn:1.72},'bmw_m3_f80');
+const none={gas:0,brake:0,steer:0,hand:false},gas={...none,gas:1};
+const sim=(s,t,input,mu=1,dt=1/75)=>{for(let i=0;i<Math.round(t/dt);i++)RoadDrive.step(s,input,mu,0,dt);return s;};
+const speed=s=>Math.hypot(s.vx,s.vz);
+let s=RoadDrive.state(p);
+sim(s,4,gas);console.log('4s acceleration',speed(s).toFixed(2),s.gear,s.rpm.toFixed(0));assert(speed(s)>14&&speed(s)<30);assert(s.gear>=2);
+sim(s,12,gas);console.log('16s acceleration',speed(s).toFixed(2),s.gear);assert(speed(s)>29&&speed(s)<36.5);
+let br=RoadDrive.state(p,0,24);sim(br,2,{...none,brake:1});console.log('2s brake',speed(br).toFixed(2));assert(speed(br)<13);
+sim(br,4,{...none,brake:1});assert(br.forward<0);assert(Math.abs(br.forward)<=8.5);
+let wet=RoadDrive.state(p),dry=RoadDrive.state(p);sim(wet,2,gas,.44);sim(dry,2,gas,1);console.log('snow vs dry',speed(wet),speed(dry),wet.wspin,dry.wspin);assert(speed(dry)>speed(wet));assert(wet.wspin>dry.wspin);
+let b=RoadDrive.state(p);sim(b,2,{...gas,brake:1});console.log('burnout',speed(b),b.wspin,b.wheelRear,b.wheelFront);assert(speed(b)<.5&&b.wspin>1&&b.wheelRear>b.wheelFront+5);
+let a=RoadDrive.state(p,0,18),d=RoadDrive.state(p,0,18);sim(a,1,{...none,steer:1});sim(d,1,{...none,steer:1,hand:true});console.log('turn/handbrake',a.h,d.h,a.slip,d.slip);assert(a.h>0&&d.slip>a.slip);
+let air=RoadDrive.state(p,0,20,0);let max=0,airTicks=0,landed=false,dt=1/75;for(let i=0;i<180;i++){let t=i*dt;let surf=t<.5?t*6:t<.9?3-(t-.5)*4:1.4;RoadDrive.vertical(air,surf,dt);if(!air.grounded)airTicks++;if(air.landing>0)landed=true;max=Math.max(max,air.y-surf);}console.log('jump',max.toFixed(2),airTicks*dt,landed);assert(max>.5&&airTicks>10&&landed);
+let flat=RoadDrive.state(p,0,20,0);for(let i=0;i<300;i++)RoadDrive.vertical(flat,0,dt);assert(flat.grounded&&flat.y===0);
+let x=RoadDrive.state(p),y=RoadDrive.state(p);sim(x,3,gas,1,1/60);sim(y,3,gas,1,1/120);console.log('frame-rate diff',Math.abs(speed(x)-speed(y)));assert(Math.abs(speed(x)-speed(y))<.5);
+console.log('All road dynamics checks passed');
+`,ctx);

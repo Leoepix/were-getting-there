@@ -46,7 +46,7 @@ Object.assign(SAVE0_EXTRA, { gfx: 'high', gfxA: 1, mblur: 1 }); Object.assign(Ga
   const bg = Game.begin; Game.begin = function (c) { bg.call(this, c); const S = this.save; if (S.gfx && S.gfx !== Gfx.lv) Gfx.set(S.gfx, 1); };
   const st = Game.step; Game.step = function (dt) { st.call(this, dt); Gfx.slow(dt); };
   /* the resolution steps down first (see Game.frame). If that isn't enough, drop a whole level, and say so once */
-  Gfx.slow = dt => { const q = Game.q, S = Game.save; if (!q || !S.gfxA || UI.open || document.hidden) { Gfx.st = 0; return; } if (q.i >= 3 && q.a > 21) Gfx.st = (Gfx.st || 0) + dt; else Gfx.st = Math.max(0, (Gfx.st || 0) - dt * 2); if (Gfx.st > 7) { Gfx.st = -8; const K = ['ultra', 'high', 'med', 'low'], k = K[K.indexOf(Gfx.lv) + 1]; if (k) { Gfx.set(k, 1); S.gfx = k; q.t = q.up; UI.toast('Graphics: ' + Gfx.L[k].n, 'Turned down to keep it smooth. Change it in the pause menu.', 4); } } };
+  Gfx.slow = dt => { const q = Game.q, S = Game.save; if (!q || !S.gfxA || UI.open || document.hidden) { Gfx.st = 0; return; } if (q.i >= 3 && q.a > 21) Gfx.st = (Gfx.st || 0) + dt; else Gfx.st = Math.max(0, (Gfx.st || 0) - dt * 2); if (Gfx.st > 7) { Gfx.st = -8; const K = ['ultra', 'high', 'med', 'low', 'phone', 'lite'], k = K[K.indexOf(Gfx.lv) + 1]; if (k) { Gfx.set(k, 1); S.gfx = k; q.t = q.up; UI.toast('Graphics: ' + Gfx.L[k].n, 'Turned down to keep it smooth. Change it in the pause menu.', 4); } } };
 }
 
 /* ---------------- dev mode ---------------- */
