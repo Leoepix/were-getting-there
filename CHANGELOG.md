@@ -8,7 +8,7 @@ The sandbox. Press O on the street (or Pause, then Sandbox) to put down ramps, w
 
 One gravity for everything: you, cars, bikes, bodies, wreckage and sparks. Cars are faster, have a boost on Shift (Dodge on a phone), leave the ground properly, and pay a little for air time.
 
-People can be hurt. Everyone on the street has a head, a chest and legs, and it matters which one you hit. One star and the police try to stop you; two or more and officers get out and shoot, and they can kill you.
+People can be hurt. Everyone on the street has a head, a chest and legs, and it matters which one you hit. One star and the police try to stop you; two or more and officers get out and shoot, and two or three seconds in the open is enough to kill you.
 
 New guns at Delco Sporting Goods: AK-47, M4A4, Barrett .50 with a scope, and a rocket launcher.
 
