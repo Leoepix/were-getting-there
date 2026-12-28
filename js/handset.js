@@ -4,6 +4,7 @@
 const Handset = (() => {
   const drafts = [], liked = new WeakSet();
   const icons = {
+    courier: 'M3 6h12v13H3zm12 4h3l3 4v5h-6M6 19a2 2 0 1 0 4 0m7 0a2 2 0 1 0 4 0',
     map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15',
     chat: 'M3 4h18v13H9l-5 4v-4H3zM7 9h10m-10 4h6',
     bank: 'M2 9l10-6 10 6H2zm3 3v6m5-6v6m4-6v6m5-6v6M3 21h18',
@@ -79,7 +80,7 @@ const Handset = (() => {
     const apps = [
       ['map','Map',tab('map'),limited], ['bank','Bank',() => Bank.open()], ['music','Music',() => Portable.open(open)], ['social','On Broad',feed],
       ['studio','Studio',StreetApps.studio,limited], ['alias','Rider IDs',StreetApps.identities],
-      ['pulse','Hacks',StreetApps.scanner,limited], ['career','Career',() => Career.open(open)],
+      ['pulse','Hacks',StreetApps.scanner,limited], ['career','Career',() => Career.open(open)], ['courier','Courier',() => Courier.open(open),limited],
       ['chat','Chat',() => { if (!Net.id || !Net.modern) pause('friends'); else RoomChat.open(); }],
       ['people','Friends',tab('friends'),limited], ['city','City',tab('city'),limited], ['stamp','Stamps',tab('stamps'),limited],
       ['photo','Photos',tab('photos'),limited], ['gear','Gear',tab('perks'),limited],

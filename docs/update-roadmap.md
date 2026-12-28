@@ -19,8 +19,8 @@ Keep each update reviewable and independently testable. Use a separate branch fr
 - [ ] Playtest the entire progression path, choice outcomes, interrupted quests and old saves.
 
 ## Next: movement and activities
-- [ ] Delivery questline with escalating objectives, routes and rewards.
-- [ ] Original momentum-based bunny-hop system with activation after three consecutive jumps; cap speed and test collisions.
+- [x] Delivery questline with escalating objectives, routes and rewards.
+- [x] Original momentum-based bunny-hop system with activation after three consecutive jumps; cap speed and test collisions.
 - [ ] Enterable house parties with spatial audio and safe entry/exit transitions.
 - [ ] First-person karambit and butterfly knife draw, idle, inspect, and attack animations.
 - [ ] Original timed kitchen management minigame with order preparation, cooking and serving.
