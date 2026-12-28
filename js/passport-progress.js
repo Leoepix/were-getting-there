@@ -25,6 +25,7 @@ const PassportProgress = (() => {
     }
     for (const id in SHIFTS) if (S.six?.sh?.[id]?.b > 0) add('shift:' + id, SHIFTS[id].n, 'Driving shift');
     for (const r of RACES) if (S.races?.[r.id]?.m > 0) add('race:' + r.id, r.n, 'Race');
+    for (const [id, name] of [['local','Neighborhood rookie'], ['rush','Cross-town rush'], ['round','Dinner rush']]) if (S.courier?.done?.[id] === true) add('courier:' + id, name, 'Courier quest');
     if (S.stats?.del > 0) add('delivery', 'First delivery', 'Delivery');
     return a;
   }
