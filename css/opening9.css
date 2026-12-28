@@ -1,0 +1,26 @@
+/* the opening film: black bars, one caption, a way out */
+#film9{position:fixed;inset:0;z-index:8;display:none;pointer-events:none;color:#fff}
+#film9.on{display:block}
+#film9 i{position:absolute;left:0;right:0;height:10vh;background:#05070c}
+#film9 .top{top:0}#film9 .bot{bottom:0;height:16vh}
+#film9 .blk{position:absolute;inset:0;background:#05070c}
+#film9 .cap{position:absolute;z-index:1;left:50%;bottom:0;height:16vh;display:flex;flex-direction:column;justify-content:center;transform:translateX(-50%);width:min(760px,calc(100vw - 260px));text-align:center;opacity:0;transition:opacity .25s}
+#film9 .cap.on{opacity:1}
+#film9 .cap b{display:block;font:700 15px/1.4 var(--d);letter-spacing:.08em;color:var(--gold)}
+#film9 .cap p{margin:2px 0 0;font-size:20px;line-height:1.3;text-shadow:0 2px 3px #000,0 0 14px #000}
+#film9 .cap.bad b{color:#ff6a4a}#film9 .cap.bad p{font-weight:700}
+#film9 .card9{position:absolute;z-index:1;left:0;right:0;top:27vh;text-align:center;opacity:0;transition:opacity .8s}
+#film9 .card9.on{opacity:1}
+#film9 .card9 h2{margin:0;font:800 clamp(38px,9.5vmin,104px)/1 var(--d);text-shadow:0 3px 0 #0a1a2c,0 10px 40px #000}
+#film9 .card9 span{display:block;margin-top:12px;font-size:20px;text-shadow:0 2px 8px #000}
+#film9 button{position:absolute;z-index:2;right:max(20px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));pointer-events:auto;min-height:44px;padding:8px 20px}
+.film #tb,.film #b-p,.film #toasts,.film #radio8,.film #act8,.film #grip,.film #say{visibility:hidden}
+@media(max-height:560px){#film9 i{height:6vh}#film9 .bot,#film9 .cap{height:22vh}#film9 .cap p{font-size:16px}#film9 .card9{top:16vh}}
+@media(max-width:640px){#film9 .bot{height:24vh}#film9 .cap{height:16vh;bottom:8vh;width:90vw}#film9 .cap p{font-size:17px}}
+
+/* the title screen on a laptop: everything down to the start button has to fit in 720 lines */
+@media(max-height:820px) and (min-height:641px){.title{padding-bottom:3vh}.title h1{font-size:clamp(56px,11vmin,92px)}.title p{font-size:18px;margin:14px 0}.title small{margin-top:14px;font-size:12px}}
+
+/* the mission line used to run off the right edge of a small window, and off a phone held upright altogether */
+@media(max-width:1000px){#mis{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;min-width:0;max-width:min(330px,44vw)}}
+@media(max-width:700px){#mis{left:50%;right:auto;top:calc(var(--st,0px) + 216px);transform:translateX(-50%);width:max-content;max-width:88vw;font-size:17px}}
