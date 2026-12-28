@@ -1,0 +1,27 @@
+#overview .levels {
+  margin-top: 8px;
+  font: 600 16px/1.4 var(--d);
+  color: var(--gold);
+}
+#overview .levels summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  cursor: pointer;
+  list-style: none;
+}
+#overview .levels summary::-webkit-details-marker { display: none; }
+#overview .levels summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: translateY(-2px) rotate(45deg);
+}
+#overview .levels[open] summary::after { transform: translateY(2px) rotate(225deg); }
+#overview .levels summary:hover, #overview .levels summary:focus-visible { color: white; }
+#overview .levels i { flex: 1; height: 7px; background: #111526aa; border-radius: 10px; }
+#overview .levels u { display: block; height: 100%; border-radius: inherit; background: var(--gold); }
+#overview .levels div { font: 500 14px/1.45 var(--b); color: #deddf2; }

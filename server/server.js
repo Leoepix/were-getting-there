@@ -1,7 +1,7 @@
 /* Serves the game and connects its players.  node server/server.js   (PORT, default 8123)
      --local   only this computer can connect, until the player opens the game to the Wi-Fi from its Pause menu (PLAY.bat does this)
      --open    shows the game in the browser once it is running
-   It passes on where people are and nothing else: no accounts, nothing stored, every player keeps their own save. */
+   It passes on positions, names and room chat. No accounts or chat history. Everyone keeps their own save. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), os = require('os'), dgram = require('dgram'), { WebSocketServer } = require('./lib/ws.js'), qrcode = require('./lib/qrcode.js');
 const ROOT = path.resolve(__dirname, '..'), PORT = +process.env.PORT || 8123, ROOM = 16, ROOMS = 200, RATE = 30, LOCAL = process.argv.includes('--local'), SHOW = process.argv.includes('--open');
@@ -24,25 +24,70 @@ const serve = (q, s) => {
     fs.readFile(f, (e, b) => { if (e) { s.writeHead(500); return s.end(); } const done = b => { cache.set(f + gz, { tag, b }); send(b); }; gz ? zlib.gzip(b, (e, z) => e ? s.destroy() : done(z)) : done(b); });
   });
 };
-const rooms = new Map(), wss = new WebSocketServer({ noServer: true, path: '/play', maxPayload: 1024 }); let ids = 0;
+const rooms = new Map(), wss = new WebSocketServer({ noServer: true, path: '/play', maxPayload: 4096 }); let ids = 0;
 /* one door per address; they all lead to the same rooms */
 const door = (host, wifi, up, fail) => {
   const d = http.createServer(serve); d.on('upgrade', (q, sock, head) => { if (!wss.shouldHandle(q)) return sock.destroy(); wss.handleUpgrade(q, sock, head, w => { w.wifi = wifi; wss.emit('connection', w, q); }); });
   d.on('error', fail); d.listen(PORT, host, up); return d;
 };
-const text = (v, n) => String(v === undefined ? '' : v).replace(/[^\p{L}\p{N} _.'-]/gu, '').trim().slice(0, n), tell = (w, o) => { if (w.readyState === 1 && w.bufferedAmount < 65536) w.send(JSON.stringify(o)); };
+const text = (v, n) => typeof v === 'string' ? Array.from(v.replace(/[^\p{L}\p{N} _.'-]/gu, '').trim()).slice(0, n).join('').trimEnd() : '';
+const tell = (w, o) => { if (w.readyState === 1 && w.bufferedAmount < 65536) w.send(JSON.stringify(o)); };
+const broadcast = (R, o) => { for (const q of R.values()) tell(q.w, o); };
+const roster = R => broadcast(R, { t: 'roster', a: Array.from(R.values(), q => [q.id, q.name]) });
+// A full snapshot fits one frame, even at the sandbox limit of 60 props.
+function ramps(me, rows) {
+  if (!Array.isArray(rows) || rows.length > 60) return;
+  const valid = r => Array.isArray(r) && r.length === 5 && (r[0] === 'ramp' || r[0] === 'big') &&
+    r.slice(1).every(Number.isFinite) && Math.abs(r[1]) < 1e5 && r[1] < 14000 &&
+    Math.abs(r[2]) < 1000 && Math.abs(r[3]) < 1e5 && Math.abs(r[4]) < 7;
+  if (!rows.every(valid)) return;
+  me.ramps = rows.map(([k, x, y, z, a]) => [k, +x.toFixed(2), +y.toFixed(2), +z.toFixed(2), +a.toFixed(4)]);
+  me.changed = true;
+}
+// Give chat its own budget so movement doesn't drown it out or reset the limit.
+function chat(me, input, post) {
+  if (typeof input !== 'string') return;
+  const msg = Array.from(input.replace(/[\s\p{Cc}\u202a-\u202e\u2066-\u2069]+/gu, ' ').trim()).slice(0, 180).join('');
+  if (!msg) return;
+  const now = Date.now();
+  me.credit = Math.min(4, me.credit + (now - me.lastChat) / 1200);
+  me.lastChat = now;
+  if (me.credit < 1) return tell(me.w, { t: 'slow' });
+  me.credit--;
+  const message = { t: 'chat', id: me.id, name: me.name, text: msg };
+  if (post === true) message.post = true;
+  broadcast(me.room, message);
+}
 wss.on('connection', w => {
   const me = { id: ++ids, w, room: null, p: null, n: 0 }; w.alive = true; w.on('pong', () => { w.alive = true; }); w.on('error', () => { }); const late = setTimeout(() => { if (!me.room) w.close(); }, 10000);
   w.on('message', d => {
     if (++me.n > RATE) return; let m; try { m = JSON.parse(d); } catch (e) { return; } if (!m || typeof m !== 'object') return;
     if (m.t === 'join' && !me.room) {
-      const k = text(m.room, 24).toLowerCase() || 'philly'; let R = rooms.get(k); if (!R) { if (rooms.size >= ROOMS) return tell(w, { t: 'no', why: 'The server is full.' }); rooms.set(k, R = new Map()); } if (R.size >= ROOM) return tell(w, { t: 'no', why: 'That room is full.' });
-      me.key = k; me.room = R; me.name = text(m.name, 16) || 'Rider ' + me.id; me.look = Math.max(0, Math.min(5, m.look | 0)); R.set(me.id, me); tell(w, { t: 'hi', id: me.id, room: k });
+      const k = text(m.room, 24).toLowerCase() || room || 'philly'; let R = rooms.get(k); if (!R) { if (rooms.size >= ROOMS) return tell(w, { t: 'no', why: 'The server is full.' }); rooms.set(k, R = new Map()); } if (R.size >= ROOM) return tell(w, { t: 'no', why: 'That room is full.' });
+      me.key = k; me.room = R; me.name = text(m.name, 16) || 'Rider ' + me.id; me.look = Math.max(0, Math.min(5, m.look | 0));
+      me.credit = 4; me.lastChat = Date.now();
+      R.set(me.id, me); tell(w, { t: 'hi', id: me.id, room: k, name: me.name }); roster(R);
+      for (const q of R.values()) if (q.ramps?.length) tell(w, { t: 'ramps', id: q.id, a: q.ramps });
+    } else if (m.t === 'ramps' && me.room) {
+      ramps(me, m.a);
+    } else if (m.t === 'chat' && me.room) {
+      chat(me, m.text, m.post);
+    } else if (m.t === 'name' && me.room) {
+      const n = text(m.name, 16);
+      if (n && n !== me.name && (!me.renameAt || Date.now() >= me.renameAt)) {
+        me.name = n; me.renameAt = Date.now() + 1000; roster(me.room);
+      } else tell(w, { t: 'name', name: me.name });
     } else if (m.t === 'p' && me.room) { const a = m.p; if (Array.isArray(a) && a.length === 5 && a.every(v => Number.isFinite(v) && Math.abs(v) < 1e5)) { me.p = a.map(v => Math.round(v * 100) / 100); me.k = text(m.k, 16); me.c = /^#[0-9a-f]{6}$/i.test(m.c) ? m.c : ''; } }
   });
-  w.on('close', () => { clearTimeout(late); if (me.room) { me.room.delete(me.id); if (!me.room.size) rooms.delete(me.key); } });
+  w.on('close', () => { clearTimeout(late); if (me.room) { me.room.delete(me.id); if (!me.room.size) rooms.delete(me.key); else roster(me.room); } });
 });
 /* ten times a second everyone hears where the others in their room are */
+setInterval(() => {
+  for (const R of rooms.values()) for (const q of R.values()) if (q.changed) {
+    q.changed = false;
+    for (const peer of R.values()) if (peer !== q) tell(peer.w, { t: 'ramps', id: q.id, a: q.ramps });
+  }
+}, 400);
 setInterval(() => { for (const R of rooms.values()) { const a = []; for (const q of R.values()) { q.n = Math.max(0, q.n - RATE / 10); if (q.p) a.push([q.id, q.name, q.look, q.k, q.c, ...q.p]); } for (const q of R.values()) tell(q.w, { t: 's', a }); } }, 100);
 setInterval(() => { for (const w of wss.clients) { if (!w.alive) { w.terminate(); continue; } w.alive = false; w.ping(); } }, 20000);
 /* ---- open to the Wi-Fi ---- */

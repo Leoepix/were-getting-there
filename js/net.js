@@ -1,24 +1,113 @@
 /* net.js — playing together: joins a room on the server (server/server.js) and shows the other players in it.
-   Only where you are is shared. Stamps, money, missions and traffic stay your own. */
+   Names, positions and room chat are shared. Stamps, money, missions and traffic stay your own. */
 'use strict';
 const Net = {
   ws: null, id: 0, room: '', a: new Map(), t: 0, tries: 0, want: null, say: '',
   mem: (() => { try { return JSON.parse(localStorage.getItem('wgt-net')) || {}; } catch (e) { return {}; } })(),
-  url(s) { s = (s || '').trim(); if (!s) return location.protocol.replace('http', 'ws') + '//' + location.host + '/play'; if (!/^\w+:\/\//.test(s)) s = (location.protocol === 'https:' ? 'wss://' : 'ws://') + s; return s.replace(/^http/, 'ws').replace(/\/+$/, '') + (/\/play$/.test(s) ? '' : '/play'); },
-  join(o) {
-    this.leave(); this.want = this.mem = o; try { localStorage.setItem('wgt-net', JSON.stringify(o)); } catch (e) { } this.say = 'Connecting…'; let w; try { w = new WebSocket(this.url(o.server)); } catch (e) { this.say = 'That server address doesn’t work.'; this.want = null; this.show(); return; } this.ws = w;
-    w.onopen = () => w.send(JSON.stringify({ t: 'join', room: o.room, name: o.name, look: Game.save.look || 0 }));
-    w.onmessage = e => { if (this.ws !== w) return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.t === 'hi') { this.id = m.id; this.room = m.room; this.tries = 0; this.say = ''; UI.toast('You’re online', 'Room: ' + m.room); this.show(); } else if (m.t === 'no') { this.want = null; this.say = m.why; this.show(); w.close(); } else if (m.t === 's') this.hear(m.a); };
-    w.onclose = () => { if (this.ws !== w) return; const was = this.id; this.ws = null; this.id = 0; this.clear(); if (!this.want) return; if (was) UI.toast('Connection lost', 'Trying again.'); this.say = 'Can’t reach the server. Trying again.'; this.show(); const q = this.want; setTimeout(() => { if (this.want === q && !this.ws) this.join(q); }, Math.min(15000, 1500 * 2 ** this.tries++)); };
+  roster: new Map(), name: '', modern: false,
+  url(value) {
+    const s = (value || '').trim();
+    if (!s) return location.protocol.replace('http', 'ws') + '//' + location.host + '/play';
+    const scheme = location.protocol === 'https:' ? 'wss://' : 'ws://';
+    const u = new URL(/^\w+:\/\//.test(s) ? s : scheme + s);
+    if (!/^(?:https?|wss?):$/.test(u.protocol) || u.username || u.password) throw Error('Server address');
+    u.protocol = u.protocol.replace('http', 'ws');
+    if (/^(?:(?:\d{1,3}\.){3}\d{1,3}|localhost)(?=[/?#]|$)/i.test(s)) u.port = '8123';
+    u.hash = ''; u.search = '';
+    u.pathname = u.pathname.replace(/\/(?:index\.html|play)?\/*$/i, '') + '/play';
+    return u.href;
+  },
+  remember(o) {
+    this.mem = o;
+    try { localStorage.setItem('wgt-net', JSON.stringify(o)); } catch (e) { }
+  },
+  send(m) {
+    if (!this.ws || this.ws.readyState !== 1) return false;
+    this.ws.send(JSON.stringify(m)); return true;
+  },
+  join(o, retry = false) {
+    if (!retry) { this.leave(); this.tries = 0; }
+    this.want = o; this.remember(o); this.say = 'Connecting…';
+    let w;
+    try { w = new WebSocket(this.url(o.server)); }
+    catch (e) { this.say = 'Check the server address and port.'; this.want = null; this.show(); return; }
+    this.ws = w;
+    w.onopen = () => {
+      if (this.ws === w) this.send({ t: 'join', room: o.room, name: o.name, look: Game.save.look || 0 });
+    };
+    w.onmessage = e => {
+      if (this.ws !== w) return;
+      let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (!m || typeof m !== 'object') return;
+      if (m.t === 'hi') {
+        this.id = m.id; this.room = m.room; this.tries = 0; this.say = '';
+        this.name = m.name || o.name || 'Rider ' + m.id;
+        this.modern = !!m.name; this.t = 0;
+        this.remember({ ...o, room: this.room, name: o.name ? this.name : '' });
+        if ($('net-r')) $('net-r').value = this.room;
+        UI.toast(this.name + ' joined ' + this.room, this.modern ? (Inp.touch ? 'Tap Chat to talk.' : 'Press Enter for room chat.') : '');
+        this.show();
+      } else if (m.t === 'no') {
+        this.want = null; this.say = m.why; this.show(); w.close();
+      } else if (!this.id) return;
+      else if (m.t === 'roster') this.members(m.a);
+      else if (m.t === 'ramps') RoomRamps.receive(m.id, m.a);
+      else if (m.t === 'name') {
+        if ($('net-n')) $('net-n').value = m.name;
+        UI.toast('Name unchanged', 'Use letters or numbers and wait a moment between changes.');
+      } else if (m.t === 'chat') RoomChat.receive(m);
+      else if (m.t === 'slow') RoomChat.notice('Give others a turn. Try again in a moment.');
+      else if (m.t === 's') this.hear(m.a);
+    };
+    w.onclose = () => {
+      if (this.ws !== w) return;
+      const was = this.id;
+      this.ws = null; this.id = 0; this.clear();
+      if (!this.want) return;
+      if (was) UI.toast('Connection lost', 'Trying again.');
+      this.say = 'Cannot reach the server. Retrying…'; this.show();
+      const q = this.want;
+      this.timer = setTimeout(() => { if (this.want === q && !this.ws) this.join(q, true); }, Math.min(15000, 1500 * 2 ** this.tries++));
+    };
     this.show();
   },
-  leave() { this.want = null; const w = this.ws; this.ws = null; this.id = 0; this.say = ''; if (w) w.close(); this.clear(); },
-  clear() { for (const q of this.a.values()) this.drop(q); this.a.clear(); },
+  members(rows) {
+    const next = new Map(rows);
+    for (const [id, n] of next) {
+      const old = this.roster.get(id);
+      if (id === this.id) {
+        if (n !== this.name) {
+          this.name = this.want.name = n; this.remember({ ...this.mem, name: n });
+          if ($('net-n')) $('net-n').value = n;
+        }
+      } else if (!old) UI.toast(n + ' joined', this.room, 2.5);
+      else if (old !== n) UI.toast(old + ' is now ' + n);
+      const q = this.a.get(id);
+      if (q && q.n !== n) { q.n = n; q.tag.textContent = n; }
+    }
+    for (const [id, n] of this.roster) if (!next.has(id)) {
+      RoomRamps.owners.delete(id); RoomRamps.time = 0;
+      const q = this.a.get(id);
+      if (q) { this.drop(q); this.a.delete(id); }
+      UI.toast(n + ' left', '', 2);
+    }
+    this.roster = next; this.show();
+  },
+  leave() {
+    clearTimeout(this.timer);
+    this.want = null; const w = this.ws; this.ws = null; this.id = 0; this.say = '';
+    if (w) w.close(); this.clear(); this.show();
+  },
+  clear() {
+    for (const q of this.a.values()) this.drop(q);
+    this.a.clear(); this.roster.clear(); this.name = this.room = ''; this.modern = false;
+    this.lp = null; this.sp = 0; RoomRamps.clear(); RoomChat.clear();
+  },
   drop(q) { this.strip(q); q.tag.remove(); },
   strip(q) { if (!q.m) return; q.m.removeFromParent(); if (q.own) q.m.geometry.dispose(); if (q.m.dispose) q.m.dispose(); q.m = null; },
   hear(a) {
-    const on = new Set(); for (const [id, n, look, k, c, x, y, z, yaw, v] of a) { if (id === this.id) continue; on.add(id); let q = this.a.get(id); if (!q) { q = { x, y, z, yaw, tag: document.createElement('div') }; q.tag.className = 'nettag'; q.tag.textContent = n; document.body.append(q.tag); this.a.set(id, q); UI.toast(n + ' is here'); } if (q.m && (q.k !== k || q.c !== c)) this.strip(q); Object.assign(q, { n, look, k, c, v, to: [x, y, z, yaw] }); }
-    for (const [id, q] of this.a) if (!on.has(id)) { UI.toast(q.n + ' left'); this.drop(q); this.a.delete(id); }
+    const on = new Set(); for (const [id, n, look, k, c, x, y, z, yaw, v] of a) { if (id === this.id) continue; on.add(id); let q = this.a.get(id); if (!q) { q = { x, y, z, yaw, tag: document.createElement('div') }; q.tag.className = 'nettag'; q.tag.textContent = n; $('hud').append(q.tag); this.a.set(id, q); if (!this.modern) UI.toast(n + ' is here'); } if (n !== q.n) q.tag.textContent = n; if (q.m && (q.k !== k || q.c !== c)) this.strip(q); Object.assign(q, { n, look, k, c, v, to: [x, y, z, yaw] }); }
+    for (const [id, q] of this.a) if (!on.has(id)) { if (!this.modern) UI.toast(q.n + ' left'); this.drop(q); this.a.delete(id); }
   },
   /* a car or bike they drive, or the person themselves, walking with the crowd's own legs */
   make(q) {
@@ -27,16 +116,152 @@ const Net = {
   },
   me() { const G = Game, v = G.veh; if (v && G.mode === 'street') { const p = v.m ? v.m.position : G.P; return { k: v.mot || (v.type === 'car' ? Object.keys(MOTORS).find(k => !MOTORS[k].ride) : ''), c: v.col || '', p: [p.x, p.y, p.z, v.m ? v.m.rotation.y : G.P.yaw, v.v || 0] }; } if (G.mode === 'street') return { k: '', p: [G.P.x, G.P.y, G.P.z, G.P.yaw, this.sp || 0] }; const p = W.cam.getWorldPosition(V3()); return { k: '', p: [p.x, p.y - 1.62, p.z, G.P.yaw, 0] }; },
   tick(dt) {
-    if (!this.id) return; this.t -= dt; if (this.t <= 0 && this.ws && this.ws.readyState === 1 && Game.mode !== 'title') { this.t = .1; const m = this.me(), l = this.lp; if (l) this.sp = Math.min(9, Math.hypot(m.p[0] - l[0], m.p[2] - l[2]) / .1); this.lp = m.p; this.ws.send(JSON.stringify({ t: 'p', ...m })); }
+    if (!this.id) return;
+    if (this.modern) RoomRamps.tick(dt);
+    this.t -= dt; if (this.t <= 0 && this.ws && this.ws.readyState === 1 && Game.mode !== 'title') { this.t = .1; const m = this.me(), l = this.lp; if (l) this.sp = Math.min(9, Math.hypot(m.p[0] - l[0], m.p[2] - l[2]) / .1); this.lp = m.p; this.ws.send(JSON.stringify({ t: 'p', ...m })); }
     const cam = W.cam.getWorldPosition(V3()), hide = Game.mode === 'mini' || Game.mode === 'title' || !!UI.open;
     for (const q of this.a.values()) {
       const [x, y, z, yaw] = q.to, far = Math.hypot(x - q.x, z - q.z) > 40, k = far ? 1 : 1 - Math.exp(-dt * 9); q.x += (x - q.x) * k; q.y += (y - q.y) * k; q.z += (z - q.z) * k; q.yaw += Math.atan2(Math.sin(yaw - q.yaw), Math.cos(yaw - q.yaw)) * k; const d = Math.hypot(q.x - cam.x, q.y - cam.y, q.z - cam.z);
       if (d < 420 && !q.m) this.make(q); if (q.m) { q.m.visible = d < 420; const car = !q.own; q.m.position.set(q.x, q.y, q.z); q.m.rotation.y = q.yaw + (car ? 0 : Math.PI); if (!car) { q.ph.setXYZ(0, 0, q.v > .4 ? Math.min(1, .35 + q.v * .12) : 0, 1); q.ph.needsUpdate = true; } }
-      const p = V3(q.x, q.y + 2.15, q.z).project(W.cam), see = !hide && d < 260 && p.z < 1 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1; q.tag.style.display = see ? 'block' : 'none'; if (see) q.tag.style.transform = `translate(${(p.x * .5 + .5) * innerWidth}px,${(.5 - p.y * .5) * innerHeight}px) translate(-50%,-100%)`;
+      const p = V3(q.x, q.y + (q.own ? 2.15 : 2.65), q.z).project(W.cam), see = !hide && d < 420 && p.z > -1 && p.z < 1 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1; q.tag.style.display = see ? 'block' : 'none'; if (see) q.tag.style.transform = `translate(${(p.x * .5 + .5) * innerWidth}px,${(.5 - p.y * .5) * innerHeight}px) translate(-50%,-100%)`;
     }
   },
-  show() { const e = $('net-say'); if (!e) return; e.textContent = this.id ? `Online in “${this.room}” with ${this.a.size} other${this.a.size === 1 ? '' : 's'}.` : this.say || 'Everyone who types the same room name meets in the same city.'; $('net-go').textContent = this.want ? 'Leave' : 'Join'; }
+  show() {
+    document.body.classList.toggle('chat-ready', !!this.id && this.modern);
+    const e = $('net-say'); if (!e) return;
+    const members = Array.from(this.roster, ([id, name]) => name + (id === this.id ? ' (you)' : ''));
+    e.textContent = this.id ? `In ${this.room} · ${members.join(', ') || this.name}` : this.say || 'Use the same room name to play together.';
+    $('net-go').textContent = this.id ? 'Leave' : this.want ? 'Cancel' : 'Join';
+    $('net-r').disabled = $('net-s').disabled = !!this.want;
+    $('net-edit').hidden = $('net-chat').hidden = !this.id || !this.modern;
+  }
 };
+
+
+/* Each rider publishes only their own two ramp types. Remote copies are streamed
+   nearby, use the same solid and road surface, and never enter the local save. */
+const RoomRamps = {
+  owners: new Map(), active: new Map(), time: 0, last: '',
+  receive(id, a) {
+    if (id === Net.id || !Net.roster.has(id) || !Array.isArray(a) || a.length > 60) return;
+    if (!a.every(r => Array.isArray(r) && r.length === 5 && (r[0] === 'big' || r[0] === 'ramp') &&
+      r.slice(1).every(v => Number.isFinite(v) && Math.abs(v) < 1e5))) return;
+    if (a.length) this.owners.set(id, a); else this.owners.delete(id);
+    this.time = 0;
+  },
+  clear() {
+    this.owners.clear();
+    for (const o of this.active.values()) Sand.removeShared(o);
+    this.active.clear(); this.time = 0; this.last = '';
+  },
+  tick(dt) {
+    this.time -= dt;
+    if (this.time > 0 || !Sand.on) return;
+    this.time = .5;
+    const local = Sand.st.filter(o => o.l).slice(-60).map(o => [o.k, +o.x.toFixed(2), +o.y.toFixed(2), +o.z.toFixed(2), +(o.ry % TAU).toFixed(4)]);
+    const body = JSON.stringify(local);
+    if (body !== this.last && Net.send({ t: 'ramps', a: local })) this.last = body;
+    if (!this.owners.size && !this.active.size) return;
+    const p = Game.mapPos(), near = new Map();
+    for (const rows of this.owners.values()) for (const r of rows) {
+      if (Math.abs(p.x - r[1]) < 420 && Math.abs(p.z - r[3]) < 420) near.set(r.join(), r);
+    }
+    for (const [key, o] of this.active) if (!near.has(key)) {
+      Sand.removeShared(o); this.active.delete(key);
+    }
+    for (const [key, [k, x, y, z, ry]] of near) if (!this.active.has(key)) {
+      this.active.set(key, Sand.place(k, x, z, ry, true, y));
+    }
+  }
+};
+
+/* Chat is scoped to the current connection. Messages never go into a save. */
+const RoomChat = {
+  history: [],
+  line(m) {
+    const line = document.createElement('div'), name = document.createElement('b');
+    name.textContent = m.name;
+    line.append(name, ' ' + m.text);
+    if (m.id === Net.id) line.className = 'mine';
+    return line;
+  },
+  receive(m) {
+    if (typeof m.text !== 'string' || typeof m.name !== 'string') return;
+    this.history.push(m);
+    if (this.history.length > 50) this.history.shift();
+    if (m.post && $('posts')) Handset.renderPosts();
+    const log = $('chat-log');
+    if (log) {
+      const atEnd = log.scrollHeight - log.clientHeight - log.scrollTop < 16;
+      log.append(this.line(m));
+      if (log.children.length > 50) log.firstChild.remove();
+      if (atEnd || m.id === Net.id) log.scrollTop = log.scrollHeight;
+    } else {
+      const feed = $('chat-feed'), line = this.line(m);
+      feed.append(line);
+      if (feed.children.length > 3) feed.firstChild.remove();
+      setTimeout(() => line.remove(), 6500);
+    }
+  },
+  clear() {
+    this.history.length = 0;
+    $('chat-feed').replaceChildren();
+    if ($('chat-log')) this.close();
+    if ($('posts')) Handset.open();
+  },
+  notice(msg) {
+    if ($('chat-info')) $('chat-info').textContent = msg;
+    else UI.toast('Room chat', msg);
+  },
+  close() { UI.card(null); Inp.flush(); },
+  open() {
+    if (!Net.id || !Net.modern || UI.fading || (!Game.playing() && !$('p-go') && !$('handset'))) return;
+    Inp.k.clear(); Inp.down = Inp.rdown = false; Inp.flush();
+    $('chat-feed').replaceChildren();
+    UI.card(`<section id="room-chat"><header><h2>Room chat</h2><button id="chat-close">Back to game</button></header>
+      <p class="dim" id="chat-info"></p><div role="log" aria-label="Room messages" id="chat-log"></div>
+      <form id="chat-form"><input id="chat-input" aria-label="Message your room" maxlength="180" placeholder="Message your room" autocomplete="off"><button class="big">Send</button></form></section>`);
+    this.notice(Net.room + ' · Playing as ' + Net.name);
+    const log = $('chat-log'), input = $('chat-input');
+    for (const m of this.history) log.append(this.line(m));
+    log.scrollTop = log.scrollHeight;
+    $('chat-close').onclick = () => this.close();
+    $('room-chat').onkeydown = e => {
+      e.stopPropagation();
+      if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); this.close(); }
+    };
+    $('chat-form').onsubmit = e => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (text && Net.send({ t: 'chat', text })) input.value = '';
+      input.focus();
+    };
+    input.focus();
+  }
+};
+$('chat-button').onclick = () => RoomChat.open();
+addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey ||
+      !Net.id || !Net.modern || !Game.playing() || UI.fading || Inp.free || e.target.closest?.('input,textarea,button,select')) return;
+  e.preventDefault(); e.stopImmediatePropagation(); RoomChat.open();
+}, true);
+
+// Use a copy. The discovery system caches its pins and the dev menu asks for the full static list.
+{
+  const pins = cityPins;
+  cityPins = function (all) {
+    const list = pins(all);
+    if (all || !Net.a.size) return list;
+    const out = list.slice();
+    for (const q of Net.a.values()) {
+      if (q.x > 14000) continue;
+      out.push({ k: 'player', name: q.n, x: q.x, z: q.z, b: q.n.slice(0, 1).toUpperCase(), big: 1,
+        bg: '#58f1db', fg: '#072321', d: 'Online in your room. Set a pin at this location.' });
+    }
+    return out;
+  };
+}
+
 /* Open to Wi-Fi: server/server.js --local answers /lan for the player at the computer, who can open and close the game to phones.
    A phone that comes in that way is told the room, and joins it when its game starts. */
 const Lan = {
@@ -56,12 +281,47 @@ const Lan = {
     if (!o.always) h += `<button id="lan-go"${this.busy ? ' disabled' : ''}>${this.busy ? 'One moment…' : o.open ? 'Stop hosting' : 'Open to Wi-Fi'}</button>`; if (!o.open) h += '<p>Lets phones and computers on your Wi-Fi join this game.</p>'; e.innerHTML = h; if ($('lan-go')) $('lan-go').onclick = () => this.set(!o.open);
   }
 };
-if (location.protocol === 'http:' && !Lan.home) Lan.ask().then(o => { if (o.join) Lan.auto = o.join; }).catch(() => { });
-{ const s = Game.step; Game.step = function (dt) { s.call(this, dt); Net.tick(dt); if (Lan.auto && this.mode !== 'title' && !UI.open) { const room = Lan.auto; Lan.auto = null; if (!Net.want) Net.join({ name: Net.mem.name || '', room, server: '' }); } }; }
+if (location.protocol === 'http:' && !Lan.home) {
+  Lan.ask().then(o => {
+    if (!o.join || Net.want) return;
+    Lan.auto = o.join;
+    const box = $('lan-name');
+    box.hidden = false; $('lan-rider').value = Net.mem.name || '';
+    $('lan-room').textContent = 'Join ' + o.join + ' as';
+  }).catch(() => { });
+}
 {
-  const p = UI.pause; UI.pause = function () {
-    const was = this.open; p.call(this); const row = document.querySelector('#card .row'); if (was || !row || !$('p-go')) return; const o = Net.mem;
-    row.insertAdjacentHTML('afterend', `<div class="net"><h3>Play with friends</h3><div id="lan"></div><label>Your name<input id="net-n" maxlength="16"></label><label>Room<input id="net-r" maxlength="24" placeholder="philly"></label><label>Server<input id="net-s" placeholder="this one" autocapitalize="off" autocorrect="off"></label><button id="net-go">Join</button><p id="net-say"></p></div>`);
-    $('net-n').value = o.name || ''; $('net-r').value = o.room || ''; $('net-s').value = o.server || ''; $('net-go').onclick = () => { if (Net.want) { Net.leave(); Net.show(); } else Net.join({ name: $('net-n').value, room: $('net-r').value, server: $('net-s').value }); }; Net.show(); if (Lan.home) { Lan.show(); Lan.look(); }
+  const s = Game.step;
+  Game.step = function (dt) {
+    s.call(this, dt); Net.tick(dt);
+    if (Lan.auto && this.playing() && !UI.fading) {
+      const room = Lan.auto; Lan.auto = null;
+      if (!Net.want) Net.join({ name: $('lan-rider').value.trim(), room, server: '' });
+    }
+  };
+}
+{
+  const p = UI.pause;
+  UI.pause = function () {
+    const was = this.open; p.call(this);
+    const row = document.querySelector('#card .row'); if (was || !row || !$('p-go')) return;
+    row.insertAdjacentHTML('afterend', `<div class="net"><h3>Play with friends</h3>
+      <label>Your name<input id="net-n" maxlength="16" placeholder="Rider" autocomplete="off"></label>
+      <label>Room<input id="net-r" maxlength="24" placeholder="philly" autocomplete="off"></label>
+      <label>Server<input id="net-s" placeholder="This server or host:port" autocapitalize="off" autocorrect="off"></label>
+      <div class="net-actions"><button id="net-go">Join</button><button id="net-edit" hidden>Update name</button><button id="net-chat" hidden>Room chat</button></div>
+      <p id="net-say" role="status"></p><div id="lan"></div></div>`);
+    $('net-n').value = Net.name || Net.mem.name || '';
+    $('net-r').value = Net.room || Lan.auto || Net.mem.room || '';
+    $('net-s').value = Lan.auto ? '' : Net.mem.server || '';
+    $('net-edit').onclick = () => Net.send({ t: 'name', name: $('net-n').value });
+    $('net-chat').onclick = () => RoomChat.open();
+    $('net-go').onclick = () => {
+      Lan.auto = null;
+      if (Net.want) Net.leave();
+      else Net.join({ name: $('net-n').value.trim(), room: $('net-r').value.trim(), server: $('net-s').value.trim() });
+    };
+    Net.show();
+    if (Lan.home) { Lan.show(); Lan.look(); }
   };
 }

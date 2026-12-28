@@ -186,15 +186,20 @@ const PUT = {
 for (const k of ['ramp', 'big']) PUT[k].wedge = PUT.wedge;
 const KINDS = ['ramp', 'big', 'wall', 'bounce', 'crate', 'barrel', 'cone'];
 const Sand = {
-  st: [], dead: 0,
+  st: [], shared: [], dead: 0,
   brawl(w) { return outside() && !Game.veh && !Combat.on && Game.wd > 0 && (w === 'hoagie' || w === 'bat'); },
-  place(k, x, z, ry, saved) {
-    const K = PUT[k], g = new GB(); if (!K) return; const y = groundY(x, z, Game.P.y + 1); K.mk(g); const m = g.mesh(); if (!saved) { const L = sb().put; L.push([k, +x.toFixed(2), +z.toFixed(2), +ry.toFixed(3)]); if (L.length > 60) L.shift(); }
+  place(k, x, z, ry, saved, sharedY) {
+    const K = PUT[k], g = new GB(); if (!K) return; const y = sharedY ?? groundY(x, z, Game.P.y + 1); K.mk(g); const m = g.mesh(); if (!saved) { const L = sb().put; L.push([k, +x.toFixed(2), +z.toFixed(2), +ry.toFixed(3)]); if (L.length > 60) L.shift(); }
     if (!K.st) { const b = Phys.piece(m, x, y + K.h + .3, z, { prop: k, r: K.r, h: K.h, w: K.w, hp: K.hp, ry, bounce: .25, fric: 3, life: 0, keep: 1, hit: (b, v) => { if (v > 9) Sand.hurt(b, v * 2); else if (v > 2.5 && Math.hypot(b.x - Game.P.x, b.z - Game.P.z) < 30) Snd.play('step'); } }); b.rec = [k, x, z]; return b; }
-    m.position.set(x, y, z); m.rotation.y = ry; W.city.add(m); const o = { k, m, x, y, z, ry, c: Math.cos(ry), s: Math.sin(ry), w: K.w, l: K.l, h: K.h, hp: K.hp, cols: [] }, col = (u, v, w, d, y0, y1) => { const q = addCol(x + u * o.c + v * o.s, z - u * o.s + v * o.c, w, d, ry, 'sand'); q.y0 = y0; q.y1 = y1; q.sand = o; o.cols.push(q); }; if (k === 'wall') col(0, 0, 2.4, .25, y - 1, y + 2.5); if (K.l) col(0, -K.l + .15, K.w, .12, y - 1, y + K.h - .7); this.st.push(o); return o;
+    m.position.set(x, y, z); m.rotation.y = ry; W.city.add(m); const o = { k, m, x, y, z, ry, c: Math.cos(ry), s: Math.sin(ry), w: K.w, l: K.l, h: K.h, hp: K.hp, cols: [] }, col = (u, v, w, d, y0, y1) => { const q = addCol(x + u * o.c + v * o.s, z - u * o.s + v * o.c, w, d, ry, 'sand'); q.y0 = y0; q.y1 = y1; q.sand = o; o.cols.push(q); }; if (k === 'wall') col(0, 0, 2.4, .25, y - 1, y + 2.5); if (K.l) col(0, -K.l + .15, K.w, .12, y - 1, y + K.h - .7); (sharedY === undefined ? this.st : this.shared).push(o); return o;
+  },
+  removeShared(o) {
+    const i = this.shared.indexOf(o);
+    if (i < 0) return;
+    this.shared.splice(i, 1); disposeTree(o.m); o.cols.forEach(rmCol);
   },
   /* the height of any ramp at a point, if you are already level with it */
-  ramp(x, z, cur) { let b = -1e9; for (const o of this.st) { if (!o.l) continue; const dx = x - o.x, dz = z - o.z; if (Math.abs(dx) > 12 || Math.abs(dz) > 12) continue; const u = dx * o.c - dz * o.s, v = dx * o.s + dz * o.c; if (Math.abs(u) > o.w || Math.abs(v) > o.l) continue; const h = o.y + (o.l - v) / (o.l * 2) * o.h; if (cur !== undefined && cur > h - 1.1) b = Math.max(b, h); } return b; },
+  ramp(x, z, cur, list = this.st) { let b = -1e9; for (const o of list) { if (!o.l) continue; const dx = x - o.x, dz = z - o.z; if (Math.abs(dx) > 12 || Math.abs(dz) > 12) continue; const u = dx * o.c - dz * o.s, v = dx * o.s + dz * o.c; if (Math.abs(u) > o.w || Math.abs(v) > o.l) continue; const h = o.y + (o.l - v) / (o.l * 2) * o.h; if (cur !== undefined && cur > h - 1.1) b = Math.max(b, h); } return b; },
   smash(o) { const i = this.st.indexOf(o); if (i < 0) return; this.st.splice(i, 1); disposeTree(o.m); o.cols.forEach(rmCol); for (let j = 0; j < 9; j++) Wreck.bit(o.x + rnd(-1.5, 1.5), o.y + rnd(.3, 2), o.z + rnd(-1.5, 1.5), pick(['#a9793f', '#8a5a30', '#33383f']), .35); this.forget(o.k, o.x, o.z); Snd.play('hit'); },
   forget(k, x, z) { const L = sb().put, i = L.findIndex(q => q[0] === k && Math.hypot(q[1] - x, q[2] - z) < .1); if (i >= 0) L.splice(i, 1); },
   hurt(b, dmg, d) { if (b.dead) return; Phys.wake(b); if (d) { b.vx += d.x * 3 / b.w; b.vz += d.z * 3 / b.w; b.vy += 1.4; b.wx += rnd(-4, 4); } b.hp -= dmg; if (b.hp > 0) return; b.dead = 1; this.forget(...b.rec); const { x, y, z } = b; Phys.gone(b); if (PUT[b.prop].bang) setTimeout(() => Boom.at(x, y, z, 6.4, 170), 60); else for (let i = 0; i < 6; i++) Wreck.bit(x, y, z, b.prop === 'cone' ? '#ff6a14' : '#a9793f', .28); },
@@ -204,7 +209,7 @@ const Sand = {
   tick(dt) {
     const S = sb(), P = Game.P, v = Game.veh; Phys.g = Phys.BASE * S.g; if (S.god) Game.inv = Math.max(Game.inv || 0, .2); if (S.nos && v) v.nos = 1; if (!this.on) this.load(); Folk.run(dt); Phys.tick(dt); Boom.tick(dt);
     for (const o of this.st) if (o.k === 'bounce' && Math.hypot(o.x - P.x, o.z - P.z) < 1.9 && Math.abs(P.y - o.y) < .5) { if (v && v.rd) { if (v.rd.grounded) { v.rd.vy = 11; v.rd.y += .1; v.rd.grounded = false; Snd.play('jump'); } } else if (!v && P.vy <= 0) { P.vy = 10.5; P.y += .06; Snd.play('jump'); } }
-    if (v && v.rd) { if (v.boosting && Math.random() < dt * 60) FX8.emit(2, V3(P.x + Math.sin(v.h) * 2.2, P.y + .4, P.z + Math.cos(v.h) * 2.2), { c: '#5cb8ff', sp: 1.4, life: .25, s: .2, g: 0 }); if (!v.rd.grounded) v.air = v.rd.airTime; else if (v.air) { if (v.air > 1) { const c = Math.floor(v.air * 6); UI.toast(`Air! ${v.air.toFixed(1)} seconds`, `+$${c}`, 2.2); Game.save.cash += c; UI.hud(); Snd.play('coin'); } v.air = 0; } }
+    if (v && v.rd) { if (!v.rd.grounded) v.air = v.rd.airTime; else if (v.air) { if (v.air > 1) { const c = Math.floor(v.air * 6); UI.toast(`Air! ${v.air.toFixed(1)} seconds`, `+$${c}`, 2.2); Game.save.cash += c; UI.hud(); Snd.play('coin'); } v.air = 0; } }
     Hit.draw();
   },
   /* the player goes down like anybody else, then wakes up at the nearest station */
@@ -220,7 +225,12 @@ const Sand = {
   }
 };
 /* ramps count as ground for whoever is on them */
-groundY = (f => function (x, z, cur) { const y = f(x, z, cur); if (!Sand.st.length || cur === undefined) return y; const r = Sand.ramp(x, z, cur); return r > y ? r : y; })(groundY);
+groundY = (f => function (x, z, cur) {
+  const y = f(x, z, cur);
+  if (cur === undefined || !Sand.st.length && !Sand.shared.length) return y;
+  const r = Math.max(y, Sand.ramp(x, z, cur));
+  return Sand.shared.length ? Math.max(r, Sand.ramp(x, z, cur, Sand.shared)) : r;
+})(groundY);
 /* bikes leave the ground too: the same sums as the cars */
 { const up = Drive.update; Drive.update = function (dt) { const v = Game.veh, P = Game.P, b = v && v.type === 'bike' && !(v.K && v.K.animal) && !v.dirtAir && dt > 0; if (b && !v.fly) { const y = groundY(P.x, P.z, P.y); v.fly = { y, support: y, vy: 0, grounded: true, forward: 0, airTime: 0, heave: 0 }; } const y0 = P.y; up.call(this, dt); if (!b || Game.veh !== v || v.dirtAir) return; const a = v.fly; if (Math.abs(y0 - a.y) > 3) { a.y = a.support = P.y; a.vy = 0; a.grounded = true; } a.forward = v.v; RoadDrive.vertical(a, groundY(P.x, P.z, a.y), Math.min(dt, .08)); const d = a.y - P.y; P.y = a.y; v.m.position.y += d; W.cam.position.y += Game.save.chase ? 0 : d; v.airborne = !a.grounded; if (a.landing > 7) Game.shake(.3); }; }
 {

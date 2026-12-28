@@ -29,15 +29,42 @@ const Inp = {
 };
 const UI = {
   open: null,
-  show(id, v) { $(id).style.display = v ? '' : 'none'; }, card(html, wide) { const c = $('card'); this.open = html ? 'card' : null; if (html) Game.unlock(); c.innerHTML = html ? `<div class="sheet ${wide ? 'wide' : ''}">${html}</div>` : ''; c.style.display = html ? 'flex' : 'none'; document.body.classList.toggle('modal', !!html); if (!html && Game.playing()) Inp.lock(); },
+  show(id, v) { $(id).style.display = v ? '' : 'none'; },
+  card(html, wide, switching = false) {
+    const c = $('card');
+    this.open = html ? 'card' : null;
+    if (html) Game.unlock();
+    c.innerHTML = html ? `<div class="sheet ${wide ? 'wide' : ''}">${html}</div>` : '';
+    c.style.display = html ? 'flex' : 'none';
+    document.body.classList.toggle('modal', !!html);
+    if (!html) { if (!switching && Game.playing()) Inp.lock(); return; }
+    // Delegate to each menu's cancel path. Mandatory decisions and results must run their own callbacks.
+    const back = c.querySelector('#mx,#nx,#dx,#sb-x,#bx,#ph-x,#dc,#rb,#guestBack,#mno,#qk');
+    if (back) {
+      const close = document.createElement('button');
+      close.className = 'menu-close'; close.textContent = 'Close';
+      close.setAttribute('aria-label', 'Close and return to game');
+      close.onclick = () => back.click();
+      c.firstElementChild.prepend(close);
+    }
+  },
   toast(a, b = '', t = 3) { const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = `<b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}`; $('toasts').append(d); while ($('toasts').children.length > 3) $('toasts').firstChild.remove(); setTimeout(() => d.classList.add('out'), t * 1000); setTimeout(() => d.remove(), t * 1000 + 400); },
   say(who, txt) { const s = $('say'); if (!txt) { s.style.display = 'none'; this.sayT = 0; return; } s.innerHTML = `<b>${esc(who)}</b>${esc(txt)}`; s.style.display = 'block'; this.sayT = Math.max(3.4, txt.length * .065); },
   /* o is how solid it is: it thins out as you walk off, and the words stay up while the last of it fades (the css transition does the rest) */
   prompt(t, o = 1) { const p = $('prompt'), v = t ? clamp(o).toFixed(2) : '0'; if (t !== this._p) { this._p = t; if (t) { p.style.display = 'block'; p.innerHTML = `<kbd>${Inp.touch ? 'USE' : 'E'}</kbd> ${esc(t)}`; } } if (v !== this._o) { this._o = v; p.style.opacity = v; } },
   fade(cb, txt = '', hold = .25) { const f = $('fade'); this.fading = true; f.innerHTML = txt ? `<div>${txt}</div>` : ''; f.classList.add('on'); setTimeout(() => { try { cb(); } finally { setTimeout(() => { f.classList.remove('on'); this.fading = false; }, hold * 1000); } }, 380); },
   boss(n, s) { const b = $('boss'); b.style.display = n ? 'block' : 'none'; if (n) b.innerHTML = `<b>${esc(n)}</b><span>${esc(s)}</span><div><i></i></div>`; }, bossHp(v) { const i = $('boss').querySelector('i'); if (i) i.style.width = clamp(v) * 100 + '%'; },
+
+  health(hp, max) {
+    const ring = $('hp'), value = Math.max(0, Math.ceil(hp));
+    ring.style.setProperty('--pips', Math.ceil(clamp(hp / max) * 20));
+    ring.classList.toggle('low', hp < max * .3);
+    ring.setAttribute('aria-valuemax', max);
+    ring.setAttribute('aria-valuenow', value);
+    $('hpn').textContent = value;
+  },
   hud() {
-    const S = Game.save, n = Game.count(); $('hp').firstElementChild.style.width = clamp(S.hp / Game.maxHp()) * 100 + '%'; $('hpn').textContent = Math.ceil(S.hp); $('cash').textContent = '$' + Math.floor(S.cash); $('stamps').textContent = `${n}/${HUBS.length}`; $('icen').textContent = S.ice; $('ph').textContent = `${Object.keys(S.photos).length}/${SIGHTS.length}`; $('hp').classList.toggle('low', S.hp < Game.maxHp() * .3); const b = Game.buff; $('buffs').textContent = [b.speed > 0 && `Fast feet ${Math.ceil(b.speed)}s`, b.power > 0 && `Well fed: +50% damage ${Math.ceil(b.power)}s`].filter(Boolean).join(' · ');
+    const S = Game.save, n = Game.count(); this.health(S.hp, Game.maxHp()); $('cash').textContent = '$' + Math.floor(S.cash); $('stamps').textContent = `${n}/${HUBS.length}`; $('icen').textContent = S.ice; $('ph').textContent = `${Object.keys(S.photos).length}/${SIGHTS.length}`; const b = Game.buff; $('buffs').textContent = [b.speed > 0 && `Fast feet ${Math.ceil(b.speed)}s`, b.power > 0 && `Well fed: +50% damage ${Math.ceil(b.power)}s`].filter(Boolean).join(' · ');
   },
   weapons() { Loadout.hud(); },
   booBar() { const b = $('boo'); b.firstElementChild.style.width = Game.boo + '%'; b.classList.toggle('full', Game.boo >= 100); }, style(n) { const r = [[4, 'Ayy'], [9, 'Real nice'], [16, 'JAWN-TASTIC'], [26, 'BIRDS LEVEL'], [40, 'LEGENDARY']].filter(q => n >= q[0]).pop(), e = $('style'); if (!r) { e.textContent = ''; this._st = 0; return; } if (this._st !== r[1]) { this._st = r[1]; e.textContent = r[1]; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); } },
@@ -47,8 +74,90 @@ const UI = {
     const T = Game.T, L = Game.line, el = $('strip'); if (Game.mode === 'street') { const v = Game.veh; if (v && v.T) { el.style.display = 'none'; this._s = ''; return; } if (v) { el.style.display = ''; const r = v.rd, mph = Math.round((r ? Math.hypot(r.vx,r.vz) : Math.abs(v.v)) * 2.9); el.innerHTML = `<b class="spd">${mph}<small> mph</small>${r ? `<small style="margin-left:.7em"> ${r.gear<0?'R':r.gear} · ${Math.round(r.rpm/100)*100} RPM${!r.grounded?' · AIR':r.wspin>.35||r.slip>.28?' · SLIP':''}</small><i class="nos"><i style="width:${Math.round((v.nos===undefined?1:v.nos)*100)}%"></i></i>` : ''}</b>`; this._s = ''; return; } const a = Hail.a; el.style.display = a.length ? '' : 'none'; el.innerHTML = `<div class="arr">${a.slice().sort((x, y) => x.t - y.t).slice(0, 4).map(h => `<div><span class="bul" style="--c:${h.l.color};--ci:${h.l.ink}">${h.l.id}</span><b>${esc(h.d > 0 ? h.l.ends[1] : h.l.ends[0])}</b><em>${h.ph === 'dock' ? 'BOARDING' : h.ph === 'in' ? 'arriving' : h.ph === 'wait' ? Math.max(1, Math.ceil(h.t)) + ' sec' : 'leaving'}</em></div>`).join('')}</div>`; this._s = ''; return; } if (!L || Game.mode === 'hub') { el.style.display = 'none'; return; } el.style.display = ''; const at = T ? (T.next || T.at) : Game.st, dir = T ? T.dir : 1; const i0 = at.i, a = []; for (let k = T ? -1 : -2; k <= (T ? 4 : 2); k++) { const q = L.st[i0 + k * dir]; if (q) a.push(q); } const key = L.id + a.map(q => q.i).join() + (T ? T.state : ''); if (key === this._s) return; this._s = key; const gt = Game.guide && Game.guide.off;
     el.style.setProperty('--c', L.color); el.style.setProperty('--ci', L.ink); el.innerHTML = `<span class="bul">${bul(L)}</span>` + a.map(q => { const h = !q.curb && HUBS.find(h => h.st === q), done = h && Game.save.stamps[h.id]; return `<span class="stp ${q === at ? 'at' : ''} ${h ? 'hub' : ''} ${done ? 'done' : ''} ${q === gt ? 'tgt' : ''} ${q.closed ? 'cl' : ''}"><i></i><em>${esc(q.name.replace('Transit Center', 'TC').replace('West Chester Pike', 'W Chester Pk'))}</em></span>`; }).join('');
   },
-  pause() { if (this.open) return; Snd.play('ui'); const b = (k, l) => `<label>${l}<input type="range" min="0" max="1" step=".05" value="${Snd[k]}" data-k="${k}" id="v-${k}"></label>`; this.card(`<h2>Paused</h2>${Loadout.overview()}<div class="opts">${b('musicVol', 'Music')}${b('sfxVol', 'Sound')}<label>Mouse speed<input type="range" min=".3" max="2.5" step=".1" value="${Game.save.sens}" id="v-sens"></label><label class="ck"><input type="checkbox" id="v-voice" ${Snd.voice ? 'checked' : ''}> Spoken announcements</label><label class="ck"><input type="checkbox" id="v-easy" ${Game.save.easy ? 'checked' : ''}> Easygoing mode (half damage)</label></div>${this.keys()}<div class="row"><button class="big" id="p-go">Keep riding</button><button id="p-map">Passport</button><button id="p-new">Start over</button></div>`); $('v-musicVol').oninput = e => { Snd.musicVol = +e.target.value; Snd.setVol(); Game.save.musicVol = Snd.musicVol; }; $('v-sfxVol').oninput = e => { Snd.sfxVol = +e.target.value; Snd.setVol(); Game.save.sfxVol = Snd.sfxVol; }; $('v-sens').oninput = e => Game.save.sens = +e.target.value; $('v-voice').onchange = e => { Snd.voice = Game.save.voice = e.target.checked; }; $('v-easy').onchange = e => Game.save.easy = e.target.checked; $('p-go').onclick = () => this.card(null); $('p-map').onclick = () => { this.card(null); this.passport(); }; $('p-new').onclick = e => { if (e.target.dataset.s) { localStorage.removeItem('wgt'); Game.noSave = 1; location.reload(); } else { e.target.dataset.s = 1; e.target.textContent = 'Erase everything?'; } }; },
-  keys: () => Inp.touch ? `<div class="keys"><span><b>Left thumb</b> walk or steer</span><span><b>Right thumb</b> look around</span><span><b>Use</b> talk, board, open</span><span><b>Throw</b> attack</span><span><b>Swap</b> weapon wheel</span><span><b>Dodge</b> dash away</span><span><b>Ice</b> water ice blast</span><span><b>Boo</b> when it’s full</span><span><b>Go</b> your bike; hold on a train to speed up</span><span><b>Map</b> passport and trips</span></div>` : `<div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span><span><kbd>Shift</kbd> hustle</span><span><kbd>Space</kbd> jump / car handbrake / bike wheelie</span><span><kbd>E</kbd> use / talk / board</span><span><kbd>Click</kbd> attack</span><span><kbd>1</kbd>–<kbd>0</kbd> or scroll to switch · <kbd>Z</kbd> weapon wheel</span><span><kbd>Right click</kbd> block / parry, or aim a gun</span><span><kbd>R</kbd> reload</span><span><kbd>X</kbd> dodge</span><span><kbd>Q</kbd> water ice blast</span><span><kbd>B</kbd> BOO (when full)</span><span><kbd>G</kbd> call your bike</span><span><kbd>V</kbd> chase view</span><span><kbd>C</kbd> camera</span><span><kbd>M</kbd> passport &amp; map</span><span><kbd>F</kbd> hold to speed up the train</span><span><kbd>N</kbd> nap to a later stop</span></div>`,
+
+  pause() {
+    if (this.open) return;
+    Snd.play('ui');
+    const volume = (k, l) => `<label>${l}<input type="range" min="0" max="1" step=".05" value="${Snd[k]}" data-k="${k}" id="v-${k}"></label>`;
+    this.card(`<div id="pause-menu" data-panel="settings">
+      <header class="pause-bar">
+        <div><h2>Paused</h2><button id="p-phone">Phone</button><button id="p-search" aria-controls="p-query" aria-expanded="false">Search</button><button class="big" id="p-go">Resume</button></div>
+        <div id="p-query" hidden><input id="setting-search" type="search" aria-label="Search settings and controls" placeholder="Search settings and controls" autocomplete="off" spellcheck="false"><button id="clear-search">Done</button></div>
+        <nav aria-label="Pause menu"><button data-panel="settings" aria-pressed="true">Settings</button><button data-panel="controls" aria-pressed="false">Controls</button><button data-panel="friends" aria-pressed="false">Multiplayer</button></nav>
+      </header>
+      <p id="matches" class="dim" role="status" hidden></p>
+      ${Loadout.overview()}
+      <div class="opts">${volume('musicVol', 'Music')}${volume('sfxVol', 'Sound')}
+        <label>Mouse speed<input type="range" min=".3" max="2.5" step=".1" value="${Game.save.sens}" id="v-sens"></label>
+        <label class="ck"><input type="checkbox" id="v-voice" ${Snd.voice ? 'checked' : ''}> Spoken announcements</label>
+        <label class="ck"><input type="checkbox" id="v-easy" ${Game.save.easy ? 'checked' : ''}> Easygoing mode (half damage)</label>
+      </div>
+      ${this.keys()}
+      <div class="row"><button id="p-map">Passport</button><button id="p-new">Start over</button></div>
+    </div>`);
+    for (const slider of document.querySelectorAll('#pause-menu [data-k]')) slider.oninput = () => {
+      const k = slider.dataset.k;
+      Game.save[k] = Snd[k] = +slider.value; Snd.setVol();
+    };
+    $('v-sens').oninput = e => Game.save.sens = +e.target.value;
+    $('v-voice').onchange = e => { Snd.voice = Game.save.voice = e.target.checked; };
+    $('v-easy').onchange = e => Game.save.easy = e.target.checked;
+    $('p-go').onclick = () => this.card(null);
+    $('p-phone').onclick = () => Handset.open();
+    $('p-map').onclick = () => { this.card(null, false, true); this.passport(); };
+    $('p-new').onclick = e => {
+      if (e.target.dataset.s) { localStorage.removeItem('wgt'); Game.noSave = 1; location.reload(); }
+      else { e.target.dataset.s = 1; e.target.textContent = 'Erase everything?'; }
+    };
+    this.pauseSearch();
+  },
+  pauseSearch() {
+    const menu = $('pause-menu'), input = $('setting-search'), bar = $('p-query'), trigger = $('p-search');
+    const tabs = menu.querySelectorAll('nav button'), sheet = menu.closest('.sheet');
+    const synonyms = {
+      'v-musicVol': 'audio volume soundtrack', 'v-sfxVol': 'audio volume effects sfx',
+      'v-sens': 'sensitivity camera look', 'v-voice': 'audio speech voice train',
+      'v-easy': 'difficulty health', 'p-look': 'character outfit appearance avatar skin',
+      'v-gfx': 'video quality resolution performance', 'v-gfxa': 'automatic downgrade performance resolution adaptive',
+      'v-mb': 'graphics video', 'p-map': 'map gear stamps photos'
+    };
+    // Read the finished menu, including settings added by later scripts.
+    const filter = () => {
+      const query = input.value.toLowerCase().trim(), words = query.split(/\s+/);
+      menu.classList.toggle('filtering', !!query);
+      const apps = query && words.every(w => 'phone iphone bank banking atm social media headphones player music mp3 ipod retirement stocks'.includes(w));
+      $('p-phone').classList.toggle('match', !!apps);
+      let n = apps ? 1 : 0;
+      for (const row of menu.querySelectorAll('.opts label, .keys > span, .row > button, .net')) {
+        const id = row.querySelector('[id]')?.id || row.id;
+        const text = row.classList.contains('net') ? 'multiplayer friends chat players online join server name room lan wifi wi-fi host' :
+          Array.from(row.childNodes, child => child.textContent).join(' ') + ' ' + (synonyms[id] || '');
+        row.hidden = !words.every(w => text.toLowerCase().includes(w));
+        if (!row.hidden && row.style.display !== 'none') n++;
+      }
+      $('matches').hidden = !query;
+      $('matches').textContent = n ? n + (n === 1 ? ' match' : ' matches') : 'No matches. Try “sound”, “graphics” or “jump”.';
+      sheet.scrollTop = 0;
+    };
+    const search = on => {
+      bar.hidden = !on; trigger.setAttribute('aria-expanded', String(on));
+      if (on) { input.focus(); input.select(); }
+      else { input.value = ''; filter(); trigger.focus(); }
+    };
+    input.oninput = filter;
+    input.onkeydown = e => {
+      if (e.key === 'Escape') { e.preventDefault(); search(false); }
+    };
+    trigger.onclick = () => search(bar.hidden);
+    $('clear-search').onclick = () => search(false);
+    for (const tab of tabs) tab.onclick = () => {
+      if (!bar.hidden) search(false);
+      menu.dataset.panel = tab.dataset.panel;
+      for (const t of tabs) t.setAttribute('aria-pressed', String(t === tab));
+      tab.focus(); sheet.scrollTop = 0;
+    };
+  },
+  keys: () => Inp.touch ? `<div class="keys"><span><b>Left thumb</b> walk or steer</span><span><b>Right thumb</b> look around</span><span><b>Use</b> talk, board, open</span><span><b>Throw</b> attack</span><span><b>Swap</b> weapon wheel</span><span><b>Dodge</b> dash away</span><span><b>Ice</b> water ice blast</span><span><b>Boo</b> when it’s full</span><span><b>Go</b> your bike; hold on a train to speed up</span><span><b>Map</b> passport and trips</span></div>` : `<div class="keys"><span><kbd>Y</kbd> phone &amp; apps</span><span><kbd>K</kbd> music player or car radio</span><span><kbd>Enter</kbd> room chat</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span><span><kbd>Shift</kbd> hustle</span><span><kbd>Space</kbd> jump / car handbrake / bike wheelie</span><span><kbd>E</kbd> use / talk / board</span><span><kbd>Click</kbd> attack</span><span><kbd>1</kbd>–<kbd>0</kbd> or scroll to switch · <kbd>Z</kbd> weapon wheel</span><span><kbd>Right click</kbd> block / parry, or aim a gun</span><span><kbd>R</kbd> reload</span><span><kbd>X</kbd> dodge</span><span><kbd>Q</kbd> water ice blast</span><span><kbd>B</kbd> BOO (when full)</span><span><kbd>G</kbd> call your bike</span><span><kbd>V</kbd> chase view</span><span><kbd>C</kbd> camera</span><span><kbd>M</kbd> passport &amp; map</span><span><kbd>F</kbd> hold to speed up the train</span><span><kbd>N</kbd> nap to a later stop</span></div>`,
   passport(tab = 'map') {
     if (this.open === 'pass') { this.closePass(); return; } this.open = 'pass'; Game.unlock(); Snd.play('ui'); $('pass').style.display = 'flex'; document.body.classList.add('modal'); this.tab(tab);
   }, closePass() { this.open = null; $('pass').style.display = 'none'; document.body.classList.remove('modal'); if (Game.playing()) Inp.lock(); },

@@ -7,18 +7,106 @@ const DevUI = {
   TABS: [['go', 'Go to'], ['ms', 'Missions'], ['you', 'You'], ['cars', 'Vehicles'], ['sky', 'World']],
   toggle(t) { if (this.on && (!t || t === this.tab)) this.close(); else this.open(t); },
   open(t) { if (!Dev.on) return; if (t) this.tab = t; this.on = 1; Inp.free = 1; Inp.drag = 0; Game.unlock(); document.body.classList.add('devui'); this.el().style.display = 'flex'; this.draw(); },
-  close() { this.on = 0; Inp.free = 0; Inp.drag = 0; document.body.classList.remove('devui'); if ($('devp')) $('devp').style.display = 'none'; if (document.activeElement) document.activeElement.blur(); if (Game.playing()) Inp.lock(); },
+  close() { this.on = 0; Inp.free = 0; Inp.drag = 0; document.body.classList.remove('devui'); if ($('devp')) { $('devp').style.display = 'none'; $('dev-search').value = ''; } if (document.activeElement) document.activeElement.blur(); if (Game.playing()) Inp.lock(); },
   el() {
-    let e = $('devp'); if (e) return e; e = document.createElement('div'); e.id = 'devp'; e.innerHTML = '<header><b>Dev mode</b><span><button data-u title="Hide everything (U)">Hide <kbd>U</kbd></button><button data-x title="Close the menu (T)">Close <kbd>T</kbd></button></span></header><nav></nav><div id="dvb"></div><footer></footer>'; document.body.append(e);
-    e.addEventListener('click', v => { const b = v.target.closest('button'); if (!b) return; if ('x' in b.dataset) { this.close(); return; } if ('u' in b.dataset) { Dev.hide(1); return; } if (b.dataset.t) { this.tab = b.dataset.t; this.draw(); return; } if (b.dataset.c) { this[this.tab === 'go' ? 'cat' : 'kind'] = b.dataset.c; if (this.tab === 'go') this.q = ''; this.draw(1); return; } const f = this.F[+b.dataset.f]; if (f) { Snd.play('ui'); f(); if (this.on) this.draw(); } });
-    e.addEventListener('focusin', () => Inp.k.clear()); e.addEventListener('keydown', v => { if (v.key === 'Escape' && v.target.tagName === 'INPUT') { v.target.blur(); v.stopPropagation(); } if (v.key === 'Enter' && v.target.id === 'dq') { const b = $('dvl').querySelector('button'); if (b) { b.click(); v.target.blur(); } } });
+    let e = $('devp'); if (e) return e; e = document.createElement('div'); e.id = 'devp'; e.innerHTML = '<header><b>Dev mode</b><span><button data-u title="Hide everything (U)">Hide <kbd>U</kbd></button><button data-x title="Close the menu (T)">Close <kbd>T</kbd></button></span></header><input type="search" id="dev-search" aria-label="Search all dev tabs" placeholder="Search all dev tabs" autocomplete="off" spellcheck="false" aria-controls="dvb"><nav></nav><div id="dvb"></div><footer></footer>'; document.body.append(e);
+    const search = $('dev-search');
+    search.oninput = () => {
+      if (this.key === 'search' && search.value.trim()) { this.filter(search.value.trim()); $('dvb').scrollTop = 0; }
+      else this.draw();
+    };
+    e.addEventListener('click', v => {
+      const b = v.target.closest('button'); if (!b) return;
+      if ('x' in b.dataset) { this.close(); return; }
+      if ('u' in b.dataset) { Dev.hide(1); return; }
+      if (b.dataset.t || b.dataset.c) {
+        this.tab = b.dataset.t || b.closest('section')?.dataset.tab || this.tab;
+        if (b.dataset.c) {
+          if (this.tab === 'go') { this.cat = b.dataset.c; this.q = ''; }
+          else { this.kind = b.dataset.c; if (search.value) this.mq = ''; }
+        }
+        search.value = ''; this.draw(1); return;
+      }
+      const f = this.F[+b.dataset.f]; if (f) { Snd.play('ui'); f(); if (this.on) this.draw(); }
+    });
+    e.addEventListener('focusin', () => Inp.k.clear());
+    e.addEventListener('keydown', v => {
+      if (v.target === search) {
+        v.stopPropagation();
+        if (v.key === 'Escape') {
+          v.preventDefault();
+          if (search.value) { search.value = ''; this.draw(); } else search.blur();
+        }
+        // Enter moves focus only. A match might be a destructive cheat.
+        if (v.key === 'Enter' && search.value.trim()) {
+          v.preventDefault();
+          [...$('dvb').querySelectorAll('button,input')].find(b => !b.closest('[hidden]'))?.focus();
+        }
+        return;
+      }
+      if (v.key === 'Escape' && v.target.tagName === 'INPUT') { v.target.blur(); v.stopPropagation(); }
+      if (v.key === 'Enter' && v.target.id === 'dq') { const b = $('dvl').querySelector('button'); if (b) { b.click(); v.target.blur(); } }
+      if (v.key === 'Tab' || (v.key === 'Enter' || v.key === ' ') && v.target.tagName === 'BUTTON') v.stopPropagation();
+    });
     return e;
   },
   /* a button that runs f. The list of functions is rebuilt with each draw */
   b(l, f, on, c = '') { this.F.push(f); return `<button data-f="${this.F.length - 1}" class="${on ? 'on ' : ''}${c}">${l}</button>`; },
   draw(top) {
-    const e = this.el(), B = $('dvb'), k = this.tab, was = this.key, y = B.scrollTop; this.F = []; this.key = k; e.querySelector('nav').innerHTML = this.TABS.map(([i, l]) => `<button data-t="${i}" class="${i === k ? 'on' : ''}">${l}</button>`).join(''); B.innerHTML = this[k](); B.scrollTop = top || was !== k ? 0 : y;
-    e.querySelector('footer').innerHTML = `<div class="lv"><span>When I leave</span>${this.b('Undo cheats', () => { Dev.data.keep = 0; Dev.store(); }, !Dev.data.keep)}${this.b('Keep everything', () => { Dev.data.keep = 1; Dev.store(); }, Dev.data.keep)}</div>` + this.b(`Reports (${Dev.data.r.length})`, () => Dev.reports()) + this.b('Leave dev mode, stay here', () => { this.close(); Dev.toggle(); }, 0, 'g'); const mq = $('dmq'); if (mq) { mq.oninput = () => { this.mq = mq.value; this.sift(); }; this.sift(); } const q = $('dq'); if (q) q.oninput = () => { this.q = q.value; this.F.length = this.F0; this.list(); }; if (q) this.list(); const d = $('dd'); if (d) d.oninput = () => { W.day = +d.value % 1; if (Dev.lock !== null) Dev.lock = W.day; $('dn').textContent = this.clock(); };
+    const e = this.el(), B = $('dvb'), query = $('dev-search').value.trim(), k = query ? 'search' : this.tab, was = this.key, y = B.scrollTop;
+    this.F = []; this.key = k;
+    e.querySelector('nav').innerHTML = this.TABS.map(([i, l]) => `<button data-t="${i}" class="${i === k ? 'on' : ''}">${l}</button>`).join('');
+    if (query) this.indexTabs(B);
+    else {
+      this.entries = null;
+      e.querySelectorAll('.dev-match').forEach(b => b.classList.remove('dev-match'));
+      B.innerHTML = this[k]();
+    }
+    e.querySelector('footer').innerHTML = `<div class="lv"><span>When I leave</span>${this.b('Undo cheats', () => { Dev.data.keep = 0; Dev.store(); }, !Dev.data.keep)}${this.b('Keep everything', () => { Dev.data.keep = 1; Dev.store(); }, Dev.data.keep)}</div>` + this.b(`Reports (${Dev.data.r.length})`, () => Dev.reports()) + this.b('Leave dev mode, stay here', () => { this.close(); Dev.toggle(); }, 0, 'g');
+    this.F0 = this.F.length;
+    if (query) this.filter(query);
+    else {
+      const mq = $('dmq'); if (mq) { mq.oninput = () => { this.mq = mq.value; this.sift(); }; this.sift(); }
+      const q = $('dq'); if (q) { q.oninput = () => { this.q = q.value; this.list(); }; this.list(); }
+    }
+    const d = $('dd'); if (d) d.oninput = () => { W.day = +d.value % 1; if (Dev.lock !== null) Dev.lock = W.day; $('dn').textContent = this.clock(); };
+    B.scrollTop = top || was !== k ? 0 : y;
+  },
+  // Use the live tab builders, including later scripts' additions. Index once per draw,
+  // then filter whole rows so each action stays with its label and original callback.
+  indexTabs(B) {
+    B.innerHTML = this.TABS.map(([id, name]) => `<section data-tab="${esc(id)}"><h3>${esc(name)}</h3>${this[id]()}</section>`).join('') +
+      '<section id="dev-places"><h3>Go to a place</h3><div id="dvl"></div></section><p id="dev-empty" role="status">No matches. Try a different name or keyword.</p>';
+    this.entries = [];
+    for (const tab of B.querySelectorAll('section[data-tab]')) {
+      const name = tab.querySelector('h3').textContent;
+      let heading;
+      for (const el of tab.querySelectorAll('h4,.r,label,button')) {
+        if (el.matches('h4')) { heading = el; continue; }
+        if (el.matches('button') && el.closest('.r,label')) continue;
+        const text = [name, heading?.textContent, el.dataset.n, el.textContent].join(' ').toLowerCase();
+        this.entries.push({ el, tab, heading, text });
+      }
+    }
+  },
+  filter(query) {
+    const words = query.toLowerCase().split(/\s+/), hit = text => words.every(w => text.includes(w));
+    for (const el of $('dvb').querySelectorAll('section[data-tab], h4, .seg')) el.hidden = true;
+    let found = false;
+    // Keep fixed controls in place, including the report and save options.
+    for (const b of $('devp').querySelectorAll('header button, footer button')) {
+      if (b.classList.toggle('dev-match', hit(b.textContent.toLowerCase()))) found = true;
+    }
+    for (const { el, tab, heading, text } of this.entries) {
+      el.hidden = !hit(text);
+      if (el.hidden) continue;
+      found = true; tab.hidden = false;
+      if (heading) heading.hidden = false;
+      if (el.parentElement.classList.contains('seg')) el.parentElement.hidden = false;
+    }
+    const places = this.list(query, hit);
+    $('dev-places').hidden = !places;
+    $('dev-empty').hidden = found || places > 0;
   },
   seg: a => `<div class="seg">${a.join('')}</div>`, h: (t, s = '') => `<h4>${t}${s ? `<small>${s}</small>` : ''}</h4>`, clock: () => `${Math.floor(W.day * 24)}:${String(Math.floor(W.day * 1440) % 60).padStart(2, '0')}`,
 
@@ -39,11 +127,29 @@ const DevUI = {
     return this.pl = A;
   },
   go() {
-    const A = this.places(), C = ['Saved', ...new Set(A.map(p => p.c))], back = Dev.past[Dev.past.length - 1]; return this.seg([this.b('Save this spot', () => this.pin()), back ? this.b('Go back', () => { if (this.busy()) return; Dev.past.pop(); this.jump(back); }) : '', Dev.home ? this.b('Where I turned it on', () => this.to({ n: 'Where you started', ...Dev.home })) : '']) + `<input id="dq" placeholder="Search every place, or type 39.95, -75.16" autocomplete="off" value="${esc(this.q)}"><div class="seg cat">${C.map(c => `<button data-c="${c}" class="${!this.q && c === this.cat ? 'on' : ''}">${c}</button>`).join('')}</div><div id="dvl"></div>`;
+    const all = this.key === 'search', A = this.places(), C = ['Saved', ...new Set(A.map(p => p.c))], back = Dev.past[Dev.past.length - 1];
+    return this.seg([this.b('Save this spot', () => this.pin()), back ? this.b('Go back', () => { if (this.busy()) return; Dev.past.pop(); this.jump(back); }) : '', Dev.home ? this.b('Where I turned it on', () => this.to({ n: 'Where you started', ...Dev.home })) : '']) +
+      (all ? '' : `<input id="dq" aria-label="Filter places or enter coordinates" placeholder="Place name or coordinates (39.95, -75.16)" autocomplete="off" value="${esc(this.q)}">`) +
+      `<div class="seg cat">${C.map(c => `<button data-c="${esc(c)}" class="${!all && !this.q && c === this.cat ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>` +
+      (all ? '' : '<div id="dvl"></div>');
   },
-  list() {
-    const s = this.q.trim().toLowerCase(), L = $('dvl'); this.F0 = this.F.length; const m = s.match(/^(-?\d+\.\d+)[ ,]+(-?\d+\.\d+)$/); let A; if (m) { const [x, z] = geoXZ(+m[1], +m[2]); A = [{ c: '', n: `${m[1]}, ${m[2]}`, s: hoodAt(x, z).n, x, z }]; } else A = [...this.pins(), ...this.places()].filter(p => s ? s.split(/\s+/).every(w => p.f.includes(w)) : p.c === this.cat); if (s) A.sort((a, b) => b.f.startsWith(s) - a.f.startsWith(s)); const n = A.length, M = 150; document.querySelectorAll('#devp .cat button').forEach(b => b.classList.toggle('on', !s && b.dataset.c === this.cat));
+  list(query = this.q, hit) {
+    const s = query.trim().toLowerCase(), L = $('dvl'), words = s.split(/\s+/);
+    this.F.length = this.F0;
+    const m = s.match(/^(-?\d+\.\d+)[ ,]+(-?\d+\.\d+)$/); let A;
+    if (m) {
+      const [x, z] = geoXZ(+m[1], +m[2]); A = [{ c: '', n: `${m[1]}, ${m[2]}`, s: hoodAt(x, z).n, x, z }];
+    } else {
+      A = [...this.pins(), ...this.places()].filter(p => {
+        if (hit) return hit(`go to ${p.c} ${p.n} ${p.s || ''} ${p.f || ''} ${p.more ? p.more.map(a => a[0]).join(' ') : ''}`.toLowerCase());
+        return s ? words.every(w => (p.f || p.n.toLowerCase()).includes(w)) : p.c === this.cat;
+      });
+      if (s) A.sort((a, b) => (b.f || b.n.toLowerCase()).startsWith(s) - (a.f || a.n.toLowerCase()).startsWith(s));
+    }
+    const n = A.length, M = 150;
+    if (!hit) document.querySelectorAll('#devp .cat button').forEach(b => b.classList.toggle('on', !s && b.dataset.c === this.cat));
     L.innerHTML = A.slice(0, M).map(p => `<div class="r">${this.b(`${esc(p.n)}<em>${esc(p.s || '')}</em>`, () => this.to(p), 0, 'w')}${(p.more || []).map(([l, f]) => this.b(l, f)).join('')}</div>`).join('') + (n > M ? `<p>${n - M} more. Type a few letters to narrow it down.</p>` : n ? '' : !s && this.cat === 'Saved' ? '<p>Nothing saved yet. Stand somewhere and press “Save this spot”.</p>' : '<p>Nothing by that name.</p>');
+    return n;
   },
   /* your own spots, kept between visits */
   pins() { return (Dev.data.pins || []).map(p => ({ c: 'Saved', n: p.n, s: p.s, x: p.x, z: p.z, a: p.a, f: (p.n + ' ' + p.s).toLowerCase(), more: [['Delete', () => { Dev.data.pins = Dev.data.pins.filter(q => q !== p); Dev.store(); }]] })); },
@@ -72,8 +178,13 @@ const DevUI = {
     return A;
   },
   ms() {
-    const A = this.missions(), K = ['All', ...new Set(A.map(m => m.k))], L = A.filter(m => (this.kind === 'All' || m.k === this.kind) && !(this.todo && m.d)), hit = m => this.hit(m.n + ' ' + m.k), n = A.filter(m => m.d).length; let k = '';
-    return this.seg([this.b('Finish all of these', () => L.filter(hit).forEach(m => m.d || m.fin())), this.b('Reset all of these', () => L.filter(hit).forEach(m => m.reset())), this.b('Only unfinished', () => { this.todo = !this.todo; }, this.todo), Miss.on || Combat.on ? this.b('Stop what’s running', () => this.stop()) : '', this.b('Run a delivery', () => { if (!this.busy()) { this.street(); Jobs.start(); } })]) + `<div class="seg cat">${K.map(c => `<button data-c="${c}" class="${c === this.kind ? 'on' : ''}">${c}</button>`).join('')}</div><input id="dmq" placeholder="Search missions" autocomplete="off" value="${esc(this.mq)}"><p>${n} of ${A.length} done</p>` + L.map(m => `${m.k !== k && this.kind === 'All' ? this.h(k = m.k) : ''}<div class="r m ${m.d ? 'got' : ''}" data-n="${esc(m.n + ' ' + m.k)}"><span>${esc(m.n)}<em>${esc(m.s)}</em></span>${this.b('Start', m.start, 0, 'g')}${m.go ? this.b(m.gl || 'Go', m.go) : ''}${m.d ? this.b('Reset', m.reset) : this.b('Finish', m.fin)}</div>`).join('');
+    const all = this.key === 'search', A = this.missions(), K = ['All', ...new Set(A.map(m => m.k))], L = all ? A : A.filter(m => (this.kind === 'All' || m.k === this.kind) && !(this.todo && m.d)), hit = m => this.hit(m.n + ' ' + m.k), n = A.filter(m => m.d).length; let k = '';
+    // Bulk actions depend on local filters. Show that scope before anything can change.
+    const local = (label, fn, on) => all ? `<button data-t="ms" title="Open mission filters">${label} ↗</button>` : this.b(label, fn, on);
+    return this.seg([local('Finish all of these', () => L.filter(hit).forEach(m => m.d || m.fin())), local('Reset all of these', () => L.filter(hit).forEach(m => m.reset())), local('Only unfinished', () => { this.todo = !this.todo; }, this.todo), Miss.on || Combat.on ? this.b('Stop what’s running', () => this.stop()) : '', this.b('Run a delivery', () => { if (!this.busy()) { this.street(); Jobs.start(); } })]) +
+      `<div class="seg cat">${K.map(c => `<button data-c="${esc(c)}" class="${!all && c === this.kind ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>` +
+      (all ? '' : `<input id="dmq" aria-label="Filter missions" placeholder="Filter missions" autocomplete="off" value="${esc(this.mq)}"><p>${n} of ${A.length} done</p>`) +
+      L.map(m => `${m.k !== k && (all || this.kind === 'All') ? this.h(k = m.k) : ''}<div class="r m ${m.d ? 'got' : ''}" data-n="${esc(m.n + ' ' + m.k)}"><span>${esc(m.n)}<em>${esc(m.s)}</em></span>${this.b('Start', m.start, 0, 'g')}${m.go ? this.b(m.gl || 'Go', m.go) : ''}${m.d ? this.b('Reset', m.reset) : this.b('Finish', m.fin)}</div>`).join('');
   },
   hit(t) { t = t.toLowerCase(); return this.mq.trim().toLowerCase().split(/\s+/).every(w => t.includes(w)); },
   sift() { document.querySelectorAll('#dvb [data-n]').forEach(e => e.style.display = this.hit(e.dataset.n) ? '' : 'none'); document.querySelectorAll('#dvb h4').forEach(e => e.style.display = this.mq.trim() ? 'none' : ''); },
@@ -94,11 +205,11 @@ const DevUI = {
   you() {
     const G = Game, S = G.save, I = this.inf, t = (k, l, f) => this.b(l, () => { I[k] = !I[k]; if (f) f(I[k]); }, I[k]);
     return this.h('Always on') + this.seg([t('cash', 'Infinite money', v => { if (v) this.old = S.cash; else if (this.old !== undefined) S.cash = this.old; this.tick(); UI.hud(); }), this.b('No damage', () => { Dev.god = !Dev.god; }, Dev.god), t('ammo', 'Infinite ammo', v => { if (v) for (const k in GUN) S.items[k] = 1; this.tick(); UI.weapons(); }), t('ice', 'Infinite water ice'), t('boo', 'BOO always full'), t('fast', 'Fast feet'), t('hit', 'Hit harder'), this.b(Dev.fly ? 'Stop flying' : 'Fly', () => { if (!this.busy()) Dev.setFly(!Dev.fly); }, Dev.fly)])
+      + this.h('Police heat', Heat.n ? '●'.repeat(Heat.n) : 'none') + this.seg([this.b('Drop police heat', () => Heat.wipe(), 0, 'g'), this.b('One more', () => { this.street(); Heat.add(1, 'Dev mode said so'); }), this.b('All five', () => { this.street(); Heat.add(5, 'Dev mode said so'); })])
       + this.h('Money', $n(Math.floor(S.cash))) + this.seg([100, 1000, 50000, 1000000].map(n => this.b('+' + $n(n), () => { S.cash += n; UI.hud(); })).concat(this.b('Go broke', () => { I.cash = 0; S.cash = 0; UI.hud(); })))
       + this.h('Gear') + this.seg([this.b('All weapons', () => { for (const k in GUN) { S.items[k] = 1; S.ammo[k] = 200; } UI.weapons(); }), this.b('All gear', () => { for (const k in ITEMS) if (k !== 'ammo') S.items[k] = 1; UI.weapons(); }), this.b('All friend gifts', () => { for (const k of ['cannon', 'key', 'bat', 'partner', 'bike', 'boom', 'calm', 'doc', 'finder', 'flow', 'hush', 'pack', 'under']) S.items[k] = 1; UI.weapons(); }), this.b('Full Health', () => { S.hp = G.maxHp(); S.ice = G.maxIce(); UI.hud(); })])
       + this.h('Progress', `${G.count()} of ${HUBS.length} stamps`) + this.seg([this.b('All stamps', () => HUBS.forEach(h => this.stamp(h))), this.b('All photos', () => { SIGHTS.forEach(s => { S.photos[s.id] = S.photos[s.id] || 1; }); UI.hud(); }), this.b('All gnomes', () => { six().gn = Gnomes.a.map(g => g.id); }), this.b('All tokens', () => { S.tok = Tok.a.map(q => q.i); }), this.b('All plaques', () => { six().pl = Tour6.list().map(q => q.sight); }), this.b('Finish the story', () => { const q = s8(); S.done = true; q.shell = 1; q.end = q.end || 1; q.act = 4; q.lt = Object.keys(LTS); UI.toast('Story finished', 'SEPTA+ is open: press M, then SEPTA+.', 3); }, S.done && s8().end), this.b('Open SEPTA+', () => { S.done = 1; Plus.open(); })])
-      + this.h('Homes', `${S.homes.length} yours`) + this.seg([this.b('Own every home', () => { S.homes = Object.keys(HOMES); }), this.b('Own none', () => { S.homes = []; })]) + Object.keys(HOMES).map(id => { const H = HOMES[id], o = Home.own(id); return `<div class="r m ${o ? 'got' : ''}"><span>${esc(H.n)}<em>${esc(H.hood)}</em></span>${this.b(o ? 'Yours' : 'Get it', () => { S.homes = o ? S.homes.filter(q => q !== id) : [...S.homes, id]; }, o)}${this.b('Inside', () => this.inside(H))}</div>`; }).join('')
-      + this.h('Heat', Heat.n ? '●'.repeat(Heat.n) : 'none') + this.seg([this.b('Clear it', () => Heat.wipe()), this.b('One more', () => { this.street(); Heat.add(1, 'Dev mode said so'); }), this.b('All five', () => { this.street(); Heat.add(5, 'Dev mode said so'); })]);
+      + this.h('Homes', `${S.homes.length} yours`) + this.seg([this.b('Own every home', () => { S.homes = Object.keys(HOMES); }), this.b('Own none', () => { S.homes = []; })]) + Object.keys(HOMES).map(id => { const H = HOMES[id], o = Home.own(id); return `<div class="r m ${o ? 'got' : ''}"><span>${esc(H.n)}<em>${esc(H.hood)}</em></span>${this.b(o ? 'Yours' : 'Get it', () => { S.homes = o ? S.homes.filter(q => q !== id) : [...S.homes, id]; }, o)}${this.b('Inside', () => this.inside(H))}</div>`; }).join('');
   },
 
   /* ---- vehicles ---- */

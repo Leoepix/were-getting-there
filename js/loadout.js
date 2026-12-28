@@ -32,7 +32,8 @@ const Loadout = {
   },
   hud() {
     const w = Game.arms()[Game.wpn], el = $('loadout');
-    if (!w) return;
+    if (!w) { el.replaceChildren(); return; }
+    el.classList.toggle('empty', !!GUN[w] && !Game.save.mag[w] && !Game.save.ammo[w]);
     el.innerHTML = `${this.icon(w)}<strong>${this.ammo(w) || this.name(w)}</strong>${Inp.touch ? '' : '<kbd>Z</kbd>'}`;
     el.title = this.name(w);
   },

@@ -1,0 +1,40 @@
+// Run with ./j -f drive-boost.js in a fresh page.
+const check = (ok, label) => { if (!ok) throw Error(label); };
+Game.hold = true;
+if (Game.mode === 'title') Game.begin(false);
+for (let i = 0; i < 90 && (!Game.space || UI.fading); i++) await new Promise(r => setTimeout(r, 100));
+$('io')?.click();
+if (Talk.on) Talk.end(1);
+UI.card(null);
+Game.noSave = 1;
+check(Game.playing(), 'fresh game');
+const {x, z, yaw} = Game.P;
+Game.save.chase = true;
+Game.save.mblur = 1;
+Gfx.set('high');
+for (const mot of ['bmw_m3_f80', 'commuter']) {
+  Drive.on('car', x, z, yaw, {mot, hush: 1});
+  const v = Game.veh, wheels = v.m.userData.roadWheels, start = FX8.at;
+  check(v.m.userData.pipes.length > 0, mot + ' exhaust');
+  v.v = 14;
+  for (const k of ['w', 'a', 'shift']) Inp.k.add(k);
+  for (let i = 0; i < 4; i++) Drive.update(1/60);
+  check(v.boosting && v.rd.boostFX > 0 && start !== FX8.at, mot + ' boost');
+  check(wheels.every(w => Number.isFinite(w.spin.position.y) && (w.front ? w.pivot.rotation.y > 0 : w.pivot.rotation.y === 0)), mot + ' steering and suspension');
+  FX8.flush();
+  Game.draw();
+  W.cam.updateMatrixWorld();
+  Gfx.blur(.016);
+  Gfx.blur(.016);
+  check(Post.fin.uniforms.mb.value > .0125/.016, mot + ' enhanced motion blur');
+  Game.save.mblur = 0;
+  Gfx.blur(.016);
+  check(Post.fin.uniforms.mb.value === 0, mot + ' motion blur toggle');
+  Game.save.mblur = 1;
+  Inp.k.clear();
+  Drive.update(1/60);
+  check(!v.boosting, mot + ' release');
+  v.gone = 1;
+  Drive.off(1);
+}
+return 'Passed boost, steering, suspension, rendering and motion blur settings on M3 and commuter';

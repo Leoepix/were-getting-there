@@ -33,7 +33,7 @@ cityPins = function (all) {
 
 /* ---------------- what is showing on the big map ---------------- */
 const MF = [['game', 'Games and food', '#fff'], ['shop', 'Shops and cars', '#8f6ae0'], ['home', 'Homes', '#5a6474'], ['hot', 'Trouble', '#c02a4a'], ['ppl', 'People', '#ff7ab8'], ['odd', 'Oddities', '#4f5f86'], ['stop', 'Stops', '#4aa8ff'], ['bus', 'Bus lines', '#8fa0b0']];
-MapV.cat = (t, o) => t === 'bus' ? 'bus' : t === 'hub' ? 'game' : t === 'store' ? 'shop' : t === 'friend' ? 'ppl' : t === 'stop' ? 'stop' : t === 'jam' || t === 'lot' ? 'hot' : t === 'sight' ? 'odd' : { dealer: 'shop', 'body shop': 'shop', home: 'home', boss: 'hot', bank: 'hot', event: 'hot', mission: 'ppl', quest: 'ppl' }[o.k] || 'odd';
+MapV.cat = (t, o) => t === 'bus' ? 'bus' : t === 'hub' ? 'game' : t === 'store' ? 'shop' : t === 'friend' ? 'ppl' : t === 'stop' ? 'stop' : t === 'jam' || t === 'lot' ? 'hot' : t === 'sight' ? 'odd' : { player: 'ppl', dealer: 'shop', 'body shop': 'shop', home: 'home', boss: 'hot', bank: 'hot', event: 'hot', mission: 'ppl', quest: 'ppl' }[o.k] || 'odd';
 MapV.hide = function (t, o) { const f = Game.save.mf; return !!(f && f.length && f.includes(this.cat(t, o))); };
 { const op = MapV.open; MapV.open = function () { op.call(this); const b = document.createElement('div'); b.id = 'mapf'; const S = Game.save, dr = () => { b.innerHTML = MF.map(([k, n, c]) => `<button data-k="${k}" class="${(S.mf || []).includes(k) ? 'off' : ''}"><i style="background:${c}"></i>${n}</button>`).join(''); b.querySelectorAll('button').forEach(q => q.onclick = () => { const f = S.mf || (S.mf = []), i = f.indexOf(q.dataset.k); i < 0 ? f.push(q.dataset.k) : f.splice(i, 1); Snd.play('ui'); dr(); this.ask(); }); }; dr(); this.c.parentNode.append(b); }; }
 

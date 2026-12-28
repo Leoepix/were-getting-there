@@ -1,0 +1,29 @@
+.sheet:has(#handset) { width:min(368px,100%); padding:0; border-radius:34px; border:6px solid #0b1018; outline:1px solid #8c98b5; background:#162841; scrollbar-width:none }
+#handset { background:radial-gradient(ellipse at 10% 0%,#245c7d 5%,transparent 48%),linear-gradient(155deg,#132236 32%,#44315f 72%,#201b36); padding:12px 14px 20px; min-height:min(520px,74dvh) }
+#handset::after { content:""; display:block; background:white; opacity:.6; border-radius:4px; height:4px; width:34%; margin:14px auto -8px }
+#handset header,#handset .phone-stats { display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:700 }
+#handset header button,#posts button { background:#ffffff18; border-radius:22px; padding:9px 13px; min-height:36px; font-size:15px }
+#signal { text-overflow:ellipsis; white-space:nowrap; overflow:hidden; font-size:13px; font-weight:500 }
+#handset .phone-stats { margin:14px 0 20px; padding:15px; background:#0e172b88; border:1px solid #ffffff25; border-radius:18px; font:800 22px var(--d) }
+#handset .phone-stats b { color:#94ffcc }
+#handset nav { display:grid; grid-template-columns:repeat(4,1fr); gap:14px 4px }
+#handset nav button { display:grid; justify-items:center; gap:6px; min-height:0; background:none; padding:0; font:600 13px/1.2 var(--b) }
+#handset nav button:disabled { opacity:.46; cursor:default }
+#handset nav button:hover:not(:disabled) svg { filter:brightness(1.25) }
+#handset svg { width:min(54px,14vw); stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none; padding:11px; background:linear-gradient(#ffffff25,transparent),var(--app); border-radius:27%; box-shadow:0 3px 4px #09142c66,inset 0 1px 1px #ffffff50 }
+#handset footer { padding-top:20px; text-align:center; font-size:14px; color:#d6deef }
+#handset.social { background:#162139; min-height:min(466px,74dvh) }
+#post-form { display:flex; gap:6px }
+#post-form input { flex:1; min-width:0; font:500 16px var(--b); color:white; background:#0e1528; border:1px solid #ffffff26; border-radius:10px; padding:8px; user-select:text; -webkit-user-select:text }
+#post-form button { font-size:16px; padding:8px 12px }
+#posts section { overflow-wrap:anywhere; background:#293658; padding:12px 15px; margin-top:12px; border-radius:14px; font-size:15px }
+#posts b { color:#95f7dd }
+#posts button[aria-pressed=true] { color:#ffabc8 }
+@media (max-height:540px) and (min-width:620px) {
+ .sheet:has(#handset:not(.social)) { width:540px }
+ #handset:not(.social) { padding:8px 18px 14px }
+ #handset nav { grid-template-columns:repeat(6,1fr); gap:7px 4px }
+ #handset svg { width:42px; padding:8px }
+ #handset .phone-stats { margin:5px 0 9px; padding:4px 12px; font-size:16px }
+ #handset footer { padding-top:8px }
+}

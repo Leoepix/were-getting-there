@@ -9,6 +9,7 @@ const CarRadio = (() => {
   ];
   const KEY='wgt-car-radio-v1', DB='wgt-private-radio', STORE='tracks';
   const audio=new Audio();audio.preload='metadata';
+  let portable=null;
   const defaults={power:true,paused:false,volume:.58,station:'all',track:null,time:0,shuffle:false,stationOverrides:{}};
   let settings={...defaults}, tracks=[], db=null, active=null, current=null, objectURL=null, blocked=false, fault='', status='', loaded=false, version=0, menuKey='', lastMix=-1, epoch=0, pendingSeek=null, seekDirty=0, screenTick=0;
   try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');settings={...defaults,...s};}catch(e){}
@@ -69,13 +70,14 @@ const CarRadio = (() => {
     if(t){const resume=t.id===settings.track?settings.time:0;select(t,false,resume);}
   }
   function mix(force=false){
-    const live=playing();
+    const narrative=(typeof Radio!=='undefined'&&Radio.cur)||(typeof speechSynthesis!=='undefined'&&speechSynthesis.speaking);
+    const personal=portable?.mix(narrative);
+    const live=playing()||personal;
     // Duck only the game soundtrack, never engines, dialogue, or sound effects.
     if(Snd.ctx&&Snd.mus){
       const target=live?0:Snd.musicVol*.5;
       if(force||target!==lastMix){Snd.mus.gain.setTargetAtTime(target,Snd.ctx.currentTime,.12);lastMix=target;}
     }
-    const narrative=(typeof Radio!=='undefined'&&Radio.cur)||(typeof speechSynthesis!=='undefined'&&speechSynthesis.speaking);
     const v=clamp01(settings.volume)*(narrative ? .23 : 1);
     if(Math.abs(audio.volume-v)>.002)audio.volume=v;
   }
@@ -134,7 +136,7 @@ const CarRadio = (() => {
   }
   function setVolume(v){settings.volume=clamp01(v);mix();save();refresh();}
   function seek(v){if(current&&Number.isFinite(audio.duration)){audio.currentTime=Math.max(0,Math.min(audio.duration,v));pendingSeek=null;save();refresh();}}
-  async function importFiles(files,group='auto'){
+  async function importFiles(files,group='auto',autoplay=true){
     const accepted=[...files].filter(f=>!f.name.startsWith('.')&&/\.(mp3|ogg|opus|wav|m4a|aac|flac|webm)$/i.test(f.name));
     const seen=new Set(tracks.map(t=>t.id)),added=[];
     for(const f of accepted){const id=f.name+'|'+f.size+'|'+f.lastModified;if(seen.has(id)||existingBundle({id}))continue;seen.add(id);
@@ -144,7 +146,8 @@ const CarRadio = (() => {
     tracks.push(...added);sort();version++;status='Importing '+added.length+' tracks…';
     if(!playlist().length)settings.station='all';
     if(!current||!playlist().some(t=>t.id===current.id))select(playlist()[0],false);
-    settings.power=true;settings.paused=false;play();refresh(true);
+    if(autoplay){settings.power=true;settings.paused=false;play();}
+    refresh(true);
     // Persist immediately; files never leave this origin, and session playback
     // still works if the browser denies storage or exceeds its quota.
     const persisted=loaded?await write(added):await ready.then(()=>write(added));
@@ -265,6 +268,7 @@ const CarRadio = (() => {
     model.texture.needsUpdate=true;
   }
   function enter(v){
+    if(v)portable?.suspend();
     if(!v||v.type!=='car'||v.K?.noRadio)return;
     active=v;screen(v);if(settings.power&&!settings.paused&&current)play();
     if(loaded&&!tracks.length&&!CarRadio.hint){CarRadio.hint=true;UI.toast('Car radio',(Inp.touch?'Tap Radio':'Press K')+' to open the stereo and import your songs.',4);}
@@ -275,6 +279,7 @@ const CarRadio = (() => {
   }
   function tick(dt){
     if(active&&(!Game.veh||Game.veh!==active||Game.mode!=='street'))exit();
+    portable?.sync();
     mix();screenTick-=dt;
     if(screenTick<=0){screenTick=.16;if(active?.c?.userData?.carRadio)paint(active.c.userData.carRadio);}
   }
@@ -288,6 +293,7 @@ const CarRadio = (() => {
     if(hit&&hit.object.userData.action){e.preventDefault();e.stopImmediatePropagation();commands[hit.object.userData.action]();}
   }
   return {ready,stations:STATIONS,enter,exit,tick,click,commands,openMenu,importFiles,assign,tune,skip,toggle,power,setVolume,seek,mix,
+    connectPortable(player){portable=player;},get active(){return !!active;},get status(){return status;},
     get tracks(){return tracks.slice();},get current(){return current;},get settings(){return {...settings};},get audio(){return audio;},get playing(){return playing();}};
 })();
 {

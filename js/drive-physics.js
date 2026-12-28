@@ -16,10 +16,18 @@ const RoadDrive = (() => {
     return {mass,torque:Math.max(130,(K.acc||8)*mass*.020),red:heavy?4700:sport?7100:6200,idle:heavy?700:850,wb:limit((K.L||2.15)*1.20,2.05,3.8),radius:heavy?.40:RAD,drive:awd?'AWD':(sport||heavy||K.k==='muscle'?'RWD':'FWD'),grip:heavy?.85:sport?1.09:.99,max:K.max||25,brk:K.brk||17,turn:K.turn||1.55,gears:heavy?[4.5,2.5,1.6,1.15,.86,.69]:gears,final:heavy?4.1:final};
   };
   function state(profile,h=0,speed=0,ground=0){
-    return {p:profile,h,vx:-Math.sin(h)*speed,vz:-Math.cos(h)*speed,steer:0,yaw:0,gas:0,brake:0,gear:1,rpm:profile.idle,shift:0,slip:0,wspin:0,frontRot:0,rearRot:0,wheelFront:0,wheelRear:0,forward:speed,lateral:0,ax:0,ay:0,y:ground,vy:0,support:ground,grounded:true,airTime:0,landing:0,pitch:0,roll:0,heave:0};
+    const p=profile, massRatio=limit(p.mass/1600,.55,1.65);
+    const chassis={
+      cg:limit(.50+(p.radius-.33)*1.9+(massRatio-1)*.19,.36,.85),
+      front:p.drive==='FWD'?.61:p.drive==='AWD'?.54:.48,
+      yawTime:limit(.115*Math.sqrt(massRatio)*p.wb/2.65,.076,.21),
+      spring:17/Math.sqrt(massRatio),
+      travel:limit(p.radius*.45,.12,.20)
+    };
+    return {p,chassis,h,vx:-Math.sin(h)*speed,vz:-Math.cos(h)*speed,steer:0,steerAngle:0,yaw:0,gas:0,brake:0,gear:1,rpm:p.idle,shift:0,slip:0,wspin:0,lockRear:false,wheelFront:0,wheelRear:0,forward:speed,lateral:0,ax:0,ay:0,frontLoad:chassis.front,y:ground,vy:0,support:ground,grounded:true,airTime:0,landing:0,pitch:0,roll:0,grade:0,heave:0,boostFX:0};
   }
   function step(s,input,mu,slope,dt,health=1){
-    const p=s.p, grip=mu*p.grip, ground=s.grounded, hand=!!input.hand;
+    const p=s.p, body=s.chassis, grip=mu*p.grip, ground=s.grounded, hand=!!input.hand;
     s.gas=blend(s.gas,input.gas,8,dt);s.brake=blend(s.brake,input.brake,12,dt);
     s.steer=blend(s.steer,input.steer,input.steer?8:11,dt);
     let fx=-Math.sin(s.h),fz=-Math.cos(s.h),rx=Math.cos(s.h),rz=-Math.sin(s.h);
@@ -43,10 +51,12 @@ const RoadDrive = (() => {
     const rev=limit(s.rpm/p.red,0,1.03), curve=limit(.55+.58*Math.sin(Math.PI*limit(rev*.88,0,1))-.35*Math.max(0,(rev-.86)/.2),.38,1.06);
     const rawTorque=p.torque*curve*drivePedal*(s.shift>0?.34:1)*health;
     let force=rawTorque*ratio()*p.final*.88/p.radius, direction=reverse?-1:1;
-    const axleLoad=p.drive==='AWD'?.91:p.drive==='RWD'?.57:.52;
-    const weightTransfer=limit(s.ax*.023,-.12,.15)*(p.drive==='RWD'?1:p.drive==='FWD'?-1:0);
-    const driveGrip=p.mass*G*grip*limit(axleLoad+weightTransfer,.36,.98);
-    const lateralUse=limit(Math.abs(l)*.08+Math.abs(s.yaw*f)*.055,0,.79);
+    // Longitudinal acceleration moves load between axles. A high, short
+    // chassis unloads its front tyres sooner than a low, long one.
+    s.frontLoad=limit(body.front-s.ax*body.cg/(Math.max(G,1)*p.wb),.27,.79);
+    const axleLoad=p.drive==='AWD'?.96:p.drive==='RWD'?1-s.frontLoad:s.frontLoad;
+    const driveGrip=p.mass*G*grip*axleLoad;
+    const lateralUse=limit(Math.abs(s.ay)/Math.max(1,G*grip)*.68+Math.abs(l)*.035,0,.86);
     const available=driveGrip*Math.sqrt(1-lateralUse*lateralUse)*(hand?.62:1);
     const over=Math.max(0,force-available)/Math.max(1,driveGrip);
     s.wspin=blend(s.wspin,ground?limit(over+(burnout?1.7:0),0,2.7):drivePedal*.75,ground?12:6,dt);
@@ -54,13 +64,13 @@ const RoadDrive = (() => {
     const cap=p.max*(input.boost?1.4:1)*(health<=.2?.16:health<.7?.78:1);
     const limitPower=direction>0?limit((cap-Math.max(0,f))/Math.max(1.5,cap*.10),0,1):limit((8+f)/2,0,1);
     // Rolling and aero drag, engine braking, brake force within contact grip.
-    if(input.boost&&ground&&f>-1)f+=15*limit((cap-f)/cap*1.6,0,1)*dt;
-    const drag=(.23+.0027*spd*spd)+(drivePedal<.08? .43:0);
-    let acc=direction*maxF/p.mass/SCALE*1.30*limitPower;
+    const drag=.22+.0027*spd*spd*limit(1550/p.mass,.72,1.2)+(drivePedal<.08?.43:0);
+    const acc=direction*maxF/p.mass*limitPower;
+    const brakeA=Math.min(p.brk*.72*limit(1650/p.mass,.75,1.15),grip*G*1.12)*brakePedal;
     const before=f;
     if(ground){
+      if(input.boost&&f>-.25&&!burnout)f+=15*limit((cap-f)/cap*1.6,0,1)*limit(grip,.42,1)*health*dt;
       if(!burnout) f+=acc*dt;
-      const brakeA=Math.min(p.brk*.72,grip*G/SCALE*1.45)*brakePedal;
       const handA=hand?grip*3.4:0;
       f=approach(f,0,(drag+brakeA+handA)*dt);
       if(burnout)f=approach(f,0,12*dt);
@@ -69,31 +79,34 @@ const RoadDrive = (() => {
     }else{f=approach(f,0,.035*dt);}
     const steerAngle=s.steer*(.55/(1+Math.pow(spd/12,1.45))+.08)*limit(p.turn/1.55,.75,1.2);
     const steerYaw=f*Math.tan(steerAngle)/p.wb*1.12;
-    const gripYaw=grip*G/Math.max(4,Math.abs(f))*1.42;
-    // Limited steering authority at speed; deliberate handbrake rotation is
-    // looser than standard steering, and counter-steering remains effective.
-    const maxYaw=ground?Math.min(1.65,gripYaw*(hand?1.55:1.0)):0;
+    // Share grip between braking and cornering. Keep normal yaw below what
+    // the tyres can hold, unless the driver deliberately locks the rear.
+    const braking=limit(brakeA/Math.max(1,grip*G),0,1);
+    const sideGrip=grip*G*Math.sqrt(1-.62*braking*braking);
+    const maxYaw=Math.min(1.65,sideGrip/Math.max(4,Math.abs(f))*(hand?2.15:1.02));
     const targetYaw=ground?limit(steerYaw*(hand?1.5:1),-maxYaw,maxYaw):s.yaw*.94;
-    s.yaw=blend(s.yaw,targetYaw,ground?(hand?4.5:7):.8,dt);
+    s.yaw=blend(s.yaw,targetYaw,ground?(hand?.62:1)/body.yawTime:.8,dt);
     s.vx=fx*f+rx*l;s.vz=fz*f+rz*l;
     s.h+=s.yaw*dt;
     fx=-Math.sin(s.h);fz=-Math.cos(s.h);rx=Math.cos(s.h);rz=-Math.sin(s.h);
     f=s.vx*fx+s.vz*fz;l=s.vx*rx+s.vz*rz;
     const preLat=l;
     if(ground){
-      const availableSide=grip*G/SCALE*(hand?.23:(1-.35*limit(s.wspin,0,1)))*1.35;
-      l=approach(l,0,Math.min(Math.abs(l)*(hand?1.25:6.5)*dt,availableSide*dt));
+      const availableSide=sideGrip*(hand?.23:1.32-.22*limit(s.wspin,0,1));
+      const recover=hand?1.25:limit(14*mu,5,15);
+      l=approach(l,0,Math.min(Math.abs(l)*-Math.expm1(-recover*dt),availableSide*dt));
       if(!hand&&Math.abs(l)<.09)l=0;
       if(Math.abs(f)<.15&&Math.abs(l)<.16&&!drivePedal)l=0;
     }
     s.vx=fx*f+rx*l;s.vz=fz*f+rz*l;
     s.forward=f;s.lateral=l;s.ax=blend(s.ax,(f-before)/dt,12,dt);s.ay=blend(s.ay,(l-preLat)/dt,9,dt);
     s.slip=blend(s.slip,limit(Math.abs(l)/Math.max(1.4,Math.abs(f))+(hand?Math.abs(s.steer)*.25:0),0,1.5),9,dt);
-    const rollSpeed=f,poweredSpeed=f+Math.sign(reverse?-1:1)*s.wspin*(7+spd*.15);
-    const rear=hand&&!burnout?rollSpeed*.18:p.drive==='FWD'?rollSpeed:poweredSpeed;
-    const front=p.drive==='RWD'?rollSpeed:poweredSpeed;
-    s.wheelRear=blend(s.wheelRear,rear,15,dt);s.wheelFront=blend(s.wheelFront,front,15,dt);
-    s.frontRot=(s.frontRot+s.wheelFront*dt/p.radius)%(Math.PI*2);s.rearRot=(s.rearRot+s.wheelRear*dt/p.radius)%(Math.PI*2);
+    s.steerAngle=steerAngle;
+    // Only a burnout or free wheels in the air add drive spin to road travel.
+    const poweredSpeed=burnout||!ground?f+direction*s.wspin*(7+spd*.15):f;
+    s.lockRear=hand&&!burnout;
+    s.wheelRear=s.lockRear?0:p.drive==='FWD'?f:poweredSpeed;
+    s.wheelFront=p.drive==='RWD'?f:poweredSpeed;
     return s;
   }
   // Continuous height integration. The previous road's upward velocity
@@ -136,6 +149,22 @@ const RoadDrive = (() => {
     v.t=.65;Snd.play('hit');if(v.K)Motor.crash(v,amount);
     if(amount>10){Game.shake(limit(amount*.045,.2,.8));Snd.play('boom');if(!Game.save.items.helmet&&amount>17)Game.hurt(4,1);}
   }
+  // Project each hub's signed travel onto its rolling direction after collision
+  // correction. The inner front wheel turns farther and travels a shorter arc.
+  function rollWheels(v,s,forward,side,dt){
+    const wheels=v.m.userData.roadWheels;
+    if(!wheels)return;
+    const yaw=s.yaw*dt,tan=Math.tan(s.steerAngle),wb=s.p.wb;
+    for(const w of wheels){
+      const {x,y:radius,z}=w.pivot.position;
+      const angle=w.front?Math.atan2(wb*tan,wb+x*tan):0;
+      w.pivot.rotation.y=angle;
+      if(!w.front&&s.lockRear)continue;
+      const travel=(forward+x*yaw)*Math.cos(angle)-(side+z*yaw)*Math.sin(angle);
+      const slip=((w.front?s.wheelFront:s.wheelRear)-s.forward)*dt;
+      w.spin.rotation.x=(w.spin.rotation.x-(travel+slip)/radius)%(Math.PI*2);
+    }
+  }
   function sweep(v,s,dt){
     const P=Game.P,K=v.K||VEH.car,ox=P.x,oz=P.z;
     let x=ox+s.vx*dt,z=oz+s.vz*dt;
@@ -158,23 +187,98 @@ const RoadDrive = (() => {
         else if(Math.hypot(x-ox,z-oz)<.025&&spd>1){s.vx*=.68;s.vz*=.68;}
       }else {s.vx*=.65;s.vz*=.65;}
     }
+    rollWheels(v,s,(x-ox)*fx+(z-oz)*fz,(z-oz)*fx-(x-ox)*fz,dt);
     P.x=x;P.z=z;
     const surface=groundY(x,z,s.y);
     vertical(s,surface,dt);P.y=s.y;
     if(s.landing>5){Game.shake(limit(s.landing*.035,.12,.6));Snd.play('step');if(s.landing>12)impact(v,s,s.landing*.8);}
     v.t=Math.max(0,v.t-dt);
   }
+  // Damped chassis motion. Integrate short steps even on a slow frame.
+  function spring(s,key,target,rate,dt){
+    const velocity=key+'V',n=Math.ceil(dt*100),h=dt/n;
+    let speed=s[velocity]||0;
+    for(let i=0;i<n;i++){
+      speed+=((target-s[key])*rate*rate-speed*1.44*rate)*h;
+      s[key]+=speed*h;
+    }
+    s[velocity]=speed;
+  }
+  function suspension(v,s,dt){
+    const P=Game.P,body=s.chassis,wheels=v.m.userData.roadWheels||[];
+    const sin=Math.sin(s.h),cos=Math.cos(s.h);
+    let slope=0,bank=0,lift=0;
+    if(s.grounded&&wheels.length){
+      // Fit the road under every contact patch, including a third axle or a
+      // single rear wheel. Bound ledge height so a nearby deck can't flip us.
+      let y=0,z=0,zz=0,zy=0,xx=0,xy=0;
+      for(const w of wheels){
+        const a=w.pivot.position,range=.18+.52*Math.hypot(a.x,a.z);
+        w.road=limit(groundY(P.x+cos*a.x+sin*a.z,P.z-sin*a.x+cos*a.z,s.y)-s.y,-range,range);
+        y+=w.road;z+=a.z;zz+=a.z*a.z;zy+=a.z*w.road;xx+=a.x*a.x;xy+=a.x*w.road;
+      }
+      const n=wheels.length;
+      slope=limit((z*y/n-zy)/Math.max(.01,zz-z*z/n),-.6,.6);
+      bank=limit(xy/Math.max(.01,xx),-.36,.36);
+      lift=limit((y+z*slope)/n,-.08,.15);
+    }
+    // Keep road grade separate from suspension pitch: accelerating uphill
+    // works against gravity, accelerating on flat ground must not.
+    s.grade=blend(s.grade,slope,16,dt);
+    const pitch=s.grounded?Math.atan(slope)+limit((body.front-s.frontLoad)*.40,-.095,.075):s.pitch*.72;
+    const roll=s.grounded?Math.atan(bank)+limit(s.ay*body.cg*.014,-.13,.13):0;
+    spring(s,'pitch',pitch,s.grounded?body.spring:5,dt);
+    spring(s,'roll',roll,body.spring*.88,dt);
+    spring(s,'heave',lift,body.spring*1.12,dt);
+    const cp=Math.cos(s.pitch),sp=Math.sin(s.pitch),cr=Math.cos(s.roll),sr=Math.sin(s.roll);
+    for(const w of wheels){
+      if(!s.grounded){w.spin.position.y=blend(w.spin.position.y,-body.travel,8,dt);continue;}
+      const a=w.pivot.position;
+      const y=(w.road+a.y-.05-s.heave+a.z*sp-a.x*sr*cp)/(cr*cp)-a.y;
+      // Keep the spin axis at the hub and move it relative to the sprung body.
+      w.spin.position.y=limit(y,-body.travel,body.travel);
+    }
+  }
+  function nitrous(v,s,dt){
+    const active=v.boosting;
+    s.boostFX=blend(s.boostFX,active?1:0,active?10:6,dt);
+    // Short envelopes through the effects bus stop naturally on pause or exit.
+    if(active&&!s.firing){
+      Snd.nz(.35,470,{v:.21,to:3400,q:.7});
+      Snd.tone(120,.24,{v:.08,to:47,type:'triangle'});
+      s.hiss=.14;
+    }else if(!active&&s.firing){
+      Snd.nz(.27,2900,{v:.13,to:360,q:1.7});
+    }
+    s.firing=active;
+    if(!active)return;
+    s.hiss-=dt;
+    if(s.hiss<=0){
+      Snd.nz(.24,1100+12*Math.abs(v.v),{v:.095,a:.055,to:720,q:.6});
+      s.hiss=.115;
+    }
+    if(!v.m.visible)return;
+    // Additive sparks share the city's particle draw call. Each exhaust gets
+    // a hot core and a tapering blue plume trailing the moving car.
+    const along=V3(0,0,1).applyQuaternion(v.m.quaternion);
+    const speed=along.clone().multiplyScalar(6).add(V3(s.vx,s.vy,s.vz));
+    for(const socket of v.m.userData.pipes||[]){
+      const p=V3(...socket).applyQuaternion(v.m.quaternion).add(v.m.position);
+      const length=(.35+s.boostFX*.53)*rnd(.75,1.15);
+      FX8.emit(2,p,{c:'#fff7c5',s:.32,life:.045,g:0,sp:.4,v:speed});
+      for(let i=1;i<=5;i++){
+        p.addScaledVector(along,length/5);
+        FX8.emit(1,p,{c:i<3?'#53ecff':'#386bff',s:.4-.047*i,life:.065,g:0,sp:.65,v:speed});
+      }
+    }
+  }
   function draw(v,s,dt){
     const P=Game.P,K=v.K||VEH.car,c=W.cam,fx=-Math.sin(s.h),fz=-Math.cos(s.h),rx=Math.cos(s.h),rz=-Math.sin(s.h);
-    const slope=s.grounded?Math.atan2(groundY(P.x+fx*1.3,P.z+fz*1.3,s.y)-groundY(P.x-fx*1.3,P.z-fz*1.3,s.y),2.6):s.pitch*.72;
-    const cross=s.grounded?Math.atan2(groundY(P.x+rx*.8,P.z+rz*.8,s.y)-groundY(P.x-rx*.8,P.z-rz*.8,s.y),1.6):0;
-    s.pitch=blend(s.pitch,slope+limit(s.ax*.012,-.11,.11),s.grounded?10:2.5,dt);
-    s.roll=blend(s.roll,cross+limit(-s.ay*.014,-.18,.18),7,dt);s.heave=blend(s.heave,0,8,dt);
+    suspension(v,s,dt);
     v.h=s.h;v.st=s.steer;v.sl=Math.tan(s.pitch);v.v=s.vx*fx+s.vz*fz;v.d=(v.d||0)+v.v*dt;
     v.rpm=s.rpm;v.gear=s.gear;v.wheelspin=s.wspin;v.airborne=!s.grounded;s.published=v.v;s.lastX=P.x;s.lastZ=P.z;
     v.m.position.set(P.x,P.y+.05+s.heave,P.z);v.m.rotation.set(s.pitch,v.h,s.roll,'YXZ');
     v.c.visible=!Game.save.chase;v.m.visible=!!Game.save.chase;
-    if(v.m.userData.roadWheels)for(const w of v.m.userData.roadWheels){w.pivot.rotation.y=w.front?s.steer*.5/(1+Math.abs(v.v)/20):0;w.spin.rotation.x=-(w.front?s.frontRot:s.rearRot);}
     P.look=limit((P.look||0)-Inp.dx*.0022*Game.save.sens,-2.2,2.2);
     P.pitch=limit(P.pitch-Inp.dy*.002*Game.save.sens,-.7,.6);
     if(Math.abs(v.v)>3)P.look=blend(P.look,0,.8,dt);
@@ -192,7 +296,9 @@ const RoadDrive = (() => {
       c.rotation.set(P.pitch+s.pitch+rnd(-j,j)*.2,P.yaw+rnd(-j,j)*.2,s.roll,'YXZ');
       v.c.rotation.set(-P.pitch,-P.look,0);
     }
-    c.fov=blend(c.fov,70+limit(Math.abs(v.v)/s.p.max,0,1)*14,4,dt);c.updateProjectionMatrix();
+    nitrous(v,s,dt);
+    const widening=s.boostFX*limit(Math.abs(v.v)/12,0,1)*(Game.save.chase?9:6);
+    c.fov=blend(c.fov,70+limit(Math.abs(v.v)/s.p.max,0,1)*14+widening,5,dt);c.updateProjectionMatrix();
     Snd.train(.06+Math.min(1,Math.abs(v.v)/s.p.max)*.35,0,true);
     if(Snd.ctx&&Snd.motor){const t=Snd.ctx.currentTime;Snd.motor.o.frequency.setTargetAtTime(s.rpm/60*(s.p.drive==='RWD'?3:2),t,.055);Snd.motor.g.gain.setTargetAtTime(.022+s.gas*.045,t,.08);}
     if(Inp.k.has('h')&&!(v.hn>0)){v.hn=.5;Snd.play('honk');}v.hn=(v.hn||0)-dt;
@@ -214,13 +320,25 @@ const RoadDrive = (() => {
     const steer=limit((I.has('a')||I.has('arrowleft')?1:0)-(I.has('d')||I.has('arrowright')?1:0)-stick.x,-1,1);
     if(typeof Phys!=='undefined')G=9.81*Phys.k;
     if(v.nos===undefined)v.nos=1;
-    const boost=v.nos>0&&!v.nosOut&&(I.has('shift')||I.has('x'))&&gas>.1;v.nos=limit(v.nos+(boost?-dt/4:dt/9),0,1);if(v.nos<=0)v.nosOut=1;else if(v.nos>.25)v.nosOut=0;v.boosting=boost;
+    const boost=v.nos>0&&!v.nosOut&&(I.has('shift')||I.has('x'))&&gas>.1&&brake<.1&&v.v>-.25&&s.grounded;
+    v.nos=limit(v.nos+(boost?-dt/4:dt/9),0,1);if(v.nos<=0)v.nosOut=1;else if(v.nos>.25)v.nosOut=0;v.boosting=boost;
     const surface=gripAt(P);s.paved=surface.paved;
     const health=v.hp<=0?.17:v.hp<30?.63:1;
     const h=Math.min(dt,.12), n=Math.max(1,Math.ceil(h/(1/75))),d=h/n;
-    for(let i=0;i<n;i++){step(s,{gas,brake,steer,hand:I.has(' '),boost},surface.mu*(v.K?.offroad&&!surface.paved?1.35:1),Math.tan(s.pitch),d,health);sweep(v,s,d);}
+    for(let i=0;i<n;i++){step(s,{gas,brake,steer,hand:I.has(' '),boost},surface.mu*(v.K?.offroad&&!surface.paved?1.35:1),s.grade,d,health);sweep(v,s,d);}
     draw(v,s,h);
   }
   return {config,state,step,vertical,update,sync};
 })();
 
+// Scale only the blur the player and graphics preset already allow. Gfx
+// clears its own motion history on a camera jump, including on vehicle exit.
+if(typeof Gfx!=='undefined'){
+  const blur=Gfx.blur;
+  Gfx.blur=function(dt){
+    blur.call(this,dt);
+    const v=Game.veh;
+    if(v?.rd?.boostFX>.01&&!UI.open)
+      Post.fin.uniforms.mb.value*=1+v.rd.boostFX*Math.min(1.55,Math.abs(v.v)/14);
+  };
+}

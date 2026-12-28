@@ -119,6 +119,7 @@ const F80 = (() => {
       driveParts={body:fuse([{m:p.body,col:carCol}]),wheels:p.wheels.map(w=>({...w,g:fuse([{m:w.m,col:carCol,at:[-w.x,-w.y,-w.z]}])}))};
     }
     const group=new T3.Group(),body=new T3.InstancedMesh(driveParts.body,MAT.car,1);
+    group.userData.pipes=[-.56,-.43,.43,.56].map(x=>[x,.21,2.42]);
     body.setMatrixAt(0,new T3.Matrix4());body.setColorAt(0,C(col||'#c8ccd0'));body.castShadow=true;group.add(body);
     group.userData.roadWheels=driveParts.wheels.map(w=>{
       const pivot=new T3.Group(),spin=new T3.Group(),m=new T3.Mesh(w.g,MAT.car);

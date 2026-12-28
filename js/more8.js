@@ -1,7 +1,11 @@
 /* more8.js: version 8 reaching into the rest of the game. The board on your wall at home, the story page of the passport,
    picture settings in the pause menu, and dev mode's list of everything new. */
 'use strict';
-Object.assign(SAVE0_EXTRA, { gfx: 'high', gfxA: 1, mblur: 1 }); Object.assign(Game.save, { gfx: 'high', gfxA: 1, mblur: 1 });
+{
+  const defaults = { gfx: 'high', gfxA: 0, mblur: 1 };
+  Object.assign(SAVE0_EXTRA, defaults);
+  Object.assign(Game.save, defaults);
+}
 
 /* ---------------- home: a corkboard with red string on it, and what you brought back ---------------- */
 {
@@ -40,8 +44,14 @@ Object.assign(SAVE0_EXTRA, { gfx: 'high', gfxA: 1, mblur: 1 }); Object.assign(Ga
 {
   const ps = UI.pause; UI.pause = function () {
     const was = this.open; ps.call(this); if (was || this.open !== 'card' && !$('p-go')) return; const o = document.querySelector('#card .opts'); if (!o) return; const S = Game.save;
-    o.insertAdjacentHTML('beforeend', `<label>Graphics<select id="v-gfx">${Object.keys(Gfx.L).map(k => `<option value="${k}" ${Gfx.lv === k ? 'selected' : ''}>${Gfx.L[k].n}</option>`).join('')}</select></label><label class="ck"><input type="checkbox" id="v-gfxa" ${S.gfxA ? 'checked' : ''}> Lower the graphics by itself if it runs slow</label><label class="ck"><input type="checkbox" id="v-mb" ${S.mblur ? 'checked' : ''}> Motion blur</label>`);
-    $('v-gfx').onchange = e => { S.gfx = e.target.value; S.gfxA = 0; $('v-gfxa').checked = false; Gfx.set(S.gfx, 1); Game.q = null; W.quality = 1; resize(); }; $('v-gfxa').onchange = e => { S.gfxA = e.target.checked ? 1 : 0; }; $('v-mb').onchange = e => { S.mblur = e.target.checked ? 1 : 0; };
+    o.insertAdjacentHTML('beforeend', `<label>Graphics<select id="v-gfx">${Object.keys(Gfx.L).map(k => `<option value="${k}" ${Gfx.lv === k ? 'selected' : ''}>${Gfx.L[k].n}</option>`).join('')}</select></label><label class="ck"><input type="checkbox" id="v-gfxa" ${S.gfxA ? 'checked' : ''}> Automatically lower graphics when FPS drops</label><label class="ck"><input type="checkbox" id="v-mb" ${S.mblur ? 'checked' : ''}> Motion blur</label>`);
+    $('v-gfx').onchange = e => {
+      S.gfx = e.target.value; S.gfxA = 0; $('v-gfxa').checked = false;
+      Game.q = null; W.quality = 1; Gfx.st = 0;
+      Gfx.set(S.gfx, 1); Game.store();
+    };
+    $('v-gfxa').onchange = e => { S.gfxA = e.target.checked ? 1 : 0; Gfx.st = 0; Game.store(); };
+    $('v-mb').onchange = e => { S.mblur = e.target.checked ? 1 : 0; };
   };
   const bg = Game.begin; Game.begin = function (c) { bg.call(this, c); const S = this.save; if (S.gfx && S.gfx !== Gfx.lv) Gfx.set(S.gfx, 1); };
   const st = Game.step; Game.step = function (dt) { st.call(this, dt); Gfx.slow(dt); };
