@@ -60,7 +60,7 @@ const LTWIN = {
   rotary: { key: 'the round key', perk: 'Right of Way', txt: 'Your dodge comes back almost twice as fast.', r: [['dot', 'A man just called to say he’s been in Logan Circle for three days and he’s home now. He wanted to thank somebody. I said I’d pass it on.'], ['grid', 'That was MY circle.']] },
   detour: { key: 'the bent key', perk: 'Local Knowledge', txt: 'Hidden things near you show on the small map.', r: [['dot', 'All the signs in Manayunk turned back around at once. My cousin lives up there. She says it sounded like applause.'], ['dot', 'I pulled her file. There’s no file. There’s a job title. “Assistant to the Underpass.”']] },
   toll: { key: 'the silver key', perk: 'Exact Change', txt: 'Every goon drops half again as much cash.', r: [['dot', 'The bridge is free. I don’t mean open, I mean FREE. He had eleven tons of quarters in there, hon.'], ['dot', 'One of the coins was stamped with an address. It’s City Hall. It’s City Hall, but the floor number is negative.']] },
-  rush: { key: 'the red key', perk: 'Second Wind', txt: 'Your Patience limit goes up by 40.', r: [['dot', 'Broad Street is moving. North AND south. I’ve worked this desk thirty-four years and I have never typed those words.'], ['grid', 'You are making very good time. I want you to remember how that felt.']] }
+  rush: { key: 'the red key', perk: 'Second Wind', txt: 'Your Health limit goes up by 40.', r: [['dot', 'Broad Street is moving. North AND south. I’ve worked this desk thirty-four years and I have never typed those words.'], ['grid', 'You are making very good time. I want you to remember how that felt.']] }
 };
 const LBNAME = { signal: 'L', boot: 'B', derrick: 'G', devil: 'P', phantom: 'M' };
 
