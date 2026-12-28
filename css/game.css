@@ -194,7 +194,17 @@ body.phone:has(#menu:not(.off)) #b-p{display:none}
 .guest-fight #mm{top:auto;right:auto;left:12px;bottom:12px}
 .guest-fight #fightbar{top:auto;bottom:26px}
 .guest-fight #say{bottom:142px;max-width:min(54vw,630px)}
-.guest-fight #toasts{top:18%}
+.guest-fight #toasts{display:none}
+.guest-break #hud > :not(#goal),.guest-break :is(#pops,#say,#tb,#b-p,#stick){display:none!important}
+.guest-break #hud #goal{top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:14px;padding:5px 10px;white-space:nowrap}
+@media(max-height:560px){
+  .guest-break #talk{bottom:max(8px,env(safe-area-inset-bottom));max-height:58vh;overflow:auto}
+  .guest-break .tk{padding:10px 16px}
+  .guest-break .tk header b{font-size:23px}
+  .guest-break .tk p{font-size:16px;margin-top:5px}
+  .guest-break .tk .row{margin-top:7px}
+  .guest-break .tk button{padding:6px 14px;font-size:17px;min-height:42px}
+}
 @media(max-width:900px),(max-height:560px){
   .guest-fight #vitals,.guest-fight #boss{top:8px;padding:6px 10px;width:46vw;min-width:0}
   .guest-fight #vitals,.guest-fight #goal{left:8px}
@@ -210,7 +220,8 @@ body.phone:has(#menu:not(.off)) #b-p{display:none}
 }
 @media(max-width:560px){
   .guest-fight #vitals .lab,.guest-fight #boss.shielded b:after{display:none}
-  .guest-fight #mm{top:82px;bottom:auto;right:8px;left:auto}
+  .guest-fight.phone.touch:not(.modal) #b-p{top:58px;left:auto;right:8px;transform:none}
+  .guest-fight #mm{top:104px;bottom:auto;right:8px;left:auto}
   .guest-fight #goal{max-width:60vw}
   .guest-fight.touch #fightbar{bottom:195px;transform:translateX(-50%) scale(.85)}
   .guest-fight #say{bottom:auto;top:26%;max-width:90vw}

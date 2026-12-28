@@ -68,3 +68,5 @@ Rooms are simplified and smaller than the real ones, and the layouts are the gam
 ## Chamounix Woods
 
 The [Fairmount Park Conservancy](https://myphillypark.org/chamounixwoods/) identifies the woodland between Chamounix Drive, Greenland Drive and Ford Road in West Fairmount Park. The clearing is placed using the game's existing street and park data. The event and its characters are fictional.
+
+The Leor and CJ rigs in js/guestModels.js use proportions and outfit details from the contributor's front, side and back character sheets. Only the hand-built geometry and colors are included. Tree Line, Crossfeed and Out of Order are original instrumental scores synthesized in the game for Dead Air and Last Load.

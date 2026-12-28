@@ -70,6 +70,7 @@ const Snd = {
     boss: { bpm: 142, ch: [[45, 48, 52, 57], [45, 48, 52, 57], [41, 45, 48, 53], [43, 47, 50, 55]] }
   },
   seq() {
+    if (this.score) this.score.tick();
     if (!this.ctx || this.quiet || this.musicVol <= 0) { if (this.ctx) this.next = Math.max(this.next, this.ctx.currentTime + .05); return; }
     const c = this.ctx; if (this.next < c.currentTime - .3) this.next = c.currentTime + .05;
     while (this.next < c.currentTime + .14) {
