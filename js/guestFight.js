@@ -20,7 +20,7 @@ const GuestFight = (() => {
   };
   EN.guestLeor = { ...boss, name: 'LEOR', sub: '01   /   The voice in the woods', mk: guest('leor'),
     hp: 900, spd: 2.05, dmg: 10, pat: ['charge', 'volley', 'charge', 'tele'] };
-  EN.guestHeadliner = { ...boss, name: 'C JIN  /  CJ', sub: '02   /   The headliner', mk: guest('cj'),
+  EN.guestHeadliner = { ...boss, name: 'CJ', sub: '02   /   The headliner', mk: guest('cj'),
     hp: 1500, spd: 2.1, dmg: 12, ranged: 1, want: 5, pat: ['volley', 'charge', 'tele', 'volley', 'charge'] };
   EN.guestEcho = {
     name: 'Echo', fix: 1, cash: 0, h: 1.85, r: .55, hp: 100, spd: 0, dmg: 0,
@@ -75,9 +75,11 @@ const GuestFight = (() => {
       a.position.set(Game.P.x, Y + 4, Game.P.z);
       a.color.set('#bea6ff');
       a.intensity = 26;
-      l.position.set(p ? p.x : X, Y + 3.6, p ? p.z + 1 : 0);
+      // Keep the key light off the scaled heads so the hair and glasses
+      // stay readable through bloom even in the headliner's amber light.
+      l.position.set(p ? p.x : X, Y + 4.5, p ? p.z + 2 : 0);
       l.color.set(this.shield ? amber : this.index ? '#ff8855' : pink);
-      l.intensity = 36;
+      l.intensity = 13;
     },
     enter(entry, index, gentle) {
       if (this.on || Combat.on || Under() || Game.mode !== 'street') return;
@@ -108,13 +110,14 @@ const GuestFight = (() => {
       this.start(index);
     },
     start(index) {
+      document.body.classList.remove('guest-break');
       clearDanger();
       this.index = index;
       this.pads = nodes();
       this.phase = 0;
       this.shield = '';
       this.lock = this.follow = this.scare = null;
-      this.time = this.nextBeat = this.pattern = 0;
+      this.time = this.pattern = 0;
       this.next = 3.8;
       this.headliner.visible = false;
       this.ally.visible = !!index;
@@ -131,6 +134,7 @@ const GuestFight = (() => {
       const B = { street: 1, gy: Y, x0: X - 15, x1: X + 15, z0: -15, z1: 15, spawn: () => V3(X, Y, -5) };
       Combat.start(W.group, B, [], { boss: index ? 'guestHeadliner' : 'guestLeor', onWin: () => this.win() });
       Combat.boss.cd = 2.8;
+      NightMusic.start(index ? 'cj' : 'leor', this);
       this.tell();
       UI.weapons();
       UI.hud();
@@ -138,13 +142,14 @@ const GuestFight = (() => {
     out() {
       if (!this.on) return;
       this.on = false;
+      NightMusic.stop();
       this.hideScare();
       clearDanger();
       if (Combat.on) Combat.end(true);
       disposeTree(this.group);
       this.group = this.stage = this.ally = this.headliner = this.lock = this.follow = null;
       $('boss').classList.remove('shielded');
-      document.body.classList.remove('guest-fight');
+      document.body.classList.remove('guest-fight', 'guest-break');
       W.city.visible = true;
       if (W.ground) W.ground.visible = true;
       W.noRain = this.rain;
@@ -200,7 +205,7 @@ const GuestFight = (() => {
         this.shield = 'rescue';
         this.ally.rotation.x = -.9;
         this.ally.position.y = .48;
-        UI.say('Leor', 'He’s got my mic again! Come up front. We’ll cut him off together.');
+        UI.say('Leor', 'CJ’s got my mic again! Come up front. We’ll cut the feed together.');
       }
       this.tell();
       Snd.play('zap');
@@ -255,7 +260,7 @@ const GuestFight = (() => {
       Combat.burst(q.clone().setY(Y + 1.6), mint, 50, 7);
       Snd.play('crit');
       Game.pop(e.m, 3.2, n && this.index ? n.name.toUpperCase() + ' OFF' : 'FEEDBACK!', mint);
-      if (!this.shield) UI.say('Leor', !n ? 'Now! Give him a Philly welcome. BOO!' : 'Heard that crack? Hit hard!');
+      if (!this.shield) UI.say('Leor', !n ? 'Now! Give CJ a Philly welcome. BOO!' : 'Heard that crack? Hit hard!');
       this.tell();
       Game.act = null;
       UI.prompt(null);
@@ -338,7 +343,7 @@ const GuestFight = (() => {
           this.follow = { t: 1.3 };
         }
       } else {
-        // Unplugged. He comes down into the crowd and fires a moving fan.
+        // Unplugged. CJ comes down into the crowd and fires a moving fan.
         const last = this.phase === 2;
         this.next = last ? 2.65 : 3.45;
         const origin = p.clone().setY(Y + 1.27);
@@ -391,19 +396,6 @@ const GuestFight = (() => {
       if (this.ally.visible) GuestModels.pose(this.ally, t);
       GuestModels.pose(e.P.actor, t, this.gentle ? 0 : this.shield ? .78 : e.st === 'wind' ? .49 : 0, e.flash > 0 ? 1 : 0);
       UI.bossHp(e.hp / e.max);
-      this.beat(t);
-    },
-    beat(t) {
-      if (!Snd.ctx || this.scare || t < this.nextBeat) return;
-      const i = Math.floor(t * 8);
-      this.nextBeat = (i + 1) / 8;
-      const k = i % 16, bus = Snd.mus;
-      if (this.index ? [0, 3, 10, 12].includes(k) : k % 4 === 0) {
-        Snd.tone(158, .19, { to: 38, v: .49, bus });
-        Snd.tone(this.index ? 49 : 55, .32, { type: 'triangle', to: 37, v: .32, bus });
-      }
-      if (k % 8 === 4) Snd.nz(.13, 1460, { v: .26, bus });
-      if (k % 2 || this.index && k >= 12) Snd.nz(.066, 6800, { v: .12, bus });
     },
     tell() {
       const use = Inp.touch ? 'Use' : 'E', ready = this.pads.filter(n => n.state === 'charged');
@@ -426,7 +418,7 @@ const GuestFight = (() => {
         text = this.phase === 2 ? 'Finish the fight. Free Leor.' : 'Attack Leor. Dodge the red marks and block her rush.';
       } else {
         heading = ['Take back the floor', 'Off the air', 'Last stand'][this.phase];
-        text = ['Fight CJ. Watch for the second drop.', 'His shield is down. Shoot through the fan or dodge it.', 'Use BOO and finish CJ.'][this.phase];
+        text = ['Fight CJ. Watch for the second drop.', 'The shield is down. Shoot through the fan or dodge it.', 'Use BOO and finish CJ.'][this.phase];
       }
       if (this.wave) text = 'Jump the sound wave or run through the gap on your radar.';
       UI.goal('<b>' + heading + '</b><br>' + text);

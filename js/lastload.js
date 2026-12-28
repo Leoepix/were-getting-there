@@ -105,12 +105,14 @@ MGS.lastload = (() => {
         Inp.touch ? 'Left thumb to move, right to look. Stay by the lit washer to grab a bag. Walk onto the van stripes to load.' :
           '<kbd>WASD</kbd> move, mouse or arrows turn, <kbd>Shift</kbd> sprint. Hold <kbd>E</kbd> at the lit washer. Walk onto the van stripes to load.',
         (Inp.touch ? 'Tap the right side' : 'Press <kbd>Q</kbd>') + ' to lure the Attendant to the opposite bell. If caught, pick up your dropped bag.',
-        '<b>SPIN</b> means freeze until <b>GO</b>. You can look around. Move and it charges. Stay at the van after bag three.'
+        '<b>SPIN</b> means freeze until <b>GO</b>. You can look around. Move and it charges. Stay at the van after bag three.',
+        NightRewards.preview('laundry')
       ];
     },
-    init(S) { Laundry.init(S); LaundryRoom.build(S); },
+    init(S) { Laundry.init(S); LaundryRoom.build(S); NightMusic.start('laundry', S); },
     update(S, dt, I) { Laundry.step(S, dt, I); LaundryRoom.view(S); },
-    draw, end: LaundryRoom.end,
+    draw, end(S) { NightMusic.stop(); LaundryRoom.end(S); },
+    payout(S, stars) { return S.receipt || (S.receipt = NightRewards.laundry(stars)); },
     results(S) {
       const status = S.won ? 'Van out' : !S.left ? 'Time ran out' : 'Caught twice';
       return `<p class="dim">${status} · ${time(S.t)} on shift · ${S.rings} bells · ${S.flinches} flinches · ${S.spare ? 'Spare intact' : 'Spare used'}</p>`;
