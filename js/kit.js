@@ -63,6 +63,17 @@ const carCol = s => [['#ffffff'], ['#141b22'], ['#b81a14', -2.2], ['#9aa0a6'], [
 /* instance colour paints only the body, not the glass or tyres */
 function paintMat(o) { const m = makeVC(o), f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('#include <color_vertex>', '#if defined(USE_INSTANCING_COLOR)\nvColor=color;if(color.r>.99&&color.g>.99&&color.b>.99)vColor*=instanceColor.xyz;\n#else\nvColor=color;\n#endif'); }; return m; }
 function buildKit() {
+  // Decimation can flatten an eye into two opposing triangles whose normals
+  // cancel. Skip those faces once, before anyone copies the low-detail bodies.
+  for (const key of ['body_m1', 'body_f1', 'body_h1']) {
+    const m = KIT.m[key], { i, n } = m, kept = [];
+    const hasNormal = v => n[3 * v] || n[3 * v + 1] || n[3 * v + 2];
+    for (let j = 0; j < i.length; j += 3) {
+      const a = i[j], b = i[j + 1], c = i[j + 2];
+      if (hasNormal(a) || hasNormal(b) || hasNormal(c)) kept.push(a, b, c);
+    }
+    if (kept.length !== i.length) m.i = new Uint16Array(kept);
+  }
   /* a cab is the sedan with a roof light and checks */
   CGEO.taxi = []; for (const l of ['', '1']) { const a = KIT.m['car_sedan' + l], b = KIT.m['taxi' + l], j = (T, x, y) => { const o = new T(x.length + y.length); o.set(x); o.set(y, x.length); return o; }; KIT.m['car_taxi' + l] = { p: j(Float32Array, a.p, b.p), n: j(Float32Array, a.n, b.n), i: j(Uint16Array, a.i, b.i.map(q => q + a.nv)), s: j(Uint8Array, a.s, b.s), nv: a.nv + b.nv }; }
   for (const k of ['moto', 'quad', 'scoot', 'cart']) CGEO[k] = [fuse([{ m: KIT.m['ride_' + k], col: carCol }])];

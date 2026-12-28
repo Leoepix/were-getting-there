@@ -1,14 +1,15 @@
-/* m3.js — original low-poly F80 M3, built from the supplied four-view reference.
+/* m3.js — original procedural F80 M3, built from the supplied four-view reference.
    No reference photography is bundled. Coordinates are metres, nose points -Z. */
 'use strict';
 const F80 = (() => {
   const id = 'bmw_m3_f80', metal = '#aeb6bf';
-  const detail = (lod = 0, parts = false) => {
+  const detail = (quality = 0, parts = false) => {
+    const lod=quality===1,hero=quality===0;
     const slots13=()=>Array.from({length: 13}, () => new GB());
     let a=slots13();
     const box = (s,x,y,z,w,h,d,o) => a[s].box(x,y,z,w,h,d,'#fff',o);
     const rod = (s,p,q,r) => a[s].rod(V3(...p),V3(...q),r,'#fff');
-    // Planar polygons, deliberately faceted like a late PS2 model.
+    // Panel sections with smoothed near-model normals.
     const face = (s, points, toward) => {
       let p = points.map(v=>V3(...v)), n = V3().subVectors(p[1],p[0]).cross(V3().subVectors(p[2],p[0]));
       if(n.lengthSq()<1e-10) return;
@@ -24,7 +25,9 @@ const F80 = (() => {
     const at=z=>{let i=sections.findIndex(r=>r[0]>=z);if(i<=0)return sections[Math.max(0,i)].slice();let p=sections[i-1],q=sections[i],t=(z-p[0])/(q[0]-p[0]);return p.map((v,j)=>lerp(v,q[j],t));};
     const axles=[-1.38,1.43], wheelR=.345, arch=.405;
     const zs=[...sections.map(r=>r[0])];
-    for(const z of axles)for(let j=0;j<=8;j++)zs.push(z+arch*Math.cos(Math.PI*j/8));
+    if(!lod)for(let i=1;i<sections.length;i++){const steps=hero?5:2;for(let j=1;j<steps;j++)zs.push(lerp(sections[i-1][0],sections[i][0],j/steps));}
+    const archSteps=lod?8:hero?32:16;
+    for(const z of axles)for(let j=0;j<=archSteps;j++)zs.push(z+arch*Math.cos(Math.PI*j/archSteps));
     const rows=[...new Set(zs.map(z=>+z.toFixed(5)))].sort((x,y)=>x-y).map(at);
     const low=z=>{let y=.18; for(const w of axles){let d=Math.abs(z-w);if(d<arch)y=Math.max(y,.35+Math.sqrt(arch*arch-d*d));}return y;};
     for(let i=1;i<rows.length;i++){
@@ -38,7 +41,8 @@ const F80 = (() => {
         // Inset wheel-well return.
         sideFace(5,k,[[ba,ya,za],[bb,yb,zb],[bb-.13,yb,zb],[ba-.13,ya,za]]);
       }
-      face(0,[[-wa*.77,ta,za],[wa*.77,ta,za],[wb*.77,tb,zb],[-wb*.77,tb,zb]],[0,1,0]);
+      const crown=lod?0:.024,steps=lod?1:hero?8:4;
+      for(let j=0;j<steps;j++){const a=-1+2*j/steps,b=-1+2*(j+1)/steps;face(0,[[wa*.77*a,ta+crown*(1-a*a),za],[wa*.77*b,ta+crown*(1-b*b),za],[wb*.77*b,tb+crown*(1-b*b),zb],[wb*.77*a,tb+crown*(1-a*a),zb]],[0,1,0]);}
     }
     box(5,0,.24,0,1.23,.15,4.25);
     // Shaped nose and raised trunk, with black lower bumper/diffuser.
@@ -91,7 +95,14 @@ const F80 = (() => {
       a=slots13();
       const x=k*.865, edge=k*1.013;
       wheels.push({x,y:wheelR,z,front:z<0,a});
-      a[5].add(lod?'cyl':'cyl24',x,wheelR,z,wheelR,.28,wheelR,'#fff',{rz:Math.PI/2});
+      if(!hero)a[5].add(lod?'cyl':'cyl24',x,wheelR,z,wheelR,.28,wheelR,'#fff',{rz:Math.PI/2});
+      else{
+        const g=a[5],profile=[[-.14,.79],[-.141,.89],[-.12,.975],[-.065,1],[.065,1],[.12,.975],[.141,.89],[.14,.79],[-.14,.79]];
+        for(let j=1;j<profile.length;j++){
+          const [a,r]=profile[j-1],[b,s]=profile[j],dx=b-a,dr=(s-r)*wheelR,N=Math.hypot(dx,dr);
+          for(let i=0;i<64;i++){const off=g.p.length/3;for(const [u,v,t] of [[a,r,i],[a,r,i+1],[b,s,i+1],[b,s,i]]){const C=Math.cos(t*TAU/64),S=Math.sin(t*TAU/64);g.p.push(x+u,wheelR+v*wheelR*C,z+v*wheelR*S);g.n.push(-dr/N,dx*C/N,dx*S/N);}g.i.push(off,off+1,off+2,off,off+2,off+3);}
+        }
+      }
       a[3].add('cyl24',edge,wheelR,z,.275,.018,.275,'#fff',{rz:Math.PI/2});
       a[5].add('cyl24',edge+k*.012,wheelR,z,.245,.019,.245,'#fff',{rz:Math.PI/2});
       a[3].add('torusT',edge+k*.029,wheelR,z,.263,.263,.263,'#fff',{ry:Math.PI/2});
@@ -109,8 +120,15 @@ const F80 = (() => {
       if(p.length/3>=65536)throw Error('F80 mesh exceeds 16-bit vertex limit');
       return {p:new Float32Array(p),n:new Float32Array(n),i:new Uint16Array(indices),s:new Uint8Array(slots),nv:p.length/3};
     }
-    if(parts)return {body:pack([body]),wheels:wheels.map(({a,...w})=>({...w,m:pack([a])}))};
-    return pack([body,...wheels.map(w=>w.a)]);
+    function soften(m){
+      if(lod)return m;
+      const map=new Map(),norm=m.n.slice();
+      for(let i=0;i<m.nv;i++)if(m.s[i]===0||m.s[i]===1){const k=m.s[i]+':'+Array.from(m.p.slice(i*3,i*3+3),x=>Math.round(x*10000)).join(',');if(!map.has(k))map.set(k,[]);map.get(k).push(i);}
+      for(const a of map.values())if(a.length>1)for(const j of a){const t=j*3;let x=0,y=0,z=0;for(const i of a){const o=i*3;if(norm[t]*norm[o]+norm[t+1]*norm[o+1]+norm[t+2]*norm[o+2]<.82)continue;x+=norm[o];y+=norm[o+1];z+=norm[o+2];}const l=Math.hypot(x,y,z);if(l){m.n[t]=x/l;m.n[t+1]=y/l;m.n[t+2]=z/l;}}
+      return m;
+    }
+    if(parts)return {body:soften(pack([body])),wheels:wheels.map(({a,...w})=>({...w,m:pack([a])}))};
+    return soften(pack([body,...wheels.map(w=>w.a)]));
   }
   let driveParts;
   function drivingMesh(col){
@@ -130,7 +148,7 @@ const F80 = (() => {
     return group;
   }
   function install(){
-    for(let l=0;l<2;l++){const m=detail(l);KIT.m['car_'+id+(l?'1':'')]=m;(CGEO[id]||(CGEO[id]=[])).push(fuse([{m,col:carCol}]));}
+    for(let l=0;l<2;l++){const m=detail(l?1:2);KIT.m['car_'+id+(l?'1':'')]=m;(CGEO[id]||(CGEO[id]=[])).push(fuse([{m,col:carCol}]));}
   }
   function interior(col){
     const g=new GB(), root=new T3.Group(), dark='#181b20', leather='#292b2e', trim=metal, seam='#3e4247';
