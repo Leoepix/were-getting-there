@@ -3,7 +3,7 @@
    engine forces use kg, Nm, gear ratios, and a game-scale speed conversion. */
 'use strict';
 const RoadDrive = (() => {
-  const G=9.81, SCALE=1.30, RAD=.345;
+  let G=9.81; const SCALE=1.30, RAD=.345;
   const gears=[4.11,2.32,1.55,1.18,1,.85], final=3.45;
   const limit=(x,a,b)=>Math.max(a,Math.min(b,x));
   const blend=(a,b,k,dt)=>b+(a-b)*Math.exp(-k*dt);
@@ -51,9 +51,10 @@ const RoadDrive = (() => {
     const over=Math.max(0,force-available)/Math.max(1,driveGrip);
     s.wspin=blend(s.wspin,ground?limit(over+(burnout?1.7:0),0,2.7):drivePedal*.75,ground?12:6,dt);
     const maxF=ground?Math.min(force,available):0;
-    const cap=p.max*(health<=.2?.16:health<.7?.78:1);
+    const cap=p.max*(input.boost?1.4:1)*(health<=.2?.16:health<.7?.78:1);
     const limitPower=direction>0?limit((cap-Math.max(0,f))/Math.max(1.5,cap*.10),0,1):limit((8+f)/2,0,1);
     // Rolling and aero drag, engine braking, brake force within contact grip.
+    if(input.boost&&ground&&f>-1)f+=15*limit((cap-f)/cap*1.6,0,1)*dt;
     const drag=(.23+.0027*spd*spd)+(drivePedal<.08? .43:0);
     let acc=direction*maxF/p.mass/SCALE*1.30*limitPower;
     const before=f;
@@ -98,7 +99,7 @@ const RoadDrive = (() => {
   // Continuous height integration. The previous road's upward velocity
   // carries through a crest until gravity brings the vehicle back down.
   function vertical(s,surface,dt){
-    const old=s.support, oldY=s.y, oldVy=s.vy, fall=oldVy-13.5*dt, predicted=oldY+fall*dt;
+    const old=s.support, oldY=s.y, oldVy=s.vy, fall=oldVy-(typeof Phys==='undefined'?13.5:Phys.g*1.04)*dt, predicted=oldY+fall*dt;
     s.support=surface;s.landing=0;
     if(s.grounded){
       const rate=limit((surface-old)/dt,-22,22);
@@ -114,6 +115,8 @@ const RoadDrive = (() => {
     }
     return s;
   }
+  // the open city is faster than the figures in the showroom
+  const tune=p=>({...p,torque:p.torque*1.2,max:p.max*1.25});
   function gripAt(P){
     const q=roadAt(P.x,P.z,16), paved=q&&q.d<q.r.w+.5;
     return {paved:!!paved,mu:(paved?1:.61)*(W.weather==='snow'?.44:W.weather==='rain'?.72:1)};
@@ -121,7 +124,7 @@ const RoadDrive = (() => {
   function sync(v){
     const P=Game.P;
     if(!v.rd||v.rd.lastX!==undefined&&Math.hypot(P.x-v.rd.lastX,P.z-v.rd.lastZ)>8){
-      const y=groundY(P.x,P.z,P.y);v.rd=state(config(v.K||VEH.car,v.mot),v.h,v.v,y);P.y=y;
+      const y=groundY(P.x,P.z,P.y);v.rd=state(tune(config(v.K||VEH.car,v.mot)),v.h,v.v,y);P.y=y;
     }
     const s=v.rd;
     if(s.published!==undefined&&Math.abs(v.v-s.published)>.15){s.vx=-Math.sin(v.h)*v.v;s.vz=-Math.cos(v.h)*v.v;}
@@ -209,10 +212,13 @@ const RoadDrive = (() => {
     const gas=limit((I.has('w')||I.has('arrowup')?1:0)+Math.max(0,-stick.y),0,1);
     const brake=limit((I.has('s')||I.has('arrowdown')?1:0)+Math.max(0,stick.y),0,1);
     const steer=limit((I.has('a')||I.has('arrowleft')?1:0)-(I.has('d')||I.has('arrowright')?1:0)-stick.x,-1,1);
+    if(typeof Phys!=='undefined')G=9.81*Phys.k;
+    if(v.nos===undefined)v.nos=1;
+    const boost=v.nos>0&&!v.nosOut&&(I.has('shift')||I.has('x'))&&gas>.1;v.nos=limit(v.nos+(boost?-dt/4:dt/9),0,1);if(v.nos<=0)v.nosOut=1;else if(v.nos>.25)v.nosOut=0;v.boosting=boost;
     const surface=gripAt(P);s.paved=surface.paved;
     const health=v.hp<=0?.17:v.hp<30?.63:1;
     const h=Math.min(dt,.12), n=Math.max(1,Math.ceil(h/(1/75))),d=h/n;
-    for(let i=0;i<n;i++){step(s,{gas,brake,steer,hand:I.has(' ')},surface.mu*(v.K?.offroad&&!surface.paved?1.35:1),Math.tan(s.pitch),d,health);sweep(v,s,d);}
+    for(let i=0;i<n;i++){step(s,{gas,brake,steer,hand:I.has(' '),boost},surface.mu*(v.K?.offroad&&!surface.paved?1.35:1),Math.tan(s.pitch),d,health);sweep(v,s,d);}
     draw(v,s,h);
   }
   return {config,state,step,vertical,update,sync};

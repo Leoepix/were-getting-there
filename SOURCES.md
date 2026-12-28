@@ -16,6 +16,8 @@ No good photo match, so not remodelled: Fishtown, the Italian Market (it keeps i
 
 Streets, tracks and bridge tags: (c) OpenStreetMap contributors, ODbL. Buildings and places: Overture Maps Foundation. Elevation: USGS 3D Elevation Program, public domain. No Google data.
 
+Ground colours (img/aerial.jpg, built by raw/air/fetch.py): USGS The National Map, Imagery Only, public domain.
+
 # Version 6 places
 Built from written descriptions. Four were then corrected against photos on Wikipedia (looked at only, none in the game): Media Theatre, Anthony Wayne Theater and Indian King Tavern (exterior photos in the Media, Wayne and Indian King Tavern articles), and the courthouse clock tower (an old postcard in the Delaware County Courthouse article, so it may not match today). A painting of Cliveden was also seen. The plaque texts in js/sights6.js use only facts from these pages or common history.
 - Delaware County Courthouse, Media Theatre: philadelphiaencyclopedia.org/locations/media-pennsylvania
@@ -62,3 +64,7 @@ Everything on the plaques and in the new places was written from these pages (re
 - Jobs: philaport.com (Packer Avenue Marine Terminal), an Inquirer list of iconic Philadelphia jobs (median pretzel seller), en.wikipedia.org/wiki/Filling_station_attendant (no self-serve gas in New Jersey), en.wikipedia.org/wiki/Mural_Arts_Program.
 - Old City tour: en.wikipedia.org pages for Christ Church, Elfreth's Alley, Betsy Ross and Christ Church Burial Ground.
 Rooms are simplified and smaller than the real ones, and the layouts are the game's own. The Wanamaker Building stands on part of its real block because the map is 0.3 scale. Menus, prices and everybody's lines are made up. The people inside are invented.
+
+## Chamounix Woods
+
+The [Fairmount Park Conservancy](https://myphillypark.org/chamounixwoods/) identifies the woodland between Chamounix Drive, Greenland Drive and Ford Road in West Fairmount Park. The clearing is placed using the game's existing street and park data. The event and its characters are fictional.

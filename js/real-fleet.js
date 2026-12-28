@@ -315,5 +315,5 @@ for(const [id,d] of Object.entries(RealFleet.D)){
   for(const dealer of DEALERS)if(stocks[dealer.id])dealer.stock=stocks[dealer.id];
   // Seed free-to-mount horses on ordinary local streets in the North Philly map.
   const places=initPlaces;initPlaces=function(){places();for(const [la,lo,col] of [[39.987,-75.176,'#805033'],[39.989,-75.156,'#51352b'],[39.977,-75.167,'#a48a6e'],[39.998,-75.164,'#805033']]){const [x,z]=geoXZ(la,lo),q=roadAt(x,z,80);if(!q||!q.r.c||q.r.c>4)continue;const s=clamp(q.s,0,q.r.len),p=q.r.pos(s,q.sd*(q.r.w-1.05));if(SHARES.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<8))continue;SHARES.push({x:p.x,z:p.z,h:q.r.ang(s)+(q.sd>0?0:Math.PI),mot:'horse',col,paid:1});CARKEEP.push(p);}};
-  if(typeof DevUI!=='undefined'){const base=DevUI.places;DevUI.places=function(){const list=base.call(this);SHARES.filter(c=>c.mot==='horse'&&!c.taken).forEach((c,i)=>list.push({c:'Finds',n:'North Philly horse '+(i+1),s:'Rideable horse',x:c.x+2,z:c.z,f:'north philadelphia horse riding mount'}));return list;};}
+  if(typeof DevUI!=='undefined'){const base=DevUI.places;DevUI.places=function(){const list=base.call(this).slice();SHARES.filter(c=>c.mot==='horse'&&!c.taken).forEach((c,i)=>list.push({c:'Finds',n:'North Philly horse '+(i+1),s:'Rideable horse',x:c.x+2,z:c.z,f:'north philadelphia horse riding mount'}));return list;};}
 }

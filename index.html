@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <title>We're Getting There 8.5</title>
 <meta name="claude:search" content="An open-world 3D adventure in first or third person, set across a walkable Philadelphia and its suburbs with the real street grid, hills and transit lines, including nearly every bus route. You walk, drive, ride or drive the trains, collect 30 stamps, go inside twelve landmarks, work odd jobs, play dozens of minigames, pull wheelies, rob banks, buy homes and beat six traffic-themed bosses on the way down to a seven-floor dungeon under City Hall. Afterward you build your own transit lines. Also known as a transit game, city sandbox, or Philly game.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon.png">
+<meta name="theme-color" content="#0b0d12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="css/game.css">
 <link rel="stylesheet" href="css/car-radio.css">
@@ -16,7 +22,7 @@
 
 <div id="hud" style="display:none">
   <div id="vitals">
-    <div class="row1"><span class="lab">Patience</span><div id="hp"><i></i></div><span id="hpn">100</span></div>
+    <div class="row1"><span class="lab">Health</span><div id="hp"><i></i></div><span id="hpn">100</span><div id="loadout"></div></div>
     <div class="row2"><span title="Cash" id="cash">$0</span><span class="kv">Stamps <b id="stamps">0/30</b></span><span class="kv">Water ice <b id="icen">2</b></span><span class="kv">Photos <b id="ph">0/16</b></span></div>
     <div id="buffs"></div>
   </div>
@@ -24,7 +30,7 @@
   <div id="goal"></div>
   <div id="boss" style="display:none"></div>
   <canvas id="mm" width="380" height="380"></canvas>
-  <div id="fightbar"><div id="arms"></div><div id="boo"><i></i><span><kbd>B</kbd> BOO</span></div></div>
+  <div id="fightbar"><div id="boo"><i></i><span><kbd>B</kbd> BOO</span></div></div>
   <div id="style"></div>
   <div id="cross"></div><div id="scope"></div><div id="cab"></div>
   <div id="prompt" style="display:none"></div>
@@ -36,6 +42,7 @@
 <div id="toasts"></div>
 <div id="pops"></div>
 <div id="tb"><button id="b-a">Throw</button><button id="b-e">Use</button><button id="b-q">Ice</button><button id="b-j">Jump</button><button id="b-c">Photo</button><button id="b-m">Map</button><button id="b-w">Swap</button><button id="b-x">Dodge</button><button id="b-b">Boo</button><button id="b-f">Go</button></div>
+<button id="b-p">Pause</button><button id="b-r">Radio</button>
 <button id="mq" style="display:none" onclick="Mini.quit()">Quit game</button>
 <div id="stick"><div id="knob"></div></div>
 
@@ -69,6 +76,7 @@
 <script src="js/highways.js"></script>
 <script src="js/ramps.js"></script>
 <script src="js/util.js"></script>
+<script src="js/gravity.js"></script>
 <script src="js/terrain.js"></script>
 <script src="js/meshes.js"></script>
 <script src="js/meshes6.js"></script>
@@ -84,6 +92,7 @@
 <script src="js/highway.js"></script>
 <script src="js/knit.js"></script>
 <script src="js/fixes.js"></script>
+<script src="js/under9.js"></script>
 <script src="js/life.js"></script>
 <script src="js/burb.js"></script>
 <script src="js/town85.js"></script>
@@ -133,14 +142,27 @@
 <script src="js/inside85.js"></script>
 <script src="js/landmarks85.js"></script>
 <script src="js/jobs85.js"></script>
+<script src="js/guestModels.js"></script>
+<script src="js/guestStage.js"></script>
+<script src="js/guestFight.js"></script>
+<script src="js/guestSet.js"></script>
 <script src="js/plus.js"></script>
+<script src="js/attendant.js"></script>
+<script src="js/laundryaudio.js"></script>
+<script src="js/laundry.js"></script>
+<script src="js/laundryroom.js"></script>
+<script src="js/lastload.js"></script>
+<script src="js/laundryfront.js"></script>
 <script src="js/drive-physics.js"></script>
 <script src="js/m3.js"></script>
 <script src="js/real-fleet.js"></script>
 <script src="js/radio-catalog.js"></script>
 <script src="js/car-radio.js"></script>
+<script src="js/sandbox.js"></script>
+<script src="js/law.js"></script>
+<script src="js/net.js"></script>
+<script src="js/phone.js"></script>
+<script src="js/loadout.js"></script>
 <script>boot();</script>
 </body>
 </html>
-
-

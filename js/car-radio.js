@@ -267,7 +267,7 @@ const CarRadio = (() => {
   function enter(v){
     if(!v||v.type!=='car'||v.K?.noRadio)return;
     active=v;screen(v);if(settings.power&&!settings.paused&&current)play();
-    if(loaded&&!tracks.length&&!CarRadio.hint){CarRadio.hint=true;UI.toast('Car radio','Press K to open the stereo and import your songs.',4);}
+    if(loaded&&!tracks.length&&!CarRadio.hint){CarRadio.hint=true;UI.toast('Car radio',(Inp.touch?'Tap Radio':'Press K')+' to open the stereo and import your songs.',4);}
   }
   function exit(){
     if(!active)return;pause();active=null;mix(true);
