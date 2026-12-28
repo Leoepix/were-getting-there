@@ -11,7 +11,7 @@ const Bus8 = {
       const b = BUS8[id], k = b.k; LMETA[id] = { name: b.n, lab: b.l, kind: k, color: b.c || (k === 'tless' ? '#2e7d6b' : '#5b6470'), ink: '#fff', vmax: b.f ? 18 : 14, cars: 1, ends: b.e, car: { ...base, stripe: k === 'tless' ? '#2e7d6b' : '#c8202f' }, real: b.a, note: b.o };
       const l = this.line(id, b); if (!l) continue; LN[id] = l; LIST.push(id); for (const s of l.st) { s.g = STOPS.length; STOPS.push(s); } this.n++;
     }
-    for (const id in LN) if (LN[id].kind === 'tram') this.tram(LN[id]); { const T = ['T1', 'T2', 'T3', 'T4', 'T5'].map(i => LN[i]).filter(Boolean); T.forEach((l, a) => { for (let i = 0; i < l.n; i++) if (l.dup[i] && !(l.mate && l.mate[i])) for (const m of T.slice(0, a)) { const j = Fix.on(m, l.X[i], l.Z[i], 1.2); if (j >= 0) { if (Math.abs(m.Y[j] - l.Y[i]) < 2.5) l.Y[i] = m.Y[j]; break; } } }); } Sub.follow(); this.share(); linkStops();
+    for (const id in LN) if (LN[id].kind === 'tram') this.tram(LN[id]); { const T = ['T1', 'T2', 'T3', 'T4', 'T5'].map(i => LN[i]).filter(Boolean); T.forEach((l, a) => { for (let i = 0; i < l.n; i++) if (l.dup[i] && !(l.mate && l.mate[i])) for (const m of T.slice(0, a)) { const j = Fix.on(m, l.X[i], l.Z[i], 2.2); if (j >= 0 && m.K[j] === l.K[i]) { if (Math.abs(m.Y[j] - l.Y[i]) < 4) l.Y[i] = m.Y[j]; break; } } }); } Sub.follow(); this.share(); linkStops();
   },
   /* one route: walk its pieces two units at a time */
   line(id, b) {
