@@ -83,7 +83,8 @@ const CarRadio = (() => {
     const nearby=streetMix(live,narrative);
     // Duck only the game soundtrack, never engines, dialogue, or sound effects.
     if(Snd.ctx&&Snd.mus){
-      const target=live?0:Snd.musicVol*.5*(1-nearby);
+      const party=typeof PartyEvents==='undefined'?0:PartyEvents.audibility;
+      const target=live?0:Snd.musicVol*.5*(1-nearby)*(1-.85*party);
       if(force||!nearby&&target!==lastMix||Math.abs(target-lastMix)>.002){Snd.mus.gain.setTargetAtTime(target,Snd.ctx.currentTime,.12);lastMix=target;}
     }
     const v=clamp01(settings.volume)*(narrative ? .23 : 1);
