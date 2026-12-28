@@ -39,6 +39,7 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - dungeon8.js: `Dungeon`, at x about 15000, y -40 and down; `Under()` is the dungeon, the vault or null, and the world functions (groundY, collide, solidAt, terr, roadAt, hoodAt) are wrapped for x > 14000. final8.js: the last fight, the choice, `Game.finale` (the first win over the El boss only cracks his shell). heist8.js: `BANKS`, `Vault` at x 17000. moto8.js: `Cut` (near misses, wheelies).
 - pins8.js (after map.js): `Disc` discovery, `PN(id)` a friend's name or ???, `cityPins`, map filters, `Ev8` street events. more8.js: the board at home, story page in the passport, graphics options, dev mode entries.
 - `Steal` stages: `lock`, `wire`, `crank`, and `tug` for a car with a driver. The first theft (`first()`) is easy. `pull` frees a boxed-in car.
+- guestModels.js, guestStage.js, guestFight.js and guestSet.js: the Chamounix Woods side story. GuestFight uses street combat and the Under() hooks at x 22000. Progress is in save.guest. Load t2.js, then run raw/rig/guest.js in a fresh test page to check the story and replay both sets.
 - ui.js: `Inp.wants()` is the only rule for capturing the pointer. game.js, play.js, nav.js.
 
 World is 0.3 map scale in every direction including height, x east, z south, City Hall at the origin. Save key is `wgt` in localStorage; old saves must keep loading. New fields go in SAVE0_EXTRA.

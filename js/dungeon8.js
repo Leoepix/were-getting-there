@@ -188,7 +188,7 @@ const DSAY = [
 ];
 KITF.dot = { h: .96, w: { b: 'f', skin: '#c98d6a', shirt: '#24508a', pants: '#2b3340', hair: '#c9c6c0', shoe: '#3a3f45', acc: '#7a2a2a', long: true, top: 'bun', x: ['coat'] }, look(g) { g.add('torusT', 0, 1.7, 0, .135, .15, .7, '#16181c'); for (const s of [-1, 1]) g.add('cyl', s * .13, 1.68, 0, .045, .04, .045, '#16181c', { rz: Math.PI / 2 }); g.rod(V3(-.13, 1.66, .02), V3(-.04, 1.6, .14), .009, '#16181c'); } };
 
-const Under = () => Dungeon.on ? Dungeon : Vault.on ? Vault : Inn.on ? Inn : null, U8 = x => x > 18500 ? Inn : x > 16000 ? Vault : Dungeon;
+const Under = () => Dungeon.on ? Dungeon : Vault.on ? Vault : Inn.on ? Inn : GuestFight.on ? GuestFight : null, U8 = x => x > 21000 ? GuestFight : x > 18500 ? Inn : x > 16000 ? Vault : Dungeon;
 /* ---- the rest of the game, taught about a place with floors ---- */
 {
   const gy = groundY; groundY = function (x, z, cur) { return x > 14000 ? U8(x).floor(x, z, cur === undefined ? Game.P.y + 1 : cur) : gy(x, z, cur); };
@@ -196,7 +196,7 @@ const Under = () => Dungeon.on ? Dungeon : Vault.on ? Vault : Inn.on ? Inn : nul
   const co = collide; collide = function (q, r) { return q.x > 14000 ? U8(q.x).collide(q, r) : co(q, r); };
   const so = solidAt; solidAt = function (x, z, pad = 0) { return x > 14000 ? U8(x).solid(x, z, pad) : so(x, z, pad); };
   const ra = roadAt; roadAt = function (x, z, R, skip) { return x > 14000 ? null : ra(x, z, R, skip); };
-  const ha = hoodAt; hoodAt = function (x, z) { if (x > 18500) { const d = INN[Inn.k] || {}; return d.hd || (d.hd = { ...ha(0, 0), n: d.hood || 'Philadelphia', x: IX, z: 0 }); } if (x > 16000) return Vault.hood || (Vault.hood = { ...ha(0, 0), n: 'Gridley Holding', x: VX, z: 0 }); if (x > 14000) { const k = Dungeon.k; return Dungeon['hd' + k] || (Dungeon['hd' + k] = { ...ha(0, 0), n: DLV[k].n, x: DX, z: DZ }); } return ha(x, z); };
+  const ha = hoodAt; hoodAt = function (x, z) { if (x > 21000) return GuestFight.hood; if (x > 18500) { const d = INN[Inn.k] || {}; return d.hd || (d.hd = { ...ha(0, 0), n: d.hood || 'Philadelphia', x: IX, z: 0 }); } if (x > 16000) return Vault.hood || (Vault.hood = { ...ha(0, 0), n: 'Gridley Holding', x: VX, z: 0 }); if (x > 14000) { const k = Dungeon.k; return Dungeon['hd' + k] || (Dungeon['hd' + k] = { ...ha(0, 0), n: DLV[k].n, x: DX, z: DZ }); } return ha(x, z); };
   const sn = streamNear; streamNear = function (P, ...a) { if (P.x > 14000) return; return sn(P, ...a); }; const sw = streamWorld; streamWorld = function (l, s, p, a) { if (p && p.x > 14000 || Under()) return; return sw(l, s, p, a); };
   const uw = updateWorld; updateWorld = function (dt) { if (Under()) { W.ug = 1; Under().lights(); } else if (Dungeon.lc) { Dungeon.lc = 0; W.pl.forEach(l => l.color.set('#ffe2b8')); } uw(dt); };
   const G = Game, wrap = (k, f) => { const o = G[k]; G[k] = function (...a) { return f.call(this, o, ...a); }; };
