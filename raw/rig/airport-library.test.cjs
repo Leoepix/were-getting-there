@@ -8,11 +8,11 @@ function setup(){
   const api=vm.runInContext(src+'\n({PhillyBooks,cultureLocations,PHLScenery})',c);
   return {c,api,buttons,INN,PLACEHOOK,INTER,Game,g,get writes(){return writes;},get sig(){return sig;}};
 }
-test('four terminals, four reading locations and original two-page story for every Friend',()=>{
+test('four terminals, four reading locations and original two-page stories for all twelve Friends',()=>{
   const {api,INN}=setup();
   assert.equal(Object.keys(INN).length,8);
   assert.equal(api.PHLScenery.ids.length,4);assert.equal(api.cultureLocations.length,4);
-  assert.equal(Object.keys(api.PhillyBooks.books).length,10);
+  assert.equal(Object.keys(api.PhillyBooks.books).length,12);
   for(const b of Object.values(api.PhillyBooks.books)){assert.equal(b.length,4);assert(b.slice(2).every(p=>p.length>60));}
 });
 test('all interior builders have functional exit interactions and readable/travel stations',()=>{
