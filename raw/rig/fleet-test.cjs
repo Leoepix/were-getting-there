@@ -32,6 +32,13 @@ for(const [id,d] of Object.entries(RealFleet.D)){
   assert(CGEO[id][0]&&CGEO[id][1]);
   Drive.on('car',0,0,0,{mot:id,col:d.cols[0]});
   assert.equal(Game.veh.m.userData.roadWheels.length,d.kind==='horse'?0:d.kind==='dirt'?2:d.kind==='trike'?3:4);
+  if(['altima18','charger20','challenger20','trackhawk','corvette_c8'].includes(id)){
+    const c=Game.veh.c;assert(c.userData.fleetWheel,id+' steering wheel');assert.equal(c.userData.needles.length,2);
+    assert(c.userData.radioAnchor.every(Number.isFinite),id+' radio anchor');
+    assert(a.body.s.includes(1)&&a.body.s.includes(2)&&a.body.s.includes(6),id+' glass/lights');
+    assert(a.full.nv>b.full.nv,id+' reduced LOD');
+    for(const q of a.wheels)assert(Math.abs(q.x)<d.w&&Math.abs(q.z)===d.axle,id+' wheel positions');
+  }
   if(d.kind==='horse'){assert.equal(Game.veh.m.userData.legs.length,4);assert(!Cut.two(Game.veh));}
   if(k.road){const p=RoadDrive.config(k,id);assert.equal(p.drive,d.drive);const s=RoadDrive.state(p);for(let i=0;i<150;i++)RoadDrive.step(s,{gas:1,brake:0,steer:0,hand:false},1,0,1/75);assert(Number.isFinite(s.forward)&&s.forward>1,id+' acceleration');}
   Drive.update(.016);disposeTree(Game.veh.m);disposeTree(Game.veh.c);
