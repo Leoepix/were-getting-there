@@ -159,7 +159,7 @@ uniform sampler2D ao,shm;uniform mat4 fI,fS;uniform vec3 fC,fD,fSun,fSky;uniform
   },
   /* fog lies in the low ground, thicker early, late and in the wet; sunk or indoors there is none */
   fog() {
-    const f = Post.fin.uniforms, c = W.cam, p = f.fC.value.setFromMatrixPosition(c.matrixWorld), P = f.fP.value, out = W.ug < .5 && !Under() && this.q.d > 0; if (!out) { P.x = 0; return; }
+    const f = Post.fin.uniforms, c = W.cam, p = f.fC.value.setFromMatrixPosition(c.matrixWorld), P = f.fP.value, out = !W.miniScene && W.ug < .5 && !Under() && this.q.d > 0; if (!out) { P.x = 0; return; }
     const lo = 1 - smooth(.12, .5, U.sun.value.y), y = terr(p.x, p.z), wet = W.wetT || 0; P.x = (.00042 + .0007 * lo + .0008 * wet) * (1 - W.ug * 2); P.y = Math.abs(P.y - y) > 40 ? y : lerp(P.y, y, .03);
     f.fI.value.multiplyMatrices(c.matrixWorld, c.projectionMatrixInverse); f.fSun.value.copy(SKY.s).multiplyScalar(SKY.pow * (1 - .75 * wet) * (1 - U.night.value * .7) * .5); f.fSky.value.copy(SKY.h).multiplyScalar(.8);
     const m = W.sunL.shadow; P.w = m.map && W.quality > .45 && SKY.pow > .05 ? this.q.vf || 0 : 0; if (P.w) { f.shm.value = m.map.texture; f.fS.value.copy(m.matrix); }
@@ -220,4 +220,4 @@ const Greeb = {
 { const f = buildWorld; buildWorld = function (c) { f(c); Gfx.init(); }; }
 { const f = updateSky; updateSky = function (dt) { f(dt); if (!Gfx.pm) return; const e = W.scene.environment ? 1 : 0; W.hemi.intensity *= 1 - .5 * e; Gfx.u.uSunP.value.copy(SKY.s).multiplyScalar(SKY.pow * (1 - W.ug)); Gfx.u.uWet8.value = (W.wetT || 0) * (1 - W.ug) * (W.weather === 'snow' ? .3 : 1); Gfx.u.uUg.value = W.ug; }; }
 { const f = updateWorld; updateWorld = function (dt) { f(dt); if (!Gfx.pm) return; Gfx.dt = dt; Gfx.env(); Gfx.look(dt); FX8.life(dt); FX8.o.material.uniforms.h.value = Post.main.height; FX8.flush(); const G = Game.glitch || 0; Post.fin.uniforms.gl.value = G; if (G) Game.glitch = Math.max(0, G - dt * .8); }; }
-{ const f = renderFrame; renderFrame = function () { if (Gfx.pm && Gfx.mir.on && Gfx.q.mir && (W.fr | 0) % 2 === 0) Gfx.mirrorPass(); if (Gfx.pm) { W.cam.updateMatrixWorld(); Gfx.blur(Gfx.dt || .016); Gfx.fog(); } f(); }; }
+{ const f = renderFrame; renderFrame = function () { if (Gfx.pm && !W.miniScene && Gfx.mir.on && Gfx.q.mir && (W.fr | 0) % 2 === 0) Gfx.mirrorPass(); if (Gfx.pm) { W.cam.updateMatrixWorld(); Gfx.blur(Gfx.dt || .016); Gfx.fog(); } f(); }; }
