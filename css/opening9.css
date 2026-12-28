@@ -24,3 +24,7 @@
 /* the mission line used to run off the right edge of a small window, and off a phone held upright altogether */
 @media(max-width:1000px){#mis{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;min-width:0;max-width:min(330px,44vw)}}
 @media(max-width:700px){#mis{left:50%;right:auto;top:calc(var(--st,0px) + 216px);transform:translateX(-50%);width:max-content;max-width:88vw;font-size:17px}}
+/* the recommended song on the Tower's first card */
+#rec9{display:block;width:100%;margin:10px 0;padding:12px 16px;text-align:left;border:2px dashed var(--gold)}
+#rec9.on{border-style:solid;background:rgba(255,210,63,.16)}
+#rec9 b,#rec9 span{display:block}#rec9 b{color:var(--gold)}#rec9 span{font-weight:400;font-size:15px;margin-top:2px}
