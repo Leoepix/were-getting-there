@@ -4,6 +4,16 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+The sandbox. Press O on the street (or Pause, then Sandbox) to put down ramps, walls, trampolines, crates, cones and fuel barrels, take any car or gun, change gravity, show hitboxes, and repair the city. What you build is saved.
+
+One gravity for everything: you, cars, bikes, bodies, wreckage and sparks. Cars are faster, have a boost on Shift (Dodge on a phone), leave the ground properly, and pay a little for air time.
+
+People can be hurt. Everyone on the street has a head, a chest and legs, and it matters which one you hit. One star and the police try to stop you; two or more and officers get out and shoot, and they can kill you.
+
+New guns at Delco Sporting Goods: AK-47, M4A4, Barrett .50 with a scope, and a rocket launcher.
+
+Things break. Cars have a body, a cabin and wheels to hit, and blow up. Trees, poles, hydrants, benches and ordinary buildings come down. Stations, bridges, landmarks and story places only chip, so the game can still be finished.
+
 Play together: a small server puts friends in the same city, on foot or driving, with their names over their heads.
 
 Plays on a phone: its own picture setting, smaller panels, a Pause button, full screen on its side. If the phone is slow the game turns itself down further.

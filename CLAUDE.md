@@ -114,6 +114,13 @@ Known and not done:
 - No human playthrough yet; not tried on a real phone.
 - Atlantic City is a separate scene, not part of the open world.
 
+## Gravity, hitboxes and the sandbox (branch sella-update-2)
+- `js/gravity.js` `Phys`: `Phys.g` is the only gravity (base 13; the sandbox slider scales it). Use `Phys.g`/`Phys.k` for anything new that falls. `Phys.piece(mesh, x, y, z, {...})` throws a loose lump, `Folk.body` a person. Fixed 1/60 s steps, at most five a frame.
+- `js/sandbox.js`: `Hit` (person = head/chest/legs, car = body/cabin/wheels; damage only, walking still uses `COL`), `Folk` (people on the street), `Boom` (explosions, rockets, car wrecks), `Wreck` (breaking the baked city: triangles are dropped from the tile's meshes, and city blocks, which are instanced boxes, are hidden), `Sand`/`PUT` (placeable things and the menu). Test destruction by raycasting for what is still standing, not by the `gone` flag.
+- Only `lot`, `prop` and `car` solids break. `place`, `mark`, `tower`, rails and bridges only chip, so missions can't be locked out. Broken things last until reload or "Repair the city"; placed things are saved in `save.sb`.
+- `js/law.js`: officers on foot and `Law.crime(n, why)`. New cop models: change `Law.mesh`. New traffic cars get hitboxes from `Hit.carParts` by themselves.
+- Known: another player in multiplayer does not see your damage, explosions or placed things, and players can't hurt each other.
+
 ## Working rules
 - Work on a branch and open a pull request; see CONTRIBUTING.md.
 - Never commit photos of real people, reference photos, saves, logs or anything with personal details.
