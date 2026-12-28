@@ -11,6 +11,8 @@ const PhillyBooks = (() => {
     jameo:['A Beat on 52nd','Jameo','Jameo made a rhythm out of a train bell, a basketball bouncing and the clicking of a bicycle. He wrote the rhythm in a notebook because it felt like the whole block was playing together.','At dusk he tapped it on a park bench. A drummer passing by added a second rhythm. Nobody recorded the song; the two of them simply played until the streetlights came on.'],
     leo:['Where the Footpath Ends','Leo','In the Overbrook woods, Leo followed a path that disappeared under leaves. He wondered if all maps were really just suggestions. A small bird landed on a branch over his head.','He turned back before trampling the spring flowers. On the way home he decided that knowing when not to take a shortcut might be wisdom after all.'],
     gabe:['A Seat by the Window','Gabe','Gabe rode toward University City with a bag full of textbooks and an extra sandwich. He offered the sandwich to a tired passenger and talked about how much he liked seeing the city from a moving train.','When the passenger asked if he ever got scared about the future, Gabe smiled. “Of course. But look at that sky.” For a while, they watched the rooftops together.'],
+    trey:['The Sketchbook on the Train','Trey','Trey took his sketchbook from Narberth into town. His first drawing was a commuter who fell asleep with a newspaper folded neatly on his lap; the second was a row of rooftops passing beyond the window.','At the station he traded a sketch for a story from a stranger. By the time he got home he had the beginning of a comic about the journey, not the destination.'],
+    charlie:['A Light in the Woods','Charlie','Charlie left a lantern at the end of the lane one evening. A friend had been trying to find the house and had wandered past the same tree three times. Nobody said much when they finally met.','They sat on the porch with two mugs and watched the last daylight disappear. In the morning Charlie moved the lantern a little closer to the turn, just in case someone else needed it.'],
     bryce:['The Lantern Walk','Bryce','Bryce noticed a porch light had gone out in Bryn Mawr. He took a walk with a spare lantern, checking in with the neighbors instead of assuming something had happened.','The bulb was simply burned out. He helped replace it and stayed for a cup of tea. His notebook gained one line: a neighborhood is people, not patrols.']
   };
   const shelf=(ids)=>{UI.card('<h2>Friends of Philadelphia</h2><p>Original stories from around the city.</p><div class="list">'+ids.map(id=>'<button data-book="'+id+'"><span>'+esc(books[id][0])+'<br><small>'+esc(books[id][1])+'</small></span><em>'+(Game.save.reading?.[id]?'Read':'Open')+'</em></button>').join('')+'</div><button id="books-close">Close</button>');$('books-close').onclick=()=>UI.card(null);$('card').querySelectorAll('[data-book]').forEach(b=>b.onclick=()=>read(b.dataset.book,0,ids));};
@@ -40,9 +42,9 @@ function readingRoom(B,ids,large){
   B.use(0,-d+1.3,1.9,'Browse the Friends collection',()=>PhillyBooks.shelf(ids));g.bx(0,0,-d+.55,3.2,1,.65,'#674e38');B.hit(0,-d+.55,1.6,.325);B.light(0,3.5,-d+3,30);B.exit();
 }
 const cultureLocations=[
- ['parkwaylibrary','Free Library – Parkway Central','Logan Square',[39.9595,-75.1711,/Vine|19th|20th/i],['theo','isaac','leo','gabe'],true],
+ ['parkwaylibrary','Free Library – Parkway Central','Logan Square',[39.9595,-75.1711,/Vine|19th|20th/i],['theo','isaac','leo','gabe','charlie'],true],
  ['fishtownlibrary','Free Library – Fishtown','Fishtown',[39.9732,-75.1309,/Montgomery|Girard|Thompson/i],['dox','jameo','bryce'],false],
- ['headhousebooks','Head House Books','Queen Village',[39.9413,-75.1446,/2nd|South|Bainbridge/i],['luca','lyle','james'],false],
+ ['headhousebooks','Head House Books','Queen Village',[39.9413,-75.1446,/2nd|South|Bainbridge/i],['luca','lyle','james','trey'],false],
  ['westphillybooks','West Philly Book Nook','West Philadelphia',[39.9524,-75.2116,/Walnut|Chestnut|42nd/i],['gabe','jameo','isaac'],false]
 ];
 for(const [id,n,hood,ll,ids,large] of cultureLocations){
