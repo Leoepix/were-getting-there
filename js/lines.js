@@ -48,6 +48,17 @@ class Line {
       for (let pass = 0; pass < 3; pass++) { const B = A.map(p => p.slice()); for (let i = 1; i < n - 1; i++) { const r = Math.min(R0, i, n - 1 - i); let x = 0, z = 0; for (let k = -r; k <= r; k++) { x += A[i + k][0]; z += A[i + k][1]; } B[i][0] = x / (2 * r + 1); B[i][1] = z / (2 * r + 1); } A = B; }
       this.X = new Float32Array(n); this.Z = new Float32Array(n); A.forEach((p, i) => { this.X[i] = p[0]; this.Z[i] = p[1]; }); this.n = n; this.Y = new Float32Array(n).fill(NaN); this.K = new Uint8Array(n).fill(this.street ? 9 : 0); this.dup = new Uint8Array(n); }
     this.st = []; for (const [nm, s] of raw.st) { this.st.push({ name: STN[id] && STN[id][nm] || (STN[id] && id !== 'G' ? nm : niceStop(id, nm)), raw: nm, s: clamp(B ? B.st[this.st.length] : s, 0, this.len), i: this.st.length, line: this, closed: id === 'L' && nm === '11th Street' }); }
+    // Airport Terminal B was absent from the imported stop list. Interpolate its
+    // position along the existing baked track between A and C/D, not off-track.
+    if (id === 'AIR' && !this.st.some(st => /Terminal B$/i.test(st.name))) {
+      const a = this.st.findIndex(st => /Terminal A$/i.test(st.name));
+      const b = this.st[a + 1];
+      if (a >= 0 && b && /Terminals C/i.test(b.name)) {
+        const raw = 'Airport Terminal B';
+        this.st.splice(a + 1, 0, {name:raw,raw,s:lerp(this.st[a].s,b.s,.49),line:this,closed:false});
+        this.st.forEach((st,i)=>st.i=i);
+      }
+    }
     for (const st of this.st) { st.kd = this.kd(st.s); st.under = st.kd === 2; st.curb = this.street && st.kd === 9; }
     if (!B) this.straighten(); for (const st of this.st) { const p = this.pos(st.s); st.x = p.x; st.z = p.z; }
   }

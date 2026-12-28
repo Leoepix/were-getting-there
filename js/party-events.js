@@ -12,7 +12,8 @@ const PartyEvents=(()=>{
   const dev=()=>typeof Dev!=='undefined'&&!!Dev.on;
   const solo=()=>typeof Net==='undefined'||!Net.id;
   const outdoors=()=>Game.mode==='street'&&!Game.space?.interior&&!Home.in&&!(typeof Under==='function'&&Under())&&solo();
-  const busy=()=>!outdoors()||!!(Miss.on||Combat.on||Jobs.j||Snd.combat==='boss'||Snd.score||Snd.beatSession);
+  const inside=()=>typeof Inn!=='undefined'&&Inn.on&&Inn.k==='partyEncounter';
+  const busy=()=>!inside()&&!outdoors()||!!(Miss.on||Combat.on||Jobs.j||Snd.combat==='boss'||Snd.score||Snd.beatSession);
   const paused=()=>!!(UI.open||UI.fading||document.hidden);
   const night=t=>t>=.79||t<.24;
   const point=(L,u,v)=>({x:L.x+Math.cos(L.ry)*u+Math.sin(L.ry)*v,z:L.z-Math.sin(L.ry)*u+Math.cos(L.ry)*v});
@@ -100,6 +101,14 @@ const PartyEvents=(()=>{
           const f=point(L,u,L.d/2+.75);led.position.set(f.x,body.position.y+.37,f.z);led.rotation.y=L.ry;root.add(led);
         }
       }
+      if(e.entry){
+        const p=e.entry,mat=privateMat('#f2d18a',true),m=new T3.Mesh(new T3.BoxGeometry(1.25,.035,.46),mat);
+        m.position.set(p.x,groundY(p.x,p.z,L.y)+.04,p.z);m.rotation.y=p.ry;root.add(m);
+        if(typeof panel==='function'&&typeof signTex==='function'){
+          const sign=panel(signTex('PARTY • ENTER',{bg:'#3a244b',ink:'#fff2ca',center:true,w:512,h:128}),1.65,.45,.8,{double:true});
+          sign.position.set(p.x,L.y+2.65,p.z);sign.rotation.y=p.ry;root.add(sign);
+        }
+      }
       return true;
     }catch(err){disposeTree(root);e.root=null;console.warn('Party scene:',err);return false;}
   }
@@ -184,7 +193,7 @@ const PartyEvents=(()=>{
   }
   function mix(){
     if(!event||busy()||paused()||!Snd.musicVol||index<0){if(desired||level||audio&&!audio.paused)haltAudio();return;}
-    const a=initAudio(),p=spatial(Game.P,event,!!Game.veh),narrative=typeof Voice!=='undefined'&&Voice.busy||typeof Radio!=='undefined'&&Radio.cur||typeof speechSynthesis!=='undefined'&&speechSynthesis.speaking;
+    const a=initAudio(),p=inside()?{gain:1,cutoff:16000,pan:0}:spatial(Game.P,event,!!Game.veh),narrative=typeof Voice!=='undefined'&&Voice.busy||typeof Radio!=='undefined'&&Radio.cur||typeof speechSynthesis!=='undefined'&&speechSynthesis.speaking;
     const g=p.gain*(narrative?.25:1),volume=.8*g*clamp01(Snd.musicVol);
     if(volume<.001){if(desired||level||!a.paused)haltAudio();return;}
     desired=true;initGraph();
@@ -227,19 +236,55 @@ const PartyEvents=(()=>{
       for(const e of candidates(Game.P,k,Tiles,manual)){
         const people=crowdPositions(e);if(!people)continue;
         e.people=people;e.left=defs[k].life;e.discovered=false;
+        e.entry=null;
+        for(const v of [.8,1.4,2.1,3]){const q=point(e.lot,0,e.lot.d/2+v);if(freePoint(q,e.y)&&people.every(p=>dist(p,q)>.7)){e.entry={...q,ry:e.lot.ry};break;}}
+
         if(!build(e))continue;
         event=e;last=e;message='';queue=playlist(k);index=-1;failed=0;nextTrack();dance(e);return true;
       }
     }
     timer=32;if(manual)message='No suitable loaded block nearby. Try another area.';return false;
   }
+  function room(B){
+    const rave=event?.kind==='rave',g=B.g,w=rave?8:4.5,d=rave?18:12,colors=defs[rave?'rave':'house'].colors;
+    B.shell(-w,w,-d,4.5,rave?'#49515c':'#b19281',{dado:'#343640',top:'#ddc9bd'});
+    B.floor(-w,-d,w,0,0,rave?'#535761':'#976e51');B.ceil(-w,-d,w,0,4.5,'#494955');
+    for(const x of [-w+.8,w-.8])for(const z of [-3,-7,-d+2]){
+      g.bx(x,0,z,.7,.5,1.9,'#292a33');B.hit(x,z,.35,.95);
+    }
+    g.bx(0,0,-d+1.15,3.6,1.05,.8,'#252834');B.hit(0,-d+1.15,1.8,.4);
+    for(const x of [-w+1,w-1]){g.bx(x,0,-d+1.1,.75,1.8,.65,'#22232a');B.hit(x,-d+1.1,.375,.325);for(const y of [.5,1.4])g.cyl(x,y,-d+1.55,.25,.08,'#767789',{rx:Math.PI/2});}
+    B.sign(rave?'WAREHOUSE RAVE':'HOUSE PARTY',0,3.7,-d+.2,0,5,.65,{bg:'#262635',ink:'#f4e5ff'});
+    for(let i=0;i<3;i++){const x=(i-1)*w*.65;B.light(x,3.5,-d*.52,22,colors[i]);g.box(x,4.33,-d*.52,1.3,.1,.2,colors[i],{glow:2});}
+    const crowd=rave?16:8;
+    for(let i=0;i<crowd;i++){
+      const x=(i%2?1:-1)*(1.5+(i%4>1?1.2:0)),z=-3-Math.floor(i/2)*(rave?1.55:1.35);
+      const m=B.npc(x,z,i%2?-.8:.8,{pose:i%3?'cheer':'wave',ghost:1,plain:1});
+      const rotation=m.rotation.y,y=m.position.y;let t=i*.75;
+      B.I.tick.push(dt=>{t+=dt*3;m.rotation.y=rotation+Math.sin(t)*.22;m.position.y=y+Math.abs(Math.sin(t))*.12;});
+    }
+    B.use(0,-d+2.3,2,'Talk to the DJ',()=>UI.say('DJ','Stay as long as you like. The party keeps playing inside.'));B.exit();
+  }
+  function enter(){
+    if(!event?.entry||busy()||paused()||typeof Inn==='undefined'||Inn.on||Game.veh||!outdoors())return false;
+    if(dist(Game.P,event.entry)>2.7)return false;
+    const d={n:defs[event.kind].name,hood:event.hood,hi:'Come in and enjoy the music.',aim:'dance or use the <b>EXIT</b> to return to the street.',extra:1,pos:{...event.entry},sky:.9,build:room};
+    Object.defineProperty(INN,'partyEncounter',{value:d,writable:true,configurable:true,enumerable:false});
+    Inn.enter('partyEncounter');event.discovered=true;return true;
+  }
   function stop(){
+    if(inside()){if(!UI.fading)Inn.leave(()=>stop());return;}
     if(!event){message='';return;}
     if(event.root)disposeTree(event.root);event=null;haltAudio(true);
     timer=rand(175,290);message='';
   }
   function tick(dt){
     if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(.15,dt);
+    if(inside()&&event){
+      // Interior coords are deliberately remote from the streamed outdoor lot.
+      // Keep the same playlist and event while a guest is inside.
+      if(paused()){haltAudio();return;}mix();return;
+    }
     if(busy()){if(event)stop();return;}
     if(paused()){if(event)haltAudio();return;}
     clock+=dt;
@@ -256,10 +301,15 @@ const PartyEvents=(()=>{
     return (event?defs[event.kind].name+' · '+event.street+' · '+Math.ceil(event.left)+'s · '+(index>=0?queue[index].title:'No music loaded'):'No encounter active')+
       ' | House tracks: '+catalog('house').length+' · Rave tracks: '+catalog('rave').length+(message?' | '+message:'');
   }
-  return {start,stop,tick,spatial,candidates,crowdPositions,addFiles,importFiles,status,unlock,
+  return {start,stop,tick,enter,spatial,candidates,crowdPositions,addFiles,importFiles,status,unlock,
     get active(){return event;},get audibility(){return level;},get tracks(){return [...local];}};
 })();
 {
+  if(typeof INTER!=='undefined')INTER.push((add,list,mode)=>{
+    const e=PartyEvents.active;
+    if(mode==='street'&&e?.entry&&!Game.veh&&!(typeof Inn!=='undefined'&&Inn.on)&&!Combat.on)
+      add(e.entry.x,e.entry.z,2.5,'Enter '+(e.kind==='rave'?'warehouse rave':'house party'),()=>PartyEvents.enter(),-.5);
+  });
   const step=Game.step;Game.step=function(dt){step.call(this,dt);PartyEvents.tick(dt);};
   const pins=cityPins;cityPins=function(all){
     const a=pins(all),e=PartyEvents.active;if(!e?.discovered)return a;

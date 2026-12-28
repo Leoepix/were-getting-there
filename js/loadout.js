@@ -39,7 +39,7 @@ const Loadout = {
   },
   overview() {
     const s = Game.save, t = s.stats, w = Game.arms()[Game.wpn];
-    const bars = [['Health', Math.ceil(s.hp), Game.maxHp()], ['Stamps', Game.count(), HUBS.length],
+    const bars = [['Health', Math.ceil(s.hp), Game.maxHp()], ['Friends', Object.keys(FRIENDS).filter(id => s.q?.[id] >= 99).length, Object.keys(FRIENDS).length],
       ['Photos', Object.keys(s.photos).length, SIGHTS.length]];
     return `<section id="overview"><header>Player overview <b>$${Math.floor(s.cash).toLocaleString()}</b></header>
       <div class="profile">${this.icon(w)}<strong>${this.name(w)}</strong> ${this.ammo(w)}</div>

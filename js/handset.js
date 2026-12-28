@@ -96,7 +96,7 @@ const Handset = (() => {
       <div class="phone-stats">Level ${Levels.progress().level}<b>$${Math.floor(S.cash).toLocaleString()}</b></div>
       <nav aria-label="Apps">${apps.map(([k,label,,off],i) => `<button data-app="${k}" ${off ? 'disabled' : ''}>
         <svg viewBox="0 0 24 24" aria-hidden="true" style="--app:${['#167e72','#4164be','#b12c5d','#793eab','#246b96','#b45424'][i%6]}"><path d="${icons[k]}"/></svg>${label}</button>`).join('')}</nav>
-      <footer>${Game.count()} / ${HUBS.length} stamps · ${Object.keys(S.photos).length} photos</footer></article>`);
+      <footer>${PassportProgress.count(S)} stamps · ${Object.keys(S.photos).length} photos</footer></article>`);
     $('signal').textContent = StreetApps.rider() + ' · ' + (Net.id ? Net.room : 'Philadelphia');
     $('apps-close').onclick = back;
     $('handset').querySelectorAll('[data-app]').forEach((el, i) => el.onclick = apps[i][2]);

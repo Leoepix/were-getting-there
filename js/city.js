@@ -193,6 +193,45 @@ function realLots(T) {
 const inPark = (x, z) => isPark(x, z);
 /* the tracks are wider where a station is, so a house the map has beside them may not fit */
 function lotOnRail(L) { const c = Math.cos(L.ry), s = Math.sin(L.ry), y = terr(L.x, L.z); for (const u of [-.5, 0, .5]) for (const v of [-.5, 0, .5]) { const a = u * L.w, b = v * L.d; if (Fix.onRail(L.x + c * a + s * b, L.z - s * a + c * b, y - 1, y + L.h, null, .35)) return true; } return false; }
+/* Deterministic small woodland loops in existing mapped green space.
+   The original city lot and street data are never changed. */
+function forestPatch(T){
+  const clear=(x,z,pad=1)=>isPark(x,z)&&!isWater(x,z)&&!keepNear(x,z)&&!overCut(x,z,pad+1)&&!inTheWay(x,z,pad+2,pad+4)&&!Route.hit(x,z,pad+1)&&!solidAt(x,z,pad);
+  const R=new RNG(T.i*127003+T.j*9719+1907),cx=(T.i+.5)*TILE,cz=(T.j+.5)*TILE;
+  const candidates=[[cx,cz],[cx-22,cz-20],[cx+22,cz-20],[cx-22,cz+20],[cx+22,cz+20]];
+  let trail=null;
+  for(const [x,z] of candidates){
+    if(!clear(x,z,2))continue;
+    const r=R.r(15,21),pts=[];
+    for(let i=0;i<24;i++){const a=i/24*Math.PI*2,rr=r+2*Math.sin(3*a+T.i)+1.5*Math.cos(2*a+T.j);pts.push({x:x+Math.cos(a)*rr,z:z+Math.sin(a)*rr,dx:Math.cos(a),dz:Math.sin(a)});}
+    const safe=pts.every((p,i)=>{
+      const q=pts[(i+1)%pts.length],n=Math.ceil(Math.hypot(q.x-p.x,q.z-p.z)/1.4);
+      for(let k=0;k<=n;k++){const t=k/n,a=lerp(p.x,q.x,t),b=lerp(p.z,q.z,t);if(!clear(a,b,2.3)||Math.abs(terr(a,b)-terr(p.x,p.z))>Math.hypot(a-p.x,b-p.z)*.35+.15)return false;}
+      return true;
+    });
+    if(safe){trail=pts;break;}
+  }
+  const distance=(x,z)=>!trail?Infinity:Math.min(...trail.map((p,i)=>{const q=trail[(i+1)%trail.length],dx=q.x-p.x,dz=q.z-p.z,t=clamp(((x-p.x)*dx+(z-p.z)*dz)/(dx*dx+dz*dz||1));return Math.hypot(x-p.x-dx*t,z-p.z-dz*t);}));
+  T.paths=trail?[trail]:[];
+  if(trail)T.trees=T.trees.filter(t=>distance(t[0],t[1])>2.6+t[2]*.2);
+  // Bounded extra canopy: dense enough to feel wooded but cheap enough to stream.
+  let added=0;
+  for(let i=0;i<100&&added<32;i++){
+    const x=cx+R.r(-TILE*.38,TILE*.38),z=cz+R.r(-TILE*.38,TILE*.38),sz=R.r(1.8,3.2);
+    if(!clear(x,z,sz*1.2)||distance(x,z)<3+sz*.25||T.trees.some(t=>Math.hypot(x-t[0],z-t[1])<3.2+(sz+t[2])*.35))continue;
+    T.trees.push([x,z,sz,R.i(0,8)]);added++;
+  }
+}
+function renderForestPaths(G,T){
+  for(const trail of T.paths||[]){
+    const g=new GB();
+    for(let i=0;i<trail.length;i++){
+      const p=trail[i],q=trail[(i+1)%trail.length],edge=(v,side)=>[v.x+v.dx*side*.9,0,v.z+v.dz*side*.9];
+      drape(g,edge(p,-1),edge(q,-1),edge(q,1),edge(p,1),.085,'#ab9475',0);
+    }
+    if(g.p.length)G.add(g.mesh(undefined,false));
+  }
+}
 function planTile(i, j) { // decide every lot once; geometry layers are made from this plan
   const T = { i, j, lots: [], rng: TR.get(tkey(i, j)) || [], x: [], trees: [], cars: [], lamps: [], poles: [], mur: [] }, R = new RNG(i * 7919 + j * 104729 + 77), cx = (i + .5) * TILE, cz = (j + .5) * TILE;
   for (const [ri, s0, s1] of T.rng) {
@@ -241,6 +280,7 @@ function planTile(i, j) { // decide every lot once; geometry layers are made fro
     const o = addCol(c[0], c[1], shape?.w || .85, shape?.L || 2.1, c[2], 'car');
     o.vehicle = { k, parked: c }; T.colO.push(o);
   }
+  if(!planTile.raw)forestPatch(T);
   // trunks, lamp posts and poles are solid too, and nothing grows through a wall
   T.trees = T.trees.filter(t => { if (NOTREE.some(n => Math.hypot(n[0] - t[0], n[1] - t[1]) < n[2]) || inTheWay(t[0], t[1], .55 + t[2] * .085, 1.4 + t[2] * .5) || Route.hit(t[0], t[1], .3 + t[2] * 1.05) || Fix.onRail && Fix.G && (y => Fix.onRail(t[0], t[1], y, y + 7 * t[2], null, t[2] * 1.1))(terr(t[0], t[1]))) return false; const o = solidAt(t[0], t[1], .35); return !o || o.tag === 'prop'; }); T.lamps = T.lamps.filter(l => !inTheWay(l[0], l[1], .2, 1.5) && !Route.hit(l[0], l[1], .15)); for (const t of T.trees) { const r = .1 + t[2] * .085; T.colO.push(addCol(t[0], t[1], r, r, 0, 'prop')); } for (const l of T.lamps) T.colO.push(addCol(l[0], l[1], .08, .08, 0, 'prop')); T.poles = T.poles.filter(([ri, s]) => { ROADS[ri].pos(s, ROADS[ri].w + .55, _tr); return !inTheWay(_tr.x, _tr.z, .3, 1.5) && !Route.hit(_tr.x, _tr.z, .2); }).filter(([ri, s]) => !ROADS[ri].lifted(s) && !ROADS[ri].lifted(Math.min(s + 24, ROADS[ri].len))); deckRails(T); hwRails(T); for (const [ri, s] of T.poles) { const p = ROADS[ri].pos(s, ROADS[ri].w + .55); if (!isWater(p.x, p.z)) T.colO.push(addCol(p.x, p.z, .13, .13, 0, 'prop')); }
   return T;
@@ -282,7 +322,7 @@ function noPark(x, z) {
   return false;
 }
 function layer0(T) { // seen from afar: buildings and asphalt
-  const G = new T3.Group(), b = new Batch(), g = duo(), br = new GB(); groundTile(T, G);
+  const G = new T3.Group(), b = new Batch(), g = duo(), br = new GB(); groundTile(T, G); renderForestPaths(G,T);
   for (const L of T.lots) { if (L.k !== 'house' && L.k !== 'civic') b.box(L.x, L.y + .02, L.z, L.w, L.h, L.d, L.ry, L.c, L.st, L.q !== undefined ? L.q % 91 + L.n : L.s % 90, 1, .55, L.fd); }
   b.build(G); for (const [ri, s0, s1] of T.rng) { const r = ROADS[ri]; if (r.bfb) continue; roadStrip(g, r, s0 - .3, s1 + .3, -r.w, r.w, .05, r.c === 0 ? '#3d3e42' : r.c === 5 ? '#37373b' : '#323338'); if (r.c && !r.xt) for (const e of [0, 1]) if (e ? s1 >= r.len : s0 <= 0) roadCap(g, r, e, r.w, .05, r.c === 5 ? '#37373b' : '#323338'); if (r.c === 0) hwWorks(br, r, s0, s1); else { if (r.K) roadWorks(br, r, s0, s1); overBridge(br, r, s0, s1); } }
   T.h0 = housesMesh(T.lots, 0); T.t0 = treesMesh(T.trees, 2); for (const m of [T.h0, T.t0]) if (m) G.add(m); flatMesh(G, g, FLAT.b, FLAT.db, 3); if (br.p.length) G.add(br.mesh()); return G;

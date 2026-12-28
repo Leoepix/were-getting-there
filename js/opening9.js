@@ -1,5 +1,5 @@
 /* opening9.js: how a new game begins.
-   Open9 is the opening film: eight shots of the real city, no recorded video, about forty-five seconds, skippable at any moment. It borrows the title screen's mode, so nothing else in the game runs under it.
+   Open9 is the opening film: eleven shots of the real city, no recorded video, skippable at any moment. It borrows the title screen's mode, so nothing else in the game runs under it.
      Each shot lasts as long as what is said in it. While one is on screen the next place is built a little per frame (`ahead`), so a cut has nothing left to do.
      Bed9 is the song under it: one of the radio's own, muffled, opening up, and gone when he speaks.
    Learn is the first mission, "First stop": walk, throw, stamp, ride. It teaches one thing at a time, survives a reload and can be turned down. Dolores talks while you walk.
@@ -62,9 +62,16 @@ const Bed9 = {
   },
   set(v, hz, k = .15) { const n = this.n, t = Snd.ctx.currentTime; n.g.gain.setTargetAtTime(v * Snd.musicVol, t, k); n.f.frequency.setTargetAtTime(hz, t, .2); n.f2.frequency.setTargetAtTime(hz * 1.3, t, .2); },
   /* speech always wins: the song drops to about a third under a line */
-  update() { if (!this.n) return; const u = clamp((performance.now() - this.t0) / 1000 / this.len), q = Voice.busy ? .36 : 1; if (this.st === 1) this.set((.5 + u * .75) * q, 230 * Math.pow(6.5, u * u)); else if (this.st === 3) this.set(.55 * q, 480); },
+  update() { if (!this.n) return; const u = clamp((performance.now() - this.t0) / 1000 / this.len), q = Voice.busy ? .36 : 1; if (this.st === 1) this.set((.5 + u * .75) * q, 230 * Math.pow(6.5, u * u)); else if (this.st === 3) {
+      const v=clamp((performance.now()-this.backAt)/4000),e=v*v*(3-2*v);
+      this.set((.55+.45*e)*q,480*Math.pow(18000/480,e));
+    } else if(this.st===4){
+      const v=clamp((performance.now()-this.fadeAt)/1000/this.fadeLen);
+      this.set(.85*(1-v)*(1-v)*q,18000,.25);
+    } },
   cut() { if (!this.n) return; this.st = 2; this.n.g.gain.cancelScheduledValues(0); this.n.g.gain.setTargetAtTime(0, Snd.ctx.currentTime, .012); setTimeout(() => { if (this.st === 2 && this.a) this.a.pause(); }, 200); },
-  back() { if (!this.n) return; this.st = 3; const p = this.a.play(); if (p) p.catch(() => { }); },
+  back() { if (!this.n) return; this.st = 3; this.backAt=performance.now(); const p = this.a.play(); if (p) p.catch(() => { }); },
+  fade(len) { if (this.n) { this.st=4; this.fadeAt=performance.now(); this.fadeLen=Math.max(1,len); } },
   end() { if (!this.n) return; const n = this.n, a = this.a; this.n = this.a = null; this.st = 0; n.g.gain.cancelScheduledValues(0); n.g.gain.setTargetAtTime(0, Snd.ctx.currentTime, .9); setTimeout(() => { a.pause(); a.removeAttribute('src'); a.load(); n.g.disconnect(); }, 4500); },
   kill() { if (this.a) this.a.pause(); if (this.n) this.n.g.disconnect(); this.a = this.n = null; this.st = 0; }
 };
@@ -85,6 +92,11 @@ const mid9 = f => (u, o, dt) => f(u * u * (3 - 2 * u), o, dt);
 const NAME9 = { dolores: 'DOLORES', grid: 'UNKNOWN SIGNAL', theo: 'SOMEBODY IN FAIRMOUNT', jameo: 'SOMEBODY ON 52ND STREET', isaac: 'SOMEBODY ON BROAD STREET' };
 /* the jam: where the third shot looks */
 const JAM9 = () => { const [ax, az] = geoXZ(39.9405, -75.1668), q = roadAt(ax, az, 60); return { r: q.r, s: clamp(q.s, 30, q.r.len - 60) }; };
+/* The new montage uses existing world geometry, not video or a new soundtrack. */
+function scenic9(lat,lon,from,to,look,day,start=false){
+  const point=(a)=>{const [x,z]=geoXZ(lat,lon);return V3(x+a[0],Math.max(terr(x+a[0],z+a[2])+a[1],a[1]),z+a[2]);};
+  return {d:5.5,say:[],at:()=>point(from),in(){W.day=day;if(start)Bed9.back();},cam:mid9(u=>[point(from).lerp(point(to),u),point(look),50])};
+}
 /* d: at least this long. at: where the camera will be, asked while the shot before it plays. dark: seconds to come up from black; every other cut is straight */
 const SHOTS9 = [
   { d: 6.5, dark: 1.1, t0: .9, at: () => LN.L.pos(612, -9), say: [['dolores', 'Used to be, you’d wait six minutes for the El. Now everything’s late. Everywhere, all at once.']], in(o) { W.day = .34; Game.T.s = 556; Game.T.v = 17; o.h = 0; }, cam(u, o, dt) { const T = Game.T, l = LN.L; T.v = Math.max(0, T.v - dt * (u > .16 ? 7.5 : 1)); T.s += T.v * dt; placeTrain(T); if (T.v < 9 && !o.h) { o.h = 1; Snd.play('horn'); Snd.nz(1.5, 2600, { v: .1, to: 900, q: 6 }); } const p = l.pos(612, -9), q = l.pos(T.s + 4, 0); return [V3(p.x, l.y(612) + 5.2 - u * .8, p.z), V3(q.x, l.y(T.s) + 1.9, q.z), 48]; } },
@@ -99,8 +111,12 @@ const SHOTS9 = [
   { d: 3.1, t0: .1, at: () => FILM9.spot('isaac'), say: [['dolores', 'And him? He saw it comin’.'], ['isaac', 'She’s late. She is NEVER late.']], in(o) { FILM9.who(o, 'isaac', .38); o.h = 0; }, cam: (u, o) => { o.m.rotation.y = o.F.ry + Math.sin(clamp(o.t / 1.2) * Math.PI) * .7; if (o.t > 1.7 && !o.h) { o.h = 1; Snd.play('shutter'); Game.flash = .5; } return FILM9.round(u, o, .3, .75, 2.5, 3.3); } },
   { d: 7.5, dark: .9, t0: 1.7, tail: 1.2, at: () => V3(-9.8, 3.4, 60), say: [['grid', 'Good evening, Philadelphia. You are going nowhere.']], in(o) { W.day = .93; const m = FILM9.shape(); m.scale.setScalar(4.4); m.rotation.y = .12; o.m = m; o.G.add(m); Bed9.cut(); Snd.play('boom'); Snd.tone(41, 6, { v: .26, type: 'sawtooth', to: 30 }); o.al = 0; },
     cam(u, o) { const e = 1 - Math.pow(1 - u, 2); o.m.position.set(-17, lerp(-46, 4, e) + Math.sin(o.t * 1.3) * .4, -44); if (o.t > o.d - 1.5 && !o.al) { o.al = 1; Game.glitch = 1; Snd.play('alarm'); } return [V3(-9.8 + u, 3.4 + u * 2, 60), V3(-5, lerp(15, 29, e), 0), 58]; } },
+  /* Gridlock's threat gives way to Philadelphia in full color and sound. */
+  scenic9(39.9524,-75.1636,[-175,92,95],[-100,75,125],[0,28,0],.35,true), // skyline and City Hall
+  scenic9(39.9656,-75.1810,[-95,75,125],[-18,52,115],[10,18,-10],.39), // Schuylkill and Art Museum
+  scenic9(39.9535,-75.1395,[100,80,105],[55,56,30],[-180,22,5],.42), // river and the skyline
   /* ends on the exact spot, and the exact view, the player starts with */
-  { d: 6.5, dark: .5, t0: .5, at() { const a = L2W(HUBS[0].P, 5, 11.5); return V3(a.x, groundY(a.x, a.z) + 5.5, a.z); }, say: [['dolores', 'This here’s a Passport to Philly. Thirty stops. Nobody’s ever filled one. Come find me, hon.']], in(o) { W.day = o.day; Bed9.back(); const P = HUBS[0].P, a = L2W(P, 5, 11.5), b = L2W(P, 0, 0), y = groundY(P.x, P.z), [x, z, yaw] = Learn.start9(), q = { x, z }; collide(q, .4); const e = V3(q.x, groundY(q.x, q.z) + 1.62, q.z), n = 14, c = Math.cos(.1); o.a = V3(a.x, y + 5.5, a.z); o.b = V3(b.x, y + 5, b.z); o.e = e; o.f = V3(e.x - Math.sin(yaw) * c * n, e.y + Math.sin(.1) * n, e.z - Math.cos(yaw) * c * n); o.c = 0; Learn.dolores(); }, cam(u, o) { if (o.t > 1 && !o.c) { o.c = 1; Open9.card('We’re Getting There', 'All of Philadelphia. Eventually.'); Snd.play('chime'); } if (u > .62 && o.c === 1) { o.c = 2; Open9.card(); } const k = clamp((u - .3) / .7), e = k * k * (3 - 2 * k), v = clamp(e * 1.15); return [o.a.clone().lerp(o.e, e), o.b.clone().lerp(o.f, v), lerp(50, 72, e)]; } }
+  { d: 6.5, dark: .5, t0: .5, at() { const a = L2W(HUBS[0].P, 5, 11.5); return V3(a.x, groundY(a.x, a.z) + 5.5, a.z); }, say: [['dolores', 'This here’s a Passport to Philly. Thirty stops. Nobody’s ever filled one. Come find me, hon.']], in(o) { W.day = o.day; Bed9.fade(o.d); const P = HUBS[0].P, a = L2W(P, 5, 11.5), b = L2W(P, 0, 0), y = groundY(P.x, P.z), [x, z, yaw] = Learn.start9(), q = { x, z }; collide(q, .4); const e = V3(q.x, groundY(q.x, q.z) + 1.62, q.z), n = 14, c = Math.cos(.1); o.a = V3(a.x, y + 5.5, a.z); o.b = V3(b.x, y + 5, b.z); o.e = e; o.f = V3(e.x - Math.sin(yaw) * c * n, e.y + Math.sin(.1) * n, e.z - Math.cos(yaw) * c * n); o.c = 0; Learn.dolores(); }, cam(u, o) { if (o.t > 1 && !o.c) { o.c = 1; Open9.card('We’re Getting There', 'All of Philadelphia. Eventually.'); Snd.play('chime'); } if (u > .62 && o.c === 1) { o.c = 2; Open9.card(); } const k = clamp((u - .3) / .7), e = k * k * (3 - 2 * k), v = clamp(e * 1.15); return [o.a.clone().lerp(o.e, e), o.b.clone().lerp(o.f, v), lerp(50, 72, e)]; } }
 ];
 /* the shot he turns up in */
 const CUT9 = SHOTS9.findIndex(s => s.say.some(l => l[0] === 'grid'));
