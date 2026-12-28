@@ -2,6 +2,12 @@
 
 Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
+## Next
+
+Plays on a phone: its own picture setting, smaller panels, a Pause button, full screen on its side. If the phone is slow the game turns itself down further.
+
+A more realistic look everywhere: weathered walls, slab pavements, patched streets and worn paint, windows that mirror the block opposite, light rippling in the shallows, haze and shafts of sun, and land coloured from a real aerial photo.
+
 ## Version 8.5
 
 Come on in. Twelve famous buildings have doors that open, marked with a house on the map: City Hall (take the tower elevator to the deck), Reading Terminal Market, 30th Street Station, the Wanamaker Building, the Art Museum, Independence Hall, the Franklin Institute and its Giant Heart, Eastern State Penitentiary, King of Prussia mall, McGillin's, Ralph's and Dalessandro's.
