@@ -50,6 +50,13 @@ const MapV = {
     });
   },
   whole() { this.k = this.min; this.keep(); }, me(k) { const p = Game.mapPos(); this.x = p.x; this.z = p.z; if (k) this.k = k * this.d; this.keep(); },
+  resizeCanvas(){
+    const c=this.c;if(!c||!c.isConnected)return;
+    const d=this.d||1,w=Math.round(c.parentNode.clientWidth*d),h=Math.round(c.parentNode.clientHeight*d);
+    if(w<2||h<2||w===c.width&&h===c.height)return;
+    c.width=w;c.height=h;this.min=Math.min(w/14000,h/11500)*1.05;
+    this.k=clamp(this.k,this.min,9*d);this.draw();
+  },
   open() {
     if (!this.S) this.build(); const c = this.c = $('mapc'), d = this.d = Math.min(2, devicePixelRatio || 1), W0 = c.parentNode; c.width = W0.clientWidth * d; c.height = W0.clientHeight * d; this.min = Math.min(c.width / 14000, c.height / 11500) * 1.05; if (!this.k) this.me(.32); this.k = clamp(this.k, this.min, 9 * d);
     const hb = UI.sel && HUBS.find(h => h.id === UI.sel); if (hb && UI.sel !== this.was) { const p = hb.pos || hb.st.line.pos(hb.st.s); this.x = p.x; this.z = p.z; this.k = Math.max(this.k, .7 * d); this.pick = { t: 'hub', o: hb, x: p.x, z: p.z }; } this.was = UI.sel;
@@ -60,6 +67,13 @@ const MapV = {
     c.onpointermove = e => { const o = F.get(e.pointerId); if (!o) return; const p = at(e); mv += Math.hypot(p[0] - o[0], p[1] - o[1]); if (F.size === 1) { if (mv > 5 * d) { this.x -= (p[0] - o[0]) / this.k; this.z -= (p[1] - o[1]) / this.k; c.style.cursor = 'grabbing'; this.keep(); } F.set(e.pointerId, p); } else { const m0 = [...F.values()], a0 = (m0[0][0] + m0[1][0]) / 2, b0 = (m0[0][1] + m0[1][1]) / 2; F.set(e.pointerId, p); const m = [...F.values()], a = (m[0][0] + m[1][0]) / 2, b = (m[0][1] + m[1][1]) / 2, g = Math.hypot(m[0][0] - m[1][0], m[0][1] - m[1][1]); this.x -= (a - a0) / this.k; this.z -= (b - b0) / this.k; if (gap > 4) this.zoom(g / gap, a, b); gap = g; this.keep(); } };
     const up = e => { const p = F.get(e.pointerId); F.delete(e.pointerId); c.style.cursor = ''; if (p && e.type === 'pointerup' && mv <= 5 * d) this.tap(p[0], p[1]); }; c.onpointerup = up; c.onpointercancel = up; c.ondblclick = e => this.zoom(2, ...at(e));
     this.info(); this.draw();
+    // A monitor resize, browser zoom or passport sidebar reflow changes the
+    // canvas CSS size; rebuild the backing pixels and picking coordinates too.
+    this.observer?.disconnect();
+    if(typeof ResizeObserver!=='undefined'){
+      this.observer=new ResizeObserver(()=>{if(!c.isConnected){this.observer?.disconnect();return;}if(this.c===c)this.resizeCanvas();});
+      this.observer.observe(W0);
+    }
   },
   key(k) { const s = 90 * this.d / this.k; if (k === '=' || k === '+') this.zoom(1.4); else if (k === '-' || k === '_') this.zoom(1 / 1.4); else if (k === 'arrowleft' || k === 'a') this.x -= s; else if (k === 'arrowright' || k === 'd') this.x += s; else if (k === 'arrowup' || k === 'w') this.z -= s; else if (k === 'arrowdown' || k === 's') this.z += s; else return false; this.keep(); return true; },
   tap(x, y) {

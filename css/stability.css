@@ -1,0 +1,31 @@
+/* Fit the world UI to the usable viewport without changing game scale. */
+#pass .book { min-width:0; min-height:0; max-height:100%; }
+#pass .book > header { flex:0 1 auto; min-width:0; overflow:auto; max-height:40dvh; }
+#pass .book nav { min-width:0; }
+#pass .body { min-width:0; min-height:0; }
+#mapinfo { min-width:0; min-height:0; overflow-wrap:anywhere; }
+#mapc { display:block; }
+#card .sheet { box-sizing:border-box; min-width:0; max-width:100%; overflow-wrap:anywhere; }
+#talk { max-height:65dvh; overflow:auto; }
+#cab { max-width:calc(100vw - 24px); flex-wrap:wrap; justify-content:center; white-space:normal; }
+#takeover-hud { max-width:90vw; box-sizing:border-box; }
+@media (max-width:900px) {
+  #pass .body.map { grid-template-rows:minmax(100px,1fr) minmax(0, min(30dvh,220px)); }
+  #pass #mapinfo { padding:10px 14px; }
+  #pass .book header { gap:6px; padding:8px 10px; }
+  #pass .book nav button { padding:6px 9px; min-height:32px; }
+}
+@media (max-height:650px) {
+  #pass { padding:8px; }
+  #pass .book header { gap:6px; padding:6px 10px; }
+  #pass .book h2 { font-size:24px; }
+  #pass .book nav button { min-height:30px; padding:5px 8px; }
+  #pass #mapinfo { padding:10px; }
+  #talk { bottom:12px; }
+  #cab { bottom:42px; }
+}
+@media (max-width:520px) {
+  #pass .book header { max-height:38dvh; }
+  #vitals { min-width:0; max-width:calc(100vw - 24px); }
+  #devp { width:min(420px,90vw); }
+}

@@ -49,16 +49,28 @@ const Takeovers = (() => {
     }
     // Build two to three rings of spectators. Leave open approaches, and never
     // put a spectator inside a wall, a cut, or the active driving circle.
+    // Reserve two paved bays and their approach corridors before placing spectators.
+    const bays=[];
+    for(let j=0;j<16&&bays.length<2;j++){
+      const a=j*TA/16, R=r+5.2,x=e.x+Math.cos(a)*R,z=e.z+Math.sin(a)*R;
+      const q=roadAt(x,z,9);
+      if(!q||q.d>q.r.w-1.25||!clearAt(x,z,y,2.35)||bays.some(b=>dist(b,{x,z})<8))continue;
+      let safe=true;
+      for(let u=r*.46;u<=R;u+=.8){const X=e.x+Math.cos(a)*u,Z=e.z+Math.sin(a)*u;
+        if(!clearAt(X,Z,y,1.35)){safe=false;break;}}
+      if(safe)bays.push({x,z,a});
+    }
+    if(bays.length<2)return null;
     const people=[];
     for(let ring=0;ring<4&&people.length<COUNT;ring++){
       const R=r+3.6+ring*1.25,N=64;
       for(let j=0;j<N&&people.length<COUNT;j++){
         const a=(j*TA/N+ring*.055),x=e.x+Math.cos(a)*R,z=e.z+Math.sin(a)*R;
-        if(Math.abs(Math.sin(a*2))<.11||!clearAt(x,z,y,.32)||people.some(p=>Math.hypot(p.x-x,p.z-z)<.66))continue;
+        if(bays.some(b=>Math.abs(Math.sin(a-b.a))*R<2.5&&Math.cos(a-b.a)>0)||Math.abs(Math.sin(a*2))<.11||!clearAt(x,z,y,.32)||people.some(p=>Math.hypot(p.x-x,p.z-z)<.66))continue;
         people.push({x,z,y:groundY(x,z,y),a,seed:j+ring*N});
       }
     }
-    return people.length===COUNT?{y,people}:null;
+    return people.length===COUNT?{y,people,bays}:null;
   }
   function makeSpectators(e,people){
     const buckets=Array.from({length:8},()=>[]);
@@ -103,26 +115,51 @@ const Takeovers = (() => {
       e.crowd=makeSpectators(e,v.people);e.cars=[];
       const ids=styles.filter(id=>MOTORS[id]&&CGEO[MOTORS[id].k]);if(!ids.length)throw Error('No stunt vehicles');
       for(let i=0;i<2;i++){const id=ids[Math.floor(Math.random()*ids.length)],d=MOTORS[id];
-        const m=RealFleet.D[id]?RealFleet.driving(id,d.cols[i%d.cols.length]):motorMesh(id,d.cols[i%d.cols.length]);m.visible=false;e.root.add(m);e.cars.push({id,m});}
+        const m=RealFleet.D[id]?RealFleet.driving(id,d.cols[i%d.cols.length]):motorMesh(id,d.cols[i%d.cols.length]);const bay=v.bays[i];m.visible=true;m.position.set(bay.x,groundY(bay.x,bay.z,e.y)+.055,bay.z);m.rotation.y=bay.a-Math.PI/2;
+        const c={id,m,bay,vehicle:d.k};e.root.add(m);e.cars.push(c);
+        if(typeof Contact!=='undefined')Contact.runners.add(c);}
       const g=new GB(),R=e.radius;
       // Low, amber perimeter dashes and dark tyre marks on the road.
       for(let i=0;i<32;i++){const a=i*TA/32,x=e.x+Math.cos(a)*R,z=e.z+Math.sin(a)*R,y=groundY(x,z,e.y);
         g.box(x,y+.034,z,.40,.025,.10,'#d9a450',{ry:-a-Math.PI/2,glow:.4});
         for(const r of [R*.53,R*.69]){const px=e.x+Math.cos(a)*r,pz=e.z+Math.sin(a)*r;g.box(px,groundY(px,pz,e.y)+.025,pz,.35,.012,.12,'#242225',{ry:-a-Math.PI/2});}}
       e.root.add(g.mesh(MAT.vc,false));e.active=true;return true;
-    }catch(err){disposeTree(e.root);e.root=null;console.warn('Takeover scene:',err);return false;}
+    }catch(err){if(typeof Contact!=='undefined')for(const c of e.cars||[])Contact.runners.delete(c);disposeTree(e.root);e.root=null;console.warn('Takeover scene:',err);return false;}
+  }
+  function moveCar(e,c,target,dt,P,speed,spin=0){
+    const m=c.m,p=m.position,dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);
+    m.visible=true;
+    if(d<.05)return false;
+    const step=Math.min(d,dt*speed),x=p.x+dx/d*step,z=p.z+dz/d*step;
+    // Never teleport a stunt vehicle or drive it through the player, another
+    // car, a wall or a drop. Hold position if there is no safe escape path.
+    const near={x,z};
+    if(!clearAt(x,z,e.y,1.25)||dist(P,near)<(Game.veh?4.4:2.8)||
+       e.cars.some(o=>o!==c&&dist(o.m.position,near)<4.4)||
+       Cars.a.some(o=>o.r&&o.f>.4&&dist(o,near)<4.4))return false;
+    const h=Math.atan2(-dx,-dz)+spin;
+    m.position.set(x,groundY(x,z,e.y)+.055,z);m.rotation.y=h;m.rotation.z=spin*.08;
+    for(const w of m.userData.roadWheels||[]){w.pivot.rotation.y=w.front?spin*.55:0;w.spin.rotation.x-=dt*(spin?26:7);}
+    return true;
   }
   function stunt(e,dt,P){
-    const occupied=dist(P,e)<e.radius+1.8||Cars.a.some(c=>c.r&&c.f>.4&&dist(c,e)<e.radius+2); // leave the stunt circle to the player
-    const turn=Math.floor(e.live/13)%2,t=e.live%13,car=e.cars[turn],burn=t>9.5;
-    for(const c of e.cars)c.m.visible=c===car&&!occupied;
-    if(occupied)return;
-    const a=(e.live-t+Math.min(t,9.5))*1.24,rr=e.radius*.46,x=e.x+Math.cos(a)*rr,z=e.z+Math.sin(a)*rr;
-    const h=Math.PI-a-.55, m=car.m;
-    m.position.set(x,groundY(x,z,e.y)+.055,z);m.rotation.set(0,h,Math.sin(a)*.07);
-    for(const w of m.userData.roadWheels||[]){w.pivot.rotation.y=w.front?.39:0;w.spin.rotation.x-=dt*(w.front?9:burn?45:26);}
+    const occupied=dist(P,e)<e.radius+1.8||Cars.a.some(c=>c.r&&c.f>.4&&dist(c,e)<e.radius+2);
+    const turn=Math.floor(e.live/13)%2,car=e.cars[turn],other=e.cars[1-turn];
+    moveCar(e,other,other.bay,dt,P,3.5);
+    if(occupied||dist(other.m.position,other.bay)>.55){
+      moveCar(e,car,car.bay,dt,P,3.5);return;
+    }
+    const rr=e.radius*.46;
+    // Drive into the circle from a fixed approach, then advance the orbit only
+    // while the car is actually moving. A blocked frame cannot skip its pose.
+    const p=car.m.position;
+    if(dist(p,e)>rr+.5){car.angle=Math.atan2(p.z-e.z,p.x-e.x);moveCar(e,car,{x:e.x+Math.cos(car.angle)*rr,z:e.z+Math.sin(car.angle)*rr},dt,P,4);return;}
+    const a=(car.angle??Math.atan2(p.z-e.z,p.x-e.x))+dt*1.24;
+    const x=e.x+Math.cos(a)*rr,z=e.z+Math.sin(a)*rr;
+    if(!moveCar(e,car,{x,z},dt,P,5,.55))return;
+    car.angle=a;const h=car.m.rotation.y,m=car.m;
     if((e.smoke=(e.smoke||0)-dt)<=0){e.smoke=.075;
-      for(const k of [-1,1])FX8.emit(2,V3(x+Math.sin(h)*1.35+Math.cos(h)*k*.77,m.position.y+.24,z+Math.cos(h)*1.35-Math.sin(h)*k*.77),{k:1,c:'#bfc1c5',life:1.05,s:.36,sp:.65,g:-.22});
+      for(const k of [-1,1])FX8.emit(2,V3(m.position.x+Math.sin(h)*1.35+Math.cos(h)*k*.77,m.position.y+.24,m.position.z+Math.cos(h)*1.35-Math.sin(h)*k*.77),{k:1,c:'#bfc1c5',life:1.05,s:.36,sp:.65,g:-.22});
     }
     if(dist(P,e)<36&&(e.sound=(e.sound||0)-dt)<=0){e.sound=.38;if(Snd.ctx)Snd.nz(.27,1800,{v:.075,to:900,q:2});}
   }
@@ -183,7 +220,7 @@ const Takeovers = (() => {
   }
   function stop(reason='ended',reward=true){
     const e=event;if(!e)return;
-    event=null;if(e.root)disposeTree(e.root);
+    event=null;if(typeof Contact!=='undefined')for(const c of e.cars||[])Contact.runners.delete(c);if(e.root)disposeTree(e.root);
     devMessage='';timer=interval();hudText('');
     if(e.joined&&reward){const S=stats(),points=Math.floor(e.total);S.eventBest=Math.max(S.eventBest||0,points);
       const pay=Math.min(300,Math.floor(points/15));
