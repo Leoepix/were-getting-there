@@ -63,7 +63,7 @@ const RoomTraffic = {
       return;
     }
     for(const c of Cars.a) if(c.heldBy && (!m.followers || now>c.holdUntil || !Net.a.has(c.heldBy))) c.heldBy=0;
-    if(!m.followers || now-this.sent<200) return;
+    if(!m.followers || now-this.sent<200 || Net.congested()) return;
     const rows=[], round=n=>Math.round(n*100)/100;
     for(const c of Cars.a) {
       if(!c.r || c.f<=0 || !RoomPlay.near(c.x,c.y,c.z,255)) continue;

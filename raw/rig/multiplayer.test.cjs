@@ -6,7 +6,7 @@ const { EventEmitter } = require('node:events');
 const local = '127.0.0.1', wifi = '192.0.2.10', guest = '192.0.2.20';
 
 // Exercise the actual --local request, upgrade and message handlers without opening a port.
-function setup(clock = Date) {
+function setup(clock = Date, overrides = {}) {
   const listeners = new Map(), ticks = [];
   const modules = {
     fs, path, './room.js': (tell, send) => require('../../server/room.js')(tell,send,clock), zlib: require('node:zlib'), './lib/qrcode.js': require('../../server/lib/qrcode.js'),
@@ -26,11 +26,14 @@ function setup(clock = Date) {
         peer.once('close', () => this.clients.delete(peer));
         ready(peer);
       }
-    } }
+    } },
+    ...overrides
   };
   const dir = path.join(__dirname, '../../server');
+  let encodes = 0;
   vm.runInNewContext(fs.readFileSync(path.join(dir, 'server.js'), 'utf8'), {
     Date: clock, __dirname: dir, process: { env: {}, argv: ['node', 'server.js', '--local'] },
+    JSON: {parse:JSON.parse, stringify(o) { encodes++; return JSON.stringify(o); }},
     require(id) { assert.ok(id in modules, id); return modules[id]; },
     setTimeout() {}, clearTimeout() {},
     setInterval(fn, ms) { if (ms === 100 || ms === 400) ticks.push(fn); return { unref() {} }; }
@@ -64,8 +67,50 @@ function setup(clock = Date) {
     listeners.get(ip).emit('upgrade', request(ip, '/play'), peer, null);
     return peer;
   }
-  return { lan, connect, listeners, tick: () => ticks.forEach(fn => fn()) };
+  return { lan, connect, listeners, tick: () => ticks.forEach(fn => fn()), encodes: () => encodes };
 }
+
+test('concurrent script loads share a read and compression per version, recover from errors and respect HEAD', () => {
+  const reads = [], jobs = [];
+  let version = 1;
+  const {listeners} = setup(Date, {
+    fs: {
+      stat(f,cb) { cb(null,{size:3,mtimeMs:version,isFile:()=>true}); },
+      readFile(f,cb) { reads.push(cb); }
+    },
+    zlib: { gzip(data,cb) { jobs.push(cb); } }
+  });
+  function load(method = 'GET', encoding = 'gzip') {
+    const reply = {writeHead(status,h) { this.status = status; this.h = h; }, end(body) { this.body = body; }};
+    listeners.get(local).emit('request', {method,url:'/js/game.js',headers:{'accept-encoding':encoding}}, reply);
+    return reply;
+  }
+  const a = load(), b = load('HEAD');
+  assert.equal(reads.length,1);
+  reads[0](null,'v01');
+  const c = load(), plain = load('GET','identity');
+  assert.equal(jobs.length,1);
+  assert.equal(reads.length,2);
+  reads[1](null,'v01');
+  assert.equal(plain.body,'v01');
+  assert.equal(plain.h['content-encoding'],undefined);
+  version++;
+  const fresh = load();
+  reads[2](null,'v02');
+  jobs[1](null,'zip2');
+  jobs[0](null,'zip1');
+  assert.equal(a.body,'zip1'); assert.equal(c.body,'zip1');
+  assert.equal(b.body,undefined); assert.equal(b.h['content-length'],4);
+  assert.equal(fresh.body,'zip2');
+  assert.equal(load().body,'zip2');
+  version++;
+  const bad = load(), also = load();
+  reads[3](new Error('read'));
+  assert.equal(bad.status,500); assert.equal(also.status,500);
+  const retry = load();
+  reads[4](null,'v03'); jobs[2](null,'zip3');
+  assert.equal(retry.body,'zip3');
+});
 
 test('only the host opens Wi-Fi, guests join its room, and closing disconnects only guests', async () => {
   const { lan, connect, listeners } = setup();
@@ -179,6 +224,51 @@ function rider(connect, name, room = 'crew') {
   peer.move(0);
   return peer;
 }
+
+test('a full neighborhood encodes each shared snapshot once and keeps patrol visibility per recipient', () => {
+  const {connect,tick,encodes} = setup();
+  const riders = Array.from({length:16},(_,i)=>rider(connect,'Rider '+i));
+  const [host,b,c,...others] = riders;
+  for (const p of riders) p.move(0,{ambient:true});
+  let before = encodes();
+  tick();
+  assert.equal(encodes()-before,2); // one leader and 15 followers
+  assert.equal(host.last('s').followers,true);
+  for (const p of riders.slice(1)) {
+    assert.equal(p.last('s').leader,host.id);
+    assert.equal(p.last('s').followers,false);
+  }
+  const cars = Array.from({length:40},(_,i)=>[i,123,1,20,3,0,0,20,0xffffff,.9,56]);
+  before = encodes();
+  host.write({t:'traffic',a:cars});
+  assert.equal(encodes()-before,1);
+  for (const p of riders.slice(1)) assert.deepEqual(p.last('traffic').a,cars);
+  assert.equal(host.last('traffic'),undefined);
+
+  // Two followers of one leader straddle the 850 unit visibility limit.
+  const units = [[1,1,849,20,0,0,1,0]];
+  others[0].move(849,{ambient:true,units});
+  b.move(4,{ambient:true}); c.move(-4,{ambient:true});
+  tick();
+  assert.deepEqual(b.last('s').units,[[others[0].id,units]]);
+  assert.equal(c.last('s').units,undefined);
+  assert.equal(others[0].last('s').units,undefined);
+  assert.equal(others[0].last('s').leader,others[0].id);
+});
+
+test('returning to a group cannot revive hits on stale vehicle slots', () => {
+  const {connect,tick} = setup();
+  const host = rider(connect,'A'), follower = rider(connect,'B');
+  host.move(0,{ambient:true}); follower.move(1,{ambient:true}); tick();
+  host.write({t:'traffic',a:[[1,4,0,20,0,0,0,0,0,1,100]]});
+  const hit = {t:'trafficHit',id:host.id,slot:1,serial:4,part:0,power:30};
+  follower.write(hit);
+  assert.equal(host.all('trafficHit').length,1);
+  follower.move(200,{ambient:true}); tick();
+  follower.move(1,{ambient:true}); tick();
+  follower.write(hit);
+  assert.equal(host.all('trafficHit').length,1);
+});
 
 test('boarding is proximity limited, exclusive and follows the driver until exit or disconnect', () => {
   const {connect,tick} = setup();

@@ -4,8 +4,29 @@ const Inp = {
   k: new Set(), t: new Set(), dx: 0, dy: 0, down: false, hit: false, rhit: false, locked: false, noLock: false, free: 0, drag: 0, touch: false, stick: { x: 0, y: 0 }, mini: null, wheel: 0,
   init(cv) {
     const M = this.mini = { x: 640, y: 360, down: false, hit: false, rhit: false, moved: false, dx: 0, dy: 0, key: k => this.k.has(k), tap: k => this.t.has(k) }; this.cv = cv;
-    addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type !== 'range' || e.target.tagName === 'TEXTAREA') return; const k = e.key.toLowerCase(); if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k) && !UI.open) e.preventDefault(); if (e.ctrlKey || e.metaKey) return; if (!e.repeat) { this.t.add(k); this.k.add(k); Game.onKey(k); } });
-    addEventListener('keyup', e => { this.k.delete(e.key.toLowerCase()); }); const away = () => { this.k.clear(); this.down = M.down = this.rdown = false; if (Game.mode === 'mini' && Mini.cur && !UI.open) Mini.quit(); }; addEventListener('blur', away); document.addEventListener('visibilitychange', () => { if (document.hidden) { away(); if (Game.playing() && !UI.fading) UI.pause(); } });
+    addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' && e.target.type !== 'range' || e.target.tagName === 'TEXTAREA') return;
+      const k = e.key.toLowerCase();
+      if (Game.mode === 'title' && (k === ' ' || k === 'tab')) return;
+      if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k) && !UI.open) e.preventDefault();
+      if (e.metaKey || (e.ctrlKey && k !== 'control')) return;
+      if (!e.repeat) { this.t.add(k); this.k.add(k); Game.onKey(k); }
+    });
+    addEventListener('keyup', e => { this.k.delete(e.key.toLowerCase()); });
+    let L = null, R = null;
+    const st = $('stick'), kn = $('knob');
+    const releaseStick = () => {
+      L = null; this.stick.x = this.stick.y = 0;
+      st.style.display = 'none'; kn.style.transform = '';
+    };
+    const away = () => {
+      this.k.clear(); this.flush(); this.drag = 0;
+      this.down = M.down = this.rdown = false;
+      releaseStick(); R = null;
+      if (Game.mode === 'mini' && Mini.cur && !UI.open) Mini.quit();
+    };
+    addEventListener('blur', away);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { away(); if (Game.playing() && !UI.fading) UI.pause(); } });
     // a button you clicked must not catch the space bar afterwards
     document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.closest('#card,#pass,#talk')) b.blur(); });
     const v = e => { const w = innerWidth, h = innerHeight, k = Math.min(w / VW, h / VH); M.x = (e.clientX - (w - VW * k) / 2) / k; M.y = (e.clientY - (h - VH * k) / 2) / k; };
@@ -14,10 +35,35 @@ const Inp = {
     addEventListener('mouseup', e => { this.drag = 0; if (e.button === 2) { this.rdown = false; return; } this.down = M.down = false; }); addEventListener('contextmenu', e => e.preventDefault()); addEventListener('wheel', e => { if (e.target.closest && e.target.closest('#devp')) return; this.wheel += Math.sign(e.deltaY); }, { passive: true });
     document.addEventListener('pointerlockchange', () => { const was = this.locked; this.locked = document.pointerLockElement === cv; if (this.locked) { this.fails = 0; this.noLock = false; if (!this.wants()) { this.unlock(); return; } } if (was && !this.locked && !this.exp && !UI.open) { if (Game.playing()) UI.pause(); else if (Game.mode === 'mini') Mini.quit(); } this.exp = false; }); document.addEventListener('pointerlockerror', () => this.failed());
     // touch
-    if (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1 && /Android|iPhone|iPad|Mobile/.test(navigator.userAgent)) { this.touch = true; document.body.classList.add('touch'); } let L = null, R = null; const st = $('stick'), kn = $('knob'); addEventListener('touchstart', e => { this.touch = true; document.body.classList.add('touch'); Snd.init(); for (const t of e.changedTouches) { if (t.target.closest('button,#card,#menu,#pass,#talk,#devp')) continue; if (Game.mode === 'mini' && Mini.cur && Mini.cur.touch) { const x = M.x, y = M.y; v(t); Mini.cur.touch(Mini.S, t.identifier, M.x, M.y, 1); continue; } if (Game.mode === 'mini' && !Mini.D.lock) { v(t); M.down = M.hit = this.down = true; continue; } if (t.clientX < innerWidth * .4) { L = { id: t.identifier, x: t.clientX, y: t.clientY }; st.style.cssText = `display:block;left:${t.clientX}px;top:${t.clientY}px`; } else { R = { id: t.identifier, x: t.clientX, y: t.clientY, m: 0 }; } } }, { passive: true });
+    if (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1 && /Android|iPhone|iPad|Mobile/.test(navigator.userAgent)) { this.touch = true; document.body.classList.add('touch'); }
+    addEventListener('touchstart', e => { this.touch = true; document.body.classList.add('touch'); Snd.init(); for (const t of e.changedTouches) { if (t.target.closest('button,#card,#menu,#pass,#talk,#devp')) continue; if (Game.mode === 'mini' && Mini.cur && Mini.cur.touch) { v(t); Mini.cur.touch(Mini.S, t.identifier, M.x, M.y, 1); continue; } if (Game.mode === 'mini' && !Mini.D.lock) { v(t); M.down = M.hit = this.down = true; continue; } if (t.clientX < innerWidth * .4) { L = { id: t.identifier, x: t.clientX, y: t.clientY }; st.style.cssText = `display:block;left:${t.clientX}px;top:${t.clientY}px`; } else { R = { id: t.identifier, x: t.clientX, y: t.clientY, m: 0 }; } } }, { passive: true });
     addEventListener('touchmove', e => { for (const t of e.changedTouches) { if (Game.mode === 'mini' && !Mini.D.lock) { v(t); M.moved = true; continue; } if (L && t.identifier === L.id) { const x = t.clientX - L.x, y = t.clientY - L.y, d = Math.hypot(x, y), k = Math.min(1, 50 / (d || 1)); this.stick = { x: x * k / 50, y: y * k / 50 }; kn.style.transform = `translate(${x * k}px,${y * k}px)`; } if (R && t.identifier === R.id) { this.dx += (t.clientX - R.x) * 2.4; this.dy += (t.clientY - R.y) * 2; R.m += Math.abs(t.clientX - R.x) + Math.abs(t.clientY - R.y); R.x = t.clientX; R.y = t.clientY; } } }, { passive: true });
-    const end = e => { for (const t of e.changedTouches) { if (Game.mode === 'mini' && Mini.cur && Mini.cur.touch) Mini.cur.touch(Mini.S, t.identifier, 0, 0, 0); if (Game.mode === 'mini' && !Mini.D.lock) { M.down = this.down = false; } if (L && t.identifier === L.id) { L = null; this.stick = { x: 0, y: 0 }; st.style.display = 'none'; } if (R && t.identifier === R.id) { if (R.m < 12) this.hit = M.hit = true; R = null; } } }; addEventListener('touchend', end); addEventListener('touchcancel', end);
-    for (const [id, k] of [['b-e', 'e'], ['b-q', 'q'], ['b-c', 'c'], ['b-m', 'm'], ['b-j', ' '], ['b-x', 'x'], ['b-b', 'b']]) { const b = $(id); b.addEventListener('touchstart', e => { this.t.add(k); this.k.add(k); Game.onKey(k); e.preventDefault(); e.stopPropagation(); }); b.addEventListener('touchend', () => this.k.delete(k)); } { const go = $('b-f'); go.addEventListener('touchstart', e => { if (Game.mode === 'train') this.k.add('f'); else Game.onKey('g'); e.preventDefault(); e.stopPropagation(); }); for (const n of ['touchend', 'touchcancel']) go.addEventListener(n, () => this.k.delete('f')); $('b-w').addEventListener('touchstart', e => { Loadout.open(); e.preventDefault(); e.stopPropagation(); }); const b = $('b-a'); b.addEventListener('touchstart', e => { this.hit = M.hit = true; this.down = true; e.preventDefault(); e.stopPropagation(); }); b.addEventListener('touchend', () => { this.down = false; }); }
+    const end = e => {
+      for (const t of e.changedTouches) {
+        if (Game.mode === 'mini' && Mini.cur && Mini.cur.touch) Mini.cur.touch(Mini.S, t.identifier, 0, 0, 0);
+        if (Game.mode === 'mini' && !Mini.D.lock) M.down = this.down = false;
+        if (L && t.identifier === L.id) releaseStick();
+        if (R && t.identifier === R.id) {
+          if (e.type === 'touchend' && R.m < 12) this.hit = M.hit = true;
+          R = null;
+        }
+      }
+    };
+    addEventListener('touchend', end); addEventListener('touchcancel', end);
+    for (const [id, k] of [['b-e', 'e'], ['b-q', 'q'], ['b-c', 'c'], ['b-m', 'm'], ['b-j', ' '], ['b-x', 'x'], ['b-b', 'b']]) {
+      const b = $(id);
+      b.addEventListener('touchstart', e => { this.t.add(k); this.k.add(k); Game.onKey(k); e.preventDefault(); e.stopPropagation(); });
+      b.addEventListener('touchend', () => this.k.delete(k));
+      b.addEventListener('touchcancel', () => { this.k.delete(k); this.t.delete(k); });
+    }
+    const go = $('b-f');
+    go.addEventListener('touchstart', e => { if (Game.mode === 'train') this.k.add('f'); else Game.onKey('g'); e.preventDefault(); e.stopPropagation(); });
+    for (const n of ['touchend', 'touchcancel']) go.addEventListener(n, () => this.k.delete('f'));
+    $('b-w').addEventListener('touchstart', e => { Loadout.open(); e.preventDefault(); e.stopPropagation(); });
+    const attack = $('b-a');
+    attack.addEventListener('touchstart', e => { this.hit = M.hit = true; this.down = true; e.preventDefault(); e.stopPropagation(); });
+    attack.addEventListener('touchend', () => { this.down = false; });
+    attack.addEventListener('touchcancel', () => { this.down = this.hit = M.hit = false; });
   },
   /* the one rule for the pointer: captured while you walk, drive or play a look-around game; free everywhere else */
   wants() { return !UI.open && !this.free && (Game.playing() || Game.mode === 'mini' && Mini.wantsLock()); },
@@ -55,24 +101,83 @@ const UI = {
   fade(cb, txt = '', hold = .25) { const f = $('fade'); this.fading = true; f.innerHTML = txt ? `<div>${txt}</div>` : ''; f.classList.add('on'); setTimeout(() => { try { cb(); } finally { setTimeout(() => { f.classList.remove('on'); this.fading = false; }, hold * 1000); } }, 380); },
   boss(n, s) { const b = $('boss'); b.style.display = n ? 'block' : 'none'; if (n) b.innerHTML = `<b>${esc(n)}</b><span>${esc(s)}</span><div><i></i></div>`; }, bossHp(v) { const i = $('boss').querySelector('i'); if (i) i.style.width = clamp(v) * 100 + '%'; },
 
+  hudText(el, value) { if (el.textContent !== String(value)) el.textContent = value; },
   health(hp, max) {
     const ring = $('hp'), value = Math.max(0, Math.ceil(hp));
-    ring.style.setProperty('--pips', Math.ceil(clamp(hp / max) * 20));
+    const pips = Math.ceil(clamp(hp / max) * 20);
+    if (ring.style.getPropertyValue('--pips') !== String(pips)) ring.style.setProperty('--pips', pips);
     ring.classList.toggle('low', hp < max * .3);
-    ring.setAttribute('aria-valuemax', max);
-    ring.setAttribute('aria-valuenow', value);
-    $('hpn').textContent = value;
+    if (ring.getAttribute('aria-valuemax') !== String(max)) ring.setAttribute('aria-valuemax', max);
+    if (ring.getAttribute('aria-valuenow') !== String(value)) ring.setAttribute('aria-valuenow', value);
+    this.hudText($('hpn'), value);
   },
   hud() {
-    const S = Game.save, n = Game.count(); this.health(S.hp, Game.maxHp()); $('cash').textContent = '$' + Math.floor(S.cash); $('stamps').textContent = `${n}/${HUBS.length}`; $('icen').textContent = S.ice; $('ph').textContent = `${Object.keys(S.photos).length}/${SIGHTS.length}`; const b = Game.buff; $('buffs').textContent = [b.speed > 0 && `Fast feet ${Math.ceil(b.speed)}s`, b.power > 0 && `Well fed: +50% damage ${Math.ceil(b.power)}s`].filter(Boolean).join(' · ');
+    const S = Game.save, b = Game.buff;
+    this.health(S.hp, Game.maxHp());
+    this.hudText($('cash'), '$' + Math.floor(S.cash));
+    this.hudText($('stamps'), `${Game.count()}/${HUBS.length}`);
+    this.hudText($('icen'), S.ice);
+    this.hudText($('ph'), `${Object.keys(S.photos).length}/${SIGHTS.length}`);
+    this.hudText($('buffs'), [b.speed > 0 && `Fast feet ${Math.ceil(b.speed)}s`, b.power > 0 && `Well fed: +50% damage ${Math.ceil(b.power)}s`].filter(Boolean).join(' · '));
   },
   weapons() { Loadout.hud(); },
   booBar() { const b = $('boo'); b.firstElementChild.style.width = Game.boo + '%'; b.classList.toggle('full', Game.boo >= 100); }, style(n) { const r = [[4, 'Ayy'], [9, 'Real nice'], [16, 'JAWN-TASTIC'], [26, 'BIRDS LEVEL'], [40, 'LEGENDARY']].filter(q => n >= q[0]).pop(), e = $('style'); if (!r) { e.textContent = ''; this._st = 0; return; } if (this._st !== r[1]) { this._st = r[1]; e.textContent = r[1]; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); } },
   hood(n) { const h = $('hood'); h.textContent = n; h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); },
   goal(t) { if (t !== this._g) { this._g = t; $('goal').innerHTML = t; } },
-  strip() { // moving line diagram
-    const T = Game.T, L = Game.line, el = $('strip'); if (Game.mode === 'street') { const v = Game.veh; if (v && v.T) { el.style.display = 'none'; this._s = ''; return; } if (v) { el.style.display = ''; const r = v.rd, mph = Math.round((r ? Math.hypot(r.vx,r.vz) : Math.abs(v.v)) * 2.9); el.innerHTML = `<b class="spd">${mph}<small> mph</small>${r ? `<small style="margin-left:.7em"> ${r.gear<0?'R':r.gear} · ${Math.round(r.rpm/100)*100} RPM${!r.grounded?' · AIR':r.wspin>.35||r.slip>.28?' · SLIP':''}</small><i class="nos"><i style="width:${Math.round((v.nos===undefined?1:v.nos)*100)}%"></i></i>` : ''}</b>`; this._s = ''; return; } const a = Hail.a; el.style.display = a.length ? '' : 'none'; el.innerHTML = `<div class="arr">${a.slice().sort((x, y) => x.t - y.t).slice(0, 4).map(h => `<div><span class="bul" style="--c:${h.l.color};--ci:${h.l.ink}">${h.l.id}</span><b>${esc(h.d > 0 ? h.l.ends[1] : h.l.ends[0])}</b><em>${h.ph === 'dock' ? 'BOARDING' : h.ph === 'in' ? 'arriving' : h.ph === 'wait' ? Math.max(1, Math.ceil(h.t)) + ' sec' : 'leaving'}</em></div>`).join('')}</div>`; this._s = ''; return; } if (!L || Game.mode === 'hub') { el.style.display = 'none'; return; } el.style.display = ''; const at = T ? (T.next || T.at) : Game.st, dir = T ? T.dir : 1; const i0 = at.i, a = []; for (let k = T ? -1 : -2; k <= (T ? 4 : 2); k++) { const q = L.st[i0 + k * dir]; if (q) a.push(q); } const key = L.id + a.map(q => q.i).join() + (T ? T.state : ''); if (key === this._s) return; this._s = key; const gt = Game.guide && Game.guide.off;
-    el.style.setProperty('--c', L.color); el.style.setProperty('--ci', L.ink); el.innerHTML = `<span class="bul">${bul(L)}</span>` + a.map(q => { const h = !q.curb && HUBS.find(h => h.st === q), done = h && Game.save.stamps[h.id]; return `<span class="stp ${q === at ? 'at' : ''} ${h ? 'hub' : ''} ${done ? 'done' : ''} ${q === gt ? 'tgt' : ''} ${q.closed ? 'cl' : ''}"><i></i><em>${esc(q.name.replace('Transit Center', 'TC').replace('West Chester Pike', 'W Chester Pk'))}</em></span>`; }).join('');
+  streetStrip(el, v) {
+    if (v?.T || (!v && !Hail.a.length)) {
+      if (el.style.display !== 'none') el.style.display = 'none';
+      return;
+    }
+    if (el.style.display) el.style.display = '';
+    if (v) {
+      const r = v.rd, key = r ? 'car' : 'bike';
+      if (this._s !== key) {
+        this._s = key;
+        el.innerHTML = '<b class="spd"><span class="speed"><span></span><small> mph</small></span>' +
+          (r ? '<span class="tach"><small class="gear"></small> <small class="traction"></small><small class="rpm"></small></span>' +
+            '<span class="boost"><small></small><i class="nos" role="meter" aria-label="Nitrous" aria-valuemin="0" aria-valuemax="100"><i></i></i></span>' : '') + '</b>';
+      }
+      this.hudText(el.querySelector('.speed span'), Math.round((r ? Math.hypot(r.vx, r.vz) : Math.abs(v.v)) * 2.9));
+      if (r) {
+        this.hudText(el.querySelector('.gear'), 'Gear ' + (r.gear < 0 ? 'R' : r.gear));
+        this.hudText(el.querySelector('.rpm'), Math.round(r.rpm / 100) * 100 + ' RPM');
+        this.hudText(el.querySelector('.traction'), !r.grounded ? 'AIR' : r.wspin > .35 || r.slip > .28 ? 'SLIP' : '');
+        const bar = el.querySelector('.nos'), level = Math.round((v.nos ?? 1) * 100);
+        this.hudText(el.querySelector('.boost small'), v.nosOut ? 'Charging' : v.boosting ? 'Boost' : 'NOS');
+        if (bar.getAttribute('aria-valuenow') !== String(level)) {
+          bar.setAttribute('aria-valuenow', level);
+          bar.firstElementChild.style.width = level + '%';
+        }
+      }
+      return;
+    }
+    // A bus resets its clock to 11 seconds when it docks. Sort by phase first
+    // so vehicles leaving the stop can't push a boardable route out of view.
+    const phase = { dock: 0, in: 1, wait: 2, close: 3, out: 4 };
+    const rows = Hail.a.slice().sort((a, b) => phase[a.ph] - phase[b.ph] || a.t - b.t).slice(0, 4);
+    const html = '<div class="arr">' + rows.map(h => {
+      const state = h.ph === 'dock' ? 'BOARDING' : h.ph === 'in' ? 'arriving' : h.ph === 'wait' ? Math.max(1, Math.ceil(h.t)) + ' sec' : 'leaving';
+      return `<div class="${h.ph === 'dock' ? 'boarding' : ''}"><span class="bul" style="--c:${h.l.color};--ci:${h.l.ink}">${esc(h.l.id)}</span><b>${esc(h.d > 0 ? h.l.ends[1] : h.l.ends[0])}</b><em>${state}</em></div>`;
+    }).join('') + '</div>';
+    if (this._s !== html) { this._s = html; el.innerHTML = html; }
+  },
+  strip() {
+    const T = Game.T, L = Game.line, el = $('strip');
+    if (Game.mode === 'street') return this.streetStrip(el, Game.veh);
+    if (!L || Game.mode === 'hub') { el.style.display = 'none'; return; }
+    el.style.display = '';
+    const at = T ? (T.next || T.at) : Game.st, dir = T ? T.dir : 1, a = [];
+    for (let k = T ? -1 : -2; k <= (T ? 4 : 2); k++) {
+      const q = L.st[at.i + k * dir]; if (q) a.push(q);
+    }
+    const gt = Game.guide && Game.guide.off;
+    const html = `<span class="bul">${bul(L)}</span>` + a.map(q => { const h = !q.curb && HUBS.find(h => h.st === q), done = h && Game.save.stamps[h.id]; return `<span class="stp ${q === at ? 'at' : ''} ${h ? 'hub' : ''} ${done ? 'done' : ''} ${q === gt ? 'tgt' : ''} ${q.closed ? 'cl' : ''}"><i></i><em>${esc(q.name.replace('Transit Center', 'TC').replace('West Chester Pike', 'W Chester Pk'))}</em></span>`; }).join('');
+    const key = L.color + L.ink + html;
+    if (this._s === key) return;
+    this._s = key;
+    el.style.setProperty('--c', L.color); el.style.setProperty('--ci', L.ink);
+    el.innerHTML = html;
   },
 
   pause() {

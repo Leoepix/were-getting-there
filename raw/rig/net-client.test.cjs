@@ -43,11 +43,18 @@ function setup(page = 'http://localhost:8123/') {
       }
     }
   };
+  const Game = { mode: 'street', save: {look:3}, P: {x:0,y:0,z:0,yaw:0}, step() {}, playing: () => !UI.open };
+  const draw = { projections:0 };
   const { Net, RoomChat, cityPins } = vm.runInNewContext(script + '\n({ Net, RoomChat, cityPins })', {
     $, document: { body: element(), createElement: element }, location: new URL(page), URL, WebSocket: Socket, addEventListener() {},
     UI, cityPins: () => pins, Inp: { k: new Set(), flush() {} },
     localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) },
-    Game: { mode: 'street', save: { look: 3 }, step() {}, playing: () => !UI.open },
+    Game, Sand: {on:false}, innerWidth:800, innerHeight:600,
+    W: { cam: {getWorldPosition: p => p.set(0,0,0)} }, angDiff: (a,b) => b-a,
+    V3: () => ({
+      set(x,y,z) { this.x=x; this.y=y; this.z=z; return this; },
+      project() { draw.projections++; return this.set(0,0,0); }
+    }),
     setTimeout(f) { timers.add(f); return f; }, clearTimeout(f) { timers.delete(f); }
   });
   function tick() { for (const f of [...timers]) if (timers.delete(f)) f(); }
@@ -58,8 +65,95 @@ function setup(page = 'http://localhost:8123/') {
     ws.receive({ t: 'hi', name, room, id: 1 });
     return ws;
   }
-  return { $, Net, RoomChat, sockets, tick, join, writes, cityPins, storage };
+  return { $, Net, Game, UI, draw, RoomChat, sockets, tick, join, writes, cityPins, storage };
 }
+
+test('walking speed uses the current sample interval and sends at 10 Hz across frame rates', () => {
+  for (const fps of [30,60,75,144]) {
+    const {Net,Game,join} = setup(), w = join();
+    Net.sendPose();
+    for (let i=1;i<=fps;i++) {
+      Game.P.x = 3*i/fps;
+      Net.tick(1/fps);
+    }
+    const samples = w.sent.filter(m=>m.t==='p');
+    assert.equal(samples.length,11,'initial pose plus 10 updates at '+fps+' fps');
+    for (const m of samples.slice(1)) assert.ok(Math.abs(m.p[4]-3)<1e-6);
+    Net.tick(.1);
+    assert.equal(w.sent.at(-1).p[4],0);
+    Game.veh = {type:'car',mot:'commuter',v:30};
+    Net.tick(.1);
+    assert.equal(w.sent.at(-1).p[4],30);
+    Game.veh = null;
+    Game.P.x += 3;
+    Net.tick(.1);
+    assert.equal(w.sent.at(-1).p[4],0);
+  }
+});
+
+test('slow links skip old positions, keep chat and resume with the latest position only', () => {
+  const {Net,Game,join} = setup(), w = join();
+  Net.sendPose(); w.bufferedAmount = 20000;
+  for (let i=1;i<=40;i++) { Game.P.x = i; Net.tick(.025); }
+  Net.send({t:'chat',text:'still here'});
+  assert.deepEqual(w.sent.map(m=>m.t),['join','p','chat']);
+  w.bufferedAmount = 0;
+  Net.tick(.025);
+  assert.equal(w.sent.at(-1).p[0],40);
+  Net.tick(.025);
+  assert.equal(w.sent.length,4);
+});
+
+test('remote pedestrians keep a single shader clock and a congested host skips fresh crowd and car snapshots', () => {
+  const {Net,join} = setup(), w = join(), p = {v:0,k:0};
+  const scripts = ['room-crowd','room-traffic'].map(name =>
+    fs.readFileSync(path.join(__dirname,'../../js/'+name+'.js'),'utf8')).join('\n');
+  const {RoomCrowd,RoomTraffic} = vm.runInNewContext(scripts+'\n({RoomCrowd,RoomTraffic})',{
+    Net, Peds:{a:[p],k:4}, Cars:{a:[]}, Folk:{}, Hit:{}, Steal:{}, performance:{now:()=>1000},
+    updatePeds(){}, updateCars(){}, hidePed(p){p.r=null;}, drawStreetPed(){}, showStreetPools(){}, angDiff:(a,b)=>b-a
+  });
+  RoomCrowd.frame({leader:2});
+  const step = x => RoomCrowd.receive({t:'crowd',id:2,a:[[0,1,x,0,0,0,1,1,.62,1,60]]});
+  step(2); step(3);
+  for(let i=0;i<10;i++) RoomCrowd.draw(.01);
+  assert.ok(p.x>2 && p.x<3);
+  assert.equal(p.ph,.62);
+  const lead = () => { for (const pool of [RoomCrowd, RoomTraffic]) pool.frame({leader:1,followers:true}); };
+  w.bufferedAmount=20000;
+  lead();
+  assert.deepEqual(w.sent.map(m=>m.t),['join']);
+  w.bufferedAmount=0;
+  lead();
+  assert.deepEqual(w.sent.map(m=>m.t),['join','crowd','traffic']);
+});
+
+test('peer pins keep moving at distance without projecting tags or rewriting unchanged strides', () => {
+  const {Net,join,draw,UI,cityPins} = setup(), w = join();
+  let uploads = 0, positions = 0;
+  Net.make = q => {
+    q.m = {position:{set(){positions++;}},rotation:{}};
+    q.own = 1; q.ph = {setXYZ(){uploads++;}};
+  };
+  const move = (x,v,driver=0) => w.receive({t:'s',a:[[2,'Lee',0,'','',x,0,0,0,v,{driver}]]});
+  move(5,2);
+  for (let i=0;i<10;i++) Net.tick(.01);
+  const peer = Net.a.get(2);
+  assert.equal(uploads,1);
+  assert.equal(peer.tag.style.display,'block');
+  assert.equal(draw.projections,10);
+  move(900,0);
+  for (let i=0;i<10;i++) Net.tick(.01);
+  assert.equal(positions,10); assert.equal(uploads,1); assert.equal(draw.projections,10);
+  assert.equal(peer.m.visible,false); assert.equal(peer.tag.style.display,'none');
+  assert.equal(cityPins().at(-1).x,900);
+  move(5,0,1); Net.tick(.01);
+  assert.equal(peer.m.visible,false); assert.equal(positions,10);
+  UI.open = 'card';
+  move(5,0); Net.tick(.01);
+  assert.equal(uploads,2); assert.equal(peer.m.visible,true); assert.equal(draw.projections,10);
+  UI.open = null; Net.tick(.01);
+  assert.equal(peer.tag.style.display,'block'); assert.equal(draw.projections,11);
+});
 
 test('join addresses accept a bare LAN IP or pasted game and WebSocket URLs', () => {
   const { Net } = setup();

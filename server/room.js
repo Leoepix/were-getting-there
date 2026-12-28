@@ -10,7 +10,8 @@ module.exports = function street(tell, broadcast, clock = Date) {
   const point = (x,y,z) => Math.abs(x) < 1e5 && x < 14000 && Math.abs(y) < 1000 && Math.abs(z) < 1e5;
   const near = (q,x,y,z,r) => q.open && Math.hypot(x-q.p[0],y-q.p[1],z-q.p[2]) < r;
   const inReach = (a,b,r) => b?.open && near(a,b.p[0],b.p[1],b.p[2],r);
-  const peers = (q,m) => { for (const b of q.room.values()) if (b !== q && b.world) tell(b.w,m); };
+  const peers = (q,m) => broadcast(q.room,m,b => b !== q && b.world);
+  const followers = (q,m) => broadcast(q.room,m,b => b !== q && b.leader === q.id);
   const props = new Set(['wall','bounce','barrel','crate','cone']);
   const kinds = new Set(['lot','prop','car','taken']);
   const round = x => Math.round(x * 100) / 100;
@@ -56,7 +57,7 @@ module.exports = function street(tell, broadcast, clock = Date) {
   }
   function frame(R) {
     let sky;
-    const a = [], leads = [], now = clock.now();
+    const a = [], leads = [], patrols = [], now = clock.now();
     for (const q of R.values()) {
       if (q.open && now - q.lastPose > 1500) {
         q.open = false; q.units = []; q.radio = q.sky = null; q.car = 0;
@@ -72,6 +73,9 @@ module.exports = function street(tell, broadcast, clock = Date) {
       else { q.leader = q.id; leads.push(q); }
     }
     for (const q of R.values()) if (q.p) {
+      // Re-electing a leader must not re-enable hits on its last group's pool.
+      if (!q.followers) q.traffic = q.crowd = null;
+      if (q.units?.length) patrols.push(q);
       const car = R.get(q.driver);
       const row = [q.id, q.name, q.look, q.k, q.c, ...(car ? car.p : q.p)];
       if (q.world) {
@@ -80,17 +84,26 @@ module.exports = function street(tell, broadcast, clock = Date) {
       }
       a.push(row);
     }
+    // Followers without patrols in view receive exactly the same packet.
+    // Keep the leader's own flags and each player's patrol list private.
+    const groups = new Map();
     for (const b of R.values()) {
       const msg = { t:'s', a };
       if (b.world && b.open) {
         if (sky) msg.sky = sky;
         msg.leader = b.leader; msg.followers = b.followers;
-        for (const q of R.values()) if (q.units?.length && q !== b && inReach(b,q,850)) {
+        for (const q of patrols) if (q !== b && inReach(b,q,850)) {
           (msg.units ||= []).push([q.id,q.units]);
         }
       }
-      tell(b.w, msg);
+      if (msg.units || msg.followers || msg.leader === b.id) tell(b.w,msg);
+      else {
+        let group = groups.get(msg.leader);
+        if (!group) groups.set(msg.leader,group = {msg, riders:[]});
+        group.riders.push(b);
+      }
     }
+    for (const {msg,riders} of groups.values()) broadcast(riders,msg);
   }
   function strike(q,m) {
     const b = q.room.get(m.id);
@@ -152,8 +165,7 @@ module.exports = function street(tell, broadcast, clock = Date) {
     }
     q[m.t+'At'] = now + 120;
     q[m.t] = a;
-    for (const b of q.room.values()) if (b !== q && b.leader === q.id)
-      tell(b.w,{t:m.t,id:q.id,a});
+    followers(q,{t:m.t,id:q.id,a});
   }
   function poolHit(q,m) {
     const b = q.room.get(m.id), cars = m.t === 'trafficHit', part = m.part;
@@ -174,8 +186,7 @@ module.exports = function street(tell, broadcast, clock = Date) {
   function fall(q,m) {
     if (!q.open || !q.followers || !int(m.part,0,6) || !nums(m.d,3) || !m.d.every(v=>Math.abs(v)<=1) ||
       !int(m.force,0,65) || !q.crowd?.some(r=>r[0]===m.slot && r[1]===m.serial)) return;
-    for (const b of q.room.values()) if (b !== q && b.leader === q.id)
-      tell(b.w,{t:'fall',id:q.id,slot:m.slot,serial:m.serial,d:m.d,force:m.force,part:m.part});
+    followers(q,{t:'fall',id:q.id,slot:m.slot,serial:m.serial,d:m.d,force:m.force,part:m.part});
   }
 
   function share(q,m) {

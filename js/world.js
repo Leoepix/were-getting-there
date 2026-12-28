@@ -131,7 +131,7 @@ function updateSky(dt) {
   const ug = W.ug; W.sunL.color.copy(SKY.s); W.sunL.intensity = SKY.pow * (1 - ug); W.sunL.visible = ug < .98; W.hemi.intensity = lerp(SKY.amb * 1.75, 1.9, ug); W.hemi.color.copy(SKY.z).lerp(cA.set('#ffffff'), .5).lerp(cB.set('#ffe7c4'), ug); W.hemi.groundColor.copy(SKY.h).multiplyScalar(.45).lerp(cA.set('#6e6254'), .5);
   W.scene.fog.density = lerp(SKY.fog, .0045, ug); W.scene.fog.color.copy(SKY.h).lerp(cA.set('#14110f'), ug); W.sky.visible = ug < .97 || W.forceSky;
 }
-function updateShadow(focus) { const s = W.sunL, tx = 92 / 2048; s.target.position.copy(focus); s.target.position.x = Math.round(focus.x / tx) * tx; s.target.position.z = Math.round(focus.z / tx) * tx; s.position.copy(s.target.position).addScaledVector(U.sun.value, 130); }
+function updateShadow(focus) { const s = W.sunL, tx = 92 / s.shadow.mapSize.x; s.target.position.copy(focus); s.target.position.x = Math.round(focus.x / tx) * tx; s.target.position.z = Math.round(focus.z / tx) * tx; s.position.copy(s.target.position).addScaledVector(U.sun.value, 130); }
 
 /* ---------------- ground ---------------- */
 /* one shader, three uses: 'near' is the land under the streets you are on, 'far' the same land out to the horizon, 'water' the rivers */
@@ -337,15 +337,83 @@ function buildWeather() {
   W.rain = new T3.Points(g, m); W.rain.frustumCulled = false; W.rain.visible = false; W.scene.add(W.rain);
 }
 
-/* where on another line is this point? -1 if it is not on it */
-function onLine(l, x, z) { let b = -1, bd = 9; for (let i = 0; i < l.n; i += 3) { const d = (l.X[i] - x) ** 2 + (l.Z[i] - z) ** 2; if (d < bd * bd) { bd = Math.sqrt(d); b = i * DS; } } return b; }
+// A 64-unit cell always sees the same surface track samples. Keep just the
+// current cell's unique chunks, in scan order for the frame's build budget.
+// Air.fresh invalidates this when the player edits the network.
+const TrackView = {
+  cell: null, chunks: [],
+  surface(pos) {
+    const cell = skey(pos.x, pos.z);
+    if (this.cell === cell) return this.chunks;
+    const seen = new Set(), chunks = [];
+    for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) {
+      if (i * i + j * j > 40) continue;
+      const samples = TRK.get(cell + i * 4096 + j);
+      if (!samples) continue;
+      for (const q of samples) {
+        const k = Math.floor(q[3] / CH), id = q[2], key = id + '_' + k;
+        if (k < -1 || seen.has(key)) continue;
+        seen.add(key);
+        chunks.push({ line: LN[id], k, key, distance: 1 + Math.hypot(i, j) });
+      }
+    }
+    this.cell = cell;
+    return this.chunks = chunks;
+  }
+};
+
+// Shared tunnels aren't in TRK. Index the same every-third-point samples
+// as the original search, including the earliest-point tie break.
+const tunnelSamples = new WeakMap();
+function onLine(l, x, z) {
+  let cells = tunnelSamples.get(l);
+  if (!cells) {
+    cells = new Map();
+    for (let i = 0; i < l.n; i += 3) {
+      const k = skey(l.X[i], l.Z[i]);
+      let list = cells.get(k);
+      if (!list) cells.set(k, list = []);
+      list.push(i);
+    }
+    tunnelSamples.set(l, cells);
+  }
+  let best = -1, limit = 81;
+  for (let i = Math.floor((x - 9) / 64); i <= Math.floor((x + 9) / 64); i++)
+    for (let j = Math.floor((z - 9) / 64); j <= Math.floor((z + 9) / 64); j++) {
+      const list = cells.get(i * 4096 + j);
+      if (!list) continue;
+      for (const n of list) {
+        const d = (l.X[n] - x) ** 2 + (l.Z[n] - z) ** 2;
+        if (d < limit || (d === limit && n < best)) { limit = d; best = n; }
+      }
+    }
+  return best < 0 ? -1 : best * DS;
+}
 /* ---------------- streaming ---------------- */
 function streamWorld(l, s, pos, all) {
   /* part of the way under ground, as at a portal: the tunnel ahead may belong to another line that shares it */ let low = false; if (l) for (let q = -190; q <= 190 && !low; q += 38) low = l.under(clamp(s + q, 0, l.len));
   let under = !!l && l.under(s); for (let q = 38; under && q <= 190; q += 38) under = l.under(clamp(s + q, 0, l.len)) && l.under(clamp(s - q, 0, l.len)); W.far.visible = W.ground.visible = W.city.visible = !under; W.deep = under; const want = new Set(), jobs = [];
-  const need = (l, k, d) => { const key = l.id + '_' + k; if (want.has(key)) return; want.add(key); if (!W.chunks.has(key)) jobs.push([d, key, l, k]); };
-  if (l && l.kind !== 'bus') { const reach = under ? 4 : 6, k0 = Math.floor(s / CH), Nk = Math.floor((l.len + 95) / CH); for (let k = Math.max(-1, k0 - reach); k <= Math.min(Nk, k0 + reach); k++) need(l, k, Math.abs(k - k0)); if (low && Sub.T && Sub.T.get(l)) { const T = Sub.T.get(l); for (let k = k0 - reach; k <= k0 + reach; k++) for (const [o, n] of (T.get(k) || new Map()).values()) for (const u of [-1, 0, 1]) if (n + u >= -1 && n + u <= Math.floor((o.len + 95) / CH)) need(o, n + u, 1 + Math.abs(k - k0)); } if (l.dup.some && low) for (let q = Math.max(0, s - 420); q < Math.min(l.len, s + 420); q += 48) if (l.dup[q / DS | 0]) for (const id in LN) { const o = LN[id]; if (o === l || o.kind !== l.kind) continue; const p = l.pos(q), b = onLine(o, p.x, p.z); if (b >= 0) need(o, Math.floor(b / CH), 1); } }
-  if (!under) { const r = 6; for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { if (i * i + j * j > 40) continue; const c = TRK.get(skey(pos.x + i * 64, pos.z + j * 64)); if (c) for (const q of c) { const k = Math.floor(q[3] / CH); if (k >= -1) need(LN[q[2]], k, 1 + Math.hypot(i, j)); } } }
+  const need = (l, k, d, key = l.id + '_' + k) => { if (want.has(key)) return; want.add(key); if (!W.chunks.has(key)) jobs.push([d, key, l, k]); };
+  if (l && l.kind !== 'bus') { const reach = under ? 4 : 6, k0 = Math.floor(s / CH), Nk = Math.floor((l.len + 95) / CH); for (let k = Math.max(-1, k0 - reach); k <= Math.min(Nk, k0 + reach); k++) need(l, k, Math.abs(k - k0));
+    const shared = low && Sub.T && Sub.T.get(l);
+    if (shared) for (let k = k0 - reach; k <= k0 + reach; k++) {
+      const others = shared.get(k);
+      if (!others) continue;
+      for (const [o, n] of others.values()) for (let u = -1; u <= 1; u++)
+        if (n + u >= -1 && n + u <= Math.floor((o.len + 95) / CH)) need(o, n + u, 1 + Math.abs(k - k0));
+    }
+    if (low) for (let q = Math.max(0, s - 420); q < Math.min(l.len, s + 420); q += 48) {
+      if (!l.dup[q / DS | 0]) continue;
+      const p = l.pos(q);
+      for (const id in LN) {
+        const o = LN[id];
+        if (o === l || o.kind !== l.kind) continue;
+        const b = onLine(o, p.x, p.z);
+        if (b >= 0) need(o, Math.floor(b / CH), 1);
+      }
+    }
+  }
+  if (!under) for (const chunk of TrackView.surface(pos)) need(chunk.line, chunk.k, chunk.distance, chunk.key);
   jobs.sort((a, b) => a[0] - b[0]); const t0 = performance.now(); let n = 0; for (const [, key, L, k] of jobs) { if (!all && n && performance.now() - t0 > 4) break; const g = buildChunk(L, k); g.traverse(o => { o.matrixAutoUpdate = false; o.updateMatrix(); }); W.group.add(g); W.chunks.set(key, g); n++; }
   if (!jobs.length || all) for (const [k, g] of W.chunks) if (!want.has(k)) { disposeTree(g); W.chunks.delete(k); }
   let m = 0; if (!under) m = streamTiles(pos, all, n ? 2 : 5); return jobs.length - n + m;
@@ -365,10 +433,22 @@ function buildRenderer(canvas) {
     c=aces(c*ex);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.07);c=mix(c,c*c*(3.-2.*c),.1);float v=length((u-.5)*vec2(1.05,1.));c*=1.-vig*smoothstep(.35,.85,v);c=mix(c,vec3(.75,.05,.04),hurt*smoothstep(.2,.75,v));c=mix(c,vec3(.6,.85,1.),frz*smoothstep(.25,.8,v)*.6);float n=fract(sin(dot(u*vec2(1920.,1080.)+time,vec2(12.9898,78.233)))*43758.5453);c+=(n-.5)*.018;gl_FragColor=vec4(c,1.);}`, { t: { value: null }, b1: { value: null }, b2: { value: null }, gr: { value: null }, ex: { value: .9 }, vig: { value: .26 }, hurt: { value: 0 }, frz: { value: 0 }, time: U.time, ray: { value: 0 }, rc: { value: SKY.s } });
 }
 function resize() {
-  const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight), pr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt((Gfx.q && Gfx.q.px || 1.75e6) * W.quality / (w * h))); W.r.setPixelRatio(pr); W.r.setSize(w, h, false); const a = Math.floor(w * pr), b = Math.floor(h * pr); Post.main.samples = Gfx.q && Gfx.q.aa || (W.quality > .4 ? 4 : 2); Post.main.dispose(); Post.main.setSize(a, b); for (const [t, k] of [[Post.a, 3], [Post.b, 3], [Post.c, 9], [Post.d, 9], [Post.e, 4]]) t.setSize(Math.max(2, a / k | 0), Math.max(2, b / k | 0)); W.cam.aspect = w / h; W.cam.updateProjectionMatrix();
+  const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight), pr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt((Gfx.q && Gfx.q.px || 1.75e6) * W.quality / (w * h)));
+  // Boot, orientation and preset changes can request the same size several
+  // times. Reallocating an unchanged MSAA buffer also discards its depth map.
+  const a = Math.floor(w * pr), b = Math.floor(h * pr);
+  if (W.r.getPixelRatio() !== pr) W.r.setPixelRatio(pr);
+  const canvas = W.r.domElement;
+  if (canvas.width !== a || canvas.height !== b) W.r.setSize(w, h, false);
+  const samples = Gfx.q && Gfx.q.aa || (W.quality > .4 ? 4 : 2);
+  const changed = samples !== Post.main.samples;
+  Post.main.samples = samples;
+  if (Post.main.width !== a || Post.main.height !== b) Post.main.setSize(a, b);
+  else if (changed) Post.main.dispose();
+  for (const [t, k] of [[Post.a, 3], [Post.b, 3], [Post.c, 9], [Post.d, 9], [Post.e, 4]]) t.setSize(Math.max(2, a / k | 0), Math.max(2, b / k | 0)); W.cam.aspect = w / h; W.cam.updateProjectionMatrix();
 }
 function renderFrame() {
-  const r = W.r, c = W.cam; W.fr = (W.fr || 0) + 1; r.shadowMap.autoUpdate = false; if (W.fr % (Gfx.q && Gfx.q.sf || 2) === 1 || W.shNow) { r.shadowMap.needsUpdate = true; W.shNow = 0; } r.setRenderTarget(Post.main); r.render(W.miniScene || W.scene, c); if (Post.aoM) Gfx.aoPass(); const pass = (m, to) => { Post.q.material = m; r.setRenderTarget(to); r.render(Post.sc, Post.cam); };
+  const r = W.r, c = W.cam; W.fr = (W.fr || 0) + 1; r.shadowMap.autoUpdate = false; if (W.fr % (Gfx.q && Gfx.q.sf || 2) === 1 || W.shNow || !W.sunL.shadow.map) { r.shadowMap.needsUpdate = true; W.shNow = 0; } r.setRenderTarget(Post.main); r.render(W.miniScene || W.scene, c); if (Post.aoM) Gfx.aoPass(); const pass = (m, to) => { Post.q.material = m; r.setRenderTarget(to); r.render(Post.sc, Post.cam); };
   Post.br.uniforms.t.value = Post.main.texture; pass(Post.br, Post.a); const bl = (s, d, x, y) => { Post.bl.uniforms.t.value = s.texture; Post.bl.uniforms.d.value.set(x / s.width, y / s.height); pass(Post.bl, d); }; bl(Post.a, Post.b, 1, 0); bl(Post.b, Post.a, 0, 1); bl(Post.a, Post.c, 1.2, 0); bl(Post.c, Post.d, 0, 1); bl(Post.d, Post.c, 1.6, 0); bl(Post.c, Post.d, 0, 1.6);
   const f = Post.fin.uniforms; f.t.value = Post.main.texture; f.b1.value = Post.a.texture; f.b2.value = Post.d.texture; _v.copy(U.sun.value).multiplyScalar(1000).add(c.getWorldPosition(_p)).project(c); const front = _v.z < 1 && Math.abs(_v.x) < 1.6 && Math.abs(_v.y) < 1.6; f.ray.value = !W.miniScene && front && W.sky.visible ? (1 - W.ug) * (1 - smooth(.8, 1.6, Math.max(Math.abs(_v.x), Math.abs(_v.y)))) * (1 - U.night.value * .8) : 0; if (f.ray.value > .01) { const e = Post.gr.uniforms; e.b1.value = Post.d.texture; e.sp.value.set(_v.x * .5 + .5, _v.y * .5 + .5); pass(Post.gr, Post.e); } f.gr.value = Post.e.texture; pass(Post.fin, null);
 }

@@ -95,6 +95,8 @@ const Game = {
   /* ---------- main loop ---------- */
   frame(now) {
     requestAnimationFrame(t => this.frame(t)); const dt = Math.min(.05, (now - (this.last || now)) / 1000); this.last = now; if (document.hidden || this.hold) return; this.step(dt); this.draw(dt);
+    // A fully covered city does not provide a useful sample of 3D frame time.
+    if (this.covered()) return;
     // adaptive quality
     // drops a step when frames run long, and tries the step above again now and then (waiting longer after each failed try)
     const q = this.q || (this.q = { a: 16, n: 0, i: 0, up: 25, t: 0 }), ST = [1, .82, .66, .52, .41, .32]; if (dt > 0 && dt < .1) { q.a = lerp(q.a, dt * 1000, .03); q.t += dt; const set = i => { q.i = i; W.quality = ST[i]; q.n = 0; q.a = 16; q.t = 0; const s = Gfx.q && Gfx.q.sh || (W.quality < .5 ? 1024 : 2048); if (W.sunL.shadow.mapSize.x !== s) { W.sunL.shadow.mapSize.set(s, s); if (W.sunL.shadow.map) { W.sunL.shadow.map.dispose(); W.sunL.shadow.map = null; } } resize(); };
@@ -113,7 +115,11 @@ const Game = {
     Cab.hud(); this.world(dt); this.finder(); Inp.flush();
   },
   finder() { const v = $('vf'), on = this.cam && this.playing(); if (v.dataset.on !== String(on)) { v.dataset.on = on; v.style.display = on ? 'block' : 'none'; $('cross').style.display = on ? 'none' : ''; } if (on) { const q = this.seeing().filter(q => q.in)[0], t = q ? (this.save.photos[q.s.id] ? '✓ ' : '') + q.s.name : ''; if (v.dataset.t !== t) { v.dataset.t = t; $('vft').textContent = t; v.classList.toggle('lock', !!q); } } },
-  draw() { renderFrame(); if (this.flash > 0) { this.flash = Math.max(0, this.flash - .07); } $('flash').style.opacity = this.flash || 0; if (this.grab) { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const s = W.r.domElement, a = Math.min(s.width / 320, s.height / 200); c.getContext('2d').drawImage(s, (s.width - 320 * a) / 2, (s.height - 200 * a) / 2, 320 * a, 200 * a, 0, 0, 320, 200); const f = this.grab; this.grab = null; f(c.toDataURL('image/jpeg', .72)); } },
+  // Mini.update fills the entire canvas before drawing any 2D game. Keep
+  // running its simulation and audio, but skip the city and post-processing.
+  covered() { return this.mode === 'mini' && Mini.cur && !Mini.cur.three && !W.miniScene; },
+  draw() {
+    if (!this.covered() || this.grab || (typeof Dev === 'object' && Dev.pic)) renderFrame(); if (this.flash > 0) { this.flash = Math.max(0, this.flash - .07); } $('flash').style.opacity = this.flash || 0; if (this.grab) { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const s = W.r.domElement, a = Math.min(s.width / 320, s.height / 200); c.getContext('2d').drawImage(s, (s.width - 320 * a) / 2, (s.height - 200 * a) / 2, 320 * a, 200 * a, 0, 0, 320, 200); const f = this.grab; this.grab = null; f(c.toDataURL('image/jpeg', .72)); } },
   /* ---------- title ---------- */
   titleInit() { this.line = LN.L; const T = this.T = makeTrain(LN.L, 1, false); T.s = 420; T.v = 13; placeTrain(T); setDoors(T, 0); W.scene.add(W.cam); this.tt = 0; },
   titleCam(dt) { const T = this.T, l = LN.L; this.tt += dt; T.s += T.v * dt; if (T.s > 1240) T.s = 380; placeTrain(T); const k = Math.sin(this.tt * .09), s = T.s - 26 + k * 16, p = l.pos(s, -8.5 - Math.sin(this.tt * .13) * 2), t = l.pos(T.s + 34, 6); W.cam.position.set(p.x, l.y(s) + 6.4 + Math.sin(this.tt * .17) * 1.4, p.z); W.cam.lookAt(t.x, l.y(T.s) + 5, t.z); W.cam.fov = 58; W.cam.updateProjectionMatrix(); W.day = .712 + Math.sin(this.tt * .03) * .012; },
@@ -121,13 +127,66 @@ const Game = {
   intro() { UI.card(`<div class="intro"><h2>Every fun stop in the whole city.</h2><p class="lead">Dolores has driven the El for thirty-one years. She hands you a little blue book.</p><p>“This here’s a <b>Passport to Philly</b>. ${HUBS.length} stops: the food, the games, the good stuff. Nobody’s ever filled one. You know why? <b>Because nothin’ gets anywhere.</b> Used to be you’d wait six minutes. Now it’s always late, everywhere, all at once, and there’s fellas with cones for heads makin’ sure of it. Somebody’s behind that. Nobody’ll say who.”</p><p>“Whole city’s open. Walk it, bike it, drive if you must. Bus, trolley, trackless, El, subway, Regional Rail. And talk to people! I got ten regulars out there who’ll set you up nice. So take a pretzel. <b>Throw it if you have to.</b>”</p>${UI.keys()}<div class="row"><button class="big" id="io">Let’s ride</button></div></div>`); $('io').onclick = () => { Snd.play('sel'); UI.card(null); this.save.tut = 1; UI.toast('Welcome to 69th Street', 'The Tower Theater’s right in front of you. Step onto the gold circle.', 6); }; }
 };
 function sizeMini() { const c = $('mini'), k = Math.min(devicePixelRatio || 1, 1.5); c.width = innerWidth * k; c.height = innerHeight * k; }
+// Continuing is available even before the first ride or stamp. A corrupt
+// local save should never make a working WebGL browser look unsupported.
+function readRide() {
+  Game.saved = null;
+  Game.saveWarning = '';
+  let raw;
+  try { raw = localStorage.getItem('wgt'); }
+  catch { Game.saveWarning = 'Browser storage is unavailable. This ride may not save.'; return; }
+  if (raw === null) return;
+  try {
+    const s = JSON.parse(raw);
+    if (s?.v !== 1) throw Error('Unsupported save');
+    for (const k of ['stats', 'stamps', 'best']) {
+      if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {};
+    }
+    if (!Array.isArray(s.loc)) s.loc = ['L', 0];
+    if (!Array.isArray(s.pos) || s.pos.length < 2 || !s.pos.every(Number.isFinite)) s.pos = null;
+    if (!s.beat) for (const k of ['rhythm', 'cypher']) delete s.best[k]; // Pre-v4 scores were points.
+    Game.saved = s;
+  } catch {
+    Game.saveWarning = 'This save could not be read. A new ride will replace it.';
+  }
+}
+
+function showRides() {
+  const s = Game.saved, resume = $('go2'), start = $('go'), cancel = $('cancel-ride');
+  const summary = $('ride-summary'), warn = $('ride-warning');
+  $('load').style.display = 'none';
+  warn.textContent = Game.saveWarning || '';
+  resume.style.display = s ? '' : 'none';
+  start.style.display = '';
+  summary.hidden = !s;
+  if (s) {
+    const minutes = Math.floor(Math.max(0, Number(s.stats.time) || 0) / 60);
+    $('ride-level').textContent = 'Level ' + Levels.progress(Number(s.levels?.xp) || 0).level;
+    $('ride-stamps').textContent = Object.keys(s.stamps).length + ' / ' + HUBS.length + ' stamps';
+    $('ride-time').textContent = minutes < 1 ? 'Just started' : (minutes >= 60 ? Math.floor(minutes / 60) + 'h ' : '') + minutes % 60 + 'm';
+    resume.textContent = 'Continue';
+    resume.onclick = () => Game.begin(true);
+  }
+  const confirm = on => {
+    cancel.hidden = !on;
+    start.textContent = on ? 'Replace save' : 'New ride';
+    start.classList.toggle('replace', on);
+    start.classList.toggle('big', !s && !on);
+    warn.textContent = on ? 'Starting over replaces your saved ride.' : Game.saveWarning;
+  };
+  confirm(false);
+  cancel.onclick = () => { confirm(false); start.focus(); };
+  start.onclick = () => {
+    if ((s || Game.saveWarning) && cancel.hidden) { confirm(true); cancel.focus(); return; }
+    Game.begin(false);
+  };
+}
 async function boot() {
   const bar = $('bar'), msg = $('lmsg'), tick = (v, t) => { bar.style.width = v * 100 + '%'; msg.textContent = t; return new Promise(r => setTimeout(r, 20)); };
   try {
     await tick(.1, 'Laying real track'); await Promise.all([loadGround(), loadGrades(), loadKit()]); buildWorld($('gl')); await tick(.35, 'Waking up the regulars'); await loadArt(); await tick(.4, 'Paving 4,651 real streets'); bindHubs(); Inp.init($('gl')); sizeMini(); addEventListener('resize', sizeMini); Game.buildHand(); Game.hand.visible = false; Game.bootExtra();
-    try { const s = JSON.parse(localStorage.getItem('wgt') || 'null'); if (s && s.v === 1) { for (const k of ['rhythm', 'cypher']) if (s.best && !s.beat) delete s.best[k]; /* scored in points before version 4, accuracy now */ Game.saved = s; } } catch (e) { } await tick(.6, 'Hanging murals'); Game.titleInit(); streamWorld(LN.L, 420, LN.L.pos(420), true); await tick(.85, 'Salting pretzels'); W.scene.updateMatrixWorld(true); Game.titleCam(.016); updateShadow(W.cam.position); W.r.compile(W.scene, W.cam); renderFrame(); await tick(1, 'Doors are open');
-    $('load').style.display = 'none'; const c = $('go2'), n = Game.saved ? Object.keys(Game.saved.stamps).length : 0; const side = Game.saved && (Game.saved.guest?.checkpoint || Game.saved.guest?.wins || Game.saved.best?.lastload >= 100 || Game.saved.levels?.xp > 0 || Game.saved.bank?.log?.length || Game.saved.beats?.length || Game.saved.aliases?.cards?.length);
-    if (Game.saved && (n || Game.saved.stats.rides || side)) { c.style.display = ''; c.textContent = `Continue (${n}/${HUBS.length} stamps)`; c.onclick = () => Game.begin(true); } $('go').style.display = ''; $('go').onclick = e => { const b = $('go'); if (Game.saved && (n || side) && !b.dataset.s) { b.dataset.s = 1; b.textContent = n ? `Erase ${n} stamps and start over?` : 'Erase your progress and start over?'; return; } Game.begin(false); }; requestAnimationFrame(t => Game.frame(t));
+    readRide(); await tick(.6, 'Hanging murals'); Game.titleInit(); streamWorld(LN.L, 420, LN.L.pos(420), true); await tick(.85, 'Salting pretzels'); W.scene.updateMatrixWorld(true); Game.titleCam(.016); updateShadow(W.cam.position); W.r.compile(W.scene, W.cam); renderFrame(); await tick(1, 'Doors are open');
+    showRides(); requestAnimationFrame(t => Game.frame(t));
   } catch (e) { console.error(e); msg.textContent = 'This game needs WebGL 2. Try a recent desktop browser. (' + e.message + ')'; }
 }
 addEventListener('beforeunload', () => { if (Game.mode !== 'title' && Game.line) Game.store(); });

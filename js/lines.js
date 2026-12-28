@@ -74,6 +74,47 @@ class Line {
 const _rv = V3(), BAKE = typeof location !== 'undefined' && /[?&]bake/.test(location.search);
 const LN = {}, LIST = ['L', 'B', 'G', 'P', 'M', 'T1', 'T2', 'D1', 'D2', 'PAO', 'NOR', 'CHE', 'AIR', 'MED', 'T3', 'T4', 'T5', 'GR', 'B2', 'B3', 'CHW', 'CYN', 'FOX', 'LAN', 'TRE', 'WAR', 'WIL', 'WTR'];
 const SURF = new Map(), TRK = new Map(), STOPS = []; // SURF: solid structures houses must avoid; TRK: anything with rails or wires to draw
+/* Keep stop order across cells: the first matching platform is built first, and
+   only the first six arrivals are hailed. Reuse candidates while moving within
+   the same cells, but check the exact square on every query. */
+const StopGrid = {
+  cells: new Map(), last: new Map(), count: -1,
+  rebuild() {
+    this.cells.clear(); this.last.clear();
+    for (const stop of STOPS) {
+      const key = Math.floor(stop.x / 128) * 4096 + Math.floor(stop.z / 128);
+      let cell = this.cells.get(key);
+      if (!cell) this.cells.set(key, cell = []);
+      cell.push(stop);
+    }
+    this.count = STOPS.length;
+  }
+};
+function nearbyStops(x, z, radius, kind = 'all') {
+  const visible = s => Math.abs(s.x - x) <= radius && Math.abs(s.z - z) <= radius;
+  // Large passport views are cheaper to scan than to gather and sort.
+  if (radius > 1400 || !Number.isSafeInteger(Math.floor(x)) || !Number.isSafeInteger(Math.floor(z)))
+    return STOPS.filter(s => visible(s) && (kind === 'all' || !!s.curb === (kind === 'curb')));
+  if (StopGrid.count !== STOPS.length) StopGrid.rebuild();
+  const i0 = Math.floor((x - radius) / 128), i1 = Math.floor((x + radius) / 128);
+  const j0 = Math.floor((z - radius) / 128), j1 = Math.floor((z + radius) / 128);
+  // The trip planner checks the same set of hubs after each move. Keep their
+  // candidate lists alongside the current street and platform neighborhoods.
+  const key = kind === 'all' ? [i0, i1, j0, j1].join(',') : kind + radius;
+  let box = StopGrid.last.get(key);
+  if (!box || box.i0 !== i0 || box.i1 !== i1 || box.j0 !== j0 || box.j1 !== j1) {
+    const list = [];
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const cell = StopGrid.cells.get(i * 4096 + j);
+      if (cell) for (const stop of cell) if (kind === 'all' || !!stop.curb === (kind === 'curb')) list.push(stop);
+    }
+    list.sort((a, b) => a.g - b.g);
+    box = { i0, i1, j0, j1, list };
+    if (!StopGrid.last.has(key) && StopGrid.last.size >= 48) StopGrid.last.delete(StopGrid.last.keys().next().value);
+    StopGrid.last.set(key, box);
+  }
+  return box.list.filter(visible);
+}
 const skey = (x, z) => Math.floor(x / 64) * 4096 + Math.floor(z / 64);
 /* unpack the baked track: x, z as small steps, heights, and what each piece stands on */
 async function loadGrades() {
@@ -111,11 +152,11 @@ const transfersAt = st => st.xf || [];
 /* ---- trip planner: Dijkstra over every stop, riding + walking. from: {st} or {x,z}; returns costs in seconds ---- */
 const Trip = {
   run(o, walk = 4.8) {
-    const n = STOPS.length, D = new Float64Array(n).fill(1e9), P = new Array(n).fill(null), done = new Uint8Array(n); if (o.st) D[o.st.g] = 0; if (o.x !== undefined) for (const s of STOPS) { const d = Math.hypot(s.x - o.x, s.z - o.z); if (d < 420 && !s.closed) { const c = d * 1.2 / walk + 11; if (c < D[s.g]) { D[s.g] = c; P[s.g] = { w: 1 }; } } }
+    const n = STOPS.length, D = new Float64Array(n).fill(1e9), P = new Array(n).fill(null), done = new Uint8Array(n); if (o.st) D[o.st.g] = 0; if (o.x !== undefined) for (const s of nearbyStops(o.x, o.z, 420)) { const d = Math.hypot(s.x - o.x, s.z - o.z); if (d < 420 && !s.closed) { const c = d * 1.2 / walk + 11; if (c < D[s.g]) { D[s.g] = c; P[s.g] = { w: 1 }; } } }
     const H = [], push = (c, g) => { let i = H.length; H.push([c, g]); while (i) { const p = i - 1 >> 1; if (H[p][0] <= H[i][0]) break; [H[p], H[i]] = [H[i], H[p]]; i = p; } }, pop = () => { const t = H[0], e = H.pop(); if (H.length) { H[0] = e; let i = 0; for (; ;) { let c = i * 2 + 1; if (c >= H.length) break; if (c + 1 < H.length && H[c + 1][0] < H[c][0]) c++; if (H[c][0] >= H[i][0]) break; [H[c], H[i]] = [H[i], H[c]]; i = c; } } return t; }; for (let i = 0; i < n; i++) if (D[i] < 1e9) push(D[i], i);
     while (H.length) { const [b, u] = pop(); if (done[u]) continue; done[u] = 1; const s = STOPS[u], L = s.line; const rel = (t, c, e) => { if (b + c < D[t.g]) { D[t.g] = b + c; P[t.g] = { from: s, ...e }; push(D[t.g], t.g); } }; for (const d of [-1, 1]) { const t = L.st[s.i + d]; if (t) rel(t, Math.abs(t.s - s.s) / (L.vmax * .72) + 6, { r: 1, d }); } if (!s.closed) { for (const t of s.xf) rel(t, 15, { x: 1 }); for (const [t, d] of s.walk) rel(t, d * 1.2 / walk + 14, { w: 1 }); } } this.D = D; this.P = P; this.o = o; this.wk = walk; return this;
   },
   /* cost to reach a street point; also remembers the best alighting stop */
-  to(x, z) { let best = 1e9, bs = null; if (this.o.x !== undefined) { best = Math.hypot(x - this.o.x, z - this.o.z) * 1.25 / this.wk; } for (const s of STOPS) { const d = Math.hypot(s.x - x, s.z - z); if (d < 1100 && !s.closed) { const c = this.D[s.g] + d * 1.2 / this.wk + 5; if (c < best) { best = c; bs = s; } } } return { c: best, st: bs }; },
+  to(x, z) { let best = 1e9, bs = null; if (this.o.x !== undefined) { best = Math.hypot(x - this.o.x, z - this.o.z) * 1.25 / this.wk; } for (const s of nearbyStops(x, z, 1100)) { const d = Math.hypot(s.x - x, s.z - z); if (d < 1100 && !s.closed) { const c = this.D[s.g] + d * 1.2 / this.wk + 5; if (c < best) { best = c; bs = s; } } } return { c: best, st: bs }; },
   path(st) { const a = []; let s = st, g = 0; while (s && g++ < 400) { const p = this.P[s.g]; a.unshift({ st: s, p }); s = p && p.from; } const legs = []; for (let i = 0; i < a.length; i++) { const p = a[i].p; if (!p) { continue; } if (p.r) { const l = legs[legs.length - 1]; if (l && l.t === 'ride' && l.line === a[i].st.line && l.dir === p.d) l.to = a[i].st; else legs.push({ t: 'ride', line: a[i].st.line, from: p.from, to: a[i].st, dir: p.d }); } else if (p.x) legs.push({ t: 'xfer', from: p.from, to: a[i].st }); else legs.push({ t: 'walk', from: p.from || null, to: a[i].st }); } return legs; }
 };

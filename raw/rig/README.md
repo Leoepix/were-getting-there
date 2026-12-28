@@ -4,6 +4,13 @@
     ./j -r '?query'          # reload (each reload starts with empty storage)
     ./j 'return Game.mode'   # run code in the page.  ./j -f st.js runs a file
     curl --data-binary @ui-dev.pw localhost:9000/pw   # the same with the Playwright page as `p` (real keys and mouse)
+Use a fresh disposable browser profile for each check. The save test writes to the game's local storage. Run `./j -f hud-perf.js` for the HUD and minimap. Load `./j -f ../t2.js` after each reload before running any of the following.
+
+- `./j -f gameplay-check.js` checks saves, rail lookups, resize and switching between 2D and 3D play.
+- `./j -f gameplay-perf.js` times 600 simulation steps per location after warmup. With a virtual clock, use wall times between the console markers. The benchmark excludes drawing.
+
+From the repository root, run `node --test raw/rig/*.test.cjs` for the Node regressions.
+
 Bakes: `./bake.sh` everything, `./bake.sh a` from the heights, `./bake.sh b` from the ramps.
 - st steep streets, cu dead ends at highways, cl tight street crossings, rt tight rail crossings, wk height lips and drops, ob solids in roads or tracks
 - ov traffic against parked cars, bu buses and trolleys against parked cars, rd live rides in third person, sw 45 driver's-eye highway views

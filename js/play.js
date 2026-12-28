@@ -32,7 +32,7 @@ function parkShare(v, x, z) { if (v.gone || v.test) return; let i = v.src - 1; i
 const Hail = {
   a: [], t: 0, clear(keep) { this.a.forEach(h => { if (h.T && h.T !== keep) Game.kill(h.T); }); this.a = []; },
   update(dt) {
-    const P = Game.P; this.t -= dt; if (this.t < 0) { this.t = .4; for (const s of STOPS) { if (!s.curb || Math.abs(s.x - P.x) > 30 || Math.abs(s.z - P.z) > 30) continue; for (const d of [1, -1]) { if (!s.line.st[s.i + d] || this.a.some(h => h.st === s && h.d === d)) continue; if (this.a.length < 6) this.a.push({ st: s, d, l: s.line, t: rnd(2.5, 7) * (d > 0 ? 1 : 1.5) * (Game.save.items.key ? .5 : 1), ph: 'wait' }); } } this.a = this.a.filter(h => { const far = Math.hypot(h.st.x - P.x, h.st.z - P.z) > (h.T ? 120 : 48); if (far && h.T) Game.kill(h.T); return !far; }); }
+    const P = Game.P; this.t -= dt; if (this.t < 0) { this.t = .4; for (const s of nearbyStops(P.x, P.z, 30, 'curb')) { for (const d of [1, -1]) { if (!s.line.st[s.i + d] || this.a.some(h => h.st === s && h.d === d)) continue; if (this.a.length < 6) this.a.push({ st: s, d, l: s.line, t: rnd(2.5, 7) * (d > 0 ? 1 : 1.5) * (Game.save.items.key ? .5 : 1), ph: 'wait' }); } } this.a = this.a.filter(h => { const far = Math.hypot(h.st.x - P.x, h.st.z - P.z) > (h.T ? 120 : 48); if (far && h.T) Game.kill(h.T); return !far; }); }
     for (const h of this.a) { h.t -= dt; const l = h.l, st = h.st; if (h.ph === 'wait' && h.t <= 0) { if (this.a.filter(q => q.T).length >= 3) { h.t = 1; continue; } const T = makeTrain(l, h.d, true); T.side = 1; T.s = clamp(st.s - h.d * 95, -40, l.len + 40); T.v = 11; h.T = T; h.ph = 'in'; fillRiders(T, 5); ledText(T.car.parts, `${l.id} ${h.d > 0 ? l.ends[1] : l.ends[0]}`); setDoors(T, 0); placeTrain(T); const p = panel(signTex(`${l.id}  ${h.d > 0 ? l.ends[1] : l.ends[0]}`, { bg: '#0d0906', ink: '#ff9a2e', w: 512, h: 72 }), 2.3, .33, 1.3); p.position.set(0, 2.16, -dim(l).L / 2 - .06); p.rotation.y = Math.PI; T.car.root.add(p); }
       const T = h.T; if (!T) continue; const D = (st.s - T.s) * h.d; if (h.ph === 'in') { T.v = Math.min(T.v, Math.sqrt(Math.max(0, 2 * 2.8 * D)) + .12); T.s += h.d * Math.min(T.v * dt, Math.max(D, 0)); if (D < .06) { T.v = 0; h.ph = 'dock'; h.t = 11; Snd.play('open'); Snd.play('chime'); } placeTrain(T); } else if (h.ph === 'dock') { setDoors(T, damp(T.doors, 1, 5, dt)); if (h.t <= 0) { h.ph = 'close'; h.t = 1; Snd.play('close'); } } else if (h.ph === 'close') { setDoors(T, damp(T.doors, 0, 6, dt)); if (h.t <= 0) h.ph = 'out'; } else if (h.ph === 'out') { T.v = Math.min(l.vmax, T.v + 2.2 * dt); T.s += h.d * T.v * dt; placeTrain(T); if (Math.abs(T.s - st.s) > 110 || T.s < -45 || T.s > l.len + 45) { Game.kill(T); h.T = null; h.ph = 'wait'; h.t = rnd(5, 11) * (Game.save.items.key ? .5 : 1); } } ledTick(T.car.parts, dt); }
   },
@@ -61,10 +61,16 @@ Object.assign(Game, {
   veh: null, boo: 0, wpn: 0, combo: 0, comboT: 0, style: 0, styleT: 0, guide: null,
   playing() { return ['platform', 'train', 'hub', 'street'].includes(this.mode) && !UI.open; },
   maxHp() { return 100 + (this.perk('hp') ? 25 : 0) + (this.save.items.calm ? 25 : 0); }, maxIce() { return 2 + (this.perk('ice') ? 2 : 0) + (this.save.items.cooler ? 2 : 0); },
-  store() { if (this.noSave || !this.space) return; const S = this.save; if (this.mode === 'street') S.pos = [Math.round(this.P.x * 10) / 10, Math.round(this.P.z * 10) / 10, this.P.yaw]; else if (this.line && (this.st || this.T)) { S.pos = null; const q = this.st || this.line.near(this.T.s); S.loc = [this.line.id, q.i, q.name]; } S.day = W.day; try { localStorage.setItem('wgt', JSON.stringify(S)); } catch (e) { } },
+  store() { if (this.noSave || !this.space) return; const S = this.save; if (this.mode === 'street') S.pos = [Math.round(this.P.x * 10) / 10, Math.round(this.P.z * 10) / 10, this.P.yaw]; else if (this.line && (this.st || this.T)) { S.pos = null; const q = this.st || this.line.near(this.T.s); S.loc = [this.line.id, q.i, q.name]; } S.day = W.day; try {
+      localStorage.setItem('wgt', JSON.stringify(S));
+      if (this.saveFailed) { this.saveFailed = false; UI.toast('Ride saved', 'Saving is working again.'); }
+    } catch {
+      if (!this.saveFailed) UI.toast('Ride could not be saved', 'Check browser storage and free space before closing the game.', 7);
+      this.saveFailed = true;
+    } },
   wet(x, z) { if (!isWater(x, z)) return false; if (x < TX0) return !Far.deck(x, z); if (terr(x, z) > waterY(x, z) + .1 || deckAt(x, z, this.P.y)) return false; return pierY(x, z) < -999; },
   streetSpace() { return { type: 'street', parent: W.group, fy: (x, z) => groundY(x, z, this.P.y), collide: q => { collide(q, .34); if (collideLive(q, .34, this.P.y)) collide(q, .34); if (this.wet(q.x, q.z)) { q.x = this.P.x; q.z = this.P.z; } for (const id in FRIENDS) { const F = FRIENDS[id]; if (F.m) { const dx = q.x - F.x, dz = q.z - F.z, d = Math.hypot(dx, dz); if (d < .55 && d > 1e-4) { q.x = F.x + dx / d * .55; q.z = F.z + dz / d * .55; } } } } }; },
-  toStreet(x, z, yaw = 0, o = {}) { this.mode = 'street'; this.st = null; this.T = null; if (!o.keep) { this.svc.forEach(s => { if (s.T) this.kill(s.T); }); this.svc = []; if (this.leaving) { this.kill(this.leaving); this.leaving = null; } } if (this.coin) { this.coin.forEach(c => disposeTree(c.m)); this.coin = null; } W.ug = 0; W.active = null; const p = V3(x, 0, z); streamWorld(null, 0, p, o.full !== false); this.stations(0, true); const q = { x, z }; collide(q, .4); this.setSpace(this.streetSpace(), [q.x, groundY(q.x, q.z), q.z], yaw, 0); for (let i = 0; i < 30; i++) streamNear(p); this.line = this.line || LN.L; Snd.style = 'hub'; Snd.train(0, 0); UI._s = ''; UI.strip(); Mates.place(); this.reguide(); this.store(); UI.hud(); this.hoodT = 0; },
+  toStreet(x, z, yaw = 0, o = {}) { this.mode = 'street'; this.st = null; this.T = null; if (!o.keep) { this.svc.forEach(s => { if (s.T) this.kill(s.T); }); this.svc = []; if (this.leaving) { this.kill(this.leaving); this.leaving = null; } } if (this.coin) { this.coin.forEach(c => disposeTree(c.m)); this.coin = null; } W.ug = 0; W.active = null; const p = V3(x, 0, z); streamWorld(null, 0, p, o.full !== false); this.stations(0, true, p); const q = { x, z }; collide(q, .4); this.setSpace(this.streetSpace(), [q.x, groundY(q.x, q.z), q.z], yaw, 0); streamNear(p, 90); this.line = this.line || LN.L; Snd.style = 'hub'; Snd.train(0, 0); UI._s = ''; UI.strip(); Mates.place(); this.reguide(); this.store(); UI.hud(); this.hoodT = 0; },
   toPlatform(st, from) {
     if (this.veh) Drive.off(1); Hail.clear(); this.line = st.line; this.st = st; this.mode = 'platform'; W.active = st.line.id; Snd.style = this.songFor(st.line); const p = st.line.pos(st.s); streamWorld(st.line, st.s, p, true); W.ug = st.line.ug(st.s); this.stations(st.s, true); const S = Sta.map.get(st); this.S = S; const ph = S.ph; const sp = { type: 'platform', parent: S.grp, floor: ph, collide: q => this.platCollide(q, S) };
     if (from) { const l = S.grp.worldToLocal(from.car.root.localToWorld(V3(this.P.x - .9, 0, this.P.z))), rel = this.relYaw(from.car.root, S.grp); this.setSpace(sp, [clamp(l.x, -2.7, 2.7), ph, l.z], this.P.yaw + rel); } else this.setSpace(sp, [1.2, ph, 10.6], 0, 0); const k = this.save.items.key ? .5 : 1;
@@ -73,7 +79,8 @@ Object.assign(Game, {
   songFor(l) { return { L: 'L', B: 'B', P: 'P', M: 'M', G: 'G' }[l.id] || { tram: 'G', rail: 'M', bus: 'hub', tless: 'G', sky: 'P', bullet: 'M' }[l.kind] || 'L'; },
   enterStation(e) { UI.fade(() => { this.toPlatform(e.st); }, `<small>${esc(e.st.line.name)}</small>${esc(e.st.name)}`, .15); },
   exitStation() { const e = this.st.ent; UI.fade(() => this.toStreet(e.x + Math.sin(e.ry + (e.sd > 0 ? -1 : 1) * Math.PI / 2) * .2 - Math.sin(e.ry) * 2.2, e.z - Math.cos(e.ry) * 2.2, e.ry), `<small>${esc(hoodAt(e.x, e.z).n)}</small>${esc(this.st.name)}`, .15); },
-  stations(s, now) { if (Final.on) { for (const [, o] of Sta.map) disposeTree(o.grp); Sta.map.clear(); return; } const p = this.mode === 'street' ? this.P : this.mode === 'platform' && this.st ? this.st : this.T ? this.T.car.root.position : W.cam.getWorldPosition(V3()), ug = W.deep; const own = this.mode !== 'street' && this.line, ok = q => !q.curb && !(q.twin && q.line !== own) && !(own && q.line !== own && own.st.some(t => t.twin && (t.twin === q || t.twin === q.twin))) && (q.line === this.line && this.mode !== 'street' ? Math.abs(q.x - p.x) < 260 && Math.abs(q.z - p.z) < 260 : !q.under && !ug && Math.hypot(q.x - p.x, q.z - p.z) < 200); for (const [st, o] of Sta.map) if (!ok(st) && st !== this.st) { disposeTree(o.grp); Sta.map.delete(st); } for (const q of STOPS) if (!Sta.map.has(q) && ok(q)) { buildStation(q); if (!now) return; } },
+  stations(s, now, destination) { if (Final.on) { for (const [, o] of Sta.map) disposeTree(o.grp); Sta.map.clear(); return; } // On arrival the player is still in the previous space until collision has been resolved.
+    const p = destination || (this.mode === 'street' ? this.P : this.mode === 'platform' && this.st ? this.st : this.T ? this.T.car.root.position : W.cam.getWorldPosition(V3())), ug = W.deep; const own = this.mode !== 'street' && this.line, ok = q => !q.curb && !(q.twin && q.line !== own) && !(own && q.line !== own && own.st.some(t => t.twin && (t.twin === q || t.twin === q.twin))) && (q.line === this.line && this.mode !== 'street' ? Math.abs(q.x - p.x) < 260 && Math.abs(q.z - p.z) < 260 : !q.under && !ug && Math.hypot(q.x - p.x, q.z - p.z) < 200); for (const [st, o] of Sta.map) if (!ok(st) && st !== this.st) { disposeTree(o.grp); Sta.map.delete(st); } for (const q of nearbyStops(p.x, p.z, 260, 'platform')) if (!Sta.map.has(q) && ok(q)) { buildStation(q); if (!now) return; } },
   carCollide(q) { const T = this.T, D = dim(T.line), hl = D.L / 2, sd = T.side || -1, rr = T.line.kind === 'rail'; q.z = clamp(q.z, -hl + .95, hl - .45); const near = D.doors.some(d => Math.abs(q.z - d) < .62), open = T.doors > .8 && near; let r = rr ? .4 : .9; if (near || q.z < -hl + 2) r = 1.12; const road = T.line.street && T.line.kind !== 'tram'; if (q.z < -hl + 1.5) { if (road) q.x = Math.max(q.x, -.2); else q.x = Math.min(q.x, .2); } for (const m of T.riders) if (m.stand) { const p = m.m.position, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); if (d < .42 && d > 1e-4) { q.x = p.x + dx / d * .42; q.z = p.z + dz / d * .42; } } q.x = clamp(q.x, open && sd < 0 ? -2 : -r, open && sd > 0 ? 2 : r); },
   board(T) { const src = this.space.parent, l = T.car.root.worldToLocal(src.localToWorld(V3(this.P.x, 0, this.P.z))), rel = this.relYaw(src, T.car.root), D = dim(T.line), st = this.st || (Hail.a.find(h => h.T === T) || {}).st; if (this.veh) Drive.off(1); const dz = D.doors.reduce((a, b) => Math.abs(b - l.z) < Math.abs(a - l.z) ? b : a); this.mode = 'train'; this.line = T.line; this.T = T; T.side = T.side || -1; Hail.clear(T); this.svc.forEach(s => { if (s.T && s.T !== T) this.kill(s.T); }); this.svc = []; T.at = st; T.state = 'dwell'; T.dw = 3; T.next = null; this.st = null; this.setSpace({ type: 'train', parent: T.car.root, floor: 0, collide: q => this.carCollide(q) }, [T.side * .75, 0, dz], this.P.yaw + rel); this.save.stats.rides++; this.save.modes[T.line.kind] = 1; Snd.play('step'); Snd.style = this.songFor(T.line); Mates.place(); this.reguide(); this.coins(); UI._s = ''; UI.strip(); if (this.save.tut === 1) { this.save.tut = 2; setTimeout(() => UI.toast('Walk to the front window', 'Best seat in the city. C takes photos, F speeds things up.', 5), 1500); } },
   stepOff() { const T = this.T, st = T.at; Snd.play('step'); if (this.coin) { this.coin.forEach(c => disposeTree(c.m)); this.coin = null; } if (this.opp) { this.kill(this.opp); this.opp = null; } if (!st.curb) { this.toPlatform(st, T); return; } const w = T.car.root.localToWorld(V3(2.7, 0, this.P.z)), rel = this.relYaw(T.car.root, W.group), y = this.P.yaw + rel; const d = T.dir; this.toStreet(w.x, w.z, y, { keep: 1, full: false }); Hail.a.push({ st, d, l: T.line, T, ph: 'dock', t: 4 }); },
@@ -170,5 +177,58 @@ Object.assign(Game, {
   }
 });
 const STREETSAY = ['Yo, you know what time the 47 comes? Trick question. Nobody does.', 'That chair’s savin’ my spot. Touch that chair and we got a problem.', 'You want the good roast pork, you gotta go DOWN down South Philly.', 'They’re puttin’ up another one of them gray boxes. Six hundred thousand. For a BOX.', 'You see that mural? My cousin’s in that mural.', 'I been on this block forty-one years. I know every cat.', 'Get a bike, hon. You’ll never sit in that mess again.', 'Trash day’s Thursday. It’s Tuesday. Look at this block.', 'Bus’ll take ya anywhere. Eventually.', 'My stoop, my rules. Sit down. You want a soda?', 'Isaac up on Broad knows every train. EVERY train. Clear your afternoon.', 'There’s a kid in Manayunk with a naked cat. I ain’t sleep right since.', 'If you see a guy curlin’ a manhole cover in Fairmount, that’s Theo. He’s harmless.', 'Luca on 9th’ll pay ya to run sandwiches. Pays good, too.', 'Them beams of light? Dunno. City’s weird. Go check it out.'];
+
+/* Contextual keyboard hints. Build each row once and only update on a change
+   of controls. The nearby E prompt still names the specific interaction. */
+{
+  const map = ['M', 'Map'], phone = ['Y', 'Phone'], view = ['V', 'View'], photo = ['C', 'Photo'];
+  const use = ['E', 'Interact'], sprint = ['Shift', 'Sprint'], steer = ['A/D', 'Steer'];
+  const walk = [use, phone, map, sprint, view, photo], platform = [use, map, phone, view, photo];
+  const bike = ['G', 'Bike'], garage = ['G ×2', 'Garage'];
+  const onFoot = [walk, [use, phone, map, bike, view, photo], [use, phone, map, garage, view, photo],
+    [use, phone, map, bike, garage, view]];
+  const ride = [['W/S', 'Ride'], steer, view, map, phone], pedal = [ride[0], steer, sprint, view, map, phone];
+  const bus = [['W/S', 'Drive'], steer, view, map, phone], passenger = [['E', 'Get out'], map, phone];
+  const drive = [['Shift', 'Boost'], ['Space', 'Handbrake'], view];
+  const car = [...drive, ['K', 'Radio'], map, phone], silentCar = [...drive, map, phone];
+  const cab = [['W', 'Power'], ['S', 'Brake'], ['E', 'Hand back'], map, phone];
+  const train = [['F', 'Speed up'], map, phone, photo, view], nap = [train[0], ['N', 'Nap'], map, phone, photo, view];
+  const combat = [['Click', 'Attack'], ['Ctrl', 'Block'], ['X', 'Dodge'], ['Z', 'Loadout']];
+  const ice = [...combat, ['Q', 'Water ice']];
+  function hints(g) {
+    if (Inp.touch || Inp.free || UI.fading || !g.playing() || g.cam || g.down || Sand.dead || Steal.w) return null;
+    if (RoomPlay.driver) return passenger;
+    const v = g.veh;
+    if (v) {
+      if (v.type === 'car') return v.K?.noRadio ? silentCar : car;
+      if (v.type === 'bus') return bus;
+      return v.K ? ride : pedal;
+    }
+    if (Combat.on || Final.on) return g.save.ice >= 1 ? ice : combat;
+    if (g.mode === 'train') {
+      if (Cab.on) return cab;
+      const t = g.T;
+      if (!t || t.state === 'final') return null;
+      if (t.state === 'run' && t.next) {
+        // A nap must skip at least one stop, even heading back down the line.
+        const st = g.line.st;
+        for (let i = t.next.i + t.dir; st[i]; i += t.dir) if (!st[i].closed) return nap;
+      }
+      return train;
+    }
+    if (g.mode === 'platform') return platform;
+    if (!outside() || Home.in || Inn.deck) return walk;
+    return onFoot[(g.save.items.bike ? 1 : 0) + (g.save.garage.length ? 2 : 0)];
+  }
+  const step = Game.step;
+  let shown = null;
+  Game.step = function(dt) {
+    step.call(this, dt);
+    const row = hints(this);
+    if (row === shown) return;
+    $('keyrow').innerHTML = row ? row.map(([key, label]) => `<span><kbd>${key}</kbd>${label}</span>`).join('') : '';
+    shown = row;
+  };
+}
 
 
