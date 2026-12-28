@@ -8,7 +8,7 @@ const PartyEvents=(()=>{
   };
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
   let event=null,timer=60,last=null,clock=0,message='',local=[],serial=0,danceTick=0;
-  let audio=null,graph=null,queue=[],index=-1,failed=0,attempted=false,level=0,desired=false;
+  let audio=null,graph=null,queue=[],index=-1,part=0,partsPlayed=0,failed=0,attempted=false,level=0,desired=false;
   const dev=()=>typeof Dev!=='undefined'&&!!Dev.on;
   const solo=()=>typeof Net==='undefined'||!Net.id;
   const outdoors=()=>Game.mode==='street'&&!Game.space?.interior&&!Home.in&&!(typeof Under==='function'&&Under())&&solo();
@@ -134,7 +134,7 @@ const PartyEvents=(()=>{
   function initAudio(){
     if(audio)return audio;
     audio=new Audio();audio.preload='none';
-    audio.addEventListener('ended',()=>{if(event)nextTrack();});
+    audio.addEventListener('ended',()=>{if(event)finishPart();});
     audio.addEventListener('error',()=>{if(!event||index<0)return;if(++failed>=queue.length){audio.pause();desired=false;index=-1;level=0;message='Could not play the party playlist. Check the audio files.';return;}nextTrack(false);});
     audio.addEventListener('playing',()=>{if(desired&&event)failed=0;else audio.pause();});
     return audio;
@@ -152,17 +152,35 @@ const PartyEvents=(()=>{
       graph={c,g,f,p};audio.volume=1;
     }catch(err){console.warn('Party positional audio unavailable:',err);}
   }
+  function trackParts(){
+    const t=queue[index];
+    if(!t)return [];
+    const valid=Array.isArray(t.parts)?t.parts.filter(p=>typeof p==='string'&&p.startsWith('audio/parties/')):[];
+    return valid.length?valid:[t.url];
+  }
+  function playPart(){
+    const a=initAudio(),parts=trackParts();if(!parts.length)return;
+    a.pause();a.src=parts[part];attempted=false;
+  }
   function nextTrack(reset=true){
     if(!queue.length)return;
     if(reset)failed=0;
-    index=(index+1)%queue.length;const a=initAudio();a.pause();a.src=queue[index].url;attempted=false;
+    index=(index+1)%queue.length;partsPlayed=0;
+    // A long mix can begin at different sections in short-lived encounters.
+    const parts=trackParts();part=Math.floor(Math.random()*parts.length);
+    playPart();
+  }
+  function finishPart(){
+    const parts=trackParts();
+    if(parts.length>1&&++partsPlayed<parts.length){part=(part+1)%parts.length;playPart();}
+    else nextTrack();
   }
   function haltAudio(clear=false){
     desired=false;level=0;
     if(graph)graph.g.gain.setTargetAtTime(0,graph.c.currentTime,.035);
     if(audio)audio.pause();
     attempted=false;
-    if(clear){index=-1;queue=[];failed=0;if(audio){audio.removeAttribute('src');audio.load();}}
+    if(clear){index=-1;part=partsPlayed=0;queue=[];failed=0;if(audio){audio.removeAttribute('src');audio.load();}}
   }
   function mix(){
     if(!event||busy()||paused()||!Snd.musicVol||index<0){if(desired||level||audio&&!audio.paused)haltAudio();return;}

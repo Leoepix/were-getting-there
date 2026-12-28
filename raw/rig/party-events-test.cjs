@@ -33,7 +33,7 @@ function roadAt(x,z){return {d:Math.abs(z),r:ROADS[0]}} function hoodAt(){return
 function solidAt(){return false}function groundY(){return 0}function isWater(){return false}function cutAt(){return false}
 function whois(){return {h:1}}function personParts(){return []}function fuse(){return new T3.BoxGeometry(.4,1.7,.3)}function posed(){}
 function cityPins(){return []}function disposeTree(o){o.removeFromParent();o.traverse(m=>{m.geometry?.dispose();if(m.material?.userData.own)m.material.dispose()});}
-const PARTY_CATALOG=[{title:'Test track A',kind:'house',url:'audio/parties/mock-a.mp3'},{title:'Test track B',kind:'house',url:'audio/parties/mock-b.mp3'},{title:'Test rave',kind:'rave',url:'audio/parties/mock-rave.mp3'}];
+const PARTY_CATALOG=[{title:'Test track A',kind:'house',url:'audio/parties/mock-a.mp3'},{title:'Test track B',kind:'house',url:'audio/parties/mock-b.mp3'},{title:'Test rave',kind:'rave',url:'audio/parties/mock-rave.mp3',parts:['audio/parties/mock-rave.mp3','audio/parties/mock-rave-next.mp3']}];
 `);
 vm.runInContext(fs.readFileSync(__dirname+'/../../js/party-events.js','utf8'),ctx);
 run(String.raw`
@@ -59,7 +59,7 @@ document.hidden=true;PartyEvents.tick(.1);assert(audioInstance.paused);document.
 assert(!PartyEvents.start('rave',true),'one event at a time');
 PartyEvents.stop();assert.equal(W.city.children.length,1);assert.equal(cityPins().length,0);assert.equal(audioInstance.src,'');
 Game.P.x=60;assert(PartyEvents.start('rave',true));assert(PartyEvents.active.people.length>=12);
-assert(audioInstance.src.includes('mock-rave'));PartyEvents.tick(.1);assert(!audioInstance.paused);
+assert(audioInstance.src.includes('mock-rave'));const raveSrc=audioInstance.src;audioInstance.emit('ended');assert.notEqual(audioInstance.src,raveSrc,'ordered long mix section advancement');PartyEvents.tick(.1);assert(!audioInstance.paused);
 Net.id=1;PartyEvents.tick(.1);assert(!PartyEvents.active&&audioInstance.paused);assert(!PartyEvents.start('rave',true));Net.id=0;
 assert.equal(PartyEvents.addFiles([{name:'example.mp3',size:10,type:'audio/mpeg'}],'rave'),1);
 assert.equal(PartyEvents.addFiles([{name:'example.mp3',size:10,type:'audio/mpeg'}],'rave'),0);
