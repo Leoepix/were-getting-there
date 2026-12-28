@@ -24,12 +24,15 @@ def by_words(words, paras):
       if ']' in w['text']: d = 0
     if real: L.append((' '.join(w['text'] for w in real), real[0]['start'], real[-1]['end']))
   return L
-def by_silence(mp3, paras, total):
+def by_silence(mp3, paras, total, ends=None):
   """long takes come without word times: choose the pauses that best fit how long each line should be"""
   T = [t for t in (re.sub(r'\[[^\]]*\]', '', p).strip() for p in paras) if t]
   r = subprocess.run(['ffmpeg', '-hide_banner', '-i', mp3, '-af', 'silencedetect=n=-36dB:d=0.22', '-f', 'null', '-'], capture_output=True, text=True).stderr
   S = list(zip([float(x) for x in re.findall(r'silence_start: (-?[\d.]+)', r)], [float(x) for x in re.findall(r'silence_end: ([\d.]+)', r)]))
   a0 = S[0][1] if S and S[0][0] < .1 else 0; G = [g for g in S if g[0] > .1 and g[1] < total - .1]; b0 = S[-1][0] if S and S[-1][1] > total - .1 else total
+  if ends:  # align.py heard where the lines end: take the pause nearest to each
+    E = [(a0, a0)] + [min(G, key=lambda g: max(g[0] - x, x - g[1], 0)) for x in ends] + [(b0, b0)]
+    return [(t, E[n][1], E[n + 1][0]) for n, t in enumerate(T)]
   need = [len(t) + 9 * len(re.findall(r'[.!?:,…]', t)) for t in T]; rate = (b0 - a0) / sum(need); N = len(T); best = {-1: (0, [])}
   for n in range(N - 1):  # after line n comes gap g
     nx = {}
@@ -54,7 +57,7 @@ def main():
       vid = m['voice']['voice_id']; who = VO.get(vid, 'x'); adam = vid == 'pNInz6obpgDQGcFmaJgB'
       if adam: who = 'theo' if m['model_id'] == 'eleven_v4' else 'm'
       tmp = tempfile.mktemp('.mp3'); url = alt.get(m['generation_id']) or m['url']; urllib.request.urlretrieve(url, tmp)
-      paras = m['prompt'].split('\n\n'); L = by_words(m['words'], paras) if m.get('words') else by_silence(tmp, paras, m['duration_secs'])
+      paras = m['prompt'].split('\n\n'); L = by_words(m['words'], paras) if m.get('words') else by_silence(tmp, paras, m['duration_secs'], m.get('ends'))
       for n, (t, a, b) in enumerate(L):
         s = max(0, a - .12, (L[n - 1][2] if n else 0) - .02); e = min(m['duration_secs'], b + .3, L[n + 1][1] - .03 if n + 1 < len(L) else 1e9); k = key(t); dst = os.path.join(OUT, k + '.mp3')
         af = FX.get(who, '') + 'silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.1,areverse,loudnorm=I=-17:TP=-1.5:LRA=11,aresample=44100,afade=t=in:d=0.02'
