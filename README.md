@@ -18,6 +18,12 @@ python3 -m http.server 8123
 
 Progress is saved in your browser, so it doesn't move with the folder.
 
+## Last Load
+
+Take the L to Frankford Transit Center and cross to **Last Load Laundromat** on Frankford Avenue. Look for the teal washer sign and press **E** at the door. This fictional storefront hosts a solo horror shift, even when you're in a shared city.
+
+You have 100 seconds to get three bags into the van. Hold **E** at the marked washer, return to the striped bay and stay there after the third bag. **Q** rings a bell across the room to distract the Attendant. Freeze during **SPIN** until **GO**. Your first catch costs a spare life and drops any bag you're carrying.
+
 ## Play on a phone, or with friends
 
 This needs [Node.js](https://nodejs.org) 18 or newer on one computer:
