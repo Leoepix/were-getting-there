@@ -53,6 +53,9 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - portable.js follows car-radio.js and shares its music library. Players and playlists live in wgt-portable-v1. handset.js is the in-game phone (Y), separate from phone.js which adapts the game to touch devices.
 - levels.js follows loadout.js. SAVE0_EXTRA.levels holds XP and each achievement's highest tier. banking.js adds SAVE0_EXTRA.bank, ATM and exchange interactions, shopping payments and retirement contributions on eligible wages. Leave transfers out of Game.earn.
 - Run node --test raw/rig/*.test.cjs and the vehicle and radio checks. In separate disposable browser profiles run raw/rig/{ride-ui,dev-search,banking,drive-boost,portable,philly,streetapps,street-physics,room-play,room-parking,room-traffic}.js via the rig. The portable test imports silent audio fixtures into the test profile.
+- Version 9 files. opening9.js (last before boot): `Open9`, the opening film (`SHOTS9`; it borrows mode `title`, and `toStreet`/`toPlatform` end it), `Learn`, the first mission built on `Miss` (`save.open9.step`, 0 never started, 1 to 5, 9 done; old saves stay at 0 and are left alone), `Tip9` one-time tips, gentler damage for the first four stamps. sights9.js: `PHOTO9`, landmarks drawn from photographs, replacing the drawing of the same name in `SIGHTDEF`; `P9` are its parts.
+- clear9.js: `Clear9` leaves out pieces of wall, barrier, kerb and tree that stand in a path. They are listed in holes9.js (generated: `raw/rig/holes.sh`, then again with `KEEP=1 ... .85`; rebuild it after roads, tracks, routes or highway code change, because pieces are found by their exact position). It also drops parked cars that a lane runs through and `shift`s a plot out of the street.
+- inside85.js `Rooms`: `escalator()` carries the player (`Inn.esc`), `walker()` is a person on a round, `m()` gives a model its own collider unless `solid` is 0.
 - Adding cars, cops or other models: put a car in `MOTORS` with a `car_*` kit model facing -z, and it gets the look, theft, driving and multiplayer without more code. Anything with its own `MeshStandardMaterial` needs `Gfx.adopt(mesh, kind)` once. Plain `MeshBasicMaterial` will look flat beside the rest.
 - ui.js: `Inp.wants()` is the only rule for capturing the pointer. game.js, play.js, nav.js.
 
@@ -79,6 +82,11 @@ Models: `blender --background --factory-startup --python raw/blender/build.py`.
 - raw/rig/devms.js: starts, finishes and resets every mission from the dev panel (set PART and FROM first).
 - raw/rig: runs all of this headless in the cloud, with its own README and the 4.5 checks (steep streets, tight crossings, traffic against parked cars, live rides).
 - A hidden browser tab gets no animation frames: drive the game with `Game.step(dt)`.
+
+## State (2026-12-28, version 9)
+- Clip scan: 1,328 deep hits before, 325 now, same 1,206,817 samples. 319 of the old ones were live buses at the spawn stop that the scan now ignores, so 1,009 to 325 is the fair comparison. What is left is mostly one road's surface rising through another where ramps merge (US 202, Woodhaven Road, Media Bypass) and ground showing at portals (Fern Rock, MED at (-1082,291)).
+- Indoors: walk-through furniture cells 842 before, about 10 now (inngeo.js); every use reachable on foot (innwalk.js); walkers meet no solids (innppl.js); escalators ridden with real keys at 20, 30 and 60 fps.
+- 22 landmarks are still not checked against a photograph; SOURCES.md, version 9, names them.
 
 ## State (2026-12-28, SEPTA tunnels)
 - Old clip scans skipped tunnels, so their "deep hits" figures for version 8.5 and before leave the worst out. With tunnels included: 5,674 distinct deep spots in 8.5, 607 now (bus 235, car 199, Regional Rail 77, metro 53, trolley 43); samples deep in something in tunnels 3,504, now 4.

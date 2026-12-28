@@ -65,6 +65,28 @@ Everything on the plaques and in the new places was written from these pages (re
 - Old City tour: en.wikipedia.org pages for Christ Church, Elfreth's Alley, Betsy Ross and Christ Church Burial Ground.
 Rooms are simplified and smaller than the real ones, and the layouts are the game's own. The Wanamaker Building stands on part of its real block because the map is 0.3 scale. Menus, prices and everybody's lines are made up. The people inside are invented.
 
+# Version 9 sources
+Sixteen landmarks were drawn again by looking at photographs in the Library of Congress (js/sights9.js). The photographs are not in this repository and none is used as a texture. Shapes are simplified to the size of the lot.
+- Union League: loc.gov/item/pa0938
+- Cathedral Basilica: loc.gov/item/2011635114, loc.gov/item/2021670422, loc.gov/item/93508816
+- Rodin Museum: loc.gov/item/2019689279, loc.gov/item/2019689280, loc.gov/item/2019689274
+- Girard College, Founder's Hall: loc.gov/item/pa0731, loc.gov/item/2021670210
+- Germantown Town Hall: loc.gov/item/pa3968
+- Betsy Ross House: loc.gov/item/2011630511, loc.gov/item/2008678148, loc.gov/item/2016800213
+- Christ Church: loc.gov/item/2021670288, loc.gov/item/2021670452, loc.gov/item/pa1152
+- Camden City Hall: loc.gov/item/2017882000, loc.gov/item/2020700301
+- Merion Friends Meeting: loc.gov/item/2025674293, loc.gov/item/pa0633
+- Cliveden: loc.gov/item/2025674951, loc.gov/item/2025674952, loc.gov/item/2008679527
+- Fleisher Art Memorial: loc.gov/item/pa0857
+- Masonic Temple: loc.gov/item/2011635136, loc.gov/item/2024692591, loc.gov/item/2024692598
+- Academy of Music: loc.gov/item/2016805337, loc.gov/item/pa1077
+- Suburban Square, the old department store: loc.gov/item/pa3010
+- McPherson Square Library: loc.gov/item/pa4077
+- Divine Lorraine: the photograph at the top of en.wikipedia.org/wiki/Divine_Lorraine_Hotel (Wikimedia Commons)
+Compared with photographs and kept, apart from a grayer stone on College Hall: Elfreth's Alley (loc.gov/item/2011630510), Second Bank (loc.gov/item/pa0875), Indian King Tavern (loc.gov/item/nj0410), Montgomery County Courthouse (loc.gov/item/2019689991, loc.gov/item/2025674378), the Swedish cabin (loc.gov/item/pa0412), the Water Works (loc.gov/item/2021670206, loc.gov/item/2016645699), Franklin Field (loc.gov/item/2019689545), College Hall (loc.gov/item/2025674897, loc.gov/item/2025674899, loc.gov/item/2016809898).
+Still not checked against a photograph, because none could be had (the Library has no usable picture and Wikimedia was refusing downloads): The Met, LOVE, the Franklin Institute, the Barnes, the Italian Market pavilion, King of Steaks, the Uptown Theater, the Beury Building, Dickens in Clark Park, Bryn Mawr's film institute, hospital and college, Haverford College, Barbelin Hall, St. Thomas of Villanova, Parrish Hall, Haddy, the Scottish Rite Auditorium, the Lansdowne Theater, Nitre Hall, the Sedgwick Theater and Penn Treaty Park. The Library's two pictures filed under St. Thomas of Villanova (2011635141, 2011635129) seem to show a different church, so they were not used.
+The opening film is made of the game's own city and characters. Dolores and everything she says is invented.
+
 ## Chamounix Woods
 
 The [Fairmount Park Conservancy](https://myphillypark.org/chamounixwoods/) identifies the woodland between Chamounix Drive, Greenland Drive and Ford Road in West Fairmount Park. The clearing is placed using the game's existing street and park data. The event and its characters are fictional.

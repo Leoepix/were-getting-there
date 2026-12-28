@@ -1,0 +1,7 @@
+/* holes.js: run before clip.js. Notes every railing, barrier, kerb and tree that a real car, bus or train path goes right through, for js/holes9.js.
+   A piece counts when it is no taller than a railing, or when it stands across the middle of the vehicle. Road surfaces are never taken away */
+window.HL={};window.HT={};const ROADC=new Set(['323338','37373b','3d3e42','4a4a4c','8a867c','6d685e','5c584f']);
+/* undersides, never walked on */const DARK=new Set(['837b6f','8d8578']);window.HOLE=(tag,m,A,q,W3,a,b,c,triBox,hex,j)=>{ if(!j)return; if(tag==='t2'&&m.userData.tg==='t2'){const T=planTile.last,x=(W3[a]+W3[b]+W3[c])/3,z=(W3[a+2]+W3[b+2]+W3[c+2])/3;let bd=9,t=null;for(const e of [...T.trees,...T.bush]){const d=Math.hypot(e[0]-x,e[1]-z);if(d<bd){bd=d;t=e}}if(t)HT[t[0].toFixed(1)+','+t[1].toFixed(1)]=1;return}
+ if(!(tag==='t0'||tag==='t1'||tag.startsWith('chunk'))||m.userData.tg||ROADC.has(hex))return; const u=[W3[b]-W3[a],W3[b+1]-W3[a+1],W3[b+2]-W3[a+2]],v=[W3[c]-W3[a],W3[c+1]-W3[a+1],W3[c+2]-W3[a+2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1,ny=Math.abs(n[1])/l,ys=[W3[a+1],W3[b+1],W3[c+1]],h=Math.max(...ys)-Math.min(...ys);
+ if(ny>.6&&l/2>3&&!DARK.has(hex))return; if(h>1.8){const B=A.slice();for(let i=1;i<9;i+=3)B[i]-=.14;if(!triBox({w:window.WIDE||.4,l:q.l-.4,lo:q.lo,hi:q.hi-.28},B))return}
+ const k=tag==='t0'?'0:'+j[1]+':'+j[2]:tag==='t1'?'1:'+j[1]+':'+j[2]:'c:'+j[1]+':'+j[2];(HL[k]=HL[k]||{})[[0,1,2].map(i=>Math.round((W3[a+i]+W3[b+i]+W3[c+i])/3*10)).join()]=hex};return 1
