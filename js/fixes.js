@@ -184,7 +184,7 @@ const Fix = {
     /* Roslyn and Ardsley: the Warminster line crosses Easton, Susquehanna and Jenkintown Roads on the level */
     this.all(784, -5607, 29.15, 30); A(/^Easton Road/, 790, -5638, 29, 20); A(/^Susquehanna Road/, 771, -5620, 29.1, 12); this.shift('WAR', 'Ardsley', 282, -5418); A(/^Jenkintown Road/, 261, -5371, 29.25, 10);
     /* Springfield Road and its trolley pass under the Media line at Clifton-Aldan */
-    A(/Springfield Road/, -3265, 864, 5.2, 9, 30);
+    A(/Springfield Road/, -3265, 864, 5.4, 9, 30); A(/Springfield Road/, -3291, 848, 7.9, 1, 12); A(/Springfield Road/, -3304, 836, 9.9, 1, 12);
     /* Fernwood: Church Lane really crosses the Media line, and the platform stands clear of it */
     this.shift('MED', 'Fernwood', -2327, 412); this.lay('Church Lane', 2, 5.7, [[-2373.4, 414.5], [-2375.5, 422], [-2375.3, 431.5]]);
     /* PATCO climbs to the bridge over North 3rd Street, which dips a little to let it by */
