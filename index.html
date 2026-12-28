@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <title>We're Getting There 8.5</title>
 <meta name="claude:search" content="An open-world 3D adventure in first or third person, set across a walkable Philadelphia and its suburbs with the real street grid, hills and transit lines, including nearly every bus route. You walk, drive, ride or drive the trains, collect 30 stamps, go inside twelve landmarks, work odd jobs, play dozens of minigames, pull wheelies, rob banks, buy homes and beat six traffic-themed bosses on the way down to a seven-floor dungeon under City Hall. Afterward you build your own transit lines. Also known as a transit game, city sandbox, or Philly game.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0d12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="css/game.css">
 </head>
@@ -35,6 +40,7 @@
 <div id="toasts"></div>
 <div id="pops"></div>
 <div id="tb"><button id="b-a">Throw</button><button id="b-e">Use</button><button id="b-q">Ice</button><button id="b-j">Jump</button><button id="b-c">Photo</button><button id="b-m">Map</button><button id="b-w">Swap</button><button id="b-x">Dodge</button><button id="b-b">Boo</button><button id="b-f">Go</button></div>
+<button id="b-p">Pause</button>
 <button id="mq" style="display:none" onclick="Mini.quit()">Quit game</button>
 <div id="stick"><div id="knob"></div></div>
 
@@ -133,6 +139,7 @@
 <script src="js/landmarks85.js"></script>
 <script src="js/jobs85.js"></script>
 <script src="js/plus.js"></script>
+<script src="js/phone.js"></script>
 <script>boot();</script>
 </body>
 </html>

@@ -6,7 +6,8 @@
 'use strict';
 const Gfx = {
   /* what each picture setting turns on. aut lets the game drop to a cheaper level by itself */
-  L: { low: { n: 'Low', d: 0, env: 0, ao: 0, mb: 0, mir: 0, fx: .35, gr: 0 }, med: { n: 'Medium', d: 1, env: 1, ao: 0, mb: 0, mir: 0, fx: .6, gr: 1 }, high: { n: 'High', d: 2, env: 1, ao: 1, mb: 1, mir: .3, fx: 1, gr: 1 }, ultra: { n: 'Ultra', d: 2, env: 1, ao: 2, mb: 1, mir: .5, fx: 1.5, gr: 1 } },
+  /* phone: a smaller grid around you, fewer pixels, and shadows redrawn every third frame at a quarter of the size */
+  L: { phone: { n: 'Phone', d: 0, env: 0, ao: 0, mb: 0, mir: 0, fx: .3, gr: 0, px: 7.5e5, aa: 2, sh: 1024, sf: 3, grid: { r: 3, g1: 1.6, k1: 2.1, g2: .95, k2: 1.35 } }, low: { n: 'Low', d: 0, env: 0, ao: 0, mb: 0, mir: 0, fx: .35, gr: 0 }, med: { n: 'Medium', d: 1, env: 1, ao: 0, mb: 0, mir: 0, fx: .6, gr: 1 }, high: { n: 'High', d: 2, env: 1, ao: 1, mb: 1, mir: .3, fx: 1, gr: 1 }, ultra: { n: 'Ultra', d: 2, env: 1, ao: 2, mb: 1, mir: .5, fx: 1.5, gr: 1 } },
   lv: 'high', q: null, mirror: null, u: {
     uDet: { value: null }, uQ8: { value: 2 }, uWet8: { value: 0 }, uSunP: { value: new T3.Color() }, uRefl: { value: null }, uReflM: { value: new T3.Matrix4() }, uReflY: { value: 0 }, uReflA: { value: 0 }, uThreat: { value: 0 }, uUg: { value: 0 }
   },
