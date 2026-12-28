@@ -127,7 +127,7 @@ input[type=range]{accent-color:var(--gold)}.lab{display:grid;grid-template-colum
 .phone.touch #strip{top:var(--st);right:var(--sr);left:auto;bottom:auto;transform:none;max-width:270px;padding:6px 9px;overflow:hidden;background:rgba(16,19,26,.58)}
 .phone .arr{min-width:0;width:100%;gap:4px}.phone .arr div{font-size:13px;gap:7px}.phone .arr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.phone .arr em{white-space:nowrap}.phone .arr .bul{height:19px;min-width:24px;font-size:12px;padding:0 6px}
 .phone.touch #mm{width:92px;height:92px;left:auto;bottom:auto;right:var(--sr);top:calc(var(--st) + 90px)}
-.phone.touch #tb{right:var(--sr);bottom:var(--sb);left:auto;transform:none;grid-template-columns:repeat(5,56px);gap:6px}.phone.touch #tb button{height:46px;font-size:15px;background:rgba(20,24,32,.55)}
+.touch.wash #tb{display:none!important}.phone.touch #tb{right:var(--sr);bottom:var(--sb);left:auto;transform:none;grid-template-columns:repeat(5,56px);gap:6px}.phone.touch #tb button{height:46px;font-size:15px;background:rgba(20,24,32,.55)}
 .phone.touch:not(.modal) #b-p{display:block;position:fixed;z-index:4;left:50%;top:var(--st);transform:translateX(-50%);padding:8px 14px;font-size:15px;background:rgba(20,24,32,.55)}
 body.phone:has(#menu:not(.off)) #b-p{display:none}
 .touch.incar:not(.modal) #b-r{display:block;position:fixed;z-index:4;left:50%;top:calc(var(--st,8px) + 46px);transform:translateX(-50%);padding:8px 14px;font-size:15px;background:rgba(20,24,32,.55)}

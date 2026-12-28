@@ -1,14 +1,18 @@
 # Car radio
 
-The stereo works in road cars, including the F80 M3. It is deliberately separate from the on-foot story radio and from the engine and effects mixer.
+The stereo works in road cars, including the F80 M3. It is separate from the on-foot story radio and the engine/effects mixer.
 
-## Set up music (one time per browser/origin)
+## Built-in music
 
-1. Extract your own music archive on your computer. This repository does not include the audio.
-2. Launch the game as usual from a local HTTP server. Keep using the same hostname and port.
-3. Enter a car and press K. Choose Import folder, or Add songs and select the audio files.
-4. The library, volume, station, shuffle, power and playback position are saved locally in your browser. No files or track names are sent to a server. If storage is unavailable, session playback still works; re-import next time.
-5. Select any song in the playlist. The station dropdown beside a song lets you organize it into City Routes, Local Legends or After Hours. Philly FM plays every track. Automatic assignment is based on titles only, not genre.
+The game ships with the 14 supplied tracks in `audio/radio/`. No setup or music import is required: download the game, start the local HTTP server, enter an equipped car, and the first track plays if radio power is enabled. If the browser blocks autoplay, press J or Play.
+
+The catalog is in `js/radio-catalog.js`, loaded before `js/car-radio.js`. Audio files are ordinary relative MP3 URLs, streamed individually by the browser. The entire playlist is not downloaded into browser storage on launch. Keep the audio folder with the game.
+
+Philly FM plays every track; City Routes, Local Legends and After Hours are title-based groupings, not genre classification. The playlist still supports manual station assignment, persisted locally.
+
+## Optional personal music
+
+Press K and choose Import folder or Add songs to add extra tracks. These additional files are stored locally in the browser, never uploaded. If browser storage is unavailable, custom imports last for that session; bundled tracks always work when the game folder is served. Previously imported copies of the exact bundled files are suppressed without removing personal files or existing settings.
 
 ## Controls
 
@@ -19,8 +23,7 @@ The stereo works in road cars, including the F80 M3. It is deliberately separate
 - The panel adds power, shuffle, seeking, track selection, and station assignment.
 - When leaving the car, radio playback pauses; it resumes on the next entry if enabled. The game soundtrack is muted while the radio plays, and story speech temporarily lowers radio volume.
 - Keyboard radio controls work in chase view too. Switch to first-person view to see the dashboard.
-- If your browser blocks autoplay, press J or Play.
 
 ## Validation
 
-Syntax checked; mocked browser/audio/storage integration tested against the actual bundled Three.js library, including track routing, settings, entry/exit, audio mixing and dashboard click raycasting. Real browser decoding, persistence, and in-game visual review still require a live playtest.
+Run `node raw/rig/radio-catalog-test.cjs` from the repository root. Checks the manifest, MP3 paths and sizes, startup selection, station/track controls, volume, saved station overrides, optional imports, and deduplicating old imported copies with the real bundled Three.js library and mocked browser audio/storage. Full live-browser gameplay still requires a playtest.

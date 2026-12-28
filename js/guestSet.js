@@ -5,7 +5,7 @@
   SAVE0_EXTRA.guest = { checkpoint: 0, wins: 0, reward: '', gentle: null };
   const progress = () => Game.save.guest || (Game.save.guest = { ...SAVE0_EXTRA.guest });
   const rewardName = q => q.reward === 'crowd' ? 'Crowd favorite' : 'Backstage cooler';
-  const rewardText = q => q.reward === 'crowd' ? 'Each full BOO restores 12 Patience.' : 'Carry one more water ice.';
+  const rewardText = q => q.reward === 'crowd' ? 'Each full BOO restores 12 Health.' : 'Carry one more water ice.';
   const status = q => q.wins ? q.reward ? rewardName(q) + ' · ' + rewardText(q) : 'Meet Leor to pick your reward.' :
     q.checkpoint ? 'Opening set cleared. Return for the headliner.' : 'Follow the lights to the rave and meet Leor.';
 
@@ -51,7 +51,7 @@
     const q = progress(), resume = q.checkpoint;
     UI.card('<h2>Dead Air</h2><p class="lead">West Fairmount Park · 2:17 AM</p>' +
       '<p>The last bus has passed the same tree three times. Nobody on the floor can leave until you break the sound system.</p>' +
-      '<p><b>Two boss fights.</b> Your Patience and ice refill for each set. The second set has its own checkpoint.</p>' +
+      '<p><b>Two boss fights.</b> Your Health and ice refill for each set. The second set has its own checkpoint.</p>' +
       (Inp.touch ? '<p>Move with the stick. Throw to attack, Dodge to evade, Use to work a speaker.</p>' :
         '<p><kbd>WASD</kbd> Move &nbsp; <kbd>Shift</kbd> Run &nbsp; <kbd>X</kbd> Dodge &nbsp; <kbd>E</kbd> Use a speaker<br>Click to attack. Hold right-click with a pretzel to block. Press Esc to leave.</p>') +
       '<label class="ck"><input id="guestGentle" type="checkbox"> Reduce jumpscares and sudden sounds</label>' +
@@ -81,7 +81,7 @@
       UI.say('Leor', key === 'crowd' ? 'Hear that? That’s us. We’ve got your back now.' : 'I kept an extra cup on ice for you. See you at the next stop.');
     };
     Talk.run('Leor', ['The bus finally made it past that tree. We’ve got one last song. Who gets the mic?'], null, [
-      ['The crowd  /  BOO heals 12 Patience', () => choose('crowd')],
+      ['The crowd  /  BOO heals 12 Health', () => choose('crowd')],
       ['Leor  /  Carry +1 water ice', () => choose('ice')]
     ]);
   }
@@ -143,7 +143,7 @@
       F.shield === 'mix' ? 'Attack the copies on the pads. Cut the echo channel first to stop the second drop.' :
       F.shield === 'rescue' ? 'Run to Leor at the star on the radar. She can get you back in the fight.' :
       'Block the rush and keep moving. Your starting weapons never run out.';
-    UI.card('<h2>Signal lost</h2><p class="lead">' + tip + '</p><p>You keep your cash. Retry this set with full Patience and ice.</p>' +
+    UI.card('<h2>Signal lost</h2><p class="lead">' + tip + '</p><p>You keep your cash. Retry this set with full Health and ice.</p>' +
       '<div class="row"><button class="big" id="guestRetry">Retry ' + (F.index ? 'CJ' : 'Leor') +
       '</button><button id="guestLeave">Return to the woods</button></div>');
     $('guestRetry').onclick = () => {
