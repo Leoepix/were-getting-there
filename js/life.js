@@ -1,7 +1,14 @@
 /* life.js — merged scenery (trees, houses, parked cars, street furniture), traffic, and the people on the pavement */
 'use strict';
 /* what kind of car stands or drives here: mostly ordinary, now and then something worth a second look */
-const parkKind = (x, z) => { const h = hash2(x | 0, z | 0); if (h > .93 && h < .985) { const k = hoodAt(x, z).k; if (/^(cc|stone|line|old|campus)$/.test(k)) return h > .967 ? 'sport' : h > .95 ? 'lux' : 'coupe'; } else if (h >= .985) return 'classic'; const g = hash2(z * 3 | 0, x * 5 | 0); if (g < .26 || g > .965) { if (g > .988) return 'muscle'; if (g > .98) return 'roadster'; const k = hoodAt(x, z).k; if (/^(sub|line|ne|stone|twin)$/.test(k)) { if (g < .22) return g < .13 ? 'minivan' : 'wagon'; } else if (g < .11) return 'micro'; } return CARK[(h * 8) | 0]; };
+const parkKind = (x, z) => { const h = hash2(x | 0, z | 0);
+  const district=hoodAt(x,z).k, roll=hash2((x*31)|0,(z*17)|0);
+  if(roll<.22)return 'altima18';
+  if(roll<.26&&/^(cc|old|line|stone)$/.test(district))return 'corvette_c8';
+  if(roll<.29&&/^(cc|old|line|stone)$/.test(district))return 'trackhawk';
+  if(roll>=.29&&roll<.34)return roll<.315?'charger20':'challenger20';
+  if(roll>=.34&&roll<.37&&/^(north|fish|west|south)$/.test(district))return roll<.355?'raptor700':'slingshot';
+   if (h > .93 && h < .985) { const k = hoodAt(x, z).k; if (/^(cc|stone|line|old|campus)$/.test(k)) return h > .967 ? 'sport' : h > .95 ? 'lux' : 'coupe'; } else if (h >= .985) return 'classic'; const g = hash2(z * 3 | 0, x * 5 | 0); if (g < .26 || g > .965) { if (g > .988) return 'muscle'; if (g > .98) return 'roadster'; const k = hoodAt(x, z).k; if (/^(sub|line|ne|stone|twin)$/.test(k)) { if (g < .22) return g < .13 ? 'minivan' : 'wagon'; } else if (g < .11) return 'micro'; } return CARK[(h * 8) | 0]; };
 /* many small models baked into one mesh, so a whole block of trees or cars costs one draw */
 class Merge {
   constructor() { this.a = []; this.nv = 0; this.ni = 0; }
@@ -33,7 +40,7 @@ const Cars = { n: 40, a: [], k: {}, jam: 0 };
 function initTraffic() {
   const cnt = {}; for (let i = 0; i < Cars.n; i++) { const t6 = TRAFN.find(q => q[0] === i), k = t6 ? t6[1] : i === 13 ? 'coupe' : i === 27 ? 'lux' : i === 34 ? 'classic' : CARK[i % CARK.length]; Cars.a.push({ L6: carLong[k] || 0, r: null, s: 0, d: 1, v: 0, x: 1e6, z: 0, k, j: cnt[k] = (cnt[k] === undefined ? -1 : cnt[k]) + 1, i, f: 0 }); }
   const mat = Cars.mat = paintMat({ roughness: .32, metalness: .35 }), g0 = mat.onBeforeCompile; mat.onBeforeCompile = s => { g0(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFd;varying float vFade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade=aFd;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFade;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + DITHER); };
-  for (const k in cnt) { const n = cnt[k] + 1; Cars.k[k] = [0, 1].map(l => { const g = CGEO[k][l].clone(); g.userData = {}; const fd = new T3.InstancedBufferAttribute(new Float32Array(n), 1); g.setAttribute('aFd', fd); const m = new T3.InstancedMesh(g, mat, n); m.frustumCulled = false; m.castShadow = !l; m.userData.fd = fd; for (let i = 0; i < n; i++) m.setMatrixAt(i, _m.makeScale(0, 0, 0)); W.city.add(m); return m; }); } for (const c of Cars.a) for (const m of Cars.k[c.k]) m.setColorAt(c.j, C(pick(CARC)));
+  for (const k in cnt) { const n = cnt[k] + 1; Cars.k[k] = [0, 1].map(l => { const g = (CGEO[k+'_traffic']||CGEO[k])[l].clone(); g.userData = {}; const fd = new T3.InstancedBufferAttribute(new Float32Array(n), 1); g.setAttribute('aFd', fd); const m = new T3.InstancedMesh(g, mat, n); m.frustumCulled = false; m.castShadow = !l; m.userData.fd = fd; for (let i = 0; i < n; i++) m.setMatrixAt(i, _m.makeScale(0, 0, 0)); W.city.add(m); return m; }); } for (const c of Cars.a) for (const m of Cars.k[c.k]) m.setColorAt(c.j, C(pick(CARC)));
 }
 const NOCAR = new T3.Matrix4().makeScale(0, 0, 0);
 function updateCars(dt, P, py) {
@@ -61,7 +68,7 @@ function updateCars(dt, P, py) {
 const CROWD = { cc: 18, campus: 13, old: 11, fish: 9, south: 9, yunk: 7, west: 6, north: 6, twin: 4, stone: 3, ne: 2, ind: 1, sub: 1, line: 1 };
 const Peds = { v: 12, k: 4, a: [], m: [], say: 0, want: 0, t: 0 };
 function initPeds() {
-  MAT.ped = limbMat(); const g1 = new Set(); for (let i = 0; i < Peds.v; i++) { const w = whois({ seed: i * 37 + 11, body: ['m', 'f', 'h', 'f', 'm', 'f', 'm', 'f', 'h', 'f', 'm', 'm'][i], skin: SKIN[i * 5 % 7] }), L = [0, 1].map(l => { const g = fuse(personParts(w, l), { limb: 1, shared: false }), ph = new T3.InstancedBufferAttribute(new Float32Array(Peds.k * 3), 3); g.setAttribute('aPh', ph); const m = new T3.InstancedMesh(g, MAT.walk, Peds.k); m.frustumCulled = false; m.castShadow = !l; m.userData.ph = ph; for (let k = 0; k < Peds.k; k++) m.setMatrixAt(k, NOCAR); W.city.add(m); return m; }); Peds.m.push(L); for (let k = 0; k < Peds.k; k++) Peds.a.push({ L, k, v: i, x: 1e6, z: 0, r: null, sc: w.h * rnd(.97, 1.03), f: 0, ph: rnd(0, 6) }); } Peds.a = shuffle(Peds.a);
+  MAT.ped = limbMat(); const g1 = new Set(); for (let i = 0; i < Peds.v; i++) { const w = whois({ seed: i * 37 + 11, body: ['m', 'f', 'h', 'f', 'm', 'f', 'm', 'f', 'h', 'f', 'm', 'm'][i], skin: SKIN[i * 5 % 7] }), L = (Peds.w = Peds.w || [], Peds.w[i] = w, 0) || [0, 1].map(l => { const g = fuse(personParts(w, l), { limb: 1, shared: false }), ph = new T3.InstancedBufferAttribute(new Float32Array(Peds.k * 3), 3); g.setAttribute('aPh', ph); const m = new T3.InstancedMesh(g, MAT.walk, Peds.k); m.frustumCulled = false; m.castShadow = !l; m.userData.ph = ph; for (let k = 0; k < Peds.k; k++) m.setMatrixAt(k, NOCAR); W.city.add(m); return m; }); Peds.m.push(L); for (let k = 0; k < Peds.k; k++) Peds.a.push({ L, k, v: i, x: 1e6, z: 0, r: null, sc: w.h * rnd(.97, 1.03), f: 0, ph: rnd(0, 6) }); } Peds.a = shuffle(Peds.a);
 }
 const YO = ['Yo!', 'Ay, watch it!', 'I’m WALKIN’ here!', 'Yo, my hoagie!', 'What’s ya problem?', 'Real nice.', 'Go Birds!', 'You good?', 'Jawn almost hit me!'];
 /* the number wanted right here, right now */
@@ -69,6 +76,7 @@ function crowdAt(P) { const h = hoodAt(P.x, P.z).k, t = W.day, tm = t > .3 && t 
 function updatePeds(dt, P, vehV) {
   if ((Peds.t -= dt) < 0) { Peds.t = 1; Peds.want = crowdAt(P); } let live = 0; for (const p of Peds.a) if (p.r && !p.out) live++; let births = 0;
   for (const p of Peds.a) {
+    if (p.rag) continue; /* knocked over: the body in sandbox.js has them */
     if (!p.r) {
       if (live >= Peds.want || births > 1) continue; births++; for (let k = 0; k < 4 && !p.r; k++) { const a = Math.random() * TAU, q = rnd(p.x > 9e5 && !Peds.seen ? 10 : 24, 78), f = roadAt(P.x + Math.cos(a) * q, P.z + Math.sin(a) * q, 20); if (!f || !f.r.c || f.r.bfb || f.r.xt || f.r.len < 16) continue; const sd = Math.random() < .5 ? 1 : -1, o = rnd(.7, 1.9), c = f.r.pos(f.s, sd * (f.r.w + o)), d = Math.hypot(c.x - P.x, c.z - P.z); if (isWater(c.x, c.z) || inView(c.x, c.z) && d < 62 || d < 9 || solidAt(c.x, c.z, .3) || cutAt(c.x, c.z, .4)) continue; const h = hoodAt(c.x, c.z).k; if (CROWD[h] < 2 && Math.random() < .6) continue; Object.assign(p, { r: f.r, s: f.s, sd, o, d: Math.random() < .5 ? 1 : -1, sp: rnd(1.05, 1.65), st: Math.random() < .14 ? 9e9 : 0, fl: 0, x: c.x, z: c.z, y: roadY(c.x, c.z, f.r, f.s), f: 0, out: 0, a: 0, ck: 0, xg: 0, age: 0 }); p.a = p.r.ang(p.s) + (p.d < 0 ? Math.PI : 0); live++; } if (!p.r) continue;
     }
@@ -84,3 +92,4 @@ function updatePeds(dt, P, vehV) {
 /* a pool with nobody in it, or only people and cars behind you and too far off to throw a shadow into view, should not be drawn at all */
 const anyLive = m => { const a = m.instanceMatrix.array; for (let i = 5; i < a.length; i += 16) if (a[i] && inView(a[i + 7], a[i + 9], 38)) return true; return false; };
 function hidePed(p) { p.r = null; p.x = 1e6; p.out = 0; p.f = 0; p.h = -1; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } }
+
