@@ -1,0 +1,55 @@
+/* Pulse uses the same start and results cards as the other rhythm stages. */
+.sheet:has(.pulse-setup) {
+  width:min(830px,100%); padding:22px 26px;
+  background:linear-gradient(140deg,#1c263e,#111728 72%);
+  border:1px solid #ffffff24;
+}
+.pulse-setup h2 { font-size:34px; margin:0 0 4px }
+.pulse-setup .lead { margin:0; font:600 17px var(--b); color:#b6c4e0 }
+.pulse-setup ul { display:none }
+.pulse-setup .goals { display:flex; gap:16px; margin:10px 0 14px }
+.pulse-setup .goals div { display:flex; align-items:center; gap:6px; padding:0; background:none }
+.pulse-setup .goals b { font-size:17px; letter-spacing:-1px }
+.pulse-setup .goals span { font:700 16px var(--d) }
+.pulse-setup .dim { margin:6px 0 }
+.pulse-select { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; clear:both }
+.pulse-select button {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  min-height:60px; border-radius:9px; padding:8px 4px; color:#e8ecff;
+  font-size:18px; background:#202b44; border:2px solid #ffffff12;
+}
+.pulse-select button:hover { background:#354260 }
+.pulse-select svg { width:30px; height:30px; fill:none; stroke:var(--tint); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+.pulse-select button[aria-pressed="true"] { border-color:var(--tint); background:#0c1325; color:var(--tint) }
+.pulse-setup .pulse-help { color:#e3ebff; font-size:16px; margin:10px 0 14px; min-height:2.9em }
+.pulse-setup .setl { margin:0 0 10px }
+.pulse-setup .setl button { padding:9px 12px; font-size:18px; border-color:transparent }
+.pulse-setup .setl span { font-size:14px; opacity:1; color:#cbd3e6 }
+.pulse-setup .setl button,.pulse-setup .seg button,.pulse-setup .bkeys button { background:#263049 }
+.pulse-setup :is(.setl,.seg) button.on { background:#11192c; border-color:var(--signal); color:var(--signal) }
+.pulse-setup .seg button { padding:8px 4px; font-size:16px }
+.pulse-setup .bset { gap:6px 18px; font-size:15px; color:#c1cde3 }
+.pulse-setup .bset input { accent-color:var(--signal); width:100%; min-width:0 }
+.pulse-setup .bset label { min-width:0 }
+.pulse-setup .bset b { float:right; color:#fff }
+.pulse-setup .bkeys { gap:6px; flex-wrap:wrap }
+.pulse-setup .bkeys button { padding:6px 12px; min-height:36px; font-size:16px }
+.pulse-setup .bkeys [data-t] { margin-left:auto }
+.pulse-setup .row { margin-top:12px }
+.pulse-setup #mgo { background:var(--signal); font-size:20px; min-width:180px }
+.pulse-setup #mgo:hover { filter:brightness(1.12) }
+.pulse-setup .row button { padding:12px 18px }
+@media(max-width:700px) {
+  .sheet:has(.pulse-setup) { padding:14px }
+  .pulse-select button { flex-direction:column; font-size:15px; gap:4px }
+  .pulse-select svg { width:24px; height:24px }
+  .pulse-setup .goals { gap:9px }
+  .pulse-setup .goals b,.pulse-setup .goals span { font-size:14px }
+  .pulse-setup .bset { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+  .pulse-setup .bkeys button { padding:6px; min-width:32px }
+  .pulse-setup #mgo { min-width:0; font-size:18px }
+}
+@media(max-height:670px) {
+  .pulse-setup .row { position:sticky; bottom:-16px; background:#111728; padding:8px 0 14px; z-index:1 }
+  .pulse-setup .pulse-help { min-height:0 }
+}
