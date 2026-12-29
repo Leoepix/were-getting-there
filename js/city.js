@@ -351,7 +351,8 @@ function inTheWay(x, z, pad = .3, tr = 2.2) {
   const k = nearTrack(x, z, 9); if (k && k.d < tr + LN[k.id].off(k.s)) { const l = LN[k.id], kd = l.kd(k.s); if (kd !== 2 && l.y(k.s) - terr(x, z) > -9) return l; } return null;
 }
 /* a building whose footprint reaches into a street, ramp or railway is left out */
-function lotInRoad(L) { if (Route.hit(L.x, L.z, Math.min(L.w, L.d) / 2 - .6)) return true; const c = Math.cos(L.ry), s = Math.sin(L.ry); for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) { const a = u * L.w / 2, b = v * L.d / 2; if (inTheWay(L.x + a * c + b * s, L.z - a * s + b * c, -.1, -.6) || Route.hit(L.x + a * c + b * s, L.z - a * s + b * c, .1)) return true; } return false; }
+/* does a street or a bus route pass under any part of this building? Looked at every 3.5 units or closer: the narrowest street is twice that wide */
+function lotInRoad(L) { if (Route.hit(L.x, L.z, Math.min(L.w, L.d) / 2 - .6)) return true; const c = Math.cos(L.ry), s = Math.sin(L.ry), nu = Math.ceil(L.w / 7), nv = Math.ceil(L.d / 7); for (let u = -nu; u <= nu; u++) for (let v = -nv; v <= nv; v++) { const a = u / nu * L.w / 2, b = v / nv * L.d / 2; if (inTheWay(L.x + a * c + b * s, L.z - a * s + b * c, -.1, -.6) || Route.hit(L.x + a * c + b * s, L.z - a * s + b * c, .1)) return true; } return false; }
 /* the room buses and trolleys need as they go by: nobody may park in it */
 const BUSWAY = new Map();
 function inBusLane(x, z, an) {
