@@ -157,7 +157,7 @@ function initCity() {
 function cutWalls() {
   /* a run of wall along (ux, uz) from (x, z), looked at every half unit; (nx, nz) points away from the cut. mouth: over the way into a tunnel, only at street level */
   const run = (o, x, z, ux, uz, nx, nz, len, mouth) => {
-    const n = Math.ceil(len * 2), h = len / n, f = o.f((o.ax + o.bx) / 2, (o.az + o.bz) / 2), T = []; for (let k = 0; k < n; k++) { const X = x + ux * (k + .5) * h, Z = z + uz * (k + .5) * h; T.push(cutAt(X + nx * .5, Z + nz * .5) ? -1e9 : overEdge(o, X, Z, nx, nz) - 1.2); }
+    const n = Math.ceil(len * 2), h = len / n, f = o.f((o.ax + o.bx) / 2, (o.az + o.bz) / 2), T = []; for (let k = 0; k < n; k++) { const X = x + ux * (k + .5) * h, Z = z + uz * (k + .5) * h; T.push(cutAt(X + nx * .5, Z + nz * .5) || busGap(X, Z, nx, nz) ? -1e9 : overEdge(o, X, Z, nx, nz) - 1.2); }
     for (let k = 0, j; k < n; k = j) { let y = T[k]; for (j = k + 1; j < n && Math.abs(T[j] - T[k]) < .5; j++) y = Math.min(y, T[j]); if (y < f + .3 || mouth && y < 1e8) continue; const v = (k + j) / 2 * h, X = x + ux * v, Z = z + uz * v, c = addCol(X, Z, .22, (j - k) * h / 2, Math.atan2(ux, uz), 'cut'); if (y < 1e8) { c.y0 = f - 2; c.y1 = y; } if (mouth) { c.y0 = terr(X, Z) - .6; c.y1 = 1e9; } }
   };
   CUTS.forEach((o, i) => {
@@ -167,6 +167,8 @@ function cutWalls() {
     for (const k of [-1, 1]) { const x = k > 0 ? o.bx : o.ax, z = k > 0 ? o.bz : o.az; if (terr(x, z) - o.f(x, z) > 3) run(o, x + ux * k - uz * o.w, z + uz * k + ux * o.w, uz, -ux, ux * k, uz * k, o.w * 2, 1); }
   });
 }
+/* the edge of a cut that is still level with the ground, where a bus drives over it: roadWorks draws no wall there, so there is none to walk into either */
+function busGap(x, z, nx, nz) { const y = terr(x, z), a = groundY(x + nx * .9, z + nz * .9, y + .9), b = groundY(x - nx * .9, z - nz * .9, y + .9); return Math.abs(a - b) < .6 && Bus8.way(x, z, Math.max(a, b)); }
 /* the height of the lowest road that carries on over the edge of cut o at this point; 1e9 if none does. nx, nz point away from the cut */
 function overEdge(o, x, z, nx, nz) {
   let low = 1e9; Knit.near(o.r ? o.r.i : -1, x, z, 14, (r, d, s) => {
@@ -419,7 +421,7 @@ function decksOver(r, s0, s1) {
   const V = {}, at = s => V[s] === undefined ? V[s] = over(s) : V[s]; for (let s = s0; s < s1 - .1; s += 2) {
     const e = Math.min(s + 2, s1, r.len), n = 4, q = (e - s) / n, W = [], v1 = at(s + 1), by = v1 || [-6, -4, -2, 2, 4, 6].some(d => at(s + 1 + d)); if (e - s < .2) continue;
     /* round an end that stops in the air */
-    for (const k of [0, 1]) if (k ? e >= r.len - .01 : s <= 0) { const u = k ? r.len : 0, up = r.lifted(u), c = r.pos(u), R = up || overCut(c.x, c.z, hw) ? capR(r, k) : 0, a0 = r.ang(u) + (k ? -Math.PI / 2 : Math.PI / 2); if (R) for (let i = 0; i < 8; i++) { const P = (t, d) => { const x = c.x + Math.sin(a0 + Math.PI * t / 8) * (R + d), z = c.z + Math.cos(a0 + Math.PI * t / 8) * (R + d); return { x, z, y: up ? surfY(r, u, x, z) : terr(x, z) }; }, M = P(i + .5, 0), O = P(i + .5, up ? .75 : .35); if (!Bus8.way(M.x, M.z, M.y, r.i) && groundY(O.x, O.z, M.y + .5) < M.y - 1.6) W.push(wall({ p: P(i, 0), q: P(i, .25) }, { p: P(i + 1, 0), q: P(i + 1, .25) })); } }
+    for (const k of [0, 1]) if (k ? e >= r.len - .01 : s <= 0) { const u = k ? r.len : 0, up = r.lifted(u), c = r.pos(u), R = up || overCut(c.x, c.z, hw) ? capR(r, k) : 0, a0 = r.ang(u) + (k ? -Math.PI / 2 : Math.PI / 2); if (R) for (let i = 0; i < 8; i++) { const P = (t, d) => { const x = c.x + Math.sin(a0 + Math.PI * t / 8) * (R + d), z = c.z + Math.cos(a0 + Math.PI * t / 8) * (R + d); return { x, z, y: up ? surfY(r, u, x, z) : terr(x, z) }; }, M = P(i + .5, 0), O = P(i + .5, up ? .75 : .35); if (![0, .5, 1].some(t => { const p = P(i + t, 0); return Bus8.way(p.x, p.z, M.y, r.i); }) && groundY(O.x, O.z, M.y + .5) < M.y - 1.6) W.push(wall({ p: P(i, 0), q: P(i, .25) }, { p: P(i + 1, 0), q: P(i + 1, .25) })); } }
     if (!by) { if (W.length) L.push([s, s, W]); continue; }
     for (const sd of [-1, 1]) {
       const E = []; for (let i = 0; i <= n; i++) { const b = brink(r, s + i * q, sd); b.need = b.drop || v1 > 1 && b.clear; E.push(b); }

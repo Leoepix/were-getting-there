@@ -31,12 +31,60 @@ function parkShare(v, x, z) { if (v.gone || v.test) return; let i = v.src - 1; i
 /* ---------------- surface transit you hail from the kerb ---------------- */
 const Hail = {
   a: [], t: 0, clear(keep) { this.a.forEach(h => { if (h.T && h.T !== keep) Game.kill(h.T); }); this.a = []; },
+  /* the pole a line pulls up at on this side of the street, and where along its route that is: a pole that had to move along the kerb takes the bus with it */
+  pole(s, d) { return s.sp && s.sp[d < 0 ? 1 : 0] || s; },
+  dock(s, d) {
+    const l = s.line, p = this.pole(s, d), v = V3(), near = u => { l.pos(u, 0, v); return Math.hypot(v.x - p.x, v.z - p.z); };
+    let b = s.s, m = near(b); for (let u = Math.max(0, s.s - 60); u <= Math.min(l.len, s.s + 60); u += 2) { const e = near(u); if (e < m - .5) { m = e; b = u; } }
+    const o = l.st[s.i + d]; return Math.abs(b - s.s) < 10 || o && (o.s - b) * d < 40 ? s.s : b;
+  },
+  entry(st, d, o) { return { st, d, l: st.line, s: this.dock(st, d), p: this.pole(st, d), w: 0, n: 0, ph: 'wait', ...o }; },
+  far(s, d) { const P = Game.P, p = this.pole(s, d); return Math.min(Math.hypot(s.x - P.x, s.z - P.z), Math.hypot(p.x - P.x, p.z - P.z)); },
+  /* the ride the route guide is sending you to */
+  led(h) { const g = Game.guide; return !!g && !!g.line && g.line === h.l && g.dir === h.d; },
+  /* Three vehicles at a time serve the kerbs around you, and every line there gets its turn: whoever has waited longest goes next,
+     the ride you are following goes first. A vehicle that has pulled away no longer counts. */
+  busy() { let n = 0; for (const h of this.a) if (h.T && !(h.ph === 'out' && Math.abs(h.T.s - h.s) > 45)) n++; return n; },
+  turn(h) { return h.w + (this.led(h) ? 1e4 : 0) + (h.n ? 0 : 15) - (this.a.some(q => q !== h && q.T && q.ph !== 'out' && Math.hypot(q.p.x - h.p.x, q.p.z - h.p.z) < 14) ? 12 : 0); },
+  /* when each line that is still waiting should turn into the street, for the arrivals board */
+  board() {
+    const free = []; for (const h of this.a) if (h.T) free.push(h.ph === 'in' ? Math.abs(h.s - h.T.s) / 9 + 19 : h.ph === 'dock' ? h.t + 7 : h.ph === 'close' ? 6 : 0);
+    while (free.length < 3) free.push(0);
+    for (const h of this.a.filter(q => !q.T).sort((a, b) => this.led(b) - this.led(a) || (b.t <= 0) - (a.t <= 0) || (a.t <= 0 ? this.turn(b) - this.turn(a) : a.t - b.t))) { free.sort((a, b) => a - b); h.eta = Math.max(h.t, free[0], 0); free[0] = h.eta + 30; }
+  },
+  /* Forward along the route. A real line always has a way through, so nothing holds a vehicle up for good: near its stop it opens its doors where it stands,
+     a driver who waits for the bus that waits for them drives off, of two buses in each other's way the one that waited longer goes first,
+     and past something that never moves it squeezes by. Where a jam has shut the street it turns back after a while and the next line gets its turn. */
+  go(h, by, dt) {
+    const T = h.T; if (busAdvance(T, by)) { T.held = 0; return; } const q = T.by; T.held = (T.held || 0) + dt; if (T.held < 1.5) return;
+    if (h.ph === 'in' && !q.bus && Math.abs(h.s - T.s) < 16) { h.s = T.s; return; } if (T.held < 3) return;
+    if (q.car) { if (q.car.v < .3 && !q.car.heldBy && !q.car.hold) q.car.out = 1; } else if (!q.bus) T.sure = 1; else if (q.bus.held > 1 && q.bus.by && q.bus.by.bus === T && q.bus.past !== T) T.past = q.bus;
+    const p = T.car.root.position; if (T.held > (inView(p.x, p.z) ? 40 : 20)) this.back(h);
+  },
+  /* off the street, and to the end of the queue */
+  back(h) { Game.kill(h.T); h.T = null; h.ph = 'wait'; h.w = 0; h.t = rnd(5, 11) * (Game.save.items.key ? .5 : 1); h.s = this.dock(h.st, h.d); },
   update(dt) {
-    const P = Game.P; this.t -= dt; if (this.t < 0) { this.t = .4; for (const s of nearbyStops(P.x, P.z, 30, 'curb')) { for (const d of [1, -1]) { if (!s.line.st[s.i + d] || this.a.some(h => h.st === s && h.d === d)) continue; if (this.a.length < 6) this.a.push({ st: s, d, l: s.line, t: rnd(2.5, 7) * (d > 0 ? 1 : 1.5) * (Game.save.items.key ? .5 : 1), ph: 'wait' }); } } this.a = this.a.filter(h => { const far = Math.hypot(h.st.x - P.x, h.st.z - P.z) > (h.T ? 120 : 48); if (far && h.T) Game.kill(h.T); return !far; }); }
-    for (const h of this.a) { h.t -= dt; const l = h.l, st = h.st; if (h.ph === 'wait' && h.t <= 0) { if (this.a.filter(q => q.T).length >= 3) { h.t = 1; continue; } const start=clamp(st.s-h.d*95,0,l.len);
-      if(!busClear(l,start,h.d,null)){h.t=3;continue;}
-      const T = makeTrain(l, h.d, true); T.side = 1; T.s = railLeadS(l,h.d,start); T.v = 11; h.T = T; h.ph = 'in'; fillRiders(T, 5); ledText(T.car.parts, `${l.id} ${h.d > 0 ? l.ends[1] : l.ends[0]}`); setDoors(T, 0); placeTrain(T); const p = panel(signTex(`${l.id}  ${h.d > 0 ? l.ends[1] : l.ends[0]}`, { bg: '#0d0906', ink: '#ff9a2e', w: 512, h: 72 }), 2.3, .33, 1.3); p.position.set(0, 2.16, -dim(l).L / 2 - .06); p.rotation.y = Math.PI; T.car.root.add(p); }
-      const T = h.T; if (!T) continue; const D = (st.s - T.s) * h.d; if (h.ph === 'in') { T.v = Math.min(T.v+2.2*dt,11,Math.sqrt(Math.max(0, 2 * 2.8 * D)) + .12); busAdvance(T,h.d*Math.min(T.v*dt,Math.max(D,0))); if (D < .06) { T.v = 0; h.ph = 'dock'; h.t = 11; Snd.play('open'); Snd.play('chime'); } placeTrain(T); } else if (h.ph === 'dock') { setDoors(T, damp(T.doors, 1, 5, dt)); if (h.t <= 0) { h.ph = 'close'; h.t = 1; Snd.play('close'); } } else if (h.ph === 'close') { setDoors(T, damp(T.doors, 0, 6, dt)); if (h.t <= 0) h.ph = 'out'; } else if (h.ph === 'out') { T.v = Math.min(l.vmax, T.v + 2.2 * dt); busAdvance(T,h.d*T.v*dt); placeTrain(T); if (Math.abs(T.s - st.s) > 110 || T.s < -45 || T.s > l.len + 45) { Game.kill(T); h.T = null; h.ph = 'wait'; h.t = rnd(5, 11) * (Game.save.items.key ? .5 : 1); } } ledTick(T.car.parts, dt); }
+    const P = Game.P, key = Game.save.items.key ? .5 : 1; this.t -= dt;
+    if (this.t < 0) {
+      this.t = .4; const by = q => Math.abs(q.x - P.x) <= 30 && Math.abs(q.z - P.z) <= 30;
+      for (const s of nearbyStops(P.x, P.z, 90, 'curb')) for (const d of [1, -1]) if (s.line.st[s.i + d] && (by(s) || by(this.pole(s, d))) && !this.a.some(h => h.st === s && h.d === d)) this.a.push(this.entry(s, d, { t: rnd(2.5, 7) * (d > 0 ? 1 : 1.5) * key }));
+      this.a = this.a.filter(h => { const far = this.far(h.st, h.d) > (h.T ? 120 : 48); if (far && h.T) Game.kill(h.T); return !far; }); this.board();
+    }
+    let nx = null, nv = -1e9; for (const h of this.a) { h.t -= dt; if (h.ph !== 'wait') continue; if (h.eta > 0) h.eta -= dt; if (h.t > 0) continue; h.w += dt; if (h.rest > 0) { h.rest -= dt; continue; } const v = this.turn(h); if (v > nv) { nv = v; nx = h; } }
+    if (nx && this.busy() < (this.led(nx) ? 4 : 3)) {
+      const h = nx, l = h.l, from = [95, 110, 80, 125, 65, 50].map(u => clamp(h.s - h.d * u, 0, l.len)), free = from.filter(u => busClear(l, u, h.d, null)), sure = (h.no || 0) > 2;
+      /* it sets off where nothing fixed stands between it and the stop, if there is such a place */ const open = u => { for (let s = u; (h.s - s) * h.d > 14; s += h.d * 3) { const b = busBlock(l, s, h.d, null); if (b && !b.car && !b.bus) return false; } return true; }, start = sure ? from[0] : free.find(open) ?? free[0];
+      if (start === undefined) { h.rest = 2; h.no = (h.no || 0) + 1; }
+      else { const T = makeTrain(l, h.d, true); T.side = 1; T.sure = sure; T.s = railLeadS(l,h.d,start); T.v = 11; h.T = T; h.ph = 'in'; h.w = h.no = 0; h.n++; fillRiders(T, 5); ledText(T.car.parts, `${l.id} ${h.d > 0 ? l.ends[1] : l.ends[0]}`); setDoors(T, 0); placeTrain(T); const p = panel(signTex(`${l.id}  ${h.d > 0 ? l.ends[1] : l.ends[0]}`, { bg: '#0d0906', ink: '#ff9a2e', w: 512, h: 72 }), 2.3, .33, 1.3); p.position.set(0, 2.16, -dim(l).L / 2 - .06); p.rotation.y = Math.PI; T.car.root.add(p); }
+    }
+    for (const h of this.a) {
+      const T = h.T, l = h.l; if (!T) continue; const D = (h.s - T.s) * h.d;
+      if (h.ph === 'in') { T.v = Math.min(T.v+2.2*dt,11,Math.sqrt(Math.max(0, 2 * 2.8 * D)) + .12); this.go(h,h.d*Math.min(T.v*dt,Math.max(D,0)),dt); if (D < .06) { T.v = 0; h.ph = 'dock'; h.t = 11; Snd.play('open'); Snd.play('chime'); } placeTrain(T); }
+      else if (h.ph === 'dock') { setDoors(T, damp(T.doors, 1, 5, dt)); if (h.t <= 0) { h.ph = 'close'; h.t = 1; Snd.play('close'); } }
+      else if (h.ph === 'close') { setDoors(T, damp(T.doors, 0, 6, dt)); if (h.t <= 0) h.ph = 'out'; }
+      else if (h.ph === 'out') { T.v = Math.min(l.vmax, T.v + 2.2 * dt); this.go(h,h.d*T.v*dt,dt); placeTrain(T); if (Math.abs(T.s - h.s) > 110 || T.s < -45 || T.s > l.len + 45) this.back(h); }
+      ledTick(T.car.parts, dt);
+    }
   },
   door(P) { for (const h of this.a) if (h.ph === 'dock' && h.T.doors > .5) { const r = h.T.car.root, D = dim(h.l); for (const z of D.doors) { const p = r.localToWorld(V3(1.9, 0, z)); if (Math.hypot(p.x - P.x, p.z - P.z) < 3.4) return h; } } return null; }
 };
@@ -85,7 +133,7 @@ Object.assign(Game, {
     const p = destination || (this.mode === 'street' ? this.P : this.mode === 'platform' && this.st ? this.st : this.T ? this.T.car.root.position : W.cam.getWorldPosition(V3())), ug = W.deep; const own = this.mode !== 'street' && this.line, ok = q => !q.curb && !(q.twin && q.line !== own) && !(own && q.line !== own && own.st.some(t => t.twin && (t.twin === q || t.twin === q.twin))) && (q.line === this.line && this.mode !== 'street' ? Math.abs(q.x - p.x) < 260 && Math.abs(q.z - p.z) < 260 : !q.under && !ug && Math.hypot(q.x - p.x, q.z - p.z) < 200); for (const [st, o] of Sta.map) if (!ok(st) && st !== this.st) { disposeTree(o.grp); Sta.map.delete(st); } for (const q of nearbyStops(p.x, p.z, 260, 'platform')) if (!Sta.map.has(q) && ok(q)) { buildStation(q); if (!now) return; } },
   carCollide(q) { const T = this.T, D = dim(T.line), hl = D.L / 2, sd = T.side || -1, rr = T.line.kind === 'rail'; q.z = clamp(q.z, -hl + .95, hl - .45); const near = D.doors.some(d => Math.abs(q.z - d) < .62), open = T.doors > .8 && near; let r = rr ? .4 : .9; if (near || q.z < -hl + 2) r = 1.12; const road = T.line.street && T.line.kind !== 'tram'; if (q.z < -hl + 1.5) { if (road) q.x = Math.max(q.x, -.2); else q.x = Math.min(q.x, .2); } for (const m of T.riders) if (m.stand) { const p = m.m.position, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); if (d < .42 && d > 1e-4) { q.x = p.x + dx / d * .42; q.z = p.z + dz / d * .42; } } q.x = clamp(q.x, open && sd < 0 ? -2 : -r, open && sd > 0 ? 2 : r); },
   board(T) { const src = this.space.parent, l = T.car.root.worldToLocal(src.localToWorld(V3(this.P.x, 0, this.P.z))), rel = this.relYaw(src, T.car.root), D = dim(T.line), st = this.st || (Hail.a.find(h => h.T === T) || {}).st; if (this.veh) Drive.off(1); const dz = D.doors.reduce((a, b) => Math.abs(b - l.z) < Math.abs(a - l.z) ? b : a); this.mode = 'train'; this.line = T.line; this.T = T; T.side = T.side || -1; Hail.clear(T); this.svc.forEach(s => { if (s.T && s.T !== T) this.kill(s.T); }); this.svc = []; T.at = st; T.state = 'dwell'; T.dw = 3; T.next = null; this.st = null; this.setSpace({ type: 'train', parent: T.car.root, floor: 0, collide: q => this.carCollide(q) }, [T.side * .75, 0, dz], this.P.yaw + rel); this.save.stats.rides++; this.save.modes[T.line.kind] = 1; Snd.play('step'); Snd.style = this.songFor(T.line); Mates.place(); this.reguide(); this.coins(); UI._s = ''; UI.strip(); if (this.save.tut === 1) { this.save.tut = 2; setTimeout(() => UI.toast('Walk to the front window', 'Best seat in the city. C takes photos, F speeds things up.', 5), 1500); } },
-  stepOff() { const T = this.T, st = T.at; Snd.play('step'); if (this.coin) { this.coin.forEach(c => disposeTree(c.m)); this.coin = null; } if (this.opp) { this.kill(this.opp); this.opp = null; } if (!st.curb) { this.toPlatform(st, T); return; } const w = T.car.root.localToWorld(V3(2.7, 0, this.P.z)), rel = this.relYaw(T.car.root, W.group), y = this.P.yaw + rel; const d = T.dir; this.toStreet(w.x, w.z, y, { keep: 1, full: false }); Hail.a.push({ st, d, l: T.line, T, ph: 'dock', t: 4 }); },
+  stepOff() { const T = this.T, st = T.at; Snd.play('step'); if (this.coin) { this.coin.forEach(c => disposeTree(c.m)); this.coin = null; } if (this.opp) { this.kill(this.opp); this.opp = null; } if (!st.curb) { this.toPlatform(st, T); return; } const w = T.car.root.localToWorld(V3(2.7, 0, this.P.z)), rel = this.relYaw(T.car.root, W.group), y = this.P.yaw + rel; const d = T.dir; this.toStreet(w.x, w.z, y, { keep: 1, full: false }); Hail.a.push(Hail.entry(st, d, { l: T.line, s: T.s, T, ph: 'dock', t: 4 })); },
   enterHub(h) { UI.fade(() => { this.svc.forEach(s => { if (s.T) this.kill(s.T); }); this.svc = []; if (this.leaving) { this.kill(this.leaving); this.leaving = null; } buildHub(h); W.city.visible = false; this.mode = 'hub'; this.hub = h; Snd.style = 'hub'; Snd.train(0, 0); Snd.ambience(.16); this.setSpace({ type: 'hub', parent: Hub.grp, floor: .03, collide: q => this.hubCollide(q) }, [0, .03, 19], 0, .06); Mates.place(); UI.strip(); this.reguide(); }, `<small>NJ Transit Atlantic City Line</small>${esc(h.name)}`, .5); },
   leaveHub() { if (!this.hub) return; UI.fade(() => { if (!this.hub) return; const st = this.hub.st; if (Combat.on) Combat.end(true); Mates.a.forEach(m => m.m.removeFromParent()); W.cam.removeFromParent(); W.scene.add(W.cam); closeHub(); W.city.visible = true; Snd.ambience(0); this.hub = null; this.toPlatform(st); }, 'Back to Lindenwold'); },
   afterMini() { const s = this.space; W.cam.removeFromParent(); s.parent.add(W.cam); this.mode = s.type; W.cam.fov = 72; W.cam.rotation.z = 0; W.cam.updateProjectionMatrix(); this.hand.visible = false; },

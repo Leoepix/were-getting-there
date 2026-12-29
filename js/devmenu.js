@@ -197,7 +197,7 @@ const DevUI = {
   stamp(h) { const S = Game.save; S.stamps[h.id] = 3; if (h.perk && !S.perks.includes(h.perk)) S.perks.push(h.perk); UI.hud(); },
   /* straight onto a moving train of a line, then f */
   ride(l, f) {
-    if (this.busy()) return; this.stop(); Dev.setFly(0); const G = Game, L = LN[l], a = L.st.filter(s => !s.closed), st = a[Math.floor(a.length / 2)], d = 1; if (st.curb) Dev.go(st.sp[0].x, st.sp[0].z); else { Dev.leave(); G.toPlatform(st); } G.svc.forEach(s => s.T && G.kill(s.T)); G.svc = []; const T = makeTrain(L, d, true); T.s = st.s; T.v = 0; T.side = st.curb ? 1 : -1; fillRiders(T, 6); setDoors(T, 1); ledText(T.car.parts, 'TO ' + L.ends[1].toUpperCase()); placeTrain(T); T.dir = d; if (st.curb) Hail.a.push({ st, d, l: L, T, ph: 'dock', t: 4 }); G.board(T); T.dw = .4;
+    if (this.busy()) return; this.stop(); Dev.setFly(0); const G = Game, L = LN[l], a = L.st.filter(s => !s.closed), st = a[Math.floor(a.length / 2)], d = 1; if (st.curb) Dev.go(st.sp[0].x, st.sp[0].z); else { Dev.leave(); G.toPlatform(st); } G.svc.forEach(s => s.T && G.kill(s.T)); G.svc = []; const T = makeTrain(L, d, true); T.s = st.s; T.v = 0; T.side = st.curb ? 1 : -1; fillRiders(T, 6); setDoors(T, 1); ledText(T.car.parts, 'TO ' + L.ends[1].toUpperCase()); placeTrain(T); T.dir = d; if (st.curb) Hail.a.push(Hail.entry(st, d, { l: L, s: T.s, T, ph: 'dock', t: 4 })); G.board(T); T.dw = .4;
     let n = 0; const w = () => { if (!Dev.on || G.mode !== 'train' || G.T !== T || ++n > 80) return; if (T.state === 'run' && !UI.open && !UI.fading) f(); else setTimeout(w, 250); }; setTimeout(w, 500);
   },
 

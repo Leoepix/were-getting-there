@@ -96,8 +96,15 @@ function placeTrain(T) {
 // Test an NPC bus's body, not merely the route centre. Height-aware static
 // collision allows a bus on a different deck to pass below a building/vehicle.
 const busProbe=new T3.Group();
-function busClear(l,s,dir,self){
-  if(l.kind!=='bus'&&l.kind!=='tless')return true;
+// A bus that has squeezed past something fixed (see Hail.go) still stops for a jam and for whatever the player left standing there.
+function busParked(x,z,y){
+  for(let i=Math.floor((x-1.3)/CC);i<=Math.floor((x+1.3)/CC);i++)for(let j=Math.floor((z-1.3)/CC);j<=Math.floor((z+1.3)/CC);j++)
+    for(const o of COL.get(ckey(i,j))||[])if((o.tag==='jam'||o.tag==='share'&&SHARES[o.vehicle?.share]?.own)&&y>o.y0&&y<o.y1&&pushBox({x,z},1.3,o))return true;
+  return false;
+}
+// What stands in the way of a bus at s: {} for something solid, {bus} or {car} for another vehicle, null if nothing does.
+function busBlock(l,s,dir,self){
+  if(l.kind!=='bus'&&l.kind!=='tless')return null;
   placeCar(busProbe,l,s,dir);
   const p=busProbe.position,a=busProbe.rotation.y,fy=p.y-dim(l).fl,L=dim(l).L/2;
   const sn=Math.sin(a),cs=Math.cos(a);
@@ -109,16 +116,17 @@ function busClear(l,s,dir,self){
   const N=Math.max(1,Math.ceil((2*L-2)/2));
   for(let i=0;i<=N;i++){const t=-L+1+i*(2*L-2)/N;
     const x=p.x+sn*t,z=p.z+cs*t;
-    for(const y of [fy+.85,fy+2.25])if(collide({x,z,y},1.3))return false;
-    for(const h of Hail.a)if(h.T&&h.T!==self)for(const c of h.T.cars){
-      const q=c.root.position;if(other(x,z,fy,q.x,q.z,q.y-dim(h.l).fl,c.root.rotation.y,1.4,dim(h.l).L/2))return false;
+    for(const y of [fy+.85,fy+2.25])if(self&&self.sure?busParked(x,z,y):collide({x,z,y},1.3))return {};
+    for(const h of Hail.a)if(h.T&&h.T!==self&&!(self&&self.past===h.T))for(const c of h.T.cars){
+      const q=c.root.position;if(other(x,z,fy,q.x,q.z,q.y-dim(h.l).fl,c.root.rotation.y,1.4,dim(h.l).L/2))return {bus:h.T};
     }
-    for(const c of Cars.a)if(c.r&&c.f>.2&&other(x,z,fy,c.x,c.z,c.y,c.a,.95,2.35+(c.L6||0)))return false;
+    for(const c of Cars.a)if(c.r&&c.f>.2&&other(x,z,fy,c.x,c.z,c.y,c.a,.95,2.35+(c.L6||0)))return {car:c};
   }
-  return true;
+  return null;
 }
+function busClear(l,s,dir,self){return !busBlock(l,s,dir,self);}
 function busAdvance(T,delta){
-  if(!busClear(T.line,T.s+delta,T.dir,T)){T.v=0;return false;}
+  T.by=busBlock(T.line,T.s+delta,T.dir,T);if(T.by){T.v=0;return false;}
   T.s+=delta;return true;
 }
 function setDoors(T, o) { T.doors = o; const u = o * o * (3 - 2 * o); T.cars.forEach(c => c.parts.doors.forEach(d => { const e = d.userData.sx === (T.side || -1) ? u : 0; d.position.z = d.userData.z0 + d.userData.s * e * .62; d.position.x = d.userData.sx * (CAR.W / 2 + e * .07); })); }
