@@ -18,6 +18,15 @@ const Town = {
   /* what stands on a lot instead of a plain block, if anything. It has to fit between the pavement and the back of the lot, and clear of every street and neighbour */
   pick(L, r) {
     const h = hash2(L.x * 1.7 | 0, L.z * 2.3 | 0), h2 = hash2(L.z | 0, L.x | 0);
+    if (L.landUse && !L.church) {
+      // Verified large lots may use the existing detailed shopping-centre or
+      // school meshes. Otherwise retain the new site-specific facade box.
+      if(!L.nm && L.h<12 && L.w>=19 && L.d>=11){
+        if(L.landUse==='retail')return 'strip';
+        if(L.landUse==='institution')return 'school';
+      }
+      return null;
+    }
     if (L.k === 'big') { if (L.church) return 'church'; if (L.nm || L.mural !== undefined && h < .5) return null; if (L.st === 2 && L.h < 17) return h < .34 ? 'loft' : h < .4 ? 'school' : h < .44 ? 'firehouse' : null; return h > .95 && L.h < 30 ? 'deck' : null; }
     if (L.k !== 'house' || L.i4 % 4) return null; if (L.church) return 'church'; if (r.c > 4 || r.hood) return null; const main = r.c <= 3;
     return h < (main ? .42 : .07) ? (main ? ['strip', 'gas', 'church', 'strip', 'strip', 'school', 'strip', 'gas', 'church', 'firehouse'] : ['church', 'school', 'church', 'firehouse'])[h2 * (main ? 10 : 4) | 0] : null;
@@ -26,11 +35,12 @@ const Town = {
     T.lots.forEach((L, i) => {
       const r = ROADS[L.r], k = Town.pick(L, r); if (!k || L.k === 'civic') return; const [hw, bk, fw] = Town.B[k], room = L.f + L.d - r.w - SW - .2, q = L.k === 'house' ? 20.6 : 21.7, sc = Math.min(1, q / 2 / hw, Math.max(room, L.k === 'house' ? 13 : 12) / (bk + fw)); if (sc < .62) return;
       const s0 = r.w + SW + .2, off = s0 + fw * sc, p = r.pos(L.s, L.sd * off), mid = r.pos(L.s, L.sd * (s0 + (bk + fw) / 2 * sc)), N = { x: mid.x, z: mid.z, w: hw * 2 * sc, d: (bk + fw) * sc, ry: L.ry }, c = Math.cos(L.ry), s = Math.sin(L.ry), at = (u, v) => [N.x + c * u + s * v, N.z - s * u + c * v];
-      const y = terr(...at(0, N.d / 2)), low = terrMin(N.x, N.z, N.w, N.d, N.ry); let hi = -99; for (const u of [-.5, 0, .5]) for (const v of [-.5, 0, .5]) { const [a, b] = at(u * N.w, v * N.d); if (keepNear(a, b) || isWater(a, b)) return; hi = Math.max(hi, terr(a, b)); } if (hi - y > 1.6 || y - low > (k === 'gas' || k === 'strip' ? 1.8 : 4)) return;
+      if(L.landUse){const dx=N.x-L.x,dz=N.z-L.z;if(Math.abs(dx*c-dz*s)+N.w/2>L.w/2+.15||Math.abs(dx*s+dz*c)+N.d/2>L.d/2+.15)return;}
+      const y = terr(...at(0, N.d / 2)), low = terrMin(N.x, N.z, N.w, N.d, N.ry); let hi = -99; for (const u of [-.5, 0, .5]) for (const v of [-.5, 0, .5]) { const [a, b] = at(u * N.w, v * N.d); if (keepNear(a, b) || isWater(a, b) || LandUse.treePark(a,b)) return; hi = Math.max(hi, terr(a, b)); } if (hi - y > 1.6 || y - low > (k === 'gas' || k === 'strip' ? 1.8 : 4)) return;
       if (lotInRoad(N) || overCut(N.x, N.z, 6) || Fix.G && lotOnRail({ ...N, h: 12 })) return; const e = Math.hypot(N.w, N.d) / 2; for (const M of T.lots) if (M !== L && Math.hypot(M.x - N.x, M.z - N.z) < e + Math.hypot(M.w, M.d) / 2 && Town.over(N, M)) return;
       rmCol(T.colO[i]); Object.assign(L, N, { k: 'civic', b: k, sc, px: p.x, pz: p.z, y, fd: y - low + .4, up: Math.max(0, hi - y), c: Town.WALL[k][hash2(L.x | 0, 5) * Town.WALL[k].length | 0], v: hash2(L.z | 0, 3) * 9 | 0, church: 0, mural: undefined, shop: -1 });
       if (k === 'gas') { const o = (x, z, w, d) => { const [X, Z] = [p.x + (c * x + s * z) * sc, p.z + (-s * x + c * z) * sc]; return addCol(X, Z, w * sc, d * sc, L.ry, 'lot'); }; T.colO[i] = o(0, -9, 6.6, 3.6); T.colO.push(o(-3.6, 3, .6, 3.1), o(3.6, 3, .6, 3.1)); } else if (k === 'strip') { const X = p.x - s * 2 * sc, Z = p.z - c * 2 * sc; T.colO[i] = addCol(X, Z, 15 * sc, 5.6 * sc, L.ry, 'lot'); } else T.colO[i] = addCol(N.x, N.z, N.w / 2, N.d / 2 - (k === 'school' ? 1.2 : 0), L.ry, 'lot');
-      const near = t => { const dx = t[0] - N.x, dz = t[1] - N.z; return Math.abs(dx * c - dz * s) < N.w / 2 + .6 && Math.abs(dx * s + dz * c) < N.d / 2 + .3; }; T.trees = T.trees.filter(t => !near(t)); T.bush = (T.bush || []).filter(t => !near(t));
+      const near = t => { const dx = t[0] - N.x, dz = t[1] - N.z; return Math.abs(dx * c - dz * s) < N.w / 2 + .6 && Math.abs(dx * s + dz * c) < N.d / 2 + .3; }; T.trees = T.trees.filter(t => !near(t) || !T.colO.some((o,j)=>{if(o.tag!=='prop'||Math.hypot(o.x-t[0],o.z-t[1])>.001)return false;rmCol(o);T.colO.splice(j,1);return true;})); T.bush = (T.bush || []).filter(t => !near(t));
     });
   },
   over(A, B) { for (const [P, Q] of [[A, B], [B, A]]) { const c = Math.cos(P.ry), s = Math.sin(P.ry), ax = [[c, -s], [s, c]], cr = q => { const a = Math.cos(q.ry), b = Math.sin(q.ry), o = []; for (const u of [-1, 1]) for (const v of [-1, 1]) o.push([q.x + (a * u * q.w + b * v * q.d) / 2, q.z + (-b * u * q.w + a * v * q.d) / 2]); return o; }; for (const [ux, uz] of ax) { const f = q => { const v = cr(q).map(p => p[0] * ux + p[1] * uz); return [Math.min(...v), Math.max(...v)]; }, a = f(P), b = f(Q); if (a[1] < b[0] + .3 || b[1] < a[0] + .3) return false; } } return true; },
