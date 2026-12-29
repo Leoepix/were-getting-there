@@ -188,7 +188,7 @@ function cutWalls() {
   });
 }
 /* the edge of a cut that is still level with the ground, where a bus drives over it: roadWorks draws no wall there, so there is none to walk into either */
-function busGap(x, z, nx, nz) { const y = terr(x, z), a = groundY(x + nx * .9, z + nz * .9, y + .9), b = groundY(x - nx * .9, z - nz * .9, y + .9); return Math.abs(a - b) < .6 && Bus8.way(x, z, Math.max(a, b)); }
+function busGap(x, z, nx, nz) { const y = terr(x, z); if (!Bus8.way(x, z, y, -2, 99)) return false; const a = groundY(x + nx * .9, z + nz * .9, y + .9), b = groundY(x - nx * .9, z - nz * .9, y + .9); return Math.abs(a - b) < .6 && Bus8.way(x, z, Math.max(a, b)); }
 /* the height of the lowest road that carries on over the edge of cut o at this point; 1e9 if none does. nx, nz point away from the cut */
 function overEdge(o, x, z, nx, nz) {
   let low = 1e9; Knit.near(o.r ? o.r.i : -1, x, z, 14, (r, d, s) => {
