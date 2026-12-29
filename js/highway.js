@@ -4,17 +4,19 @@
 const HWC = { conc: '#b9b1a2', cap: '#cbc4b5', wall: '#9b9384', dark: '#837b6f', steel: '#a4a9ab', post: '#5d6265', pier: '#aaa294' }, HSTEP = 4;
 /* half width of the paved part, out to the barrier */
 const hwEdge = r => r.w + (r.ramp ? .35 : .6);
-/* another road at the same level right here: a merge, a ramp or a junction, so nothing may stand in the way */
+/* another road at the same level right here: a merge, a ramp or a junction, so nothing may stand in the way. Both heights are taken at this very point: where roads join, the edge of one can be well above its middle */
 function hwMeets(r, s, o, pad = .3) {
-  const p = r.pos(s, o, _hv), h = r.lifted(s) ? r.hs(s) : terr(p.x, p.z), n = 1, ci = Math.floor(p.x / FC), cj = Math.floor(p.z / FC);
-  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const c = FH.get((ci + i) * 8192 + cj + j); if (!c) continue; for (const S of c) { if (S[0] === r.i) continue; const q = ROADS[S[0]], ex = S[3] - S[1], ez = S[4] - S[2], l = ex * ex + ez * ez || 1; let t = ((p.x - S[1]) * ex + (p.z - S[2]) * ez) / l; t = t < 0 ? 0 : t > 1 ? 1 : t; const d = Math.hypot(p.x - S[1] - ex * t, p.z - S[2] - ez * t); if (d > q.w + pad) continue; const s2 = S[5] + Math.sqrt(l) * t, y = q.lifted(s2) ? q.hs(s2) : terr(p.x, p.z); if (Math.abs(y - h) < 1.3) return q; } }
+  const p = r.pos(s, o, _hv), h = hwY(r, s, p), n = 1, ci = Math.floor(p.x / FC), cj = Math.floor(p.z / FC);
+  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const c = FH.get((ci + i) * 8192 + cj + j); if (!c) continue; for (const S of c) { if (S[0] === r.i) continue; const q = ROADS[S[0]], ex = S[3] - S[1], ez = S[4] - S[2], l = ex * ex + ez * ez || 1; let t = ((p.x - S[1]) * ex + (p.z - S[2]) * ez) / l; t = t < 0 ? 0 : t > 1 ? 1 : t; const d = Math.hypot(p.x - S[1] - ex * t, p.z - S[2] - ez * t); if (d > q.w + pad) continue; const s2 = S[5] + Math.sqrt(l) * t, y = hwY(q, s2, p); if (Math.abs(y - h) < 1.3) return q; } }
   return null;
 }
 const _hv = V3();
 /* the railway in the middle of I-95 and beside I-676 takes the place of the median */
 const hwTrack = (r, s) => { const p = r.pos(s, 0, _hv), t = nearTrack(p.x, p.z, 12); return !!t && t.d < 8 && Math.abs(t.y - r.hs(s)) < 3; };
+/* is the way open at this edge? Only where there is a road beside it, not a drop */
+const hwOpen = (r, s, sd) => !!hwMeets(r, s, sd * hwEdge(r)) && ![.9, 1.8].some(d => { const o = r.pos(s, sd * (hwEdge(r) + d)); return groundY(o.x, o.z, r.hs(s) + .5) < r.hs(s) - 1.6; });
 /* what stands at the edge of the road at s: '' nothing, 'c' a concrete barrier, 'g' a steel guardrail */
-function hwSide(r, s, sd) { const k = sd > 0 ? 'ER' : 'EL', C = r[k] || (r[k] = new Uint8Array(Math.ceil(r.len / HSTEP) + 2)), i = clamp(Math.round(s / HSTEP), 0, C.length - 1); if (!C[i]) { const u = Math.min(i * HSTEP, r.len); let v = 2; const p = r.pos(u, sd * hwEdge(r)); if (hwMeets(r, u, sd * hwEdge(r)) || Bus8.way(p.x, p.z, r.hs(u), r.i)) v = 1; else { let near = 0; for (const d of [-12, -6, 0, 6, 12]) { const q = clamp(u + d, 0, r.len), k = r.kd(q); if (k && (k !== 4 || Math.abs(r.rel(q)) > 1.5)) near = 1; } v = near || r.c && 1 ? 2 : 3; } C[i] = v; } return C[i]; }
+function hwSide(r, s, sd) { const k = sd > 0 ? 'ER' : 'EL', C = r[k] || (r[k] = new Uint8Array(Math.ceil(r.len / HSTEP) + 2)), i = clamp(Math.round(s / HSTEP), 0, C.length - 1); if (!C[i]) { const u = Math.min(i * HSTEP, r.len); let v = 2; const p = r.pos(u, sd * hwEdge(r)); if (hwOpen(r, u, sd) || [-1.5, 0, 1.5].some(d => (r.pos(clamp(u + d, 0, r.len), sd * hwEdge(r), p), Bus8.way(p.x, p.z, r.hs(u), r.i)))) v = 1; else { let near = 0; for (const d of [-12, -6, 0, 6, 12]) { const q = clamp(u + d, 0, r.len), k = r.kd(q); if (k && (k !== 4 || Math.abs(r.rel(q)) > 1.5)) near = 1; } v = near || r.c && 1 ? 2 : 3; } C[i] = v; } return C[i]; }
 function hwMedian(r, s) { if (r.ramp) return false; const C = r.EM || (r.EM = new Uint8Array(Math.ceil(r.len / HSTEP) + 2)), i = clamp(Math.round(s / HSTEP), 0, C.length - 1); if (!C[i]) { const u = Math.min(i * HSTEP, r.len); const p = r.pos(u, 0); C[i] = hwMeets(r, u, 0, 1) || hwTrack(r, u) || Bus8.way(p.x, p.z, r.hs(u), r.i) ? 1 : 2; } return C[i] === 2; }
 const hwY = (r, s, p) => r.lifted(s) ? surfY(r, s, p.x, p.z) : terr(p.x, p.z);
 /* barriers, walls, girders and piers for one stretch */
@@ -68,7 +70,18 @@ function hwFurn(G, g, r, s0, s1) {
 /* is there a bridge or a track close above? */
 function hwOver(r, s, h) { const p = r.pos(s), y = r.hs(s), t = nearTrack(p.x, p.z, 14); if (t && t.d < 9 && t.y > y + 2 && t.y < y + h + 6) return true; for (const d of [-7, 0, 7]) for (const o of [-6, 0, 6]) { const q = r.pos(clamp(s + d, 0, r.len), o, _hv), D = DECK.get(Math.floor(q.x / 32) * 8192 + Math.floor(q.z / 32)); if (D) for (const S of D) { if (S[0] === r) continue; const e = roadAt(q.x, q.z, 14, r.i); if (e && e.d < e.r.w + 3 && e.r.hs(e.s) > y + 3) return true; } if (r.kd(s) === 1) { const e = roadAt(q.x, q.z, 14, r.i); if (e && !e.r.ramp && e.d < e.r.w + 3 && e.r.hs(e.s) > y + 3) return true; } } return false; }
 /* solid barriers, low enough to climb over on foot */
-function hwRails(T) { for (const [ri, s0, s1] of T.rng) { const r = ROADS[ri]; if (r.c || r.bfb) continue; const E = hwEdge(r) + .15; for (let s = s0; s < s1 - .1; s += HSTEP * 2) { const e = Math.min(s + HSTEP * 2, s1, r.len), m = (s + e) / 2; if (e - s < 1) continue; for (const o of [-E, E, 0]) { if (o ? hwSide(r, s, Math.sign(o)) === 1 || hwSide(r, e, Math.sign(o)) === 1 || hwSide(r, m, Math.sign(o)) === 1 : !hwMedian(r, s) || !hwMedian(r, e)) continue; const p = r.pos(m, o), h = hwY(r, m, p), c = addCol(p.x, p.z, o ? .2 : .32, (e - s) / 2 + .15, r.ang(m), 'rail'); c.y0 = h - .8; c.y1 = h + (r.lifted(m) && r.rel(m) > 3 ? 1.6 : .62); T.colO.push(c); } } for (const e of [0, 1]) if ((e ? s1 >= r.len - .01 : s0 <= .01) && hwDead(r, e)) { const u = e ? r.len - 2 : 2, p = r.pos(u), h = hwY(r, u, p), c = addCol(p.x, p.z, E, .3, r.ang(u), 'rail'); c.y0 = h - 2; c.y1 = h + 3; T.colO.push(c); } } }
+function hwRails(T) {
+  for (const [ri, s0, s1] of T.run) {
+    const r = ROADS[ri]; if (r.c || r.bfb) continue; const E = hwEdge(r) + .15, at = (s, o) => { const p = r.pos(s, o); return [p.x, hwY(r, s, p), p.z]; };
+    /* solid wherever it is drawn (hwWorks), looked at every unit and laid along the same straight pieces, or the end of one would stick out into the lane where a ramp bends. The last piece slopes down to the ground, and ends for good where the other road begins */
+    for (const o of [-E, E, 0]) {
+      const sd = Math.sign(o); let L = null; const put = () => { if (!L) return; const [A, B, m] = L, c = addCol((A[0] + B[0]) / 2, (A[2] + B[2]) / 2, o ? .2 : .32, Math.hypot(B[0] - A[0], B[2] - A[2]) / 2 + .15, Math.atan2(B[0] - A[0], B[2] - A[2]), 'rail'); c.y0 = Math.min(A[1], B[1]) - .8; c.y1 = Math.max(A[1], B[1]) + (r.lifted(m) && r.rel(m) > 3 ? 1.6 : .62); T.colO.push(c); L = null; };
+      for (let s = s0; s < s1 - .1; s += HSTEP) {
+        const e = Math.min(s + HSTEP, s1, r.len), n = Math.max(1, Math.round(e - s)); if (e - s < .2) continue; const A = at(s, o), B = at(e, o), mix = t => A.map((v, i) => lerp(v, B[i], t)), a = Math.atan2(B[0] - A[0], B[2] - A[2]);
+        for (let i = 0; i < n; i++) { const u = lerp(s, e, (i + .5) / n), on = o ? hwSide(r, u, sd) !== 1 && !((hwSide(r, u - 2, sd) === 1 || hwSide(r, u + 2, sd) === 1) && hwOpen(r, u, sd)) : hwMedian(r, s) && hwMedian(r, e); if (!on) { put(); continue; } if (L && (Math.abs(angDiff(L[3], a)) > .03 || s + HSTEP - L[4] > HSTEP * 2)) put(); if (L) { L[1] = mix((i + 1) / n); L[2] = u; } else L = [mix(i / n), mix((i + 1) / n), u, a, s]; }
+      } put();
+    }
+    for (const e of [0, 1]) if ((e ? s1 >= r.len - .01 : s0 <= .01) && hwDead(r, e)) { const u = e ? r.len - 2 : 2, p = r.pos(u), h = hwY(r, u, p), c = addCol(p.x, p.z, E, .3, r.ang(u), 'rail'); c.y0 = h - 2; c.y1 = h + 3; T.colO.push(c); } } }
 /* where each car runs, measured from the middle of the road, on its own right-hand side. n picks a lane */
 function laneOf(r, n = 0) { if (r.car) return n % 2 ? 1.75 : -1.35; if (r.ramp) return 0; if (r.c === 0) return 1.95 + (n % 3) * 2.35; if (r.w < 4) return -.95; const mx = r.w - 3.3, k = Math.floor((mx - 1.3) / 2.2); return k > 0 ? Math.min(mx, 1.5 + (n % (k + 1)) * 2.3) : Math.min(2, mx); }
 /* small streets and ramps run one way */

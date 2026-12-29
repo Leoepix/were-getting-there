@@ -155,9 +155,11 @@ const UI = {
     // A bus resets its clock to 11 seconds when it docks. Sort by phase first
     // so vehicles leaving the stop can't push a boardable route out of view.
     const phase = { dock: 0, in: 1, wait: 2, close: 3, out: 4 };
-    const rows = Hail.a.slice().sort((a, b) => phase[a.ph] - phase[b.ph] || a.t - b.t).slice(0, 4);
+    // The ride the route guide wants comes first until it pulls away.
+    const due = h => h.ph === 'wait' ? h.eta ?? h.t : h.t, led = h => phase[h.ph] < 3 && Hail.led(h);
+    const rows = Hail.a.slice().sort((a, b) => led(b) - led(a) || phase[a.ph] - phase[b.ph] || due(a) - due(b)).slice(0, 4);
     const html = '<div class="arr">' + rows.map(h => {
-      const state = h.ph === 'dock' ? 'BOARDING' : h.ph === 'in' ? 'arriving' : h.ph === 'wait' ? Math.max(1, Math.ceil(h.t)) + ' sec' : 'leaving';
+      const state = h.ph === 'dock' ? 'BOARDING' : h.ph === 'in' ? 'arriving' : h.ph === 'wait' ? Math.max(1, Math.ceil(due(h))) + ' sec' : 'leaving';
       return `<div class="${h.ph === 'dock' ? 'boarding' : ''}"><span class="bul" style="--c:${h.l.color};--ci:${h.l.ink}">${esc(h.l.id)}</span><b>${esc(h.d > 0 ? h.l.ends[1] : h.l.ends[0])}</b><em>${state}</em></div>`;
     }).join('') + '</div>';
     if (this._s !== html) { this._s = html; el.innerHTML = html; }

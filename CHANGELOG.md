@@ -4,6 +4,14 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+Fixed: the story could not go past Level 4 under City Hall. The Waiting Room has its missing door back, so you can reach Dot and the way down. You can no longer drop past a locked gate from the stairs, and the presses on Level 5 stay below their ceiling.
+
+Fixed: streets beside and over the sunken highways. North Broad at Vine, Reed Street and a dozen highway exits were shut by walls nobody could see, and Vine Street, Front Street and Columbus Boulevard looked solid but dropped you into the trench. They carry on now, with pavement, walls and railings, and traffic uses them. The exit from Plymouth Road at the Turnpike stays level with the road instead of diving under it.
+
+Fixed: every bus, trolley and trackless trolley comes to every one of its street stops, both ways. At one stop in fourteen it never did. The ride the route guide picked for you comes first, and two buses that meet at a corner let each other through.
+
+Bus shelters and stop poles stand beside the road, not in it. About 600 shelters reached into a lane. Twenty buildings that stood across small streets, or in a bus's way, are gone.
+
 Fixed: the recorded voices and the party sounds were silent when the game was started with PLAY.bat, because its server did not hand out those files.
 
 Voices. Dolores, Dot, Gridlock, your friends when you first meet them, and people on the street now have recorded voices that say what is written. Spoken announcements in Pause turns them off.
