@@ -1,0 +1,131 @@
+"""Run from raw/rebuild with Python Playwright and local Chrome."""
+import sys,json,os,subprocess,time
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+def run(page,mode):
+    page.on('response',lambda r: print(r.status,r.url,flush=True) if r.status>=400 else None)
+    page.on('pageerror',lambda e: print('ERROR',e,flush=True))
+    page.on('console',lambda m: print(m.text[:400]) if m.type=='error' else None)
+    page.goto('http://127.0.0.1:'+os.environ.get('PORT','8123')+'/index.html'+('' if not os.getenv('ORIGINAL_CITY') and mode not in ('before','screen','export') else '?originalCity'))
+    page.wait_for_function("document.getElementById('load').style.display==='none'",timeout=180000)
+    page.evaluate('Game.hold=true')
+    page.add_script_tag(content=Path('../t2.js').read_text(encoding='utf8'))
+    page.evaluate('TT.start()')
+    if mode.endswith('.js'):
+        code=Path('../rig',mode).read_text(encoding='utf8')
+        print(mode,page.evaluate('async()=>{'+code+'\n}'),flush=True)
+        return
+    if mode=='tour':
+        presets=page.evaluate("Object.keys(Gfx.L)")
+        for i,k in enumerate(presets):
+            print(k,page.evaluate("""([k,i])=>{
+              Gfx.set(k,true)
+              const kind=['small','alley','walk','local','avenue','service'][i%6]
+              const r=District.roads.find(r=>r.kind===kind && r.len>18 && !solidAt(...r.p[0],.35))
+              const p=r.pos(2)
+              TT.at(p.x,p.z,r.ang(2)+Math.PI+.12,i%2?.91:.49,.04)
+              Game.draw()
+              return [r.n,r.kind,District.audit(),!!District.near(p.x,p.z)]
+            }""",[k,i]),flush=True)
+            page.screenshot(path=f'cache/tour-{k}.jpg',quality=87)
+        page.evaluate("Dev.on=1;UI.passport();MapV.k=1.3;MapV.draw()")
+        page.screenshot(path='cache/map.jpg',quality=88)
+        print(page.evaluate("""()=>{
+          Dev.on=0;UI.closePass();
+          const t=[...Tiles.values()].find(t=>t.g2&&t.lots.some(l=>l.k==='infill'))
+          const l=t.lots.find(l=>l.k==='infill'),o=t.colO.find(o=>o.tag==='lot'&&o.x===l.x&&o.z===l.z)
+          const ray=new T3.Raycaster(V3(l.x,l.y+l.h+10,l.z),V3(0,-1,0),0,11)
+          const hits=()=>ray.intersectObject(t.g0,true).length;
+          const before=hits()
+          Wreck.hurt(o,100000,V3(l.x,l.y+1,l.z),V3(1,0,0))
+          return {before,after:hits(),solid:!!solidAt(l.x,l.z)}
+        }"""))
+        return
+    if mode=='audit':
+        result=page.evaluate("""()=>{
+          const totals={},overlaps=[],lotCount={},errors=[];
+          for(const k of Object.keys(DISTRICTS.tiles)){
+            const i=Math.round(+k/4096),j=k-4096*i,t=Tiles.get(+k)||planTile(i,j);
+            for(const l of t.lots){
+              if(l.k!=='infill') continue;
+              totals[l.district]=(totals[l.district]||0)+1
+              if(!t.colO.some(o=>o.x===l.x&&o.z===l.z&&o.tag==='lot'))errors.push([l.x,l.z])
+              if(t.lots.some(m=>m!==l && Town.over(l,m)))overlaps.push([l.x,l.z])
+            }
+            lotCount[k]=t.lots.length
+            if(!Tiles.has(+k))t.colO.forEach(rmCol)
+          }
+          return {totals,overlaps,errors,lotCount}
+        }""")
+        Path('cache/audit.json').write_text(json.dumps(result,indent=2))
+        print(sum(result['totals'].values()),len(result['overlaps']),len(result['errors']))
+        return
+    if mode=='screen':
+        roads=json.loads(Path('cache/roads.json').read_text())
+        accepted=page.evaluate("""rows=>rows.map(([n,k,d,p,w])=>{
+            const r=new Road(n,5,p)
+            for(let i=0;i<=Math.ceil(r.len/1.8);i++){
+              const s=Math.min(i*1.8,r.len),{x,z}=r.pos(s),y=terr(x,z)
+              if(isWater(x,z)||overCut(x,z,w)||Fix.onRail(x,z,y-.5,y+2.5,null,w)
+                ||Math.abs(y-r.hs(Math.max(0,s-1.8)))>.65)return false
+            }
+            return true
+        })""",roads)
+        print(len(roads),sum(accepted))
+        Path('cache/safe.json').write_text(json.dumps([r for r,a in zip(roads,accepted) if a]))
+        return
+    if mode=='export':
+        data=page.evaluate("""()=>{
+          const lots=[], roads=[], fixed=[], markers=[];
+          for(const r of ROADS) if(!r.gone && r.p.some(([x,z])=>Math.abs(x)<1800&&Math.abs(z)<3200))
+            roads.push([r.n,r.w,r.p,r.c]);
+          for(const o of new Set([...COL.values()].flat())) if(!['lot','car','prop'].includes(o.tag))
+            fixed.push([o.x,o.z,o.w*2,o.d*2,Math.atan2(o.s,o.c)]);
+          for(let i=-14;i<=11;i++)for(let j=-23;j<=24;j++){
+            const t=Tiles.get(tkey(i,j))||planTile(i,j);
+            for(const l of t.lots)lots.push([l.x,l.z,l.w,l.d,l.ry,l.k,!!(l.nm||l.church),l.h]);
+            if(!Tiles.has(tkey(i,j)))t.colO.forEach(rmCol);
+          }
+          indexSpots(); markers.push(...SPOTS);
+          return {roads,lots,fixed,markers}
+        }""")
+        print({k:len(v) for k,v in data.items()})
+        Path('cache/base.json').write_text(json.dumps(data))
+        return
+    report={}
+    for name,lat,lon in [('center',39.9503,-75.166),('south',39.925,-75.166),('north',39.985,-75.159),('old',39.952,-75.144),('west',39.952,-75.208)]:
+        report[name]=page.evaluate("""([lat,lon])=>{
+          const street=TT.geo(lat,lon,.24,.52,.04,0);
+          const times=[],gl=W.r.getContext();W.r.info.autoReset=false
+          for(let i=0;i<14;i++){
+            W.r.info.reset()
+            const t=performance.now()
+            Game.step(.016); Game.draw()
+            gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
+            if(i>=4)times.push(performance.now()-t)
+          }
+          W.r.info.autoReset=true
+          return [street,times,Tiles.size,[...Tiles.values()].reduce((n,t)=>n+t.lots.length,0),W.r.info.render,W.r.info.memory,typeof District==='undefined'?null:District.audit()]
+        }""",[lat,lon])
+        print(name,report[name],flush=True)
+        Path(f'cache/{mode}.json').write_text(json.dumps(report,indent=2))
+        page.screenshot(path=f'cache/{mode}-{name}.jpg',quality=88)
+
+if __name__=='__main__':
+    with subprocess.Popen(['node','../../server/server.js','--local']) as srv:
+        try:
+            with sync_playwright() as p:
+                b=p.chromium.launch(channel='chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+                failed=False
+                for mode in sys.argv[1:]:
+                    page=b.new_page(viewport={'width':960,'height':540})
+                    try: run(page,mode)
+                    except Exception as e:
+                        if len(sys.argv)==2: raise
+                        failed=True
+                        print('FAIL',mode,e,flush=True)
+                    finally: page.close()
+                b.close()
+                if failed: sys.exit(1)
+        finally: srv.terminate()

@@ -106,3 +106,9 @@ The Leor and CJ rigs in js/guestModels.js use proportions and outfit details fro
 - Free Library Fishtown: https://libwww.freelibrary.org/locations/fishtown-community-library
 - Head House Books: https://headhousebooks.com/contact-us
 - Buildings and interiors are stylized original game models, not reproductions of real interiors; West Philly Book Nook is fictional. All Friends stories are original in-game fiction. Aircraft are ambient scenery, not a real-time flight simulator.
+
+## District reconstruction
+
+- [Philadelphia Neighborhoods](https://opendataphilly.org/datasets/philadelphia-neighborhoods/) © Robert Cheetham, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Selected, combined and reprojected neighborhood polygons from the [OpenDataPhilly archive](https://github.com/opendataphilly/odp-data-storage/tree/master/philadelphia-neighborhoods).
+- City of Philadelphia [Street Centerline](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Street_Centerline/FeatureServer/0) and [L&I Building Footprints](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/LI_BUILDING_FOOTPRINTS/FeatureServer/0). Street labels, class, one-way flags, geometry, approximate heights and counts of linked parcels. Game widths, massing, colors, fronts and shop treatments are interpretations. No parcel IDs, owners or addresses in the game layer.
+- Local shortcuts from the [BBBike Philadelphia extract](https://download.bbbike.org/osm/bbbike/Philadelphia/), © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). The derived map database in js/district-data.js is offered under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See [the bake notes](raw/rebuild/README.md) for transformations.
