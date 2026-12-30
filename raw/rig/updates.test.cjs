@@ -142,7 +142,10 @@ test('automatic offers expire after five seconds and leave a manual check',async
   assert.equal(r.delays.at(-1).ms,5000);
   r.delays.at(-1).fn();
   assert.equal(r.Game.hold,false);
-  assert.equal(r.$('update-reminder').hidden,false);
+  assert.equal(r.$('release').open,false);
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname,'../../index.html'),'utf8'),/id="update-reminder"/);
+  await r.updater.check(true);
+  assert.equal(r.$('release').open,true);
   assert.equal(r.stats().posts,0);
 });
 test('history accepts only a revision listed by main and retains rollback after installation', async t=>{
@@ -161,4 +164,36 @@ test('history accepts only a revision listed by main and retains rollback after 
   assert.equal((await f.call('POST','d'.repeat(40),server)).status,409);
   assert.equal((await f.call('POST',old,server)).installed,old);
   assert.equal((await f.call('POST','rollback',server)).installed,'rollback');
+});
+
+test('private updates use the signed-in CLI for metadata and verified blobs after an anonymous 404',async t=>{
+  const f=fixture(t), endpoints=[];
+  const bytes=Buffer.from([0,128,255,10]);
+  const id=crypto.createHash('sha1').update('blob 4\0').update(bytes).digest('hex');
+  let anonymous=0;
+  const server=releases(f.root,async()=>{anonymous++;return new Response(null,{status:404});},async(endpoint,raw)=>{
+    endpoints.push(endpoint);
+    if(endpoint==='/commits/main')return Response.json({sha:f.rev});
+    if(endpoint==='/git/trees/'+f.rev+'?recursive=1')return Response.json({
+      tree:['index.html','js/game.js','js/updates.js','css/game.css'].map(path=>({path,type:'blob',mode:'100644',sha:id}))
+    });
+    assert.equal(endpoint,'/git/blobs/'+id);
+    assert(raw);
+    return new Response(bytes);
+  });
+  assert.equal((await f.call('GET',f.rev,server)).available,f.rev);
+  assert(!endpoints.some(s=>s.startsWith('/git/blobs/')));
+  assert.equal((await f.call('POST',f.rev,server)).installed,f.rev);
+  assert.equal(anonymous,1);
+  assert.deepEqual(fs.readFileSync(server.file('/js/game.js')),bytes);
+});
+
+test('a missing CLI gives sign-in guidance and keeps local files unchanged',async t=>{
+  const f=fixture(t);
+  const server=releases(f.root,async()=>new Response(null,{status:404}),async()=>{throw Error('private diagnostic');});
+  const result=await f.call('GET',f.rev,server);
+  assert.equal(result.status,503);
+  assert.match(result.error,/gh auth login/);
+  assert.doesNotMatch(result.error,/private diagnostic/);
+  assert.equal(server.file('/index.html'),path.join(f.root,'index.html'));
 });

@@ -191,8 +191,6 @@ body #say { bottom:104px; font-size:16px; width:min(460px,50vw); padding:9px 14p
   #menu:has(#check-release) { padding-top:60px }
   #check-release { top:max(10px,env(safe-area-inset-top)); right:14px; padding:9px 12px; font-size:15px }
 }
-#update-reminder { position:fixed; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); z-index:90; background:var(--gold); color:var(--ink); font-size:17px; padding:10px 14px }
-#update-reminder[hidden] { display:none }
 @keyframes release-offer { 0%,94% { opacity:1 } 100% { opacity:0 } }
 @media (prefers-reduced-motion:no-preference) {
   #release.timed, #release.timed::backdrop { animation:release-offer 5s linear }
