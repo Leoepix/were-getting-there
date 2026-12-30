@@ -3,18 +3,35 @@
    side, and carries the player. */
 const Trains=(()=>{
  const T=T3,P=Game.P;
+ const FAST=new URLSearchParams(location.search).get('trains')==='fast';
  let plans=[],clock=0,ready=false,root,now=[],ride=null,panel,under=false;
  const sets=new Map(),angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
  async function load(){
-  const r=await fetch('map/phases.json'),ph=r.ok?await r.json():{};
+  const r=await fetch('map/phases.json'),ph=r.ok?await r.json():{},f=FAST&&await fetch('map/fast.json'),quick=f&&f.ok?await f.json():null;
   plans=Rails.data.services.map(sv=>{
-   const [p=0,far=0,near=0]=ph[sv.id]||[],q=RailPlan.plan(sv,[far,near]);q.phase=p;q.trains=Math.max(1,Math.round(q.cycle/q.head));q.step=q.cycle/q.trains;
+   const [p=0,far=0,near=0]=ph[sv.id]||[],t=quick?.lines[sv.id],s=t&&RailPlan.plan(sv,[0,0],true),fast=s&&Math.abs(s.cycle-t[1])<.1&&t[2].every(m=>m.length===s.stops.length+1),q=fast?s:RailPlan.plan(sv,[far,near]);
+   // map/fast.json was made for other tracks: this line keeps its real timetable.
+   if(quick&&!fast)console.warn('No test timetable for',sv.id,'- run raw/rebuild/fast.cjs');
+   q.phase=fast?t[0]:p;q.fast=fast?{every:quick.every,period:quick.period,on:t[2],ends:RailPlan.pieces(q)}:null;q.trains=Math.max(1,Math.round(q.cycle/q.head));q.step=q.cycle/q.trains;
    q.first=q.stops[0].name===sv.to[0];q.spec=RailCars.SPEC[q.art];
    q.kinds=q.runs.map(r=>new Int8Array(Math.ceil(r.L/8)+2).fill(-1));q.tops=q.runs.map(r=>q.mode==='T'?new Float32Array(Math.ceil(r.L/6)+2).fill(NaN):null);
    q.stops.forEach((s,i)=>{const n=q.stops[(i+1)%q.stops.length];s.k=i;s.next=n;s.final=(!n||n.run!==s.run||i===q.stops.length-1)&&(q.two?sv.ends[s.run]:sv.ends[0])==='off'});
    return q
   });
   clock=Date.now()/1000%86400;ready=true
+ }
+ // Every train of a line that is on the map now, as [name, where].
+ function* running(q){
+  if(!q.fast){for(let k=0;k<q.trains;k++){const o=RailPlan.state(q,clock-q.phase-k*q.step);if(o)yield[k,o]}return}
+  // The test timetable: each departure runs once, on the pieces of its trip where the track is free.
+  const {every,period,on,ends}=q.fast;
+  for(let j=0;j<on.length;j++){
+   const t0=clock-q.phase-j*every;let n=Math.floor(t0/period);
+   for(let t=t0-n*period;t<q.cycle;t+=period,n--){
+    let i=0;while(i<ends.length-1&&ends[i]<=t)i++;if(on[j][i]!=='1')continue;
+    const o=RailPlan.state(q,t);if(!o)continue;o.last=o.stop&&on[j][i+1]!=='1';yield[j+'/'+n,o]
+   }
+  }
  }
  const toward=(q,o)=>q.sv.to[q.two?o.r:(o.s<q.split)!==q.first?0:1];
  const tidy=n=>n.replace(/ - (MB|FS|NS|BS|MBFS|MBNS).*$/,'').replace(/ Transportation Center| Transit Center/,' T.C.').replace(/ - B1$/,'').replace(/^Gray /,'').replace(/ Septa$| Amtrak$/,'').replace(/\bAv\b/g,'Ave');
@@ -66,9 +83,8 @@ const Trains=(()=>{
   const eye=view===P?P.y+1.6:view.y,old=ride&&{...ride.pose};
   const ground=Rebuild.surface(view.x,view.z);under=ride?kind(ride.q,ride.o.r,ride.o.s)===DARK:ground!==null&&ground!==undefined&&eye<ground-.9;
   now=[];const seen=new Set();
-  for(const q of plans)for(let k=0;k<q.trains;k++){
-   const mine=ride&&ride.q===q&&ride.k===k,o=RailPlan.state(q,clock-q.phase-k*q.step);
-   if(!o){if(mine)leave();continue}
+  for(const q of plans)for(const [k,o] of running(q)){
+   const mine=ride&&ride.q===q&&ride.k===k;
    const a=RailPlan.at(q.runs[o.r],o.s,_a),d=Math.hypot(a[0]-view.x,a[2]-view.z)-q.half;
    if(!mine){if(d>(q.mode==='T'?430:640))continue;if(kind(q,o.r,o.s)===DARK&&!under&&[-q.half-12,q.half+12].every(e=>kind(q,o.r,o.s+e)===DARK))continue}
    const c=consist(q,k),id=q.id+':'+k;seen.add(id);c.grp.visible=true;c.used=clock;
@@ -89,7 +105,7 @@ const Trains=(()=>{
    else{
     if(ride.r!==p.o.r){ride.i=p.q.cars-1-ride.i;ride.u=-ride.u;ride.w=-ride.w;ride.r=p.o.r;old.yaw=p.cars[ride.i].yaw}
     ride.o=p.o;ride.pose=p.cars[ride.i];
-    if(p.o.stop?.final&&p.o.left<2.6){leave(p);say('Last stop on this map')}
+    if((p.o.stop?.final||p.o.last)&&p.o.left<2.6){const end=p.o.stop.final;leave(p);say(end?'Last stop on this map':'This test train ends here')}
     else{if(p.o.open<.6)ride.w=clamp(ride.w,-lane(),lane());P.yaw+=angle(ride.pose.yaw-old.yaw);settle()}
    }
   }
@@ -106,7 +122,7 @@ const Trains=(()=>{
  const doorway=(q,i,u)=>q.spec.doors.some(d=>Math.abs((i===q.cars-1&&q.cars>1?-u:u)-d)<q.spec.dw/2-.1);
  function boardAt(x,z){
   if(ride)return false;
-  for(const p of now)if(p.o.open>.75)for(let i=0;i<p.cars.length;i++){
+  for(const p of now)if(p.o.open>.75&&!p.o.last)for(let i=0;i<p.cars.length;i++){
    const o=p.cars[i];if(Math.abs(o.x-x)+Math.abs(o.z-z)>24)continue;const [w,u]=local(o,x,z),q=p.q,W=q.spec.W/2;
    if(P.y-o.y<.35&&o.y-P.y<(q.spec.low?1.4:.5)&&Math.sign(w)===p.sx&&Math.abs(w)<W+.28&&doorway(q,i,u)){
     ride={q,k:p.k,i,w:Math.sign(w)*Math.min(Math.abs(w),W),u,r:p.o.r,o:p.o,pose:o};Stations.on=false;Metro.reset();settle();return true
@@ -161,7 +177,9 @@ const Trains=(()=>{
  function arrivals(id){
   const out=[];
   for(const q of plans)for(const s of q.stops)if(s.id===id&&!(s.final)){
-   let best=Infinity,here=false;for(let k=0;k<q.trains;k++){const t=(((clock-q.phase-k*q.step)%q.cycle)+q.cycle)%q.cycle;let d=s.t-t;if(d<-s.dt+3)d+=q.cycle;if(d<=0)here=true;best=Math.min(best,d)}
+   let best=Infinity,here=false;
+   if(q.fast){const {every,period,on}=q.fast;for(let j=0;j<on.length;j++)if(on[j][s.k]==='1'&&on[j][s.k+1]==='1'){let d=(((s.t+q.phase+j*every-clock)%period)+period)%period;if(d>period-s.dt+3)here=true;best=Math.min(best,d)}if(!here&&best===Infinity)continue}
+   else for(let k=0;k<q.trains;k++){const t=(((clock-q.phase-k*q.step)%q.cycle)+q.cycle)%q.cycle;let d=s.t-t;if(d<-s.dt+3)d+=q.cycle;if(d<=0)here=true;best=Math.min(best,d)}
    out.push({q,d:best,to:toward(q,{r:s.run,s:s.s+1}),say:here||best<=0?'boarding':best<60?'under 1 min':Math.round(best/60)+' min'})
   }
   return out.sort((a,b)=>a.d-b.d)
