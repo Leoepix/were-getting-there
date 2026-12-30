@@ -684,7 +684,7 @@ const Airport=(()=>{
    if(job.it.next().done)job=null
   }while(all||performance.now()-t0<3.5);
   // nothing stands on a tile that hasn't arrived
-  for(const c of live.values())if(c.grp){c.grp.visible=Rebuild.tiles.has(tkey(Math.floor(c.x/128),Math.floor(c.z/128)));for(const m of c.grp.children)if(m.userData.at)m.visible=Rebuild.tiles.has(m.userData.at)}
+  for(const c of live.values())if(c.grp){c.grp.visible=Rebuild.tiles.has(tkey(Math.floor(c.x/128),Math.floor(c.z/128)));for(const m of c.grp.children)if(m.userData.at||m.userData.look){const k=m.userData.at??=tkey(Math.floor(m.position.x/128),Math.floor(m.position.z/128));m.visible=Rebuild.tiles.has(k)}}
   for(const c of live.values())for(const m of c.planes||[]){const d=Math.hypot(m.position.x-p.x,m.position.z-p.z,(p.y||0)-m.position.y),want=d<(m.userData.lod?120:150)?0:1;if(want!==m.userData.lod){m.userData.lod=want;m.geometry=planeMesh(...m.userData.look,want)}}
  }
  /* ==== where to stand: ?airport=departures and so on ==== */
