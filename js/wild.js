@@ -7,7 +7,7 @@
 const Wild=(()=>{
  const T=T3,CHUNK=430,LEAVE=560,THINGS=240;
  // Colours read off photos of Forbidden Drive: grey crushed stone, brown leaves along its edge, weathered rails.
- const GRAVEL='#85827a',LITTER='#6e5b47',RAIL=0x8b7d67,DIRT=0x7a6a54,PAVED='#8d8a82',EARTH=0x5f5547,WOOD=0x6b4e35,DARK=0x2f3a35,ROCK=[0x77756d,0x68665e,0x85807a,0x6f7068];
+ const GRAVEL='#948b7b',LITTER='#6e5b47',RAIL=0x8b7d67,DIRT=0x7a6a54,PAVED='#8d8a82',EARTH=0x5f5547,WOOD=0x6b4e35,DARK=0x2f3a35,ROCK=[0x77756d,0x68665e,0x85807a,0x6f7068];
  const ground=(x,z)=>Rebuild.surface(x,z),key=(i,j)=>i+'_'+j,rnd=(...a)=>Parks.rnd(...a);
  const mine=(i,j)=>!!P.own[j]?.includes(i);
  let P,D,gravel,chunks=new Map(),roofs=new Map(),job=null,segs,busy=true;
@@ -79,6 +79,7 @@ const Wild=(()=>{
 
  /* ---------- one tile ---------- */
  function rock(g,x,z,s,seed,o={}){
+  if(D.clear?.some(r=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>z)!==(r[j][1]>z)&&x<(r[j][0]-r[i][0])*(z-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c}))return;
   // a rough block of schist: a squashed eight-sided drum with uneven corners
   const y=(o.y??ground(x,z))-s*.35,a=rnd(seed,3)*6.3,n=o.flat?6:7,h=s*(o.flat??(.75+.6*rnd(seed,5))),col=new T.Color(ROCK[seed%4&3]).multiplyScalar(.8+.4*rnd(seed,9));
   const ring=(r,yy,k)=>Array.from({length:n},(_,i)=>{const t=a+i*TAU/n,q=r*(.72+.5*rnd(seed,i,k));return [x+Math.cos(t)*q*1.25,yy+h*.18*(rnd(seed,i,k+7)-.5),z+Math.sin(t)*q*.9]});
@@ -209,10 +210,10 @@ const Wild=(()=>{
 varying vec3 vGr;float gh(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+1.),f.x),f.y);}`)
     .replace('#include <color_fragment>',`#include <color_fragment>
-{vec2 p=vGr.xz;float d=length(vViewPosition),near=1.-smoothstep(5.,26.,d),brown=smoothstep(.05,.2,(diffuseColor.r-diffuseColor.b)/max(diffuseColor.r,.01));
+{vec2 p=vGr.xz;float d=length(vViewPosition),near=1.-smoothstep(5.,26.,d),brown=smoothstep(.38,.55,(diffuseColor.r-diffuseColor.b)/max(diffuseColor.r,.01));
 diffuseColor.rgb*=.86+.16*gn(p*.45)+.12*gn(p*2.3)+near*.5*(gh(floor(p*42.))-.5);
 vec2 c=floor(p*9.);float l=gh(c+7.),r=length(fract(p*9.)-.5+.25*(vec2(gh(c),gh(c+3.))-.5));
-float leaf=step(mix(.955,.55,brown),l)*step(r,.42)*(1.-smoothstep(12.,45.,d));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.23,.12,.05),vec3(.36,.22,.07),gh(c+5.)),leaf*.75);}`)
+float leaf=step(mix(.975,.55,brown),l)*step(r,.42)*(1.-smoothstep(12.,45.,d));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.23,.12,.05),vec3(.36,.22,.07),gh(c+5.)),leaf*.75);}`)
   });gravel.set(m,n);return n
  }
  function* open(c){
@@ -229,7 +230,7 @@ float leaf=step(mix(.955,.55,brown),l)*step(r,.42)*(1.-smoothstep(12.,45.,d));di
    const a=s.p[s.i-1],b=s.p[s.i],m=normal(s.p,s.i-1),q=normal(s.p,s.i),h=n/2,E=(p,o,t)=>[p[0]+o[0]*t,p[1]+o[1]*t];
    if(s.k===0){road.pass=0;road.convex([E(a,m,-h-.9),E(a,m,h+.9),E(b,q,h+.9),E(b,q,-h-.9)],LITTER)}
    road.pass=1;road.convex([E(a,m,-h),E(a,m,h),E(b,q,h),E(b,q,-h)],s.k===0?GRAVEL:PAVED);
-   if(s.k===0){road.pass=2;for(const t of [-1,1])road.convex([E(a,m,t-.45),E(a,m,t+.45),E(b,q,t+.45),E(b,q,t-.45)],'#8f8c84')}}
+   if(s.k===0){road.pass=2;for(const t of [-1,1])road.convex([E(a,m,t-.45),E(a,m,t+.45),E(b,q,t+.45),E(b,q,t-.45)],'#9a9080')}}
   yield;{const n=g.children.length;road.build(g,'Forbidden Drive');for(const m of g.children.slice(n))m.material=stony(m.material)}yield;
   // water
   const wet=new RoadSurface.Drape(x0,z0,(x,z)=>level(x,z)),still=new RoadSurface.Drape(x0,z0,()=>c.pool);

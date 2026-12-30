@@ -20,12 +20,12 @@ const WildPlaces=(()=>{
   }
  }
  /* The deck runs from firm ground to firm ground. The mapped end can lie on the
-    slope of the bank, so each end is carried on, eight metres at most, to where
+    slope of the bank, so each end is carried on, a few metres at most, to where
     the bank stops rising. */
  function lay(b){
   if(b.q)return b;
-  const p=b.p.map(q=>q.slice()),out=(a,c)=>{
-   const l=Math.hypot(a[0]-c[0],a[1]-c[1])||1,u=[(a[0]-c[0])/l,(a[1]-c[1])/l];let best=0,top=ground(...a);
+  const p=b.p.map(q=>q.slice()),end=p.length-1,low=b.kind==='covered'&&(ground(...p[0])<ground(...p[end])?p[0]:p[end]),out=(a,c)=>{
+   const l=Math.hypot(a[0]-c[0],a[1]-c[1])||1,u=[(a[0]-c[0])/l,(a[1]-c[1])/l];let best=b.kind!=='covered'?0:a===low?11:4,top=ground(...a);
    for(let d=1;d<=8;d+=.5){const h=ground(a[0]+u[0]*d,a[1]+u[1]*d);if(h>top+.12){top=h;best=d}}
    return [a[0]+u[0]*best,a[1]+u[1]*best]
   };
@@ -37,13 +37,28 @@ const WildPlaces=(()=>{
   b.rise=rise;b.q=p;return b
  }
  const at=(b,d)=>{let i=1;while(i<b.s.length-1&&b.s[i]<d)i++;const [a,c]=[b.q[i-1],b.q[i]],l=b.s[i]-b.s[i-1]||1,f=(d-b.s[i-1])/l;return [a[0]+(c[0]-a[0])*f,a[1]+(c[1]-a[1])*f,(c[0]-a[0])/l,(c[1]-a[1])/l]};
- const high=(b,d)=>lerp(b.ya,b.yb,d/b.len)+b.rise*Math.sin(clamp(d/b.len)*Math.PI);
+ // The covered bridge is level between its walls and slopes only on the way in.
+ const walls=b=>{
+  if(b.w0)return b.w0;const [p,q]=[b.p[0],b.p.at(-1)],i=Math.hypot(b.q[0][0]-p[0],b.q[0][1]-p[1]),e=b.len-Math.hypot(b.q.at(-1)[0]-q[0],b.q.at(-1)[1]-q[1]);
+  let y=-1e9;for(const d of [i,i+1,e-1,e])y=Math.max(y,ground(...at(b,d)));b.y0=y+.06;return b.w0=[i,e]
+ };
+ const high=(b,d)=>{
+  if(b.kind!=='covered'){
+   // a steep bank rises through the first metres of a deck: there the deck follows it
+   const y=lerp(b.ya,b.yb,d/b.len)+b.rise*Math.sin(clamp(d/b.len)*Math.PI),o=Math.min(d,b.len-d);if(o>6||b.kind==='stone')return y;
+   const [x,z]=at(b,clamp(d,0,b.len));return Math.max(y,ground(x,z)+.05)
+  }
+  const [i,e]=walls(b),m=b.y0;if(d>=i&&d<=e)return m;
+  const [x,z]=at(b,d);return Math.max(d<i?lerp(b.ya,m,d/i):lerp(m,b.yb,(d-e)/(b.len-e)),ground(x,z)+.05)
+ };
  function locate(b,x,z){
   let best=null;for(let i=1;i<b.q.length;i++){const [a,c]=[b.q[i-1],b.q[i]],u=c[0]-a[0],v=c[1]-a[1],l=u*u+v*v||1,f=clamp(((x-a[0])*u+(z-a[1])*v)/l),o=Math.hypot(x-a[0]-u*f,z-a[1]-v*f);if(!best||o<best[1])best=[b.s[i-1]+f*Math.sqrt(l),o]}
   return best
  }
  function floor(x,z,y){
-  let best=null;for(const b of cells.get(key(x,z))||[]){lay(b);const [d,o]=locate(b,x,z);if(o>b.w/2+.05)continue;const h=high(b,d);if(Math.abs(h-y)<.75&&(best===null||h>best))best=h}
+  const L=cells.get(key(x,z));if(!L)return null;
+  // where the bank stands higher than the boards you walk on the bank
+  const gy=ground(x,z);let best=null;for(const b of L){lay(b);const [d,o]=locate(b,x,z);if(o>b.w/2+.05)continue;const h=high(b,d);if(Math.abs(h-y)<.75&&!(gy>h+.06&&Math.abs(gy-y)<.42)&&(best===null||h>best))best=h}
   return best
  }
  const over=(x,z,r=1)=>(cells.get(key(x,z))||[]).some(b=>{lay(b);return locate(b,x,z)[1]<b.w/2+r});
@@ -53,8 +68,8 @@ const WildPlaces=(()=>{
   const n=Math.max(2,Math.ceil(b.len/(board||2))),h=b.w/2,P=(d,o)=>{const [x,z,u,v]=at(b,d);return [x-v*o,high(b,d),z+u*o]};
   g.world();
   for(let i=0;i<n;i++){
-   const a=b.len*i/n,c=b.len*(i+1)/n,t=C(col).multiplyScalar(board?.9+.2*Parks.rnd(i,b.len|0,4):1),L=[P(a,-h),P(c,-h)],R=[P(a,h),P(c,h)],dn=q=>[q[0],q[1]-thick,q[2]];
-   g.poly([L[0],L[1],R[1],R[0]],[0,1,0],t,kind);g.poly([dn(L[0]),dn(L[1]),dn(R[1]),dn(R[0])],[0,-1,0],C(col).multiplyScalar(.6),kind);
+   const a=b.len*i/n,c=b.len*(i+1)/n,t=C(col).clone().multiplyScalar(board?.9+.2*Parks.rnd(i,b.len|0,4):1),L=[P(a,-h),P(c,-h)],R=[P(a,h),P(c,h)],dn=q=>[q[0],q[1]-thick,q[2]];
+   g.poly([L[0],L[1],R[1],R[0]],[0,1,0],t,kind);g.poly([dn(L[0]),dn(L[1]),dn(R[1]),dn(R[0])],[0,-1,0],C(col).clone().multiplyScalar(.6),kind);
    const [,,u,v]=at(b,(a+c)/2);g.poly([L[0],L[1],dn(L[1]),dn(L[0])],[v,0,-u],t,kind);g.poly([R[0],R[1],dn(R[1]),dn(R[0])],[-v,0,u],t,kind)
   }
  }
@@ -104,10 +119,9 @@ const WildPlaces=(()=>{
     up to an open strip under a low dark roof, heavy crossed timbers inside,
     stone abutments and wing walls. Heights are estimates from a photo. */
  function covered(c,g,b){
-  const h=b.w/2,L=b.len,[x0,z0]=b.q[0],[x1,z1]=b.q.at(-1),u=[(x1-x0)/L,(z1-z0)/L],y=(b.ya+b.yb)/2;
-  // level inside: the deck keeps its slight slope, the walls hide it
+  const h=b.w/2,L=b.len,[x0,z0]=b.q[0],[x1,z1]=b.q.at(-1),u=[(x1-x0)/L,(z1-z0)/L];
   deck(g,b,PLANK,.25,0,.35);g.frame(x0,z0,u[0],u[1],-u[1],u[0]);
-  const i0=Math.max(.6,(L-30)/2),i1=L-i0,W=h+.22,wall=y+3.25,eave=y+3.85,ridge=y+4.95;
+  const [i0,i1]=walls(b),y=b.y0,W=h+.22,wall=y+3.25,eave=y+3.85,ridge=y+4.95;
   for(const s of [-1,1]){
    g.poly([[i0,y-1,s*W],[i1,y-1,s*W],[i1,wall,s*W],[i0,wall,s*W]],[0,0,s],RED);g.poly([[i0,y-1,s*(W-.06)],[i1,y-1,s*(W-.06)],[i1,wall,s*(W-.06)],[i0,wall,s*(W-.06)]],[0,0,-s],0x5a2a24);g.box(i0,i1,wall,wall+.07,s*W-.09,s*W+.09,0x7a2824,0,'');
    if(!g.lod)for(let d=i0+.15;d<i1;d+=.3)g.box(d-.025,d+.025,y-1,wall,s>0?W:-W-.035,s>0?W+.035:-W,0x7d2925,0,s>0?'butr':'futr');
@@ -126,9 +140,11 @@ const WildPlaces=(()=>{
    const e=s<0?i0:i1;for(const o of [-1,1])g.box(e-.08,e+.08,y-.2,eave,o>0?h-.3:-W,o>0?W:-h+.3,RED,0,'ut')
   }
   // abutments under both ends, wing walls beside the way in
+  // the way in is a stone causeway where the deck starts before the walls do
+  for(const [a,e] of [[0,i0],[i1,L]]){if(e-a<.7)continue;const f=Math.min(...[a,(a+e)/2,e].map(d=>ground(x0+u[0]*d,z0+u[1]*d)))-1.5;g.box(a,e,f,Math.min(high(b,a),high(b,e))-.2,-h-.25,h+.25,STONE,S.rubble,'u')}
   for(const [a,e,s] of [[i0-.6,i0+1.6,-1],[i1-1.6,i1+.6,1]]){
    const f=Math.min(ground(x0+u[0]*a,z0+u[1]*a),ground(x0+u[0]*e,z0+u[1]*e))-3;g.box(a,e,f,y-.26,-W-.3,W+.3,STONE,S.rubble,'u');
-   for(const o of [-1,1])for(let i=0;i<4;i++){const p=s<0?a-i*.9:e+i*.9,r=o*(W+.2+i*i*.16);const X=p-s*-.45;g.box(Math.min(p,p+s*.95),Math.max(p,p+s*.95),y-2.5,y+1-.1*i,r-.24,r+.24,STONE,S.rubble,'u')}
+   for(const o of [-1,1])for(let i=0;i<4;i++){const p=s<0?a-i*.9:e+i*.9,r=o*(W+.2+i*i*.16);const X=p-s*-.45;g.box(Math.min(p,p+s*.95),Math.max(p,p+s*.95),Math.min(ground(x0+u[0]*p-u[1]*r,z0+u[1]*p+u[0]*r),y)-2,Math.min(y+.95-.1*i,Math.max(ground(x0+u[0]*p-u[1]*r,z0+u[1]*p+u[0]*r)+1.1,y+.1)),r-.24,r+.24,STONE,S.rubble,'u')}
   }
   g.world();sides(c,b,h,.12)
  }
