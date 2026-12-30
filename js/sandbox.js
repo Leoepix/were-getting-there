@@ -19,8 +19,8 @@ const Hit = {
   },
   carParts(w, L, tall = 0) { const p = [['body', 0, .6, 0, w, .34, L, 1], ['cabin', 0, 1.2 + tall / 2, -.15, w * .8, .27 + tall / 2, L * .52, .6]]; for (const s of [-1, 1]) for (const e of [-1, 1]) p.push(['wheel', s * w * .92, .33, e * L * .62, .14, .33, .34, .5]); return p; },
   /* everything near the player that can be hit */
-  people() { const a = []; for (const p of Peds.a) if (p.r && !p.rag && p.x < 9e5) a.push({ kind: 'ped', q: p, x: p.x, y: p.y || 0, z: p.z, s: p.sc || 1 }); for (const c of Law.a) a.push({ kind: 'cop', q: c, x: c.x, y: c.y, z: c.z, s: 1 }); return a; },
-  cars() { const a = []; for (const c of Cars.a) if (c.r && c.f > .3 && c.x < 9e5) a.push({ kind: 'car', q: c, x: c.x, y: c.y || 0, z: c.z, a: c.a, p: c.hb || (c.hb = this.carParts(c.L6 ? 1.06 : .9, 2.1 + c.L6, c.L6 ? .3 : 0)) }); for (const c of Heat.cops) a.push({ kind: 'cruiser', q: c, x: c.x, y: c.y, z: c.z, a: c.a, p: c.hb || (c.hb = this.carParts(.92, 2.15)) }); return a; },
+  people() { const a = []; for (const p of Peds.a) if (p.r && !p.rag && p.x < 9e5) a.push({ kind: 'ped', q: p, x: p.x, y: p.y || 0, z: p.z, s: p.sc || 1 }); for (const c of [...Law.a, ...Posse.men]) a.push({ kind: 'cop', q: c, x: c.x, y: c.y, z: c.z, s: 1 }); return a; },
+  cars() { const a = []; for (const c of Cars.a) if (c.r && c.f > .3 && c.x < 9e5) a.push({ kind: 'car', q: c, x: c.x, y: c.y || 0, z: c.z, a: c.a, p: c.hb || (c.hb = this.carParts(c.L6 ? 1.06 : .9, 2.1 + c.L6, c.L6 ? .3 : 0)) }); for (const c of [...Heat.cops, ...Posse.cars]) a.push({ kind: 'cruiser', q: c, x: c.x, y: c.y, z: c.z, a: c.a, p: c.hb || (c.hb = this.carParts(.92, 2.15)) }); return a; },
   mine() { const v = Game.veh; return v && v.type === 'car' ? { kind: 'mine', q: v, x: v.m.position.x, y: v.m.position.y, z: v.m.position.z, a: v.h + Math.PI, p: v.hb || (v.hb = this.carParts(.92, v.L || 2.1)) } : null; },
   one(o, d, max, T, best) {
     const dx = T.x - o.x, dz = T.z - o.z, u = dx * d.x + dz * d.z; if (u < -4 || u > max + 4) return best; const e = Math.abs(dx * d.z - dz * d.x); if (e > (T.p ? 4.5 : 1)) return best;

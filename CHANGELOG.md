@@ -6,7 +6,9 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 - One person in a hundred who comes to a curb while the cars have green walks out anyway. Drivers don't see them, and it ends badly.
 - People sit down at bus stops, three to a bench, and stay there until their bus is in. Stops without a shelter get a bench where there is room for one.
-- Every five minutes on the street there is a 5% chance that somebody pulls a knife on somebody else. Witnesses run. Stopping the attacker is not a crime.
+- Every five minutes on the street there is a 30% chance that somebody pulls a knife on somebody else. Usually they stab one person and run, sometimes they go on for up to ten. Get close and they come after you too. Stopping them is not a crime.
+- Police come for whoever did it, chase them on foot, arrest them and take them to the car. If they get away, the police drive off.
+- Parked cars have their lights off.
 - Traffic pulls over for police who are after you and waits before crossing their path. Police steer around cars in their way and no longer block each other nose to nose.
 - Traffic lights stand where the real ones do, from Philadelphia Streets Department and PennDOT records: about 1,000 corners gained a light and about 400 that no agency lists lost theirs, many of them stop-sign corners in real life. Big and divided junctions have one set of lights, four at most, that change together.
 - Lights have a clear yellow. Drivers ease off when it comes on and are standing at the line for red. Fewer than 1 car in 1,000 still slips through.

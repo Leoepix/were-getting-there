@@ -117,7 +117,7 @@ const Scenes = {
     if (E.k === 'porch') [[.95, 0, .62], [1.5, 0, .5], [1.05, .62, .48], [1.9, .02, .4], [1.5, .5, .36]].forEach(([x, y, s], i) => { g.bx(x, y, (i % 3 - 1) * .3, s, s, s, '#b98d5a'); g.box(x, y + s + .004, (i % 3 - 1) * .3, .08, .01, s, '#e6d9b8'); });
     if (E.k === 'tires') for (let i = 0; i < 7; i++) g.add('torus', 1.1 + (i / 4 | 0) * .85, .14 + (i % 4) * .24, 0, .36, .36, 1.1, '#1b1c1f', { rx: Math.PI / 2 });
     G.add(g.mesh()); G.position.set(p.x, p.y + .02, p.z); G.rotation.y = p.out; W.city.add(G); E.props.push(G);
-    if (D.car) { const q = p.r.pos(p.s, p.sd * (p.r.w - .95)), m = motorMesh(D.car, pick(MOTORS[D.car].cols)), y = groundY(q.x, q.z); m.position.set(q.x, y + .03, q.z); m.rotation.y = p.ang + (p.sd > 0 ? Math.PI : 0); W.city.add(m); E.props.push(m); E.cols.push(addVehicleCol(q.x, y, q.z, m.rotation.y, MOTORS[D.car].k, 'near')); }
+    if (D.car) { const q = p.r.pos(p.s, p.sd * (p.r.w - .95)), m = lightsOff(motorMesh(D.car, pick(MOTORS[D.car].cols))), y = groundY(q.x, q.z); m.position.set(q.x, y + .03, q.z); m.rotation.y = p.ang + (p.sd > 0 ? Math.PI : 0); W.city.add(m); E.props.push(m); E.cols.push(addVehicleCol(q.x, y, q.z, m.rotation.y, MOTORS[D.car].k, 'near')); }
     E.shot = Shots.add({ name: () => D.n, r: 46, at: () => E.A && !E.gone ? V3(E.A.x, E.A.y + 1.1, E.A.z) : null, shot: q => this.caught(E, q) });
   },
   hate(E) {

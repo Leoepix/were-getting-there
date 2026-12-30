@@ -26,7 +26,7 @@ class Merge {
 const kindOf = (x, z, s) => { const h = hash2(x * 13 | 0, z * 17 | 0); return s < 1.26 ? ['pear', 'pear', 'maple', 'plane'][h * 4 | 0] : ['oak', 'oak', 'maple', 'maple', 'plane', 'oak', 'spruce', 'maple'][h * 8 | 0]; };
 const leafOf = (k, x, z) => { const a = LEAFC[k]; return a[hash2(z * 7 | 0, x * 5 | 0) * a.length | 0]; };
 function treesMesh(list, lod) { const M = new Merge(); for (const t of list) { const [x, z, s] = t, k = t.bush ? 'bush' : kindOf(x, z, s), y = t.y === undefined ? t.y = terr(x, z) : t.y, h = .9 + hash2(x * 9 | 0, z * 9 | 0) * .3; M.add(`tree_${k}${lod}`, x, y, z, s * .92, s * h * .92, s * .92, x % 6.28, leafOf(k, x, z)); } const m = M.mesh(MAT.tree, 1); if (m && lod === 2) m.castShadow = false; return m; }
-const carPaint = c => { const p = [CARC[c % 8]]; return s => s === 0 ? p : carCol(s); };
+const carPaint = c => { const p = [CARC[c % 8]]; return s => s === 0 ? p : [carCol(s)[0]]; /* and no glow: it is parked */ };
 function parkedMesh(cars, near) { return near && FINE && cars.length ? Parked.group(cars) : parkedBatch(cars, near ? 'car_' : ''); }
 function parkedBatch(cars, near, mid) { const M = new Merge(); for (const c of cars) { const [x, z, ry, k] = c, t = parkKind(x, z); if (!c.p) { const f = 1.4, sx = Math.sin(ry), sz = Math.cos(ry), ya = terr(x + sx * f, z + sz * f), yb = terr(x - sx * f, z - sz * f); c.p = [(ya + yb) / 2 + .04, Math.atan2(yb - ya, 2 * f), Math.atan2(terr(x + sz, z - sx) - terr(x - sz, z + sx), 2)]; } M.add(mid && KIT.mid['car_' + t] || 'car_' + t + (near ? '' : '1'), x, c.p[0], z, 1, 1, 1, ry, carPaint(k), c.p[1], c.p[2]); } return M.mesh(MAT.shiny); }
 /* parked cars up close: groups of a few, each the plain cars until you are near. The detailed ones are built then, a group at a time, and let go when you have left */
@@ -248,7 +248,7 @@ function updatePeds(step, P, vehV) {
     }
     const d = Math.hypot(p.x - P.x, p.z - P.z); p.age += dt; if (d > 88 || !p.alighted && !p.stay && live > Peds.want + 1 && (d > 60 || !inView(p.x, p.z) && d > 16)) { if (!p.out) { p.out = 1; live--; } } if (p.out) { p.f -= dt * 1.1; if (p.f <= 0 || !inView(p.x, p.z) && d > 14) { hidePed(p); continue; } } else p.f = Math.min(1, p.f + dt * .9);
     if (p.flee > 0) { p.fl = Math.max(p.fl, .5); if ((p.flee -= dt) <= 0) p.out = 1; } // running from a takeover, and gone at the end of it
-    let sp = p.st ? 0 : p.sp; if (d < 2.4 && vehV > 3 && !p.fl) { p.fl = 1.6; Peds.say = Math.random() < .6 ? pick(YO) : 0; } if (p.fl > 0) { p.fl -= dt; sp = 4; p.o = damp(p.o, 2.2, 4, dt); }
+    let sp = p.st ? 0 : p.sp; if (d < 2.4 && vehV > 3 && !p.fl) { p.fl = 1.6; Peds.say = Math.random() < .6 ? pick(YO) : 0; } if (p.fl > 0) { p.fl -= dt; sp = p.run || 4; p.o = damp(p.o, 2.2, 4, dt); }
     /* wait at the kerb for the light, or for a gap where there is none */
     if (p.go > 0) { if ((p.go -= dt) <= 0) p.dare = 0; } // let across
     else if (!p.cross && !p.st && !(p.fl > 0) && (p.look = (p.look || 0) - dt) < 0) {
@@ -296,5 +296,5 @@ function showStreetPools() {
   for (const k in Cars.k) for (const m of Cars.k[k]) packPool(m, m.userData.fd, m.userData.full, 1);
   Peds.close = nearest(Peds.a, 14, 24); Cars.close = nearest(Cars.a, 14, 46);
 }
-function hidePed(p) { p.trip=null; p.act=null; p.armed=null; p.dare=0; p.way=null; p.stay=0; p.flee=0; p.alighted=false; p.r = null; p.x = 1e6; p.out = 0; p.f = 0; p.h = -1; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } }
+function hidePed(p) { p.trip=null; p.act=null; p.armed=null; p.run=0; p.dare=0; p.way=null; p.stay=0; p.flee=0; p.alighted=false; p.r = null; p.x = 1e6; p.out = 0; p.f = 0; p.h = -1; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } }
 

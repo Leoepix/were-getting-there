@@ -620,7 +620,7 @@ function collideLive(q, r, y = 0, self) {
   else {
   const box = (x, z, a, w, d) => { if (Math.abs(x - q.x) < d + r + 1 && Math.abs(z - q.z) < d + r + 1 && pushBox(q, r, { x, z, w, d, c: Math.cos(a), s: Math.sin(a) })) hit = true; };
   for (const c of Cars.a) if (c.r && Math.abs((c.y || 0) - y) < 2.4) box(c.x, c.z, c.a, c.L6 ? 1.08 : .88, 2.1 + c.L6);
-  for (const c of Heat.cops) if (Math.abs((c.y || 0) - y) < 2.4) box(c.x, c.z, c.a, .9, 2.2);
+  for (const c of [...Heat.cops, ...Posse.cars]) if (Math.abs((c.y || 0) - y) < 2.4) box(c.x, c.z, c.a, .9, 2.2);
   for (const h of Hail.a) if (h.T && h.T !== self) for (const o of h.T.cars) { const p = o.root.position; box(p.x, p.z, o.root.rotation.y, 1.42, dim(h.l).L / 2); }
   }
   if (!self) for (const P of PLACES) if (P.dist < 60) { for (const n of P.npcs) { const w = L2W(P, n.m.position.x, n.m.position.z), dx = q.x - w.x, dz = q.z - w.z, d = Math.hypot(dx, dz), m = r + .22; if (d < m && d > 1e-4) { q.x = w.x + dx / d * m; q.z = w.z + dz / d * m; hit = true; } } if (P.rink) for (const m of P.rink) { const w = L2W(P, m.position.x, m.position.z), dx = q.x - w.x, dz = q.z - w.z, d = Math.hypot(dx, dz), k = r + .24; if (d < k && d > 1e-4) { q.x = w.x + dx / d * k; q.z = w.z + dz / d * k; hit = true; } } }
