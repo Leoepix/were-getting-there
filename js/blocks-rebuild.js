@@ -1,0 +1,148 @@
+/* The engine owns camera, physics, streaming and removal. Survey content is
+   attached to the same 128 m tile as its colliders and ground triangles. */
+const Survey=(()=>{
+ let data,enabled=false,library,wallMat,roofMat;
+ async function load(){
+  if(!CityScale.metric)return;
+  data=await Geography.init();
+  library=architecture(T3);library.clear();wallMat=library.material;
+  roofMat=new T3.MeshLambertMaterial({color:0x817d78,side:T3.DoubleSide});
+ }
+ const at=(x,z)=>enabled&&data.tiles[Math.floor(x/128)*4096+Math.floor(z/128)];
+ const tile=t=>enabled&&data.tiles[tkey(t.i,t.j)];
+ function pavement(t,D,mesh,lower=false){
+  const resolution=lower?7:D.transit?.bike.length||D.transit?.main.length?5:3;
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=128*resolution;
+  const g=canvas.getContext('2d'),x=t.i*128,z=t.j*128;
+  g.scale(resolution,resolution);g.translate(-x,-z);g.lineJoin=g.lineCap='round';
+  g.fillStyle='#b4afa3';g.fillRect(x,z,128,128);
+  function line(pts,width,col){
+   if(!pts.length)return;
+   g.beginPath();g.lineWidth=width;g.strokeStyle=col;g.moveTo(...pts[0]);
+   for(let i=1;i<pts.length;i++)g.lineTo(...pts[i]);g.stroke()
+  }
+  if(lower){
+   const shade=g.createLinearGradient(-1096,0,-1050,0);
+   shade.addColorStop(0,'#525356');shade.addColorStop(1,'#48494c');
+   g.fillStyle=x===-1152?shade:'#48494c';g.fillRect(x,z,128,128);
+   const {axis,fork,ramp}=Rebuild.vine;
+   const white='#f2eee1',gold='#efb431';
+   // Interpolate paint across the actual abutment sections. Split stripes
+   // at the merges so there is no solid shoulder across a ramp entrance.
+   function stripe(side,offset,west,east,w,col,skip=()=>false){
+    let path=[];
+    for(let i=1;i<axis.length;i++){
+     const [a,b]=axis[i-1],[u,v]=axis[i],n=Math.ceil((u-a)/2);
+     for(let j=0;j<n;j++){
+      const X=a+(u-a)*j/n,Z=b+(v-b)*j/n;
+      if(skip(X)){line(path,w,col);path=[];continue}
+      const f=clamp((-1034-X)/62,0,1),h=clamp((X-753)/71,0,1);
+      const dz=side*(offset*1.013*(1-f-h)+west*f+east*h);
+      path.push([X,Z+dz])
+     }
+    }
+    line(path,w,col)
+   }
+   for(const [path,sign] of [[fork,1],[ramp,-1]]){
+    for(const side of [-1,1]){
+     const points=path.filter(([a])=>sign>0?a<=-1010:a<=-918);
+     line(points.map(([a,b])=>[a,b+side*2.12]),.16,sign===side?white:gold)
+    }
+   }
+   stripe(1,0,0,0,1.1,'#beb9a8',a=>a< -1055||a>765);
+   for(const side of [-1,1]){
+    stripe(side,1.35,.52,side>0?2.0:1.15,.16,gold);
+    stripe(side,12.35,15.08,side>0?12.5:8.4,.17,white,
+      a=>side>0?a>-1020&&a< -968:a>-928&&a< -859);
+    g.setLineDash([3.05,9.15]);
+    stripe(side,5,5.37,side>0?5.5:4.72,.17,white);
+    stripe(side,8.65,10.23,side>0?9:8.4,.17,white,a=>side<0&&a>790);
+    g.setLineDash([])
+   }
+  }else{
+  function fill(layer,color){
+   g.fillStyle=color;
+   for(const polygon of D[layer]||[]){
+    g.beginPath();
+    for(const ring of polygon){for(const [i,[a,b]] of ring.entries())i?g.lineTo(a,b):g.moveTo(a,b);g.closePath()}
+    g.fill('evenodd')
+   }
+  }
+  fill('park','#869967');if(!D.banks)fill('water','#56818e');
+  StreetsPhase.pavement(t,D,g,line);
+  HighwayPhase.paint(g,D,line);
+  if(typeof Winter!=="undefined")Winter.paint(t,D,g,line);
+  StreetsPhase.bikePaint(g,D,line);
+  for(let [p] of D.a){line(p,2,'#837973');line(p,.32,'#494745')}
+  }
+  const map=new T3.CanvasTexture(canvas);map.colorSpace=T3.SRGBColorSpace;map.anisotropy=4;
+  const geom=mesh.geometry,pts=geom.attributes.position,uv=[];
+  for(let i=0;i<pts.count;i++)uv.push((pts.getX(i)-x)/128,1-(pts.getZ(i)-z)/128);
+  geom.setAttribute('uv',new T3.Float32BufferAttribute(uv,2));
+  mesh.material=new T3.MeshLambertMaterial({map});mesh.material.userData.own=true;
+ }
+ function build(t,group){
+  const D=tile(t);if(!D)return;
+  
+  const T=T3,height=Rebuild.surface, district=t.j>9?3:t.j<-11?4:t.i<-18?2:t.i<-8?1:0;
+  library.begin(tkey(t.i,t.j));
+  const walls=[],uv=[],colors=[],roofs=[],bays=[];
+  t.surveyCount=0;
+  for(const [h,rings,fronts,fid] of D.b){
+   const points=rings.flat(),xs=points.map(p=>p[0]),zs=points.map(p=>p[1]),ys=points.map(p=>height(...p)),base=Math.max(...ys),top=base+h,bottom=Math.min(...ys)-1;
+   const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
+   
+   if(West.omit(cx,cz))continue;
+   for(const ring of rings)for(let i=0;i<ring.length;i++){
+    const [a,b]=ring[i],[c,d]=ring[(i+1)%ring.length],w=Math.hypot(c-a,d-b);
+    if(w<.05)continue;
+    const o=addCol((a+c)/2,(b+d)/2,w/2,.065,Math.atan2(b-d,c-a),'tower');
+    o.y0=bottom;o.y1=top;t.colO.push(o)
+   }
+  const vectors=rings.map(r=>r.map(p=>new T.Vector2(...p))),faces=T.ShapeUtils.triangulateShape(vectors[0],vectors.slice(1)),flat=vectors.flat();
+  if(faces.length)t.surveyCount++;
+  for(const face of faces){
+   let [a,b,c]=face.map(i=>flat[i]);
+   for(let p of [c,b,a])roofs.push(p.x,top,p.y)
+  }
+  const seed=Math.abs(Math.imul(Math.round(xs[0]*100),17389)^Math.imul(Math.round(zs[0]*100),3191))%65521;
+  const area=Math.abs(T.ShapeUtils.area(vectors[0]));
+  const south=t.j+.5>Math.abs(t.i+.5),east=t.i+.5>Math.abs(t.j+.5);
+  let kit=district;
+  if(h<16&&area<310)kit=district===2?2:district===4?4:3;
+  if(east)kit=h<17?(area>750?6:3):h<34&&area>900?6:0;
+  if(south&&typeof southStyle==='function')kit=southStyle(cx,cz,h,area,seed);
+  const style=library.style(kit,h,seed,area);style.south=south;
+  const pilot=pilotKit(cx,cz),[use='unknown',zone='']=data.uses[fid]||[];
+  Object.assign(style,{pilot,use,zone,x:cx,z:cz});
+  if(pilot){
+   pilot.apply(style,use,h,area);
+   if(pilot!==SouthKit)style.south=false;
+   (t.useCounts??={})[use]=(t.useCounts[use]||0)+1
+  }
+  for(let ring of rings)for(let i=0;i<ring.length;i++){
+   let [a,b]=ring[i],[c,d]=ring[(i+1)%ring.length],w=Math.hypot(c-a,d-b);
+   const face=ring===rings[0]?fronts[i]:1;
+   const street=Math.abs(face)===2;
+   const n=Math.max(1,Math.round(w/style.bay)),door=street&&w>2.05?(seed%2?n-1:0):-1;
+   const store=pilot?street&&w>=3&&(use==="shop"||use==="mixed"):style.k!==6&&street&&w>6&&(style.k===0||style.k===1||h>16||seed%4===0);
+   const type=!face||w<1.25?0:store?3:style.k===6?4:street?2:1;
+   const ground=height((a+c)/2,(b+d)/2)+.32;
+   const m=Math.max(1,Math.round((top-ground)/3.2)),lo=(bottom-ground)*m/(top-ground);
+   if(street&&w>2.05&&top-ground>2.95)library.detail(style,a,b,c,d,ground,top,Math.sign(face),n,door,store);
+   walls.push(a,bottom,b,c,bottom,d,c,top,d,a,bottom,b,c,top,d,a,top,b);
+   uv.push(0,lo,n,lo,n,m,0,lo,n,m,0,m);
+   for(let j=0;j<6;j++){colors.push(style.tint.r,style.tint.g,style.tint.b);bays.push(style.k,door,type,seed%251)}
+  }
+ }
+ if(!walls.length)return;
+ for(let [vs,mat] of [[walls,wallMat],[roofs,roofMat]]){
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vs,3));g.computeVertexNormals();
+  if(vs===walls){g.setAttribute('bay',new T.Float32BufferAttribute(bays,4));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))}
+  const shell=new T.Mesh(g,mat);shell.castShadow=true;shell.receiveShadow=true;group.add(shell)
+ }
+}
+ return {load,build,at,tile,pavement,enable(){enabled=true},get data(){return data},
+ update(pos){if(enabled)library.update(W.city,pos.x,pos.z)},
+ drop(t){if(enabled)library.drop(tkey(t.i,t.j))}}
+})();

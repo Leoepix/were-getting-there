@@ -1,0 +1,31 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{
+ const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+ try{
+ const p=await b.newPage({viewport:{width:900,height:560}});
+ p.on('pageerror',e=>{console.error(e.stack);process.exitCode=1});
+ p.on('console',e=>{if(e.type()==='error'){console.error(e.text().slice(0,400));process.exitCode=1}});
+ await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8172/')?r.continue():r.fulfill({body:''}));
+ await p.goto('http://127.0.0.1:8172/');
+ await p.waitForFunction(()=>Game.mode==='street');
+ const pos=()=>p.evaluate(()=>[Game.P.x,Game.P.y,Game.P.z]);
+ const initial=await pos();
+ await p.getByText('Sprint',{exact:true}).click();
+ await p.keyboard.press('f');
+ await p.keyboard.down('e');
+ await p.waitForFunction(()=>W.cam.position.y>35);
+ await p.keyboard.up('e');
+ await p.keyboard.down('w');
+ await p.waitForFunction(()=>W.cam.position.z< -900);
+ await p.keyboard.up('w');
+ assert.deepEqual(await pos(),initial);
+ await p.getByText('Freecam · F').click();
+ await p.waitForFunction(()=>Math.abs(W.cam.position.z-Game.P.z)<.01);
+ assert.deepEqual(await pos(),initial);
+ await p.keyboard.down('w');
+ await p.waitForFunction(()=>Game.P.z< -735);
+ await p.keyboard.up('w');
+ assert.equal(await p.getByText('Sprint',{exact:true}).getAttribute('aria-pressed'),'true');
+ console.log('Freecam, player return and sprint passed');
+ }finally{await b.close()}
+})()

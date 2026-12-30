@@ -1,0 +1,279 @@
+/* The geographic entry point owns both mesh and contact data. No legacy world
+   constructor, road index, background terrain, saves or traffic is started. */
+const Rebuild=(()=>{
+ const tiles=new Map(),P=Game.P,keys=new Set(),T=T3;
+ let mapUpdate,vine,level=0,last=0,overview=false,home,readout;
+ const key=(x,z)=>tkey(Math.floor(x/128),Math.floor(z/128));
+ const bin=(x,z)=>Math.floor(x/4)*65536+Math.floor(z/4);
+ const surfaces=new Map();
+ function index(){
+  for(const [k,[top,low]] of Object.entries(vine.mesh)){
+   const levels=[new Map(),new Map()];surfaces.set(+k,levels);
+   for(const [l,v] of [top,low].entries()){
+    for(let i=0;i<v.length;i+=3){
+     const [a,b,c]=v.slice(i,i+3);
+     const x=(a[0]+b[0]+c[0])/3,z=(a[2]+b[2]+c[2])/3,id=bin(x,z);
+     if(!levels[l].has(id))levels[l].set(id,[]);
+     levels[l].get(id).push([a,b,c])
+    }
+   }
+  }
+ }
+ function sample(x,z,l=0){
+  const grid=surfaces.get(key(x,z));
+  if(grid){
+   for(const [a,b,c] of grid[l].get(bin(x,z))||[]){
+    const dx=x-a[0],dz=z-a[2],u=b[0]-a[0],v=b[2]-a[2],w=c[0]-a[0],t=c[2]-a[2];
+    const det=u*t-v*w,r=(dx*t-dz*w)/det,s=(dz*u-dx*v)/det;
+    if(r>=-1e-7&&s>=-1e-7&&r+s<=1.0000001)return a[1]+r*(b[1]-a[1])+s*(c[1]-a[1])
+   }
+   return null
+  }
+  return l?null:dem(x,z)
+ }
+ function dem(x,z){
+  const h=Survey.at(x,z)?.h;if(!h)return null;
+  const u=x/4-Math.floor(x/128)*32,v=z/4-Math.floor(z/128)*32;
+  const a=u%1,b=v%1,i=Math.floor(u)+33*Math.floor(v);
+  return (a+b<=1?h[i]*(1-a-b)+h[i+1]*a+h[i+33]*b:h[i+34]*(a+b-1)+h[i+1]*(1-b)+h[i+33]*(1-a))/100
+ }
+ const surface=(x,z)=>sample(x,z)??dem(x,z)??0;
+ // The station quay is a vertical retaining wall. The terrain raster
+ // alternates between water, highway, and viaduct elevations at its edge.
+ function quay(x,z,y){
+  if(z< -590||z>80||x> -1370||x< -1640)return y;
+  const points=[[-640,-1397.39],[-512,-1405.25],[-499.46,-1408],[-384,-1441.37],[-256,-1478.48],[-128,-1521.36],[-86.44,-1536],[0,-1567.69],[128,-1623.47]];
+  const i=points.findIndex(v=>v[0]>=z),[a,b]=points[i-1],[c,d]=points[i];
+  const distance=Math.abs(x-lerp(b,d,(z-a)/(c-a)));
+  return lerp(y,1.85,clamp((13-distance)/6)*clamp((z+590)/50)*clamp((80-z)/50))
+ }
+ function grid(t,h,banks){
+  const wet=banks&&new Set(banks[0]);
+  const a=[],p=i=>[128*t.i+i%33*4,h[i]/100,128*t.j+Math.floor(i/33)*4];
+  for(let i=0;i<1056;i++)if(i%33!==32&&!wet?.has(Math.floor(i/33)*32+i%33))a.push(p(i),p(i+33),p(i+1),p(i+1),p(i+33),p(i+34));
+  if(banks){
+   const land=banks[1];
+   for(let i=0;i<land.length;i+=2)a.push([land[i],surface(land[i],land[i+1]),land[i+1]]);
+  }
+  if(banks&&t.i<=-11&&t.i>=-13&&t.j>=-5&&t.j<=0)
+   for(const p of a)p[1]=quay(p[0],p[2],p[1]);
+  return a
+ }
+ function inRiver(x,z){
+  const v=Survey.at(x,z)?.banks?.[2];
+  if(!v)return false;
+  const side=(a,b)=>(v[b]-v[a])*(z-v[a+1])-(v[b+1]-v[a+1])*(x-v[a]);
+  for(let i=0;i<v.length;i+=6){
+   const a=side(i,i+2),b=side(i+2,i+4),c=side(i+4,i);
+   if(Math.min(a,b,c)>=0||Math.max(a,b,c)<=0)return true
+  }
+  return false
+ }
+ function build(i,j,k,D){
+  const t={i,j,colO:[],group:new T.Group()},g=t.group;
+  West.grade(t,D);Interchange.grade(t,D);
+  const [top,low,walls,lips,soffit=[]]=vine.mesh[k]||[grid(t,D.h,D.banks),[],[],[]];
+  function mesh(data,color){
+   const geo=new T.BufferGeometry(),mat=color?new T.MeshLambertMaterial({color,side:T.DoubleSide}):null;
+   if(mat)mat.userData.own=true;
+   geo.setAttribute('position',new T.Float32BufferAttribute(data.flat(),3));
+   geo.computeVertexNormals();
+   const m=new T.Mesh(geo,mat);m.receiveShadow=true;g.add(m);return m
+  }
+  for(const [l,list] of [top,low].entries()){
+   if(!list.length)continue;
+   for(let j=0;j<list.length;j+=3){
+    const a=list[j],b=list[j+1],c=list[j+2];
+    if((b[0]-a[0])*(c[2]-a[2])>(b[2]-a[2])*(c[0]-a[0]))[list[j+1],list[j+2]]=[c,b]
+   }
+   const m=mesh(list);Survey.pavement(t,D,m,l);m.name=l?'I-676':'Street';
+  }
+  const concrete=[],cap=[],quad=(arr,a,b,c,d)=>arr.push(a,b,c,a,c,d);
+  function barrier(a,b,lo,hi){
+   const dx=b[0]-a[0],dz=b[2]-a[2];
+   const o=addCol((a[0]+b[0])/2,(a[2]+b[2])/2,Math.hypot(dx,dz)/2,.15,Math.atan2(-dz,dx),'parapet');
+   o.y0=lo;o.y1=hi;t.colO.push(o)
+  }
+  for(const [a,b,c,d] of walls){
+   quad(concrete,a,b,d,c);barrier(a,b,Math.min(c[1],d[1])-.2,Math.max(a[1],b[1])-.12)
+  }
+  for(const [a,b] of lips){
+   const lift=([x,y,z],h)=>[x,y+h,z];
+   quad(concrete,lift(a,-.66),lift(b,-.66),lift(b,.79),lift(a,.79));
+   quad(cap,lift(a,.79),lift(b,.79),lift(b,.94),lift(a,.94));
+   barrier(a,b,Math.min(a[1],b[1])-.68,Math.max(a[1],b[1])+1)
+  }
+  if(soffit.length)mesh(soffit,0x776f65).castShadow=true;
+  if(D.banks){
+   const [,,water,edges]=D.banks,plane=[],bank=[];
+   for(let i=0;i<water.length;i+=2)plane.push([water[i],.15,water[i+1]]);
+   if(plane.length)mesh(plane,0x407c90).name='Tidal water';
+   for(const edge of edges){
+    let previous;
+    for(const [x,z] of edge){
+     const point=[x,Math.max(.16,quay(x,z,surface(x,z))),z];
+     if(previous)quad(bank,previous,point,[x,-1,z],[previous[0],-1,previous[2]]);
+     previous=point
+    }
+   }
+   if(bank.length)mesh(bank,0x827e74).name='Riverbank'
+  }
+  if(concrete.length)mesh(concrete,0xb3afa6).castShadow=true;
+  if(cap.length)mesh(cap,0x605e58);
+  Survey.build(t,g);West.draw(t,g);StreetsPhase.build(t,D);HighwayPhase.build(t,D);RailPhase.build(t,D);W.city.add(g);tiles.set(k,t)
+ }
+ function stream(all,focus=P){
+  const x=Math.floor(focus.x/128),z=Math.floor(focus.z/128),todo=[];
+  for(let i=x-4;i<=x+4;i++)for(let j=z-4;j<=z+4;j++){
+   const k=tkey(i,j),D=Survey.data.tiles[k],d=Math.hypot(x-i,z-j);
+   if(D&&d<=4.4&&!tiles.has(k))todo.push([d,i,j,k,D])
+  }
+  for(const [,i,j,k,D] of todo.sort((a,b)=>a[0]-b[0]).slice(0,all?Infinity:1))build(i,j,k,D);
+  for(const [k,t] of tiles)if(Math.hypot(t.i-x,t.j-z)>5.3){
+   HighwayPhase.drop(t);Survey.drop(t);disposeTree(t.group);t.colO.forEach(rmCol);tiles.delete(k)
+  }
+  Survey.update(focus)
+ }
+ const starts=[
+  ['21st & Winter',-883.1,-733.8,0,-.166],
+  ['I-676 · westbound',-830,-773,1,1.41],
+  ['LOVE Park',-178,-215,0,-.16],
+  ['South Philly',-6.3,2812,0,-.16],
+  ['North Broad',1054,-6314,0,-.17],
+  ['Northeast',9297.3,-10239.3,0,0],
+  ['Old City',1357.8,-289.7,0,-1.4],
+  ['West Philly',-4475,-176,0,2.98],
+  ['30th Street · lower',-1586,-338,0,-.168,4.31],
+  ['Ben Franklin Bridge',1900,-193.5,0,-1.795,31.4],
+  ['Race St · bike lane',949,-281.84,0,-1.74],
+  ['I-95 · northbound',1950.33,-501.335,0,0,11.76],
+  ['I-76 · Schuylkill',-1529,-916.83,0,.489,16.57],
+  ['Market St · El',-4741.49,-763.41,0,-1.73],
+  ['Italian Market',487.66,1506.32,0,-.16],
+  ['Market offices',-345.84,-54.01,0,1.41],
+  ['Old City · 3rd',1595.93,-150.45,0,-.16],
+  ['West · Walnut',-4313.92,-350.08,0,1.41]
+ ];
+ let journey=0,loading=false,flight=null,sprint=false,flyButton,runButton,hint;
+ function controls(){
+  flyButton.setAttribute('aria-pressed',String(!!flight));
+  runButton.setAttribute('aria-pressed',String(sprint));
+  hint.textContent=flight?'WASD fly · E up · Q down · Shift boost · F return':'WASD walk · Shift sprint · Drag to look · M aerial view'
+ }
+ async function toggleFlight(){
+  if(loading)return;
+  if(flight){
+   const current=++journey;loading=true;
+   try{
+    await Geography.near(P.x,P.z);
+    if(current!==journey)return;
+    flight=null;stream(true)
+   }finally{if(current===journey)loading=false}
+  }else{
+   flight={x:P.x,y:P.y+CityScale.eye,z:P.z,yaw:P.yaw,pitch:P.pitch};
+   if(overview)Object.assign(flight,{y:P.y+150,z:P.z+70,yaw:0,pitch:-Math.atan2(150,96)});
+   overview=false
+  }
+  controls()
+ }
+ async function start(i,place=starts[i]){
+  const current=++journey;loading=true;
+  try{
+  const [name,x,z,l,yaw]=place;
+  await Geography.near(x,z);if(current!==journey)return;
+  const y=place[5]??sample(x,z,l);if(y===null)throw Error('Start outside surface');
+  flight=null;controls();home=name;level=l;Game.setSpace({parent:W.scene},[x,y,z],yaw,-.055);stream(true);Game.mode='street'
+  }finally{if(current===journey)loading=false}
+ }
+ function move(dx,dz){
+  const q={x:P.x+dx,z:P.z+dz,y:P.y+.5};
+  collide(q,.32);
+  const portal=q.x<=-1094||q.x>=822||(Math.abs(q.x+996)<2&&Math.abs(q.z+829)<4);
+  const low=level||portal?sample(q.x,q.z,1):null;
+  const below=level?low!==null:low!==null&&Math.abs(low-P.y)<=.42;
+  if(level&&!below&&!portal)return false;
+  const deck=below?low:East.floor(q.x,q.z,P.y)??West.floor(q.x,q.z,P.y)??HighwayPhase.floor(q.x,q.z,P.y);
+  if(deck==null&&inRiver(q.x,q.z))return false;
+  const ground=deck??sample(q.x,q.z);
+  const h=deck==null&&ground!==null&&Survey.at(q.x,q.z)?.banks?quay(q.x,q.z,ground):ground;
+  if(h===null||Math.abs(h-P.y)>.42)return false;
+  level=below?1:0;
+  P.x=q.x;P.z=q.z;P.y=h;return true
+ }
+ function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const on=k=>Number(keys.has(k)),f=on('KeyW')-on('KeyS'),r=on('KeyD')-on('KeyA');
+  const view=flight||P,cam=W.cam;
+  view.yaw+=dt*1.6*(on('ArrowLeft')-on('ArrowRight'));
+  view.pitch=clamp(view.pitch+dt*(on('ArrowUp')-on('ArrowDown')),-1.56,1.56);
+  const s=Math.sin(view.yaw),c=Math.cos(view.yaw);
+  const fast=sprint||keys.has('ShiftLeft')||keys.has('ShiftRight');
+  if(!loading){
+   if(flight){
+    const up=on('KeyE')-on('KeyQ'),forward=f*Math.cos(view.pitch);
+    const dy=up+f*Math.sin(view.pitch);
+    const d=dt*(fast?110:22)/Math.max(1,Math.hypot(forward,r,dy));
+    view.x+=d*(c*r-s*forward);view.z-=d*(s*r+c*forward);view.y+=d*dy
+   }else if(f||r){
+    const d=dt*(fast?8:3.6)/Math.max(1,Math.hypot(f,r));
+    move(d*(c*r-s*f),d*(-s*r-c*f))
+   }
+   Geography.near(view.x,view.z);stream(false,view)
+  }
+  cam.position.set(view.x,view.y+(flight?0:CityScale.eye),view.z);
+  cam.rotation.set(view.pitch,view.yaw,0,'YXZ');
+  if(overview){cam.position.set(P.x,P.y+150,P.z+70);cam.lookAt(P.x,P.y,P.z-26)}
+  updateWorld(dt);W.scene.fog.density=overview?.002:.0031;updateShadow(cam.position);renderFrame();
+  mapUpdate(P,view);
+  readout.textContent=(flight?'Freecam':home)+'   /   '+CityScale.inverse(view.x,view.z).map(x=>x.toFixed(5)).join(', ')+'   /   '+view.y.toFixed(1)+' m';
+  requestAnimationFrame(frame)
+ }
+ async function boot(){
+  $('lmsg').textContent='Loading Philadelphia';
+  await Survey.load();Survey.enable();
+  vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
+  W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
+  W.scene.add(W.city,W.cam);await Geography.near(1350,-318);East.build();W.day=.48;W.dayRate=0;
+  const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();resize();addEventListener('resize',resize);
+  const panel=document.createElement('aside');panel.id='navigator';
+  panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small>WASD walk · Shift run · Drag to look · M aerial view</small>';
+  document.body.append(panel);readout=panel.querySelector('div');
+  mapUpdate=cityPicker(panel,start,starts);
+  const section=panel.querySelector('section');
+  hint=panel.querySelector('small');
+  flyButton=document.createElement('button');flyButton.textContent='Freecam · F';
+  runButton=document.createElement('button');runButton.textContent='Sprint';
+  section.append(flyButton,runButton);
+  flyButton.onclick=toggleFlight;
+  runButton.onclick=()=>{sprint=!sprint;controls()};
+  controls();
+  addEventListener('keydown',e=>{
+   if(document.querySelector('dialog[open]'))return;
+   keys.add(e.code);if(e.repeat)return;
+   if(e.code==='KeyF')toggleFlight();
+   if(e.code==='KeyG')keys.clear();
+   if(e.code==='KeyM'&&!flight)overview=!overview;
+   if(/^Digit[0-9]$/.test(e.code))start((+e.code.slice(-1)||10)-1)
+  });
+  addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
+  canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+  canvas.onpointermove=e=>{if(e.buttons){const v=flight||P;v.yaw-=e.movementX*.004;v.pitch=clamp(v.pitch-e.movementY*.004,-1.56,1.56)}};
+  const params=new URLSearchParams(location.search);
+  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut'].indexOf(params.get('start'))));
+  // Reopen each reported camera angle without relocating the player's feet.
+  const views={
+   parkway:[-693,65,-754,-768,-737],winter:[-927,110,-809,-930,-770],
+   portal:[-1069,28,-832,-1150,-824],merge:[-1533,60,-860,-1390,-820],
+   station:[-1396,31,-385,-1570,-355]
+  };
+  const view=views[params.get('view')];
+  if(Array.isArray(view)){
+   const [x,y,z,a,c]=view;
+   await Geography.near(x,z);
+   overview=false;flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(5-y,Math.hypot(a-x,c-z))};
+   stream(true,flight);controls()
+  }
+  $('menu').style.display='none';$('fade').style.display='none';frame(performance.now())
+ }
+ return {boot,surface,sample,move,start,tiles,get vine(){return vine}}
+})();

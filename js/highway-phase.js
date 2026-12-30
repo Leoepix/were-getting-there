@@ -1,0 +1,261 @@
+/* Elevated roads use shared end sections at matched XYZ nodes, including
+   tile boundaries. Grade-separated crossings never share a section. */
+const HighwayPhase=(()=>{
+ const spans=new Map(), asphalt='#48494c',white='#f2eee1',yellow='#efb431';
+ const tile=(i,j)=>Survey.data.tiles[tkey(i,j)];
+ const major=mode=>mode==='motorway'||mode==='motorway_link'||mode==='trunk_link';
+ const run=p=>Math.hypot(p[1][0]-p[0][0],p[1][2]-p[0][2]);
+
+ // All paint uses the unbroken distance along a source path, in metres.
+ function markings(w,s,len,mode,stripe){
+  const lanes=Math.max(1,Math.round((w-1.1)/3.45)),edge=w/2-.42;
+  stripe(-edge,.15,major(mode)?yellow:white,0,1);
+  stripe(edge,.15,white,0,1);
+  for(let i=1;i<lanes;i++){
+   const u=edge*(2*i/lanes-1);
+   if(!major(mode)&&lanes%2===0&&i===lanes/2){
+    for(const sign of [-1,1])stripe(u+sign*.135,.114,yellow,0,1);
+    continue
+   }
+   for(let j=Math.floor(s/12.2)*12.2;j<s+len;j+=12.2){
+    if(j+3.05<=s)continue;
+    stripe(u,.15,white,Math.max(0,(j-s)/len),Math.min(1,(j+3.05-s)/len))
+   }
+  }
+ }
+ function paint(g,D,line){
+  const main=D.transit?.main?.filter(r=>typeof Interchange==='undefined'||!Interchange.replaces(r));
+  if(!main?.length)return;
+  g.save();g.lineCap='round';
+  for(const [a,b,w] of main)line([[a[0],a[2]],[b[0],b[2]]],w,asphalt);
+  g.lineCap='butt';
+  for(const seg of main){
+   const [a,b,w,,s,mode]=seg,L=run(seg);
+   if(L<.03)continue;
+   const dx=b[0]-a[0],dz=b[2]-a[2];
+   // Only one-way trunk mainlines are included in ground paint.
+   markings(w,s,L,mode==='trunk'?'motorway':mode,(o,width,color,l,r)=>{
+    const p=t=>[a[0]+t*dx-dz*o/L,a[2]+t*dz+dx*o/L];
+    // A merge has a single painted surface. Stop link edge paint at
+    // the through lane instead of carrying its yellow edge across traffic.
+    if(mode.endsWith('_link')){
+     const clear=([x,z])=>!main.some(([a,b,w,,,kind])=>{
+      if(kind.endsWith('_link'))return false;
+      const u=b[0]-a[0],v=b[2]-a[2],d=u*u+v*v;
+      const t=clamp(((x-a[0])*u+(z-a[2])*v)/(d||1));
+      return Math.hypot(a[0]+t*u-x,a[2]+t*v-z)<w/2-.1
+     });
+     const n=Math.ceil((r-l)*L);
+     for(let j=0;j<n;j++){
+      const t=l+(r-l)*j/n,h=(r-l)/n;
+      if(clear(p(t+h*.5)))line([p(t),p(t+h)],width,color)
+     }
+    }else line([p(l),p(r)],width,color)
+   })
+  }
+  g.restore()
+ }
+
+ // Get the outward offset vector of a mitered section. For very short
+ // samples limit tangent displacement, so neither edge ever folds over.
+ function normal(seg,i,nodes){
+  const p=seg[i],sign=i?1:-1,q=seg[1-i],length=run(seg);
+  const x=sign*(p[0]-q[0])/length,z=sign*(p[2]-q[2])/length;
+  const joints=nodes.get(p.join());
+  if(joints?.length!==2)return [-z,x];
+  const [next,end]=joints.find(([piece])=>piece!==seg)||[];
+  if(!next||next[2]!==seg[2])return [-z,x];
+  const r=next[1-end],L=run(next);
+  if(L<.03)return [-z,x];
+  const u=sign*(r[0]-p[0])/L,v=sign*(r[2]-p[2])/L;
+  const dot=x*u+z*v;
+  if(dot<.25)return [-z,x];
+  const half=Math.atan2(x*v-z*u,dot)/2;
+  const reach=Math.min(1/Math.cos(half),.85*Math.min(length,L)/(seg[2]*Math.abs(Math.sin(half))||1e-10));
+  // Clamp both meetings to the same reduced bisector instead of clipping
+  // one segment on its own. Ignore speck-sized kinks from cm rounding.
+  if(reach<.8)return [-z,x];
+  const c=Math.cos(half)*reach,d=Math.sin(half)*reach;
+  return [-z*c-x*d,x*c-z*d]
+ }
+ function register(t,points){
+  const vertices=points.map(p=>p.map(Math.fround));
+  const X=vertices.map(p=>p[0]),Z=vertices.map(p=>p[2]);
+  for(let i=Math.floor(Math.min(...X)/128);i<=Math.floor(Math.max(...X)/128);i++)
+   for(let j=Math.floor(Math.min(...Z)/128);j<=Math.floor(Math.max(...Z)/128);j++){
+    const id=tkey(i,j);
+    if(!spans.has(id))spans.set(id,new Set());
+    spans.get(id).add(vertices);(t.highwayContacts??=[]).push([id,vertices])
+   }
+ }
+ function floor(x,z,y){
+  const set=spans.get(tkey(Math.floor(x/128),Math.floor(z/128)));
+  if(!set)return null;
+  let result=null,cost=.44;
+  // Match GB.quad's diagonal. At a stacked crossing take the closest
+  // reachable sheet instead of snapping to whichever was streamed last.
+  for(const p of set)for(let i=1;i<=2;i++){
+   const a=p[0],b=p[i],c=p[i+1];
+   const dx=x-a[0],dz=z-a[2],u=b[0]-a[0],v=b[2]-a[2],w=c[0]-a[0],t=c[2]-a[2];
+   const det=u*t-v*w;
+   if(Math.abs(det)<1e-9)continue;
+   const r=(dx*t-dz*w)/det,s=(dz*u-dx*v)/det;
+   if(r< -1e-6||s< -1e-6||r+s>1.000001)continue;
+   const h=a[1]+r*(b[1]-a[1])+s*(c[1]-a[1]),d=Math.abs(h-y);
+   if(d<cost){result=h;cost=d}
+  }
+  return result
+ }
+ function drop(t){
+  for(const [id,p] of t.highwayContacts||[]){
+   const set=spans.get(id);set.delete(p);if(!set.size)spans.delete(id)
+  }
+  t.highwayContacts=[]
+ }
+ function inside(x,z,ring){
+  let hit=false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+   const [a,b]=ring[i],[c,d]=ring[j];
+   if((b>z)!==(d>z)&&x<a+(c-a)*(z-b)/(d-b))hit=!hit
+  }
+  return hit
+ }
+ function tooClose(x,z,path,r){
+  for(let i=1;i<path.length;i++){
+   const [a,b]=path[i-1],[c,d]=path[i],u=c-a,v=d-b;
+   const k=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1)));
+   if(Math.hypot(a+u*k-x,b+v*k-z)<r)return true
+  }
+  return false
+ }
+ // Supports are inferred only in open water. Keep road and railway
+ // corridors free, and skip parallel bridges' piers near the Franklin.
+ function clearWater(x,y,z){
+  const D=Survey.at(x,z);
+  if(!D?.water?.some(poly=>inside(x,z,poly[0])&&!poly.slice(1).some(r=>inside(x,z,r))))return false;
+  if(x>1300&&x<2550&&Math.abs(z-East.center(x))<35)return false;
+  if(D.rail.some(([p])=>tooClose(x,z,p,5)))return false;
+  if(D.s.some(([cls,p])=>cls!==1&&tooClose(x,z,p,9)))return false;
+  const i=Math.floor(x/128),j=Math.floor(z/128);
+  for(let u=i-1;u<=i+1;u++)for(let v=j-1;v<=j+1;v++){
+   const meta=tile(u,v)?.transit;
+   if(!meta)continue;
+   for(const lines of [meta.track,meta.main,meta.way])for(const [a,b,w] of lines||[]){
+    if(lines===meta.way&&Math.min(a[1],b[1])>y-1)continue;
+    if(tooClose(x,z,[[a[0],a[2]],[b[0],b[2]]],Math.max(4,w*.5+2)))return false
+   }
+  }
+  return true
+ }
+ // At a fork, the line merge in the source can make two outbound roads
+ // look like a U-turn. Keep both deck branches. Leave out any parapet that
+ // would lie inside another lane at the same level.
+ function crossesLane(seg,pt,offset,nearby){
+  for(const f of [.05,.5,.95]){
+   const [x,y,z]=pt(f,offset,0);
+   for(const other of nearby){
+    if(other===seg)continue;
+    const [a,b,w]=other,r=w*.5-.18;
+    if(Math.abs(a[0]-x)>r+6.1||Math.abs(a[2]-z)>r+6.1)continue;
+    const dx=b[0]-a[0],dz=b[2]-a[2],L2=dx*dx+dz*dz;
+    const k=((x-a[0])*dx+(z-a[2])*dz)/L2;
+    if(k<0||k>1||Math.abs(lerp(a[1],b[1],k)-y)>.86)continue;
+    if(Math.hypot(x-a[0]-k*dx,z-a[2]-k*dz)<r)return true
+   }
+  }
+  return false
+ }
+ // Bare-earth pixels can drop into the cut several metres before the
+ // mapped abutment. Continue the actual deck tangent only where a matching
+ // motorway segment leaves the same endpoint and the bank is within reach.
+ function approach(t,g,seg,end,nodes,axis){
+  const a=seg[end],b=seg[1-end],w=seg[2],mode=seg[5];
+  if(!major(mode)||nodes.get(a.join()).length!==1)return;
+  const dx=(a[0]-b[0])/run(seg),dz=(a[2]-b[2])/run(seg);
+  const connects=tile(Math.floor(a[0]/128),Math.floor(a[2]/128))?.transit?.main?.some(r=>{
+   if(r[5]!==mode)return false;
+   const j=Math.hypot(r[0][0]-a[0],r[0][2]-a[2])<.6?0:1;
+   const q=r[j],v=r[1-j];
+   return Math.hypot(q[0]-a[0],q[2]-a[2])<.6&&
+    ((v[0]-q[0])*dx+(v[2]-q[2])*dz)>.97*run(r)
+  });
+  if(!connects)return;
+  const bank=d=>Rebuild.sample(a[0]+dx*d,a[2]+dz*d);
+  if(bank(0)===null||Math.abs(bank(0)-a[1])<.15)return;
+  for(let d=1;d<=24;d++){
+   const h=bank(d);
+   if(h==null||Math.abs(h-a[1])>.08*d||Math.abs(bank(d+1)-h)>.2)continue;
+   const pt=(u,o,y)=>[a[0]+u*d*dx+axis[0]*o,lerp(a[1],h,u)+y,a[2]+u*d*dz+axis[1]*o];
+   const E=w/2,deck=[pt(0,-E,.075),pt(0,E,.075),pt(1,E,.075),pt(1,-E,.075)];
+   g.quad(...deck,asphalt);register(t,deck);
+   for(const o of [-E,E])g.quad(pt(0,o,-.55),pt(0,o,.075),pt(1,o,.075),pt(1,o,-.55),'#94938a');
+   markings(w,end?seg[4]+run(seg):seg[4]-d,d,mode,(o,v,color,l,r)=>{
+    if(!end)[l,r]=[1-r,1-l];
+    g.quad(pt(l,o-v/2,.098),pt(l,o+v/2,.098),pt(r,o+v/2,.098),pt(r,o-v/2,.098),color)
+   });
+   return
+  }
+ }
+ function build(t,D){
+  const local=(i,j,source=tile(i,j)?.transit?.way||[])=>typeof Interchange==='undefined'?source:Interchange.ways(i,j,source);
+  const ways=local(t.i,t.j,D.transit?.way||[]);
+  if(!ways?.length)return;
+  const nodes=new Map(),g=new GB(),nearby=[];
+  for(let i=t.i-1;i<=t.i+1;i++)for(let j=t.j-1;j<=t.j+1;j++){
+   const rows=local(i,j);
+   nearby.push(...rows);
+   for(const piece of rows)for(const n of [0,1]){
+    const id=piece[n].join();
+    if(!nodes.has(id))nodes.set(id,[]);
+    nodes.get(id).push([piece,n])
+   }
+  }
+  for(const seg of ways){
+   const [a,b,w,bridge,s,mode]=seg,len=run(seg);
+   if(!bridge||len<.03)continue;
+   const dx=b[0]-a[0],dz=b[2]-a[2],edge=w/2;
+   const normalAt=i=>seg.cityId?Interchange.section(seg,seg[i],normal(seg,i,nodes)):normal(seg,i,nodes);
+   const A=normalAt(0),B=normalAt(1);
+   if(!seg.cityId){approach(t,g,seg,0,nodes,A);approach(t,g,seg,1,nodes,B)}
+   const pt=(f,o,h)=>[a[0]+dx*f+lerp(A[0],B[0],f)*o,lerp(a[1],b[1],f)+h,a[2]+dz*f+lerp(A[1],B[1],f)*o];
+   const strip=(u,v,h,col,l=0,r=1)=>g.quad(pt(l,u,h),pt(l,v,h),pt(r,v,h),pt(r,u,h),col);
+   const face=(o,h,H,col)=>g.quad(pt(0,o,h),pt(0,o,H),pt(1,o,H),pt(1,o,h),col);
+   const deck=[pt(0,-edge,.075),pt(0,edge,.075),pt(1,edge,.075),pt(1,-edge,.075)];
+   g.quad(...deck,asphalt);register(t,deck);
+   markings(w,s,len,mode,(o,width,color,l,r)=>{
+    if(seg.cityId&&Math.abs(o)>edge-.7&&crossesLane(seg,pt,o,nearby))return;
+    strip(o-width/2,o+width/2,.099,color,l,r)
+   });
+   const clearance=Math.min(a[1]-Rebuild.surface(a[0],a[2]),b[1]-Rebuild.surface(b[0],b[2]));
+   if(clearance<.15)continue;
+   strip(-edge,edge,-.51,'#797a76');
+   for(const side of [-1,1]){
+    const o=side*edge;
+    face(o,-.51,.075,'#969790');
+    if(clearance<2.5||crossesLane(seg,pt,o,nearby))continue;
+    const inward=o-side*.25;
+    face(o,.075,.91,'#aaa99f');face(inward,.075,.91,'#b6b4a8');
+    strip(o,inward,.91,'#cac7bb');
+    const p=pt(0,(o+inward)/2,0),q=pt(1,(o+inward)/2,0);
+    const wall=addCol((p[0]+q[0])/2,(p[2]+q[2])/2,Math.hypot(q[0]-p[0],q[2]-p[2])/2,.125,Math.atan2(p[2]-q[2],q[0]-p[0]),'barrier');
+    wall.y0=Math.min(a[1],b[1]);wall.y1=Math.max(a[1],b[1])+.91;t.colO.push(wall)
+   }
+   if(clearance<6.5)continue;
+   for(const side of [-1,1]){
+    const u=side*edge*.63;
+    face(u,-1,-.51,'#575f63');strip(u-.15,u+.15,-1,'#4d5459')
+   }
+   const along=Math.ceil((s-18)/38)*38+18-s;
+   if(along<0||along>=len)continue;
+   const [x,y,z]=pt(along/len,0,0);
+   if(!clearWater(x,y,z))continue;
+   const ground=Rebuild.surface(x,z)-1.5,ry=Math.atan2(-dz,dx);
+   g.box(x,y-1.3,z,2.1,.8,w*.82,'#969289',{ry});
+   g.bx(x,ground,z,1.7,y-1.6-ground,w*.36,'#aaa595',{ry});
+   const pier=addCol(x,z,.85,w*.18,ry,'pier');
+   pier.y0=ground;pier.y1=y-1.6;t.colO.push(pier)
+  }
+  if(g.p.length){const m=g.mesh();m.name='Road bridges';t.group.add(m)}
+ }
+ return {build,drop,floor,paint}
+})();

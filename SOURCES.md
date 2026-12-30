@@ -112,3 +112,26 @@ The Leor and CJ rigs in js/guestModels.js use proportions and outfit details fro
 - [Philadelphia Visitor Center, City Hall Tower Tour](https://www.phlvisitorcenter.com/CityHallTowerTour) gives 548 ft through the top of the statue.
 - [Comcast Technology Center fact sheet](https://corporate.comcast.com/media/file/corporate/2017/12/PK-CTC-02-CTC-Fact-Sheet-UPDATED-5.2017.pdf) gives 1,121 ft.
 - [The Skyscraper Center, One Liberty Place](https://www.skyscrapercenter.com/building/one-liberty-place/593) gives a peak of about 288 m.
+
+## Philadelphia map rebuild
+
+The map pages use City of Philadelphia public GIS records. See the [city open data policy](https://www.phila.gov/open-data/). All geometries have been projected into local metres, tiled and simplified to centimetre precision. Local model changes, inferred architecture and reconstructed grades are independent of the City.
+
+- [City limits](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/City_Limits/FeatureServer/0), [building footprints](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/LI_BUILDING_FOOTPRINTS/FeatureServer/0), [street centerlines](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Street_Centerline/FeatureServer/0), [curbs](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Curbs/FeatureServer/0), [rail lines](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Rail/FeatureServer/0) and [Parks & Recreation properties](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/PPR_Properties/FeatureServer/0).
+- [NOAA 2022 Philadelphia LiDAR DEM](https://www.fisheries.noaa.gov/inport/item/70174) sampled at 4 m. [Bridge deck returns](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/9848/index.html) informed eastern profile controls. Elevations outside measured spans are inferred.
+- [Census TIGER 2024 area water, Philadelphia County](https://www2.census.gov/geo/tiger/TIGER2024/AREAWATER/tl_2024_42101_areawater.zip) for the atlas and runtime water. Intermediate water outlines from raw/water.json are © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
+- [Philadelphia 30th Street Station District Plan](https://www.phila.gov/media/20190517161458/Philadelphia-30th-Street-Station-District-Plan-2016.pdf) and [DRPA bridge information](https://www.drpa.org/bridges/ben-franklin-bridge.asp) informed structure estimates.
+
+## City rebuild transport phase
+
+- Philadelphia [Bike Network](https://opendataphilly.org/datasets/bike-network/) via the [City feature service](https://services.arcgis.com/fLeGjb7u4uXqeF9q/ArcGIS/rest/services/Bike_Network/FeatureServer/0). The snapshot contains both dedicated facilities and shared routes. Three records lack geometry.
+- Existing raw/roads-major.json and raw/tags.json contain © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) data under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Transport pages and atlas overlays incorporate those alignments, structure tags, lane counts and tunnel indications. Structures and markings are interpreted for gameplay.
+- Class 17 deck controls use the previously sampled NOAA Philadelphia LiDAR tiles. Most heights away from the observed corridors use the 4 m terrain grid and estimated grade profiles.
+
+### District pilot property data
+
+[Philadelphia OPA Property Assessments](https://data.phila.gov/visualizations/property-assessments/) supplies the building and category descriptions and property zoning codes. The overlays summarize matched footprints, not regulatory district boundaries or verified tenant locations. The local import uses only coordinates, descriptions and zoning. Export CSV from the city's CARTO SQL endpoint using this query, then run `python /path/to/raw/rebuild/uses.py uses.csv` from the footprint snapshot directory.
+
+```sql
+select distinct round(st_x(the_geom)::numeric,6) x,round(st_y(the_geom)::numeric,6) y,building_code_description b,category_code_description c,zoning z from opa_properties_public where the_geom && ST_MakeEnvelope(-75.235,39.89,-75.135,39.968,4326)
+```
