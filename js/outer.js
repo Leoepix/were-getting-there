@@ -84,7 +84,8 @@ const Outer=(()=>{
   mat??=GroundCover.beyond(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   const m=new T.Mesh(g,mat);m.name='Beyond the city limit';m.receiveShadow=true;t.group.add(m);
   t.parts=decks.map(([i,j,way])=>{const d={i,j,colO:[],group:t.group};HighwayPhase.build(d,{transit:{way}});return d});
-  GroundCover.finish(t.group);W.city.add(t.group);built.set(k,t)
+  GroundCover.finish(t.group);Rails.clip(t,page.cells);
+  W.city.add(t.group);built.set(k,t)
  }
  function stream(focus,all){
   const todo=[];
@@ -100,5 +101,5 @@ const Outer=(()=>{
   todo.sort((a,b)=>a[0]-b[0]);
   for(const [,k,p] of all?todo:todo.slice(0,1))build(k,p)
  }
- return {load,height,wet,stream,ways:(i,j)=>data.way[tkey(i,j)]||[]}
+ return {load,height,wet,stream,has:(i,j)=>!!cell(i,j),ways:(i,j)=>data.way[tkey(i,j)]||[]}
 })();
