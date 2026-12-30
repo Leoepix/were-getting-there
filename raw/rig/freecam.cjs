@@ -19,13 +19,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.waitForFunction(()=>W.cam.position.z< -900);
  await p.keyboard.up('w');
  assert.deepEqual(await pos(),initial);
+ // The keys above gave the mouse to the game; a player presses Esc to reach the buttons.
+ await p.evaluate(()=>document.exitPointerLock());
+ await p.waitForFunction(()=>!document.pointerLockElement);
  await p.getByText('Freecam · F').click();
- await p.waitForFunction(()=>Math.abs(W.cam.position.z-Game.P.z)<.01);
- assert.deepEqual(await pos(),initial);
+ // The player is put down where the camera was, not back at the start.
+ await p.waitForFunction(()=>Rebuild.mode()==='on foot'&&Math.abs(W.cam.position.z-Game.P.z)<.01);
+ const landed=await pos();
+ assert(landed[2]< -850&&landed[1]<30,String(landed));
  await p.keyboard.down('w');
- await p.waitForFunction(()=>Game.P.z< -735);
+ await p.waitForFunction(([x,,z])=>Math.hypot(Game.P.x-x,Game.P.z-z)>1,landed);
  await p.keyboard.up('w');
  assert.equal(await p.getByText('Sprint',{exact:true}).getAttribute('aria-pressed'),'true');
- console.log('Freecam, player return and sprint passed');
+ console.log('Freecam, landing and sprint passed');
  }finally{await b.close()}
 })()

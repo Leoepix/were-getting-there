@@ -746,7 +746,7 @@ const Metro=(()=>{
  }
  function reset(){on=false;ride=null}
  const spot=(i,v,o=0,up=PLAT)=>{const st=stations[i];return at(st.s+o,v??(st.island?0:st.edge+1),up)};
- return {load,init,footprints,punch,art,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,rail,half,wait,
+ return {load,init,footprints,punch,art,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,roomy,rail,half,wait,
   get stations(){return stations},get trains(){return now},get on(){return on},get ride(){return ride},
   get portal(){return portal},get lengths(){return n*STEP},advance:t=>{clock+=t},get root(){return root}}
 })();

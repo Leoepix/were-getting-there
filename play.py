@@ -57,9 +57,11 @@ class Handler(SimpleHTTPRequestHandler):
   except (ValueError,KeyError,TypeError,AttributeError) as e:self.close_connection=True;return self.say(400,{'error':str(e)})
   except OSError as e:return self.say(500,{'error':str(e)})
   print('Saved report',name,flush=True);self.say(200,{'id':name,'folder':str(self.folder)})
+# A start loads hundreds of files at once; the usual queue of 5 drops some.
+class Server(ThreadingHTTPServer):request_queue_size=256
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('port',nargs='?',type=int,default=8172);p.add_argument('--reports',type=Path,default=root.parent/'issue-reports');a=p.parse_args()
  Handler.folder=a.reports.expanduser().resolve()
  print(f'Philadelphia: http://127.0.0.1:{a.port}/\nReports go to {Handler.folder}',flush=True)
- try:ThreadingHTTPServer(('127.0.0.1',a.port),Handler).serve_forever()
+ try:Server(('127.0.0.1',a.port),Handler).serve_forever()
  except KeyboardInterrupt:pass

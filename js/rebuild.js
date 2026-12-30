@@ -120,7 +120,7 @@ const Rebuild=(()=>{
   }
   if(concrete.length)mesh(concrete,0xb3afa6).castShadow=true;
   if(cap.length)mesh(cap,0x605e58);
-  Survey.build(t,g);West.draw(t,g);StreetsPhase.build(t,D);HighwayPhase.build(t,D);Rails.build(t);Metro.clip(t);Rails.clip(t);W.city.add(g);tiles.set(k,t)
+  Survey.build(t,g);West.draw(t,g);StreetsPhase.build(t,D);HighwayPhase.build(t,D);Rails.build(t);GroundCover.finish(g,t);Metro.clip(t);Rails.clip(t);W.city.add(g);tiles.set(k,t)
  }
  function stream(all,focus=P){
   const x=Math.floor(focus.x/128),z=Math.floor(focus.z/128),todo=[];
@@ -132,7 +132,8 @@ const Rebuild=(()=>{
   for(const [k,t] of tiles)if(Math.hypot(t.i-x,t.j-z)>5.3){
    HighwayPhase.drop(t);Survey.drop(t);disposeTree(t.group);t.colO.forEach(rmCol);tiles.delete(k)
   }
-  Outer.stream(focus,all);Survey.update(focus);Rails.stream(focus,all);Stations.stream(focus,all);if(all)Metro.stream(focus,true)
+  Outer.stream(focus,all);Survey.update(focus);if(typeof Models!=='undefined')Models.update(tiles,focus,all);Rails.stream(focus,all);Stations.stream(focus,all);if(all)Metro.stream(focus,true);
+  if(typeof Parks!=='undefined')Parks.update(focus,all)
  }
  const starts=[
   ['21st & Winter',-883.1,-733.8,0,-.166],
@@ -152,27 +153,187 @@ const Rebuild=(()=>{
   ['Italian Market',487.66,1506.32,0,-.16],
   ['Market offices',-345.84,-54.01,0,1.41],
   ['Old City · 3rd',1595.93,-150.45,0,-.16],
-  ['West · Walnut',-4313.92,-350.08,0,1.41]
+  ['West · Walnut',-4313.92,-350.08,0,1.41],
+  ['Homes · Clarion St',-253.2,2327,0,Math.PI-.16],
+  ['Homes · Hazel Ave',-5050,181.3,0,1.41],
+  ['City Hall',-14,-124,0,Math.PI-.12,,.42],
+  ['One Liberty',-460,-86,0,-2.3,,.8],
+  ['Art Museum',-1330,-1320,0,0.81,,0.1],
+  ['Comcast Center',-411,-168,0,0.26,,0.75],
+  ['Comcast Technology Center',-679,-352,0,-2.09,,0.75],
+  ['BNY Mellon Center',-460,-248,0,2.75,,0.6],
+  ['Two Liberty Place',-259,53,0,1.97,,0.8],
+  ['PSFS Building',336,52,0,2.36,,0.75],
+  ['Independence Hall',1173,348,0,2.80,,0.3],
+  ['Christ Church',1695,226,0,0.12,,0.45],
+  ['Cira Centre',-1540,-520,0,1.17,,0.35],
+  ['Homes · Washington Square',1202.5,812.8,0,1.87,,0.02],
+  ['Homes · Rittenhouse',-1163.0,488.0,0,1.88,,0.02],
+  ['Homes · North Philly',-1517.6,-2978.2,0,0.30,,0.02],
+  ['Homes · Fishtown',3030.5,-2594.5,0,0.86,,0.02],
+  ['Homes · Northern Liberties',1703.2,-1671.6,0,0.31,,0.02],
+  ['Homes · Cobbs Creek',-6556.3,-580.3,0,1.87,,0.02],
+  ['Homes · Northeast',9262.1,-9336.3,0,-1.75,,0.02],
+  ['Homes · Fairmount',-928.3,-1534.9,0,1.87,,0.02],
+  ['Shops',733.9,1579.8,0,.1,,.05],
+  ['Strip mall',15419.4,-16823.7,0,-2.07,,.03],
+  ['Old mill',872.1,-1142.7,0,-2.77,,.16],
+  ['Apartment block',4463.9,-4458.8,0,-2.14,,.05],
+  ['Office towers',-560,300,0,0,170,-.22],
+  ['Shops · Italian Market',406.9,1960.2,0,-0.37,,.05],
+  ['Shops · South Street',878.0,1140.2,0,1.2,,.05],
+  ['Shops · 52nd Street',-5315.9,-327.2,0,2.77,,.05],
+  ['Shops · East Passyunk',-242.8,2777.6,0,-0.95,,.05],
+  ['Shops · Chestnut Hill',-3620.1,-13696.5,0,0.71,,.05],
+  ['Shops · Kensington Avenue',4027.9,-4708.8,0,-1.16,,.05],
+  ['Park · Rittenhouse Square',-745,365,0,-.95,,-.01],
+  ['Park · Valley Green Inn',-4630,-11281,0,1.05,,.04],
+  ['Park · Forbidden Drive',-4588,-11132,0,.45,,.02],
+  ["Park · Devil's Pool",-4322,-10950,0,-.2,,.2]
  ];
  let journey=0,loading=false,flight=null,sprint=false,flyButton,runButton,hint;
  function controls(){
   flyButton.setAttribute('aria-pressed',String(!!flight));
   runButton.setAttribute('aria-pressed',String(sprint));
-  hint.textContent=flight?'WASD fly · E up · Q down · Shift boost · F return':'WASD walk · Shift sprint · Drag to look · M aerial view'
+  const look=mouse.locked()?'Mouse looks · Esc frees the cursor':mouse.refused>2?'Drag to look':'Click the city to look with the mouse';
+  hint.textContent=(flight?'WASD fly · E up · Q down · Shift boost · F land here':'WASD walk · Shift sprint · M aerial view')+' · '+look
+ }
+ /* The mouse looks around by itself once the browser hands it over, which it
+    only does on a click or key press. Esc gives the cursor back, and it then
+    stays free until the city is clicked. Dialogs (R, G) free it while open.
+    Dragging still works on touch screens and where the browser refuses. */
+ const mouse={
+  want:true,refused:0,canvas:null,
+  locked(){return !!this.canvas&&document.pointerLockElement===this.canvas},
+  grab(){
+   if(this.locked()||document.querySelector('dialog[open]')||!this.canvas.requestPointerLock)return;
+   try{this.canvas.requestPointerLock()?.catch?.(()=>{})}catch(e){}
+  },
+  turn(e,k){
+   if(overview&&!flight)return;
+   const v=flight||P,c=n=>clamp(n||0,-160,160);
+   v.yaw-=c(e.movementX)*k;v.pitch=clamp(v.pitch-c(e.movementY)*k,-1.56,1.56)
+  },
+  init(canvas){
+   this.canvas=canvas;let held=false,pressed=false;
+   canvas.onpointerdown=e=>{
+    if(this.locked())return;
+    canvas.setPointerCapture(e.pointerId);
+    if(e.pointerType==='mouse'){this.want=true;pressed=true;this.grab()}
+   };
+   canvas.onpointermove=e=>{if(e.buttons&&!this.locked())this.turn(e,.004)};
+   addEventListener('mousemove',e=>{if(this.locked())this.turn(e,.0022)});
+   document.addEventListener('pointerlockchange',()=>{
+    const now=this.locked();
+    if(now)this.refused=0;
+    // Lost without a dialog opening: the player pressed Esc or left the window.
+    else if(held&&!document.querySelector('dialog[open]'))this.want=false;
+    held=now;controls()
+   });
+   document.addEventListener('pointerlockerror',()=>{
+    // A refusal right after Esc is normal; only repeated clicks count.
+    if(pressed)this.refused++;pressed=false;controls()
+   });
+   for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{if(this.want)this.grab()})
+  },
+  key(e){
+   if(this.want&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!['Escape','KeyG','KeyR'].includes(e.code))this.grab()
+  },
+  // Runs every frame, so any dialog gets a cursor however it was opened.
+  check(){if(this.locked()&&document.querySelector('dialog[open]'))document.exitPointerLock()}
+ };
+ function nearestStreet(x,z){
+  let best=Infinity,place=null;
+  for(const [,name,,,,kind,p] of Geography.graph.street){
+   if(kind==='EXPY'||kind==='RAMP')continue;
+   for(let j=1;j<p.length;j++){
+    const [a,b]=p[j-1],dx=p[j][0]-a,dz=p[j][1]-b,t=clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1));
+    const u=a+t*dx,v=b+t*dz,d=Math.hypot(x-u,z-v);
+    if(d<best){best=d;place=[name||'Philadelphia',u,v]}
+   }
+  }
+  return place
+ }
+ // Walls are thin, so a spot inside a building has to be found from its outline.
+ function indoors(x,z,y){
+  const i=Math.floor(x/128),j=Math.floor(z/128);
+  for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const [h,rings] of Survey.data.tiles[tkey(a,b)]?.b||[]){
+   let hit=false;
+   for(const ring of rings)for(let n=0,m=ring.length-1;n<ring.length;m=n++){
+    const [u,v]=ring[n],[c,d]=ring[m];
+    if((v>z)!==(d>z)&&x<u+(c-u)*(z-v)/(d-v))hit=!hit
+   }
+   if(!hit)continue;
+   const points=rings.flat(),X=points.map(p=>p[0]),Z=points.map(p=>p[1]),ys=points.map(p=>surface(...p));
+   if(West.omit((Math.min(...X)+Math.max(...X))/2,(Math.min(...Z)+Math.max(...Z))/2))continue;
+   if(y>Math.min(...ys)-1&&y<Math.max(...ys)+h)return true
+  }
+  return false
+ }
+ // The highest thing to stand on at or below y: street, bridge, ramp or El
+ // platform. From under everything it is the nearest one above.
+ function footing(x,z,y){
+  if(!Survey.at(x,z))return null;
+  const wet=inRiver(x,z),low=sample(x,z,1);let top=wet?null:sample(x,z);
+  if(top!==null&&Survey.at(x,z).banks)top=quay(x,z,top);
+  const ground=top??low??0,reach=y+.5,q=Metro.locate(x,z);
+  const options=[[top,0],[low,1]].filter(([h])=>h!==null).map(([h,level])=>({x,y:h,z,level}));
+  for(let h=Math.min(reach,ground+70);h>Math.min(reach,ground)-12;h-=.4){
+   const metro=q&&Metro.floor(q.s,q.v,h);
+   if(metro?.r&&metro.f<=reach&&Metro.roomy(q.s,q.v,metro.f)){options.push({x,y:metro.f,z,level:0,metro:true});break}
+   const rail=[[0,0],[.24,0],[-.24,0],[0,.24],[0,-.24]].map(([a,b])=>Stations.floor(x+a,z+b,h));
+   if(rail.every(Boolean)&&rail[0].y<=reach){options.push({x,y:rail[0].y,z,level:0,station:rail[0].st});break}
+   const deck=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h);
+   if(deck!=null&&deck<=reach){options.push({x,y:deck,z,level:0});break}
+  }
+  const below=options.filter(o=>o.y<=reach);
+  return below.length?below.reduce((a,b)=>b.y>a.y?b:a):options.reduce((a,b)=>!a||b.y<a.y?b:a,null)
+ }
+ /* Where to put the player down when the camera is at x, y, z: right below it,
+    or the closest free spot when that is a building, a wall or the river. */
+ function land(x,y,z){
+  for(let r=0;r<=60;r+=r<12?1:3){
+   const n=r?Math.ceil(2*Math.PI*r/(r<12?1:3)):1;
+   for(let i=0;i<n;i++){
+    const a=i/n*2*Math.PI,spot=footing(x+r*Math.cos(a),z+r*Math.sin(a),y);
+    if(spot&&!collide({x:spot.x,y:spot.y+.5,z:spot.z},.32)&&!indoors(spot.x,spot.z,spot.y))return spot
+   }
+  }
+  return null
  }
  async function toggleFlight(){
   if(loading)return;
   if(flight){
    const current=++journey;loading=true;
    try{
-    await Geography.near(P.x,P.z);
-    if(current!==journey)return;
+    const {x,y,z,yaw,pitch,from}=flight;
+    // A camera that never left the player just goes back to them.
+    if(from&&Math.hypot(x-from.x,y-from.y,z-from.z)<.01){
+     await Geography.near(P.x,P.z);if(current!==journey)return;
+     if(!from.aerial)Object.assign(P,{yaw,pitch})
+    }else{
+     await Geography.near(x,z);if(current!==journey)return;
+     stream(true,flight);
+     const street=nearestStreet(x,z);
+     let spot=land(x,y-CityScale.eye,z);
+     if(!spot&&street){
+      await Geography.near(street[1],street[2]);if(current!==journey)return;
+      stream(true,{x:street[1],y:0,z:street[2]});spot=land(street[1],1e3,street[2])
+     }
+     if(!spot){await Geography.near(P.x,P.z);if(current!==journey)return}
+     else{
+      Metro.reset();Stations.reset();Trains.reset();Object.assign(P,{x:spot.x,y:spot.y,z:spot.z,yaw,pitch,vy:0});level=spot.level;
+      if(spot.metro)Metro.move(.001,0);
+      if(spot.station)Stations.on=spot.station;
+      if(street)home=street[0]
+     }
+    }
     flight=null;stream(true)
    }finally{if(current===journey)loading=false}
   }else{
    flight={x:P.x,y:P.y+CityScale.eye,z:P.z,yaw:P.yaw,pitch:P.pitch};
    if(overview)Object.assign(flight,{y:P.y+150,z:P.z+70,yaw:0,pitch:-Math.atan2(150,96)});
-   overview=false
+   flight.from={x:flight.x,y:flight.y,z:flight.z,aerial:overview};overview=false
   }
   controls()
  }
@@ -182,7 +343,7 @@ const Rebuild=(()=>{
   const [name,x,z,l,yaw]=place;
   await Geography.near(x,z);if(current!==journey)return;
   const y=place[5]??sample(x,z,l);if(y===null)throw Error('Start outside surface');
-  flight=null;controls();home=name;level=l;Metro.reset();Stations.reset();Trains.reset();Game.setSpace({parent:W.scene},[x,y,z],yaw,-.055);stream(true);Game.mode='street'
+  flight=null;controls();home=name;level=l;Metro.reset();Stations.reset();Trains.reset();Game.setSpace({parent:W.scene},[x,y,z],yaw,place[6]??-.055);stream(true);Game.mode='street'
   }finally{if(current===journey)loading=false}
  }
  function move(dx,dz){
@@ -197,7 +358,7 @@ const Rebuild=(()=>{
   const low=level||portal?sample(q.x,q.z,1):null;
   const below=level?low!==null:low!==null&&Math.abs(low-P.y)<=.42;
   if(level&&!below&&!portal)return false;
-  const deck=below?low:Rails.floor(q.x,q.z,P.y)??East.floor(q.x,q.z,P.y)??West.floor(q.x,q.z,P.y)??HighwayPhase.floor(q.x,q.z,P.y);
+  const deck=below?low:Rails.floor(q.x,q.z,P.y)??East.floor(q.x,q.z,P.y)??West.floor(q.x,q.z,P.y)??HighwayPhase.floor(q.x,q.z,P.y)??(typeof Parks!=='undefined'?Parks.floor(q.x,q.z,P.y):null);
   if(deck==null&&inRiver(q.x,q.z))return false;
   const ground=deck??sample(q.x,q.z)??(far?Outer.height(q.x,q.z):null);
   const h=deck==null&&ground!==null&&Survey.at(q.x,q.z)?.banks?quay(q.x,q.z,ground):ground;
@@ -208,6 +369,7 @@ const Rebuild=(()=>{
  function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   const on=k=>Number(keys.has(k)),f=on('KeyW')-on('KeyS'),r=on('KeyD')-on('KeyA');
+  mouse.check();
   const view=flight||P,cam=W.cam;
   view.yaw+=dt*1.6*(on('ArrowLeft')-on('ArrowRight'));
   view.pitch=clamp(view.pitch+dt*(on('ArrowUp')-on('ArrowDown')),-1.56,1.56);
@@ -236,7 +398,7 @@ const Rebuild=(()=>{
  }
  async function boot(){
   $('lmsg').textContent='Loading Philadelphia';
-  await Promise.all([Survey.load(),Metro.load(),Rails.load()]);await Trains.load();Survey.enable();
+  if(typeof Parks!=='undefined')await Parks.init();await Promise.all([Survey.load(),Metro.load(),Rails.load()]);await Trains.load();Survey.enable();
   for(const [label,o,yaw] of [['El · 15th St',20,1.41],['El · 46th St',-20,1.41],['El · 5th St',20,1.41],['El · 63rd St',-20,-1.96]]){
    const at=Metro.spot(Metro.stations.findIndex(s=>s.name.startsWith(label.slice(5))),null,o);starts.push([label,at[0],at[2],0,yaw,at[1]])
   }
@@ -245,10 +407,10 @@ const Rebuild=(()=>{
   }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
   W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();W.day=.48;W.dayRate=0;
-  const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();resize();addEventListener('resize',resize);
+  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;
+  const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();if(typeof Parks!=='undefined')await Parks.load();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
-  panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small>WASD walk · Shift run · Drag to look · M aerial view</small>';
+  panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small></small>';
   document.body.append(panel);readout=panel.querySelector('div');
   mapUpdate=cityPicker(panel,start,starts);
   const section=panel.querySelector('section');
@@ -262,16 +424,20 @@ const Rebuild=(()=>{
   addEventListener('keydown',e=>{
    if(document.querySelector('dialog[open]'))return;
    keys.add(e.code);if(e.repeat)return;
+   mouse.key(e);
    if(e.code==='KeyF')toggleFlight();
    if(e.code==='KeyG'||e.code==='KeyR')keys.clear();
    if(e.code==='KeyM'&&!flight)overview=!overview;
    if(/^Digit[0-9]$/.test(e.code))start((+e.code.slice(-1)||10)-1)
   });
   addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
-  canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
-  canvas.onpointermove=e=>{if(e.buttons){const v=flight||P;v.yaw-=e.movementX*.004;v.pitch=clamp(v.pitch-e.movementY*.004,-1.56,1.56)}};
   const params=new URLSearchParams(location.search);
-  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
+  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington','rittenhousesq','valleygreen','forbidden','devilspool','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
+  // Stand on a station platform by name: ?station=Susquehanna-Dauphin&line=S (S subway, R Regional Rail, T trolley).
+  const stop=params.get('station'),line=params.get('line')||'S';
+  if(stop&&Stations.list.some(s=>s.n.startsWith(stop)&&s.P.length&&s.m===line)){
+   const q=Stations.spot(stop,12,0,line);await start(0,[stop,q.x,q.z,0,q.yaw,q.y])
+  }
   // Reopen each reported camera angle without relocating the player's feet.
   const views={
    parkway:[-693,65,-754,-768,-737],winter:[-927,110,-809,-930,-770],
@@ -292,7 +458,7 @@ const Rebuild=(()=>{
    await Geography.near(x,z);
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
-  Report.init();
+  Report.init();mouse.init(canvas);
   $('menu').style.display='none';$('fade').style.display='none';frame(performance.now())
  }
  /** Hold the free camera at one point, looking at another. */
@@ -300,5 +466,5 @@ const Rebuild=(()=>{
   await Geography.near(x,z);overview=false;
   flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(b-y,Math.hypot(a-x,c-z))};stream(true,flight);controls()
  }
- return {boot,eye,mode:()=>flight?'freecam':overview?'aerial view':'on foot',surface,sample,move,start,tiles,get vine(){return vine}}
+ return {boot,eye,land,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),get vine(){return vine}}
 })();

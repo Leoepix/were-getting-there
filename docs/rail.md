@@ -25,6 +25,7 @@ Rules that were learned the hard way:
 - The clip scan reports 49 of 50,682 places: low road bridges over trolley streets, small humps of street or land, and a few station edges.
 - A few second exits of stations end a step too high for the walking test.
 - 30th Street: the El and the trolleys share one level under the railroad's lower tracks. All depths there are estimates that keep them clear of each other.
+- With the designed buildings merged in, the scan reports 58: awnings on the airport terminal (building 9030) reach about 0.2 m into the train's space.
 
 ## 30th Street, lower level
 

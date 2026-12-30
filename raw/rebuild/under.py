@@ -19,9 +19,21 @@ from scipy.sparse.linalg import splu
 from graph import root,unpack,tunnels
 from grade import vine
 ROOM=4.75;SLOPE=.06
+def keep():
+ """Ground that stays as it is: around station stairs, which are built to
+ meet it, and the parking deck by 30th Street, which is the terrain."""
+ out={(a,b) for a in range(-393,-368) for b in range(-152,-126)}
+ for st in unpack(root/'map/rails.bin')['stations']:
+  for k,x,y,z,X,Y,Z,w in st['S']:
+   if k!='s':continue
+   n=max(1,math.ceil(math.hypot(X-x,Z-z)/3))
+   for i in range(n+1):
+    u,v=x+(X-x)*i/n,z+(Z-z)*i/n;r=w+6
+    out|={(a,b) for a in range(math.ceil((u-r)/4),math.floor((u+r)/4)+1) for b in range(math.ceil((v-r)/4),math.floor((v+r)/4)+1)}
+ return out
 class Land:
  """The terrain grid by global index, with what this pass lowers."""
- def __init__(s):s.t={};s.new={};s.pages={}
+ def __init__(s):s.t={};s.new={};s.pages={};s.keep=keep()
  def tile(s,i,j):
   if (i,j) not in s.t:
    p=(i//8,j//8)
@@ -39,6 +51,7 @@ class Land:
   return q[0]*(1-u-v)+q[1]*u+q[2]*v if u+v<=1 else q[3]*(u+v-1)+q[1]*(1-v)+q[2]*(1-u)
  def lower(s,a,b,y):
   h=s.at(a,b)
+  if (a,b) in s.keep:return
   if h is not None and y<h-.02:s.new[a,b]=y;return True
 VINE=vine()
 hand=lambda x,z:-1790<x<-1000 and -1240<z<200
@@ -104,10 +117,23 @@ def main(scratch):
    # Its own bridge stands over the ground here, so this is not the street.
    if up and min(up)-(L.y(x,z) or 99)>1.3:continue
    busy|={(math.floor(x/4)+u,math.floor(z/4)+v) for u in(0,1) for v in(0,1)}
+ joint=defaultdict(list)
+ for i in range(n):
+  for e,p in((0,A[i]),(1,B[i])):joint[tuple(np.round(p,1))].append(i)
+ far={k:0. for k,v in joint.items() if any(deck[i] for i in v) and (len(v)==1 or not all(deck[i] for i in v))};todo=list(far)
+ while todo:
+  nxt=[]
+  for k in todo:
+   for i in joint[k]:
+    if not deck[i]:continue
+    a,b=(tuple(np.round(p,1)) for p in(A[i],B[i]));o=b if a==k else a;d=far[k]+math.dist(A[i],B[i])
+    if d<16 and d<far.get(o,1e9):far[o]=d;nxt.append(o)
+  todo=nxt
+ bank=np.array([deck[i] and min(far.get(tuple(np.round(p,1)),99) for p in(A[i],B[i]))<9 for i in range(n)])
  cover=defaultdict(lambda:1e9);solid=set()
  for i in range(n):
-  # Where a deck lies on the ground there is nothing to open.
-  if deck[i] and (y:=L.y(*((A[i]+B[i])/2))) is not None and (ya[i]+yb[i])/2-y<1:continue
+  # The last few metres of a bridge lie on its bank.
+  if deck[i] and bank[i]:continue
   q=quad[i].buffer(5.5 if deck[i] else 1);x,z,X,Z=q.bounds;pts=[(a,b) for a in range(math.ceil(x/4),math.floor(X/4)+1) for b in range(math.ceil(z/4),math.floor(Z/4)+1)]
   if not pts:continue
   P=np.array(pts)*4.;ok=sh.contains_xy(q,P[:,0],P[:,1])
@@ -259,9 +285,8 @@ def main(scratch):
   if deck[i] or not R[i][5].endswith('_link') or own[i]:continue
   for p,o in((A[i],B[i]),(B[i],A[i])):
    if len(node[tuple(np.round(p,1))])>1:continue
-   d=(p-o)/(math.dist(p,o) or 1);ray=sh.LineString([p-d,p+d*18]);hit=[sh.intersection(ray,street.geometries[k]) for k in street.query(ray,predicate='intersects')]
+   d=(p-o)/(math.dist(p,o) or 1);ray=sh.LineString([p-d,p+d*24]);hit=[sh.intersection(ray,street.geometries[k]) for k in street.query(ray,predicate='intersects')]
    hit=[h for h in hit if h.geom_type=='Point']
-   if 1700<p[0]<1850 and 1190<p[1]<1210:print('stub',p,o,len(hit),[(h.x,h.y) for h in hit])
    if not hit:continue
    e=min(hit,key=lambda h:h.distance(sh.Point(p)));g=np.array([e.x,e.y])
    if math.dist(g,p)<1 or abs((L.y(*g) or 99)-level(i,p))>1.5:continue
