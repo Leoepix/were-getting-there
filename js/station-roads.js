@@ -66,8 +66,9 @@ const StationRoads=(()=>{
   }
   return best
  }
- // Is one of these decks well above the ground here?
+ // Is one of these decks well above the ground here, or the bend's own pavement on it?
  function above(x,z){
+  if(bendHolds(x,z))return true;
   const y=Rebuild.surface(x,z);
   for(const [a,b,c] of sheets.get(id(x,z))||[]){
    const u=b[0]-a[0],v=b[2]-a[2],w=c[0]-a[0],q=c[2]-a[2],det=u*q-v*w;
@@ -123,12 +124,65 @@ const StationRoads=(()=>{
     const edge=side*(1-((opt.curb||0)+.35)/w);
     strip(edge-.07/w,edge+.07/w,.028,side===opt.median?yellow:white)
    }
-   if(opt.lanes&&(!opt.paint||opt.paint(...center))){
+   if(opt.lanes&&(!opt.paint||opt.paint(...center)))for(const o of opt.lanes===true?[0]:opt.lanes){
     for(let j=Math.floor(s/12)*12;j<s+L;j+=12)if(j+3>s)
-     strip(-.07/w,.07/w,.029,white,Math.max(0,(j-s)/L),Math.min(1,(j+3-s)/L))
+     strip(o-.07/w,o+.07/w,.029,white,Math.max(0,(j-s)/L),Math.min(1,(j+3-s)/L))
    }
    s+=L
   }
+ }
+ /* Arch Street's bend into Schuylkill Avenue, where ramp H comes in. The
+    outline is the City's curb line. Ribbons cannot make this shape: laid over
+    each other they left an unbounded patch of asphalt. Lane lines are inferred:
+    two lanes off Arch Street, one off the ramp. */
+ const BEND=[[-1497,-504.6],[-1494.6,-504.9],[-1492.9,-505.6],[-1491.4,-506.6],[-1490.2,-508.3],[-1485.4,-507.4],[-1486.7,-505],[-1477.2,-503.5],[-1476.2,-501.7],[-1474.9,-500.1],[-1473.4,-498.8],[-1471.6,-497.7],[-1464.7,-495.9],[-1456.9,-494.7],[-1452.7,-493.7],[-1448.7,-492.4],[-1445.9,-491.1],[-1443.3,-489.6],[-1440.8,-487.8],[-1438.6,-485.7],[-1436.6,-483.3],[-1435,-480.8],[-1431.1,-475.5],[-1430.7,-475.3],[-1430.2,-475.4],[-1429.9,-475.8],[-1427.3,-480.9],[-1425.2,-486.2],[-1423.5,-491.6],[-1422,-497.7],[-1417.1,-496.8],[-1420.4,-484.2],[-1438.7,-422],
+  [-1453.7,-422],[-1443.7,-463.8],[-1443.8,-466.2],[-1444.3,-468.6],[-1445.1,-470.9],[-1446.2,-473.1],[-1447.6,-475.1],[-1449.3,-476.8],[-1451.1,-478.3],[-1453.2,-479.6],[-1471.3,-488.2],[-1474,-489.3],[-1476.6,-490.1],[-1497,-493.6]];
+ const OPEN=new Set([4,29,32,BEND.length-1]); // edges where a road carries on: ramp E, ramp H, the avenue, Arch Street
+ const bendY=(x,z)=>x< -1478&&z< -504?lerp(rampE(z),upper(z),smooth(-509,-504,z)):upper(z);
+ const bendHolds=(x,z)=>{if(x< -1497||x> -1417||z< -509||z> -422)return false;let hit=false;for(let i=0,j=BEND.length-1;i<BEND.length;j=i++){const [a,b]=BEND[i],[c,d]=BEND[j];if((b>z)!==(d>z)&&x<a+(c-a)*(z-b)/(d-b))hit=!hit}return hit};
+ function bend(){
+  const cut=(q,c,s)=>{const o=[];q.forEach((p,i)=>{const n=q[(i+1)%q.length],d=s*(p[1]-c),e=s*(n[1]-c);if(d>=0)o.push(p);if(d*e<0){const f=d/(d-e);o.push([lerp(p[0],n[0],f),c])}});return o};
+  const lay=(q,h,col,walk)=>{
+   // In bands, because the street rises and falls along the avenue.
+   const Z=q.map(p=>p[1]);
+   for(let c=Math.floor(Math.min(...Z)/4)*4;c<Math.max(...Z);c+=4){
+    const b=cut(cut(q,c,1),c+4,-1);
+    for(let i=2;i<b.length;i++){
+     let t=[b[0],b[i-1],b[i]];const s=(t[1][0]-t[0][0])*(t[2][1]-t[0][1])-(t[1][1]-t[0][1])*(t[2][0]-t[0][0]);
+     if(Math.abs(s)<1e-4)continue;if(s<0)t.reverse();
+     const v=t.map(([x,z])=>[x,bendY(x,z)+h,z]);v.push(v[2]);batch(t[0][0],t[0][1]).push([...v,col]);if(walk)contact(...v)
+    }
+   }
+  };
+  const ring=BEND.map(p=>new T3.Vector2(...p));
+  for(const f of T3.ShapeUtils.triangulateShape(ring,[]))lay(f.map(i=>BEND[i]),0,asphalt,true);
+  const turn=Math.sign(T3.ShapeUtils.area(ring)),shift=(P,o,shut)=>P.map((p,i)=>{
+   const a=P[shut?(i+P.length-1)%P.length:Math.max(0,i-1)],b=P[shut?(i+1)%P.length:Math.min(P.length-1,i+1)],u=[p[0]-a[0],p[1]-a[1]],v=[b[0]-p[0],b[1]-p[1]],l=Math.hypot(...u)||1,m=Math.hypot(...v)||1;
+   const n=[u[1]/l+v[1]/m,-u[0]/l-v[0]/m],k=Math.hypot(...n)||1,w=typeof o==='function'?o(i):o,j=w*2/Math.max(k*k,1.2)*1;
+   return [p[0]+n[0]*j*(k?1:0),p[1]+n[1]*j]
+  });
+  // A granite curb with the sidewalk behind it.
+  const back=shift(BEND,.3*turn,true);
+  BEND.forEach((p,i)=>{
+   if(OPEN.has(i))return;
+   const j=(i+1)%BEND.length,q=BEND[j],r=back[j],s=back[i],y=(a,h)=>[a[0],bendY(...a)+h,a[1]],list=batch(p[0],p[1]);
+   lay([p,q,r,s],.125,'#c5bfb2');list.push([y(p,-.02),y(p,.125),y(q,.125),y(q,-.02),stone],[y(s,-.35),y(s,.125),y(r,.125),y(r,-.35),stone])
+  });
+  function paint(P,dash){
+   let s=0;for(let i=1;i<P.length;i++){
+    const [a,b]=[P[i-1],P[i]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[(b[1]-a[1])/L*.07,-(b[0]-a[0])/L*.07],at=(f,k)=>[lerp(a[0],b[0],f)+n[0]*k,lerp(a[1],b[1],f)+n[1]*k];
+    for(let d=dash?Math.floor(s/12)*12:s;d<s+L;d+=dash?12:L+1){const f=Math.max(0,(d-s)/L),g=dash?Math.min(1,(d+3-s)/L):1;if(g>f)lay([at(f,-1),at(f,1),at(g,1),at(g,-1)],.029,white)}
+    s+=L
+   }
+  }
+  // Lane lines at a distance from the inner curb, from Arch Street round to the avenue.
+  const inner=BEND.slice(33).reverse(),run=[0];inner.forEach((p,i)=>i&&run.push(run[i-1]+Math.hypot(p[0]-inner[i-1][0],p[1]-inner[i-1][1])));
+  const total=run.at(-1),fine=P=>P.flatMap((p,i)=>i?[1,2,3,4].map(k=>[lerp(P[i-1][0],p[0],k/4),lerp(P[i-1][1],p[1],k/4)]):[p]);
+  paint(shift(inner,i=>turn*lerp(5.3,5,run[i]/total)),true);
+  const nose=[-1430.6,-474.6],end=[-1443.5,-422],part=(f,g)=>[f,g].map(k=>[lerp(nose[0],end[0],k),lerp(nose[1],end[1],k)]);
+  paint(part(0,.24));paint(part(.24,1),true);
+  // The terrain keeps below the whole bend.
+  for(const o of [3,8,13])ground.push(...fine(shift(inner,turn*o)).map(([x,z])=>[x,bendY(x,z),z,0,3,900]))
  }
  function southern(z,base,join,start){
   const [x,y,w]=base,t=smooth(start,join.z,z),L=Math.hypot(join.dx,join.dz);
@@ -187,15 +241,16 @@ const StationRoads=(()=>{
    return [c+(right-19)/2,upper(z)-.055,(right+19)/2,2.7*(1-smooth(-499,-475,z))]
   },{plain:true,color:'#bcb6aa',guard:(x,h,z)=>z< -371||z> -331&&z< -258||z> -229&&z< -100?1:false});
   const avenue=path([12911,12899,12314,13304,13305,12313]);
-  longitudinal(-463.18,82.41,z=>[profile(z,avenue),upper(z),z< -240?7.8:6.9],{
-   lanes:true,paint:(x,h,z)=>Math.abs(z+350)>22&&Math.abs(z+243)>15&&Math.abs(z+79)>14,
+  bend();
+  longitudinal(-422,82.41,z=>[lerp(-1446.2,profile(z,avenue),smooth(-422,-395,z)),upper(z),z< -240?lerp(7.5,7.8,smooth(-422,-395,z)):6.9],{
+   lanes:[-1/3,1/3],paint:(x,h,z)=>Math.abs(z+350)>22&&Math.abs(z+243)>15&&Math.abs(z+79)>14,
    guard:(x,h,z)=>z> -60&&z<65?true:false
   });
   const spur=path([13306]);
   longitudinal(-171.04,-76.68,z=>[profile(z,spur),upper(z)+.009,3.35],{lanes:true,paint:(x,h,z)=>z> -158&&z< -92});
   const hRamp=path([12912]),aRamp=path([12347]),bRamp=path([12346]);
-  longitudinal(first,-463.18,z=>[profile(z,hRamp),upper(z),2.5],{guard:(x,y,z)=>z< -478&&z>-608});
-  longitudinal(first,-497.59,z=>[profile(z,eRamp),rampE(z),2.5],{guard:(x,y,z)=>z< -509&&z> -590});
+  longitudinal(first,-496.6,z=>[profile(z,hRamp),upper(z),2.5],{guard:(x,y,z)=>z< -478&&z>-608});
+  longitudinal(first,-507.4,z=>[profile(z,eRamp),rampE(z),2.5],{guard:(x,y,z)=>z< -509&&z> -590});
   longitudinal(-76.68,65.93,z=>[profile(z,aRamp),lerp(upper(-76.68),low(65.93),smooth(-76.68,65.93,z)),2.55],{guard:(x,y,z)=>z<24&&z>-60});
   longitudinal(82.41,out.onramp.z,z=>southern(z,[profile(z,bRamp),lerp(13.15,out.onramp.h,(z-82.41)/(out.onramp.z-82.41)),2.6],out.onramp,93),{guard:(x,y,z)=>z>98});
   function cross(ids,a,b,w,profileY,opts={}){
@@ -218,7 +273,7 @@ const StationRoads=(()=>{
    run(points,{lanes:true,girder:true,curb:1.45,guard:(x,h,z)=>x>opts.bank&&x<b-25,paint:(x,h,z)=>x>opts.bank-8,
     support:(x,z,s,L)=>x>opts.bank+16&&x<b-46&&Math.floor(s/48)!==Math.floor((s+L)/48),...opts})
   }
-  cross([12351,13041],-1621.12,-1431.28,5.55,[[-1621,11.27],[-1492,11.63],[-1431,11.48]],{bank:-1438,rise:1,bend:1,paint:x=>x> -1604&&x< -1445});
+  cross([12351,13041],-1621.12,-1497,5.35,[[-1621,11.27],[-1492,11.63],[-1431,11.48]],{bank:-1438,rise:1,bend:1,curb:0,paint:x=>x> -1604});
   // One deck carries both directions of the boulevard, 28 m wide in the
   // survey, and it meets the avenue at full width.
   cross([13216,13217],-1457,-1270,z=>lerp(7.2,4.33,smooth(-1292,-1272,z)),[[-1457.34,11.58],[-1390,11.74],[-1320,12.15],[-1270,12.38]],{bank:-1438,curb:1.15,square:-1436,shift:-2.2,over:[-1445,-1425,-.012],paint:x=>x> -1438,guard:x=>x> -1432&&x< -1305?-1:false});
@@ -231,6 +286,7 @@ const StationRoads=(()=>{
  function grade(t,D){
   if(!east||t.i< -14||t.i> -10||t.j< -6||t.j>1)return;
   const x=t.i*128,z=t.j*128;
+  D.ride=D.ride?.filter(r=>!bendHolds((r[0]+r[3])/2,(r[1]+r[4])/2));
   D.s=D.s.filter(([cls,p,k])=>!painted.has(k)||p.every(([x,z])=>z<first||z>last));
   if(D.transit){
    function keep([a,b,w,br,s,m]){
@@ -249,9 +305,9 @@ const StationRoads=(()=>{
    D.transit.way=D.transit.way.filter(keep);D.transit.main=D.transit.main.filter(keep)
   }
   // The street that leads here from the yards lies on the terrain, not in it.
-  for(const [X,y,Z,,w] of ground)for(let i=Math.ceil((X-x-w-4)/4);i<=(X-x+w+4)/4;i++)for(let j=Math.ceil((Z-z-w-4)/4);j<=(Z-z+w+4)/4;j++){
+  for(const [X,y,Z,,w,most=400] of ground)for(let i=Math.ceil((X-x-w-4)/4);i<=(X-x+w+4)/4;i++)for(let j=Math.ceil((Z-z-w-4)/4);j<=(Z-z+w+4)/4;j++){
    if(i<0||j<0||i>32||j>32||Math.hypot(x+i*4-X,z+j*4-Z)>w+4)continue;
-   const k=j*33+i,h=Math.round((y-.14)*100);if(D.h[k]>h&&D.h[k]-h<400)D.h[k]=h
+   const k=j*33+i,h=Math.round((y-.14)*100);if(D.h[k]>h&&D.h[k]-h<most)D.h[k]=h
   }
   for(let j=0;j<=32;j++){
    const Z=z+j*4;if(Z<first||Z>last+12)continue;
