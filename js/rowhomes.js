@@ -32,8 +32,10 @@ const Rowhomes=(()=>{
     const p=pts[j-1],q=pts[j],r=[q[0]-p[0],q[1]-p[1]],det=n[0]*r[1]-n[1]*r[0];
     if(Math.abs(det)/Math.hypot(...r)<.75)continue;
     const d=[p[0]-m[0],p[1]-m[1]],t=(d[0]*r[1]-d[1]*r[0])/det,s=(d[0]*n[1]-d[1]*n[0])/det;
-    if(t>1&&t<14.5&&s>-.15&&s<1.15)street=t
+    if(t>1&&t<34&&s>-.15&&s<1.15)street=t
    }
+   /* homes behind lawns count when the city map calls the wall a street front */
+   if(!(street&&street<14.5))street=Math.abs(v.f)===2&&w>2.2?street||20:0;
    return {a,b,w,u,n,f:v.f,street}
   }).filter(v=>v.w>.02)
  }

@@ -12,9 +12,9 @@ const HomeTypes=(()=>{
     shutter:Q.chance(.72)&&Q.pick([0x1f3a2e,0x22262b,0x6d1f22,0x27405e,0x3f5a48]),roof:h>7.4?'gable':'flat',slate:R.pick([0x4a4e52,0x5a4a42,0x43484c]),door:Q.pick([0x1f3a2e,0x7a1f24,0x22262b,0x27405e,0xb98a2c]),
     steps:0xe9e6de,rail:Q.chance(.55)?2:0,lamp:1,hood:1}},
   brownstone(R,Q,h){
-   const stone=R.chance(.55),wall=stone?R.pick([0x7d5e4c,0x8a6a55,0x6f5546]):R.pick([0x8d4c3c,0x9b5a47]),trim=R.pick([0x4a3a30,0xe9e2cf,0x3a4238,0x5b2b2b]);
-   return {wall,kind:stone?S.stone:S.brick,side:0x8a4c3c,trim,stone:stone?0x6b5040:R.pick([0x7a5b49,0xd9d2c2]),cornice:trim,accent:trim===0xe9e2cf?0x8a6a55:0xb89a62,lintel:'hood',rise:1.14,fh:3.35,win:[1,2.05],every:.6,deep:.62,tall:.9,dent:1,
-    roof:h>10.5&&R.chance(.45)?'mansard':'flat',slate:R.pick([0x4c545c,0x574448]),oriel:h>9&&R.chance(.35),door:Q.pick([0x4b2d1f,0x22262b,0x5c1f22,0x24402f]),steps:stone?0x80614e:0xcfc8b8,rail:2,lamp:1,lite:1}},
+   const stone=R.chance(.55),wall=stone?R.pick([0x9a7b67,0xa88b74,0x8d6f5e]):R.pick([0x935643,0x9f6450]),trim=R.pick([0x4a3a30,0xe9e2cf,0x3a4238,0x5b2b2b]);
+   return {wall,kind:stone?S.stone:S.brick,side:0x8a4c3c,trim,stone:stone?0x866855:R.pick([0x7a5b49,0xd9d2c2]),cornice:trim,accent:trim===0xe9e2cf?0x8a6a55:0xb89a62,lintel:'hood',rise:1.14,fh:3.35,win:[1,2.05],every:.6,deep:.62,tall:.9,dent:1,
+    roof:h>10.5&&R.chance(.45)?'mansard':'flat',slate:R.pick([0x4c545c,0x574448]),oriel:h>9&&R.chance(.35),door:Q.pick([0x4b2d1f,0x22262b,0x5c1f22,0x24402f]),steps:stone?0x9a7b67:0xcfc8b8,rail:2,lamp:1,lite:1}},
   italianate(R,Q,h){
    const wall=R.pick([...BRICK,0x8a4a3c]),trim=R.pick([0xe9e2cf,0x3f5a48,0x6e2f2b,0xcbbf9c,0x40566b]);
    return {wall:Q.chance(.1)?Q.pick([0xd9cfb8,0x9fb2bd,0xc58f7a]):wall,trim:0xeee8da,stone:R.pick([0xddd6c5,0x8d6f5b]),cornice:trim,accent:R.pick([trim,0xe9dfc4,0x7c2d33]),lintel:R.pick(['flat','flat','hood']),rise:h>8?.95:.6,fh:3.05,win:[.92,1.78],every:.56,deep:.55,tall:.82,dent:1,
@@ -36,6 +36,10 @@ const HomeTypes=(()=>{
    const wall=R.pick([0xa25f49,0x9a5644,0xb0715a,0xb89672]),trim=0xf1ede1;
    return {wall,lower:Q.chance(.4)&&Q.pick([0xb7ab98,0xc2b8a4,0x9a948a]),lowk:S.rubble,trim,stone:0xd9d3c5,cornice:0xd4cfc2,accent:0xb9b4a8,lintel:'soldier',rise:1.05,fh:2.7,win:[1.2,1.4],plainTop:1,peak:R.chance(.42),pic:1,
     roof:'flat',door:Q.pick([0xf0ece0,0x7a1f24,0x1f3d2b,0x27466b,0x4b2d1f]),steps:0xb9b6ae,rail:2,railCol:Q.pick([0xf0eee6,RAIL]),awn:Q.chance(.55)&&Q.pick(AWN),hood:1,lamp:1,lite:Q.chance(.5)}},
+  walkup(R,Q,h){
+   const wall=R.pick([0x9a5644,0x8a4c3d,0xb08a68,0xa8674f,0xc0ad8c,0x7d463b]),trim=Q.pick([0xe9e4d6,0x3f4a44,0x2f3437,0xe9e4d6]);
+   return {wall,trim,stone:0xd9d0bd,lower:Q.chance(.55)&&0xc9c0ad,lowk:S.stone,cornice:Q.pick([0xd9d0bd,0x4a5a50,0xe0d8c6]),accent:0xcfc5b0,lintel:R.pick(['flat','key','soldier']),grid:Q.chance(.4),rise:.55,fh:3.15,win:[1.15,1.75],every:.8,deep:.55,tall:.95,dent:1,belt:Q.chance(.4),oriel:h<17&&Q.chance(.3),
+    roof:'flat',door:Q.pick([0x22262b,0x5c1f22,0x24402f,0x4b2d1f]),steps:0xc4bfb3,rail:2,lamp:1,lite:1,hood:1}},
   schist(R,Q,h){
    const trim=Q.pick([0xf1ede1,0xe6dcc3,0x3f5a48,0x5a3030]);
    return {wall:R.pick([0x8f8a82,0x9a9184,0x858481]),kind:S.rubble,side:0x8f8a82,sideKind:S.rubble,trim,stone:0xd6cfbf,cornice:trim,accent:Q.pick([0x3f5a48,0x7c2d33,0x33475c,trim]),lintel:'flat',grid:1,rise:.7,fh:2.95,win:[.98,1.6],every:1.2,deep:.4,tall:.3,porch:h>7&&Q.chance(.65)&&2.2,pier:S.rubble,
@@ -83,9 +87,9 @@ const HomeTypes=(()=>{
     else if(k===0&&isMain){
      if(gar)continue;
      const [a,c]=D[0]<W/2?[D[1]+.2,W-.14]:[.14,D[0]-.2],room=c-a;
-     list=o.pic&&room>2?spread(a,c,1,Math.min(2.1,room-.4)):room>3?spread(a,c,2,o.win[0]):room>1.2?spread(a,c,1,Math.min(room-.2,room>2.1&&!o.shutter?1.5:o.win[0])):[]
+     list=o.pic&&room>2?spread(a,c,1,Math.min(2.1,room-.4)):room>3?spread(a,c,Math.max(2,Math.min(15,Math.round(room/(o.win[0]+.95)))),o.win[0]):room>1.2?spread(a,c,1,Math.min(room-.2,room>2.1&&!o.shutter?1.5:o.win[0])):[]
     }else if(bow&&k===1){const [a,c]=D[0]<W/2?[.15,B0[0]-.1]:[B0[1]+.1,W-.15];if(c-a>1.2)list=spread(a,c,1,Math.min(o.win[0],c-a-.2))}
-    else list=spread(.14,W-.14,Math.max(1,face?Math.min(Math.round((W-.2)/(o.win[0]+.85)),7):Math.round(W/3.2)),Math.min(o.win[0],W-.5)).filter((_,i)=>face||hash2(i+k*5,b.seed)>.2);
+    else list=spread(.14,W-.14,Math.max(1,face?Math.min(Math.round((W-.2)/(o.win[0]+.85)),kind==='walkup'?16:7):Math.round(W/3.2)),Math.min(o.win[0],W-.5)).filter((_,i)=>face||hash2(i+k*5,b.seed)>.2);
     for(const [a,c] of list){holes.push([a,c,y0,y1]);wins.push([a,c,y0,y1,k])}
    }
    const split=(o.lower||o.upper)&&floors>1?floor0+fh-.1:null,skin=(lo,hi,c,k)=>g.wall(0,W,lo,hi,holes.map(h=>[h[0],h[1],Math.max(h[2],lo),Math.min(h[3],hi)]).filter(h=>h[3]>h[2]),c,k);
@@ -204,6 +208,7 @@ const HomeTypes=(()=>{
   return kind
  }
  function draw(g,b,ctx,kind=pick(b)){
+  if(b.claim.walkup)kind='walkup';
   if(b.h<4.5)return Rowhomes.shed(g,b,Rowhomes.edges(b.rings[0],b.fronts,ctx.streets));
   return kind==='south'||kind==='west'?Rowhomes[kind](g,b,ctx):build(g,b,ctx,kind)
  }
