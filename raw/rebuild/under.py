@@ -129,24 +129,7 @@ def main(scratch):
  # ---- 1. under the decks
  net=unpack(root/'map/network.bin')['street'];busy=set()
  lines=[(r[0],np.array(r[6])) for r in net if r[5] not in('EXPY','RAMP') and len(r[6])>1]
- rides=defaultdict(list);dt=sh.STRtree(quad[deck]);di=np.flatnonzero(deck)
- for q,(f,p) in enumerate(lines):
-  P=sh.get_coordinates(sh.LineString(p).segmentize(6))
-  for a,b in zip(P,P[1:]):
-   m=(a+b)/2;d=b-a;l=math.hypot(*d)
-   if l<.1:continue
-   for k in dt.query(sh.Point(m).buffer(3),predicate='intersects'):
-    i=di[k];e=B[i]-A[i]
-    if R[i][5] in('motorway','motorway_link') or abs(d@e)<.97*l*math.hypot(*e):continue
-    y=L.y(*m)
-    if y is None or level(i,m)-y>1.1:rides[q].append((a,b,max(R[i][2]/2,7.2)+3.4))
-    break
- for _,p in lines:
-  for m in sh.get_coordinates(sh.LineString(p).segmentize(3)):
-   x,z=m;up=[level(di[k],m) for k in dt.query(sh.Point(m),predicate='intersects') if R[di[k]][5] not in('motorway','motorway_link')]
-   # Its own bridge stands over the ground here, so this is not the street.
-   if up and min(up)-(L.y(x,z) or 99)>1.3:continue
-   busy|={(math.floor(x/4)+u,math.floor(z/4)+v) for u in(0,1) for v in(0,1)}
+ dt=sh.STRtree(quad[deck]);di=np.flatnonzero(deck)
  joint=defaultdict(list)
  for i in range(n):
   for e,p in((0,A[i]),(1,B[i])):joint[tuple(np.round(p,1))].append(i)
@@ -160,6 +143,12 @@ def main(scratch):
     if d<16 and d<far.get(o,1e9):far[o]=d;nxt.append(o)
   todo=nxt
  bank=np.array([deck[i] and min(far.get(tuple(np.round(p,1)),99) for p in(A[i],B[i]))<9 for i in range(n)])
+ for _,p in lines:
+  for m in sh.get_coordinates(sh.LineString(p).segmentize(3)):
+   x,z=m
+   # On its own bridge, or below another. Only the last metres lie on the bank.
+   if any(not bank[di[k]] for k in dt.query(sh.Point(m),predicate='intersects') if R[di[k]][5] not in('motorway','motorway_link')):continue
+   busy|={(math.floor(x/4)+u,math.floor(z/4)+v) for u in(0,1) for v in(0,1)}
  cover=defaultdict(lambda:1e9);solid=ballast()
  for i in range(n):
   # The last few metres of a bridge lie on its bank.
@@ -254,7 +243,11 @@ def main(scratch):
   for i in cand:
    q=sh.buffer(quad[i],half*.8);m=sh.contains_xy(q,P[:,0],P[:,1])
    if not m.any():continue
-   k=np.flatnonzero(m);h=level(i,P[k[len(k)//2]])
+   k=np.flatnonzero(m);c=k[len(k)//2];h=level(i,P[c])
+   # The street's own bridge is not something it passes below.
+   if R[i][5] not in('motorway','motorway_link'):
+    v=P[min(len(P)-1,c+2)]-P[max(0,c-2)];e=B[i]-A[i]
+    if abs(v@e)>.9*math.hypot(*v)*math.hypot(*e):continue
    # Level with the street: a junction, not a crossing.
    if h-env[k].min()<3.3:continue
    mask|=m;cap[m]=np.minimum(cap[m],h-(.51+ROOM-.35 if True else 0));who.append(i)
@@ -296,7 +289,7 @@ def main(scratch):
    if all(any(k!=i and (deck[k] or k in openset) for k in node[tuple(np.round(p[i],1))]) for p in(A,B)):add.add(i)
   openset|=add
  # ---- pages
- out=defaultdict(lambda:dict(h=[],open=[],bore=[],mouth=[],under=[],ride=[],join=[]))
+ out=defaultdict(lambda:dict(h=[],open=[],bore=[],mouth=[],under=[],join=[]))
  for (a,b),y in L.new.items():
   for i in {(a-1)//32,a//32}:
    for j in {(b-1)//32,b//32}:
@@ -306,10 +299,6 @@ def main(scratch):
  for c,p in bores:out[c]['bore'].append(p)
  for c,p in mouths:out[c]['mouth'].append(p)
  for c,p in hide:out[c]['under'].append(p)
- # A street's own bridge carries its paving. Nothing of it is laid below.
- for q,parts in rides.items():
-  for a,b,w in parts:
-   for c in {(math.floor((v[0]+u)/128),math.floor((v[1]+o)/128)) for v in(a,b) for u in(-w,w) for o in(-w,w)}:out[c]['ride'].append([round(float(v),1) for v in(*a,*b,w)])
  # A ramp that stops just short of the street it leaves is carried to it.
  street=sh.STRtree([sh.LineString(p) for _,p in lines]);joins=0
  for i in range(n):

@@ -19,6 +19,27 @@ const RoadSurface=(()=>{
   }
   return out
  }
+ // The street bridge at a place, from the records of raw/rebuild/bridges.py.
+ function bridges(list){
+  if(!list?.length)return null;
+  const R=list.map(([ax,az,ay,bx,bz,by,lo,hi,sl,sr,,,cross])=>{
+   const L=Math.hypot(bx-ax,bz-az)||1;return {ax,az,ay,by,dx:(bx-ax)/L,dz:(bz-az)/L,L,lo:lo+sl,hi:hi+sr,cross}
+  });
+  for(const r of R)r.y=(x,z)=>r.ay+(r.by-r.ay)*Math.max(-.2,Math.min(1.2,((x-r.ax)*r.dx+(z-r.az)*r.dz)/r.L));
+  // Where two bridges cross, the one that runs the way the paint does.
+  return (x,z,d)=>{
+   let near=null,best=null,run=-1;
+   for(const r of R){
+    const u=x-r.ax,v=z-r.az,s=u*r.dx+v*r.dz,o=v*r.dx-u*r.dz;
+    if(s< -.05||s>r.L+.05||o< -r.lo-4||o>r.hi+4)continue;
+    const inside=o>=-r.lo-.1&&o<=r.hi+.1;
+    if(inside){const k=d?Math.abs(d[0]*r.dx+d[1]*r.dz):1;if(k>run){run=k;best=r}continue}
+    near??=r
+   }
+   if(best){best.inside=true;return best}
+   if(near)return {...near,inside:false};return null
+  }
+ }
  class Drape{
   constructor(x,z,height){
    this.x=x;this.z=z;this.height=height;this.layers=[];this.pass=0;this.stack=[];
@@ -40,6 +61,7 @@ const RoadSurface=(()=>{
   clip(test){if(test)this.s.keep=test;else this.s.rects.push(this.area)}
   fill(){this.polygon(this.rings,this.s.fill);this.rings=[]}
   polygon(rings,color){
+   this.dir=null;
    rings=rings.map(r=>{
     const o=r.filter((p,i)=>{const q=r[(i+1)%r.length];return Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])>.004});
     return o.map(p=>new T3.Vector2(p[0],p[1]))
@@ -64,6 +86,7 @@ const RoadSurface=(()=>{
    }
    const n=this.pass*3+(color===ROAD?1:/^#(c8bfb0|d2c8ac)$/.test(color)?0:2);
    const L=this.layers[n]??={p:[],n:[],c:[],g:[],i:[]},col=C(color);
+   col.base=color===ROAD||color==='#c8bfb0';
    const span=(q,k)=>{let a=1/0,b=-1/0;for(const p of q){a=Math.min(a,p[k]);b=Math.max(b,p[k])}return [Math.floor(a/4+1e-6),Math.ceil(b/4-1e-6)]};
    const [i0,i1]=span(poly,0);
    for(let i=i0;i<i1;i++){
@@ -88,7 +111,18 @@ const RoadSurface=(()=>{
    if(poly.length<3)return;
    // Look up heights a hair inside the piece: a ledge belongs to one side.
    let u=0,v=0;for(const p of poly){u+=p[0];v+=p[1]}u/=poly.length;v/=poly.length;
-   const y=poly.map(p=>this.height(p[0]+(u-p[0])*1e-4,p[1]+(v-p[1])*1e-4));
+   // A street on its own bridge: its paint goes up onto the deck, which has
+   // the asphalt and sidewalks, and only a street that passes below stays.
+   const on=this.bridge?.(u,v,this.dir);let lift=null;
+   if(on){
+    const d=this.dir,with_=d&&Math.abs(d[0]*on.dx+d[1]*on.dz)>.94,low=on.y(u,v)-(this.height(u,v)??-9)>.9;
+    if(!d||with_){
+     const base=col.base;
+     if(on.inside&&with_&&!base)lift=on;
+     else if(on.inside?!(on.cross&&!d&&low):low)return
+    }else if(low&&!on.cross)return
+   }
+   const y=lift?poly.map(p=>lift.y(p[0],p[1])+.075):poly.map(p=>this.height(p[0]+(u-p[0])*1e-4,p[1]+(v-p[1])*1e-4));
    if(y.some(h=>h===null||h===undefined))return;
    let nx=0,ny=1,nz=0,best=0;
    for(let i=2;i<poly.length;i++){
@@ -98,7 +132,7 @@ const RoadSurface=(()=>{
     nx=-gx/l;ny=1/l;nz=-gz/l
    }
    // Where the ground breaks away into a cut there is a wall, not a road.
-   if(best<1e-6||this.steep?.(ny,u,v))return;
+   if(best<1e-6||!lift&&this.steep?.(ny,u,v))return;
    const k=L.p.length/3;
    poly.forEach((p,i)=>{L.p.push(p[0],y[i]+LIFT+n*STEP,p[1]);L.n.push(nx,ny,nz);L.c.push(col.r,col.g,col.b);L.g.push(0)});
    for(let i=2;i<poly.length;i++)L.i.push(k,k+i,k+i-1)
@@ -116,6 +150,7 @@ const RoadSurface=(()=>{
    };
    let s=0,total=dash&&dash.reduce((a,b)=>a+b);
    for(let i=1;i<p.length;i++){
+    this.dir=dir[i-1];
     const l=dir[i-1][2],A=[side(i-1,-h),side(i-1,h)],B=[side(i,-h),side(i,h)],cuts=[];
     const at=(e,f)=>[A[e][0]+(B[e][0]-A[e][0])*f,A[e][1]+(B[e][1]-A[e][1])*f];
     if(dash){
@@ -140,6 +175,7 @@ const RoadSurface=(()=>{
     const end=!i||i===p.length-1;
     if(end?!round:dir[i-1][0]*dir[i][0]+dir[i-1][1]*dir[i][1]>.8)continue;
     if(keep&&!keep(...p[i]))continue;
+    this.dir=dir[Math.max(0,i-1)];
     this.convex(Array.from({length:12},(_,k)=>[p[i][0]+h*Math.cos(k*Math.PI/6),p[i][1]+h*Math.sin(k*Math.PI/6)]),color)
    }
   }
@@ -153,5 +189,5 @@ const RoadSurface=(()=>{
    })
   }
  }
- return {Drape}
+ return {Drape,bridges}
 })();

@@ -53,6 +53,8 @@ Every street or ramp that runs below a highway gets an open underpass. `python3 
 
 `js/cuts.js` holds the walls placed by hand beside 30th Street: the portals of the Powelton yard and of the tracks under JFK Boulevard, the work yard by I-76, and the parked Silverliners. The coordinates follow the terrain and survey tracks; the wall, column and portal details are inferred.
 
+`python3 raw/rebuild/bridges.py` gives every street bridge its street's real width, sidewalks and parapets. `RoadSurface` lifts the street's own paint onto the deck and leaves nothing of it below. `VIADUCTS` and `CLOSED` in under.py hold the two places set by hand: I-95 by the Franklin Bridge stands on columns, and N 5th Street stays at ground level there because PATCO's tunnel roof lies just below it.
+
 Test on foot: `node raw/rig/under.cjs 14` walks every 14th crossing and all covered stretches. `ONLY='<street name>'` limits it to one street.
 
 ## Verification

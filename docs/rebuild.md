@@ -32,7 +32,7 @@ Press F or click Freecam to fly independently. WASD moves along the view, E rise
 
 ## Order of the road scripts
 
-`grade.py`, then `markings.py` and `under.py`. The last two write their own folders and change no terrain page.
+`grade.py`, then `markings.py`, `under.py` and `bridges.py`, in that order. `markings.py` writes `map/markings/`; the last two write `map/under/`. None of them changes a terrain page. Always run `bridges.py` after `under.py`, because `under.py` rewrites the folder.
 
 ## Transport phase
 

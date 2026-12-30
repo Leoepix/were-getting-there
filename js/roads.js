@@ -236,7 +236,7 @@ const StreetsPhase=(()=>{
  // three-pixel-per-metre ground texture alone loses its wheels and frame.
  function bicycle(g,x,z,ux,uz,h,shared){
   // Sample the local slope once per symbol, keeping paint on sloped streets.
-  const dy=(a,b)=>((Rebuild.sample(x+a,z+b)??h)-(Rebuild.sample(x-a,z-b)??h))/2;
+  const dy=(a,b)=>Math.abs((Rebuild.sample(x,z)??h)-h)>.4?0:((Rebuild.sample(x+a,z+b)??h)-(Rebuild.sample(x-a,z-b)??h))/2;
   const along=dy(ux,uz),cross=dy(-uz,ux);
   const pt=(a,b)=>[x+ux*a-uz*b,h+a*along+b*cross,z+uz*a+ux*b];
   function stroke(a,b,c,d,width=.085){
@@ -271,6 +271,12 @@ const StreetsPhase=(()=>{
   }
   return false
  }
+ // Height of a street here: on its own bridge if it runs along one.
+ function level(D,x,z,dx,dz){
+  if(D.spanTest===undefined)D.spanTest=RoadSurface.bridges(D.ride);
+  const b=D.spanTest?.(x,z,[dx,dz]),h=Rebuild.sample(x,z);
+  return b?.inside&&Math.abs(b.dx*dx+b.dz*dz)>.94?b.y(x,z)+.075:h
+ }
  function furniture(t,D,g,at){
   for(const [kind,width,path,id,side=0,travel=1,station=0,over] of bikeRows(D)){
    if(over)continue;
@@ -291,7 +297,7 @@ const StreetsPhase=(()=>{
      if(protect){
       const o=side*(width/2+.25),X=a+dz*o,Z=b-dx*o;
       if(at(X,Z)&&!replacement(X,Z)&&onRoad(D,X,Z)){
-       const h=Rebuild.sample(X,Z);
+       const h=level(D,X,Z,dx,dz);
        if(h!==null){
         g.cyl(X,h,Z,.135,.075,'#373837');
         g.cyl(X,h+.075,Z,.052,.8,white);
@@ -303,7 +309,7 @@ const StreetsPhase=(()=>{
      for(const direction of width>2.5?[1,-1]:[travel]){
       const offset=width>2.5?direction*width*.25:0,X=a-dz*offset,Z=b+dx*offset;
       if(kind!=='Shared Use Sidepath'&&(!onRoad(D,X+dx*direction*1.45,Z+dz*direction*1.45)||!onRoad(D,X-dz*.6,Z+dx*.6)||!onRoad(D,X+dz*.6,Z-dx*.6)))continue;
-      const h=Rebuild.sample(X,Z);
+      const h=level(D,X,Z,dx,dz);
       if(h!==null)bicycle(g,X,Z,dx*direction,dz*direction,h+.034,shared)
      }
     }
@@ -329,6 +335,8 @@ const StreetsPhase=(()=>{
     const n=Math.ceil((hi-lo)*L/2.8),nx=-dz/L*.095,nz=dx/L*.095;
     const edge=j=>{
      const f=lo+(hi-lo)*j/n,a=x+dx*f,b=z+dz*f,h=Rebuild.sample(a,b);
+     // The bridge has its own curbs, and nothing of them stays below.
+     if(h!==null&&level(D,a,b,dx/L,dz/L)!==h)return null;
      if(h===null||inCut(a,b)||replacement(a,b)||typeof Winter!=='undefined'&&Winter.skipCurb?.(a,b))return null;
      return [[a-nx,h+.125,b-nz],[a+nx,h+.125,b+nz],[a-nx,h-.085,b-nz],[a+nx,h-.085,b+nz]]
     };

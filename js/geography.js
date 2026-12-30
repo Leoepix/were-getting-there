@@ -48,9 +48,24 @@ const Geography=(()=>{
   if(t)Object.assign(t,{bore,ride,join});
   if(extra){extra.mouth=(extra.mouth||[]).concat(mouth);extra.under=(extra.under||[]).concat(under)}
   if(t)for(let i=0;i<h.length;i+=2)t.h[h[i]]=h[i+1];
-  if(!open.length||!extra?.way)return;
+  if(!open.length||!extra?.way)return widen(extra,ride);
   const set=new Set(open.map(p=>p.join()));
-  for(const w of extra.way)if(set.has([w[0][0],w[0][2],w[1][0],w[1][2]].join()))w[7]=''
+  for(const w of extra.way)if(set.has([w[0][0],w[0][2],w[1][0],w[1][2]].join()))w[7]='';
+  widen(extra,ride)
+ }
+ // Street bridges as wide as their street (raw/rebuild/bridges.py).
+ function widen(extra,ride=[]){
+  if(!extra?.way||!ride.length)return;
+  const key=v=>v.map(n=>n.toFixed(2)).join(),set=new Map(ride.map(r=>[key([r[0],r[1],r[3],r[4]]),r]));
+  for(const w of extra.way){
+   const r=w[8]&&!/^motorway|_link$/.test(w[5])&&set.get(key([w[0][0],w[0][2],w[1][0],w[1][2]]));if(!r||w.wide)continue;
+   const [,,,,,,lo,hi,sl,sr,pl,pr,,bare]=r;
+   w[8]=w[8].map((e,i)=>{
+    const l=Math.hypot(e[2]-e[0],e[3]-e[1])||1,x=(e[2]-e[0])/l,z=(e[3]-e[1])/l,[X,,Z]=w[i];
+    return [X-x*(lo+sl),Z-z*(lo+sl),X+x*(hi+sr),Z+z*(hi+sr),X,Z]
+   });
+   w.wide={sl,sr,pl,pr,bare};delete w.body
+  }
  }
  async function near(x,z){
   const a=Math.floor(x/1024),b=Math.floor(z/1024),stamp=a+'_'+b;

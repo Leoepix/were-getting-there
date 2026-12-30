@@ -303,7 +303,17 @@ const HighwayPhase=(()=>{
     const [E,F]=edges,at=e=>{const l=Math.hypot(e[2]-e[0],e[3]-e[1]);return [e[4]+(e[2]-e[0])/l*o,e[5]+(e[3]-e[1])/l*o]};
     const p=at(E),q=at(F);return [lerp(p[0],q[0],f),lerp(a[1],b[1],f)+.099,lerp(p[1],q[1],f)]
    };
-   if(seg[9]!==0)markings(wn,s,len,mode,(o,width,color,l,r,inner)=>{
+   // A street bridge has its street's own paint (RoadSurface lifts it) and sidewalks.
+   const walks=seg.wide;
+   if(walks)for(const [q,sw] of [[-1,walks.pl<0?0:walks.sl],[1,walks.pr<0?0:walks.sr]])if(sw>.3){
+    const e=q*edge,c=q*(edge-sw);strip(Math.min(e,c),Math.max(e,c),.2,'#c8bfb0');face(c,.075,.2,'#b5ada0')
+   }
+   if(walks?.bare){
+    const m=(walks.sl-walks.sr)/2;
+    if(walks.bare===2)for(const u of [-.16,.16])strip(m+u-.06,m+u+.06,.099,yellow);
+    else for(let j=Math.floor(s/12.2)*12.2;j<s+len;j+=12.2)if(j+3.05>s)strip(m-.06,m+.06,.099,white,Math.max(0,(j-s)/len),Math.min(1,(j+3.05-s)/len))
+   }
+   if(seg[9]!==0&&!walks)markings(wn,s,len,mode,(o,width,color,l,r,inner)=>{
     if(!inner&&edges)o=Math.sign(o)*(edge-.42);
     if((seg.cityId||edges)&&!inner&&crossesLane(seg,pt,o,nearby))return;
     if(edges&&!inner&&beside(seg,pt,Math.sign(o)*edge,nearby)){
@@ -350,7 +360,7 @@ const HighwayPhase=(()=>{
    for(const side of [-1,1]){
     const o=side*edge;
     if(!fill)face(o,-.51,.075,'#969790');
-    if(side<0&&median||!kept&&(clearance<(fill?1.2:.5)||level(o+side*1.2))||(edges?beside(seg,pt,o,nearby):crossesLane(seg,pt,o,nearby)))continue;
+    if(walks&&(side<0?walks.pl:walks.pr)<1||side<0&&median||!kept&&(clearance<(fill?1.2:.5)||level(o+side*1.2))||(walks?false:edges?beside(seg,pt,o,nearby):crossesLane(seg,pt,o,nearby)))continue;
     const inward=o-side*.25;
     face(o,.075,.91,'#aaa99f');face(inward,.075,.91,'#b6b4a8');
     strip(o,inward,.91,'#cac7bb');
