@@ -26,7 +26,7 @@ const WildPlaces=(()=>{
   if(b.q)return b;
   const p=b.p.map(q=>q.slice()),end=p.length-1,low=b.kind==='covered'&&(ground(...p[0])<ground(...p[end])?p[0]:p[end]),out=(a,c)=>{
    const l=Math.hypot(a[0]-c[0],a[1]-c[1])||1,u=[(a[0]-c[0])/l,(a[1]-c[1])/l];let best=b.kind!=='covered'?0:a===low?11:4,top=ground(...a);
-   for(let d=1;d<=8;d+=.5){const h=ground(a[0]+u[0]*d,a[1]+u[1]*d);if(h>top+.12){top=h;best=d}}
+   if(!low)for(let d=1;d<=(b.kind==='stone'?8:3);d+=.5){const h=ground(a[0]+u[0]*d,a[1]+u[1]*d);if(h>top+.12){top=h;best=d}}
    return [a[0]+u[0]*best,a[1]+u[1]*best]
   };
   const m=p.length-1,A=out(p[0],p[1]),B=out(p[m],p[m-1]);p[0]=A;p[m]=B;

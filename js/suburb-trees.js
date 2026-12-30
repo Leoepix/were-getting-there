@@ -1,4 +1,4 @@
-/* Trees past the city line. The packed pages say which 8 m squares have tree
+/* Trees past the city line, and the drawing of the city's own (js/city-trees.js). The packed pages say which 8 m squares have tree
    canopy (ESA WorldCover 2021); kind, size and exact place are worked out here
    and always come out the same. Close trees are the parks' own models, through
    Parks.woods; far ones are plain crowns. ?noparks turns both off. */
@@ -29,10 +29,10 @@ const SuburbTrees=(()=>{
    return false
   }
  }
- /* [kind, x, z, height, turn] of every tree of one tile */
+ /* [kind, x, z, height, turn, crown radius if known] of every tree of one tile */
  function list(i,j){
   const k=i+'_'+j;if(lists.has(k))return lists.get(k);
-  const out=[],g=Suburbs.look(i,j),r=Parks.rnd;if(g){
+  const out=CityTrees.list(i,j),g=Suburbs.look(i,j),r=Parks.rnd;if(g){
    const bad=blocked(i,j);
    for(let v=0;v<16;v++)for(let u=0;u<16;u++){
     const a=i*16+u,b=j*16+v,x=(a+.12+.76*r(a,b,1))*CELL,z=(b+.12+.76*r(a,b,2))*CELL,c=g.q[Math.min(255,Math.floor((z-j*128)*2))*256+Math.min(255,Math.floor((x-i*128)*2))],leafy=g.tree[v*16+u],wood=c===14;
@@ -44,12 +44,12 @@ const SuburbTrees=(()=>{
   lists.set(k,out);return out
  }
  function near(i,j){
-  const trees=[],cols=[];
-  for(const [kind,x,z,h,a] of list(i,j)){
-   const y=Rebuild.surface(x,z),k=h/Parks.kinds[kind].h,t=Parks.plant(kind,x,y-.1,z,k,a,1.05,.22);t.wild=true;trees.push(t);
+  const trees=[],cols=[],L=list(i,j);
+  for(const [kind,x,z,h,a,r] of L){
+   const y=Rebuild.surface(x,z),k=h/Parks.kinds[kind].h,s=r?Math.min(r/CityTrees.spread(kind),k*1.5):k,t=Parks.plant(kind,x,y-.1,z,s,a,r?k/s:1.05,.22);t.wild=true;trees.push(t);
    cols.push(Parks.solid(x,z,.22*k+.06,.22*k+.06,0,5))
   }
-  return {x:i*128+64,z:j*128+64,trees,cols}
+  return {x:i*128+64,z:j*128+64,trees,cols,pits:CityTrees.pits(L)}
  }
  function prepare(){
   geo=new T.IcosahedronGeometry(1,0);const n=geo.attributes.position;geo.setAttribute('normal',new T.BufferAttribute(Float32Array.from(n.array),3));const c=new Float32Array(n.count*3);for(let i=0;i<n.count;i++){const s=.72+.3*(n.getY(i)*.5+.5);c.set([s,s,s],i*3)}geo.setAttribute('color',new T.BufferAttribute(c,3));geo.userData.shared=true;
@@ -61,8 +61,8 @@ const SuburbTrees=(()=>{
  function far(i,j){
   const L=list(i,j);if(!L.length)return null;if(!geo)prepare();
   const m=new T.InstancedMesh(geo,mat,L.length);m.name='Far trees';
-  L.forEach(([kind,x,z,h,a],n)=>{
-   const y=Rebuild.surface(x,z),fir=kind==='spruce'||kind==='hemlock',w=h*(fir?.22:.36);
+  L.forEach(([kind,x,z,h,a,r],n)=>{
+   const y=Rebuild.surface(x,z),fir=kind==='spruce'||kind==='hemlock',w=r||h*(fir?.22:.36);
    m.setMatrixAt(n,M.compose(V.set(x,y+h*.6,z),Q.setFromEuler(E.set(0,a,0)),S.set(w,h*(fir?.52:.45),w)));col.set('#'+Parks.kinds[kind].leaf).multiplyScalar(.72+.3*Parks.rnd(x|0,z|0,8));m.setColorAt(n,col)
   });
   m.computeBoundingSphere();W.city.add(m);return m
@@ -71,14 +71,14 @@ const SuburbTrees=(()=>{
   if(!Parks.kinds||!Parks.woods)return;eye.value.set(p.x,p.z);
   let todo=null,best=1e9;
   for(const [k,t] of tiles){
-   if(!Suburbs.covers(t.i,t.j))continue;const d=Math.hypot(Math.max(0,Math.abs(t.i*128+64-p.x)-64),Math.max(0,Math.abs(t.j*128+64-p.z)-64)),w='s'+t.i+'_'+t.j;
+   if(!Suburbs.covers(t.i,t.j)&&!CityTrees.covers(t.i,t.j)||!CityTrees.ready(t.i,t.j))continue;const d=Math.hypot(Math.max(0,Math.abs(t.i*128+64-p.x)-64),Math.max(0,Math.abs(t.j*128+64-p.z)-64)),w='s'+t.i+'_'+t.j;
    const go=()=>{if(!crowns.has(k))crowns.set(k,far(t.i,t.j));if(d<Parks.MID+6&&!Parks.woods.has(w)){Parks.woods.set(w,near(t.i,t.j));Parks.touch()}};
    if(crowns.has(k)&&(d>=Parks.MID+6||Parks.woods.has(w)))continue;
    if(all)go();else if(d<best){best=d;todo=go}
   }
   if(todo)todo();
   for(const [k,m] of crowns)if(!tiles.has(k)){if(m){W.city.remove(m);m.dispose()}crowns.delete(k)}
-  for(const [k,w] of Parks.woods)if(k[0]==='s'&&Math.hypot(Math.max(0,Math.abs(w.x-p.x)-64),Math.max(0,Math.abs(w.z-p.z)-64))>Parks.MID+140){w.cols.forEach(rmCol);Parks.woods.delete(k);Parks.touch()}
+  for(const [k,w] of Parks.woods)if(k[0]==='s'&&Math.hypot(Math.max(0,Math.abs(w.x-p.x)-64),Math.max(0,Math.abs(w.z-p.z)-64))>Parks.MID+140){w.cols.forEach(rmCol);if(w.pits){W.city.remove(w.pits);w.pits.dispose()}Parks.woods.delete(k);Parks.touch()}
   if(lists.size>220)for(const k of lists.keys()){lists.delete(k);if(lists.size<120)break}
  }
  return {update,list,crowns,blocked}
