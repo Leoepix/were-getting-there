@@ -278,7 +278,7 @@ const Takeovers = (() => {
     if(inside){if(!e.joined){e.joined=true;stats().entered=(stats().entered||0)+1;UI.toast('Your turn','Show controlled drifts or donuts in the circle.',3);}
       e.total+=score(e.score,v.rd,dt,v.t>.1);
     }else{e.score.quiet+=dt;if(e.score.quiet>1.1)e.score.streak=0;}
-    if(d<42)hudText('TAKEOVER   '+Math.ceil(e.left)+'s\n'+Math.floor(e.total)+' pts  ×'+(1+Math.min(3,e.score.streak/4)).toFixed(1)+(inside?' · YOUR TURN':' · '+e.crowd.reduce((n,c)=>n+c.people.length,0)+' spectators'));
+    if(d<42)hudText('TAKEOVER   '+Math.ceil(e.left)+'s\n'+Math.floor(e.total)+' pts  ×'+(1+Math.min(3,e.score.streak/4)).toFixed(1)+(e.fled?' · EVERYBODY RUN!':inside?' · YOUR TURN':' · '+e.crowd.reduce((n,c)=>n+c.people.length,0)+' spectators'));
   }
   return {start,stop,update,trafficLimit,score,newCombo,candidates,venueReady,devStatus,hideHUD:()=>{skidPrev=null;hudText('');},get active(){return event;},get timer(){return timer;}};
 })();

@@ -36,3 +36,8 @@ test('a moving bus hits whoever is in front of it on the road, and nobody beside
   assert.equal(run('hits.length'),0);
   run('BusForce.run(T,8)');assert.equal(run('JSON.stringify(hits)'),'[["front",1,true]]');
 });
+test('a scream is only written over people close by',()=>{
+  const run=setup();
+  assert.equal(run('BusForce.heard(5)'),1);assert(run('BusForce.heard(22)')<1);
+  for(const d of [26,60,1000])assert.equal(run('BusForce.heard('+d+')'),0);
+});

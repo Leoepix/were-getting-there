@@ -202,11 +202,42 @@ const BusForce = {
   },
   /* the ring of spectators: whoever stands where the bus goes */
   crowd(e, T, v) {
-    if (!e.crowd || v < 1.2 || Takeovers.active !== e) return; const b = this.body(T), D = V3(b.fx, .32, b.fz);
+    if (!e.crowd || e.fled || v < 1.2 || Takeovers.active !== e) return; const b = this.body(T), D = V3(b.fx, .32, b.fz);
     for (const c of e.crowd) for (let i = c.people.length - 1; i >= 0; i--) {
       const p = c.people[i]; if (!this.under(b, p.x, p.z, p.y)) continue; c.people.splice(i, 1); e.killed = (e.killed || 0) + 1;
       this.sound(p, 'hit'); Impact.hit(p.x, p.y, p.z, 'chest', v * 8, D); Folk.body(c.look, 'tk' + c.key, p.x, p.y, p.z, Math.atan2(e.x - p.x, e.z - p.z), D, v * .95, { up: v * .3 });
     }
+    if (e.killed) this.scatter(e);
+  },
+  /* the first one hit is the end of the takeover: everybody else runs for it, screaming */
+  scatter(e) {
+    e.fled = 1; e.next = 1e9; this.disperse(e, true); for (const c of e.crowd) c.people.length = 0;
+    e.left = Math.min(e.left, 7);
+  },
+
+  /* ---------- screams ---------- */
+  CRY: ['AAAAAAH!', 'AAAHHH!', 'RUN!', 'OH MY GOD!', 'HELP!', 'IT’S NOT STOPPING!', 'NOOOO!', 'THE BUS! THE BUS!', 'MOVE! MOVE!', 'YOOOO!', 'EEEEEK!', 'MOMMY!'],
+  said: [], LOUD: 10, NEAR: 26,
+  /* how plainly a scream shows from this far: full up close, nothing from down the street */
+  heard(d) { return clamp((this.NEAR - d) / 8); },
+  /* A line of text that stays over somebody's head while they run, for those close by only. */
+  scream(dt) {
+    const E = EYE.p, spot = p => V3(p.x, p.y + 2.15 * (p.sc || 1), p.z).project(W.cam);
+    for (const p of Peds.a) {
+      if (!(p.flee > 0) || !p.r || p.rag || (p.hush = (p.hush || 0) - dt) > 0 || this.said.length >= this.LOUD) continue;
+      if (Math.hypot(p.x - E.x, p.z - E.z) > this.NEAR - 2 || !inView(p.x, p.z)) { p.hush = .2; continue; }
+      /* not across what somebody else is screaming */
+      const at = spot(p); if (this.said.some(s => s.v && Math.abs(s.v.x - at.x) < .3 && Math.abs(s.v.y - at.y) < .08)) { p.hush = .2; continue; }
+      const el = document.createElement('div'); el.className = 'scream'; el.textContent = pick(this.CRY); $('pops').append(el);
+      const t = rnd(1.1, 1.9); p.hush = t + rnd(.3, 1.6); this.said.push({ p, id: p.spawnId, el, t, v: at });
+    }
+    for (const s of this.said) {
+      const p = s.p, d = Math.hypot(p.x - E.x, p.z - E.z), far = this.heard(d); s.t -= dt;
+      if (s.t <= 0 || !far || !p.r || p.rag || p.spawnId !== s.id) { s.el.remove(); s.dead = 1; continue; }
+      const v = s.v = spot(p), on = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+      s.el.style.cssText = on ? `left:${(v.x * .5 + .5) * 100}%;top:${(.5 - v.y * .5) * 100}%;font-size:${clamp(260 / Math.max(d, 1), 11, 26)}px;opacity:${clamp(s.t * 4) * clamp(p.f) * far}` : 'display:none';
+    }
+    this.said = this.said.filter(s => !s.dead);
   },
 
   /* ---------- the crowd goes home ---------- */
@@ -242,7 +273,7 @@ const BusForce = {
     const c = p.r === w.from && this.corner(p, w, [w.near + 1.2, w.near + 3.5]); p.way.shift(); if (!p.way.length) p.way = null;
     if (c) Object.assign(p, c, { joining: true }); else p.way = null;
   },
-  disperse(e) {
+  disperse(e, scared) {
     if (!e.crowd) return 0; const free = new Map(), routes = []; let n = 0;
     /* places to be, all round the crossing */
     for (let k = 0; k < 14; k++) { const a = (k + Math.random()) / 14 * TAU, d = rnd(45, 85), t = this.route(e, { x: e.x + Math.sin(a) * d, z: e.z + Math.cos(a) * d }); if (t) routes.push(t); }
@@ -253,7 +284,7 @@ const BusForce = {
       for (let k = 0; k < 6 && !to && routes.length; k++) { turns = pick(routes); to = this.corner(q, turns[0], [7, 10, 13, 17, 21]); }
       if (!to) { free.get(p.v).push(p); continue; }
       const way = turns.slice(1).map((t, i) => ({ ...t, from: turns[i].r, near: turns[i].r.w }));
-      Object.assign(p, { spawnId: (p.spawnId || 0) + 1, hp: undefined, cross: null, go: 0, bl: 0, trip: null, alighted: false, ...to, joining: true, way: way.length ? way : null, sp: rnd(1.2, 1.8), st: 0, fl: 0, x: q.x, z: q.z, y: q.y, f: 1, out: 0, a: Math.atan2(e.x - q.x, e.z - q.z), ck: 0, xg: 1, age: 0, stay: 1 }); n++;
+      Object.assign(p, { spawnId: (p.spawnId || 0) + 1, hp: undefined, cross: null, go: 0, bl: 0, trip: null, alighted: false, ...to, joining: true, way: way.length ? way : null, sp: rnd(1.2, 1.8), st: 0, fl: 0, x: q.x, z: q.z, y: q.y, f: 1, out: 0, a: Math.atan2(e.x - q.x, e.z - q.z), ck: 0, xg: 1, age: 0, stay: 1 }, scared ? { flee: rnd(8, 12), hush: rnd(0, .5), fl: 1, sp: rnd(1.4, 1.8) } : {}); n++;
     }
     return n;
   },
@@ -265,12 +296,12 @@ const BusForce = {
       if ((T.look = (T.look || 0) - dt) < 0) { T.look = .3; T.sweeps = this.sweep(T); } if (T.sweeps) this.turning.push(T);
       this.run(T, T.v); if (solo) this.patience(T, dt);
     }
-    for (const R of this.runs) if (!R.dead) this.drive(R, dt); this.runs = this.runs.filter(R => !R.dead); this.shoot(dt);
+    for (const R of this.runs) if (!R.dead) this.drive(R, dt); this.runs = this.runs.filter(R => !R.dead); this.shoot(dt); this.scream(dt);
   },
-  clear() { for (const R of this.runs) Game.kill(R.T); for (const S of this.shots) { S.c.doom = 0; for (const m of S.beams) disposeTree(m); } this.runs = []; this.shots = []; this.turning = []; }
+  clear() { for (const R of this.runs) Game.kill(R.T); for (const S of this.shots) { S.c.doom = 0; for (const m of S.beams) disposeTree(m); } for (const s of this.said) s.el.remove(); this.runs = []; this.shots = []; this.said = []; this.turning = []; }
 };
 {
   /* after the cars, people and buses of this frame have moved */
-  const step = Game.step; Game.step = function (dt) { step.call(this, dt); if (this.mode === 'street' || this.mode === 'train') { if (!UI.open || this.mode === 'train') { try { BusForce.update(dt); } catch (err) { console.error(err); BusForce.clear(); } } } else if (BusForce.runs.length || BusForce.shots.length) BusForce.clear(); };
+  const step = Game.step; Game.step = function (dt) { step.call(this, dt); if (this.mode === 'street' || this.mode === 'train') { if (!UI.open || this.mode === 'train') { try { BusForce.update(dt); } catch (err) { console.error(err); BusForce.clear(); } } } else if (BusForce.runs.length || BusForce.shots.length || BusForce.said.length) BusForce.clear(); };
   const build = Around.build; Around.build = function () { build.call(this); for (const R of BusForce.runs) this.buses.push(R.T); };
 }

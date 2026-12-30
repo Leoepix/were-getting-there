@@ -241,6 +241,7 @@ function updatePeds(step, P, vehV) {
     } if (!p.r) continue;
     }
     const d = Math.hypot(p.x - P.x, p.z - P.z); p.age += dt; if (d > 88 || !p.alighted && !p.stay && live > Peds.want + 1 && (d > 60 || !inView(p.x, p.z) && d > 16)) { if (!p.out) { p.out = 1; live--; } } if (p.out) { p.f -= dt * 1.1; if (p.f <= 0 || !inView(p.x, p.z) && d > 14) { hidePed(p); continue; } } else p.f = Math.min(1, p.f + dt * .9);
+    if (p.flee > 0) { p.fl = Math.max(p.fl, .5); if ((p.flee -= dt) <= 0) p.out = 1; } // running from a takeover, and gone at the end of it
     let sp = p.st ? 0 : p.sp; if (d < 2.4 && vehV > 3 && !p.fl) { p.fl = 1.6; Peds.say = Math.random() < .6 ? pick(YO) : 0; } if (p.fl > 0) { p.fl -= dt; sp = 4; p.o = damp(p.o, 2.2, 4, dt); }
     /* wait at the kerb for the light, or for a gap where there is none */
     if (p.go > 0) p.go -= dt; // let across
@@ -288,5 +289,5 @@ function showStreetPools() {
   for (const k in Cars.k) for (const m of Cars.k[k]) packPool(m, m.userData.fd, m.userData.full, 1);
   Peds.close = nearest(Peds.a, 14, 24); Cars.close = nearest(Cars.a, 14, 46);
 }
-function hidePed(p) { p.trip=null; p.way=null; p.stay=0; p.alighted=false; p.r = null; p.x = 1e6; p.out = 0; p.f = 0; p.h = -1; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } }
+function hidePed(p) { p.trip=null; p.way=null; p.stay=0; p.flee=0; p.alighted=false; p.r = null; p.x = 1e6; p.out = 0; p.f = 0; p.h = -1; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } }
 
