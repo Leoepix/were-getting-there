@@ -475,6 +475,8 @@ const Metro=(()=>{
     const hit=H.filter(h=>h.x1>x0&&h.x0<x1&&h.z1>z0&&h.z0<z1&&h.y1>y0&&h.y0<y1);
     if(!hit.length){index.push(...I);continue}
     let polys=[I.map(read)],cutAny=false;
+    // An upright face has no size in plan. Judge what is left of it by its length.
+    const upright=size(polys[0])<1e-5,long=p=>p.some(q=>Math.abs(q.x-p[0].x)+Math.abs(q.z-p[0].z)>.05);
     for(const h of hit){
      const c=h.p,area=(c[1][0]-c[0][0])*(c[2][1]-c[0][1])-(c[1][1]-c[0][1])*(c[2][0]-c[0][0]),sg=Math.sign(area),next=[];
      for(let poly of polys){
@@ -489,13 +491,13 @@ const Metro=(()=>{
        }
        if(out.length>2)keep.push(out);poly=inn
       }
-      if(poly.length>2&&(size(poly)>1e-5||h.all&&poly.some(q=>Math.abs(q.x-poly[0].x)+Math.abs(q.z-poly[0].z)>.05))){cutAny=true;next.push(...keep)}else next.push(...(keep.length&&poly.length<3?keep:keep.concat(poly.length>2?[poly]:[])))
+      if(poly.length>2&&(size(poly)>1e-5||h.all&&long(poly))){cutAny=true;next.push(...keep)}else next.push(...(keep.length&&poly.length<3?keep:keep.concat(poly.length>2?[poly]:[])))
      }
      polys=next
     }
     if(!cutAny){index.push(...I);continue}
     touched=true;
-    for(const p of polys)if(size(p)>1e-4)for(let k=2;k<p.length;k++)index.push(id(p[0]),id(p[k-1]),id(p[k]))
+    for(const p of polys)if(size(p)>1e-4||upright&&long(p))for(let k=2;k<p.length;k++)index.push(id(p[0]),id(p[k-1]),id(p[k]))
    }
    G.push([from,index.length-from,gr.materialIndex])
   }

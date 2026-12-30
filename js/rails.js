@@ -73,12 +73,14 @@ const Rails=(()=>{
   }
  }
  const yaw=q=>Math.atan2(-(q.b[2]-q.a[2]),q.b[0]-q.a[0]);
- const deckAt=(x,z,y)=>{const h=HighwayPhase.floor(x,z,y);return h!==null&&h!==undefined&&Math.abs(h-y)<1.4?h:Rebuild.surface(x,z)};
+ // The pavement a street rail lies in: the deck nearest its mapped height, else the street. Land
+ // more than 2.5 m off is what a bridge crosses, not what the rail lies in: it stays level then.
+ const deckAt=(x,z,y)=>{const h=HighwayPhase.floor(x,z,y,1.4);if(h!==null&&h!==undefined)return h;const s=Rebuild.surface(x,z);return s!==null&&s!==undefined&&Math.abs(s-y)<2.5?s:y};
  /* ---- open air, once per map tile ---- */
  function build(t){
   if(!ready)return;
   const k0=tkey(t.i,t.j),S=open.get(k0),g=new GB(),rail=new GB(),pave=new GB(),b=new Bed(),P=piers.get(k0)||[],W=poles.get(k0)||[];
-  for(const q of S||[]){
+  for(const o of S||[])for(const q of parts(o,t)){
    if(q.kind===STREET||q.kind===BRIDGE&&q.m==='T'){tram(rail,pave,q);continue}
    const w=1.75;
    if(q.kind===BRIDGE){
@@ -104,7 +106,7 @@ const Rails=(()=>{
    }
    // Below the land: a bed between retaining walls.
    for(const [e,v] of[[-1,q.L],[1,q.R]]){
-    const r=Math.abs(v)||1.6;
+    const r=half(q,v);
     b.strip(at(q,0,0,.05),at(q,0,e*r,.05),at(q,1,e*r,.05),at(q,1,0,.05),q.s,q.s+q.l,1,1,1);
     if(v>0){
      const n=Math.max(1,Math.ceil(q.l/4)),y=[];
@@ -112,7 +114,9 @@ const Rails=(()=>{
      const tall=Math.max(...y)>.8;
      for(let i=0;i<n;i++){
       const f=i/n,f1=(i+1)/n,h=y.slice(i,i+2).map(v=>Math.min(v,9)+(tall?.35:0));
-      const c=tall?'#a49f93':'#7b746a';
+      const c=tall?'#a49f93':'#7b746a',m=tall&&at(q,(f+f1)/2,e*r,3);
+      // Where two lines join, one's wall would stand in the other's trains.
+      if(m&&below(m[0],m[1],m[2],1.66,0))continue;
       g.quad(at(q,f,e*r,-.1),at(q,f,e*r,h[0]),at(q,f1,e*r,h[1]),at(q,f1,e*r,-.1),c);
       g.quad(at(q,f,e*r,h[0]),at(q,f,e*(r+.34),h[0]),at(q,f1,e*(r+.34),h[1]),at(q,f1,e*r,h[1]),tall?'#bdb8ac':c);
       if(tall)g.quad(at(q,f,e*(r+.34),h[0]),at(q,f,e*(r+.34),h[0]-1),at(q,f1,e*(r+.34),h[1]-1),at(q,f1,e*(r+.34),h[1]),c)
@@ -214,13 +218,29 @@ const Rails=(()=>{
   return c
  }
  const EDGE={S:1.55,R:1.66,T:1.42};
+ // How far a cut reaches to each side. With another track there it has no wall, but a
+ // railroad car is 1.6 m to its side already and swings out on curves.
+ const half=(q,v)=>Math.abs(v)||(q.m==='R'?1.9:1.6);
  /* ---- openings in the drawn ground ---- */
  const quadHole=(p,y0,y1)=>({p,y0,y1,x0:Math.min(...p.map(q=>q[0])),x1:Math.max(...p.map(q=>q[0])),z0:Math.min(...p.map(q=>q[1])),z1:Math.max(...p.map(q=>q[1]))});
+ // Where a road's bank crosses the line, land too high for grade() still slopes down into open
+ // track: there the piece is a cut too. Asks only about tile t and the land past the city
+ // limit, which nobody grades: the next city tile may not be graded yet.
+ const banked=(q,t)=>[0,.5,1].some(f=>[-1.7,0,1.7].some(o=>{
+  const p=at(q,f,o,0);if(Survey.at(p[0],p[2])&&(Math.floor(p[0]/128)!==t.i||Math.floor(p[2]/128)!==t.j))return false;
+  const h=Rebuild.sample(p[0],p[2])??Outer.height(p[0],p[2]);return h!==null&&h>p[1]+.8
+ }));
+ function parts(q,t){
+  if(q.kind!==GROUND&&(q.kind!==BRIDGE&&q.kind!==STREET||q.m==='T'))return [q];
+  const n=Math.ceil(q.l/3),mix=(a,b,f)=>a.map((v,i)=>lerp(v,b[i],f)),P=Array.from({length:n},(_,i)=>{const f=i/n,g=(i+1)/n;return {...q,a:mix(q.a,q.b,f),b:mix(q.a,q.b,g),na:mix(q.na,q.nb,f),nb:mix(q.na,q.nb,g),l:q.l/n,s:q.s+q.l*f}});
+  let any=false;for(const p of P)if(banked(p,t)){p.kind=CUT;any=true}
+  return any?P:[q]
+ }
  function holes(t){
   const x=t.i*128,z=t.j*128,out=[],seen=new Set();
-  for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const q of cuts.get(tkey(t.i+i,t.j+j))||[]){
-   if(seen.has(q))continue;seen.add(q);
-   const l=Math.abs(q.L)||1.6,r=Math.abs(q.R)||1.6,f=[[0,-l],[1,-l],[1,r],[0,r]].map(([f,o])=>{const p=at(q,f,o,0);return [p[0],p[2]]});
+  for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const L of [cuts,open])for(const o of L.get(tkey(t.i+i,t.j+j))||[])for(const q of L===cuts?[o]:parts(o,t)){
+   if(seen.has(q)||q.kind!==CUT)continue;seen.add(q);
+   const l=half(q,q.L),r=half(q,q.R),f=[[0,-l],[1,-l],[1,r],[0,r]].map(([f,o])=>{const p=at(q,f,o,0);return [p[0],p[2]]});
    const h=quadHole(f,Math.min(q.a[1],q.b[1])-1.5,Math.max(q.a[1],q.b[1])+5);
    if(h.x1>x&&h.x0<x+128&&h.z1>z&&h.z0<z+128)out.push(h)
   }
@@ -267,7 +287,9 @@ const Rails=(()=>{
   if(S.length)t.group.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&LAND.test(m.name)&&m.geometry.attributes.position){m.updateWorldMatrix(true,false);Metro.punch(m,S)}});
   const H=cells?cells.flatMap(([i,j])=>holes({i,j})):holes(t);if(!H.length)return;
   const list=[];t.group.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&m.geometry.attributes.position&&!m.name.startsWith('Railway')&&!m.name.startsWith('Station'))list.push(m)});
-  for(const m of list){m.updateWorldMatrix(true,false);Metro.punch(m,H)}
+  // Curbs and the skirts of the outer land go with their upright faces, or those hang over the cut.
+  const A=H.map(h=>({...h,all:true}));
+  for(const m of list){m.updateWorldMatrix(true,false);Metro.punch(m,/^(Curbs|Beyond)/.test(m.name)?A:H)}
  }
  // The 4 m land grid cannot follow a ballast bed: seat it just below the track.
  function grade(t,D){
@@ -284,16 +306,28 @@ const Rails=(()=>{
    }
   }
  }
+ // Walls that are left keep the front they had. A wall beside the track is TRACKSIDE:
+ // it has windows, but a shop there would hang its sign and awning into the trains.
+ const TRACKSIDE=3;
+ function fronts(rings,[,old,front]){
+  const E=[];let n=0;for(const r of old)r.forEach((p,i)=>{const q=r[(i+1)%r.length];E.push([p,q,Math.hypot(q[0]-p[0],q[1]-p[1]),front[n++]||0])});
+  const on=([p,q,l],[x,z])=>{const u=(q[0]-p[0])/l,v=(q[1]-p[1])/l,s=(x-p[0])*u+(z-p[1])*v;return s>-.05&&s<l+.05&&Math.abs((x-p[0])*v-(z-p[1])*u)<.05};
+  return rings.flatMap(r=>r.map((a,i)=>{
+   const b=r[(i+1)%r.length],e=E.find(e=>e[2]>.01&&on(e,a)&&on(e,b));
+   if([.25,.5,.75].some(f=>below(lerp(a[0],b[0],f),1e3,lerp(a[1],b[1],f),3,0)))return TRACKSIDE;if(!e)return 0;
+   return (b[0]-a[0])*(e[1][0]-e[0][0])+(b[1]-a[1])*(e[1][1]-e[0][1])<0?-e[3]:e[3]
+  }))
+ }
  const footprints=D=>{
   if(!ready||!D.b.some(b=>omit.has(b[3])||trim[b[3]]))return;
-  D.b=D.b.filter(b=>!omit.has(b[3])).flatMap(b=>trim[b[3]]?trim[b[3]].map(r=>[b[0],r,r.flat().map(()=>0),b[3]]):[b])
+  D.b=D.b.filter(b=>!omit.has(b[3])).flatMap(b=>trim[b[3]]?trim[b[3]].map(r=>[b[0],r,fronts(r,b),b[3]]):[b])
  };
  /** Walking height inside a cut, where the ground above has been opened. */
  function floor(x,z,y){
   let best=null,d=.46;
   for(const q of cuts.get(key(x,z))||[]){
    const u=q.b[0]-q.a[0],v=q.b[2]-q.a[2],f=((x-q.a[0])*u+(z-q.a[2])*v)/(u*u+v*v);if(f<-.02||f>1.02)continue;
-   const o=((x-q.a[0])*-v+(z-q.a[2])*u)/q.l;if(o<-(Math.abs(q.L)||1.6)+.3||o>(Math.abs(q.R)||1.6)-.3)continue;
+   const o=((x-q.a[0])*-v+(z-q.a[2])*u)/q.l;if(o<-half(q,q.L)+.3||o>half(q,q.R)-.3)continue;
    const h=lerp(q.a[1],q.b[1],clamp(f))+.05,e=Math.abs(h-y);if(e<d){d=e;best=h}
   }
   return best
@@ -317,6 +351,15 @@ const Rails=(()=>{
   }
   return false
  }
+ /** Does open track pass within r metres of a point, at least `rise` metres below it? */
+ function below(x,y,z,r,rise){
+  const i=Math.floor(x/128),j=Math.floor(z/128);
+  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const q of open.get(tkey(i+a,j+b))||[]){
+   const u=q.b[0]-q.a[0],v=q.b[2]-q.a[2],f=clamp(((x-q.a[0])*u+(z-q.a[2])*v)/(u*u+v*v));
+   if(q.kind!==STREET&&Math.hypot(q.a[0]+u*f-x,q.a[2]+v*f-z)<r&&y-lerp(q.a[1],q.b[1],f)>rise)return true
+  }
+  return false
+ }
  const nearest=(L,x,z,y)=>{
   let best=null,d=1.1;for(const q of L||[]){const u=q.b[0]-q.a[0],v=q.b[2]-q.a[2],f=clamp(((x-q.a[0])*u+(z-q.a[2])*v)/(u*u+v*v)),e=Math.hypot(q.a[0]+u*f-x,q.a[2]+v*f-z)+Math.max(0,Math.abs(lerp(q.a[1],q.b[1],f)-y)-.6);if(e<d){d=e;best=q}}return best
  };
@@ -324,7 +367,10 @@ const Rails=(()=>{
  /** What the track at a point runs on. */
  const kindAt=(x,z,y)=>seek(x,z,y)?.kind??GROUND;
  /** Height the car stands on: ballast level, or as if there were ballast under a street rail. */
- const flush=(x,z,y)=>{const q=seek(x,z,y);if(!q||q.kind!==STREET)return y;const h=deckAt(x,z,y);return h===null||h===undefined?undefined:h+.056-.17};
+ // No answer until the street here and the decks beside it are drawn. Trains keep
+ // the first one they get, and one read too early left cars metres under a bridge.
+ const drawn=(x,z)=>!Survey.at(x,z)?Outer.height(x,z)!==null:[-16,16].every(a=>[-16,16].every(b=>!Survey.at(x+a,z+b)||Rebuild.tiles.has(key(x+a,z+b))));
+ const flush=(x,z,y)=>{const q=seek(x,z,y);if(!q||q.kind!==STREET)return y;return drawn(x,z)?deckAt(x,z,y)+.056-.17:undefined};
  function init(){root=new T.Group();root.name='Railway tunnels';W.scene.add(root);materials()}
- return {load,init,lid,seek,grade,kindAt,flush,build,clip,footprints,floor,stream,inside,holes,quadHole,EDGE,CEIL,get data(){return D},get root(){return root},get lit(){return lit},get beds(){return [bed,tubeBed]},open,tubes}
+ return {load,init,lid,seek,below,grade,kindAt,flush,build,clip,footprints,floor,stream,inside,holes,quadHole,EDGE,CEIL,get data(){return D},get root(){return root},get lit(){return lit},get beds(){return [bed,tubeBed]},open,tubes}
 })();

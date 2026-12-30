@@ -150,7 +150,7 @@ const Stations=(()=>{
    g.quad([a[0],a[1]+.009,a[2]],[b[0],b[1]+.009,b[2]],[b[0]+m[0]*.07,b[1]+.009,b[2]+m[1]*.07],[a[0]+m[0]*.07,a[1]+.009,a[2]+m[1]*.07],'#d7d4ca');if(k!==1)shade(g,k)
   }
   let sinceName=0;
-  for(const [kind,h,pts] of st.W)if(kind==='t'&&L)Tilework.run(skin,L,L.name||nameOf(st),clear(st,pts),h,h<=3,(a,b)=>inward(st,a,b),k);
+  for(const [kind,h,line] of st.W){const pts=kind==='t'?clear(st,line):line;if(kind==='t'&&L)Tilework.run(skin,L,L.name||nameOf(st),pts,h,h<=3,(a,b)=>inward(st,a,b),k);
   else for(let i=1;i<pts.length;i++){
    const a=pts[i-1],b=pts[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l<.02)continue;
    if(kind==='t'){
@@ -168,7 +168,7 @@ const Stations=(()=>{
    }else if(kind==='w')wallQuad(g,a,b,0,h,'#b9b3a6',k*.9);
    else if(kind==='r')railing(g,a,b,h,'#55706f');
    else if(kind==='f')fence(g,a,b,f)
-  }
+  }}
   for(const [x,y,z,h,isl] of st.C)if(U)column(g,st,x,y,z,h,isl,band,k,L,skin);
   for(const q of st.st)stair(c,g,up,st,q,k,tile,skin,L);
   if(U)below(c,g,st,k,lookup);else above(c,g,st,lookup);
@@ -217,12 +217,19 @@ const Stations=(()=>{
   return best
  }
  const inside=(st,x,z)=>{for(const [k,t] of st.tri)if(flat.has(k))for(const [a,b,c] of t){const s=(p,q)=>(q[0]-p[0])*(z-p[2])-(q[2]-p[2])*(x-p[0]),u=s(a,b),v=s(b,c),w=s(c,a);if(Math.min(u,v,w)>=-1e-6||Math.max(u,v,w)<=1e-6)return true}return false};
- // A platform's end wall stops a hand short of the edge, or a passing car's corner goes through it.
+ // A platform's end wall stops short of the edge. On a curve a car cuts up to .26 m over it.
+ const ROOM=.35;
  function clear(st,pts){
-  if(pts.length!==2)return pts;
-  const at=[...pts].map(p=>[...p]),[a,b]=at,l=Math.hypot(b[0]-a[0],b[2]-a[2]),d=[(b[0]-a[0])/l,(b[2]-a[2])/l];if(l<1)return pts;
-  const edge=p=>st.E.some(e=>e.some((q,i)=>{if(!i)return false;const r=e[i-1],x=q[0]-r[0],z=q[2]-r[2],n=Math.hypot(x,z);if(n<.05||Math.abs(p[1]-q[1])>.6||Math.abs(x*d[0]+z*d[1])/n>.5)return false;const t=clamp(((p[0]-r[0])*x+(p[2]-r[2])*z)/n/n,0,1);return Math.hypot(r[0]+x*t-p[0],r[2]+z*t-p[2])<.12}));
-  if(edge(a)){a[0]+=d[0]*.15;a[2]+=d[1]*.15}if(edge(b)){b[0]-=d[0]*.15;b[2]-=d[1]*.15}
+  const at=pts.map(p=>[...p]),far=(p,q)=>Math.hypot(p[0]-q[0],p[2]-q[2]);
+  if(at.reduce((l,p,i)=>i?l+far(p,at[i-1]):0,0)<1)return pts;
+  // The wall may stand on the track bed, a platform's height below the edge.
+  const edge=(p,d)=>st.E.some(e=>e.some((q,i)=>{if(!i)return false;const r=e[i-1],x=q[0]-r[0],z=q[2]-r[2],n=Math.hypot(x,z);if(n<.05||q[1]-p[1]<-.6||q[1]-p[1]>1.6||Math.abs(x*d[0]+z*d[1])/n>.5)return false;const t=clamp(((p[0]-r[0])*x+(p[2]-r[2])*z)/n/n,0,1);return Math.hypot(r[0]+x*t-p[0],r[2]+z*t-p[2])<.2}));
+  for(let k=0;k<2;k++,at.reverse()){
+   const a=at[0],b=at.find(p=>far(a,p)>.3);if(!b)continue;
+   if(!edge(a,[(b[0]-a[0])/far(a,b),(b[2]-a[2])/far(a,b)]))continue;
+   let r=ROOM;while(at.length>2&&far(at[0],at[1])<=r){r-=far(at[0],at[1]);at.shift()}
+   const l=far(at[0],at[1]),f=Math.min(r,l*.9)/l;at[0]=at[0].map((v,i)=>lerp(v,at[1][i],f))
+  }
   return at
  }
  function inward(st,a,b){
