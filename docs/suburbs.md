@@ -13,7 +13,7 @@ Everything the original map covered outside Philadelphia, at 1:1: Delco, the Mai
 `map/suburb/`: `index.json` (pages; `uses`, the table of [use, zone, kind, back] that a building points into), `names.bin` (street names, one a line), `U_V.bin`. A page is whole numbers as zigzag varints, deflated: city tiles in the page, 8 m heights, edges copied from the city, ground grid, outlines, lines, streets, highway paint, decks and ramps, buildings. `write()` in pack.py and `decode()` in suburbs.js must stay in the same order. Building ids are strings: `sU_V_n`.
 
 ## Rebuild
-From `raw/rebuild/suburb`, with downloads in the folders named in `common.py`: `net.py` (streets and heights), `cover.py` (ground), `buildings.py` (homes), then `pack.py`.
+From `raw/rebuild/suburb`, with downloads in the folders named in `common.py`: `net.py` (streets and heights), `cover.py` (ground), `buildings.py` (homes, see docs/suburb-homes.md), then `pack.py`.
 
 Rules:
 - Ground bends to the city's edge within 200 m, and the shared edge is copied exactly.
