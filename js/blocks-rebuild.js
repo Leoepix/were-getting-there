@@ -96,6 +96,7 @@ const Survey=(()=>{
   }
   road.build(t.group,lower?'I-676 markings':'Street surface')
  }
+ const AIRPORT=9030;   // the terminal: pale concrete with bands of windows, which seed 38 gives an office
  function build(t,group){
   const D=tile(t);if(!D)return;
   
@@ -103,7 +104,8 @@ const Survey=(()=>{
   library.begin(tkey(t.i,t.j));
   const walls=[],uv=[],colors=[],roofs=[],bays=[],models=[];
   t.surveyCount=0;
-  for(const [h,rings,fronts,fid] of D.b){
+  for(const [h,rings,sides,fid] of D.b){
+   const fronts=fid===AIRPORT?rings[0].map(()=>1):sides; // glass on every side
    const points=rings.flat(),xs=points.map(p=>p[0]),zs=points.map(p=>p[1]),ys=points.map(p=>height(...p)),base=Math.max(...ys),top=base+h,bottom=Math.max(Math.min(...ys)-1,Rails.lid(rings[0],Math.min(...ys)-1,base+2));
    const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
    
@@ -116,11 +118,11 @@ const Survey=(()=>{
    }
   const vectors=rings.map(r=>r.map(p=>new T.Vector2(...p))),faces=T.ShapeUtils.triangulateShape(vectors[0],vectors.slice(1)),flat=vectors.flat();
   if(faces.length)t.surveyCount++;
-  const claim=typeof Models!=='undefined'&&faces.length&&Models.claim({cx,cz,fid,h,fronts,ring:rings[0],area:Math.abs(T.ShapeUtils.area(vectors[0])),use:(data.uses[fid]||['unknown'])[0],zone:(data.uses[fid]||[])[1]||'',kind:(data.uses[fid]||[])[2]||'',back:(data.uses[fid]||[])[3]||0});
+  const claim=fid===AIRPORT?{block:'office',party:0}:typeof Models!=='undefined'&&faces.length&&Models.claim({cx,cz,fid,h,fronts,ring:rings[0],area:Math.abs(T.ShapeUtils.area(vectors[0])),use:(data.uses[fid]||['unknown'])[0],zone:(data.uses[fid]||[])[1]||'',kind:(data.uses[fid]||[])[2]||'',back:(data.uses[fid]||[])[3]||0});
   if(claim){
    const use=(data.uses[fid]||['unknown'])[0];if(pilotKit(cx,cz))(t.useCounts??={})[use]=(t.useCounts[use]||0)+1;
    models.push({claim,h,rings,fronts,fid,base,top,bottom,cx,cz,area:Math.abs(T.ShapeUtils.area(vectors[0])),use,zone:(data.uses[fid]||[])[1]||'',kind:(data.uses[fid]||[])[2]||'',party:claim.party,
-    seed:Math.abs(Math.imul(Math.round(xs[0]*100),17389)^Math.imul(Math.round(zs[0]*100),3191))%65521});
+    seed:fid===AIRPORT?38:Math.abs(Math.imul(Math.round(xs[0]*100),17389)^Math.imul(Math.round(zs[0]*100),3191))%65521});
    continue
   }
   for(const face of faces){

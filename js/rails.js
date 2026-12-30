@@ -9,8 +9,8 @@ const Rails=(()=>{
  const key=(x,z)=>tkey(Math.floor(x/128),Math.floor(z/128));
  const put=(m,k,v)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(v)};
  async function load(){
-  const r=await fetch('map/rails.bin');if(!r.ok)throw Error('Railways missing');
-  D=await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json();
+  const [r,f]=await Promise.all([fetch('map/rails.bin'),fetch('map/station-fix.json')]);if(!r.ok)throw Error('Railways missing');
+  D=await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json();if(f.ok)StationFix.apply(D,await f.json());
   omit=new Set(D.omit);trim=D.trim;
   for(const c of D.tracks){
    const [m,kind,d,lr0,live]=c,lr=lr0?.length?lr0:null,n=d.length/3,P=[];let x=0,y=0,z=0;
@@ -265,6 +265,8 @@ const Rails=(()=>{
   if(!ready)return;
   const S=cells?cells.flatMap(([i,j])=>sinks({i,j})):sinks(t);
   if(S.length)t.group.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&LAND.test(m.name)&&m.geometry.attributes.position){m.updateWorldMatrix(true,false);Metro.punch(m,S)}});
+  const C=cells?cells.flatMap(([i,j])=>Stations.cutLand({i,j})):Stations.cutLand(t);
+  if(C.length)t.group.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&/^(Street|Curbs|Beyond)/.test(m.name)&&m.geometry.attributes.position){m.updateWorldMatrix(true,false);Metro.punch(m,C)}});
   const H=cells?cells.flatMap(([i,j])=>holes({i,j})):holes(t);if(!H.length)return;
   const list=[];t.group.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&m.geometry.attributes.position&&!m.name.startsWith('Railway')&&!m.name.startsWith('Station'))list.push(m)});
   for(const m of list){m.updateWorldMatrix(true,false);Metro.punch(m,H)}
