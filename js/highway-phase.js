@@ -334,7 +334,7 @@ const HighwayPhase=(()=>{
    const clearance=Math.min(a[1]-Rebuild.surface(a[0],a[2]),b[1]-Rebuild.surface(b[0],b[2]));
    // A concrete divider on the left of every highway, on the ground too. A
    // road with junctions gets one only where the other direction is right there.
-   const median=(mode==='motorway'||mode==='trunk'&&opposed(seg,pt,-edge,nearby))&&!beside(seg,pt,-edge,nearby);
+   const median=(mode==='motorway'||mode==='trunk'&&clearance>1&&opposed(seg,pt,-edge,nearby))&&!beside(seg,pt,-edge,nearby);
    if(median){
     const l=-edge-.04,r=-edge+.5,m=(l+r)/2,h=.075,H=.9;
     const side=(o,O,u,U)=>g.quad(pt(0,o,u),pt(0,O,U),pt(1,O,U),pt(1,o,u),'#b9b6aa');

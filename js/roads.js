@@ -289,7 +289,7 @@ const StreetsPhase=(()=>{
      if((!mark&&!protect)||replacement(a,b)||nearCrossing(D,a,b,dx,dz))continue;
      if(kind!=='Shared Use Sidepath'&&!onRoad(D,a,b))continue;
      if(protect){
-      const o=-side*(width/2+.25),X=a+dz*o,Z=b-dx*o;
+      const o=side*(width/2+.25),X=a+dz*o,Z=b-dx*o;
       if(at(X,Z)&&!replacement(X,Z)&&onRoad(D,X,Z)){
        const h=Rebuild.sample(X,Z);
        if(h!==null){

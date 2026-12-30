@@ -51,11 +51,19 @@ assert.equal(lines.length,0);
 streets.bikePaint(g,data([lane(1,'Sharrow')]),(...row)=>lines.push(row));
 assert.equal(lines.length,0);
 streets.bikePaint(g,data([lane(-1)]),(...row)=>lines.push(row));
-assert.equal(lines.length,2);assert.deepEqual(lines[0][0],lane(-1)[2]);
+// Two edge lines and the buffer line on the traffic side, all parallel.
+assert.equal(lines.length,3);
+assert.deepEqual(lines.map(l=>l[0][0][1]-20).map(v=>Math.round(v*1000)/1000),[-.825,.825,1.325]);
+// A crossing is dashed blocks and has no posts.
+lines=[];streets.bikePaint(g,data([[...lane(1),1]]),(...row)=>lines.push(row));
+assert.equal(lines.length,1);assert.equal(run(data([[...lane(1),1]])).posts.length,0);
 let segments=0,mapped=0,posts=0;
-const ids=JSON.parse(fs.readFileSync(path.join(root,'map/transit/index.json')));
+const ids=JSON.parse(fs.readFileSync(path.join(root,'map/markings/index.json')));
+let walks=0;
 for(const id of ids){
- const transport=read('transit/'+id);
+ const transport=read('markings/'+id);for(const t of Object.values(transport)){t.bike??=[];
+  // Crosswalks reach across the street they are on: 3 to 44 m, square bars.
+  for(const [x,z,dx,dz,l,r] of t.walk||[]){walks++;assert(l+r>2.9&&l+r<44&&Math.abs(Math.hypot(dx,dz)-1)<.01)}}
  if(!Object.values(transport).some(t=>t.bike.length))continue;
  const page=read(id);
  for(const [key,t] of Object.entries(transport)){
@@ -73,7 +81,7 @@ for(const id of ids){
  }
 }
 assert(segments>0&&posts>0);
-console.log({segments,mapped,posts});
+assert(walks>30000);console.log({segments,mapped,posts,walks});
 if(process.argv.includes('--browser'))(async()=>{
  const {chromium}=require('playwright');
  const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
