@@ -105,7 +105,7 @@ const Deal = {
   back(D) { if (this.bk) return; this.bk = 1; if (Miss.on && Miss.on.test) Miss.end(); UI.fade(() => { this.bk = 0; if (Game.veh && Game.veh.test) { Game.veh.gone = 1; Drive.off(1); } if (Game.mode === 'street') { const q = L2W(D.P, 0, 1.6); Game.toStreet(q.x, q.z, D.P.ry); } UI.toast('So?', `“${pick(['You’re glowing. Don’t play it cool, you’re glowing.', 'I heard you from here. That’s a good sign.', 'It suits you. I say that to everybody. This time I mean it.'])}”`, 3.6); }, 'Back to the lot', .2); },
   /* drive in with anything; walk in to sell what you own */
   body(D) {
-    const G = Game, S = G.save, v = G.veh, M = v && v.K, g = v && S.garage.find(q => q.id === v.gid), cost = M ? Math.max(25, Math.round(M.price * .015 / 5) * 5) : 0, near = Heat.cops.some(c => Math.hypot(c.x - G.P.x, c.z - G.P.z) < 45 && Heat.see(c.x, c.z, G.P.x, G.P.z));
+    const G = Game, S = G.save, v = G.veh, M = v && v.K, g = v && S.garage.find(q => q.id === v.gid), cost = M ? Math.max(25, Math.round(M.price * .015 / 5) * 5) : 0, near = Heat.cops.some(c => c.eye && !c.bye) || Law.a.some(o => o.los && !o.retired);
     if (!M) { if (v) { UI.toast('Cars and bikes only', 'The bus belongs to everybody.', 2.4); return; } if (!S.garage.length) { UI.toast('Bring me something to work on', 'Drive a car into the bay.', 3); return; } UI.card(`<h2>${esc(D.n)}</h2><p class="lead">Sell something from your garage</p><div class="cars">${S.garage.map((q, i) => Motor.tile(MOTORS[q.m], q.col, 'Sell for ' + $n(Motor.value(q)), i)).join('')}</div><div class="row"><button id="mx">Never mind</button></div>`, 1); $('mx').onclick = () => UI.card(null); $('card').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (!b.dataset.s) { b.dataset.s = 1; b.querySelector('span').textContent = 'Tap again to sell'; return; } const q = S.garage[+b.dataset.i], c = Motor.value(q); Motor.lose(q); UI.card(null); S.cash += c; Snd.play('coin'); UI.toast('Sold: +' + $n(c), MOTORS[q.m].n, 3); UI.hud(); G.store(); }); return; }
     const pap = Math.round(M.price * .4 / 5) * 5, scrap = Math.round((25 + M.price * .03) / 5) * 5, wait = S.scrapT - S.stats.time, fx = Math.max(5, Math.round(M.price * .12 * (1 - v.hp / 100) / 5) * 5); let ci = Math.max(0, M.cols.indexOf(v.col));
     UI.card(`<div class="deal"><div><img src="${motorPic(v.mot, v.col)}" alt=""><p class="dim">${v.hp >= 99 ? 'Not a scratch on it.' : Math.round(v.hp) + '% shape.'}${v.hot ? ' Definitely not yours.' : ''}</p></div><div><h2>${esc(D.n)}</h2><p class="lead">You have ${$n(S.cash)}</p><div class="list"><button id="b1"><span>Respray${Heat.n ? ' and lose the patrol cars' : ''}</span><em>${$n(cost)}</em></button><div class="sw">${M.cols.map((c, i) => `<button data-c="${i}" class="${i === ci ? 'on' : ''}" style="background:${c}" aria-label="colour ${i + 1}"></button>`).join('')}</div>${v.hp < 99 ? `<button id="b2"><span>Fix everything</span><em>${$n(fx)}</em></button>` : ''}${v.hot ? `<button id="b3"><span>New papers: make it really yours</span><em>${$n(pap)}</em></button><button id="b4"><span>Sell it for parts${wait > 0 ? ` (come back in ${Math.ceil(wait / 60)} min)` : ''}</span><em>+${$n(scrap)}</em></button>` : ''}</div><div class="row"><button id="mx">Back it out</button></div></div></div>`, 1);
@@ -175,41 +175,102 @@ const Steal = {
 
 /* ---------------- heat: patrol cars that chase, and how to lose them ---------------- */
 const Heat = {
-  n: 0, t: 0, cops: [], trail: [], tn: 0, box: 0,
+  n: 0, t: 0, cops: [], box: 0,
   el() { let e = $('heat'); if (!e) { e = document.createElement('div'); e.id = 'heat'; $('hud').append(e); } return e; },
-  add(k, why) { const was = this.n; this.n = Math.min(5, this.n + k); this.t = 0; this.sp = this.sp || 2.2; if (!was) { this.age = 0; this.met = 0; Snd.play('alarm'); UI.toast('Heat', `${why}. Break their line of sight, hop a train, or get a respray.`, 4.5); } else if (this.n > was) UI.toast('Heat ' + '●'.repeat(this.n), why, 2.4); this.draw(); },
-  clear(a, b) { const had = this.n; this.n = 0; this.t = 0; this.box = 0; this.trail = []; for (const c of this.cops) c.bye = 1; if (had && a) { UI.toast(a, b || '', 3.4); Snd.play('good'); } this.draw(); },
+  add(k, why) { const was = this.n; this.n = Math.min(5, this.n + k); this.t = 0; if (was) Dispatch.last = {x:Game.P.x,z:Game.P.z}; if (!was) { Dispatch.report(Game.P); this.sp = 2.5; this.age = 0; this.met = 0; Snd.play('alarm'); UI.toast('Heat', `${why}. Avoid the gold cones on your map. Red means spotted.`, 4.5); } else if (this.n > was) UI.toast('Heat ' + '●'.repeat(this.n), why, 2.4); this.draw(); },
+  clear(a, b) { const had = this.n; this.n = 0; this.t = 0; this.box = 0; Dispatch.reset(); for (const c of this.cops) c.bye = 1; if (had && a) { UI.toast(a, b || '', 3.4); Snd.play('good'); } this.draw(); },
   wipe() { this.clear(); this.cops.forEach(c => disposeTree(c.m)); this.cops = []; },
   see(x, z, X, Z) { const d = Math.hypot(X - x, Z - z), n = Math.ceil(d / 3); for (let i = 1; i < n; i++) { const o = solidAt(lerp(x, X, i / n), lerp(z, Z, i / n), -.1); if (o && o.tag !== 'car' && o.tag !== 'prop' && o.tag !== 'near' && o.tag !== 'share') return false; } return true; },
-  mesh() { const G = new T3.Group(), m = motorMesh('commuter', '#eef1f4'), g = new GB(); g.box(0, .7, 0, 1.84, .26, 2.3, '#1c3a7a'); g.box(0, 1.46, .1, 1.1, .1, .3, '#22262b'); G.add(m, g.mesh(MAT.vc, false)); const L = [-1, 1].map(s => { const q = new GB(); q.box(s * .33, 1.54, .1, .42, .14, .28, s < 0 ? '#ff2a2a' : '#3a6aff', { glow: 6 }); const o = q.mesh(MAT.vc, false); G.add(o); return o; }); const p = panel(signTex('CITY PATROL', { bg: '#1c3a7a', center: true, w: 256, h: 64 }), 1.2, .28, .4); p.position.set(.93, .7, 0); p.rotation.y = Math.PI / 2; const q = p.clone(); q.position.x = -.93; q.rotation.y = -Math.PI / 2; G.add(p, q); G.userData.L = L; return G; },
-  spawn(P) { /* out of sight on a street that leads here: back along your own trail if there is one, else any road nearby */
-    let q = null; for (const c of this.trail) { const d = Math.hypot(c.x - P.x, c.z - P.z); if (d > 55 && d < 110 && !inView(c.x, c.z)) { q = { x: c.x, z: c.z, i: c.i }; } } if (!q) for (let k = 0; k < 24 && !q; k++) { const a = Math.random() * TAU, d = rnd(55, 95), f = roadAt(P.x + Math.cos(a) * d, P.z + Math.sin(a) * d, 25); if (!f || f.r.c > 5 || !f.r.c || f.r.lifted(f.s)) continue; const p = f.r.pos(f.s, f.sd * f.r.w * .3); if (inView(p.x, p.z) && k < 18 || isWater(p.x, p.z) || solidAt(p.x, p.z, 1)) continue; q = { x: p.x, z: p.z, i: -1 }; } if (!q) return; const m = this.mesh(); W.city.add(m); this.cops.push({ ...q, m, y: groundY(q.x, q.z), a: Math.atan2(P.x - q.x, P.z - q.z), v: 12, st: 0, side: rnd(-1, 1) }); },
-  /* the streets between a patrol car and you, for when it has no trail to follow */
-  route(c, P) {
-    const next=LocalRouting.waypoint(c,P);
-    if(next) { c.tx=next.x; c.tz=next.z; c.rt=.36; return; }
-    // roadAt returns a shared scratch result. Keep both road references.
-    const first=roadAt(c.x,c.z,40), a=first && {r:first.r,s:first.s}, b=roadAt(P.x,P.z,40); c.tx = P.x; c.tz = P.z; if (!a || !b || a.r === b.r) return; let best = null, bd = 1e9; for (const e of [0, a.r.len]) { const p = a.r.pos(e), d = Math.hypot(p.x - P.x, p.z - P.z) + Math.abs(e - a.s) * .3; if (d < bd) { bd = d; best = p; } } if (best && Math.hypot(best.x - c.x, best.z - c.z) > 5) { c.tx = best.x; c.tz = best.z; } },
+  mesh() { return Patrol.mesh(); },
+  spawn(P) {
+    const target=Dispatch.last, road=roadAt(target.x,target.z,32);
+    // roadAt reuses a scratch object. Copy its fields before probing other roads.
+    const main=road && {r:road.r,s:road.s};
+    for(let i=0;i<32;i++) {
+      const a=rnd(0,TAU), dist=rnd(78,112);
+      const f=i<8 && main ? {r:main.r,s:main.s+dist*(i%2?1:-1)} :
+        roadAt(target.x+Math.sin(a)*dist,target.z+Math.cos(a)*dist,16);
+      if(!f || !f.r.c || f.r.c>5 || f.s<3 || f.s>f.r.len-3 || f.r.lifted(f.s)) continue;
+      const {x,z}=f.r.pos(f.s);
+      if(Math.hypot(x-P.x,z-P.z)<70 || inView(x,z) || isWater(x,z) || solidAt(x,z,1.4) ||
+         this.cops.some(c=>Math.hypot(c.x-x,c.z-z)<9)) continue;
+      const y=groundY(x,z), m=this.mesh(), heading=f.r.ang(f.s);
+      const reverse=Math.cos(heading)*(target.z-z)+Math.sin(heading)*(target.x-x)<0;
+      m.position.set(x,y+.05,z); W.city.add(m);
+      this.cops.push({x,z,y,m,a:heading+(reverse?Math.PI:0),v:3,st:0,stk:0});
+      return;
+    }
+  },
+  route(c,target) {
+    const waypoint=LocalRouting.waypoint(c,target);
+    if(waypoint) return waypoint;
+    const f=roadAt(c.x,c.z,24);
+    if(!f || Dispatch.distance(c,target)<18) return target;
+    const r=f.r,s=f.s;
+    const ahead=r.pos(Math.min(r.len,s+12)), behind=r.pos(Math.max(0,s-12));
+    const next=Dispatch.distance(ahead,target)<Dispatch.distance(behind,target)?ahead:behind;
+    return Dispatch.distance(c,next)<4 ? target : next;
+  },
+  need() { return 9 + this.n*2; },
   update(dt, P) {
-    const G = Game, v = G.veh; { const L = this.trail[this.trail.length - 1]; if (this.n && (!L || Math.hypot(L.x - P.x, L.z - P.z) > 3)) { this.trail.push({ x: P.x, z: P.z, i: ++this.tn }); if (this.trail.length > 90) this.trail.shift(); } }
-    if (this.n) { this.sp -= dt; this.age += dt; const want = Math.min(4, this.n + (this.n > 3 ? 0 : 0)); if (this.sp < 0 && this.cops.filter(c => !c.bye).length < want) { this.sp = 3.5; if (this.t < 6) this.spawn(P); } }
-    let seen = false, close = 1e9; const top = 17 + this.n * 3.6, spv = v ? Math.abs(v.v) : 0;
-    for (const c of [...this.cops]) {
-      const d = Math.hypot(c.x - P.x, c.z - P.z); if (c.bye) { c.ft = (c.ft || 0) + dt; c.v = damp(c.v, 9, 1, dt); if (d > 90 || c.ft > 5 && !inView(c.x, c.z) || c.ft > 16) { disposeTree(c.m); this.cops.splice(this.cops.indexOf(c), 1); continue; } } else { close = Math.min(close, d); c.lt = (c.lt || 0) - dt; if (c.lt < 0) { c.lt = .3; c.eye = d < 62 && this.see(c.x, c.z, P.x, P.z); } if (c.eye) seen = true; if (d > 150) { disposeTree(c.m); this.cops.splice(this.cops.indexOf(c), 1); continue; } }
-      let tx = c.x + Math.sin(c.a) * 10, tz = c.z + Math.cos(c.a) * 10, go = c.bye ? 9 : top + (d > 45 ? 5 : 0); if (!c.bye) { if (c.eye && d < 34) { tx = P.x + Math.cos(c.a) * c.side * (spv > 4 ? 1 : 2.4); tz = P.z - Math.sin(c.a) * c.side * (spv > 4 ? 1 : 2.4); c.i = this.tn; if (d < 9) go = Math.max(spv * 1.02, (d - 4.4) * 2); } else { let q = null; if (c.i >= 0) { q = this.trail.find(t => t.i >= c.i); if (q && Math.hypot(q.x - c.x, q.z - c.z) < 4.5) { c.i = q.i + 1; q = this.trail.find(t => t.i >= c.i) || q; } } if (!q) { const L = this.trail.reduce((a, t) => Math.hypot(t.x - c.x, t.z - c.z) < 14 && (!a || t.i > a.i) ? t : a, null); if (L) { c.i = L.i; q = L; } } if (q) { tx = q.x; tz = q.z; } else { c.rt = (c.rt || 0) - dt; if (c.rt < 0) { c.rt = 1.2; this.route(c, P); } tx = c.tx || P.x; tz = c.tz || P.z; } } }
-      const want = Math.atan2(tx - c.x, tz - c.z), e = angDiff(c.a, want); go *= Math.max(.28, Math.cos(clamp(e, -1.4, 1.4))); if (c.rev > 0) { c.rev -= dt; go = -6; } c.v = damp(c.v, go, go < c.v ? 3.4 : 1.5, dt); c.a += clamp(e, -1, 1) * 2.6 * clamp(c.v / 6, -1, 1) * dt; const ox = c.x, oz = c.z; c.x += Math.sin(c.a) * c.v * dt; c.z += Math.cos(c.a) * c.v * dt; let hit = false; for (const s of [1.4, -1.4]) { const q = { x: c.x + Math.sin(c.a) * s, z: c.z + Math.cos(c.a) * s, y: c.y + .1 }, a = q.x, b = q.z; if (collide(q, .95)) { c.x += q.x - a; c.z += q.z - b; hit = true; } } for (const o of this.cops) if (o !== c) { const dx = c.x - o.x, dz = c.z - o.z, k = Math.hypot(dx, dz); if (k < 3.4 && k > .01) { c.x += dx / k * (3.4 - k) * .5; c.z += dz / k * (3.4 - k) * .5; } }
-      if ((c.bt = (c.bt || 0) - dt) < 0) for (const o of Cars.a) if (o.r && o.f > .5 && Math.abs(o.x - c.x) < 3.4 && Math.abs(o.z - c.z) < 3.4 && Math.hypot(o.x - c.x, o.z - c.z) < 3.2 && Math.abs((o.y || 0) - c.y) < 2) { c.bt = 2.2; c.v *= .15; if (d < 50) Snd.play('honk'); break; } if (isWater(c.x, c.z) && !deckAt(c.x, c.z, c.y)) { c.x = ox; c.z = oz; hit = true; } const mv = Math.hypot(c.x - ox, c.z - oz) / Math.max(dt, .001); if (hit && mv < Math.abs(c.v) * .5) { c.v *= 1 - 3 * dt; } c.st = mv < 1 && d > 8 ? c.st + dt : 0; if (c.st > 1.1) { c.st = 0; if (c.stk++ > 2 && !inView(c.x, c.z)) { disposeTree(c.m); this.cops.splice(this.cops.indexOf(c), 1); continue; } c.stk = c.stk || 1; c.rev = 1; c.a += rnd(-.5, .5); }
+    const G=Game, v=G.veh, spv=v?Math.abs(v.v):0;
+    const seen=this.n && Dispatch.observe(dt,P);
+    if(this.n) {
+      this.age+=dt;
+      this.sp-=dt;
+      if(this.sp<=0 && (!this.met || seen) && this.cops.filter(c=>!c.bye&&!c.dead).length<Math.min(4,this.n)) {
+        const before=this.cops.length;
+        this.spawn(P); this.sp=this.cops.length===before?1:4.5;
+      }
+    }
+    let close=Infinity;
+    for(const c of [...this.cops]) {
+      const d=Dispatch.distance(c,P);
+      if(c.bye) c.ft=(c.ft||0)+dt;
+      if((c.bye && (d>90 || c.ft>16 || c.ft>5 && !inView(c.x,c.z))) || d>220) {
+        disposeTree(c.m); this.cops.splice(this.cops.indexOf(c),1); continue;
+      }
+      if(!c.bye) close=Math.min(close,d);
+      const target=Dispatch.last, remaining=Dispatch.distance(c,target);
+      if(!c.bye && ((c.rt||0)<=0 || c.eye)) {
+        c.goal=c.eye?target:this.route(c,target); c.rt=.55;
+      }
+      c.rt=(c.rt||0)-dt;
+      const tx=c.bye?c.x+Math.sin(c.a)*10:c.goal.x;
+      const tz=c.bye?c.z+Math.cos(c.a)*10:c.goal.z;
+      const pursuit=c.eye && v && spv>6;
+      let go=c.bye?9:Math.min(pursuit?Math.min(23,spv+2):9+this.n*.5,
+        Math.max(0,(remaining-(c.eye&&!pursuit?13:4))*1.3));
+      if((c.men && !c.bye) || c.dead) {go=0;c.rev=0;}
+      // Queue behind a stopped unit instead of pushing the lead SUV into the player.
+      if(!c.bye && go>0) for(const o of this.cops) {
+        if(o===c || o.bye) continue;
+        const x=o.x-c.x,z=o.z-c.z, sn=Math.sin(c.a),cs=Math.cos(c.a);
+        const ahead=x*sn+z*cs;
+        if(ahead>0 && Math.abs(x*cs-z*sn)<2.4) go=Math.min(go,Math.max(0,(ahead-5.6)*1.65));
+      }
+      const want = Math.atan2(tx - c.x, tz - c.z), e = angDiff(c.a, want); go *= Math.max(.28, Math.cos(clamp(e, -1.4, 1.4))); if (c.rev > 0) { c.rev -= dt; go = -6; } c.v = damp(c.v, go, go < c.v ? 3.4 : 1.5, dt); c.a += clamp(e, -1, 1) * 2.6 * clamp(c.v / 6, -1, 1) * dt; const ox = c.x, oz = c.z; c.x += Math.sin(c.a) * c.v * dt; c.z += Math.cos(c.a) * c.v * dt; let hit = false; for (const s of [1.4, -1.4]) { const q = { x: c.x + Math.sin(c.a) * s, z: c.z + Math.cos(c.a) * s, y: c.y + .1 }, a = q.x, b = q.z; if (collide(q, .95)) { c.x += q.x - a; c.z += q.z - b; hit = true; } } for (const o of this.cops) if (o !== c && !c.men) { const dx = c.x - o.x, dz = c.z - o.z, k = Math.hypot(dx, dz); if (k < 3.4 && k > .01) { c.x += dx / k * (3.4 - k) * .5; c.z += dz / k * (3.4 - k) * .5; } }
+      if ((c.bt = (c.bt || 0) - dt) < 0) for (const o of Cars.a) if (o.r && o.f > .5 && Math.abs(o.x - c.x) < 3.4 && Math.abs(o.z - c.z) < 3.4 && Math.hypot(o.x - c.x, o.z - c.z) < 3.2 && Math.abs((o.y || 0) - c.y) < 2) { c.bt = 2.2; c.v *= .15; if (d < 50) Snd.play('honk'); break; } if (isWater(c.x, c.z) && !deckAt(c.x, c.z, c.y)) { c.x = ox; c.z = oz; hit = true; } const mv = Math.hypot(c.x - ox, c.z - oz) / Math.max(dt, .001); if (hit && mv < Math.abs(c.v) * .5) { c.v *= 1 - 3 * dt; } c.st = go > 2 && mv < 1 && d > 8 ? c.st + dt : 0; if (c.st > 1.1) { c.st = 0; if (c.stk++ > 2 && !inView(c.x, c.z)) { disposeTree(c.m); this.cops.splice(this.cops.indexOf(c), 1); continue; } c.rev = 1; c.a += rnd(-.5, .5); }
       const f = groundY(c.x + Math.sin(c.a) * 1.4, c.z + Math.cos(c.a) * 1.4, c.y + .5), b = groundY(c.x - Math.sin(c.a) * 1.4, c.z - Math.cos(c.a) * 1.4, c.y + .5); c.y = damp(c.y, (f + b) / 2, 12, dt); c.m.position.set(c.x, c.y + .05, c.z); c.m.rotation.set(Math.atan2(f - b, 2.8), c.a + Math.PI, 0, 'YXZ'); const fl = U.time.value * 5 % 1 < .5; c.m.userData.L[0].visible = fl; c.m.userData.L[1].visible = !fl;
       if (!c.bye && v && d < 4.4 && v.t <= 0 && c.v > 8 && Math.abs(c.v - spv) > 5) { v.t = 1.3; v.v *= .76; Snd.play('hit'); G.shake(.4); if (v.K) Motor.crash(v, 8); }
     }
     if (this.n) {
-      if (seen) { this.t = 0; this.met = 1; } else if (this.met || this.age > 16) this.t += dt * (v && v.K && v.K.calm ? 1.6 : 1); const need = 6 + this.n * 3; if (this.t > need) this.clear('You lost them', pick(['Take a breath. Maybe a scenic route.', 'Nice driving. Allegedly.', 'Nobody saw nothing.'])); else { const stop = v ? spv < 2.6 : true; if (close < (v ? 6.4 : 7) && stop && seen && !UI.open) { const b0 = this.box; this.box += dt; if (b0 < .5 && this.box >= .5) UI.toast('Boxed in!', v ? 'Move! Reverse, go around, anything!' : 'Run for it! Alleys, stations, anywhere they can’t drive.', 1.8); if (this.box > (v ? 2.6 : 3)) { this.bust(); return; } } else this.box = Math.max(0, this.box - dt * 1.5); }
+      if(seen) { this.t=0; this.met=1; }
+      else if(this.met || this.age>5) this.t+=dt*(v?.K?.calm?1.6:1);
+      if(this.t>=this.need()) {
+        this.clear('You lost them','Out of sight. Radio quiet.');
+        return;
+      }
+      const stopped=v?spv<1.2:Math.hypot(P.kx,P.kz)<.65;
+      const detained=Law.a.some(o=>!o.retired && o.los && Dispatch.distance(o,P)<(v?4:2.2));
+      this.box=stopped && detained && !UI.open?this.box+dt:0;
+      if(this.box>3) {this.bust();return;}
       this.si = (this.si || 0) - dt; if (this.si < 0 && close < 110) { this.si = .42; Snd.tone(this.sf = this.sf === 640 ? 860 : 640, .4, { v: .07 * (1 - close / 110), type: 'triangle' }); } this.draw();
     }
   },
   /* off the street they cannot see you */
-  away(dt) { if (this.n) { this.t += dt * 2.2; if (this.t > 6 + this.n * 3) this.clear('You lost them', 'They don’t take the train.'); this.draw(); } if (this.cops.length && Game.mode !== 'mini') { this.cops.forEach(c => disposeTree(c.m)); this.cops = []; } },
-  draw() { const e = this.el(); const need = 6 + this.n * 3, k = this.n + '|' + (this.met || 0) + (this.t > .4 ? Math.ceil(need - this.t) : 'S'); if (k === this.k) return; this.k = k; e.style.display = this.n ? 'block' : 'none'; if (this.n) e.innerHTML = `<b>HEAT</b> ${'<i class="on"></i>'.repeat(this.n)}${'<i></i>'.repeat(5 - this.n)}<span>${this.t > .4 ? `Out of sight… ${Math.max(0, Math.ceil(need - this.t))}` : this.met ? 'They see you' : 'They’re on the way'}</span>`; },
+  away(dt) { if (this.n) { this.t += dt * 2.2; if (this.t > this.need()) this.clear('You lost them', 'They don’t take the train.'); this.draw(); } if (this.cops.length && Game.mode !== 'mini') { this.cops.forEach(c => disposeTree(c.m)); this.cops = []; } },
+  draw() { const e = this.el(); const need = this.need(), k = this.n + '|' + (this.box>0) + '|' + (this.met || 0) + (this.t > .4 ? Math.ceil(need - this.t) : 'S'); if (k === this.k) return; this.k = k; e.style.display = this.n ? 'block' : 'none'; if (this.n) e.innerHTML = `<b>HEAT</b> ${'<i class="on"></i>'.repeat(this.n)}${'<i></i>'.repeat(5 - this.n)}<span>${this.box>0 ? 'Being detained' : this.t > .4 ? `Out of sight… ${Math.max(0, Math.ceil(need - this.t))}` : this.met ? 'They see you' : 'They’re on the way'}</span>`; },
   bust() { const G = Game, S = G.save, n = this.n, v = G.veh; this.n = 0; this.box = 0; if (Miss.on) Miss.fail('Pulled over.'); if (Jobs.j) Jobs.end(); Snd.play('lose'); UI.fade(() => { const hot = v && v.hot, own = v && v.gid, fine = Math.min(Math.floor(S.cash * .25), 15 + n * 20); S.cash -= fine; if (G.veh) { G.veh.gone = 1; const i = G.veh.src - 1; if (i >= 0) SHARES[i].taken = 1; Drive.off(1); } this.wipe(); const e = ENTS.reduce((a, b) => Math.hypot(b.x - G.P.x, b.z - G.P.z) < Math.hypot(a.x - G.P.x, a.z - G.P.z) ? b : a); G.toStreet(e.x - Math.sin(e.ry) * 2.4, e.z - Math.cos(e.ry) * 2.4, e.ry); UI.hud(); UI.card(`<h2>Pulled over</h2><p class="lead">${hot ? 'The car went back to its owner. They were… mostly grateful.' : own ? 'Your car’s back in your garage. They had it washed, weirdly.' : 'You explained yourself. It took a while.'}</p><p>${pick(['The desk sergeant gave you a transit map and a long look.', 'You spent an hour under a poster about responsible parking.', 'The coffee was worse than the fine.'])}</p><p class="dim">${fine ? `Fine: $${fine}.` : 'No fine. You looked like you couldn’t cover it.'}</p><div class="row"><button class="big" id="kx">Walk it off</button></div>`); $('kx').onclick = () => UI.card(null); }, 'License and registration', .6); }
 };
 
@@ -243,7 +304,6 @@ INTER.push((add, a, m, P) => {
   const ko = Game.ko; Game.ko = function () { if (this.down) return; Heat.wipe(); Steal.stop(); if (Miss.on) Miss.fail('You ran out of Health.'); ko.call(this); };
   const bx = Game.bootExtra; Game.bootExtra = function () { bx.call(this); Race.init(); };
   const rs = Game.resume; Game.resume = function () { const S = this.save; for (const k of ['garage', 'homes']) if (!Array.isArray(S[k])) S[k] = []; for (const k of ['races', 'ms']) if (!S[k]) S[k] = {}; S.garage = S.garage.filter(g => g && MOTORS[g.m]); Motor.old(S); rs.call(this); };
-  const ts = Game.toStreet; Game.toStreet = function (x, z, y, o) { ts.call(this, x, z, y, o); Heat.trail = []; };
   const tp = Game.toPlatform; Game.toPlatform = function (...a) { if (Steal.w) Steal.stop(); if (Miss.on && !Miss.on.rail) { if (this.veh || Miss.on.race || Miss.on.test) Miss.fail('You took the train instead. Respect.'); } tp.apply(this, a); };
   const kp = Game.onKey; Game.onKey = function (k) { if (Steal.w && (k === ' ')) { Steal.hit(); return; } kp.call(this, k); };
   /* longer runs that need wheels, on the same job board */
