@@ -232,6 +232,14 @@ function shelterSpot(p, ry, s, y) {
     return [back, z, g - y];
   } return null;
 }
+/* A stop without a shelter gets a bench where one fits, under the same rules. */
+function benchSpot(p, ry, s, y) {
+  const c = Math.cos(ry), n = Math.sin(ry), at = (x, z) => [p.x - s * x * c + z * n, p.z + s * x * n + z * c];
+  for (const back of [.75, 1.2, .4, 1.7]) for (const z of [1.7, -1.7, 2.6, -2.6, 3.6, -3.6]) {
+    const [X, Z] = at(back, z), g = groundY(X, Z, y + .5); if (Math.abs(g - y) > .6) continue;
+    if ([-.95, 0, .95].every(d => !Route.hit(...at(back - .3, z + d), .3) && [-.55, 0, .25].every(x => { const [u, v] = at(back + x, z + d), t = nearTrack(u, v, 5); return !onRoadway(u, v, g, .1) && !isWater(u, v) && !overCut(u, v, .3) && Math.abs(groundY(u, v, g + .5) - g) < .2 && !(t && t.d < 2.4 && Math.abs(t.y - g) < 3) && !solidAt(u, v, .1); }))) return [back, z, g - y];
+  } return null;
+}
 function stopModel(st) {
   const G = new T3.Group(), l = st.line;
   st.sp.forEach((p, i) => {
@@ -242,8 +250,10 @@ function stopModel(st) {
     const g = new GB(), I = new T3.Group(), cs = [[0, 0, .07, .07]], s = dir; I.position.set(p.x, groundY(p.x, p.z, yb), p.z); I.rotation.y = ry;
     g.bx(0, 0, 0, .09, 2.9, .09, '#2b2e33'); const t = panel(signTex(bul(l), { bg: l.color, ink: l.ink, center: true, w: 128, h: 96 }), .62, .46, .5, { double: true }); t.position.set(-.36, 2.6, 0); I.add(t);
     (st.co || []).slice(1, 6).forEach((o, n) => { const t = panel(signTex(bul(o), { bg: o.color, ink: o.ink, center: true, w: 128, h: 64 }), .5, .25, .4, { double: true }); t.position.set(-.36, 2.22 - n * .27, 0); I.add(t); });
+    /* three places to sit, facing the road */ const seat = (x, z, y, gap) => { const c = Math.cos(ry), n = Math.sin(ry); for (const k of [0, 1, -1]) (G.userData.seats = G.userData.seats || []).push({ x: I.position.x + x * c + (z + k * gap) * n, z: I.position.z - x * n + (z + k * gap) * c, y: I.position.y + y + .07, a: Math.atan2(s * c, -s * n) }); };
     const S = st.g % 2 === 0 && !solidAt(p.x, p.z, 1.5) && shelterSpot(p, ry, s, I.position.y);
-    if (S) { const [back, z, y] = S, x = -s * (.75 + back); g.box(x - s * .5, y + 1.25, z, .06, 2.1, 3, '#9fc4cf'); g.box(x + s * .05, y + 2.35, z, 1.3, .1, 3.3, '#33383b'); for (const d of [-1.5, 1.5]) g.bx(x - s * .5, y, z + d, .09, 2.35, .09, '#33383b'); g.box(x - s * .2, y + .5, z, .4, .07, 2.2, '#8a6242'); cs.push([x - s * .36, z, .3, 1.55]); }
+    if (S) { const [back, z, y] = S, x = -s * (.75 + back); g.box(x - s * .5, y + 1.25, z, .06, 2.1, 3, '#9fc4cf'); g.box(x + s * .05, y + 2.35, z, 1.3, .1, 3.3, '#33383b'); for (const d of [-1.5, 1.5]) g.bx(x - s * .5, y, z + d, .09, 2.35, .09, '#33383b'); g.box(x - s * .2, y + .5, z, .4, .07, 2.2, '#8a6242'); cs.push([x - s * .36, z, .3, 1.55]); seat(x - s * .2, z, y, .7); }
+    else { const B = benchSpot(p, ry, s, I.position.y); if (B) { const [back, z, y] = B, x = -s * back; g.box(x, y + .5, z, .4, .06, 1.9, '#8a6242'); g.box(x - s * .22, y + .82, z, .05, .3, 1.9, '#8a6242'); for (const d of [-.8, .8]) { g.bx(x, y, z + d, .34, .48, .06, '#33383b'); g.bx(x - s * .23, y + .4, z + d, .05, .55, .06, '#33383b'); } cs.push([x - s * .06, z, .24, .97]); seat(x, z, y, .62); } }
     I.add(g.mesh()); G.add(I); (G.userData.col = G.userData.col || []).push(...nearCols({ x: p.x, z: p.z, ry }, cs));
   }); return G;
 }

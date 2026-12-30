@@ -152,6 +152,7 @@ const Traffic = {
       const ahead = x * sn + z * cs; // only the nose knocks people down, not the side of a car pulling away past them
       if (Math.abs(x * cs - z * sn) > 1.05 || ahead < 1.3 + c.L6 || ahead > 2.6 + c.L6) continue;
       const D = V3(sn, .28, cs); if (Math.hypot(p.x - EYE.p.x, p.z - EYE.p.z) < 60) Snd.play('hit');
+      if (p.dare) { Dare.splat(p, c.v, D); Folk.fall(p, D, c.v * 1.1, 1, undefined, true); c.v *= .85; return; }
       Impact.hit(p.x, p.y, p.z, 'chest', c.v * 6, D); Folk.fall(p, D, c.v * .95, 0); c.v *= .5; return;
     }
   }
@@ -162,16 +163,17 @@ function updateCars(dt, P, py) {
   Cars.a.forEach((c, i) => {
     try {
     let d = Math.hypot(c.x - near.x, c.z - near.z); const far = d > 235; /* one too many: it drives on until it is out of the way, and only then goes */ if (c.r && (far || i >= want && (quick ? !inView(c.x, c.z) || d > 150 || want < 1 : d > 190 || d > 110 && !inView(c.x, c.z)))) c.out = 1; if (c.out && c.r) { c.f -= dt * 1.4; if (c.f <= 0 || !inView(c.x, c.z)) { c.r = null; c.out = 0; } }
-    if (!c.r) { c.f = 0; c.x = 1e6; if (i < want) for (let k = 0; k < 5 && !c.r; k++) { const a = Math.random() * TAU, q = rnd(30, k<3 ? 112 : 206), x = near.x + Math.cos(a) * q, z = near.z + Math.sin(a) * q, f = k<2 ? LocalRouting.nearest(x,z,26) : roadAt(x,z,26); if (!f || f.r.busLink || !f.r.kind && f.r.c > 4 + (k > 3 ? 1 : 0) || f.r.len < (f.r.kind?12:60) || !f.r.c && !f.r.ramp && (f.s < 60 && hwDead(f.r, 0) || f.s > f.r.len - 60 && hwDead(f.r, 1)) || f.r.bfb && Math.random() < .5 || !trafOK(c.k, x, z, f.r)) continue; const p = f.r.pos(f.s); if (inView(p.x, p.z) && Math.hypot(p.x - near.x, p.z - near.z) < 105 || Math.hypot(p.x - near.x, p.z - near.z) < 26 || Around.visit(p.x, p.z, 9, () => true) || Traffic.inBox(f.r, f.s) || Math.min(Traffic.toLight(f.r, f.s, 1), Traffic.toLight(f.r, f.s, -1)) < 1.5) continue; c.r = f.r; c.roomSerial = c.heldBy = 0; c.s = f.s; c.d = oneWay(c.r) || (Math.random() < .5 ? 1 : -1); c.vm = carPace(c.r); c.v = Math.min(c.vm, Math.sqrt(6 * Traffic.toLight(c.r, c.s, c.d))); c.nx = c.box = c.plan = c.bend = c.way = null; c.push = c.gave = c.urge = 0; c.easy = 0; c.ghost = c.back = c.blocked = c.stk = 0; c.x = 1e6; c.nw = 1; c.fresh = p; Around.add({ ...c, x: p.x, z: p.z, y: 0, r: c.r, f: 1 }); } if (!c.r) { if (!c.hid) { c.hid = 1; for (const m of Cars.k[c.k]) { m.setMatrixAt(c.j, NOCAR); m.instanceMatrix.needsUpdate = true; } } return; } }
+    if (!c.r) { c.f = 0; c.x = 1e6; if (i < want) for (let k = 0; k < 5 && !c.r; k++) { const a = Math.random() * TAU, q = rnd(30, k<3 ? 112 : 206), x = near.x + Math.cos(a) * q, z = near.z + Math.sin(a) * q, f = k<2 ? LocalRouting.nearest(x,z,26) : roadAt(x,z,26); if (!f || f.r.busLink || !f.r.kind && f.r.c > 4 + (k > 3 ? 1 : 0) || f.r.len < (f.r.kind?12:60) || !f.r.c && !f.r.ramp && (f.s < 60 && hwDead(f.r, 0) || f.s > f.r.len - 60 && hwDead(f.r, 1)) || f.r.bfb && Math.random() < .5 || !trafOK(c.k, x, z, f.r)) continue; const p = f.r.pos(f.s); if (inView(p.x, p.z) && Math.hypot(p.x - near.x, p.z - near.z) < 105 || Math.hypot(p.x - near.x, p.z - near.z) < 26 || Around.visit(p.x, p.z, 9, () => true) || Traffic.inBox(f.r, f.s) || Math.min(Traffic.toLight(f.r, f.s, 1), Traffic.toLight(f.r, f.s, -1)) < 1.5) continue; c.r = f.r; c.roomSerial = c.heldBy = 0; c.s = f.s; c.d = oneWay(c.r) || (Math.random() < .5 ? 1 : -1); c.vm = carPace(c.r); c.v = Math.min(c.vm, Math.sqrt(6 * Traffic.toLight(c.r, c.s, c.d))); c.nx = c.box = c.plan = c.bend = c.way = null; c.push = c.gave = c.urge = c.pull = c.over = 0; c.easy = 0; c.ghost = c.back = c.blocked = c.stk = 0; c.x = 1e6; c.nw = 1; c.fresh = p; Around.add({ ...c, x: p.x, z: p.z, y: 0, r: c.r, f: 1 }); } if (!c.r) { if (!c.hid) { c.hid = 1; for (const m of Cars.k[c.k]) { m.setMatrixAt(c.j, NOCAR); m.instanceMatrix.needsUpdate = true; } } return; } }
     c.hid = 0; Corner.tick(c); if (c.r.c === 0 && !c.r.ramp && (c.d > 0 ? c.r.len - c.s : c.s) < 48 && hwDead(c.r, c.d > 0 ? 1 : 0)) c.out = 1; /* nobody drives into the barrier where the map stops */ if (!c.bend && (c.s < 2 + shutEnd(c.r, 0) && c.d < 0 || c.s > c.r.len - 2 - shutEnd(c.r, 1) && c.d > 0)) { if (!RightOfWay.turned(c) && !carryOn(c, 24, r => r.c < 6)) { if (c.r.c === 0 || (c.r.w < 5 || oneWay(c.r)) && !(inView(c.x, c.z) && d < 90 && !oneWay(c.r))) { c.s = clamp(c.s, 0, c.r.len); c.out = 1; c.vm = 0; } else { c.d *= -1; c.s = clamp(c.s, 3 + shutEnd(c.r, 0), c.r.len - 3 - shutEnd(c.r, 1)); c.turn = 1.2; } } if (!c.out) c.vm = carPace(c.r); }
     if (c.r.exits && i % 3 === 2 && c.f > .5) for (const X of c.r.exits) if (X.d === c.d && (X.s - c.s) * c.d > 0 && (X.s - c.s) * c.d < c.v * dt * 1.5 + .1 && hash2(i, X.s | 0) > .45) { c.r = X.r; c.d = X.r.ow; c.s = c.d > 0 ? 0 : X.r.len; c.vm = 9; break; }
-    if (c.r.c === 0 && !c.r.ramp && (c.mt = (c.mt || 0) - dt) < 0) { c.mt = .7; const t = nearTrack(c.x, c.z, 11); c.md = t && t.d < 9 && Math.abs(LN[t.id].y(t.s) - (c.y || 0)) < 3 ? 1 : 0; } const lane = c.md ? 5.45 + (i % 2) * 1.2 : laneOf(c.r, i), side = oneWay(c.r) ? lane : c.d * lane; let go = c.vm;
+    if (c.r.c === 0 && !c.r.ramp && (c.mt = (c.mt || 0) - dt) < 0) { c.mt = .7; const t = nearTrack(c.x, c.z, 11); c.md = t && t.d < 9 && Math.abs(LN[t.id].y(t.s) - (c.y || 0)) < 3 ? 1 : 0; } const lane = c.md ? 5.45 + (i % 2) * 1.2 : laneOf(c.r, i), side = oneWay(c.r) ? lane : c.d * (lane + (c.pull || 0)); let go = c.vm;
     const an = c.a === undefined || c.nw ? c.r.ang(c.s) + (c.d < 0 ? Math.PI : 0) : c.a, fx = Math.sin(an), fz = Math.cos(an), ah = (x, z, w) => { const u = (x - c.x) * fx + (z - c.z) * fz, v = Math.abs((x - c.x) * fz - (z - c.z) * fx); return u > 0 && u < 14 && v < w ? u : 99; };
     if (Math.abs(py - (c.y || 0)) < 3) { const u = ah(P.x, P.z, 1.7); if (u < 99) { go = Math.max(0, (u - 3.8 - c.L6) * 1.6); if (u < 5 + c.L6 && c.v > 1 && Math.random() < dt * 1.6) Snd.play('honk'); } } if (!Game.veh && c.v < 3 && Math.abs(P.x - c.x) < 5 && Math.abs(P.z - c.z) < 5 && Math.abs(py - (c.y || 0)) < 3 && Math.hypot(P.x - c.x, P.z - c.z) < 4.2) { c.wt = (c.wt || 0) + dt; if (c.wt < 7) go = 0; } else if (c.wt) c.wt = Math.max(0, c.wt - dt * .5); /* a driver who stopped for you waits a moment */
     go = Corner.speed(c, RightOfWay.speed(c, go, an, dt));
     if (typeof BusForce !== 'undefined') go = BusForce.give(c, go, an); // room for a bus to turn
+    if (typeof Sirens !== 'undefined') go = Sirens.give(c, go, an, lane, dt); // and for the police
     if (Around.busWithin(c.x, c.z, 34)) for (let reach = 3; reach < 17; reach += 2) if (streetBusAt(c.x + fx * reach, c.z + fz * reach, c.y, 1)) { go = Math.min(go, RightOfWay.brake(reach - 4.4 - c.L6)); break; }
-    let foot = 99; for (const p of Around.crossing) if (Math.abs((p.y || 0) - (c.y || 0)) < 2 && Math.abs(p.x - c.x) < 16 && Math.abs(p.z - c.z) < 16) { /* where they are, and where they will be in a second */ const w = p.r && !p.cross ? 1.1 * (p.gv || 0) : 0; foot = Math.min(foot, ah(p.x, p.z, 1.6), ah(p.x + Math.sin(p.a) * w, p.z + Math.cos(p.a) * w, 1.5)); }
+    let foot = 99; for (const p of Around.crossing) if (!p.dare /* nobody sees them coming */ && Math.abs((p.y || 0) - (c.y || 0)) < 2 && Math.abs(p.x - c.x) < 16 && Math.abs(p.z - c.z) < 16) { /* where they are, and where they will be in a second */ const w = p.r && !p.cross ? 1.1 * (p.gv || 0) : 0; foot = Math.min(foot, ah(p.x, p.z, 1.6), ah(p.x + Math.sin(p.a) * w, p.z + Math.cos(p.a) * w, 1.5)); }
     /* a driver who has waited a while for someone who isn't getting out of the way rolls on at walking pace */
     if (foot < 14) { c.wp = c.v < .3 ? (c.wp || 0) + dt : c.wp || 0; go = Math.min(go, c.wp > 4 ? 1.5 : RightOfWay.brake(foot - 3.6 - c.L6)); } else c.wp = 0;
     /* asked to make room, by a bus or by a car nose to nose with this one */
@@ -235,6 +237,7 @@ function updatePeds(step, P, vehV) {
     if (p.rag) continue; /* knocked over: the body in sandbox.js has them */
     if (p.r) { const hid = !inView(p.x, p.z, 5) && Math.abs(p.x - P.x) + Math.abs(p.z - P.z) > 18; p.lag = (p.lag || 0) + step; if (hid && (beat + p.k) % 3 && p.lag < .15) continue; dt = Math.min(p.lag, .2); p.lag = 0; } else dt = step;
     if (Net.id && p.k >= 12) { if (p.r) hidePed(p); continue; } /* a room knows twelve of each */
+    if (p.act && p.r && p.act(p, dt)) continue; // in the middle of something (street-drama.js)
     if (p.trip && p.r && Transfers.move(p,dt)) continue;
     if (!p.r) {
       if (live >= Peds.want || births > 7) continue; births++; for (let k = 0; k < 4 && !p.r; k++) { const a = Math.random() * TAU, q = rnd(p.x > 9e5 && !Peds.seen ? 10 : 24, 78), f = LocalRouting.nearest(P.x + Math.cos(a) * q, P.z + Math.sin(a) * q, 20,true); if (!f || !f.r.c || f.r.bfb || f.r.xt || f.r.len < 16) continue; const sd = Math.random() < .5 ? 1 : -1, o = f.r.kind?.32:rnd(.7, 1.9), c = f.r.pos(f.s, sd * (f.r.kind==="walk"?.26:f.r.w + o)), d = Math.hypot(c.x - P.x, c.z - P.z); const road=f.r, station=f.s;
@@ -247,7 +250,7 @@ function updatePeds(step, P, vehV) {
     if (p.flee > 0) { p.fl = Math.max(p.fl, .5); if ((p.flee -= dt) <= 0) p.out = 1; } // running from a takeover, and gone at the end of it
     let sp = p.st ? 0 : p.sp; if (d < 2.4 && vehV > 3 && !p.fl) { p.fl = 1.6; Peds.say = Math.random() < .6 ? pick(YO) : 0; } if (p.fl > 0) { p.fl -= dt; sp = 4; p.o = damp(p.o, 2.2, 4, dt); }
     /* wait at the kerb for the light, or for a gap where there is none */
-    if (p.go > 0) p.go -= dt; // let across
+    if (p.go > 0) { if ((p.go -= dt) <= 0) p.dare = 0; } // let across
     else if (!p.cross && !p.st && !(p.fl > 0) && (p.look = (p.look || 0) - dt) < 0) {
       p.look = .1 + Math.random() * .06;
       const k = kerbAhead(p, sp * (dt + .16) * 1.2);
@@ -256,10 +259,11 @@ function updatePeds(step, P, vehV) {
     if (p.cross) {
       const c = p.cross; c.t += dt;
       if (p.fl > 0) p.cross = null;
+      else if (typeof Dare !== 'undefined' && Dare.go(p, c, dt)) p.cross = null;
       else if ((c.ck -= dt) < 0) { c.ck = .25 + Math.random() * .2; /* a wide street needs a brisk step to be over before the light changes */ const pace = clamp(c.len / 12, p.sp, 1.9); if (RightOfWay.walk(c.x, c.z, p.y, c.a, c.w, c.t, c.len / pace)) { p.cross = null; p.go = c.len / pace + .5; p.pace = pace; } }
       if (p.cross) { if (d > 88 || p.out) { p.out = 1; } p.gv = damp(p.gv || 0, 0, 10, dt); p.a += clamp(angDiff(p.a, Math.atan2(c.x - p.x, c.z - p.z)), -4 * dt, 4 * dt); drawStreetPed(p); continue; }
     }
-    if (p.go > 0 && !(p.fl > 0)) sp = Math.max(sp, p.pace);
+    if (p.go > 0 && !(p.fl > 0)) sp = p.dare ? Dare.pace(p) : Math.max(sp, p.pace);
     if (p.way) BusForce.follow(p); // on the way home from a takeover
     if (!p.joining) {
       p.s += p.d * sp * dt;
@@ -285,12 +289,12 @@ function updatePeds(step, P, vehV) {
   showStreetPools();
 }
 function drawStreetPed(p) {
-  _e.set(0, p.a, 0); _q.setFromEuler(_e); _m.compose(_p.set(p.x, p.y + .04, p.z), _q, _s.setScalar(p.sc)); const h = Math.hypot(p.x - EYE.p.x, p.z - EYE.p.z) < Peds.close ? 0 : 1; if (h !== p.h) { p.L[1 - h].setMatrixAt(p.k, NOCAR); p.h = h; } const m = p.L[h], A = m.userData.full, j = p.k * 3; m.setMatrixAt(p.k, _m); A[j] = p.ph; A[j + 1] = Math.min(1.7, p.gv); A[j + 2] = clamp(p.f);
+  _e.set(0, p.a, 0); _q.setFromEuler(_e); _m.compose(_p.set(p.x, p.y + .04, p.z), _q, _s.setScalar(p.sc)); const h = Math.hypot(p.x - EYE.p.x, p.z - EYE.p.z) < Peds.close ? 0 : 1; if (h !== p.h) { p.L[1 - h].setMatrixAt(p.k, NOCAR); p.h = h; } const m = p.L[h], A = m.userData.full, j = p.k * 3; m.setMatrixAt(p.k, _m); A[j] = p.ph; A[j + 1] = p.trip?.sit && p.trip.waiting || p.gv > 3 ? -1 : p.armed ? p.armed(p) : Math.min(1.7, p.gv); /* below 0: sitting */ A[j + 2] = clamp(p.f);
 }
 function showStreetPools() {
   for (const L of Peds.m) for (const m of L) packPool(m, m.userData.ph, m.userData.full, 3);
   for (const k in Cars.k) for (const m of Cars.k[k]) packPool(m, m.userData.fd, m.userData.full, 1);
   Peds.close = nearest(Peds.a, 14, 24); Cars.close = nearest(Cars.a, 14, 46);
 }
-function hidePed(p) { p.trip=null; p.way=null; p.stay=0; p.flee=0; p.alighted=false; p.r = null; p.x = 1e6; p.out = 0; p.f = 0; p.h = -1; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } }
+function hidePed(p) { p.trip=null; p.act=null; p.armed=null; p.dare=0; p.way=null; p.stay=0; p.flee=0; p.alighted=false; p.r = null; p.x = 1e6; p.out = 0; p.f = 0; p.h = -1; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } }
 
