@@ -66,7 +66,7 @@ const RoomTraffic = {
     if(!m.followers || now-this.sent<200 || Net.congested()) return;
     const rows=[], round=n=>Math.round(n*100)/100;
     for(const c of Cars.a) {
-      if(!c.r || c.f<=0 || !RoomPlay.near(c.x,c.y,c.z,255)) continue;
+      if(c.i>=40 || !c.r || c.f<=0 || !RoomPlay.near(c.x,c.y,c.z,255)) continue;
       if(!c.roomSerial) c.roomSerial=this.serial=this.serial%2147483647+1;
       const row=[c.i,c.roomSerial,round(c.x),round(c.y),round(c.z),round(c.a%TAU),
         round(c.pitch||0),round(clamp(c.v,0,60)),this.color(c),round(c.f),Math.round(clamp(c.hp??100,0,100))];

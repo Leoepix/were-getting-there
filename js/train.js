@@ -70,8 +70,21 @@ function placeCar(o, l, s, dir) {
 }
 const LINESAY = { L: ['Yo, you seen the Love Letter murals? Out past 46th. Got me every time.', 'If the doors don’t close, it’s ’cause somebody’s holdin’ ’em. It’s always somebody.', '95’s a parkin’ lot. Look at ’em. LOOK at ’em.', '11th Street’s closed for renovations. Don’t even think about it.'], B: ['Subway to the game! GO BIRDS!', 'Up at Erie they got a cheesesteak that’ll change your whole personality.', 'They paint them tunnel murals so you know what’s above ya.', 'I once caught a ghost train at Ridge Spur. True story.'], G: ['This trolley’s older than me, hon, and she looks better.', 'Somebody double-parked. SOMEBODY’S ALWAYS DOUBLE-PARKED.', 'Zoo balloon’s up! That’s how you know it’s a good day.', 'Watch the river when we cross — Boathouse Row’s just down there.'], P: ['Sit up front goin’ over the bridge. Trust me on that one.', 'They found a whole dinosaur in Haddonfield. A DINOSAUR.', 'I’m goin’ down the shore. Lindenwold, then the Jersey train.', 'Somethin’ with wings been followin’ this train. Don’t look up.'], M: ['Third-rail interurban, baby. They don’t make ’em like this no more.', 'You ain’t lived till you ate a zep in Norristown.', 'Bridge at the end’s the best part. Way up over the Schuylkill.', 'Leaves on the track. Every. Single. October.'] };
 const SAY = ['Whole city’s one big jawn, ya know?', 'You gettin’ them stamps? My cousin tried that. Got as far as Girard.', 'Them cone-head things? Work for somebody. Won’t say who. Hit ’em wit’ a pretzel.', 'Honk if you love — nah. NO honking on the train.', 'I’m not lost. I’m takin’ the scenic route.', 'Pretzels heal ya, but they also fly real good.', 'Water ice freezes ’em solid. Science.', 'Go Birds.', 'It’s “wooder.” Say it right.', 'You take the train, you get to look at stuff. That’s the whole deal.', 'My knee says it’s gonna snow.', 'Used to be a token cost less than a soda. Now what’s a soda cost?', 'Press C, take a picture. It’ll last longer.', 'You hungry? You look hungry. Everybody on this train is hungry.', 'I seen a guy eat a whole rotisserie chicken on this line. Every day.', 'Youse goin’ to the Harbor? Get the crab fries.'];
-function fillRiders(T, n) {
-  T.riders.forEach(r => disposeTree(r.m)); T.riders = []; const slots = []; const D = dim(T.line), hl = D.L / 2; for (const sd of [-1, 1]) for (let z = -hl + 2.6; z < hl - .6; z += .66) if (D.doors.every(d => Math.abs(d - z) > 1)) slots.push([sd, z]); const S = shuffle(slots).slice(0, n); for (const [sd, z] of S) { const stand = Math.random() < .12, m = person({ pose: stand ? 'stand' : 'sit', lod: T.car.parts.led && Math.abs(z) < hl ? 0 : 1 }); m.position.set(sd * (stand ? .82 : 1.12), 0, z); m.rotation.y = -sd * Math.PI / 2 + rnd(-.2, .2); T.car.root.add(m); T.riders.push({ m, line: pick(Math.random() < .55 && LINESAY[T.line.id] || SAY), y0: m.rotation.y, stand }); }
+function fillRiders(T,n,keep=0) {
+  // Remove only riders who leave. Everyone else keeps their seat and outfit.
+  const D=dim(T.line), hl=D.L/2, slots=[];
+  T.riders=shuffle(T.riders);
+  for (const r of T.riders.splice(Math.min(n,keep))) disposeTree(r.m);
+  for (const sd of [-1,1]) for (let z=-hl+2.6; z<hl-.6; z+=.66) {
+    if (D.doors.every(d=>Math.abs(d-z)>1) && !T.riders.some(r=>r.slot===sd && Math.abs(r.m.position.z-z)<.5)) slots.push([sd,z]);
+  }
+  for (const [sd,z] of shuffle(slots).slice(0,n-T.riders.length)) {
+    const stand=Math.random()<.12, m=person({pose:stand?'stand':'sit',lod:T.car.parts.led && Math.abs(z)<hl?0:1});
+    m.position.set(sd*(stand?.82:1.12),0,z);
+    m.rotation.y=-sd*Math.PI/2+rnd(-.2,.2);
+    T.car.root.add(m);
+    T.riders.push({m,slot:sd,line:pick(Math.random()<.55 && LINESAY[T.line.id] || SAY),y0:m.rotation.y,stand});
+  }
 }
 /* the shaped end of a skytrain or bullet train (modelled in Blender), front or back */
 function noseMesh(l, z, back) { const M = new Merge(), c = l.car, P = [[c.stripe], ['#1a2430', .1], [c.shell], ['#2b2d31'], ['#9aa3a8'], ['#fff4d8', back ? 0 : 7], ['#ff3020', back ? 5 : 1], ['#ffd9a0', 2]]; if (back) { P[5] = ['#ff3020', 5]; } M.add('nose_' + l.kind, 0, 0, z, 1, 1, 1, back ? 0 : Math.PI, s => P[s] || P[2]); const m = M.mesh(MAT.shiny); m.userData.nose = 1; return m; }
@@ -134,7 +147,12 @@ function busBlock(l,s,dir,self){
 }
 function busClear(l,s,dir,self){return !busBlock(l,s,dir,self);}
 function busAdvance(T,delta){
-  T.by=busBlock(T.line,T.s+delta,T.dir,T);if(T.by){T.v=0;return false;}
+  // Sweep the same oriented body through turns and long simulation steps.
+  const steps=Math.max(1,Math.ceil(Math.abs(delta)/.65));
+  for(let i=1;i<=steps;i++){
+    T.by=busBlock(T.line,T.s+delta*i/steps,T.dir,T);
+    if(T.by){T.v=0;return false;}
+  }
   T.s+=delta;return true;
 }
 function setDoors(T, o) { T.doors = o; const u = o * o * (3 - 2 * o); T.cars.forEach(c => c.parts.doors.forEach(d => { const e = d.userData.sx === (T.side || -1) ? u : 0; d.position.z = d.userData.z0 + d.userData.s * e * .62; d.position.x = d.userData.sx * (CAR.W / 2 + e * .07); })); }

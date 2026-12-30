@@ -113,3 +113,10 @@ The Leor and CJ rigs in js/guestModels.js use proportions and outfit details fro
 - Free Library Fishtown: https://libwww.freelibrary.org/locations/fishtown-community-library
 - Head House Books: https://headhousebooks.com/contact-us
 - Buildings and interiors are stylized original game models, not reproductions of real interiors; West Philly Book Nook is fictional. All Friends stories are original in-game fiction. Aircraft are ambient scenery, not a real-time flight simulator.
+
+## Pedestrians, road traffic and bus passenger estimates
+
+- [SEPTA Fall 2025 Stop Summary (Bus)](https://www.arcgis.com/home/item.html?id=1759615aaf08464796ec9b14398ddc97) provides weekday boardings and alightings by direction. Group nearby stops on the same route around retained game stops, preferring matching names. Skip distant branches. Direction follows the end-to-end route axis. Assignment, per-bus occupancy, time-of-day peaks and passenger turnover are estimates. Unmatched lines and directions use variable simulated loads.
+- [DVRPC pedestrian counts, archived ArcGIS copy](https://www.arcgis.com/home/item.html?id=6c477f2d06974fad93f6edd2b16ed26b) supplies annual average daily pedestrians from 2010–2018. [DVRPC Traffic Counts](https://www.arcgis.com/home/item.html?id=2da3cf2a0b2e4b26be975d9857c327e1) supplies annual average daily vehicles from Philadelphia counts through 2020. These historical surveys cover selected locations.
+- [US Census Bureau 2020 tracts](https://tigerweb.geo.census.gov/arcgis/rest/services/Census2020/Tracts_Blocks/MapServer/0) provides Philadelphia County population and land area at tract internal points. The game combines local density with nearby counts on a grid of roughly 333 metres. Cells use the latest available survey year. Areas without coverage retain the prior crowd and car baseline.
+- To regenerate, open the game with the browser rig and run `./j -f flow-stops.js > stops.json` in raw/rig. From the root, run `python3 raw/gen/flow.py raw/rig/stops.json`. Only js/flow-data.js is bundled. Regenerate after changing which stops a route retains.
