@@ -1,6 +1,6 @@
 # Road bridges and highway markings
 
-[HighwayPhase](../js/highway-phase.js) reads the output of [the transport compiler](../raw/rebuild/transport.py). Ground highway paint uses `transit.main`. Elevated roads and their contacts use `transit.way`. The compiler reserves the Vine Street cut and Benjamin Franklin Bridge for the dedicated geometry. Cross streets and I-95 below the Franklin retain their own surfaces. No bridge is inferred from the crossing of two lines alone.
+[HighwayPhase](../js/highway-phase.js) reads the output of [the transport compiler](../raw/rebuild/transport.py). Highways on the ground are `road` ribbons in `transit.way` too; `transit.main` only remains inside the hand-fitted interchanges. Elevated roads and their contacts use `transit.way`. The compiler reserves the Vine Street cut and Benjamin Franklin Bridge for the dedicated geometry. Cross streets and I-95 below the Franklin retain their own surfaces. No bridge is inferred from the crossing of two lines alone.
 
 The compiler supplies width, elevation and accumulated distance in metres. Line paint uses 3.05 m dashes at 12.2 m intervals. Lane count is estimated from deck width. Markings, widths and deck supports are approximations. Ground paint does not create an elevated surface.
 
@@ -28,6 +28,20 @@ outer.py and grade.py edit the generated pages in place. Start again from freshl
 - The survey caught I-95 under reconstruction near Cottman Avenue. The profile there is smoothed through the works.
 
 [Outer](../js/outer.js) draws the land past the limit from USGS elevation and OpenStreetMap water, parks and roads. It is scenery without buildings. Players stop at the limit.
+
+## Shared road surfaces
+
+- [RoadSurface](../js/road-surface.js) holds the one asphalt colour (`ROAD`) and `RoadSurface.Drape`, a small canvas-like API (line, polygon, dash, clip) that cuts pavement and markings to the terrain triangles and lays them 2 cm above. Streets are meshes, not a texture, so their edges stay sharp. Put anything new that lies on a street through it.
+- [lay.py](../raw/rebuild/lay.py) decides both edges of every ribbon from the whole network: widths taper, and the arms of a fork stand side by side. A `way` record is `[a, b, width, bridge, distance, mode, name, tag, [edgeA, edgeB], lines]`, an edge is `[left x, z, right x, z, middle x, z]`, and `lines` 0 leaves out the lane markings.
+- grade.py also grades the terrain to each highway, keeps neighbouring carriageways at two heights from running through each other (`part`), carries highways two tiles past the limit and refines the land there to 4 m (`refine`), eases I-76 onto the river interchange (`meet`), and ends a highway at a portal where it runs under a cover (`mouths`, `under`). `graph.tunnels` shortens tunnels whose ends lie open in the terrain.
+- [lids.py](../raw/rebuild/lids.py) measures the covers over the Vine Street cut in the point cloud, and [vine.py](../raw/rebuild/vine.py) builds the cut from them.
+- [decks.py](../raw/rebuild/decks.py) writes the edges of the hand-made river interchange to map/decks.bin. Run it again after changing a width or a path in interchange.js.
+
+The order is vine.py, decks.py, then grade.py on freshly compiled pages.
+
+[clips.py](../raw/rebuild/clips.py) scans the whole city for roads under terrain, ribbons that overlap, low crossings, steps, loose ends, dips and buildings in the road, in about a minute. On 2026-12-30 it went from 407 to 85 places with terrain over a road (two above 1.1 m; about half are past the city limit, which the first scan left out) and from 34 to 6 with overlapping ribbons. `loose` and `dip` also list many places that are right, such as ramps that end on a street. Look at the picture before changing one.
+
+Known: terrain covers a corner of I-76 at (-6797,-9207); I-76 has a 1.3 m hump at (-5215,-7893); bridges at (2279,-12139) stand 3.8 m over a street; five buildings overlap a road (at the airport it is a real passage under the terminal); highway portals are closed, so nothing can drive through a cover yet.
 
 Run `node raw/rig/ramps.cjs 7` with the server up to walk a sample of the joints both ways.
 

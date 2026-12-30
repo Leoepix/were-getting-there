@@ -3,7 +3,7 @@
    Market and Chestnut include class 17 returns. Covered highway grades
    are inferred between north and south open-air DEM sections. */
 const StationRoads=(()=>{
- const asphalt='#46464b',white='#ecebe0',yellow='#efbc46',stone='#aaa79e',steel='#646d72';
+ const asphalt=ROAD,white='#ecebe0',yellow='#efbc46',stone='#aaa79e',steel='#646d72';
  const sheets=new Map(),batches=new Map(),routes=new Map(),painted=new Set();
  // The three southern interfaces are at distinct GIS nodes. The motorway
  // and on-ramp join the normal section of the next elevated span, including
@@ -28,6 +28,7 @@ const StationRoads=(()=>{
   return points.map(([x,z])=>[z,x]).sort((a,b)=>a[0]-b[0])
  }
  let east,west,rampD,eRamp;
+ const ground=[];
  function center(z){return (profile(z,east)+profile(z,west))/2}
  function inside(x,z){
   return !!east&&z>=first&&z<=last&&x>-1700&&x<-1370&&Math.abs(x-center(z))<19
@@ -132,7 +133,7 @@ const StationRoads=(()=>{
   run(p,opts)
  }
  function prepare(){
-  sheets.clear();batches.clear();routes.clear();painted.clear();
+  ground.length=0;sheets.clear();batches.clear();routes.clear();painted.clear();
   for(const row of Geography.graph.street)routes.set(row[0],row);
   east=path([12913,13209,13208]);west=path([13162,13211,13210,13142]);rampD=path([13166]);eRamp=path([12352]);
   for(const n of [12913,13209,13208,13162,13211,13210,13142,13166,12352,12912,12347,12346,12400])painted.add(n);
@@ -156,7 +157,7 @@ const StationRoads=(()=>{
    const [a,b,w]=section(z),edge=side<0?a-w-.22:Math.max(b+w,z< -308?profile(z,rampD)+2.5:b+w)+.17;
    return [edge,low(z),z]
   };
-  for(let z=-484;z< -64;z+=2){
+  for(let z=-500;z< -64;z+=2){
    const a=sidewall(z,-1),b=sidewall(z+2,-1),c=sidewall(z,1),d=sidewall(z+2,1);
    const records=batch(center(z),z),lift=([x,y,z],h)=>[x,h,z];
    const hi=upper(z)-.65,hj=upper(z+2)-.65;
@@ -168,9 +169,11 @@ const StationRoads=(()=>{
    }
   }
   // The lid carries N/S Schuylkill Avenue across the covered highway.
-  longitudinal(-484,-64,z=>{
-   const c=center(z),right=profile(z,[[-484,13],[-435,14],[-340,13],[-285,12],[-185,10],[-145,11],[-64,14]]);
-   return [c+(right-19)/2,upper(z)-.055,(right+19)/2]
+  // Its open end runs from (-1478,-505) to (-1416,-496) in the 2022 survey,
+  // not square to the lanes.
+  longitudinal(-499,-64,z=>{
+   const c=center(z),right=profile(z,[[-500,16],[-484,13],[-435,14],[-340,13],[-285,12],[-185,10],[-145,11],[-64,14]]);
+   return [c+(right-19)/2,upper(z)-.055,(right+19)/2,2.7*(1-smooth(-499,-475,z))]
   },{plain:true,color:'#bcb6aa',guard:(x,h,z)=>z< -371||z> -331&&z< -258||z> -229&&z< -100?1:false});
   const avenue=path([12911,12899,12314,13304,13305,12313]);
   longitudinal(-463.18,82.41,z=>[profile(z,avenue),upper(z),z< -240?7.8:6.9],{
@@ -178,25 +181,37 @@ const StationRoads=(()=>{
    guard:(x,h,z)=>z> -60&&z<65?true:false
   });
   const spur=path([13306]);
-  longitudinal(-171.04,-76.68,z=>[profile(z,spur),upper(z)+.009,3.35],{plain:true});
+  longitudinal(-171.04,-76.68,z=>[profile(z,spur),upper(z)+.009,3.35],{lanes:true,paint:(x,h,z)=>z> -158&&z< -92});
   const hRamp=path([12912]),aRamp=path([12347]),bRamp=path([12346]);
   longitudinal(first,-463.18,z=>[profile(z,hRamp),upper(z),2.5],{guard:(x,y,z)=>z< -478&&z>-608});
   longitudinal(first,-497.59,z=>[profile(z,eRamp),rampE(z),2.5],{guard:(x,y,z)=>z< -509&&z> -590});
   longitudinal(-76.68,65.93,z=>[profile(z,aRamp),lerp(upper(-76.68),low(65.93),smooth(-76.68,65.93,z)),2.55],{guard:(x,y,z)=>z<24&&z>-60});
   longitudinal(82.41,out.onramp.z,z=>southern(z,[profile(z,bRamp),lerp(13.15,out.onramp.h,(z-82.41)/(out.onramp.z-82.41)),2.6],out.onramp,93),{guard:(x,y,z)=>z>98});
   function cross(ids,a,b,w,profileY,opts={}){
-   const line=ids.flatMap(n=>routes.get(n)[6]).sort((p,q)=>p[0]-q[0]);
+   let line=ids.flatMap(n=>routes.get(n)[6]).sort((p,q)=>p[0]-q[0]);
+   // The centerline turns into the avenue. The deck itself runs straight on.
+   if(opts.square){
+    const far=line.filter(p=>p[0]>=opts.square),[p,q]=[far[0],far.at(-1)],k=(q[1]-p[1])/(q[0]-p[0]);
+    line=[[a,p[1]+(a-p[0])*k],...far]
+   }
    const n=Math.ceil((b-a)/2),points=[];
    for(let i=0;i<=n;i++){
-    const x=lerp(a,b,i/n),z=profile(x,line),y=profile(x,profileY);
-    points.push([x,y,z,0,w])
+    const x=lerp(a,b,i/n),z=profile(x,line)+(opts.shift||0)*smooth(b,b-18,x);
+    // Lie just clear of the lid and the avenue wherever this crosses them.
+    const y=opts.over?lerp(profile(x,profileY),upper(z)+opts.over[2],1-smooth(...opts.over.slice(0,2),x)):profile(x,profileY);
+    // A road that bends keeps its width square to its own direction.
+    const half=typeof w==='function'?w(x):w,l=x-6,r=Math.min(b,x+6),turn=opts.bend?Math.atan2(profile(r,line)-profile(l,line),r-l):0;
+    points.push([x,opts.rise?Math.max(y,x> -1484?upper(z)+.03:-9):y,z,-Math.sin(turn)*half,Math.cos(turn)*half])
    }
+   if(opts.rise)ground.push(...points);
    run(points,{lanes:true,girder:true,curb:1.45,guard:(x,h,z)=>x>opts.bank&&x<b-25,paint:(x,h,z)=>x>opts.bank-8,
     support:(x,z,s,L)=>x>opts.bank+16&&x<b-46&&Math.floor(s/48)!==Math.floor((s+L)/48),...opts})
   }
-  cross([12351,13041],-1621.12,-1431.28,5.55,[[-1621,11.27],[-1492,11.63],[-1431,11.48]],{bank:-1438,plain:true});
-  cross([13216,13217],-1457.34,-1270,4.33,[[-1457.34,11.58],[-1390,11.74],[-1320,12.15],[-1270,12.38]],{bank:-1438,curb:1.15,lanes:false,guard:x=>x> -1443&&x< -1305?-1:false});
-  cross([13218,13219],-1469.03,-1270,4.33,[[-1469,11.77],[-1391,11.74],[-1320,12.12],[-1270,12.31]],{bank:-1438,curb:1.15,lanes:false,guard:x=>x> -1443&&x< -1305?1:false});
+  cross([12351,13041],-1621.12,-1431.28,5.55,[[-1621,11.27],[-1492,11.63],[-1431,11.48]],{bank:-1438,rise:1,bend:1,paint:x=>x> -1604&&x< -1445});
+  // One deck carries both directions of the boulevard, 28 m wide in the
+  // survey, and it meets the avenue at full width.
+  cross([13216,13217],-1457,-1270,z=>lerp(7.2,4.33,smooth(-1292,-1272,z)),[[-1457.34,11.58],[-1390,11.74],[-1320,12.15],[-1270,12.38]],{bank:-1438,curb:1.15,square:-1436,shift:-2.2,over:[-1445,-1425,-.012],paint:x=>x> -1438,guard:x=>x> -1432&&x< -1305?-1:false});
+  cross([13218,13219],-1468,-1270,z=>lerp(7.8,4.33,smooth(-1292,-1272,z)),[[-1469,11.77],[-1391,11.74],[-1320,12.12],[-1270,12.31]],{bank:-1438,curb:1.15,square:-1436,shift:3,over:[-1445,-1425,-.012],paint:x=>x> -1438,guard:x=>x> -1432&&x< -1305?1:false});
   cross([12082,13220,13221],-1650,-1310,11,[[-1650,11.25],[-1567,11.39],[-1504,11.68],[-1426,11.57],[-1353,11.38],[-1310,10.63]],{bank:-1474,curb:2.3});
   cross([12136,12381,13212,13213],-1660,-1286,8.2,[[-1660,12.16],[-1564,12.88],[-1480,13.2],[-1410,12.18],[-1370,11.26],[-1286,8.88]],{bank:-1528});
   cross([12311,13226,13227],-1682,-1320,8.2,[[-1682,13.6],[-1638,13.15],[-1548,13.22],[-1450,12.1],[-1424,11.92],[-1320,9.68]],{bank:-1595});
@@ -222,13 +237,18 @@ const StationRoads=(()=>{
    }
    D.transit.way=D.transit.way.filter(keep);D.transit.main=D.transit.main.filter(keep)
   }
+  // The street that leads here from the yards lies on the terrain, not in it.
+  for(const [X,y,Z,,w] of ground)for(let i=Math.ceil((X-x-w-4)/4);i<=(X-x+w+4)/4;i++)for(let j=Math.ceil((Z-z-w-4)/4);j<=(Z-z+w+4)/4;j++){
+   if(i<0||j<0||i>32||j>32||Math.hypot(x+i*4-X,z+j*4-Z)>w+4)continue;
+   const k=j*33+i,h=Math.round((y-.14)*100);if(D.h[k]>h&&D.h[k]-h<400)D.h[k]=h
+  }
   for(let j=0;j<=32;j++){
    const Z=z+j*4;if(Z<first||Z>last+12)continue;
    const [a,b,w]=section(Z),left=a-w-4,right=Math.max(b+w,Z<-309?profile(Z,rampD)+2.5:b+w)+4;
    for(let i=0;i<=32;i++){
     const X=x+i*4,k=j*33+i;
     if(Z< -497&&Math.abs(X-profile(Z,eRamp))<6.5)D.h[k]=Math.min(D.h[k],Math.round(100*(rampE(Z)-.19)));
-    if(Z>=-484&&Z<=-64&&X>=right&&X<b+36){
+    if(Z>=-500&&Z<=-64&&X>=right&&X<b+36){
      // Below the covered street, discard DEM returns from the upper deck
      // at the shoreline. Keep the bank below the visible fascia.
      const taper=1-smooth(right,right+10,X);
