@@ -25,8 +25,9 @@ const Greenways = {
           // Use the same deck height for the visible planks and the rider.
           if (isWater(x,z) && !overCut(x,z)) {
             segment.deck = Math.max(terr(x,z),waterY(x,z)+.18);
-            for (let u=Math.floor((x-4)/8);u<=Math.floor((x+4)/8);u++)
-              for (let v=Math.floor((z-4)/8);v<=Math.floor((z+4)/8);v++) {
+            const xs = [a.x,b.x,c.x,d.x], zs = [a.z,b.z,c.z,d.z];
+            for (let u=Math.floor(Math.min(...xs)/8);u<=Math.floor(Math.max(...xs)/8);u++)
+              for (let v=Math.floor(Math.min(...zs)/8);v<=Math.floor(Math.max(...zs)/8);v++) {
                 const cell = tkey(u,v);
                 if (!this.crossings.has(cell)) this.crossings.set(cell,[]);
                 this.crossings.get(cell).push(segment);
@@ -115,12 +116,16 @@ const Greenways = {
     const cell = this.crossings.get(tkey(Math.floor(x/8),Math.floor(z/8)));
     if (!cell) return -1000;
     let floor = -1000;
+    // Match the two triangles of the deck, including the mitred ends.
+    // An unsigned distance from the first edge also catches water behind it.
+    const side = (p,q) => (q.x-p.x)*(z-p.z)-(q.z-p.z)*(x-p.x);
+    const inside = (a,b,c) => {
+      const ab=side(a,b), bc=side(b,c), ca=side(c,a);
+      if (Math.abs(ab+bc+ca)<1e-8) return false;
+      return Math.min(ab,bc,ca)>=-1e-7 || Math.max(ab,bc,ca)<=1e-7;
+    };
     for (const {a,b,c,d,deck} of cell) {
-      const dx = b.x-a.x, dz = b.z-a.z, length = Math.hypot(dx,dz);
-      const along = Math.abs((x-a.x)*dz-(z-a.z)*dx)/length;
-      const across = ((x-a.x)*dx+(z-a.z)*dz)/length;
-      if (across >= -.14 && across <= length+.14 && along <= Math.hypot(c.x+d.x-a.x-b.x,c.z+d.z-a.z-b.z)/2+.35)
-        floor = Math.max(floor,deck);
+      if (inside(a,c,d) || inside(a,d,b)) floor=Math.max(floor,deck);
     }
     return floor;
   },

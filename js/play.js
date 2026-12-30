@@ -35,7 +35,17 @@ const Hail = {
   pole(s, d) { return s.sp && s.sp[d < 0 ? 1 : 0] || s; },
   dock(s, d) {
     const l = s.line, p = this.pole(s,d);
-    if (l.kind !== 'bus' && l.kind !== 'tless') return s.s;
+    // Streetcars still use the centre of the car at a relocated kerb.
+    if (l.kind !== 'bus' && l.kind !== 'tless') {
+      const v = V3(), near = u => { l.pos(u,0,v); return Math.hypot(v.x-p.x,v.z-p.z); };
+      let mark = s.s, distance = near(mark);
+      for (let u=Math.max(0,s.s-60); u<=Math.min(l.len,s.s+60); u+=2) {
+        const e = near(u);
+        if (e < distance) { distance=e; mark=u; }
+      }
+      const next = l.st[s.i+d];
+      return Math.abs(mark-s.s)<10 || next && (next.s-mark)*d<40 ? s.s : mark;
+    }
     const key = d > 0 ? 'forwardDock' : 'reverseDock';
     const old = s[key];
     if (old && old.x === p.x && old.z === p.z && old.s === s.s) return old.target;
@@ -47,19 +57,26 @@ const Hail = {
     let target = s.s, best = Infinity, miss = Infinity;
     // Match placeCar's two axle samples. On a bend the bumper swings
     // away from the route centreline, so score its actual longitudinal error.
-    for (let u=lo; u<=hi; u+=.5) {
+    const consider = (u, fine) => {
       const a = u+4*d, b = u-4*d;
       l.pos(a,d*l.off(a),front);
       l.pos(b,d*l.off(b),rear);
       const dx = front.x-rear.x, dz = front.z-rear.z;
       const length = Math.hypot(dx,dz);
-      if (!length) continue;
+      if (!length) return;
       const x = p.x-(front.x+rear.x)/2, z = p.z-(front.z+rear.z)/2;
-      const along = (x*dx+z*dz)/length-half;
+      // On a hill only the horizontal projection of the nose reaches the pole.
+      const rise = fine && l.y ? l.y(a)-l.y(b) : 0;
+      const along = (x*dx+z*dz)/length-half*length/Math.hypot(length,rise);
       const across = (x*dz-z*dx)/length;
-      const score = 4*along*along + across*across + Math.abs(u-s.s)*.01;
+      const score = 12*along*along + across*across + Math.abs(u-s.s)*.01;
       if (score < best) { target = u; best = score; miss = Math.abs(along); }
-    }
+    };
+    for (let u=lo; u<hi; u+=.5) consider(u,false);
+    consider(hi,false);
+    const centre = target;
+    best = Infinity;
+    for (let i=-10; i<=10; i++) consider(clamp(centre+i*.05,lo,hi),true);
     s[key] = {x:p.x,z:p.z,s:s.s,target,miss};
     return target;
   },

@@ -94,3 +94,18 @@ test('a departure behind the route origin gets a reachable pole without moving t
   assert.equal(k.run('origin.twin'),null);
   assert(k.run('Math.abs(Hail.dock(origin,1)+6.25-origin.sp[0].x)<.5'));
 });
+
+test('a sloped approach aligns the projected bumper in either direction',()=>{
+  const k=corner(1);
+  k.run('LN[0].y=s=>.3*s');
+  for(const dir of [1,-1]){
+    const centre=k.run('Hail.dock(LN[0].st[1],'+dir+')');
+    assert(Math.abs(centre+dir*6.25/Math.hypot(1,.3)-200)<.03);
+  }
+});
+
+test('a relocated streetcar pole retains the centre stop mark',()=>{
+  const k=corner(1);
+  k.run("LN[0].kind='tram'; LN[0].st[1].sp[0].x=224");
+  assert.equal(k.run('Hail.dock(LN[0].st[1],1)'),224);
+});

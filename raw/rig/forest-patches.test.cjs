@@ -36,3 +36,14 @@ test('contraflow follows the street direction even when its game road runs backw
   assert.equal(paths.lane(r,5,1).contra,true);
   assert.equal(paths.lane(r,5,-1),undefined);
 });
+
+test('crossing collision ends at the visible planks on both sides of a bend',()=>{
+  const context=vm.createContext({tkey:()=>0});
+  const code=fs.readFileSync(require('node:path').join(__dirname,'../../js/greenways.js'),'utf8');
+  const paths=vm.runInContext(code+'\nGreenways',context);
+  paths.crossings.set(0,[{a:{x:0,z:0},b:{x:2,z:0},c:{x:0,z:2},d:{x:3,z:3},deck:4}]);
+  assert.equal(paths.deckY(1,1),4);
+  assert.equal(paths.deckY(2.5,2.5),4);
+  assert.equal(paths.deckY(1,-1),-1000);
+  assert.equal(paths.deckY(.1,2.4),-1000);
+});
