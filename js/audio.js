@@ -3,7 +3,10 @@
 const Snd = {
   ctx: null, on: true, musicVol: .5, sfxVol: .8, voice: true, style: 'L', combat: false, quiet: false,
   samples: {},
+  /* The recordings in audio/sfx have no listed source yet, so the built-in sounds play. Set to true once SOURCES.md names it. */
+  recordings: false,
   async loadSample(name) {
+    if (!this.recordings) return;
     try {
       const response = await fetch('audio/sfx/' + name + (name === 'headshot' ? '.mp3' : '.wav'));
       if (!response.ok) throw new Error(response.status);
