@@ -4,6 +4,7 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Driving a bus pays $1 to $10 more at every stop, on top of the fares.
 - One person in a hundred who comes to a curb while the cars have green walks out anyway. Drivers don't see them, and it ends badly.
 - People sit down at bus stops, three to a bench, and stay there until their bus is in. Stops without a shelter get a bench where there is room for one.
 - Every five minutes on the street there is a 30% chance that somebody pulls a knife on somebody else. Usually they stab one person and run, sometimes they go on for up to ten. Get close and they come after you too. Stopping them is not a crime.

@@ -187,7 +187,7 @@ const StreetLights={
     this.nearby(x,z,s=>{
       const wide=4.4+Math.min(4,s.spread);
       if(this.first(s,last.x,last.z,u,w,wide)>0 && this.first(s,x,z,u,w,wide)<=0 && Math.hypot(x-last.x,z-last.z)<4 && !v.red && this.red(a,U.time.value,s)){
-        v.red=true; UI.toast('Red light','25% off the next stop’s fares.',2);
+        v.red=true; UI.toast('Red light','25% off your pay at the next stop.',2);
       }
     });
   },
@@ -652,3 +652,5 @@ function driverFare(line,on,red,random=Math.random){
   for(let i=0;i<on;i++)if(random()<chance)paid++;
   return {paid,cents:Math.round(paid*10*(red?.75:1))};
 }
+// On top of the fares, the driver earns $1 to $10 at every stop.
+function driverPay(red,random=Math.random){return Math.round((1+Math.floor(random()*10))*100*(red?.75:1));}

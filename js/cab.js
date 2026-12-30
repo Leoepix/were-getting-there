@@ -58,12 +58,12 @@ const Bus = {
       Flow.exchange(T,v.run.st);
       const {on,off}=T.turnover||{on:0,off:0};
       const {paid,cents}=driverFare(T.line,on,v.red);
-      const S=G.save;
-      S.cash=(Math.round(S.cash*100)+cents)/100;
+      const S=G.save,total=cents+driverPay(v.red);
+      S.cash=(Math.round(S.cash*100)+total)/100;
       S.stats.fareCents=(S.stats.fareCents||0)+cents;
       S.stats.boardings=(S.stats.boardings||0)+on;
-      UI.hud(); UI.toast('+$'+(cents/100).toFixed(2),on+' on · '+off+' off · '+paid+' paid'+(v.red?' · red light −25%':''),3);
-      this.till(paid,cents);
+      UI.hud(); UI.toast('+$'+(total/100).toFixed(2),on+' on · '+off+' off · '+paid+' paid'+(v.red?' · red light −25%':''),3);
+      this.till(paid,total);
       v.red=false; v.dw=clamp(3.2+.5*Math.max(on,off),4.2,9);
       Snd.play('open'); Snd.play('chime');
     }
