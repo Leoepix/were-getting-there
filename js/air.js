@@ -33,12 +33,22 @@ const Air = {
   },
   /* tall things that stand still: [x, z, reach, top, name] */
   tall() {
-    if (this.T) return this.T; const T = this.T = PHL.fit.map(b => [b.o[0], b.o[1], Math.hypot(b.o[2], b.o[3]) * .85, terr(b.o[0], b.o[1]) + b.h, b.n || 'A tower']); for (const [la, lo, h] of TOWERS) { const [x, z] = geoXZ(la, lo); T.push([x, z, 9, terr(x, z) + h * .3, 'A skyscraper']); } T.push([0, 0, 20, terr(0, 0) + 50, 'City Hall']); for (const [la, lo, w, d] of LSITE) { const [x, z] = geoXZ(la, lo); T.push([x, z, Math.min(40, Math.hypot(w, d) * .8), terr(x, z) + 16, 'A landmark']); } for (const P of PLACES) T.push([P.x - Math.sin(P.ry) * P.d / 2, P.z - Math.cos(P.ry) * P.d / 2, Math.hypot(P.w, P.d) / 2, terr(P.x, P.z) + 9, P.h ? P.h.name : P.name || 'A building']);
+    if (this.T) return this.T; const T = this.T = PHL.fit.map(b => [b.o[0], b.o[1], Math.hypot(b.o[2], b.o[3]) * .85, terr(b.o[0], b.o[1]) + b.h, b.n || 'A tower']); if (CityScale.metric) {
+      T.push([7.16, -42.7, 20, terr(7.16,-42.7) + 167.03, 'City Hall']);
+    } else {
+      for (const [la, lo, h] of TOWERS) { const [x, z] = geoXZ(la, lo); T.push([x, z, 9, terr(x, z) + h * .3, 'A skyscraper']); }
+      T.push([0, 0, 20, terr(0, 0) + 50, 'City Hall']);
+    }
+    for (const [la, lo, w, d] of LSITE) { const [x, z] = geoXZ(la, lo); T.push([x, z, Math.min(40, Math.hypot(w, d) * .8), terr(x, z) + 16, 'A landmark']); } for (const P of PLACES) T.push([P.x - Math.sin(P.ry) * P.d / 2, P.z - Math.cos(P.ry) * P.d / 2, Math.hypot(P.w, P.d) / 2, terr(P.x, P.z) + 9, P.h ? P.h.name : P.name || 'A building']);
     const G = this.G = new Map(); for (const t of T) for (let i = Math.floor((t[0] - t[2] - 10) / 64); i <= Math.floor((t[0] + t[2] + 10) / 64); i++) for (let j = Math.floor((t[1] - t[2] - 10) / 64); j <= Math.floor((t[1] + t[2] + 10) / 64); j++) { const k = i * 4096 + j; if (!G.has(k)) G.set(k, []); G.get(k).push(t); } return T;
   },
   over(x, z, w) { this.tall(); let m = null; for (const t of this.G.get(Math.floor(x / 64) * 4096 + Math.floor(z / 64)) || []) if (Math.hypot(t[0] - x, t[1] - z) < t[2] + w && (!m || t[3] > m[3])) m = t; return m; },
   /* ---- turn a route into a line that trains can run on. Nothing is added to the world yet ---- */
   make(r) {
+    // Check imported control points before allocating any interpolated geometry.
+    if (!Array.isArray(r.p) || r.p.length > 64 || r.p.some(p => !Array.isArray(p) ||
+      ![p[0],p[1]].every(v => Number.isFinite(v) && Math.abs(v) <= 8000 * CityScale.factor)))
+      return { l: null, bad: [] };
     const ty = PT[r.t], w = this.path(r), bad = []; if (!w.pts || r.p.filter(p => p[2]).length < 2) return { l: null, bad: w.gap ? [{ x: r.p[w.gap][0], z: r.p[w.gap][1], t: 'No street joins this point to the last one.', b: 1 }] : [] };
     const pts = w.pts, cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const flat = []; for (const p of pts) flat.push(p[0], p[1]);
     let from = 0; const st = [], T = r.p.filter(p => p[2]).map(p => [p[0], p[1], p[3]]); if (r.far) T.push([Far.st[0], Far.st[1], 'Pittsburgh']); T.forEach((p, k) => { let b = 1e9, at = from; const last = k === T.length - 1; for (let i = from; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - p[0], pts[i][1] - p[1]) + (last ? (pts.length - i) * .02 : (i - from) * .004); if (d < b) { b = d; at = i; } } from = at; st.push([p[2], cum[at]]); if (b > 46 && !/^(bus|tram)$/.test(r.t)) bad.push({ x: p[0], z: p[1], t: `The curve is too tight here, so the line would miss ${p[2]}.`, b: 1 }); });
@@ -70,9 +80,9 @@ const Air = {
   closest(o, p, d) { if (!o.ix) { o.ix = new Map(); for (let i = 0; i < o.n; i += 3) { const k = skey(o.X[i], o.Z[i]); if (!o.ix.has(k)) o.ix.set(k, []); o.ix.get(k).push(i); } } const a = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of o.ix.get(skey(p.x + i * 64, p.z + j * 64)) || []) if (Math.hypot(o.X[q] - p.x, o.Z[q] - p.z) < d) a.push(q); return a; },
   /* everything that would stop a route from working, in words */
   check(l, r, bad) {
-    const ty = PT[r.t]; for (let i = 0; i < l.st.length; i++) { const s = l.st[i], q = l.st[i + 1]; if (q && Math.abs(q.s - s.s) < ty.gap) bad.push({ x: q.x, z: q.z, t: `${s.name} and ${q.name} are too close for a ${ty.n.toLowerCase()} (${Math.round(Math.abs(q.s - s.s) * 3.3)} m, needs ${Math.round(ty.gap * 3.3)}).`, b: 1 }); if (s.curb || r.far && i === l.st.length - 1) continue; const o = roadAt(s.x, s.z, 60); if (!o) bad.push({ x: s.x, z: s.z, t: `Nobody could reach ${s.name}: there’s no street near it.`, b: 1 }); }
+    const ty = PT[r.t]; for (let i = 0; i < l.st.length; i++) { const s = l.st[i], q = l.st[i + 1]; if (q && Math.abs(q.s - s.s) < ty.gap * CityScale.factor) bad.push({ x: q.x, z: q.z, t: `${s.name} and ${q.name} are too close for a ${ty.n.toLowerCase()} (${Math.round(Math.abs(q.s - s.s) / CityScale.units)} m, needs ${Math.round(ty.gap / CityScale.legacy)}).`, b: 1 }); if (s.curb || r.far && i === l.st.length - 1) continue; const o = roadAt(s.x, s.z, 60); if (!o) bad.push({ x: s.x, z: s.z, t: `Nobody could reach ${s.name}: there’s no street near it.`, b: 1 }); }
     if (!l.street) { const G = new Map(), L = []; for (let i = 0; i < l.n; i += 4) { const x = l.X[i], z = l.Z[i], a = Math.floor(x / 14), b = Math.floor(z / 14); for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) for (const j of G.get((a + u) * 65536 + b + v) || []) if (i - j > 34 && Math.hypot(l.X[j] - x, l.Z[j] - z) < 10 && Math.abs(l.Y[i] - l.Y[j]) < 7.5 && !L.some(q => Math.hypot(q[0] - x, q[1] - z) < 90)) { L.push([x, z]); bad.push({ x, z, t: 'The line runs into itself here.', b: 1 }); } const k = a * 65536 + b; if (!G.has(k)) G.set(k, []); G.get(k).push(i); } }
-    for (const s of l.st) if (s.x < -6960 && !r.far || s.x > 6960 || s.z < -6360 || s.z > 7560) bad.push({ x: s.x, z: s.z, t: `${s.name} is off the edge of the map.`, b: 1 }); if (!l.street && !r.far) return; if (l.street) for (const s of l.st) if (!s.curb) bad.push({ x: s.x, z: s.z, t: `${s.name} can’t be a stop: the street isn’t open here.`, b: 1 });
+    for (const s of l.st) if (s.x < -6960 * CityScale.factor && !r.far || s.x > 6960 * CityScale.factor || s.z < -6360 * CityScale.factor || s.z > 7560 * CityScale.factor) bad.push({ x: s.x, z: s.z, t: `${s.name} is off the edge of the map.`, b: 1 }); if (!l.street && !r.far) return; if (l.street) for (const s of l.st) if (!s.curb) bad.push({ x: s.x, z: s.z, t: `${s.name} can’t be a stop: the street isn’t open here.`, b: 1 });
   },
   /* ---- into the world ---- */
   add(l) {

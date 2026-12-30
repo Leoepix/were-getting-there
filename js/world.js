@@ -143,8 +143,8 @@ function groundMat(kind) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vW;uniform sampler2D uMask;uniform float uTime,uNight;uniform vec3 uSky,uSunC,uSunD;float wat=0.;vec3 wn=vec3(0,1,0);
       float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}`)
-      .replace('#include <color_fragment>', `float dist=length(vW-cameraPosition);${wat ? `if(texture2D(uMask,(vW.xz-vec2(${MK.x0}.,${MK.z0}.))/${MK.size}.).r<.1)discard;wat=1.;vec3 c=vec3(0.);` : `
-      vec4 mk=texture2D(uMask,(vW.xz-vec2(${MK.x0}.,${MK.z0}.))/${MK.size}.);${far ? 'wat=smoothstep(.35,.6,mk.r);' : ''}
+      .replace('#include <color_fragment>', `float dist=length(vW-cameraPosition);${wat ? `if(texture2D(uMask,(vW.xz-vec2(${MK.x0.toFixed(5)},${MK.z0.toFixed(5)}))/${MK.size.toFixed(5)}).r<.1)discard;wat=1.;vec3 c=vec3(0.);` : `
+      vec4 mk=texture2D(uMask,(vW.xz-vec2(${MK.x0.toFixed(5)},${MK.z0.toFixed(5)}))/${MK.size.toFixed(5)});${far ? 'wat=smoothstep(.35,.6,mk.r);' : ''}
       float a=.166;vec2 g=mat2(cos(a),-sin(a),sin(a),cos(a))*vW.xz;vec2 bl=g/vec2(42.,30.);vec2 bf=fract(bl);float id=h1(floor(bl));float street=${far ? 'smoothstep(520.,700.,dist)*max(smoothstep(.86,.88,bf.x),smoothstep(.84,.86,bf.y))' : '0.'};
       float id2=h1(floor(bl)+7.);vec3 city=mix(vec3(.15,.147,.14),vec3(.225,.2,.175),id);city=mix(city,vec3(.085,.088,.095),street);float cc=smoothstep(600.,540.,abs(g.x))*smoothstep(330.,290.,abs(g.y));vec2 fl=fract(g*.5);city=mix(city,vec3(.3,.29,.27)*(.92+.08*step(.04,fl.x)*step(.04,fl.y)),cc);float gr=${far ? 'n1(vW.xz*.12)' : 'n1(vW.xz*.9)*.35+n1(vW.xz*4.)*.4+n1(vW.xz*.11)*.25'};vec3 grass=mix(vec3(.075,.125,.04),vec3(.175,.2,.07),gr);grass=mix(grass,vec3(.2,.175,.085),smoothstep(.55,.95,n1(vW.xz*.013+3.))*.55);
       float sub=max(smoothstep(-2300.,-2600.,vW.x),smoothstep(1700.,2300.,vW.x-max(0.,-vW.z)*.9));vec3 c=mix(city*(.85+gr*.3),grass*(.75+.35*id),max(max(sub*.85,1.-smoothstep(.12,.5,mk.b)*(id2>.9&&cc<.5?.25:.94)),smoothstep(.3,.5,mk.g)));${far ? '' : 'c=mix(c,mix(vec3(.2,.175,.13),vec3(.12,.11,.085),gr),smoothstep(.2,.45,mk.r));'}`}
@@ -168,8 +168,18 @@ function buildGround() {
 /* the ground of one street tile, with real holes where a railway or highway runs in a cut, and the river if there is one */
 const SINK = .1; // the soil sits a little below paving level
 function groundTile(T, G) {
-  const n = TILE / TG, i0 = Math.round((T.i * TILE - TX0) / TG), j0 = Math.round((T.j * TILE - TZ0) / TG), P = [], Q = [], I = [], h = (i, j) => TER.h[clamp(j, 0, TN - 1) * TN + clamp(i, 0, TN - 1)]; let wet = false;
-  const vert = (i, j) => { const x = TX0 + (i0 + i) * TG, z = TZ0 + (j0 + j) * TG, nx = (h(i0 + i - 1, j0 + j) - h(i0 + i + 1, j0 + j)) / (2 * TG), nz = (h(i0 + i, j0 + j - 1) - h(i0 + i, j0 + j + 1)) / (2 * TG), q = Math.hypot(nx, 1, nz); P.push(x, h(i0 + i, j0 + j) - SINK, z); Q.push(nx / q, 1 / q, nz / q); if (!wet && isWater(x, z)) wet = true; };
+  const step = CityScale.metric ? 8 : TG;
+  const n = TILE / step, i0 = Math.round((T.i * TILE - TX0) / TG), j0 = Math.round((T.j * TILE - TZ0) / TG), P = [], Q = [], I = [], h = (i, j) => TER.h[clamp(j, 0, TN - 1) * TN + clamp(i, 0, TN - 1)]; let wet = false;
+  const vert = (i, j) => {
+    if (CityScale.metric) {
+      const x=T.i*TILE+i*step, z=T.j*TILE+j*step;
+      const nx=(terr(x-step,z)-terr(x+step,z))/(2*step), nz=(terr(x,z-step)-terr(x,z+step))/(2*step);
+      const norm=Math.hypot(nx,1,nz);
+      P.push(x,terr(x,z)-SINK,z); Q.push(nx/norm,1/norm,nz/norm);
+      if(isWater(x,z)) wet=true;
+      return;
+    }
+    const x = TX0 + (i0 + i) * TG, z = TZ0 + (j0 + j) * TG, nx = (h(i0 + i - 1, j0 + j) - h(i0 + i + 1, j0 + j)) / (2 * TG), nz = (h(i0 + i, j0 + j - 1) - h(i0 + i, j0 + j + 1)) / (2 * TG), q = Math.hypot(nx, 1, nz); P.push(x, h(i0 + i, j0 + j) - SINK, z); Q.push(nx / q, 1 / q, nz / q); if (!wet && isWater(x, z)) wet = true; };
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) vert(i, j); const x0 = T.i * TILE, z0 = T.j * TILE, C = CH2.size ? cutsNear(x0, z0, x0 + TILE, z0 + TILE).filter(o => !o.soft) : [], add = (a, b, c) => { if (!C.length) { I.push(a, b, c); return; } const V = k => [P[k * 3], P[k * 3 + 1], P[k * 3 + 2]], A = [V(a), V(b), V(c)], X0 = Math.min(A[0][0], A[1][0], A[2][0]), Z0 = Math.min(A[0][2], A[1][2], A[2][2]), N = C.filter(o => { const q = cutQuad(o); return !(q.every(p => p[0] <= X0) || q.every(p => p[0] >= X0 + TG) || q.every(p => p[1] <= Z0) || q.every(p => p[1] >= Z0 + TG)); }); if (!N.length) { I.push(a, b, c); return; } let L = [A]; for (const o of N) L = punch(L, cutQuad(o)); if (L.length === 1 && L[0] === A) { I.push(a, b, c); return; } for (const p of L) { const k = P.length / 3; for (const v of p) { P.push(v[0], v[1], v[2]); Q.push(Q[a * 3], Q[a * 3 + 1], Q[a * 3 + 2]); } for (let i = 1; i < p.length - 1; i++) I.push(k, k + i, k + i + 1); } };
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * (n + 1) + i; add(k, k + n + 1, k + 1); add(k + 1, k + n + 1, k + n + 2); }
   // a skirt hides the seam with the horizon mesh
@@ -191,10 +201,26 @@ function buildSkyline() {
     for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < .05) continue; const nn = [dz / L, 0, -dx / L], u2 = u + L; tri([a[0], m, a[1]], [a[0], h, a[1]], [b[0], h, b[1]], nn, [[u, m, 0, h], [u, h, 0, h], [u2, h, 0, h]], st, col); tri([a[0], m, a[1]], [b[0], h, b[1]], [b[0], m, b[1]], nn, [[u, m, 0, h], [u2, h, 0, h], [u2, m, 0, h]], st, col); u = u2; }
     const T = T3.ShapeUtils.triangulateShape(pts.map(p => new T3.Vector2(p[0], p[1])), []); for (const t of T) { const q = t.map(i => pts[i]); tri([q[0][0], h, q[0][1]], [q[2][0], h, q[2][1]], [q[1][0], h, q[1][1]], [0, 1, 0], q.map(p => [p[0], p[1], 1, h]), st, col); }
   };
-  PHL.fit.forEach((b, i) => { ext.y = terr(b.o[0], b.o[1]); const r = hash2(i, 5), tall = b.h > 30, st = tall ? (r < .55 ? 3 : 4) : r < .25 ? 3 : r < .85 ? 4 : 0; ext(b.g, b.m || 0, b.h, st, r * 50, st === 3 ? pick2(r, ['#8aa0b0', '#6d8799', '#93a6ae', '#7a8b94']) : pick2(r, ['#c2b49b', '#a89a86', '#b98d75', '#d0c8b8', '#8f7a6c']), .55); });
+  // Source footprints already include the landmark towers. Place the Liberty
+  // crowns on their fitted roofs so street collision and graphics agree.
   const g = new GB();
-  for (const [la, lo, h, ty, cr] of TOWERS) {
-    const [x, z] = geoXZ(la, lo), H = h * .3, r = 6.4, sq = (r, a = .166) => { const q = []; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { q.push(x + (i * Math.cos(a) - j * Math.sin(a)) * r, z + (i * Math.sin(a) + j * Math.cos(a)) * r); } return q; }, st = ty === 'stone' || ty === 'red' ? 4 : 3, o = { ry: -.166 }; ext.y = terr(x, z); g.base = new T3.Matrix4().makeTranslation(0, ext.y, 0);
+  function roof(b) {
+    if (!CityScale.metric) return b.h;
+    const [x,z,w,d,ry] = b.o;
+    if (b.n === 'Comcast Technology Center') b.h = 1121 * .3048;
+    const one = Math.hypot(x+386,z+20)<8 && Math.abs(b.h-228)<1;
+    const two = Math.hypot(x+328,z-78)<8 && Math.abs(b.h-258)<1;
+    if (!one && !two) return b.h;
+    const base = one ? 228 : 218, tip = one ? 288 : 258;
+    b.h = tip;
+    g.base = new T3.Matrix4().makeTranslation(0, ext.y, 0);
+    g.pyr(x, base, z, Math.min(w,d), tip-base-12, '#7aa0c0', {ry, glow:-.4});
+    g.cyl(x, tip-14, z, .28, 14, '#dfe8f0', {glow:-1.5});
+    return base;
+  }
+  PHL.fit.forEach((b, i) => { ext.y = terr(b.o[0], b.o[1]); const r = hash2(i, 5), tall = b.h > 30, st = tall ? (r < .55 ? 3 : 4) : r < .25 ? 3 : r < .85 ? 4 : 0; ext(b.g, b.m || 0, roof(b), st, r * 50, st === 3 ? pick2(r, ['#8aa0b0', '#6d8799', '#93a6ae', '#7a8b94']) : pick2(r, ['#c2b49b', '#a89a86', '#b98d75', '#d0c8b8', '#8f7a6c']), .55); });
+  if (!CityScale.metric) for (const [la, lo, h, ty, cr] of TOWERS) {
+    const [x, z] = geoXZ(la, lo), H = h * CityScale.units, r = 6.4 * CityScale.factor, sq = (r, a = .166) => { const q = []; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { q.push(x + (i * Math.cos(a) - j * Math.sin(a)) * r, z + (i * Math.sin(a) + j * Math.cos(a)) * r); } return q; }, st = ty === 'stone' || ty === 'red' ? 4 : 3, o = { ry: -.166 }; ext.y = terr(x, z); g.base = new T3.Matrix4().makeTranslation(0, ext.y, 0);
     if (cr === 'flat') { ext(sq(r), 0, H * .93, st, h, tint[ty], .7); ext(sq(r * .72), H * .93, H, st, h, tint[ty], 1); }
     if (cr === 'spire') { ext(sq(r), 0, H * .74, st, h, tint[ty], .6); for (let i = 0; i < 4; i++) g.pyr(x, H * (.74 + i * .045), z, r * (1 - i * .2), H * .1, '#7aa0c0', { ...o, glow: -.5 }); g.cyl(x, H * .93, z, .25, H * .13, '#dfe8f0', { glow: -2 }); }
     if (cr === 'chisel') { ext(sq(r), 0, H * .84, st, h, tint[ty], .6); g.pyr(x, H * .84, z, r, H * .12, '#7aa0c0', { ...o, glow: -.4 }); g.cyl(x, H * .95, z, .2, H * .06, '#dfe8f0', { glow: -2 }); }
@@ -202,8 +228,8 @@ function buildSkyline() {
     if (cr === 'step') { ext(sq(r), 0, H * .7, st, h, tint[ty], .5); ext(sq(r * .78), H * .7, H * .84, st, h, tint[ty], .5); ext(sq(r * .52), H * .84, H * .94, st, h, tint[ty], .9); g.pyr(x, H * .94, z, r * .5, H * .08, '#c9a58e', { ...o, glow: -.8 }); }
   }
   // Comcast Technology Center light blade + PSFS sign
-  { const [x, z] = geoXZ(39.955, -75.1706); g.base = new T3.Matrix4().makeTranslation(0, terr(x, z), 0); g.bx(x, 88, z, 3, 16, 3, '#e8f2ff', { glow: -1.6, ry: -.166 }); g.bx(x, 104, z, .4, 9, .4, '#dfe8f0', { glow: -1.5 }); }
-  { const [x, z] = geoXZ(39.9515, -75.1603); const p = panel(signTex('PSFS', { bg: '#1a1a1c', ink: '#ff3b30', center: true, w: 256, h: 96 }), 12, 4.6, 1.5, { double: true, shared: true }); p.position.set(x, 48.5 + terr(x, z), z); p.rotation.y = 1.4; W.far.add(p); const q = p.clone(); q.rotation.y = -.166; W.far.add(q); }
+  if (!CityScale.metric) { const [x, z] = geoXZ(39.955, -75.1706); g.base = new T3.Matrix4().makeTranslation(0, terr(x, z), 0); g.bx(x, 88*CityScale.factor, z, 3*CityScale.factor, 16*CityScale.factor, 3*CityScale.factor, '#e8f2ff', { glow: -1.6, ry: -.166 }); g.bx(x, 104*CityScale.factor, z, .4, 9*CityScale.factor, .4, '#dfe8f0', { glow: -1.5 }); }
+  { const [x, z] = geoXZ(39.9515, -75.1603); const p = panel(signTex('PSFS', { bg: '#1a1a1c', ink: '#ff3b30', center: true, w: 256, h: 96 }), 12, 4.6, 1.5, { double: true, shared: true }); p.position.set(x, 48.5 * CityScale.factor + terr(x, z), z); p.rotation.y = 1.4; W.far.add(p); const q = p.clone(); q.rotation.y = -.166; W.far.add(q); }
   // City Hall with William Penn
   const q = new T3.BufferGeometry(); q.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); q.setAttribute('normal', new T3.Float32BufferAttribute(N, 3)); q.setAttribute('aFac', new T3.Float32BufferAttribute(F, 4)); q.setAttribute('aStyle', new T3.Float32BufferAttribute(S, 4)); q.setAttribute('aCol', new T3.Float32BufferAttribute(K, 3)); M2.sky.side = T3.DoubleSide; W.skyline = new T3.Mesh(q, M2.sky); W.far.add(W.skyline, g.mesh(MAT.vc, false));
 }
@@ -211,7 +237,7 @@ const pick2 = (r, a) => a[Math.floor(r * 997) % a.length];
 
 /* ---------------- hand-made landmarks on the real map ---------------- */
 /* keep houses off the landmark sites and make the landmarks solid. [lat, lon, halfW, halfD, ry, solid?] */
-const LSITE = [[39.9524, -75.1636, 20, 20, -.166, 0], [39.9685, -75.1727, 28.7, 28.6, -.166, 1], [39.9717, -75.1955, 6, 6, 0, 0], [39.9699, -75.1878, 60, 12, .95, 0]];
+const LSITE = [[39.9524, -75.1636, 20 * CityScale.factor, 20 * CityScale.factor, -.166, 0], [39.9685, -75.1727, 28.7, 28.6, -.166, 1], [39.9717, -75.1955, 6, 6, 0, 0], [39.9699, -75.1878, 60, 12, .95, 0]];
 const CHURCH = [[39.9839, -75.1285, 34], [39.9905, -75.1262, 38], [39.9978, -75.112, 34], [40.0052, -75.1075, 30], [40.0147, -75.0865, 36], [39.9609, -75.2195, 32], [39.9633, -75.2338, 30]];
 function landKeep() { for (const [la, lo, w, d, ry, sol] of LSITE) { const [x, z] = geoXZ(la, lo); KEEP.push({ x, z, w: w + 2.5, d: d + 2.5, c: Math.cos(ry), s: Math.sin(ry) }); if (sol) addCol(x, z, w - 1.5, d - 1.5, ry, 'land'); } for (const [la, lo] of CHURCH) { const [x, z] = geoXZ(la, lo); KEEP.push({ x, z, w: 13, d: 18, c: 1, s: 0 }); } }
 function buildLandmarks() {
@@ -454,7 +480,11 @@ function renderFrame() {
 }
 function buildWorld(canvas) {
   W.scene = new T3.Scene(); W.cam = new T3.PerspectiveCamera(72, 1, .06, 9000); W.group = new T3.Group(); W.far = new T3.Group(); W.city = new T3.Group(); W.group.add(W.city); W.group.add(W.far); W.scene.add(W.group); W.scene.add(W.cam); buildRenderer(canvas);
-  M2.fac = facadeMat(true); M2.sky = facadeMat(false); buildMask(); buildLines(); linkStops(); HUBS.forEach(h => h.kind = h.kind || 'fun'); buildMurals(); buildSky(); buildGround(); landKeep(); Sets.claim(); buildRoads(); Sets.init(); buildUrban(); if (typeof bindHubs === 'function') { M2.boot = 1; initPlaces(); if (typeof Pals === 'object') Pals.init(); if (typeof Sights === 'object') Sights.init(); } initCity(); buildSkyline(); buildLandmarks(); buildBridge(); initTraffic(); initPeds(); buildWeather(); resize(); addEventListener('resize', resize); updateSky(0);
+  M2.fac = facadeMat(true); M2.sky = facadeMat(false); assemblingLegacy=CityScale.metric; buildMask(); buildLines(); linkStops(); HUBS.forEach(h => h.kind = h.kind || 'fun'); buildMurals(); buildSky(); if (CityScale.metric) {
+    try { buildRoads(); } finally { assemblingLegacy=false; }
+    buildGround(); landKeep(); Sets.claim();
+  } else { buildGround(); landKeep(); Sets.claim(); buildRoads(); }
+  Sets.init(); buildUrban(); if (typeof bindHubs === 'function') { M2.boot = 1; initPlaces(); if (typeof Pals === 'object') Pals.init(); if (typeof Sights === 'object') Sights.init(); } initCity(); buildSkyline(); buildLandmarks(); buildBridge(); initTraffic(); initPeds(); buildWeather(); resize(); addEventListener('resize', resize); updateSky(0);
 }
 function updateWorld(dt) {
   U.time.value += dt; updateSky(dt); if (W.boats && W.far.visible) W.boats.forEach((b, i) => { b.userData.t = (b.userData.t + dt * .0025) % 1; const z = lerp(-1200, 1500, b.userData.t), x = riverX(z) - (i % 2 ? 40 : -20) + (z < -200 ? 60 : 0); b.position.set(x, waterY(x, z) + Math.sin(U.time.value + i) * .12 - .2, z); b.rotation.y = Math.PI + Math.sin(U.time.value * .2 + i) * .06; });

@@ -65,7 +65,7 @@ const street = require('./room.js')(tell, broadcast);
 function ramps(me, rows) {
   if (!Array.isArray(rows) || rows.length > 60) return;
   const valid = r => Array.isArray(r) && r.length === 5 && (r[0] === 'ramp' || r[0] === 'big') &&
-    r.slice(1).every(Number.isFinite) && Math.abs(r[1]) < 1e5 && r[1] < 14000 &&
+    r.slice(1).every(Number.isFinite) && Math.abs(r[1]) < 1e5 && r[1] < 59000 &&
     Math.abs(r[2]) < 1000 && Math.abs(r[3]) < 1e5 && Math.abs(r[4]) < 7;
   if (!rows.every(valid)) return;
   me.ramps = rows.map(([k, x, y, z, a]) => [k, +x.toFixed(2), +y.toFixed(2), +z.toFixed(2), +a.toFixed(4)]);
@@ -90,10 +90,20 @@ wss.on('connection', w => {
   w.on('message', d => {
     if (++me.n > RATE) return; let m; try { m = JSON.parse(d); } catch (e) { return; } if (!m || typeof m !== 'object') return;
     if (m.t === 'join' && !me.room) {
-      const k = text(m.room, 24).toLowerCase() || room || 'philly'; let R = rooms.get(k); if (!R) { if (rooms.size >= ROOMS) return tell(w, { t: 'no', why: 'The server is full.' }); rooms.set(k, R = new Map()); } if (R.size >= ROOM) return tell(w, { t: 'no', why: 'That room is full.' });
+      const k = text(m.room, 24).toLowerCase() || room || 'philly';
+      const scale = m.scale === undefined ? 0 : m.scale;
+      let R = rooms.get(k);
+      if ((scale !== 0 && scale !== 1) || (R && R.scale !== scale) || (room === k && lanScale !== scale))
+        return tell(w, { t: 'no', why: 'Different map scale. Use a matching room or join link.' });
+      if (!R) {
+        if (rooms.size >= ROOMS) return tell(w, { t: 'no', why: 'The server is full.' });
+        rooms.set(k, R = new Map());
+        R.scale = scale;
+      }
+      if (R.size >= ROOM) return tell(w, { t: 'no', why: 'That room is full.' });
       me.key = k; me.room = R; me.name = text(m.name, 16) || 'Rider ' + me.id; me.look = Math.max(0, Math.min(5, m.look | 0));
       me.credit = 4; me.lastChat = Date.now();
-      R.set(me.id, me); tell(w, { t: 'hi', id: me.id, room: k, name: me.name, world: 1 }); roster(R);
+      R.set(me.id, me); tell(w, { t: 'hi', id: me.id, room: k, name: me.name, world: 1, ...(scale ? {scale} : {}) }); roster(R);
       street.join(me, m);
       for (const q of R.values()) if (q.ramps?.length) tell(w, { t: 'ramps', id: q.id, a: q.ramps });
     } else if (m.t === 'ramps' && me.room) {
@@ -125,7 +135,7 @@ setInterval(() => {
 }, 100);
 setInterval(() => { for (const w of wss.clients) { if (!w.alive) { w.terminate(); continue; } w.alive = false; w.ping(); } }, 20000);
 /* ---- open to the Wi-Fi ---- */
-const doors = new Map(); let room = null; // address: its door, and the room everyone who comes in by one is shown to
+const doors = new Map(); let room = null, lanScale = 0; // address: its door, and the room everyone who comes in by one is shown to
 const VIRTUAL = /virtual|vmware|vbox|vethernet|hyper-v|wsl|docker|tailscale|zerotier|bluetooth|^(br-|veth|utun|tun|tap)/i;
 const addresses = () => Object.entries(os.networkInterfaces()).flatMap(([n, l]) => l.filter(a => (a.family === 'IPv4' || a.family === 4) && !a.internal && !a.address.startsWith('169.254.')).map(a => ({ ip: a.address, v: VIRTUAL.test(n) }))).sort((a, b) => a.v - b.v).map(a => a.ip);
 /* the address this computer goes online with is the one phones can reach. Nothing is sent: a UDP connect only picks a route */
@@ -135,14 +145,19 @@ const here = q => /^(::ffff:)?127\.|^::1$/.test(q.socket.remoteAddress || '') &&
 const shut = ip => { const d = doors.get(ip); if (!d) return; doors.delete(ip); d.close(); for (const w of wss.clients) if (w.wifi === ip) w.terminate(); if (d.closeAllConnections) d.closeAllConnections(); };
 const match = async () => { const want = room === null ? [] : addresses(); for (const ip of [...doors.keys()]) if (!want.includes(ip)) shut(ip); await Promise.all(want.filter(ip => !doors.has(ip)).map(ip => new Promise(r => { const d = door(ip, ip, r, e => { if (doors.get(ip) === d) doors.delete(ip); console.log(`Could not open ${ip}: ${e.message}`); r(); }); doors.set(ip, d); }))); };
 const qr = t => { const c = qrcode(0, 'M'); c.addData(t); c.make(); const n = c.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (c.isDark(y, x)) d += `M${x + 2} ${y + 2}h1v1h-1z`; return { n: n + 4, d }; };
-const state = async () => { const m = await main(), l = LOCAL ? [...doors.keys()] : addresses(), all = addresses().filter(ip => l.includes(ip)); if (all.includes(m)) { all.splice(all.indexOf(m), 1); all.unshift(m); } const urls = all.map(ip => `http://${ip}:${PORT}`); return { host: true, always: !LOCAL, open: !LOCAL || room !== null, room, urls, qr: urls[0] ? qr(urls[0]) : null }; };
+const state = async () => { const m = await main(), l = LOCAL ? [...doors.keys()] : addresses(), all = addresses().filter(ip => l.includes(ip)); if (all.includes(m)) { all.splice(all.indexOf(m), 1); all.unshift(m); } const urls = all.map(ip => `http://${ip}:${PORT}${lanScale ? "/?scale=1" : ""}`); return { host: true, always: !LOCAL, open: !LOCAL || room !== null, room, urls, qr: urls[0] ? qr(urls[0]) : null }; };
 const lan = (q, s) => {
   const say = (code, o) => { s.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); s.end(JSON.stringify(o)); };
   if (!here(q)) return q.method === 'GET' && room !== null && doors.has((q.socket.localAddress || '').replace('::ffff:', '')) ? say(200, { join: room }) : say(404, {});
   if (q.method === 'GET') return state().then(o => say(200, o));
   if (q.method !== 'POST' || !LOCAL || q.headers['x-wgt'] !== 'lan') return say(403, {}); // the header makes a browser ask first, and other sites get no yes
   let b = ''; q.on('data', d => { b += d; if (b.length > 500) q.destroy(); }); q.on('end', async () => {
-    let o; try { o = JSON.parse(b); } catch (e) { return say(400, {}); } if (!o || typeof o !== 'object') return say(400, {}); const was = room; room = o.open ? text(o.room, 24).toLowerCase() || 'philly' : null; await match(); const a = await state();
+    let o; try { o = JSON.parse(b); } catch (e) { return say(400, {}); } if (!o || typeof o !== 'object') return say(400, {}); const was = room;
+    const next = o.open ? text(o.room, 24).toLowerCase() || 'philly' : null;
+    const scale = o.open && o.scale === 1 ? 1 : 0;
+    if (next && rooms.has(next) && rooms.get(next).scale !== scale) return say(409,{});
+    room = next; lanScale = scale;
+    await match(); const a = await state();
     if (room !== null) console.log(`Open to the Wi-Fi. On a phone: ${a.urls[0] || 'no network found'}`); else if (was !== null) console.log('Closed. Only this computer can play now.'); say(200, a);
   });
 };

@@ -84,7 +84,13 @@ function makeTrain(l, dir, full) {
 function railLeadBounds(l,dir){
   if(!l.tail||!l.rails||l.kind==='bus'||l.kind==='tless')return [-Infinity,Infinity];
   const L=dim(l).L,back=(l.cars-1)*(L+.6)+L/2,front=L/2;
-  return [-l.tail[0]+(dir>0?back:front),l.len+l.tail[1]-(dir>0?front:back)];
+  // At NRG the express duplicates the local. Sub.tail intentionally returns
+  // zero for duplicate geometry. The local still supplies the physical track
+  // beyond the shared terminal, including room for the trailing express cars.
+  const owner=l.id==='B2' && l.dup?.[l.n-1] && l.mate?.[l.n-1]?.[0];
+  const south=owner?.id==='B' && l.st[l.st.length-1].twin===owner.st[owner.st.length-1]
+    ? owner.tail[1] : l.tail[1];
+  return [-l.tail[0]+(dir>0?back:front),l.len+south-(dir>0?front:back)];
 }
 function railLeadS(l,dir,s){
   const [lo,hi]=railLeadBounds(l,dir);return lo<=hi?clamp(s,lo,hi):s;

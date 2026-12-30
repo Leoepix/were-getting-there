@@ -106,3 +106,9 @@ The Leor and CJ rigs in js/guestModels.js use proportions and outfit details fro
 - Free Library Fishtown: https://libwww.freelibrary.org/locations/fishtown-community-library
 - Head House Books: https://headhousebooks.com/contact-us
 - Buildings and interiors are stylized original game models, not reproductions of real interiors; West Philly Book Nook is fictional. All Friends stories are original in-game fiction. Aircraft are ambient scenery, not a real-time flight simulator.
+
+## Metric preview landmark dimensions
+
+- [Philadelphia Visitor Center, City Hall Tower Tour](https://www.phlvisitorcenter.com/CityHallTowerTour) gives 548 ft through the top of the statue.
+- [Comcast Technology Center fact sheet](https://corporate.comcast.com/media/file/corporate/2017/12/PK-CTC-02-CTC-Fact-Sheet-UPDATED-5.2017.pdf) gives 1,121 ft.
+- [The Skyscraper Center, One Liberty Place](https://www.skyscrapercenter.com/building/one-liberty-place/593) gives a peak of about 288 m.

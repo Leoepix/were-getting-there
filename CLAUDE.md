@@ -156,3 +156,7 @@ Known and not done:
 - Work on a branch and open a pull request; see CONTRIBUTING.md.
 - Never commit photos of real people, reference photos, saves, logs or anything with personal details.
 - Don't build from Google Street View or Google Earth; their terms forbid it. Use OpenStreetMap tags, USGS 3DEP elevation and freely licensed references, and list sources in SOURCES.md.
+
+## Opt-in metric preview
+
+Launch with `?scale=1`. Normal launches and bakes retain the compressed world. See [preview notes](docs/true-scale.md) before changing coordinates, saves, transit samples or remote scene locations. The preview moves off-map scenes to separate coordinates and isolates multiplayer rooms by scale.

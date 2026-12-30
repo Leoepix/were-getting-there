@@ -1,0 +1,20 @@
+/* Coordinates follow the source bake's local flat-earth projection. Physical
+   dimensions (including vehicle widths and the track gauge) never go through it. */
+'use strict';
+const CityScale = (() => {
+  const args = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+  const metric = args.get('scale') === '1' && !args.has('bake');
+  const legacy = .3, lat0 = 39.9524, lon0 = -75.1636;
+  const east = 111320 * Math.cos(lat0 * Math.PI / 180), north = 110990;
+  const units = metric ? 1 : legacy;
+  const factor = units / legacy;
+  const project = (lat, lon, scale = units) => [(lon-lon0)*east*scale, (lat0-lat)*north*scale];
+  const inverse = (x,z,scale = units) => [lat0-z/(north*scale), lon0+x/(east*scale)];
+  const fromLegacy = (x,z) => [x/legacy,z/legacy];
+  return Object.freeze({metric, legacy, units, factor, project, inverse, fromLegacy,
+    height:1.8288, eye:metric ? 1.71 : 1.62, mile:1609.344*units,
+    km:1000*units, mph:3600/1609.344,
+    save:metric ? 'wgt-metric-preview' : 'wgt',
+    dev:metric ? 'wgt-dev-metric-preview' : 'wgt-dev'});
+})();
+if (typeof module !== 'undefined') module.exports = CityScale;

@@ -2,7 +2,7 @@
    World coordinates for Combat, stage-local coordinates for the rig and radar. */
 'use strict';
 const GuestFight = (() => {
-  const X = 22000, Y = -40, limit = 16, radius = 2.3;
+  const X = SceneSpace.guest, Y = -40, limit = 16, radius = 2.3;
   const amber = '#ffb331', mint = '#57ffdf', pink = '#ff4887';
   const distance = (a, p = Game.P) => Math.hypot(p.x - X - a.x, p.z - a.z);
   const nodes = () => [[-12, -9, 'A', 'Lasers'], [12, -9, 'B', 'Bass'], [0, 12, 'C', 'Echo']]

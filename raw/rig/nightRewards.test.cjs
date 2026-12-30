@@ -10,7 +10,7 @@ function setup() {
     slots: () => 2,
     give(m, col) { Game.save.garage.push({ m, col }); Game.store(); }
   };
-  const ctx = vm.createContext({
+  const ctx = vm.createContext({ CityScale: require('../../js/scale.js'), ScaleSave: require('../../js/scale-save.js'),
     $, UI, Motor, esc: String, $n: n => '$' + n.toLocaleString('en-US'),
     addEventListener() {}, Snd: { play() {} }, LaundryRoom: {},
     vStars: id => Mini.games[id].star.filter(n => (Game.save.best[id] || 0) >= n).length

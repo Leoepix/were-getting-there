@@ -1,0 +1,27 @@
+{
+  "mode": "legacy",
+  "platforms": 300,
+  "underground": 111,
+  "tested": 527865,
+  "overlaps": 496,
+  "counts": {},
+  "closest": {
+    "vehicle": {
+      "gap": 4.698,
+      "line": "PAO",
+      "station": "Bryn Mawr",
+      "road": "Morris Avenue",
+      "x": -3893.76,
+      "z": -2310.556
+    },
+    "headroom": {
+      "gap": 2.353,
+      "line": "FOX",
+      "station": "Lawndale",
+      "road": "Robbins Street",
+      "x": 1565.685,
+      "z": -3307.319
+    }
+  },
+  "issues": []
+}

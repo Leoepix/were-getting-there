@@ -1,8 +1,26 @@
 /* dungeon8.js: what is under City Hall. Seven floors of parking garage that nobody planned, cut round one open shaft, with Gridlock at the bottom.
-   It stands far outside the map (x from 15000) and plays in street mode, so walking, weapons, friends and goons all work as they do upstairs.
+   It stands far outside the map in a reserved local scene and plays in street mode, so walking, weapons, friends and goons all work as they do upstairs.
    Each floor is a grid of cells: 0 rock, 1 floor, 2 the shaft, 3 the ramp down, 4 the ramp coming in from above. */
 'use strict';
-const DN = 28, DC = 4, DX = 15000, DZ = 0, DY = -40, DH = 14, RJ0 = 8, RJ1 = 17;
+const DN = 28, DC = 4, DX = 60000, DZ = 0, DY = -40, DH = 14, RJ0 = 8, RJ1 = 17;
+// All four scenes are deliberately outside the geographic envelope. Presence
+// in a reserved cell alone never activates indoor physics. Other queries (e.g.
+// the street exit while saving, or City Hall's roof) still sample the city.
+const SceneSpace = Object.freeze({
+  dungeon: DX, vault: 62000, inn: 65000, guest: 67000,
+  reserved(x,z) {
+    return Math.abs(z) <= 512 && (Math.abs(x-this.dungeon)<=512 || Math.abs(x-this.vault)<=512 ||
+      Math.abs(x-this.inn)<=512 || Math.abs(x-this.guest)<=512);
+  },
+  at(x,z) {
+    if (!this.reserved(x,z)) return null;
+    const active = Under();
+    if (!active) return null;
+    const center = active === Dungeon ? this.dungeon : active === Vault ? this.vault :
+      active === Inn ? this.inn : this.guest;
+    return Math.abs(x-center)<=512 ? active : null;
+  }
+});
 const dcx = i => DX + (i - DN / 2 + .5) * DC, dcz = j => DZ + (j - DN / 2 + .5) * DC, dci = x => Math.floor((x - DX) / DC + DN / 2), dcj = z => Math.floor((z - DZ) / DC + DN / 2);
 /* floor by floor: h ceiling, f floor colour, w wall, c ceiling, l lamp colour */
 const DLV = [
@@ -188,19 +206,49 @@ const DSAY = [
 ];
 KITF.dot = { h: .96, w: { b: 'f', skin: '#c98d6a', shirt: '#24508a', pants: '#2b3340', hair: '#c9c6c0', shoe: '#3a3f45', acc: '#7a2a2a', long: true, top: 'bun', x: ['coat'] }, look(g) { g.add('torusT', 0, 1.7, 0, .135, .15, .7, '#16181c'); for (const s of [-1, 1]) g.add('cyl', s * .13, 1.68, 0, .045, .04, .045, '#16181c', { rz: Math.PI / 2 }); g.rod(V3(-.13, 1.66, .02), V3(-.04, 1.6, .14), .009, '#16181c'); } };
 
-const Under = () => Dungeon.on ? Dungeon : Vault.on ? Vault : Inn.on ? Inn : GuestFight.on ? GuestFight : null, U8 = x => x > 21000 ? GuestFight : x > 18500 ? Inn : x > 16000 ? Vault : Dungeon;
+const Under = () => Dungeon.on ? Dungeon : Vault.on ? Vault : Inn.on ? Inn : GuestFight.on ? GuestFight : null;
 /* ---- the rest of the game, taught about a place with floors ---- */
 {
-  const gy = groundY; groundY = function (x, z, cur) { return x > 14000 ? U8(x).floor(x, z, cur === undefined ? Game.P.y + 1 : cur) : gy(x, z, cur); };
-  const te = terr; terr = function (x, z) { return x > 14000 ? U8(x).floor(x, z, Game.P.y + 1) : te(x, z); };
-  const co = collide; collide = function (q, r) { return q.x > 14000 ? U8(q.x).collide(q, r) : co(q, r); };
-  const so = solidAt; solidAt = function (x, z, pad = 0) { return x > 14000 ? U8(x).solid(x, z, pad) : so(x, z, pad); };
-  const ra = roadAt; roadAt = function (x, z, R, skip) { return x > 14000 ? null : ra(x, z, R, skip); };
-  const ha = hoodAt; hoodAt = function (x, z) { if (x > 21000) return GuestFight.hood; if (x > 18500) { const d = INN[Inn.k] || {}; return d.hd || (d.hd = { ...ha(0, 0), n: d.hood || 'Philadelphia', x: IX, z: 0 }); } if (x > 16000) return Vault.hood || (Vault.hood = { ...ha(0, 0), n: 'Gridley Holding', x: VX, z: 0 }); if (x > 14000) { const k = Dungeon.k; return Dungeon['hd' + k] || (Dungeon['hd' + k] = { ...ha(0, 0), n: DLV[k].n, x: DX, z: DZ }); } return ha(x, z); };
-  const sn = streamNear; streamNear = function (P, ...a) { if (P.x > 14000) return; return sn(P, ...a); }; const sw = streamWorld; streamWorld = function (l, s, p, a) { if (p && p.x > 14000 || Under()) return; return sw(l, s, p, a); };
+  const gy = groundY; groundY = function (x, z, cur) {
+    const room = SceneSpace.at(x,z);
+    return room ? room.floor(x,z,cur === undefined ? Game.P.y+1 : cur) : gy(x,z,cur);
+  };
+  const te = terr; terr = function (x,z) {
+    const room = SceneSpace.at(x,z);
+    return room ? room.floor(x,z,Game.P.y+1) : te(x,z);
+  };
+  const co = collide; collide = function (q,r) {
+    const room = SceneSpace.at(q.x,q.z);
+    return room ? room.collide(q,r) : co(q,r);
+  };
+  const so = solidAt; solidAt = function (x,z,pad=0) {
+    const room = SceneSpace.at(x,z);
+    return room ? room.solid(x,z,pad) : so(x,z,pad);
+  };
+  const ra = roadAt; roadAt = function (x,z,R,skip) {
+    return SceneSpace.at(x,z) ? null : ra(x,z,R,skip);
+  };
+  const ha = hoodAt; hoodAt = function (x,z) {
+    const room = SceneSpace.at(x,z);
+    if (!room) return ha(x,z);
+    if (room === GuestFight) return GuestFight.hood;
+    if (room === Inn) {
+      const d = INN[Inn.k] || {};
+      return d.hd || (d.hd = { ...ha(0,0), n:d.hood || 'Philadelphia', x:IX, z:0 });
+    }
+    if (room === Vault) return Vault.hood || (Vault.hood = { ...ha(0,0), n:'Gridley Holding', x:VX, z:0 });
+    const k = Dungeon.k;
+    return Dungeon['hd'+k] || (Dungeon['hd'+k] = { ...ha(0,0), n:DLV[k].n, x:DX, z:DZ });
+  };
+  const sn = streamNear; streamNear = function (P,...a) {
+    if (!SceneSpace.at(P.x,P.z)) return sn(P,...a);
+  };
+  const sw = streamWorld; streamWorld = function (l,s,p,a) {
+    if (!Under()) return sw(l,s,p,a);
+  };
   const uw = updateWorld; updateWorld = function (dt) { if (Under()) { W.ug = 1; Under().lights(); } else if (Dungeon.lc) { Dungeon.lc = 0; W.pl.forEach(l => l.color.set('#ffe2b8')); } uw(dt); };
   const G = Game, wrap = (k, f) => { const o = G[k]; G[k] = function (...a) { return f.call(this, o, ...a); }; };
-  wrap('wet', function (o, x, z) { return x > 14000 ? false : o.call(this, x, z); });
+  wrap('wet', function (o, x, z) { return SceneSpace.at(x,z) ? false : o.call(this, x, z); });
   wrap('stations', function (o, ...a) { if (Under()) return; return o.apply(this, a); });
   wrap('reguide', function (o) { if (Under()) { Under().tell(); return; } return o.call(this); });
   wrap('store', function (o) { const D = Under(); if (!D) return o.call(this); const P = this.P, a = [P.x, P.z, P.yaw]; [P.x, P.z, P.yaw] = D.way(); o.call(this); [P.x, P.z, P.yaw] = a; });

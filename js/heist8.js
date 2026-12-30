@@ -1,8 +1,8 @@
 /* heist8.js: Gridley Holding. Five small banks that hold every ticket, tow and toll the city ever paid.
    Two ways in: loud, through the front, against the clock; or quiet, at night, past the cameras. The bag only counts once nobody is chasing you.
-   The inside of the bank is one building off the edge of the map (x from 16000), laid out again for each bank. */
+   The inside of the bank is one building off the edge of the map in a reserved local scene, laid out again for each bank. */
 'use strict';
-const VX = 17000, VY = -40;
+const VX = SceneSpace.vault, VY = -40;
 const BANKS = {
   center: { n: 'Gridley Savings Fund', hood: 'Center City', ll: [39.9512, -75.1640], re: /Chestnut|Walnut|Sansom|Market/, c: '#c9bfa8', t: '#1d3b2a', k: 1.25, box: 'A deed to a block of South Street, dated 1955. It was never signed.' },
   south: { n: 'Standstill Savings', hood: 'East Passyunk', ll: [39.9262, -75.1660], re: /Broad|Passyunk|Tasker|Morris|Moore/, c: '#b8a48c', t: '#7a1f2a', k: 1, box: 'Four thousand parking tickets, all written on the same Tuesday.' },

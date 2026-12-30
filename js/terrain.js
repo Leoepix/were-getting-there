@@ -2,7 +2,7 @@
    Heights are USGS 3DEP elevation at the map's own 0.3 scale, so a hill has its true slope. ground.js holds the grid, grade.js holds the
    heights of every railway, highway and bridge; both are baked by raw/gen (see CLAUDE.md). */
 'use strict';
-const TG = 8, TN = 1793, TX0 = -7168, TZ0 = -6656, WG = 64, WN = 225; // ground grid: 8 units apart; water table grid: 64 units apart
+let TG = 8, TN = 1793, TX0 = -7168, TZ0 = -6656, WG = 64, WN = 225; // ground grid: 8 units apart; water table grid: 64 units apart
 const TER = { h: null, w: null };
 const unpack = async (b64, T) => { const b = atob(b64), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const s = new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return new T(await new Response(s).arrayBuffer()); };
 const packB = async a => { const s = new Blob([a.buffer]).stream().pipeThrough(new CompressionStream('deflate-raw')), u = new Uint8Array(await new Response(s).arrayBuffer()); let r = ''; for (let i = 0; i < u.length; i += 0x8000) r += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(r); };

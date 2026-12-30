@@ -18,7 +18,7 @@ class Road {
   /* does this road climb or drop away from the ground here? */
   rel(s) { if (!this.lifted(s)) return 0; const y = this.hs(s), p = this.pos(s, 0, _rv); return y - terr(p.x, p.z); }
 }
-const RS = 4;
+let RS = 4;
 const ROADS = [], FH = new Map(), TR = new Map(), TILE = 128, FC = 32, fkey = (x, z) => Math.floor(x / FC) * 8192 + Math.floor(z / FC), tkey = (i, j) => i * 4096 + j;
 function buildRoads() {
   for (const r of STR.r) { const p = []; let x = r[2], z = r[3]; p.push([x / 2, z / 2]); for (let i = 4; i < r.length; i += 2) { x += r[i]; z += r[i + 1]; p.push([x / 2, z / 2]); } ROADS.push(new Road(STR.n[r[0]], r[1], p)); }
@@ -41,6 +41,7 @@ function buildRoads() {
   // deck heights
   if (typeof GRADE !== 'undefined' && !BAKE) for (const ri in GRADE.r) { const r = ROADS[ri], G = GRADE.r[ri]; if (!r || r.gone || r.ramp) continue; const n = Math.ceil(r.len / RS) + 1; r.Y = new Float32Array(n); r.K = new Uint8Array(n); const p = V3(); for (let i = 0; i < n; i++) { r.pos(Math.min(i * RS, r.len), 0, p); r.Y[i] = terr(p.x, p.z); } for (const [i0, k, y] of G) for (let i = 0; i < y.length; i++) if (i0 + i < n) { r.Y[i0 + i] = y[i] / 20; r.K[i0 + i] = +k[i]; } }
   if (typeof GRADE !== 'undefined' && !BAKE) { if (!/nofix/.test(location.search)) Fix.run(index); Knit.init(); } initExits(); liftRoads(); if (typeof GRADE !== 'undefined' && !BAKE) Route.fit(); for (const id in LN) LN[id].fillY(); if (typeof GRADE !== 'undefined' && !BAKE) { Route.over(); if (!/nofix/.test(location.search)) Sub.settle(); Fix.scanRails(); Fix.tails(); Bus8.build(); }
+  if (CityScale.metric) assembleMetricWorld(index);
 }
 /* index the raised and sunken pieces: decks to stand on, and holes in the ground */
 /* does uncut ground still show through the asphalt on this stretch? */
@@ -339,7 +340,7 @@ function planTile(i, j) { // decide every lot once; geometry layers are made fro
   }
   // open parkland and river banks
   for (let n = 0; n < 26; n++) { const x = i * TILE + R.r(0, TILE), z = j * TILE + R.r(0, TILE), pk = isPark(x, z); if (!pk && !(R.chance(.3) && hoodAt(x, z).st.house) || isWater(x, z) || keepNear(x, z)) continue; const q = roadAt(x, z, 20); if (q && q.d < q.r.w + (pk ? 4 : 18)) continue; const t = nearTrack(x, z, 12); if (t && t.y > -4 || overCut(x, z, 3)) continue; T.trees.push([x, z, R.r(2, 4), R.i(0, 8)]); }
-  if (typeof BLK !== 'undefined' && !planTile.raw) realLots(T); if (!planTile.raw) for (const L of T.lots) LandUse.apply(L, typeof BLKN!=='undefined' ? BLKN[L.r+'.'+L.i4] : undefined, hash2); clearSpots(T); if (!planTile.raw) T.lots = T.lots.filter(L => !overCut(L.x, L.z, 1) && !lotInRoad(L) && !(Fix.G && lotOnRail(L)));
+  if (!CityScale.metric && typeof BLK !== 'undefined' && !planTile.raw) realLots(T); if (!planTile.raw) for (const L of T.lots) LandUse.apply(L, !CityScale.metric && typeof BLKN!=='undefined' ? BLKN[L.r+'.'+L.i4] : undefined, hash2); clearSpots(T); if (!planTile.raw) T.lots = T.lots.filter(L => !overCut(L.x, L.z, 1) && !lotInRoad(L) && !(Fix.G && lotOnRail(L)));
   for (const L of T.lots) { const f = L.d / 2, x = L.x + Math.sin(L.ry) * f, z = L.z + Math.cos(L.ry) * f; L.y = terr(x, z); L.fd = clamp(L.y - terrMin(L.x, L.z, L.w, L.d, L.ry) + .5, .6, 9); /* its foundation stops short of a tunnel or station underneath */ if (L.fd > 1) { const c = Math.cos(L.ry), s = Math.sin(L.ry); for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const a = i / 4 * L.w, b = j / 4 * L.d, y = Sub.roof(L.x + a * c + b * s, L.z - a * s + b * c); if (y !== null) L.fd = Math.min(L.fd, Math.max(.6, L.y - y - .1)); } } }
   T.bush = []; for (const L of T.lots) if (L.k === 'house') for (const u of [-.36, .4]) if (hash2(L.x + u * 9 | 0, L.z | 0) < .7) { const c = Math.cos(L.ry), s = Math.sin(L.ry), a = u * L.w, f = L.d / 2 + .75, t = [L.x + c * a + s * f, L.z - s * a + c * f, .95 + hash2(L.z | 0, u * 90 | 0) * .5]; t.bush = 1; if (!Route.hit(t[0], t[1], t[2] * 1.1)) T.bush.push(t); } T.colO = T.lots.map(L => addCol(L.x, L.z, L.w / 2, L.d / 2, L.ry, 'lot')); for (const c of T.cars) {
     const k = parkKind(c[0], c[1]), shape = typeof Coachwork !== 'undefined' && Coachwork.shapes.get(k);

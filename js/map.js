@@ -141,7 +141,7 @@ const MapV = {
         const a = X(x), b = Z(z), u = used.get(s); if (u && u.some(q => Math.hypot(q[0] - a, q[1] - b) < 330 * d)) continue; const zf = cl === 0 ? 12.5 : clamp(10 + K * 1.2, 10.5, 15); g.font = `600 ${zf * d}px ${FONT}`; const L = g.measureText(s).width / 2 + 4 * d; if (len * k < L * 1.7 || !fits(a, b, Math.abs(Math.cos(t)) * L + 7 * d, Math.abs(Math.sin(t)) * L + 7 * d)) continue; g.save(); g.translate(a, b); g.rotate(t); tx(g, s, 0, 0, zf * d, cl === 0 ? '#ffcf8f' : '#e6ebf2', 'center', 600, 1); g.restore(); n++; u ? u.push([a, b]) : used.set(s, [[a, b]]);
       }
     }
-    { const mi = [.05, .1, .25, .5, 1, 2, 5], L = m => m * 1609.34 * .3 * k, m = mi.filter(q => L(q) < 150 * d).pop() || .05, x = 14 * d, y = h - 16 * d; g.strokeStyle = '#fff'; g.lineWidth = 2 * d; g.beginPath(); g.moveTo(x, y - 5 * d); g.lineTo(x, y); g.lineTo(x + L(m), y); g.lineTo(x + L(m), y - 5 * d); g.stroke(); tx(g, m + (m === 1 ? ' mile' : ' miles'), x + 6 * d, y - 9 * d, 12 * d, '#fff', 'left', 600, 1); }
+    { const mi = [.05, .1, .25, .5, 1, 2, 5], L = m => m * CityScale.mile * k, m = mi.filter(q => L(q) < 150 * d).pop() || .05, x = 14 * d, y = h - 16 * d; g.strokeStyle = '#fff'; g.lineWidth = 2 * d; g.beginPath(); g.moveTo(x, y - 5 * d); g.lineTo(x, y); g.lineTo(x + L(m), y); g.lineTo(x + L(m), y - 5 * d); g.stroke(); tx(g, m + (m === 1 ? ' mile' : ' miles'), x + 6 * d, y - 9 * d, 12 * d, '#fff', 'left', 600, 1); }
   }
 };
 UI.map = () => MapV.open();

@@ -2,6 +2,7 @@
    Street events use room-play.js when supported. Each player keeps their own save. */
 'use strict';
 const Net = {
+  metric: typeof CityScale !== 'undefined' && !!CityScale.metric,
   ws: null, id: 0, room: '', a: new Map(), t: 0, elapsed: 0, tries: 0, want: null, say: '',
   mem: (() => { try { return JSON.parse(localStorage.getItem('wgt-net')) || {}; } catch (e) { return {}; } })(),
   roster: new Map(), name: '', modern: false,
@@ -36,13 +37,18 @@ const Net = {
     catch (e) { this.say = 'Check the server address and port.'; this.want = null; this.show(); return; }
     this.ws = w;
     w.onopen = () => {
-      if (this.ws === w) this.send({ t: 'join', world: 1, room: o.room, name: o.name, look: Game.save.look || 0 });
+      if (this.ws === w) this.send({ t: 'join', world: 1, ...(this.metric ? {scale:1} : {}), room: o.room, name: o.name, look: Game.save.look || 0 });
     };
     w.onmessage = e => {
       if (this.ws !== w) return;
       let m; try { m = JSON.parse(e.data); } catch (x) { return; }
       if (!m || typeof m !== 'object') return;
       if (m.t === 'hi') {
+        // A legacy server ignores unknown join fields. Never send a metric pose to it.
+        if ((m.scale ?? 0) !== Number(this.metric)) {
+          this.want = null; this.say = 'Different map scale. Use a matching server and room.';
+          this.show(); w.close(); return;
+        }
         this.id = m.id; this.room = m.room; this.tries = 0; this.say = '';
         this.name = m.name || o.name || 'Rider ' + m.id;
         this.world = m.world === 1 && typeof RoomPlay !== 'undefined';
@@ -352,7 +358,7 @@ addEventListener('keydown', e => {
     if (all || !Net.a.size) return list;
     const out = list.slice();
     for (const q of Net.a.values()) {
-      if (q.x > 14000) continue;
+      if (typeof SceneSpace !== "undefined" && SceneSpace.reserved(q.x,q.z)) continue;
       out.push({ k: 'player', name: q.n, x: q.x, z: q.z, b: q.n.slice(0, 1).toUpperCase(), big: 1,
         bg: '#58f1db', fg: '#072321', d: 'Online in your room. Set a pin at this location.' });
     }
@@ -368,7 +374,7 @@ const Lan = {
   async look() { try { this.o = await this.ask(); this.bad = false; } catch (e) { this.o = null; this.bad = true; } this.show(); },
   async set(open) {
     if (this.busy) return; this.busy = true; this.show(); const room = Net.id && !Net.want.server ? Net.room : ($('net-r') || {}).value || Net.mem.room || '', name = ($('net-n') || {}).value || Net.mem.name || '';
-    try { this.o = await this.ask({ open, room }); if (open && !(Net.id && !Net.want.server && Net.room === this.o.room)) Net.join({ name, room: this.o.room, server: '' }); if (open && $('net-r')) { $('net-r').value = this.o.room; $('net-s').value = ''; } if (!open) { Net.leave(); Net.show(); } } catch (e) { UI.toast('That didn’t work', 'Is the black window still open?'); }
+    try { this.o = await this.ask({ open, room, scale:Number(Net.metric) }); if (open && !(Net.id && !Net.want.server && Net.room === this.o.room)) Net.join({ name, room: this.o.room, server: '' }); if (open && $('net-r')) { $('net-r').value = this.o.room; $('net-s').value = ''; } if (!open) { Net.leave(); Net.show(); } } catch (e) { UI.toast('That didn’t work', 'Is the black window still open?'); }
     this.busy = false; this.show();
   },
   show() {

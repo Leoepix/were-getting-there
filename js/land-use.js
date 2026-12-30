@@ -13,6 +13,9 @@ const LandUse = (() => {
   let land,park;
   async function load() { [land,park]=await Promise.all([unpack(runs,Uint8Array),unpack(parks,Uint8Array)]).then(a=>a.map(decode)); }
   function sample(grid,x,z) {
+    if (typeof CityScale !== 'undefined' && CityScale.metric && !assemblingLegacy) {
+      x*=CityScale.legacy; z*=CityScale.legacy;
+    }
     const a = Math.floor((x-x0)/step), b = Math.floor((z-z0)/step);
     return grid && a >= 0 && a < width && b >= 0 && b < height ? grid[b*width+a] : 0;
   }

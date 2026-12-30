@@ -7,7 +7,7 @@ const source = name => fs.readFileSync(path.join(__dirname, '../../js', name + '
 function setup(old) {
   const toasts = [], buttons = {}, listeners = {};
   const UI = { open: null, card(html) { this.open = html ? 'card' : null; }, toast(...args) { toasts.push(args); }, hud() {} };
-  const ctx = vm.createContext({
+  const ctx = vm.createContext({ CityScale: require('../../js/scale.js'), ScaleSave: require('../../js/scale-save.js'),
     UI, document: {}, addEventListener(k, f) { listeners[k] = f; },
     $: id => buttons[id] ||= {}, esc: String, clamp: n => Math.min(1, Math.max(0, n)),
     Heat: { n: 0 }, Snd: { play() {} }, GUN: {},

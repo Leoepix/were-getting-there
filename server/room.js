@@ -7,7 +7,7 @@
 module.exports = function street(tell, broadcast, clock = Date) {
   const int = (x, min, max) => Number.isInteger(x) && x >= min && x <= max;
   const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
-  const point = (x,y,z) => Math.abs(x) < 1e5 && x < 14000 && Math.abs(y) < 1000 && Math.abs(z) < 1e5;
+  const point = (x,y,z) => Math.abs(x) < 1e5 && x < 59000 && Math.abs(y) < 1000 && Math.abs(z) < 1e5;
   const near = (q,x,y,z,r) => q.open && Math.hypot(x-q.p[0],y-q.p[1],z-q.p[2]) < r;
   const inReach = (a,b,r) => b?.open && near(a,b.p[0],b.p[1],b.p[2],r);
   const peers = (q,m) => broadcast(q.room,m,b => b !== q && b.world);
@@ -124,7 +124,7 @@ module.exports = function street(tell, broadcast, clock = Date) {
       // Tile-generated colliders are identified by type and centre, in cm.
       if (!Array.isArray(r) || r.length !== 4) continue;
       const [kind,x,z,amount] = r;
-      if (!kinds.has(kind) || !int(x,-9999999,1399999) || !int(z,-9999999,9999999) ||
+      if (!kinds.has(kind) || !int(x,-9999999,5899999) || !int(z,-9999999,9999999) ||
           !int(amount,1,1e8) || !near(q,x/100,q.p[1],z/100,480)) continue;
       const key = [kind === 'taken' ? 'car' : kind,x,z].join();
       const prev = city.get(key);

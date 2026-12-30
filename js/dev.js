@@ -2,7 +2,7 @@
    ` (the key left of 1) or F2 turns it on and off, U hides it. Leaving never moves you: you stay where you are.
    Money, gear and missions go back to how they were, unless `data.keep` (the switch at the foot of the menu) says to keep them. */
 'use strict';
-const DEVKEY = 'wgt-dev', KNAME = ['on the ground', 'in a cut', 'tunnel', 'bridge', 'on a bank'], CNAME = ['highway', 'major road', 'main road', 'secondary', 'street', 'small street'];
+const DEVKEY = CityScale.dev, KNAME = ['on the ground', 'in a cut', 'tunnel', 'bridge', 'on a bank'], CNAME = ['highway', 'major road', 'main road', 'secondary', 'street', 'small street'];
 /* spots worth checking that are not stations: interchanges, bridges and tight corners */
 const DEVSPOTS = [
   ['69th Street: Upper Darby', 39.9620, -75.2590], ['City Hall and Dilworth Park', 39.9526, -75.1652], ['30th Street Station', 39.9557, -75.1820], ['Art Museum and Eakins Oval', 39.9640, -75.1780], ['Penn’s Landing', 39.9465, -75.1415], ['Sports complex', 39.9050, -75.1700], ['Italian Market', 39.9385, -75.1580], ['Manayunk: Main St', 40.0255, -75.2235], ['Boathouse Row', 39.9695, -75.1868], ['Camden: Walter Rand', 39.9437, -75.1197], ['Bryn Mawr', 40.0205, -75.3160],
@@ -14,7 +14,7 @@ const Dev = {
   store() { try { localStorage.setItem(DEVKEY, JSON.stringify(this.data)); return 1; } catch (e) { return 0; } },
   toggle() {
     const G = Game; if (!this.on) {
-      if (!G.playing() || UI.fading || Combat.on || Final.on) { UI.toast('Not right now', 'Finish what you’re doing first, then open dev mode.', 2.5); return; } G.store(); this.snap = JSON.stringify(G.save); this.back = G.mode === 'street' ? null : 1; this.on = 1; G.noSave = 1; if (!this.data) { try { this.data = JSON.parse(localStorage.getItem(DEVKEY)) || null; } catch (e) { } this.data = this.data || { r: [], n: 0 }; }
+      if (!G.playing() || UI.fading || Combat.on || Final.on) { UI.toast('Not right now', 'Finish what you’re doing first, then open dev mode.', 2.5); return; } G.store(); this.snap = JSON.stringify(G.save); this.back = G.mode === 'street' ? null : 1; this.on = 1; G.noSave = 1; if (!this.data) { try { this.data = JSON.parse(ScaleSave.read(localStorage,CityScale,'wgt-dev')) || null; } catch (e) { } this.data = this.data || { r: [], n: 0 }; }
       const p = G.mapPos(); this.home = Under() ? null : { x: p.x, z: p.z, a: p.a }; this.past = []; this.hid = this.clean = 0; this.panel(true); this.lock = null; UI.toast('Dev mode on', 'T opens the menu: places, missions, money, cars, weather. F to fly, U to hide all this.', 5);
     } else {
       const fell = this.fly; DevUI.off(); if (Final.on) { Combat.end(true); Final.end(); DevUI.street(); } this.setFly(0); if (fell) DevUI.unstick();
@@ -56,7 +56,7 @@ const Dev = {
   save(name, type, body) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([body], { type })); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9e3); },
   reports() { const R = this.data.r; UI.card(`<h2>Reported spots</h2><p class="dim">${R.length ? 'Save the file and send it back with your feedback. It has the pictures, the notes and the exact places.' : 'Nothing yet. Press R anywhere in dev mode.'}</p><div class="list devr">${R.map((r, i) => `<div>${r.url ? `<img src="${r.url}" alt="">` : ''}<span><b>Spot ${r.n}</b> ${esc(r.note || 'No note')}<small>${esc(r.t[2])}</small></span><button data-g="${i}">Go</button><button data-d="${i}">Delete</button></div>`).join('')}</div><div class="row">${R.length ? '<button class="big" id="rf">Save the file</button><button id="rc">Copy the text</button>' : ''}<button id="rb">Back</button></div>`, true); if (R.length) { $('rf').onclick = () => this.save('spots-to-fix.html', 'text/html', this.file()); $('rc').onclick = e => { const t = this.txt(), ok = () => e.target.textContent = 'Copied', no = () => { const a = document.createElement('textarea'); a.value = t; document.querySelector('#card .sheet').append(a); a.select(); try { document.execCommand('copy'); ok(); } catch (q) { } }; try { navigator.clipboard.writeText(t).then(ok, no); } catch (q) { no(); } }; } $('rb').onclick = () => UI.card(null); document.querySelectorAll('#card [data-g]').forEach(b => b.onclick = () => { const r = R[+b.dataset.g], p = r.pos; UI.card(null); if (p[5]) this.setFly(1); this.go(p[0], p[1], p[3]); if (p[5]) Game.P.y = p[2]; Game.P.pitch = p[4]; }); document.querySelectorAll('#card [data-d]').forEach(b => b.onclick = () => { R.splice(+b.dataset.d, 1); this.store(); this.reports(); }); }
 };
-const LLof = (x, z) => { const [a, b] = geoXZ(40, -75), [c, d] = geoXZ(41, -74); return [40 + (z - b) / (d - b), -75 + (x - a) / (c - a)]; };
+const LLof = (x, z) => CityScale.inverse(x,z);
 {
   const ok = Game.onKey; Game.onKey = function (k) {
     if (k === 'escape' && Dev.on && DevUI.on && !UI.open && this.mode !== 'mini') { DevUI.close(); return; }
@@ -72,7 +72,7 @@ const LLof = (x, z) => { const [a, b] = geoXZ(40, -75), [c, d] = geoXZ(41, -74);
   const fr = Game.frame; let inF = 0; Game.frame = function (t) { inF = 1; try { fr.call(this, t); } finally { inF = 0; } };
   addEventListener('load', () => { const s2 = Game.step; Game.step = function (dt) { const r = inF && Dev.on && this.mode !== 'mini' ? Dev.rate : 1; inF = 0; if (r > 1) s2.call(this, dt); s2.call(this, r < 1 ? dt * r : dt); }; });
   /* closing the page in dev mode: the old save, but standing where you are now */
-  addEventListener('beforeunload', () => { try { if (!Dev.on || !localStorage.getItem('wgt')) return; const G = Game, s = Dev.data.keep ? G.save : JSON.parse(Dev.snap), p = G.mapPos(); if (Under() || Home.in || !p) return; s.day = W.day; s.pos = [clamp(p.x, MK.x0 + 60, MK.x0 + MK.size - 60), clamp(p.z, MK.z0 + 60, MK.z0 + MK.size - 60), p.a]; localStorage.setItem('wgt', JSON.stringify(s)); } catch (e) { } });
+  addEventListener('beforeunload', () => { try { if (!Dev.on || !localStorage.getItem(CityScale.save)) return; const G = Game, s = Dev.data.keep ? G.save : JSON.parse(Dev.snap), p = G.mapPos(); if (Under() || Home.in || !p) return; s.day = W.day; s.pos = [clamp(p.x, MK.x0 + 60, MK.x0 + MK.size - 60), clamp(p.z, MK.z0 + 60, MK.z0 + MK.size - 60), p.a]; localStorage.setItem(CityScale.save, JSON.stringify(s)); } catch (e) { } });
   const dr = Game.draw; Game.draw = function () { dr.call(this); if (Dev.pic) { const f = Dev.pic; Dev.pic = null; f(); } };
   const kp = UI.pause; UI.pause = function () { kp.call(this); const r = document.querySelector('#card .row'); if (!r || !$('p-go')) return; const b = document.createElement('button'); b.textContent = Dev.on ? 'Leave dev mode' : 'Dev mode'; b.onclick = () => { this.card(null); Dev.toggle(); }; r.append(b); if (Dev.on) { const h = document.createElement('button'); h.textContent = Dev.hid ? 'Show dev mode' : 'Hide dev mode'; h.onclick = () => { this.card(null); Dev.hide(!Dev.hid); }; r.append(h); } };
   const ks = UI.keys; UI.keys = () => Inp.touch ? ks() : ks().replace(/<\/div>$/, '<span><kbd>`</kbd> or <kbd>F2</kbd> dev mode</span></div>');

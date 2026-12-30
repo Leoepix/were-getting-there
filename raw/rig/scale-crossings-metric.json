@@ -1,0 +1,27 @@
+{
+  "mode": "metric",
+  "platforms": 300,
+  "underground": 111,
+  "tested": 534555,
+  "overlaps": 181,
+  "counts": {},
+  "closest": {
+    "vehicle": {
+      "gap": 15.314,
+      "line": "TRE",
+      "station": "Holmesburg Junction",
+      "road": "Rhawn Street",
+      "x": 11970.52,
+      "z": -8939.183
+    },
+    "headroom": {
+      "gap": 15.391,
+      "line": "M",
+      "station": "Radnor South",
+      "road": "Radnor Lane",
+      "x": -16207.115,
+      "z": -9900.839
+    }
+  },
+  "issues": []
+}

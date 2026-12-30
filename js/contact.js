@@ -91,7 +91,7 @@ const Contact = {
     return pushBox(q,r,o);
   },
   live(q,r,y,self,floor) {
-    if (q.x>14000) return false;
+    if (typeof SceneSpace !== 'undefined' && SceneSpace.at(q.x,q.z)) return false;
     let hit=false;
     const visit=(body,x,base,z,yaw,k,pitch=0,roll=0,w,L) => {
       if(Math.abs(q.x-x)>16+r || Math.abs(q.z-z)>16+r) return;
@@ -125,7 +125,7 @@ const Contact = {
   },
   floor(x,z,y,space) {
     let high=groundY(x,z,y), standing=null;
-    if(x>14000) return high;
+    if(typeof SceneSpace !== 'undefined' && SceneSpace.at(x,z)) return high;
     const q={x,y,z};
     const offer=(top,carrier,o,u,v)=>{
       if(top<high) return;
