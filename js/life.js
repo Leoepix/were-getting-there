@@ -263,6 +263,7 @@ function updatePeds(step, P, vehV) {
       else if ((c.ck -= dt) < 0) { c.ck = .25 + Math.random() * .2; /* a wide street needs a brisk step to be over before the light changes */ const pace = clamp(c.len / 12, p.sp, 1.9); if (RightOfWay.walk(c.x, c.z, p.y, c.a, c.w, c.t, c.len / pace)) { p.cross = null; p.go = c.len / pace + .5; p.pace = pace; } }
       if (p.cross) { if (d > 88 || p.out) { p.out = 1; } p.gv = damp(p.gv || 0, 0, 10, dt); p.a += clamp(angDiff(p.a, Math.atan2(c.x - p.x, c.z - p.z)), -4 * dt, 4 * dt); drawStreetPed(p); continue; }
     }
+    if (!(p.fl > 0) && typeof Gates !== 'undefined' && Gates.foot(p)) { p.gv = damp(p.gv || 0, 0, 10, dt); drawStreetPed(p); continue; } // a train is coming
     if (p.go > 0 && !(p.fl > 0)) sp = p.dare ? Dare.pace(p) : Math.max(sp, p.pace);
     if (p.way) BusForce.follow(p); // on the way home from a takeover
     if (!p.joining) {

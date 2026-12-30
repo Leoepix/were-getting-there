@@ -4,6 +4,7 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Railroad crossings: 31 places where a street crosses Regional Rail at street level now have lamps, a bell and gates, and trains run past while you are on the street. Cars, buses, police and people on foot wait. One driver in seven rolls onto the track behind a queue, and a car the train catches there blows up, yours too. You can drive through a gate arm.
 - Driving a bus pays $1 to $10 more at every stop, on top of the fares.
 - One person in a hundred who comes to a curb while the cars have green walks out anyway. Drivers don't see them, and it ends badly.
 - People sit down at bus stops, three to a bench, and stay there until their bus is in. Stops without a shelter get a bench where there is room for one.
