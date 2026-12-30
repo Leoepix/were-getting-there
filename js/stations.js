@@ -17,6 +17,7 @@ const Stations=(()=>{
  function load(D){
   list=D.stations;
   list.push(...(D.extra||[]).map(([ring,y],i)=>({n:'Gray 30th St Station',m:'R',l:[],u:0,extra:1,c:ring[0],y,F:[['p',[ring.map(p=>[p[0],y+1.2,p[1]])]]],S:[],W:[],E:[[...ring,ring[0]].map(p=>[p[0],y+1.2,p[1]])],C:[],P:[],fact:{}})));
+  Outdoor.extend(list,D.poles);
   list.forEach((st,id)=>{
    st.id=id;st.tri=[];st.st=[];
    for(const [k,rings] of st.F){
@@ -113,7 +114,7 @@ const Stations=(()=>{
  const LINE={B1:['B','#f26a1b'],B2:['B','#f26a1b'],B3:['B','#f26a1b'],PATCO:['PATCO','#c8202f']};
  const look=st=>{
   const f=st.fact,m=st.m;
-  if(m==='R')return {bg:'#1c3f7c',line:'#c8202f',ink:'#fff'};
+  if(m==='R')return {bg:'#1f3f8f',line:'#c8202f',top:1,ink:'#fff'};
   if(m==='T')return {badge:'T',color:'#5a960a',bg:'#14161a'};
   const l=LINE[st.l[0]]||LINE.B1;return l[0]==='PATCO'?{bg:'#22262c',line:'#c8202f'}:{badge:l[0],color:l[1],bg:'#14161a'}
  };
@@ -153,8 +154,12 @@ const Stations=(()=>{
   // Platform edges: a face to the track bed, a warning strip and a nosing.
   for(const e of st.E)for(let i=1;i<e.length;i++){
    const a=e[i-1],b=e[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l<.05)continue;
-   const q0=near(st,(a[0]+b[0])/2,(a[2]+b[2])/2),A=q0?clamp(a[1]-q0.y,.2,1.3):1.2;wallQuad(g,a,b,-A-(U?0:.1),0,U?'#77716a':'#8f8a80',U?.7:1);
-   const m=inward(st,a,b),w=.61;
+   const q0=near(st,(a[0]+b[0])/2,(a[2]+b[2])/2),A=q0?clamp(a[1]-q0.y,.2,1.3):1.2;const m=inward(st,a,b),w=.61;
+   if(!U&&f.piers&&A>.7){
+    // A concrete deck on stub piers, dark underneath.
+    const o=q=>[q[0]+m[0]*.75,q[1],q[2]+m[1]*.75];wallQuad(g,a,b,-.42,0,'#aaa598');g.quad([a[0],a[1]-.42,a[2]],[b[0],b[1]-.42,b[2]],[o(b)[0],b[1]-.42,o(b)[2]],[o(a)[0],a[1]-.42,o(a)[2]],'#55524b');wallQuad(g,o(a),o(b),-A-.1,-.4,'#3f3d39');
+    const n=Math.max(1,Math.round(l/4.5)),r=Math.atan2(-(b[2]-a[2]),b[0]-a[0]);for(let i=0;i<n;i++){const t=(i+.5)/n;g.bx(lerp(a[0],b[0],t)+m[0]*.42,lerp(a[1],b[1],t)-A-.1,lerp(a[2],b[2],t)+m[1]*.42,.75,A-.3,.6,'#b3aea1',{ry:r})}
+   }else wallQuad(g,a,b,-A-(U?0:.1),0,U?'#77716a':'#8f8a80',U?.7:1);
    g.quad([a[0],a[1]+.007,a[2]],[b[0],b[1]+.007,b[2]],[b[0]+m[0]*w,b[1]+.007,b[2]+m[1]*w],[a[0]+m[0]*w,a[1]+.007,a[2]+m[1]*w],f.edge||'#e2ba34');if(k!==1)shade(g,k);
    g.quad([a[0],a[1]+.009,a[2]],[b[0],b[1]+.009,b[2]],[b[0]+m[0]*.07,b[1]+.009,b[2]+m[1]*.07],[a[0]+m[0]*.07,a[1]+.009,a[2]+m[1]*.07],'#d7d4ca');if(k!==1)shade(g,k)
   }
@@ -194,7 +199,7 @@ const Stations=(()=>{
    // a, b: floor corners; ha, hb: rise of the land behind; n: away from the platform.
    if(Math.max(ha,hb)<.1||foe((a[0]+b[0])/2+n[0]*.3,(a[2]+b[2])/2+n[1]*.3))return;
    const at=(q,o,h)=>[q[0]+n[0]*o,q[1]+h,q[2]+n[1]*o],A=Math.max(0,ha)+(ha>.5?.14:.02),B=Math.max(0,hb)+(hb>.5?.14:.02);
-   g.quad(at(a,0,-.3),at(b,0,-.3),at(b,0,B),at(a,0,A),face);
+   g.quad(at(a,0,-.3),at(b,0,-.3),at(b,0,B),at(a,0,A),face);if(f.bankBase&&Math.min(A,B)>1.1)g.quad(at(a,-.02,0),at(b,-.02,0),at(b,-.02,1),at(a,-.02,1),f.bankBase);
    g.quad(at(a,-.05,A-.16),at(b,-.05,B-.16),at(b,-.05,B),at(a,-.05,A),cap);g.quad(at(a,-.05,A),at(b,-.05,B),at(b,.4,B),at(a,.4,A),cap);g.quad(at(a,.4,A),at(b,.4,B),at(b,.4,B-1),at(a,.4,A-1),face);
    // Joints of the poured wall.
    if(Math.min(A,B)>.6)g.quad(at(a,-.012,0),at(a,-.012,A-.16),[...at(a,-.012,A-.16)].map((v,i)=>v+(b[i]-a[i])*(i===1?0:.01)),[...at(a,-.012,0)].map((v,i)=>v+(b[i]-a[i])*(i===1?0:.01)),'#7f7a70')
@@ -394,11 +399,22 @@ const Stations=(()=>{
   let n=0;for(let s=-60;s<=60&&n<3;s+=3)for(const v of[-6,6]){const [x,z]=pt(s,v);if(n<3&&free(x,z,1)&&!free(x+nx*Math.sign(v)*1.6,z+nz*Math.sign(v)*1.6,.1)){n++;g.bx(x+nx*Math.sign(v)*.4,y,z+nz*Math.sign(v)*.4,.9,1.85,.6,'#2c4a7c',{ry});g.box(x+nx*Math.sign(v)*.08,y+1.35,z+nz*Math.sign(v)*.08,.5,.34,.04,'#9fd8ff',{ry})}}
  }
  const floorAt=(st,x,z,y)=>{for(const v of cells.get(bin(x,z))||[])if(v.st===st&&Math.abs(v.f[0][1]-y)<.1){const [a,b,c]=v.f,s=(p,q)=>(q[0]-p[0])*(z-p[2])-(q[2]-p[2])*(x-p[0]),u=s(a,b),w=s(b,c),t=s(c,a);if(Math.min(u,w,t)>=0||Math.max(u,w,t)<=0)return true}return false};
+ /* Waiting shelters: bronze and glass, green steel, painted block, or a small
+    gabled hut of boards. q(along, across, up), s: the side its back stands on. */
+ function shelter(g,q,f,s,post,ry){
+  const kind=f.shelter,two=(a,b,c,d,k)=>{g.quad(a,b,c,d,k);g.quad(b,a,d,c,k)},glass=kind==='glass',fr=glass?'#2c3133':post,wall={glass:'#a9babd',green:'#1f4a3e',block:'#5f7442',gable:post}[kind],L=2.5,D=.85;
+  two(q(-L,s*D,.12),q(L,s*D,.12),q(L,s*D,2.3),q(-L,s*D,2.3),wall);for(const e of[-L,L])two(q(e,-s*D*(glass?.4:1),.12),q(e,s*D,.12),q(e,s*D,2.3),q(e,-s*D*(glass?.4:1),2.3),wall);
+  for(const e of kind==='gable'?[-L,0,L]:[-L,-L/3,L/3,L])for(const v of[-D,D])g.rod(V3(...q(e,v,0)),V3(...q(e,v,2.4)),.05,fr,{t:'cyl6'});
+  for(const v of[-D,D])g.rod(V3(...q(-L,v,2.35)),V3(...q(L,v,2.35)),.06,fr);
+  if(kind==='gable'){const c=f.roofHut||f.roof,o=D+.5,E=L+.4;for(const v of[-o,o]){two(q(-E,v,2.2),q(E,v,2.2),q(E,0,3.25),q(-E,0,3.25),c)}for(const e of[-L,L])two(q(e,-D,2.4),q(e,D,2.4),q(e,0,3.15),q(e,0,3.15),f.gable||wall);for(const e of[-E,E])for(const v of[-o,o])g.rod(V3(...q(e,v,2.2)),V3(...q(e,0,3.25)),.05,'#e2dccb')}
+  else{const R=[q(-L-.2,-D-.3,2.46),q(L+.2,-D-.3,2.46),q(L+.2,D+.2,2.38),q(-L-.2,D+.2,2.38)],up=R.map(v=>[v[0],v[1]+.1,v[2]]);two(...R,'#8d918d');two(...up,glass?'#3a4042':'#46584f');for(let i=0;i<4;i++)two(R[i],R[(i+1)%4],up[(i+1)%4],up[i],fr)}
+  const b=q(0,s*D*.6,.46);g.box(b[0],b[1],b[2],3.6,.07,.4,f.bench||'#8a6844',{ry})
+ }
  /* Open-air platforms: canopy, shelters, lamps, names, all sized from the real place. */
  function above(c,g,st,lookup){
-  const f=st.fact,style=f.style||'plain',thick=style==='concrete',post=col(f.post||({victorian:'#2f5b45',modern:'#8d969a',plain:'#5b666a',concrete:'#b7b3a8'})[style]),roof=f.roof||({victorian:'#6a4d3a',modern:'#9aa5aa',plain:'#5c6669',concrete:'#c3bfb4'})[style];
+  const f=st.fact,style=f.style||'plain',thick=style==='concrete',post=col(f.post||({victorian:'#2f5b45',modern:'#8d969a',plain:'#5b666a',concrete:'#b7b3a8'})[style]),dark=f.soffit,bench=f.bench||'#8a6844',roof=f.roof||({victorian:'#6a4d3a',modern:'#9aa5aa',plain:'#5c6669',concrete:'#c3bfb4'})[style];
   st.P.forEach((p,pi)=>{
-   const n=p.c.length,cov=clamp(f.canopy??.35),mid=(n-1)/2,wide=Math.min(...p.w),roofed=i=>p.roof?p.roof.some(([a,b])=>i*6+3>a-1&&i*6+3<b+1):cov>0&&Math.abs(i+.5-mid)<=mid*cov,raised=(x,z)=>p.pad.length&&st.st.some(q=>q.kind==='r'&&Math.hypot((q.x0+q.x1)/2-x,(q.z0+q.z1)/2-z)<11);
+   const n=p.c.length,cov=clamp(f.canopy??.35),mid=(n-1)/2,wide=Math.min(...p.w),roofed=i=>p.roof?p.roof.some(([a,b])=>i*6+3>a-1&&i*6+3<b+1):cov>0&&Math.abs(i+.5-mid)<=mid*cov,flights=st.st.filter(q=>q.kind==='i'),open=(x,z,m=1.1)=>flights.every(q=>{const u=x-q.x0,v=z-q.z0,t=u*q.tx+v*q.tz;return t<-m||t>q.l+m+2.4||Math.abs(u*q.nx+v*q.nz)>q.hw+m}),raised=(x,z)=>p.pad.length&&st.st.some(q=>q.kind==='r'&&Math.hypot((q.x0+q.x1)/2-x,(q.z0+q.z1)/2-z)<11);
    for(let i=0;i<n-1;i++){
     const a=p.c[i],b=p.c[i+1],ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),nx=Math.sin(ry),nz=Math.cos(ry),w=p.w[i],Y=a[2]+p.up,out=p.isl?0:p.g*(w/2-.35),under=roofed(i);if(raised((a[0]+b[0])/2,(a[1]+b[1])/2)&&!under)continue;
     const at=(q,o,h)=>[q[0]+nx*o,q[2]+p.up+h,q[1]+nz*o];
@@ -408,6 +424,12 @@ const Stations=(()=>{
      else if(p.isl&&style==='modern'){g.quad(at(a,-e,h+.5),at(a,0,h+.1),at(b,0,h+.1),at(b,-e,h+.5),roof);g.quad(at(a,0,h+.1),at(a,e,h+.5),at(b,e,h+.5),at(b,0,h+.1),roof)}
      else if(p.isl||style==='victorian'){g.quad(at(a,-e,h-.25),at(a,0,h+.35),at(b,0,h+.35),at(b,-e,h-.25),roof);g.quad(at(a,0,h+.35),at(a,e,h-.25),at(b,e,h-.25),at(b,0,h+.35),roof)}
      else{const s=p.g;g.quad(at(a,-s*e,h+.3),at(a,s*e,h),at(b,s*e,h),at(b,-s*e,h+.3),roof);g.quad(at(a,-s*e,h+.18),at(a,-s*e,h+.34),at(b,-s*e,h+.34),at(b,-s*e,h+.18),post)}
+     if(dark&&!thick){const under=[[-e,h+(style==='modern'?p.isl?.46:-1:p.isl||style==='victorian'?-.29:-1)],[0,h+(style==='modern'?.06:.31)],[e,0]];if(under[0][1]>h-.5){const y0=under[0][1],y1=under[1][1];g.quad(at(b,-e,y0),at(b,0,y1),at(a,0,y1),at(a,-e,y0),dark);g.quad(at(b,0,y1),at(b,e,y0),at(a,e,y0),at(a,0,y1),dark)}else{const s=p.g;g.quad(at(b,-s*e,h+.26),at(b,s*e,h-.04),at(a,s*e,h-.04),at(a,-s*e,h+.26),dark)}}
+     // Gable boards close the ends of a pitched canopy.
+     if(f.gable&&style==='victorian')for(const [q,go] of[[a,!roofed(i-1)||i===0],[b,!roofed(i+1)||i===n-2]])if(go){const A=at(q,-e,h-.25),B=at(q,e,h-.25),C=at(q,0,h+.35);g.quad(A,B,C,C,f.gable);g.quad(B,A,C,C,f.gable);g.rod(V3(...A),V3(...C),.06,post);g.rod(V3(...C),V3(...B),.06,post);g.rod(V3(...A),V3(...B),.06,post)}
+     if(f.ribs)for(let o=-e+.35;o<e-.1;o+=.95){const v=[at(a,o,h-.34),at(b,o,h-.34)],u=[at(a,o,h),at(b,o,h)];for(const k of[-.07,.07]){const m=q=>[q[0]+nx*k,q[1],q[2]+nz*k];g.quad(m(v[0]),m(v[1]),m(u[1]),m(u[0]),'#8f897b')}const m=k=>q=>[q[0]+nx*k,q[1],q[2]+nz*k];g.quad(m(-.07)(v[0]),m(.07)(v[0]),m(.07)(v[1]),m(-.07)(v[1]),'#7d776a')}
+     if(f.truss)for(const s of[-1,1])for(let v=0;v<1;v+=.25){const q=(t,o,y)=>[lerp(a[0],b[0],t)+nx*o,Y+y,lerp(a[1],b[1],t)+nz*o];g.rod(V3(...q(v,s*.2,h-.62)),V3(...q(v+.125,s*(e-.2),h-.06)),.035,f.truss);g.rod(V3(...q(v+.125,s*(e-.2),h-.06)),V3(...q(v+.25,s*.2,h-.62)),.035,f.truss);if(v===0)g.rod(V3(...q(0,s*.2,h-.62)),V3(...q(1,s*.2,h-.62)),.05,f.truss)}
+     if(f.closed&&!p.isl&&!st.st.some(q=>q.kind!=='i'&&Math.hypot(q.x0-(a[0]+b[0])/2,q.z0-(a[1]+b[1])/2)<5)){const o=p.g*(w/2-.12);Outdoor.wall(g,[a[0]+nx*o,a[1]+nz*o],[b[0]+nx*o,b[1]+nz*o],Y,b[2]+p.up,f.closed)}
      if(!thick)for(const s of[-1,1])if(style==='modern')g.quad(at(a,s*e,h+(p.isl?.4:s===p.g?-.1:.2)),at(a,s*e,h+(p.isl?.62:s===p.g?.1:.42)),at(b,s*e,h+(p.isl?.62:s===p.g?.1:.42)),at(b,s*e,h+(p.isl?.4:s===p.g?-.1:.2)),post);else g.quad(at(a,s*e,h-.42),at(a,s*e,h-.2),at(b,s*e,h-.2),at(b,s*e,h-.42),post);
      if(style==='victorian')for(let v=.1;v<1;v+=.2)for(const s of[-1,1]){const x=lerp(a[0],b[0],v)+nx*s*e,z=lerp(a[1],b[1],v)+nz*s*e;g.box(x,Y+h-.5,z,.5,.12,.03,post,{ry})}
      if(i%1===0){
@@ -416,26 +438,28 @@ const Stations=(()=>{
       else g.box(a[0],Y+h-.03,a[1],.1,.12,w-.4,post,{ry})
      }
      if(i%2===0)g.box((a[0]+b[0])/2,Y+h-.12,(a[1]+b[1])/2,1.4,.06,.16,'#fff6da',{ry,glow:1.2})
+    }else if(i%4===1&&f.lamp){const x=a[0]+nx*out,z=a[1]+nz*out;if(open(x,z,.5)){Outdoor.lamp(g,x,Y,z,ry,f.lamp,p.isl?0:-p.g,post);block(c,x,z,.08,.08,ry,Y)}
     }else if(i%4===1){
      // Lamp posts light the uncovered ends.
      const x=a[0]+nx*out,z=a[1]+nz*out;g.cyl(x,Y,z,.06,4.1,post);g.box(x-nx*(p.isl?0:p.g*.35),Y+4.12,z-nz*(p.isl?0:p.g*.35),.3,.1,.8,post,{ry});g.box(x-nx*(p.isl?0:p.g*.35),Y+4.05,z-nz*(p.isl?0:p.g*.35),.22,.05,.66,'#fff3cf',{ry,glow:1.6});block(c,x,z,.08,.08,ry,Y)
     }
-    if((under?i%4===2:i%6===2||n<9&&i===2)&&w>1.5){
+    if((under?i%4===2:i%6===2||n<9&&i===2)&&w>1.5&&open(a[0]+nx*out,a[1]+nz*out)){
      const x=a[0]+nx*out,z=a[1]+nz*out,h=p.up>.6?2.35:2.5;
      if(!under)for(const e of[-1.05,1.05])g.bx(x+Math.cos(ry)*e,Y,z-Math.sin(ry)*e,.08,h+.25,.08,'#2d3338',{ry});
      hang(c.grp,sign(nameOf(st),lookup),x,Y+h-(under?0:.1),z,ry,2.2,false)
     }
-    if(i%5===3&&w>1.9){
+    if(i%5===3&&w>1.9&&open(a[0],a[1],2)){
      const x=a[0]+nx*(p.isl?.0:out*.92),z=a[1]+nz*(p.isl?.0:out*.92);
-     g.box(x,Y+.45,z,1.8,.07,.4,'#8a6844',{ry});if(!p.isl)g.box(x+nx*p.g*.2,Y+.8,z+nz*p.g*.2,1.8,.4,.05,'#8a6844',{ry});for(const e of[-.7,.7])g.bx(x+Math.cos(ry)*e,Y,z-Math.sin(ry)*e,.06,.43,.34,'#30363a',{ry});block(c,x,z,.92,.25,ry,Y);
-     g.cyl(x+Math.cos(ry)*1.6,Y,z-Math.sin(ry)*1.6,.24,.85,'#39464a')
+     g.box(x,Y+.45,z,1.8,.07,.4,bench,{ry});if(!p.isl)g.box(x+nx*p.g*.2,Y+.8,z+nz*p.g*.2,1.8,.4,.05,bench,{ry});for(const e of[-.7,.7])g.bx(x+Math.cos(ry)*e,Y,z-Math.sin(ry)*e,.06,.43,.34,'#30363a',{ry});block(c,x,z,.92,.25,ry,Y);
+     g.cyl(x+Math.cos(ry)*1.6,Y,z-Math.sin(ry)*1.6,.26,.9,'#2b3033')
     }
    }
    // Shelters where the scan shows one, or one where nothing else gives cover.
    const spots=p.shed?.length?p.shed.map(v=>clamp(Math.round(v/6),1,n-2)):!(p.roof?.length)&&(p.roof||cov===0)?[Math.round(mid)]:[];
    if(wide>1.9)for(const i of new Set(spots)){
     const a=p.c[i],b=p.c[Math.min(n-1,i+1)],ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),nx=Math.sin(ry),nz=Math.cos(ry),Y=a[2]+p.up,o=p.isl?0:p.g*(p.w[i]/2-.75),x=a[0]+nx*o,z=a[1]+nz*o,s=p.isl?1:p.g,old=style==='victorian',fr=old?post:'#5c6a70',cx=Math.cos(ry),cz=-Math.sin(ry),q=(u,v,y)=>[x+cx*u+nx*v,Y+y,z+cz*u+nz*v];
-    if(raised(x,z))continue;
+    if(raised(x,z)||!open(x,z,2.6))continue;
+    if(f.shelter){shelter(g,q,f,s,post,ry);block(c,x+nx*s*.6,z+nz*s*.6,2.2,.15,ry,Y);continue}
     if(old){g.quad(q(-2.7,-1,2.45),q(-2.7,0,3.1),q(2.7,0,3.1),q(2.7,-1,2.45),roof);g.quad(q(-2.7,0,3.1),q(-2.7,1,2.45),q(2.7,1,2.45),q(2.7,0,3.1),roof);for(const e of[-2.5,2.5])g.quad(q(e,-.9,2.45),q(e,.9,2.45),q(e,0,3.05),q(e,0,3.05),post)}
     else g.box(x,Y+2.5,z,4.6,.12,1.7,fr,{ry});
     for(const e of[-2.1,2.1])for(const v of[-.65,.65]){const c0=q(e,v,0);g.bx(c0[0],Y,c0[2],.09,2.5,.09,fr,{ry})}
@@ -443,6 +467,7 @@ const Stations=(()=>{
     const D=q(0,s*.35,.46);g.box(D[0],D[1],D[2],3.4,.07,.4,'#8a6844',{ry});block(c,x+nx*s*.6,z+nz*s*.6,2.2,.15,ry,Y)
    }
   });
+  if(!st.extra){if(f.track)Outdoor.between(c,g,st,f.track);Outdoor.span(g,st);Outdoor.totem(c,g,st)}
   if(typeof StationDetail!=='undefined')StationDetail.build(c,g,st)
  }
  /* ---- streaming ---- */
@@ -466,5 +491,5 @@ const Stations=(()=>{
  }
  /** The ceiling of an underground hall or platform at a spot, for cellars that would hang into it. */
  const roof=(x,z)=>{let y=-1e3;for(const v of cells.get(bin(x,z))||[])if(v.st.u){const Y=v.f[0][1],t=Y+(Math.abs(Y-v.st.mezz)<.1?2.6:Rails.CEIL[v.st.m]);if(t>y&&floorAt(v.st,x,z,Y))y=t}return y};
- return {roof,load,init,holes,cutLand,wallAt,plate,floor,move,stream,reset,spot,get list(){return list},get on(){return on},set on(v){on=v},get root(){return root},built}
+ return {sign,hang,nameOf,roof,load,init,holes,cutLand,wallAt,plate,floor,move,stream,reset,spot,get list(){return list},get on(){return on},set on(v){on=v},get root(){return root},built}
 })();
