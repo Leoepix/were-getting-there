@@ -45,6 +45,16 @@ Known: terrain covers a corner of I-76 at (-6797,-9207); I-76 has a 1.3 m hump a
 
 Run `node raw/rig/ramps.cjs 7` with the server up to walk a sample of the joints both ways.
 
+## Roads below highways
+
+Every street or ramp that runs below a highway gets an open underpass. `python3 raw/rebuild/under.py <scratch>` (about 3 minutes) writes `map/under/`: ground heights under decks and along the streets through them, embankment pieces that become open decks, ramp ends joined to their street, and the inside of the covered stretches of I-95. It only ever lowers ground, and leaves alone the ground around station stairs and the deck beside 30th Street. Run it after grade.py, and again whenever `map/rails.bin` changes.
+
+`js/highway-phase.js` draws abutments, tunnel interiors, the median barrier and the parapets. A parapet is left out where the ground beside the deck is level with it, because that is a junction.
+
+`js/cuts.js` holds the walls placed by hand beside 30th Street: the portals of the Powelton yard and of the tracks under JFK Boulevard, the work yard by I-76, and the parked Silverliners. The coordinates follow the terrain and survey tracks; the wall, column and portal details are inferred.
+
+Test on foot: `node raw/rig/under.cjs 14` walks every 14th crossing and all covered stretches. `ONLY='<street name>'` limits it to one street.
+
 ## Verification
 
 The snapshot after the endpoint height pass contained 18,337 road bridge segments. The isolated JS check used the compiled records, a geometry recorder, the map's ground grid for support placement, and the real HighwayPhase floor lookup. For every segment it sampled 10%, 50% and 90% of length, each at the centerline and 72% of the half-width on either side. All 165,033 queries found contact. The largest difference from the linearly interpolated centerline height plus paving depth was 4.0 cm.

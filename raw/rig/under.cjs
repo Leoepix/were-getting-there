@@ -15,6 +15,8 @@ for(const r of read('network').street){
   for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(const s of decks.get(Math.floor((a[0]+b[0])/128)+u+','+(Math.floor((a[1]+b[1])/128)+v))||[]){
    const [c,,z]=s[0],d=s[1],e=(b[0]-a[0])*(d[2]-z)-(b[1]-a[1])*(d[0]-c);if(!e)continue;
    const f=((c-a[0])*(d[2]-z)-(z-a[1])*(d[0]-c))/e,g=((c-a[0])*(b[1]-a[1])-(z-a[1])*(b[0]-a[0]))/e;
+   // A street that changes over to the deck beside it does not pass below it.
+   if(Math.abs(e)<.35*Math.hypot(b[0]-a[0],b[1]-a[1])*Math.hypot(d[0]-c,d[2]-z))continue;
    if(f<0||f>1||g<0||g>1||held(c,z)||L+l*f<34)continue;
    // 32 m before the crossing to 32 m after it, along the street.
    const at=q=>{let k=1,t=q;for(;k<p.length-1;k++){const m=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);if(t<=m)break;t-=m}const m=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);return t>m?null:[p[k-1][0]+(p[k][0]-p[k-1][0])*t/m,p[k-1][1]+(p[k][1]-p[k-1][1])*t/m]};

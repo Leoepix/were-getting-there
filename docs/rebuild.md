@@ -30,6 +30,10 @@ Keep map/station.bin and js/west-paths.js paired. These are separate inputs from
 
 Press F or click Freecam to fly independently. WASD moves along the view, E rises and Q descends. The mouse looks. Press F again to put the player down below the camera, or at the nearest free spot when that is a building or the river. Sprint toggles fast movement on foot and in flight. Either Shift key also works while held.
 
+## Order of the road scripts
+
+`grade.py`, then `markings.py` and `under.py`. The last two write their own folders and change no terrain page.
+
 ## Transport phase
 
 The new street, bridge and rail layers supersede the original painted rail and road-only prototype described above. See [streets](roads.md), [highways](highway-phase.md) and [railways](rail-phase.md). The 13 regional shortcuts and 14 quick stops are on G or the live minimap. The gold arrow is the player, the cyan arrow is the free camera. Use the three map buttons to overlay bike lanes, road bridges and railways. Me centers the map on the player and All shows the whole city. Quick stops also support ?start=bike, ?start=i95, ?start=i76 and ?start=el. The Market Street steel supports are illustrative and limited to selected unobstructed sites.

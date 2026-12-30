@@ -33,7 +33,7 @@ def keep():
  return out
 class Land:
  """The terrain grid by global index, with what this pass lowers."""
- def __init__(s):s.t={};s.new={};s.pages={};s.keep=keep()
+ def __init__(s):s.t={};s.new={};s.pages={};s.water={};s.keep=keep()
  def tile(s,i,j):
   if (i,j) not in s.t:
    p=(i//8,j//8)
@@ -44,6 +44,14 @@ class Land:
  def at(s,a,b):
   if (a,b) in s.new:return s.new[a,b]
   h=s.tile(a//32,b//32);return None if h is None else h[a%32+33*(b%32)]/100
+ def wet(s,a,b):
+  """Is this grid point in open water? The grid under a bridge does not say."""
+  i,j=a//32,b//32
+  if s.at(a,b) is None:return False
+  k=i,j
+  if k not in s.water:
+   v=s.pages[i//8,j//8].get(str(i*4096+j));P=[sh.make_valid(sh.Polygon(q[0],q[1:])) for q in(v.get('water') or []) if q and len(q[0])>2];s.water[k]=sh.union_all(P) if P else None
+  return s.water[k] is not None and bool(sh.contains_xy(s.water[k],a*4,b*4))
  def y(s,x,z):
   u,v=x/4,z/4;a,b=math.floor(u),math.floor(v);u-=a;v-=b
   q=[s.at(a,b),s.at(a+1,b),s.at(a,b+1),s.at(a+1,b+1)]
@@ -162,7 +170,8 @@ def main(scratch):
    if e in idx:I.append(k);J.append(idx[e]);V.append(-1)
    else:rhs[k]+=h
  m=len(grid);sol=splu((coo_matrix((V,(I,J)),shape=(m,m))+coo_matrix((diag,(range(m),range(m))),shape=(m,m))).tocsc()).solve(rhs)
- low=sum(bool(L.lower(*c,float(max(.3,sol[k])))) for c,k in idx.items())
+ # Tidal water goes on below a bridge at the depth it has beside it.
+ low=sum(bool(L.lower(*c,-1.3 if sol[k]<3 and L.wet(*c) else float(max(.3,sol[k])))) for c,k in idx.items())
  print('under decks:',m,'points,',low,'lowered,',len(pin),'seen by the survey',flush=True)
  # ---- 2. streets
  cls={}
