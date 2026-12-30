@@ -238,7 +238,7 @@ const Airport=(()=>{
  const DOORS=w=>{const L=[];if(w>5)for(let u=Math.min(5,w/2);u<w-2;u+=14)L.push(u);return L};
  function curb(g,s,w,e,y,hall){                        // where cars pull up: glass, doors, canopy. Posts and benches: life()
   const F=front(g,s,w,e,y);if(F.hid)return;
-  const top=Math.min(s.top-.9,y+4.4);band(g,w,y-.5,top,.05,GLASS,S.glazed,1.5,2.2);
+  const top=Math.min(s.top-.9,y+4.4);band(g,w,y-.5,top,.05,/D\/E t/.test(s.n)?0x6c9c86:GLASS,S.glazed,1.5,2.2);  // D/E's entries have green glass (Airport Industry News)
   for(const u of DOORS(w))door(g,u,Rebuild.surface(...g.at(u,.8)));
   if(F.roof){const c=top-.5,r=F.roof;g.box(0,w,c,c+.62,0,r,hall?STEEL:0xd8d2c4,0,'b');g.box(0,w,c+.14,c+.42,r-.02,r+.03,hall?0x35557a:0x5d4a3a,0,'b');
    if(!g.lod)for(let u=3;u<w-1;u+=9)g.box(u+2,u+4.6,c-.06,c,r*.4,r*.4+.3,0xfff3cf,S.glass,'t')}
@@ -260,7 +260,9 @@ const Airport=(()=>{
    g.box(0,w,s.top-.9,s.top+.4,0,.35,0x6a594a,S.metal,'b')
   },
   bag(g,s,w,e,y,sd){
-   const out=land(e);if(out)y=foot(g,s,w);precast(g,w,s.g-1,s.top,0xbfbab0);if(out&&w>3)curb(g,s,w,e,y);else if(w>4)band(g,w,y+1.2,Math.min(s.top-1,y+3.6),.05,0xaaa498,S.ribbon,1.8,2.4);
+   const out=land(e),F=s.n[9]==='F';if(out)y=foot(g,s,w);precast(g,w,s.g-1,s.top,F?0xc6cbcd:0xbfbab0);
+   // Terminal F's hall is glass with metal panels, clear and blue panes by turns
+   if(out&&w>3){curb(g,s,w,e,y);if(F)for(let n=Math.round(w/3),k=0;k<n;k+=2)g.face(k*w/n+.05,(k+1)*w/n-.05,y-.4,Math.min(s.top-1,y+4.3),.065,0x2f6da3,S.glazed,[[0,0],[2,0],[2,2],[0,2]])}else if(w>4)band(g,w,y+1.2,Math.min(s.top-1,y+3.6),.05,0xaaa498,S.ribbon,1.8,2.4);
    g.box(0,w,s.top-.8,s.top+.3,0,.3,0x5d7288,S.metal,'b')
   },
   bridge(g,s,w,e,y){
@@ -343,7 +345,7 @@ const Airport=(()=>{
  function tower(g,s,y){
   const f=s.s==='faa',top=s.top,big=s.n[0]==='R',r=f?5.6:big?8.2:4.6,q=f?3.4:big?4.3:2.6,cx=s.x,cz=s.z,n=g.lod?8:16;g.frame(cx,cz,1,0,0,1);
   const c=top-(big||f?6:4.6);
-  g.turn(0,0,[[q+.4,y-1],[q,y+5],[q,c-7],[r*.82,c-2.4],[r*.94,c-2.2],[r*.94,c-.9],[r*1.12,c-.9],[r*1.12,c]],n,0xd5d0c4);
+  g.turn(0,0,[[q+.4,y-1],[q,y+5],[q,c-7],[r*.82,c-2.4],[r*.94,c-2.2],[r*.94,c-.9],[r*1.12,c-.9],[r*1.12,c]],n,big?0xd3d8d9:0xd5d0c4,big?S.metal:0);
   g.box(-q-1.6,q+1.6,y-1,y+4.2,-q-1.6,q+1.6,0xc3bdaf,0,'u');g.box(-q-1.8,q+1.8,y+4.2,y+4.5,-q-1.8,q+1.8,0x9a968c,0,'');
   if(!g.lod){for(let h=y+9;h<c-8;h+=4.2)g.turn(0,0,[[q+.05,h],[q+.05,h+.14]],n,0xb3ad9f);g.frame(cx,cz+q+1.6,1,0,0,1);door(g,0,y);g.frame(cx,cz,1,0,0,1)}
   if(!g.lod)for(let k=0;k<4;k++){const a=k*Math.PI/2;for(let h=y+7;h<c-9;h+=4.2)g.box(Math.cos(a)*q-.35,Math.cos(a)*q+.35,h,h+2,Math.sin(a)*q-.35,Math.sin(a)*q+.35,0x33454f,S.glass,'')}

@@ -191,7 +191,8 @@ City of Philadelphia layers on services.arcgis.com (org fLeGjb7u4uXqeF9q): Bike_
 
 - Outlines, runways, taxiways, stands, gates, jet bridges and lights: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), downloaded 2026-12-30. `map/airport/` is derived from it and stays under the ODbL.
 - Roof shapes and heights, pavement edges and parked aircraft: NOAA 2022 Philadelphia laser survey (dataset 9848), public domain.
-- Facades, colors, canopies and sign wording are estimates, not checked against a photograph. Aircraft colors are invented; no airline name or logo is shown.
+- Written descriptions: green-tinted entry glass and composite stone at [Terminals D and E](https://aviationindustry-news.com/phl-upgrades-entryways-at-terminals-d-and-e/); clear and blue glass and metal panels at [Terminal F](https://build-construct.com/transportation/philadelphia-airport-terminal-f-architectural-glass-leed-gold-airport-expansion-design/); aluminum and metal-panel walls at [Terminal A-West and the ramp tower](https://www.turnerconstruction.com/projects/philadelphia-international-airport-terminal-a-west-and-ramp-control-tower). The patterns are estimates.
+- All other facades, colors, canopies and sign wording are estimates, and nothing has been checked against a photograph. Aircraft colors are invented; no airline name or logo is shown.
 
 ## The land past the city line (`map/suburb/`)
 
