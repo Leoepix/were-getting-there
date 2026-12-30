@@ -12,6 +12,7 @@ const Suburbs=(()=>{
  const unzip=async r=>new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
  async function load(){
   if(off)return;
+  await HighwayLand.load();
   try{
    const r=await fetch('map/suburb/index.json');if(!r.ok)return;
    index=await r.json();for(const [u,v] of index.pages)has.add(u+'_'+v);
@@ -27,7 +28,7 @@ const Suburbs=(()=>{
    return out
   }
  }
- function decode(bytes,u,v){
+ function decode(bytes,u,v,extra){
   const r=new Reader(bytes),ox=u*1024,oz=v*1024,page={u,v,tiles:{},areas:[],lines:[],walks:[]};
   // which of the 64 tiles belong to the city
   const town=new Set();for(let n=r.get();n--;)town.add(r.get());
@@ -56,7 +57,12 @@ const Suburbs=(()=>{
   }
   // Streets go to every tile they pass, with the city's 16 m of margin.
   for(let n=r.get();n--;){
-   const c=r.get(),flag=r.get(),name=r.get(),p=r.path(.1,ox,oz),cls=c>9?c-10:c,w=WIDTH[cls];
+   const c=r.get(),flag=r.get(),name=r.get(),p=r.path(.1,ox,oz);
+   if(HighwayLand.left(extra,p))street(c,flag,name,p)
+  }
+  for(const q of extra?.street||[])street(...q);
+  function street(c,flag,name,p){
+   const cls=c>9?c-10:c,w=WIDTH[cls];
    if(flag&1)page.walks.push(box({w:w+3.4,p}));
    spread(p,16,(i,j,q)=>{if(i>>3===u&&j>>3===v)tile(i,j).s.push(Object.assign([cls,q,'s'+name,'ST'],{one:flag&2}))})
   }
@@ -78,6 +84,7 @@ const Suburbs=(()=>{
     s+=Math.hypot(c-a,d-b)
    }
   }
+  if(extra)HighwayLand.apply(page,extra,tile);
   page.uses=[];
   for(let n=r.get(),k=0;n--;k++){
    const h=r.get()/10,use=r.get(),rings=[];for(let m=r.get();m--;)rings.push(r.path(.1,ox,oz));
@@ -147,9 +154,9 @@ const Suburbs=(()=>{
     `add` records that merge() puts into the city's own tile. */
  async function page(name){
   if(!has.has(name)||resident.has(name))return resident.get(name);
-  const [u,v]=name.split('_').map(Number),r=await fetch('map/suburb/'+name+'.bin');
+  const [u,v]=name.split('_').map(Number),[r,extra]=await Promise.all([fetch('map/suburb/'+name+'.bin'),HighwayLand.page(name)]);
   if(!r.ok)throw Error('Missing land page '+name);
-  const p=decode(await unzip(r),u,v);if(typeof OuterLandmarks!=='undefined')await OuterLandmarks.place(p);resident.set(name,p);return p
+  const p=decode(await unzip(r),u,v,extra);if(typeof OuterLandmarks!=='undefined')await OuterLandmarks.place(p);resident.set(name,p);return p
  }
  function merge(p,own,uses,extra={}){
   for(let i=0;i<p.uses.length;i+=2)uses[p.uses[i]]=p.uses[i+1];
@@ -157,7 +164,7 @@ const Suburbs=(()=>{
    // a city deck can end in a tile the city has nothing else in
    if(!t.add){if(extra[id]?.way?.length&&!t.lent){t.lent=true;t.transit.way.push(...extra[id].way)}own[id]=t;continue}
    const c=own[id];if(!c)continue;
-   lanes(t,c.s);c.b=c.b.concat(t.b);c.s=c.s.concat(t.s);
+   HighwayLand.join(c,t);lanes(t,c.s);c.b=c.b.concat(t.b);c.s=c.s.concat(t.s);
    if(t.transit.way.length||t.transit.main.length){c.transit??={bike:[],way:[],track:[],main:[],buried:[]};c.transit.way=c.transit.way.concat(t.transit.way);c.transit.main=c.transit.main.concat(t.transit.main)}
    if(t.marks.line.length)c.marks={...c.marks,line:(c.marks?.line||[]).concat(t.marks.line)}
   }
