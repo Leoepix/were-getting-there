@@ -61,7 +61,7 @@ parcel_index=g.STRtree(parcels)
 # Adjacent sites share a straight frontage. Prefer a deep lot, then recede
 # the rear wall to clear existing buildings or narrower triangular blocks.
 occupied=defaultdict(list)
-def fit(row):
+def fit(row,narrow=False):
     x,z,w,d,a=row
     p=rectangle(row)
     if not area.contains(p) or static.query(p,predicate='intersects').size: return False
@@ -71,11 +71,11 @@ def fit(row):
     ids=evidence.query(p,predicate='intersects')
     if not ids.size: return False
     overlap=g.area(g.intersection(p,evidence.geometries[ids]))
-    if overlap.sum()<p.area*.23: return False
+    if overlap.sum()<p.area*(.47 if narrow else .23): return False
     parcel_ids=parcel_index.query(p,predicate='intersects')
     if not parcel_ids.size: return False
     cover=g.area(g.intersection(p,parcel_index.geometries[parcel_ids])).sum()
-    if cover<p.area*.55: return False
+    if cover<p.area*(.75 if narrow else .55): return False
     index=int(zoneIndex.nearest(p.centroid))
     h=height[ids[overlap.argmax()]]
     # Compress tower heights less than rowhouse heights relative to existing game models.
@@ -86,6 +86,7 @@ def fit(row):
     occupied[math.floor(x/16),math.floor(z/16)].append(p)
     return True
 
+ends=[]
 paths=[(l,r[4]) for l,r in zip(lines,roads) if r[1] not in ('walk','alley')]
 paths.extend((l,w) for l,w,r in zip(existing,widths,base['roads']) if r[3] and area.intersects(l))
 for line,half in paths:
@@ -98,12 +99,29 @@ for line,half in paths:
         pitch=size/n
         for side in [-1,1]:
             a=round(math.atan2(side*uz,-side*ux),5)
+            built=set()
             for i in range(n):
                 u=(i+.5)*pitch
                 for d in ([10,7,4] if central else [6,4,2.9]):
                     f=side*(half+(.78 if half<3 else 1.52)+d/2)
                     row=[round(x+u*ux-f*uz,2),round(z+u*uz+f*ux,2),round(pitch-.045,2),d,a]
-                    if fit(row): break
+                    if fit(row):
+                        built.add(i)
+                        break
+            # Revisit a short unfilled interval beside an established row.
+            # Anchor to its party wall instead of centering a detached box.
+            for i in sorted(built):
+                for direction in (-1,1):
+                    if not 0<=i+direction<n or i+direction in built:continue
+                    ends.append((x,z,ux,uz,a,half,side,pitch,i,direction))
+
+for x,z,ux,uz,a,half,side,pitch,i,direction in ends:
+    for w,d in ((2.85,4.8),(2.45,4),(2.25,3.35)):
+        u=(i+.5)*pitch+direction*(pitch/2+.035+w/2)
+        f=side*(half+(.78 if half<3 else 1.52)+d/2)
+        if fit([round(x+u*ux-f*uz,2),round(z+u*uz+f*ux,2),w,d,a],True):
+            counts['row ends']+=1
+            break
 # Transfer the existing shop label to the closest uncovered frontage within
 # one block. Keep label order deterministic even when two shops share a site.
 sites=[r for rows in tiles.values() for r in rows]

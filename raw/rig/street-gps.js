@@ -22,7 +22,7 @@ if(!document.getElementById('street-mode')) throw Error('no route toggle');
 document.getElementById('street-mode').click();
 if(!Game.save.wp.transit)throw Error('no transit switch');
 Dev.on=1;MapV.k=1.4;MapV.info();
-for(let i=0;i<5;i++){
+for(let i=0;i<8;i++){
   document.getElementById('district-view').click();
   MapV.draw();
 }

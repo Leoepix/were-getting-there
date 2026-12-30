@@ -25,7 +25,11 @@ small,p{color:#b3c6db}input{accent-color:currentColor}output{display:block;margi
 <option value="5">Original coverage</option><option value="8">Proposed coverage</option>
 </select></label>
 <small id="scale" hidden>0% <span style="display:inline-block;width:120px;height:9px;background:linear-gradient(90deg,#ac593c,#e5b863,#4bc6a4)"></span> 100%<br>Select a block for estimates before runtime exclusions.</small>
-<div id="layers"></div>
+<label>Frontage review<select id="review">
+<option value="">Off</option><option value="parcel">Potential infill sites</option>
+<option value="gap">Frontage gaps</option><option value="orientation">Check street alignment</option>
+<option value="entrance">Check door clearance</option></select></label>
+<small id="reviewCount"></small><div id="layers"></div>
 <label>Connectivity<select id="mode"><option value="walk">Walking</option><option value="drive">Driving</option></select></label>
 <button id="fit">Fit selection</button> <button id="plus">+</button> <button id="minus">−</button>
 <details id="sources"><summary>Local GIS overlays</summary>
@@ -79,7 +83,7 @@ function overlays(){
       }
     }
 }
-let blocks=[];
+let blocks=[],reviews=[];
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
   const d=devicePixelRatio;
@@ -94,6 +98,18 @@ function draw(){
     ctx.fill(path,'evenodd');
   }
   overlays();
+  const review=$('review').value;
+  let count=0;
+  if(review){
+    ctx.fillStyle='#ff9962';ctx.strokeStyle='#2a100c';ctx.lineWidth=.75/k;
+    for(const [type,a,b,zone] of reviews){
+      if(review!==type || $('area').value && $('area').value!==zone)continue;
+      count++;
+      if(Math.abs(a-x)*k>w/2+5||Math.abs(b-y)*k>h/2+5)continue;
+      ctx.beginPath();ctx.arc(a,b,3.25/k,0,Math.PI*2);ctx.fill();ctx.stroke();
+    }
+  }
+  $('reviewCount').textContent=review?count+' candidates · estimates before in-game exclusions.':'';
   if(enabled.has('lots')){
     ctx.strokeStyle=colors.lots;ctx.lineWidth=.55/k;ctx.beginPath();
     for(const tile of Object.values(DISTRICTS.tiles))for(const [a,b,width,depth,angle,,id] of tile){
@@ -101,7 +117,7 @@ function draw(){
       ctx.save();ctx.translate(a,b);ctx.rotate(-angle);
       const rear=DISTRICTS.rear?.[Math.round(a*100)+','+Math.round(b*100)],yard=rear?depth*.33:0;
       ctx.rect(-width/2,-depth/2+yard,width,depth-yard);
-      if(rear && rear!=='yard')ctx.rect(rear==='left'?-width/2:-width*.1,-depth/2,width*.6,yard-.025);
+      if(rear && rear!=='yard')ctx.rect(rear==='left'?-width/2:rear==='center'?-width*.3:-width*.1,-depth/2,width*.6,yard-.025);
       ctx.restore();
     }
     ctx.stroke();
@@ -144,7 +160,8 @@ function fit(){
 const hood=new Map();
 async function start(){
   const load=async name=>(await fetch('evidence/'+name+'.json')).json();
-  const [lines,network,faces]=await Promise.all([load('survey'),load('connectivity'),load('blocks')]);
+  const [lines,network,faces,checks]=await Promise.all([load('survey'),load('connectivity'),load('blocks'),load('frontage')]);
+  reviews=checks;$('review').onchange=draw;
   survey=lines;groups=network;
   blocks=faces.map(([row,rings])=>{
     const path=new Path2D();
