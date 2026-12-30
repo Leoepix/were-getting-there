@@ -55,7 +55,7 @@ const Loadout = {
     return `<section id="overview"><header>Player overview <b>$${Math.floor(s.cash).toLocaleString()}</b></header>
       <div class="profile">${this.icon(w)}<strong>${this.name(w)}</strong> ${this.ammo(w)}</div>
       ${bars.map(([label,n,max]) => `<div class="progress">${label}<i><u style="width:${100*clamp(n/max)}%"></u></i><b>${n} / ${max}</b></div>`).join('')}
-      <footer>${t.rides} rides · ${(t.dist/300).toFixed(1)} km · ${Math.floor(t.time/60)} min · Heat ${Heat.n} · ${s.ice} water ice</footer></section>`;
+      <footer>${t.rides} rides · ${(t.dist/((s.cityUnits || .3)*1000)).toFixed(1)} km · ${Math.floor(t.time/60)} min · Heat ${Heat.n} · ${s.ice} water ice</footer></section>`;
   },
   open() {
     if (!Game.playing() || UI.fading || Game.cam || Game.veh) return;

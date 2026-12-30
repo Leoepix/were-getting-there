@@ -8,7 +8,8 @@ const StreetGPS=(()=>{
     (!drive || !r.kind || (r.kind!=='walk' && r.kind!=='alley' && r.w>=1.2));
   function* build(){
     let work=0;
-    const key=(n,p,q,len)=>JSON.stringify([n,...p,...q,Math.round(len*100)]);
+    const scale=typeof CityScale==='undefined'?1:CityScale.factor;
+    const key=(n,p,q,len)=>JSON.stringify([n,...p,...q,Math.round(len/scale*100)]);
     const index=new Map();
     for(const r of ROADS) if(r.c && !r.gone){
       if(++work%128===0)yield;

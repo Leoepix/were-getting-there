@@ -10,7 +10,7 @@ function load(difference=0,extras={}) {
       ['A','local','FT',[[0,0],[0,40]],2],
       ['B','small','',[[-20,20],[80,20]],2],
       ['C','walk','',[[0,40],[100,40]],1]]}});
-  const gps=vm.runInContext(read('city').split('const RS =')[0]+'const _rv=V3();'+read('district')+read('street-gps')+';({roads:District.roads,addLinks:a=>JUNCTIONS.links.push(...a),...StreetGPS})',ctx);
+  const gps=vm.runInContext(read('city').split('let RS =')[0]+'const _rv=V3();'+read('district')+read('street-gps')+';({roads:District.roads,addLinks:a=>JUNCTIONS.links.push(...a),...StreetGPS})',ctx);
   gps.roads[1].hs=()=>difference;
   return gps;
 }

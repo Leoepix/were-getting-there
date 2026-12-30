@@ -4,6 +4,17 @@
 const District = (() => {
   const enabled = !/[?&](originalCity|bake|nojoin|noramp)\b/.test(location.search);
   const data = DISTRICTS, removed = new Set(enabled ? data.remove : []);
+  const factor=typeof CityScale==='undefined' ? 1 : CityScale.factor;
+  if (enabled && factor!==1) {
+    const f = factor, tiles = {};
+    for (const road of data.roads) for (const p of road[3]) { p[0]*=f; p[1]*=f; }
+    for (const list of Object.values(data.tiles)) for (const site of list) {
+      site[0]*=f; site[1]*=f;
+      const k=tkey(Math.floor(site[0]/TILE), Math.floor(site[1]/TILE));
+      (tiles[k] ||= []).push(site);
+    }
+    data.tiles=tiles;
+  }
   const cells = new Map(), runs = new Map(), roads = [];
   // Skip unrelated tiles, including adjacent owners of long street runs.
   const active=new Set();
@@ -14,7 +25,7 @@ const District = (() => {
   if(enabled) {
     for (const id of [...removed,...Object.keys(data.dress)]) {
       const [x,z]=id.split(',').map(Number);
-      activate(x/100,z/100);
+      activate(x*factor/100,z*factor/100);
     }
     for (const k in data.tiles) active.add(+k);
   }
@@ -73,7 +84,7 @@ const District = (() => {
     }
     return best;
   }
-  const key=L=>Math.round(L.x*100)+','+Math.round(L.z*100);
+  const key=L=>Math.round(L.x*100/factor)+','+Math.round(L.z*100/factor);
   function style(L,id) {
     const name=data.names[id], q=hash2(Math.round(L.x*10),Math.round(L.z*10));
     const loft=/INDUSTRIAL|NAVY_YARD|GRAYS_FERRY|BREWERYTOWN|NICETOWN|TIOGA/.test(name);
@@ -122,7 +133,7 @@ const District = (() => {
           obbHit([x,z,w/2,d/2,ry],[a,b,1,1,0]))) continue;
       const L={x,z,w,d,ry,fl,h:fl*3.05+.4,k:'infill',H:hoodAt(x,z),landUse,n:0,q:Math.floor(hash2(x*10,z*10)*9999),shop:-1};
       if (!memo) {
-        const usable=!lotInRoad(L) && !lotOnRail(L,.85);
+        const usable=!lotOnRail(L,.85);
         suitability.set(site,usable);
         if (!usable) continue;
       }
@@ -384,7 +395,7 @@ const District = (() => {
     };
     const lite=Gfx.q===Gfx.L.lite || Gfx.q===Gfx.L.phone;
     for(const L of T.lots) {
-      if (L.k==='wing' || !L.district || (L.k!=='infill' && (!close || lite))) continue;
+      if (L.model || L.k==='wing' || !L.district || (L.k!=='infill' && (!close || lite))) continue;
       const {w,d,h,trim,q,district}=L, f=d/2;
       g.base=transform.makeRotationY(L.ry).setPosition(L.x,L.y,L.z);
       if (!close) {
@@ -497,7 +508,7 @@ const District = (() => {
     const far=new Batch();
     let last,merged=0,i=0;
     for(const L of T.lots){
-      if(L.k==='house'||L.k==='civic')continue;
+      if(L.model||L.k==='house'||L.k==='civic')continue;
       const q=rows[i++];
       if(L.k!=='infill' || L.h>19){far.b.push(q);last=null;continue}
       if(last && last[6]===q[6] && Math.abs(last[5]-q[5])<.1 &&
@@ -539,5 +550,5 @@ const District = (() => {
     }
     return {infill,restyled,segments};
   }
-  return {roads,runs,clearSpans,surface,near,neighbors,plan,pave,detail,signs,blocks,lod,audit};
+  return {cells,roads,runs,clearSpans,surface,near,neighbors,plan,pave,detail,signs,blocks,lod,audit};
 })();

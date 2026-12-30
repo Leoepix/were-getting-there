@@ -1,0 +1,13 @@
+# East and Northeast Philadelphia
+
+The three original buildings in `raw/blender/region_east.py` use the same 6 × 12 m lot and 10 m height envelope as the other regions. All projections, including steps and cornices, fit inside that envelope. The nominal sizes are for the Blender export. Parcel geometry determines the final dimensions.
+
+## Placement and references
+
+- **Fishtown and Kensington** — `east_row` is an attached brick worker's house. A short marble stoop rises to a painted door below a transom. Smaller third-floor windows, a bracketed cornice and a rear chimney break up the roofline. The [Penn Fishtown preservation survey](https://www.design.upenn.edu/sites/default/files/2006_Fishtown_Part2.pdf#page=91) documents the variety in worker housing. The [1527 North Front Street nomination](https://keepingphiladelphia.org/wp-content/uploads/2019/06/1527-N-Front-revised-full.pdf#page=4) records differences in sash size and alignment and the use of marble steps. The model combines those details in a narrow frontage.
+- **Fox Chase and the Northeast** — `east_apartment` is a three-story brick garden apartment wing. A glazed stairwell and entrance canopy divide the window groups. The [Fox Chase housing guide](https://www.foxchase.org/sites/default/files/assets/Guide_for_House_Search.pdf#page=8) shows apartment wings facing a landscaped court. Favor wider multifamily parcels. Retain mapped courtyards, driveways and footpaths as open space.
+- **Frankford Avenue and historic institutional parcels** — `east_ornate` uses pointed lancets, shallow buttresses and stone trim for a small Gothic Revival hall. The [Philadelphia Historical Commission nomination](https://www.phila.gov/media/20191010104530/8500-Frankford-Ave-nomination.pdf#page=5) discusses Victorian Gothic stonework at St. Dominic's on Frankford Avenue. The [Frankford Avenue Baptist Church nomination](https://keepingphiladelphia.org/wp-content/uploads/2019/06/2437-49-Frankford-Ave-nom.pdf#page=19) describes a different mix of Romanesque, Gothic and Tudor influences. Reserve actual churches and towers for individual landmark geometry.
+
+## Blender model search
+
+[Quaternius Downtown City MegaKit](https://quaternius.com/packs/downtowncitymegakit.html) lists CC0 modular urban buildings with Blender source in the Source edition. Only a subset is available free. [Elbolilloduro’s Brick Apartment Building](https://psx.poly.pizza/m/3Yet8oUjJW) is listed as CC0 and importable in Blender via FBX or glTF. The CC0 brick apartment is imported in Blender and used on wider residential lots. The three original textures are preserved. The MegaKit is not bundled.

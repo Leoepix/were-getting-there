@@ -2,7 +2,7 @@
    Heights are USGS 3DEP elevation at the map's own 0.3 scale, so a hill has its true slope. ground.js holds the grid, grade.js holds the
    heights of every railway, highway and bridge; both are baked by raw/gen (see CLAUDE.md). */
 'use strict';
-const TG = 8, TN = 1793, TX0 = -7168, TZ0 = -6656, WG = 64, WN = 225; // ground grid: 8 units apart; water table grid: 64 units apart
+let TG = 8, TN = 1793, TX0 = -7168, TZ0 = -6656, WG = 64, WN = 225; // ground grid: 8 units apart; water table grid: 64 units apart
 const TER = { h: null, w: null };
 const unpack = async (b64, T) => { const b = atob(b64), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const s = new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return new T(await new Response(s).arrayBuffer()); };
 const packB = async a => { const s = new Blob([a.buffer]).stream().pipeThrough(new CompressionStream('deflate-raw')), u = new Uint8Array(await new Response(s).arrayBuffer()); let r = ''; for (let i = 0; i < u.length; i += 0x8000) r += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(r); };
@@ -12,6 +12,13 @@ function gridDecode(u, n) { const N = n * n, o = new Int16Array(N); for (let j =
 async function loadGround() {
   if (typeof GROUND === 'undefined') { TER.h = new Float32Array(TN * TN); TER.w = new Float32Array(WN * WN); return; }
   const [a, b] = await Promise.all([unpack(GROUND.h, Uint8Array), unpack(GROUND.w, Uint8Array)]), q = gridDecode(a, TN), w = gridDecode(b, WN); TER.h = new Float32Array(q.length); for (let i = 0; i < q.length; i++) TER.h[i] = q[i] / 50; TER.w = new Float32Array(w.length); for (let i = 0; i < w.length; i++) TER.w[i] = w[i] / 50; GROUND.h = GROUND.w = null;
+  // The five street studies supply NAVD88 centimetres. Blend surveyed ground
+  // before rail and road grading, with a 65 m feather and bounded correction.
+  if (typeof StudySites !== 'undefined' && CityScale.metric) {
+    for (const [k,cm,weight] of StudySites.heights) {
+      TER.h[k] += weight * clamp(cm*.003 - TER.h[k], -.6, .6);
+    }
+  }
   // Limit one-cell peaks and pits before road grading. A slope has neighbours
   // on both sides of its height, so it passes through unchanged.
   const source = TER.h.slice();

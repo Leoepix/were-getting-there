@@ -69,7 +69,22 @@ const _kn = { d: 0, s: 0 }, _kp = V3();
 /* the height of road r's surface at a point beside its place s: its own profile, never under the grass, and the greater road's surface where they share the ground */
 function surfY(r, s, x, z, n = 0) {
   const k = r.lifted(s), t = terr(x, z); let y = k ? r.hs(s) : t; if (k && t > y && t - y < 1) { const q = r.kd(s); if (q === 4 || q === 0) y = lerp(t, y, smooth(.45, 1, t - y)); }
-  const L = n < 3 && Knit.P.size && Knit.at(r, x, z); if (L) for (const q of L) { const h = Knit.onto(q, x, z); if (!h) continue; const e = h.d - q.w; if (e > 7) continue; const y2 = surfY(q, h.s, x, z, n + 1); const g = Math.abs(y2 - y); if (g > 2.2) continue; y = lerp(y, y2, (e <= 0 ? 1 : 1 - smooth(0, 7, e)) * (1 - smooth(1.2, 2.2, g))); } return k ? y : Math.max(y, t - .08); /* a street on the ground is never drawn under it */
+  const L = n < 3 && Knit.P.size && Knit.at(r, x, z);
+  // A ramp can meet multiple roads in one cell. A neighboring approach
+  // must not pull it off the pavement it actually shares at this point.
+  if (L && r.ramp && k && typeof CityScale !== 'undefined' && CityScale.metric) {
+    let target, best=Infinity;
+    for (const q of L) {
+      const h=Knit.onto(q,x,z);
+      if (!h || h.d>q.w || h.d/q.w>=best) continue;
+      const u=h.s, d=h.d, delta=Math.abs(r.hs(s)-q.hs(u));
+      if (delta>2.2 || !Knit.joins(r,s,q,u,delta,d,Math.abs(Math.cos(r.ang(s)-q.ang(u)))>.87)) continue;
+      best=d/q.w;
+      target=q.lifted(u) ? surfY(q,u,x,z,n+1) : t;
+    }
+    if (target!==undefined) return target;
+  }
+  if (L) for (const q of L) { const h = Knit.onto(q, x, z); if (!h) continue; const e = h.d - q.w; if (e > 7) continue; const y2 = surfY(q, h.s, x, z, n + 1); const g = Math.abs(y2 - y); if (g > 2.2) continue; y = lerp(y, y2, (e <= 0 ? 1 : 1 - smooth(0, 7, e)) * (1 - smooth(1.2, 2.2, g))); } return k ? y : Math.max(y, t - .08); /* a street on the ground is never drawn under it */
 }
 /* is this point on the asphalt of some road other than r, at about height y? */
 function inLane(r, x, z, y, pad = -.1) { const ci = Math.floor(x / FC), cj = Math.floor(z / FC); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = FH.get((ci + i) * 8192 + cj + j); if (c) for (const S of c) { if (S[0] === r.i) continue; const q = ROADS[S[0]], ex = S[3] - S[1], ez = S[4] - S[2], l = ex * ex + ez * ez || 1; let t = ((x - S[1]) * ex + (z - S[2]) * ez) / l; t = t < 0 ? 0 : t > 1 ? 1 : t; const d = Math.hypot(x - S[1] - ex * t, z - S[2] - ez * t); if (d > q.w + pad) continue; const s = S[5] + Math.sqrt(l) * t, yq = q.lifted(s) ? q.hs(s) : terr(x, z); if (Math.abs(yq - y) < 2.4) return q; } } return null; }

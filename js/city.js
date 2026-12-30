@@ -18,7 +18,7 @@ class Road {
   /* does this road climb or drop away from the ground here? */
   rel(s) { if (!this.lifted(s)) return 0; const y = this.hs(s), p = this.pos(s, 0, _rv); return y - terr(p.x, p.z); }
 }
-const RS = 4;
+let RS = 4;
 const ROADS = [], FH = new Map(), TR = new Map(), TILE = 128, FC = 32, fkey = (x, z) => Math.floor(x / FC) * 8192 + Math.floor(z / FC), tkey = (i, j) => i * 4096 + j;
 function buildRoads() {
   for (const r of STR.r) { const p = []; let x = r[2], z = r[3]; p.push([x / 2, z / 2]); for (let i = 4; i < r.length; i += 2) { x += r[i]; z += r[i + 1]; p.push([x / 2, z / 2]); } ROADS.push(new Road(STR.n[r[0]], r[1], p)); }
@@ -41,6 +41,7 @@ function buildRoads() {
   // deck heights
   if (typeof GRADE !== 'undefined' && !BAKE) for (const ri in GRADE.r) { const r = ROADS[ri], G = GRADE.r[ri]; if (!r || r.gone || r.ramp) continue; const n = Math.ceil(r.len / RS) + 1; r.Y = new Float32Array(n); r.K = new Uint8Array(n); const p = V3(); for (let i = 0; i < n; i++) { r.pos(Math.min(i * RS, r.len), 0, p); r.Y[i] = terr(p.x, p.z); } for (const [i0, k, y] of G) for (let i = 0; i < y.length; i++) if (i0 + i < n) { r.Y[i0 + i] = y[i] / 20; r.K[i0 + i] = +k[i]; } }
   if (typeof GRADE !== 'undefined' && !BAKE) { if (!/nofix/.test(location.search)) Fix.run(index); Knit.init(); } initExits(); liftRoads(); if (typeof GRADE !== 'undefined' && !BAKE) Route.fit(); for (const id in LN) LN[id].fillY(); if (typeof GRADE !== 'undefined' && !BAKE) { Route.over(); if (!/nofix/.test(location.search)) Sub.settle(); Fix.scanRails(); Fix.tails(); Bus8.build(); Bus8.accessRoads(index); }
+  if (CityScale.metric) assembleMetricWorld(index);
   Greenways.init();
 }
 /* index the raised and sunken pieces: decks to stand on, and holes in the ground */
@@ -316,8 +317,8 @@ function planTile(i, j) { // decide every lot once; geometry layers are made fro
   }
   // open parkland and river banks
   for (let n = 0; n < 26; n++) { const x = i * TILE + R.r(0, TILE), z = j * TILE + R.r(0, TILE), pk = isPark(x, z); if (!pk && !(R.chance(.3) && hoodAt(x, z).st.house) || isWater(x, z) || keepNear(x, z)) continue; const q = roadAt(x, z, 20); if (q && q.d < q.r.w + (pk ? 4 : 18)) continue; const t = nearTrack(x, z, 12); if (t && t.y > -4 || overCut(x, z, 3)) continue; T.trees.push([x, z, R.r(2, 4), R.i(0, 8)]); }
-  if (typeof BLK !== 'undefined' && !planTile.raw) realLots(T); if (!planTile.raw) for (const L of T.lots) LandUse.apply(L, typeof BLKN!=='undefined' ? BLKN[L.r+'.'+L.i4] : undefined, hash2); clearSpots(T); if (!planTile.raw) T.lots = T.lots.filter(L => !overCut(L.x, L.z, 1) && !lotInRoad(L) && !(Fix.G && lotOnRail(L)));
-  if (!planTile.raw) District.plan(T);
+  if (!CityScale.metric && typeof BLK !== 'undefined' && !planTile.raw) realLots(T); if (!planTile.raw) for (const L of T.lots) LandUse.apply(L, !CityScale.metric && typeof BLKN!=='undefined' ? BLKN[L.r+'.'+L.i4] : undefined, hash2); clearSpots(T);
+  if (!planTile.raw) { District.plan(T); Architecture.plan(T); }
   for (const L of T.lots) { const f = L.d / 2, x = L.x + Math.sin(L.ry) * f, z = L.z + Math.cos(L.ry) * f; L.y = terr(x, z); L.fd = clamp(L.y - terrMin(L.x, L.z, L.w, L.d, L.ry) + .5, .6, 9); /* its foundation stops short of a tunnel or station underneath */ if (L.fd > 1) { const c = Math.cos(L.ry), s = Math.sin(L.ry); for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const a = i / 4 * L.w, b = j / 4 * L.d, y = Sub.roof(L.x + a * c + b * s, L.z - a * s + b * c); if (y !== null) L.fd = Math.min(L.fd, Math.max(.6, L.y - y - .1)); } } }
   T.bush = []; for (const L of T.lots) if (L.k === 'house') for (const u of [-.36, .4]) if (hash2(L.x + u * 9 | 0, L.z | 0) < .7) { const c = Math.cos(L.ry), s = Math.sin(L.ry), a = u * L.w, f = L.d / 2 + .75, t = [L.x + c * a + s * f, L.z - s * a + c * f, .95 + hash2(L.z | 0, u * 90 | 0) * .5]; t.bush = 1; if (!Route.hit(t[0], t[1], t[2] * 1.1)) T.bush.push(t); } T.colO = T.lots.map(L => addCol(L.x, L.z, L.w / 2, L.d / 2, L.ry, 'lot')); for (const c of T.cars) {
     const k = parkKind(c[0], c[1]), shape = typeof Coachwork !== 'undefined' && Coachwork.shapes.get(k);
@@ -378,7 +379,19 @@ function layer0(T) { // seen from afar: buildings and asphalt
       if(!lotInRoad({x:L.x+s*(f+depth/2),z:L.z+c*(f+depth/2),w:w*2,d:depth,ry:L.ry}))drape(g,at(-w,f),at(-w,f+depth),at(w,f+depth),at(w,f),.065,'#797b7d',0);
     }
   }
-  for (const L of T.lots) { if (L.k !== 'house' && L.k !== 'civic') b.box(L.x, L.y + .02, L.z, L.w, L.h, L.d, L.ry, L.c, L.st, L.q !== undefined ? L.q % 91 + L.n : L.s % 90, 1, L.lit ?? .55, L.fd); }
+  const homes=new Batch();
+  for (const L of T.lots) {
+    if (L.model) {
+      homes.box(L.x,L.y,L.z,L.w,L.h,L.d,L.ry,L.c,L.st,L.q||0,1,L.lit??.5);
+      g.base=new T3.Matrix4().makeRotationY(L.ry).setPosition(L.x,L.y,L.z);
+      g.box(0,-L.fd/2,0,L.w*.995,L.fd,L.d*.995,'#736d65');
+      g.base=null;
+    } else if (L.k !== 'house' && L.k !== 'civic') b.box(L.x, L.y + .02, L.z, L.w, L.h, L.d, L.ry, L.c, L.st, L.q !== undefined ? L.q % 91 + L.n : L.s % 90, 1, L.lit ?? .55, L.fd); }
+  if(homes.b.length) {
+    T.residential=new T3.Group();
+    homes.build(T.residential);
+    G.add(T.residential);
+  }
   District.pave(T,g,false);
   // Submit the opaque walls before street furniture. Within a new batch
   // sort once from its entry point so hidden walls fail early depth tests.
@@ -481,7 +494,7 @@ function layer1(T) { // street furniture you can make out from the train
   for (const [x, z, an, sd, w, y] of T.lamps) { g.bx(x, y - .2, z, .12, 5.6, .12, '#39423f'); const ox = Math.cos(an) * sd, oz = -Math.sin(an) * sd; g.box(x + ox * .75, y + 5.6, z + oz * .75, .32, .1, 1.2, '#39423f', { ry: an + Math.PI / 2 }); g.box(x + ox * 1.3, y + 5.52, z + oz * 1.3, .3, .06, .5, '#ffcf8a', { ry: an + Math.PI / 2, glow: -8 }); }
   for (const L of T.lots) { if (L.mural === undefined) continue; const M = MUR[L.mural % MUR.length], c = Math.cos(L.ry), s = Math.sin(L.ry), big = L.k === 'big'; const h = Math.min(L.h - .8, 7.4), w = Math.min(h * M.a, L.d - .4); const sg = (big ? 1 : L.n === 3 ? 1 : -1) * L.sd, e = L.w / 2 + .05, m2 = new T3.Mesh(new T3.PlaneGeometry(w, w / M.a), M.m); m2.position.set(L.x + c * e * sg, L.y + w / M.a / 2 + .7, L.z - s * e * sg); m2.rotation.y = L.ry + sg * Math.PI / 2; G.add(m2); }
   // rooftop silhouettes
-  for (const L of T.lots) { if (L.k !== 'row' && L.k !== 'big') continue; const q = hash2(L.x * 3 | 0, L.z * 3 | 0), c = Math.cos(L.ry), s = Math.sin(L.ry), at = (u, v) => [L.x + c * u + s * v, L.z - s * u + c * v]; g.base = new T3.Matrix4().makeTranslation(0, L.y, 0); if (q < .5) { const [x, z] = at(1.5, -L.d * .25); g.bx(x, L.h, z, .6, 1.1, .6, '#7d4436'); } if (L.k === 'big' && L.w>=12 && L.d>=8 && q > .4) { const [x, z] = at(-4, 1); g.bx(x, L.h, z, 3.4, 1.8, 2.6, '#9aa0a3', { ry: L.ry }); if (q > .75 && L.st === 2 && L.w>=17) { const [u, v] = at(5, 0); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) g.bx(u + i, L.h, v + j, .14, 2.2, .14, '#4a4038'); g.cyl(u, L.h + 2.2, v, 1.5, 2.6, '#8a6a4c'); g.cone(u, L.h + 4.8, v, 1.7, 1.1, '#5a4a3c'); } } if (L.k === 'row' && L.st !== 7) { const [x, z] = at(0, L.d / 2 + .12); g.box(x, L.h - .12, z, L.w, .34, .42, q > .66 ? '#d8d0be' : q > .33 ? '#4a5a52' : '#6d4a3c', { ry: L.ry }); } g.base = null; }
+  for (const L of T.lots) { if (L.model || L.k !== 'row' && L.k !== 'big') continue; const q = hash2(L.x * 3 | 0, L.z * 3 | 0), c = Math.cos(L.ry), s = Math.sin(L.ry), at = (u, v) => [L.x + c * u + s * v, L.z - s * u + c * v]; g.base = new T3.Matrix4().makeTranslation(0, L.y, 0); if (q < .5) { const [x, z] = at(1.5, -L.d * .25); g.bx(x, L.h, z, .6, 1.1, .6, '#7d4436'); } if (L.k === 'big' && L.w>=12 && L.d>=8 && q > .4) { const [x, z] = at(-4, 1); g.bx(x, L.h, z, 3.4, 1.8, 2.6, '#9aa0a3', { ry: L.ry }); if (q > .75 && L.st === 2 && L.w>=17) { const [u, v] = at(5, 0); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) g.bx(u + i, L.h, v + j, .14, 2.2, .14, '#4a4038'); g.cyl(u, L.h + 2.2, v, 1.5, 2.6, '#8a6a4c'); g.cone(u, L.h + 4.8, v, 1.7, 1.1, '#5a4a3c'); } } if (L.k === 'row' && L.st !== 7) { const [x, z] = at(0, L.d / 2 + .12); g.box(x, L.h - .12, z, L.w, .34, .42, q > .66 ? '#d8d0be' : q > .33 ? '#4a5a52' : '#6d4a3c', { ry: L.ry }); } g.base = null; }
   // churches: a steep roof, a tower and a cross where the real one stands
   for (const L of T.lots) if (L.church) { const h = Math.min(L.h, 9), tw = L.k === 'big' ? 3.4 : 1.9; g.base = new T3.Matrix4().makeRotationY(L.ry).setPosition(L.x, L.y, L.z); g.gable(0, L.h, 0, L.w * 1.02, L.w * .75, L.d * 1.02, '#4a4f55'); const f = L.d / 2 - tw / 2 - .05, y = L.h + h * .8; g.bx(-L.w / 2 + tw / 2 + .02, L.h - .05, f, tw, h * .8, tw, '#8d8170'); g.pyr(-L.w / 2 + tw / 2 + .02, y, f, tw * .52, h * .95, '#55716a'); g.box(-L.w / 2 + tw / 2, y + h * .95 + .5, f, .09, 1.1, .09, '#e8d28a'); g.box(-L.w / 2 + tw / 2, y + h * .95 + .7, f, .55, .09, .09, '#e8d28a'); g.base = null; }
   District.pave(T,a,true);
@@ -490,6 +503,7 @@ function layer1(T) { // street furniture you can make out from the train
 }
 function layer2(T) { T.col2 = []; const hyd = new Merge(); // up-close Philadelphia: stoops, awnings, porches, wires, signs, chairs saving parking spots
   const G = new T3.Group(); T.t2 = treesMesh([...T.trees, ...(T.bush || [])], 0); T.c2 = parkedMesh(T.cars, 1); T.h2 = housesMesh(T.lots, 1); for (const m of [T.t2, T.c2, T.h2, furniture(T), yards(T)]) if (m) G.add(m); const g = new GB(), Qd = new Quads(), named = T.lots.filter(L => L.k==='infill' && L.nm).map(L=>L.nm).concat(T.lots.filter(L => L.nm && L.st===1 && (L.k==='row'||L.k==='big'&&L.landUse)).map(L => L.nm)), Qn = new Quads(Math.ceil(named.length / 2) || 1); let nk = 0;
+  Architecture.near(T,G);
   District.detail(T,g,true);
   for(const L of T.lots) if(L.k==='infill' && L.st===1) {
     const f=L.d/2+.085, x=L.x+Math.sin(L.ry)*f, z=L.z+Math.cos(L.ry)*f;
@@ -497,7 +511,7 @@ function layer2(T) { T.col2 = []; const hyd = new Merge(); // up-close Philadelp
     if(L.nm) Qn.add(x,L.y+3.16,z,L.ry,w,.54,nk++);
     else Qd.add(x,L.y+3.16,z,L.ry,w,.54,L.q%32);
   }
-  for (const L of T.lots) { if (L.k === "infill" || L.k === "wing") continue; const c = Math.cos(L.ry), s = Math.sin(L.ry), f = L.d / 2, at = (u, v, y = 0) => V3(L.x + c * u + s * v, y + L.y, L.z - s * u + c * v), bx = (u, v, y, w, h, d, col, o) => { const p = at(u, v), dn = y ? 0 : .5; g.bx(p.x, p.y + y - dn, p.z, w, h + dn, d, col, { ry: L.ry, ...o }); }, R = new RNG((L.q || L.s * 7) + 3); if (L.k === 'house') { bx(R.r(-2, 2), f + 2, 0, .9, .06, 3, '#a9a498'); continue; } if (L.k === 'civic') continue; if (L.k === 'big') { if(L.landUse && L.st===1) { const n=Math.max(1,Math.floor(L.w/5.4)), ww=L.w/n; for(let j=0;j<n;j++){const u=(j-(n-1)/2)*ww,w=Math.min(4.7,ww-.3),p=at(u,f+.07,3.05); if(j===0&&L.nm) Qn.add(...p.toArray(),L.ry,w,.82,nk++); else Qd.add(...p.toArray(),L.ry,w,.82,(L.shop+j*7)%32); const a=at(u,f+.48,2.63); g.box(a.x,a.y,a.z,w,.12,.9,['#415666','#78634e','#465c51','#743d32'][(L.shop+j)%4],{ry:L.ry});} continue; } if(L.landUse) continue; if (R.chance(.5)) bx(R.r(-6, 6), f + .6, 3.1, 4.6, .14, 1.3, R.pick(['#8d2f28', '#1f4a6e', '#2f5d46', '#33383f'])); for (let i = 0; i < 2; i++) bx(R.r(-9, 9), f + 1.7, 0, .7, .55, .7, '#6d675c'); continue; }
+  for (const L of T.lots) { if (L.model || L.k === "infill" || L.k === "wing") continue; const c = Math.cos(L.ry), s = Math.sin(L.ry), f = L.d / 2, at = (u, v, y = 0) => V3(L.x + c * u + s * v, y + L.y, L.z - s * u + c * v), bx = (u, v, y, w, h, d, col, o) => { const p = at(u, v), dn = y ? 0 : .5; g.bx(p.x, p.y + y - dn, p.z, w, h + dn, d, col, { ry: L.ry, ...o }); }, R = new RNG((L.q || L.s * 7) + 3); if (L.k === 'house') { bx(R.r(-2, 2), f + 2, 0, .9, .06, 3, '#a9a498'); continue; } if (L.k === 'civic') continue; if (L.k === 'big') { if(L.landUse && L.st===1) { const n=Math.max(1,Math.floor(L.w/5.4)), ww=L.w/n; for(let j=0;j<n;j++){const u=(j-(n-1)/2)*ww,w=Math.min(4.7,ww-.3),p=at(u,f+.07,3.05); if(j===0&&L.nm) Qn.add(...p.toArray(),L.ry,w,.82,nk++); else Qd.add(...p.toArray(),L.ry,w,.82,(L.shop+j*7)%32); const a=at(u,f+.48,2.63); g.box(a.x,a.y,a.z,w,.12,.9,['#415666','#78634e','#465c51','#743d32'][(L.shop+j)%4],{ry:L.ry});} continue; } if(L.landUse) continue; if (R.chance(.5)) bx(R.r(-6, 6), f + .6, 3.1, 4.6, .14, 1.3, R.pick(['#8d2f28', '#1f4a6e', '#2f5d46', '#33383f'])); for (let i = 0; i < 2; i++) bx(R.r(-9, 9), f + 1.7, 0, .7, .55, .7, '#6d675c'); continue; }
     const du = -1.35; if (L.st === 1) { L.nm ? Qn.add(...at(0, f + .07, 2.95).toArray(), L.ry, 4.7, .82, nk++) : Qd.add(...at(0, f + .07, 2.95).toArray(), L.ry, 4.7, .82, L.shop); if (R.chance(.55)) { const p = at(0, f + .6); g.box(p.x, p.y + 2.5, p.z, 4.8, .08, 1.3, R.pick(['#a3222a', '#1f5b45', '#24508a', '#d6a02a', '#33363c']), { ry: L.ry, rx: .32 }); } if (R.chance(.3)) { bx(1.2, f + .7, 0, 1.6, .7, .8, '#8a6a42'); for (let i = 0; i < 6; i++) { const p = at(.6 + (i % 3) * .55, f + .5 + (i > 2 ? .35 : 0), .8); g.sph(p.x, p.y, p.z, .17, R.pick(['#e0392c', '#f2b632', '#6db04a', '#e88a34'])); } } }
     else if (L.por) { bx(0, f + 1.1, 0, L.w - .2, .5, 2.1, '#8d877c'); bx(0, f + 1.15, 2.95, L.w - .1, .22, 2.4, R.pick(['#5a4a40', '#6b7270', '#7a3b30'])); for (const u of [-L.w / 2 + .3, L.w / 2 - .3]) bx(u, f + 2.05, .5, .2, 2.5, .2, '#ece6d8'); for (let u = -L.w / 2 + .5; u < L.w / 2 - .4; u += .4) if (Math.abs(u - du) > .7) bx(u, f + 2.05, .5, .06, .75, .06, '#ece6d8'); bx(0, f + 2.05, 1.22, L.w - .5, .07, .1, '#ece6d8'); bx(du, f + 2.5, 0, 1.2, .26, .7, '#a59d90'); if (R.chance(.5)) bx(1, f + 1.2, .5, .6, .8, .6, R.pick(['#a5322a', '#2f5d86', '#e8e2d2'])); }
     else { const mar = L.H.k === 'south' || L.H.k === 'old'; for (let i = 0; i < 3; i++) bx(du, f + .25 + (2 - i) * .27, 0, 1.15, .17 * (i + 1), .28 * 1, mar ? '#e9e5dc' : '#a59d90'); for (const e of [-.55, .55]) { const p = at(du + e, f + .95), q = at(du + e, f + .1); if (R.chance(.7)) g.rod(V3(p.x, p.y + .85, p.z), V3(q.x, q.y + 1.35, q.z), .025, '#1d1f22'); } if (L.H.k === 'south' && R.chance(.35)) { const p = at(du, f + .5); g.box(p.x, p.y + 2.5, p.z, 1.5, .07, 1, R.pick(['#e8e4d8', '#2f6b4a', '#a3222a']), { ry: L.ry, rx: .3 }); } }
@@ -516,6 +530,7 @@ const GRID = { g1: 2.7, k1: 3.3, g2: 1.22, k2: 1.7 };
 /* Only touch mesh visibility when a layer changes. Restore the fallback in
    the same frame as disposal, before the renderer or a reflection sees it. */
 function tileDetail(T) {
+  if(T.residential) T.residential.visible=!T.g2;
   if (T.t0) T.t0.visible = !T.g1 && !T.g2;
   if (T.h0) T.h0.visible = !T.g2;
   if (T.t1) T.t1.visible = !T.g2;

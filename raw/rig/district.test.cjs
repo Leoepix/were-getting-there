@@ -10,7 +10,7 @@ const load = search => {
     fkey:(x,z)=>Math.floor(x/32)*8192+Math.floor(z/32)
   });
   const city=js('city');
-  return vm.runInContext(city.slice(0,city.indexOf('const RS ='))+js('district-data')+
+  return vm.runInContext(city.slice(0,city.indexOf('let RS ='))+js('district-data')+
     js('district')+';({data:DISTRICTS,city:District})',ctx);
 };
 
