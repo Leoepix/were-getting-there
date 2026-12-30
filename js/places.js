@@ -124,33 +124,35 @@ function curbFor(st) {
   const badStop = st => [1, -1].some(d => { const p = stopPos(st, d, 1); return cutAt(p.x, p.z, .8) || isWater(p.x, p.z); }); if (badStop(st)) { const s0 = st.s; for (let k = 1; k < 40; k++) { let ok = 0; for (const u of [1, -1]) { st.s = clamp(s0 + u * k * 8, 6, st.line.len - 6); if (!badStop(st)) { ok = 1; break; } } if (ok) break; st.s = s0; } const p = st.line.pos(st.s); st.x = p.x; st.z = p.z; }
   { const at = d => { let q = stopPos(st, d); for (let k = 5; k < 46 && inTheWay(q.x, q.z, 0, -1); k += 5) for (const u of [k, -k]) { const t = stopPos(Object.assign(Object.create(Object.getPrototypeOf(st)), st, { s: clamp(st.s + u, 0, st.line.len) }), d); if (!inTheWay(t.x, t.z, 0, -1)) { q = t; break; } } return q; }; st.sp = [at(1), at(-1)]; st.ent = { x: st.sp[0].x, z: st.sp[0].z, ry: 0, st }; }
 }
-// A shared pole can fall behind a route origin. Find a reachable departure
+// A shared pole can fall behind a route origin. Find a reachable terminal
 // kerb on this leg without moving the other routes or changing the timetable.
 function terminalPole(st) {
   const l = st.line;
   if (l.kind !== 'bus' && l.kind !== 'tless') return;
-  const d = st.i === 0 ? 1 : st.i === l.st.length-1 ? -1 : 0;
-  if (!d || !st.sp || !l.st[st.i+d]) return;
-  const key = d > 0 ? 'forwardDock' : 'reverseDock';
-  Hail.dock(st,d);
-  if (st[key].miss < 3) return;
-  const index = d > 0 ? 0 : 1;
-  for (const offset of [10,18,26,34]) {
-    const s = st.s+d*offset;
-    if ((l.st[st.i+d].s-s)*d < offset) break;
-    const p = stopPos({...st,s},d);
-    if (inTheWay(p.x,p.z,0,-1) || isWater(p.x,p.z) || overCut(p.x,p.z,.8) || onRoadway(p.x,p.z,l.y(s),.25)) continue;
-    const candidate = {...st,sp:st.sp.slice()};
-    candidate.sp[index] = p;
-    Hail.dock(candidate,d);
-    if (candidate[key].miss >= 2) continue;
-    if (st.twin) {
-      st.twin.co = st.twin.co.filter(line => line !== l);
-      st.twin = null;
+  const inward = st.i === 0 ? 1 : st.i === l.st.length-1 ? -1 : 0;
+  if (!inward || !st.sp || !l.st[st.i+inward]) return;
+  for (const d of [inward,-inward]) {
+    const key = d > 0 ? 'forwardDock' : 'reverseDock';
+    Hail.dock(st,d);
+    if (st[key].miss < 2) continue;
+    const index = d > 0 ? 0 : 1;
+    for (const offset of [10,18,26,34,6,14,22,30,38,42]) {
+      const s = st.s+inward*offset;
+      if ((l.st[st.i+inward].s-s)*inward < offset) continue;
+      const p = stopPos({...st,s},d);
+      if (inTheWay(p.x,p.z,0,-1) || isWater(p.x,p.z) || overCut(p.x,p.z,.8) || onRoadway(p.x,p.z,l.y(s),.25)) continue;
+      const candidate = {...st,sp:st.sp.slice()};
+      candidate.sp[index] = p;
+      Hail.dock(candidate,d);
+      if (candidate[key].miss >= 2) continue;
+      if (st.twin && d === inward) {
+        st.twin.co = st.twin.co.filter(line => line !== l);
+        st.twin = null;
+      }
+      st.sp = candidate.sp;
+      st.ent = {x:st.sp[0].x,z:st.sp[0].z,ry:0,st};
+      break;
     }
-    st.sp = candidate.sp;
-    st.ent = {x:st.sp[0].x,z:st.sp[0].z,ry:0,st};
-    return;
   }
 }
 function initEnts() {

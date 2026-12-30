@@ -75,7 +75,7 @@ test('a bus shelter stands with its whole roof off every roadway, or not at all'
   assert.equal(kerb({ledge:5.6}).spot(),null,'no room beside a drop');
 });
 
-test('a departure behind the route origin gets a reachable pole without moving the shared stop',()=>{
+test('terminal arrivals and departures get reachable poles without moving the shared stop',()=>{
   const k=corner(2);
   k.run(section('places','function terminalPole','function initEnts'));
   k.run(`
@@ -88,7 +88,13 @@ test('a departure behind the route origin gets a reachable pole without moving t
     origin.sp=common.sp.slice();
     common.sp[0].x=-12;
     terminalPole(origin);
+    const last=LN[0].st[2];
+    last.sp[0].x=420;
+    last.twin=common;
+    terminalPole(last);
   `);
+  assert(k.run('last.twin===common && last.sp[1].x===380'));
+  assert(k.run('Math.abs(Hail.dock(last,1)+6.25-last.sp[0].x)<.5'));
   assert.equal(k.run('common.sp[0].x'),-12);
   assert.equal(k.run('common.co.length'),1);
   assert.equal(k.run('origin.twin'),null);
