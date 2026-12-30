@@ -16,7 +16,7 @@ from grade import terrain
 from graph import root,unpack
 from halts import PLAT,run_stops
 from metro import Street
-from stationfacts import facts,platform as scanned
+from stationfacts import HOUSE,facts,platform as scanned
 EDGE=dict(S=1.55,R=1.66,T=1.42);CEIL=dict(S=4.35,T=4.35,R=4.9);HALF=.95;RISE=.62
 HIGH=dict(S=1.17,R=1.2,T=.3);LOW=.24
 r2=lambda v:round(float(v),2)
@@ -410,6 +410,26 @@ def raised(st,p,whole):
   for l in back:st.wall('w',l,lambda x,z:h(x,z)+LOW-.02,1.2-LOW);st.wall('f',l,lambda x,z:h(x,z)+1.2,1.1)
   p['raised']=[a-p['a'],b-p['a'],end-p['a']];return new,strip.union(ramp)
  p['pad']=[];return whole,None
+def house(st):
+ """The station house on its real footprint, under a hipped roof that follows any outline."""
+ fid,look=HOUSE[st.name];c=st.plats[0]['poly'].centroid
+ poly,h=next((v[0],v[1]) for v in st.w.near(c,140) if v[2]==fid);body=big(poly.difference(sh.union_all([p['whole'] for p in st.plats]).buffer(.4,join_style='mitre'))).simplify(.35)
+ # A narrow arm of a footprint is a platform canopy, not the house.
+ core=big(body.buffer(-3.6,join_style='mitre').buffer(3.6,join_style='mitre'))
+ if body.area>700 and .1*body.area<core.area<.75*body.area:body=core.simplify(.35)
+ if body.area<25:print('no room for the house at',st.name,round(poly.area),round(body.area));return
+ y0=min(terrain(*p) for p in body.exterior.coords);steep=dict(brick=.62,stone=.7,frame=.55,furness=1.0,chateau=1.15)[look];over=1.1 if look!='chateau' else .5
+ eaves=body.buffer(over,join_style='mitre');deep=1.;
+ while deep<12 and not eaves.buffer(-deep).is_empty:deep+=.5
+ rise=min(steep*(deep-.5),h*.6);wall=max(3.,min(h-rise*.55,h*.8));lv=[eaves];d=0
+ while d<deep:
+  d+=.6 if d<1.2 else 1.2;q=eaves.buffer(-d,join_style='mitre')
+  if q.is_empty:break
+  lv.append(q)
+ z=lambda x,y:min(rise,steep*eaves.exterior.distance(sh.Point(x,y)));roof=[]
+ for a,b in zip(lv,lv[1:]+[None]):
+  for t in polys(sh.constrained_delaunay_triangles(sh.set_precision(a if b is None else a.difference(b),.01))):roof.append([[r2(x),r2(y0+wall+z(x,y)),r2(y)] for x,y in t.exterior.coords[:3]])
+ st.house=dict(id=fid,look=look,y=r2(y0),h=r2(wall),top=r2(y0+wall+rise),ring=[[r2(x),r2(y)] for x,y in sh.geometry.polygon.orient(body).exterior.coords[:-1]],roof=roof)
 def build(G,N,services,log=print):
  X={m:N[m]['xyz'] for m in N};w=World(X,{m:N[m]['use'] for m in N});ST=[];halts={}
  trees={m:cKDTree(X[m][:,[0,2]]) for m in X}
@@ -446,5 +466,7 @@ def build(G,N,services,log=print):
   try:(subway if st.under else open_air)(st)
   except Exception as e:st.note.append('ERR '+repr(e));raise
   log(st.mode,st.name,'under' if st.under else 'open',len(st.plats),['isl' if p['isl'] else 'side' for p in st.plats],'way',sum(q[0] in 'sor' for q in st.S),*st.note)
+ for st in ST:
+  if st.mode=='R' and st.name in HOUSE:house(st)
  w.stairs=[(foot(q[1:4:2],(q[4],q[6]),q[7]),q) for st in ST for q in st.S]
  return ST,halts,w

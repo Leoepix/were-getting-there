@@ -69,21 +69,27 @@ R={
  'Jefferson Station':dict(tile='#c98a5a',band='#5f8fae',upper='#d9d3c4',column='round',columnColor='#e2ded3',floor='#8c5f4c',ceiling='#e0dcd0',light='#ffffff',mezzTile='#c98a5a',mezzBand='#5f8fae',entry='glass',entryColor='#6e787d'),
  'Temple University':dict(style='modern',roof='#8a2432',post='#c9ccc9',fence='#8a2432'),
  'Penn Medicine Station':dict(style='modern',roof='#5f7f9f',post='#dfe3e4',fence='#7d8f9c',label='Penn Medicine'),
- 'Fern Rock Transit Center':MODERN,'Wayne Junction':dict(READING,house='brick',roof='#4d4a46',post='#4d5a50'),
+ 'Fern Rock Transit Center':MODERN,'Wayne Junction':dict(READING,roof='#4d4a46',post='#4d5a50'),
  'Eastwick':dict(style='plain',fence='#7d6a4c',floor='#9c8866'),
  'North Broad':dict(PLAIN,roof='#7b8488'),'Allegheny':PLAIN,
- 'East Falls':dict(READING,house='brick'),'Wissahickon':dict(READING,post='#4b5d4c'),'Manayunk':dict(READING,house='brick',post='#3f5a4a'),'Ivy Ridge':PLAIN,
- 'Overbrook':dict(PRR,house='frame',post='#7a3b2e'),'Angora':PLAIN,'49th St':dict(PLAIN,house='brick',fence='#7d868a'),
- 'North Philadelphia Amtrak':dict(PRR,house='chateau',label='North Philadelphia'),'North Philadelphia Septa':dict(PLAIN,label='North Philadelphia'),
- 'Queen Ln':dict(PRR,house='brick',label='Queen Lane'),'Chelten Av':dict(style='concrete',roof='#b9b5aa',post='#a9a59a',label='Chelten Avenue'),'Tulpehocken':dict(PRR,house='stone'),
- 'Upsal':dict(PRR,house='stone'),'Carpenter':dict(PRR,house='stone'),'Richard Allen Ln':dict(PRR,house='stone',label='Richard Allen Lane'),'St. Martins':dict(PRR,house='stone'),
- 'Highland':dict(PRR,post='#5a4a38'),'Chestnut Hill West':dict(PRR,house='stone'),
- 'Wister':READING,'Germantown':dict(READING,house='brick'),'Washington Ln':dict(READING,label='Washington Lane',house='stone'),'Stenton':READING,'Sedgwick':dict(READING,house='stone'),
- 'Mount Airy':dict(READING,house='furness'),'Wyndmoor':dict(READING,house='stone'),'Gravers':dict(READING,house='furness'),'Chestnut Hill East':dict(READING,house='stone'),
- 'Olney':PLAIN,'Lawndale':PLAIN,'Cheltenham':dict(PLAIN,house='brick'),'Ryers':dict(READING,post='#5a4a38'),'Fox Chase':dict(MODERN,house='brick'),
- 'Torresdale':dict(PLAIN,house='brick'),'Holmesburg Junction':PLAIN,'Tacony':PLAIN,'Bridesburg':PLAIN,'Bala':dict(PRR,house='brick'),'Wynnefield Av':dict(PRR,label='Wynnefield Avenue'),'Melrose Park':MODERN,
+ 'East Falls':dict(READING),'Wissahickon':dict(READING,post='#4b5d4c'),'Manayunk':dict(READING,post='#3f5a4a'),'Ivy Ridge':PLAIN,
+ 'Overbrook':dict(PRR,post='#7a3b2e'),'Angora':PLAIN,'49th St':dict(PLAIN,fence='#7d868a'),
+ 'North Philadelphia Amtrak':dict(PRR,label='North Philadelphia'),'North Philadelphia Septa':dict(PLAIN,label='North Philadelphia'),
+ 'Queen Ln':dict(PRR,label='Queen Lane'),'Chelten Av':dict(style='concrete',roof='#b9b5aa',post='#a9a59a',label='Chelten Avenue'),'Tulpehocken':dict(PRR),
+ 'Upsal':dict(PRR),'Carpenter':dict(PRR),'Richard Allen Ln':dict(PRR,label='Richard Allen Lane'),'St. Martins':dict(PRR),
+ 'Highland':dict(PRR,post='#5a4a38'),'Chestnut Hill West':dict(PRR),
+ 'Wister':READING,'Germantown':dict(READING),'Washington Ln':dict(READING,label='Washington Lane'),'Stenton':READING,'Sedgwick':dict(READING),
+ 'Mount Airy':dict(READING),'Wyndmoor':dict(READING),'Gravers':dict(READING),'Chestnut Hill East':dict(READING),
+ 'Olney':PLAIN,'Lawndale':PLAIN,'Cheltenham':dict(PLAIN),'Ryers':dict(READING,post='#5a4a38'),'Fox Chase':dict(MODERN),
+ 'Torresdale':dict(PLAIN),'Holmesburg Junction':PLAIN,'Tacony':PLAIN,'Bridesburg':PLAIN,'Bala':dict(PRR),'Wynnefield Av':dict(PRR,label='Wynnefield Avenue'),'Melrose Park':MODERN,
 }
 for k in('Airport Terminals E & F','Airport Terminals C & D','Airport Terminal B','Airport Terminal A'):R[k]=dict(AIRPORT,label=k.replace('Airport ',''))
+# Station houses still standing: the city's own footprint number for each, and its looks.
+HOUSE={
+ 'East Falls':(7250,'brick'),'Wayne Junction':(479929,'brick'),'Overbrook':(421311,'frame'),'St. Martins':(501639,'stone'),'Richard Allen Ln':(10748,'stone'),
+ 'Carpenter':(544081,'stone'),'Upsal':(82379,'stone'),'Tulpehocken':(92446,'stone'),'Queen Ln':(480005,'brick'),'Fox Chase':(10466,'brick'),'Torresdale':(10165,'brick'),
+ 'North Philadelphia Amtrak':(198838,'chateau'),'Germantown':(41419,'brick'),'Mount Airy':(513413,'furness'),'Wyndmoor':(7500,'stone'),'Gravers':(194261,'furness'),'Chestnut Hill East':(14271,'stone'),
+}
 @lru_cache
 def measured():
  f=Path(__file__).with_name('platforms.json');return json.load(open(f)) if f.exists() else []

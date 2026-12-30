@@ -136,6 +136,8 @@ def main(scratch):
   left=[q for q in stations.polys(sh.make_valid(poly.difference(sh.union_all(zs).buffer(.35,join_style='mitre'))).buffer(0)) if q.area>(6 if poly.area<4000 else 60)]
   if not left:omit.add(fid)
   else:trim[str(fid)]=[[[[round(x,2),round(z,2)] for x,z in r.coords[:-1]] for r in(q.exterior,*q.interiors)] for q in left]
+ for st in ST:
+  if hasattr(st,'house'):omit.add(st.house['id']);trim.pop(str(st.house['id']),None)
  print(len(omit),'footprints replaced',len(trim),'trimmed')
  # ---- stations and services ----
  cm=lambda v:round(float(v)*100)
@@ -145,7 +147,7 @@ def main(scratch):
   for p in st.plats:
    k=range(0,len(p['L'].s),2);L=p['L'];cen=[float(EDGE/2+f/2)*p['g'] for EDGE,f in((stations.EDGE[st.mode],p['far'][j]) for j in k)]
    P.append(dict(roof=p['roof'],shed=p['shed'],pad=[round(float(v),1) for v in p.get('raised',[])],isl=int(p['isl']),up=p['up'],g=p['g'],c=[[round(float(v),2) for v in(*L.at(L.s[j],o),st.height(p,*L.at(L.s[j],o)))] for j,o in zip(k,cen)],w=[round(float(p['far'][j]-stations.EDGE[st.mode]),2) for j in k]))
-  out.append(dict(n=st.name,m=st.mode,l=sorted(st.lines),u=int(st.under),c=[round(float(v),2) for v in c],y=round(st.y,2),mezz=round(st.mezz,2) if hasattr(st,'mezz') else None,F=st.F,S=st.S,W=st.W,E=st.E,C=st.C,P=P,fact=st.fact))
+  out.append(dict(n=st.name,m=st.mode,l=sorted(st.lines),u=int(st.under),c=[round(float(v),2) for v in c],y=round(st.y,2),mezz=round(st.mezz,2) if hasattr(st,'mezz') else None,F=st.F,S=st.S,W=st.W,E=st.E,C=st.C,P=P,fact=st.fact,**({'house':st.house} if hasattr(st,'house') else {})))
  sv=[]
  for s in S:
   g=G[s['mode']];X=N[s['mode']]['xyz'];runs=[]

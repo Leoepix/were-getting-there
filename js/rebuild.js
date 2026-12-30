@@ -186,6 +186,7 @@ const Rebuild=(()=>{
   }finally{if(current===journey)loading=false}
  }
  function move(dx,dz){
+  const step=Stations.on?.62:.42; // off a low platform onto the ground
   if(!Metro.ride)for(const go of[Trains,Stations]){const r=go===Stations&&Metro.on?undefined:go.move(dx,dz);if(r!==undefined){if(r)Metro.reset();return r}}
   const el=Metro.move(dx,dz);if(el!==undefined)return el;
   const q={x:P.x+dx,z:P.z+dz,y:P.y+.5};
@@ -200,7 +201,7 @@ const Rebuild=(()=>{
   if(deck==null&&inRiver(q.x,q.z))return false;
   const ground=deck??sample(q.x,q.z)??(far?Outer.height(q.x,q.z):null);
   const h=deck==null&&ground!==null&&Survey.at(q.x,q.z)?.banks?quay(q.x,q.z,ground):ground;
-  if(h===null||Math.abs(h-P.y)>.42)return false;
+  if(h===null||Math.abs(h-P.y)>step)return false;
   level=below?1:0;
   P.x=q.x;P.z=q.z;P.y=h;return true
  }

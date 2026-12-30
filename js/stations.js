@@ -53,13 +53,13 @@ const Stations=(()=>{
   }
   return best
  }
- const outside=(x,z,y)=>{const h=Rails.floor(x,z,y)??HighwayPhase.floor(x,z,y)??Rebuild.sample(x,z)??Outer.height(x,z);return h!==null&&Math.abs(h-y)<.42?h:null};
+ const outside=(x,z,y)=>{const h=Rails.floor(x,z,y)??HighwayPhase.floor(x,z,y)??Rebuild.sample(x,z)??Outer.height(x,z);return h!==null&&Math.abs(h-y)<.6?h:null};
  const roomy=(x,z,y)=>[[.24,0],[-.24,0],[0,.24],[0,-.24]].every(([a,b])=>floor(x+a,z+b,y,.75)||outside(x+a,z+b,y)!==null);
  function move(dx,dz){
   if(!ready)return;
   for(const [a,b] of on?[[dx,dz],[dx,0],[0,dz]]:[[dx,dz]]){
    if(!a&&!b)continue;
-   const x=P.x+a,z=P.z+b,f=floor(x,z,P.y);
+   const x=P.x+a,z=P.z+b,f=floor(x,z,P.y,on?.45:.6);
    if(f&&(f.stair||roomy(x,z,f.y))){P.x=x;P.z=z;P.y=f.y;on=f.st;return true}
    if(on){if(Trains.board(x,z)){on=false;return true}const h=f?null:outside(x,z,P.y);if(h!==null){on=false;return}}
   }
