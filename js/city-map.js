@@ -4,7 +4,7 @@
    Controls follow the original game's map (js/map.js): wheel or pinch zooms on
    the cursor, dragging moves it. */
 const CityMap=(()=>{
- const X0=-10752,Z0=-21120,WX=28672,WZ=31360,CELL=1024,MAX=5,FONT='system-ui,sans-serif';
+ const X0=-10752,Z0=-21120,WX=28672,WZ=31360,[BX,BZ,BW,BH]=OuterMap.on?OuterMap.BOX:[X0,Z0,WX,WZ],CELL=1024,MAX=5,FONT='system-ui,sans-serif';
  const COLOR={L:'#2aa7ee',B:'#f26a1b',P:'#ff4d5e',R:'#a9bcf0',T:'#63c23c',G:'#f5c800'};
  const NAMES={L:'El',B:'Broad St Line',P:'PATCO',T:'Trolleys',G:'G1',R:'Regional Rail'};
  let c,g,img,land,d=1,x=0,z=0,k=0,min=0,asked=false,streets,lines,stations,stops,halfPicture;
@@ -65,7 +65,7 @@ const CityMap=(()=>{
  const X=v=>(v-x)*k+c.width/2,Y=v=>(v-z)*k+c.height/2,world=(u,v)=>[(u-c.width/2)/k+x,(v-c.height/2)/k+z];
  function keep(){
   const f=(v,a,b,h)=>2*h>b-a?(a+b)/2:clamp(v,a+h,b-h);
-  x=f(x,X0,X0+WX,c.width/2/k*.9);z=f(z,Z0,Z0+WZ,c.height/2/k*.9);ask()
+  x=f(x,BX,BX+BW,c.width/2/k*.9);z=f(z,BZ,BZ+BH,c.height/2/k*.9);ask()
  }
  function zoom(f,u=c.width/2,v=c.height/2){const [a,b]=world(u,v);k=clamp(k*f,min,MAX*d);x=a-(u-c.width/2)/k;z=b-(v-c.height/2)/k;keep()}
  function me(near){const p=pins.at(-1);if(!p)return;x=p.x;z=p.z;if(near)k=clamp(near*d,min,MAX*d);keep()}
@@ -74,7 +74,7 @@ const CityMap=(()=>{
  function fit(){
   const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
   const e=Math.min(2,devicePixelRatio||1),W=Math.round(w*e),H=Math.round(h*e);if(W===c.width&&H===c.height&&min)return;
-  k*=e/d;d=e;c.width=W;c.height=H;min=Math.min(W/WX,H/WZ);k=clamp(k||min,min,MAX*d);keep()
+  k*=e/d;d=e;c.width=W;c.height=H;min=Math.min(W/BW,H/BH);k=clamp(k||min,min,MAX*d);keep()
  }
  /* ---- drawing ---- */
  function draw(){
@@ -82,9 +82,9 @@ const CityMap=(()=>{
   if(!streets)readStreets();if(!lines)readTransit();
   const w=c.width,h=c.height,K=k/d,[x0,z0]=world(0,0),[x1,z1]=world(w,h),near=K>.13;if(near&&!land)clean();
   const flat=()=>g.setTransform(1,0,0,1,0,0),map=()=>g.setTransform(k,0,0,k,w/2-x*k,h/2-z*k);
-  flat();g.fillStyle='#132833';g.fillRect(0,0,w,h);map();g.imageSmoothingEnabled=true;g.drawImage(near?land:img,X0,Z0,WX,WZ);
+  flat();g.fillStyle='#132833';g.fillRect(0,0,w,h);map();g.imageSmoothingEnabled=true;g.drawImage(near?land:img,X0,Z0,WX,WZ);OuterMap.draw(g,near,x0,z0,x1,z1);
   g.lineCap=g.lineJoin='round';
-  const cells=near?[...streets.values()].filter(q=>q.i*CELL<x1+500&&(q.i+1)*CELL>x0-500&&q.j*CELL<z1+500&&(q.j+1)*CELL>z0-500):[];
+  const cells=near?[...streets.values()].filter(q=>q.i*CELL<x1+500&&(q.i+1)*CELL>x0-500&&q.j*CELL<z1+500&&(q.j+1)*CELL>z0-500).concat(OuterMap.cells(x0,z0,x1,z1)):[];
   if(near){
    const width=[13,14,11,8],thin=[2.2,1.8,1.2,.8],tone=['#ddbd7c','#b9c7cb','#93a8ae','#768c94'];
    for(const pass of K>.5?[0,1]:[1])for(let r=3;r>=0;r--){
@@ -107,6 +107,11 @@ const CityMap=(()=>{
    const name=(s,z)=>{const u=X(s.x),v=Y(s.z);g.font=`700 ${z*d}px ${FONT}`;const a=g.measureText(s.name).width/2+4*d,b=z*d*.62;for(const [p,q] of [[0,-r-b-2*d],[0,r+b+2*d],[r+a+2*d,0],[-r-a-2*d,0]])if(fits(u+p,v+q,a,b)){text(s.name,u+p,v+q,z,'#fff',700);return}};
    if(K>.055)for(const {s} of spots)if(!s.stop&&(K>.1||s.mode!=='R'))name(s,size);
    if(K>.9)for(const {s} of spots)if(s.stop)name(s,11)
+  }
+  // Towns past the city line, over the streets and under the station names.
+  for(const t of OuterMap.towns){
+   if(t.rank>(K<.032?0:K<.075?1:2)||K>1.3||t.x<x0||t.x>x1||t.z<z0||t.z>z1)continue;
+   const size=t.rank?11.5:13,s=t.rank>1?t.name.toUpperCase():t.name,u=X(t.x),v=Y(t.z);g.font=`700 ${size*d}px ${FONT}`;if(fits(u,v,g.measureText(s).width/2+5*d,size*d*.7))text(s,u,v,size,t.rank>1?'#a9bcc4':'#f2e6c4',700)
   }
   if(near){
    const used=new Map(),show=K>1.1?3:K>.45?2:K>.22?1:0,all=[];
@@ -159,7 +164,7 @@ const CityMap=(()=>{
   if(!f||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();f();keep()
  }
  function mark(list){const s=list.map(p=>[p.x.toFixed(0),p.z.toFixed(0),p.yaw.toFixed(1)]).join();pins=list;if(s!==pinKey){pinKey=s;ask()}}
- return {init,open(){fit();me(k>min*1.05?0:.32)},key,zoom,me,whole,mark,ask,small,layers,platform,COLOR,NAMES,
+ return {init,open(){fit();me(k>min*1.05?0:.32)},key,zoom,me,whole,mark,ask,small,rails,layers,platform,COLOR,NAMES,
   get transit(){return transit},set transit(v){transit=v;ask()},get view(){return {x,z,k:k/d,min:min/d}},get stations(){return stations},get stops(){return stops},
   screen:(a,b)=>{const r=c.getBoundingClientRect();return [r.left+X(a)/c.width*r.width,r.top+Y(b)/c.height*r.height]}}
 })();

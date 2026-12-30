@@ -51,7 +51,8 @@ function cityPicker(panel,visit,starts){
     if(d<best){best=d;place=[name,u,v,0,Math.atan2(-dx,-dz)]}
    }
   }
-  if(!place){info.textContent='Choose a spot closer to a city street.';return}
+  const past=OuterMap.nearest(x,z,best);if(past){const [,name,u,v,yaw]=past;place=[name,u,v,0,yaw]}
+  if(!place){info.textContent='Choose a spot closer to a street.';return}
   info.textContent=place[0];
   visit(-1,place).then(()=>dialog.close()).catch(e=>info.textContent=e.message)
  }
@@ -67,7 +68,10 @@ function cityPicker(panel,visit,starts){
   ['Roxborough',-5247.01,-10046.71],['Germantown',-949.5,-9259.9],
   ['Port Richmond',5675.13,-4729.64],['Kensington',3941.16,-5478.31],
   ['Northeast',9297.3,-10239.3],['Far Northeast',14841.42,-17832.77],
-  ['Stadiums',-89.19,5343.84]
+  ['Stadiums',-89.19,5343.84],
+  // Past the city line: middles of the towns, on a street
+  ['Upper Darby',-8172,-1031],['Main Line',-10793,-6252],['Radnor',-19178,-10170],['King of Prussia',-19245,-14950],['Norristown',-15393,-18138],
+  ['Conshohocken',-11962,-13748],['Media',-19489,3711],['Swarthmore',-16213,5310],['Jenkintown',3237.5,-15768],['Camden',3767,782],['Haddonfield',11384,5953.5]
  ];
  for(const [name,x,z] of regions){
   const b=document.createElement('button');b.textContent=name;
@@ -82,8 +86,9 @@ function cityPicker(panel,visit,starts){
  const mini=document.createElement('canvas');mini.width=mini.height=360;mini.id='mini-city';
  mini.setAttribute('aria-label','Open Philadelphia map');mini.onclick=()=>show();document.body.append(mini);
  const ctx=mini.getContext('2d');
- const show=()=>{info.textContent='';CityMap.mark(pins);dialog.showModal();CityMap.open();dialog.querySelector('#city-map').focus()},button=document.createElement('button');button.textContent='Open city map  ·  G';button.onclick=show;panel.querySelector('section').append(button);
+ const show=()=>{info.textContent='';OuterMap.load().then(CityMap.ask);CityMap.mark(pins);dialog.showModal();CityMap.open();dialog.querySelector('#city-map').focus()},button=document.createElement('button');button.textContent='Open city map  ·  G';button.onclick=show;panel.querySelector('section').append(button);
  addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&e.target.tagName!=='INPUT')dialog.open?dialog.close():show()})
+ setTimeout(OuterMap.load,4000);
  return function update(player,view){
   pins=[{x:player.x,z:player.z,yaw:player.yaw,color:'#ffce68'}];if(view!==player)pins.push({x:view.x,z:view.z,yaw:view.yaw,color:'#5ef4ed'});
   if(dialog.open)CityMap.mark(pins);
@@ -91,6 +96,7 @@ function cityPicker(panel,visit,starts){
   const x=180-view.x*.16,z=180-view.z*.16;
   ctx.fillStyle='#132833';ctx.fillRect(0,0,360,360);
   ctx.drawImage(img,x-10752*.16,z-21120*.16,28672*.16,31360*.16);
+  const past=OuterMap.mini(view.x,view.z);if(past)ctx.drawImage(past.c,x+past.x*.16,z+past.z*.16);
   for(const layer of layers)if(!layer.hidden&&layer.naturalWidth)
    ctx.drawImage(layer,x-10752*.16,z-21120*.16,28672*.16,31360*.16);
   if(CityMap.transit)ctx.drawImage(CityMap.small(),x-10752*.16,z-21120*.16,28672*.16,31360*.16);

@@ -89,7 +89,7 @@ const Geography=(()=>{
  function find(query){
   const name=query.toUpperCase().trim();
   if(!name)return [];
-  return graph.street.filter(r=>r[1]?.includes(name)).slice(0,35)
+  return graph.street.filter(r=>r[1]?.includes(name)).concat(OuterMap.find(name)).slice(0,35)
  }
  return {init,near,find,available,resident,get graph(){return graph},get edges(){return edges}}
 })();
