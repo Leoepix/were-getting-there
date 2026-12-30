@@ -119,7 +119,7 @@ const Airport=(()=>{
   r.build(g,'Airfield markings')
  }
  /* ==== buildings ==== */
- const PRE=0xc9c2b2,DARK=0x8d887c,STEEL=0xdfe3e4,GLASS=0x6d8a96,FRAME=0x4a5054,CONC=0xb9b3a6;
+ const PRE=0xc9c2b2,DARK=0x8d887c,STEEL=0xdfe3e4,GLASS=0x6d8a96,FRAME=0x4a5054,CONC=0xc6b594,SKIN=0xc4c5c3,BRONZE=0x1b1a1b,ROOF=0x9da09f;
  const road=(x,z)=>GroundCover.at(x,z)==='road';
  const footing=(s,e)=>clamp(lvlSafe(e.x+e.n[0]*1.5,e.z+e.n[1]*1.5)??s.g,s.g,s.b);      // ground just outside one wall
  const area=R=>Math.abs(T.ShapeUtils.area(R.map(p=>new T.Vector2(...p))));
@@ -133,7 +133,7 @@ const Airport=(()=>{
  function* garage(g,s,y){
   const L=levels(s),{up,core}=parts(s);
   L.forEach((h,k)=>{if(k<L.length-1)slab(g,s.r,h,0x9a958a);slab(g,s.r,h-.35,CEILING,-1)});yield;
-  up.forEach(([R,top])=>{rings(g,{r:[R],turn:T.ShapeUtils.area(R.map(p=>new T.Vector2(...p)))>0?1:-1},w=>{edge(g,w,top);const n=Math.max(1,Math.round(w/8.6));if(w>3)for(let i=0;i<=n;i++){const u=.36+(w-.72)*i/n;g.box(u-.3,u+.3,top-3.4,top,-.5,-.02,0xada799,0,'')}});slab(g,[R],top+.02,0x9f9b92);slab(g,[R],top-.35,CEILING,-1)});yield;
+  up.forEach(([R,top])=>{rings(g,{r:[R],turn:T.ShapeUtils.area(R.map(p=>new T.Vector2(...p)))>0?1:-1},w=>{edge(g,w,top);const n=Math.max(1,Math.round(w/8.6));if(w>3)for(let i=0;i<=n;i++){const u=.36+(w-.72)*i/n;g.box(u-.3,u+.3,top-3.4,top,-.5,-.02,0xb9a987,0,'')}});slab(g,[R],top+.02,0x9f9b92);slab(g,[R],top-.35,CEILING,-1)});yield;
   for(const [R,top] of core){
    const on=R.some(p=>road(...p)),q={r:[R],turn:T.ShapeUtils.area(R.map(p=>new T.Vector2(...p)))>0?1:-1};let wide=0;R.forEach((p,i)=>{const n=R[(i+1)%R.length];wide=Math.max(wide,Math.hypot(n[0]-p[0],n[1]-p[1]))});
    rings(g,q,(w,e)=>{const Y=footing(s,e),b=on?s.top-.2:y-1;g.face(0,w,b,top,0,0xcfc9bb);if(!g.lod)g.box(0,w,top-.35,top+.3,0,.15,0x8f8a7e);
@@ -174,7 +174,7 @@ const Airport=(()=>{
   [-5313.9,7833.1,[-5305.9,7796.8,.5119,.859],[[12,54.3,0,50.9,13.7,15.9,2,'B'],[0,12,0,50.9,6.9,0,0]]]];
  const shedOf=s=>s.s==='hangar'&&SHED.find(k=>Math.hypot(k[0]-s.x,k[1]-s.z)<12);
  function shed(g,s,[,,[ox,oz,ux,uz],L]){
-  const Y=s.g,skin=0xd5d8d8;
+  const Y=s.g,red=s.x>-6250&&s.x<-5950,skin=red?0xe0ddd0:0xd5d8d8,trim=red?0x74403b:0x5d7288;  // the pair by the control tower: cream with dark red
   for(const [a,b,c,d,h,H,m,dr] of L){
    const top=H||h,P=m===3?[[0,h],[1,H]]:m?[[0,h],[.25,h+(H-h)*.6],[.5,H],[.75,h+(H-h)*.6],[1,h]]:[[0,h],[1,h]],U=m===1;
    g.frame(ox,oz,ux,uz,-uz,ux);
@@ -187,11 +187,11 @@ const Airport=(()=>{
    for(const [id,p,q,N] of[['C',[a,c],[b,c],-1],['D',[a,d],[b,d],1],['A',[a,c],[a,d],-1],['B',[b,c],[b,d],1]]){
     const end=id==='C'||id==='D',w=end?b-a:d-c,X=ox+ux*p[0]-uz*p[1],Z=oz+uz*p[0]+ux*p[1];end?g.frame(X,Z,ux,uz,-uz*N,ux*N):g.frame(X,Z,-uz,ux,ux*N,uz*N);
     const R=end===U?P:P.length<3&&m!==3?P:m===3&&end?(id==='C'?[[0,h],[1,h]]:[[0,H],[1,H]]):[[0,h],[1,h]],E=Math.min(...R.map(r=>r[1]));
-    for(let k=1;k<R.length;k++){const [t,y]=R[k-1],[v,z]=R[k];g.poly([[w*t,Y-1,0],[w*v,Y-1,0],[w*v,z,0],[w*t,y,0]],[0,0,1],skin,S.metal);g.poly([[w*t,y-.7,.12],[w*v,z-.7,.12],[w*v,z+.12,.12],[w*t,y+.12,.12]],[0,0,1],0x5d7288,0)}
+    for(let k=1;k<R.length;k++){const [t,y]=R[k-1],[v,z]=R[k];g.poly([[w*t,Y-1,0],[w*v,Y-1,0],[w*v,z,0],[w*t,y,0]],[0,0,1],skin,S.metal);g.poly([[w*t,y-.7,.12],[w*v,z-.7,.12],[w*v,z+.12,.12],[w*t,y+.12,.12]],[0,0,1],trim,0)}
     g.face(0,w,Y-1,Y+1.1,.03,0x9b978d);
     if(id===dr){                                                // leaves that slide past each other
      const n=Math.max(4,Math.round((w-5)/8.5)),W_=(w-5)/n,t=E-1.7;g.box(1.6,w-1.6,t,t+.8,.03,.95,0x7f878b);for(const u of[1.7,w-2.5])g.box(u,u+.8,Y-1,t,.03,.95,0x7f878b);
-     for(let k=0;k<n;k++){const u=2.5+k*W_,o=k%2?.7:.4;g.box(u,u+W_,Y-.4,t,.04,o,k%2?0xdfe4e6:0xcfd6d9,S.siding);g.face(u+.5,u+W_-.5,t-3.4,t-1.2,o+.02,0x5b7480,S.panes,[[0,0],[5,0],[5,2],[0,2]]);if(!g.lod){g.face(u,u+W_,Y+.1,Y+.7,o+.02,0xd9b02f);g.box(u-.05,u+.05,Y-.4,t,o-.3,o+.03,0x7f878b);if(k===1||k===n-2)g.face(u+.8,u+1.75,Y-.3,Y+2.05,o+.03,0x4d5a63)}}
+     for(let k=0;k<n;k++){const u=2.5+k*W_,o=k%2?.7:.4;g.box(u,u+W_,Y-.4,t,.04,o,red?k%2?0xe3e0d2:0xd6d3c5:k%2?0xdfe4e6:0xcfd6d9,S.siding);g.face(u+(red?1.4:.5),u+W_-(red?1.4:.5),red?Y+1.5:t-3.4,red?Y+2.6:t-1.2,o+.02,0x5b7480,S.panes,[[0,0],[5,0],[5,red?1:2],[0,red?1:2]]);if(!g.lod){g.face(u,u+W_,Y+.1,Y+.7,o+.02,0xd9b02f);g.box(u-.05,u+.05,Y-.4,t,o-.3,o+.03,0x7f878b);if(k===1||k===n-2)g.face(u+.8,u+1.75,Y-.3,Y+2.05,o+.03,0x4d5a63)}}
     }else if(m&&E>12)band(g,w,E-3.2,E-1.9,.05,skin,S.ribbon,2.4,1.3);
     else if(!m&&w>7){band(g,w-1.6,Y+1.3,Y+2.9,.05,skin,S.ribbon,1.8,1.6);if(h>10)band(g,w-1.6,Y+5.2,Y+6.8,.05,skin,S.ribbon,1.8,1.6);if(w>12)door(g,w*.35,Y,2.2)}
    }
@@ -247,13 +247,21 @@ const Airport=(()=>{
  const precast=(g,w,y0,y1,col)=>{g.face(0,w,y0,y1,0,col,S.plain);if(g.lod||w<3)return;const n=Math.round(w/4);for(let i=1;i<n;i++)g.face(i*w/n-.025,i*w/n+.025,y0,y1,.012,0x857f72);for(let h=y0+5.4;h<y1-1;h+=4)g.face(0,w,h-.02,h+.02,.012,0x857f72)};
  const WALL={
   conc(g,s,w,e,y,sd){
-   if(land(e))return this.ticket(g,s,w,e,y,sd);const f=Math.min(y+4.1,s.top-1.2);apronBase(g,w,y,f,sd);g.face(0,w,f,s.top,0,PRE,S.stone);
-   const lo=f+.85,hi=Math.min(s.top-1.3,lo+3.2);if(w>2.4&&hi>lo+.8){band(g,w-.8,lo,hi,.05,0x9c978b,S.glazed,1.8,3.2);if(!g.lod){g.box(0,w,lo-.22,lo,0,.2,0xa9a294);g.box(0,w,hi,hi+.3,0,.32,0xa9a294)}}
-   g.box(0,w,s.top-.45,s.top+.35,0,.14,0xb5ae9f,0,'b')
+   // light grey ribbed panels, single dark windows with wall between them, open bays under: the airport's own photos
+   if(land(e))return this.ticket(g,s,w,e,y,sd);const f=Math.min(y+4.1,s.top-1.2);g.face(0,w,y-1,s.top,0,SKIN,S.metal);
+   const n=Math.floor(w/9.5),lo=f+.7,hi=Math.min(s.top-1,lo+3);
+   for(let i=0;i<n;i++){
+    const m=(i+.5)*w/n,q=hash2(i,sd),t=hash2(i,sd+31);
+    if(q<.55){const h=q<.42?3.5:4.2;g.face(m-h,m+h,y-.4,f-.6,.03,0x25272a);if(!g.lod){g.box(m-h,m+h,f-.6,f-.35,0,.12,0x9b9d9b,0,'b');if(q<.42)g.box(m-.2,m+.2,y-.4,f-.6,0,.2,0x9b9d9b);g.box(m-.3,m+.3,f-.95,f-.75,.02,.2,0xffc46a,S.glass)}}
+    else if(!g.lod&&q<.75)g.face(m-.5,m+.5,y-.4,y+2.1,.04,0x5c6f7c);
+    if(t<.8&&hi>lo+.8){const h=t<.3?1.7:t<.6?2.6:3.4;if(!g.lod)g.box(m-h-.12,m+h+.12,lo-.12,hi+.12,0,.05,0x8f9290,0,'');g.face(m-h,m+h,lo,hi,.07,BRONZE,S.glazed,[[0,0],[h>2?3:2,0],[h>2?3:2,1],[0,1]])}
+   }
+   if(!g.lod&&w>40)for(let u=20;u<w-10;u+=46){g.bar([u,s.top,-1],[u,s.top+8,-1],.09,0x8b9092);g.box(u-.9,u+.9,s.top+8,s.top+8.15,-1.1,-.9,0x8b9092,0,'u');for(const o of[-.8,.8])g.box(u+o-.3,u+o+.3,s.top+7.7,s.top+8.05,-.9,-.4,0xffe2a8,S.glass,'u')}
+   g.box(0,w,s.top-.5,s.top+.3,0,.12,0xd3d5d3,0,'b')
   },
   concf(g,s,w,e,y,sd){WALL.conc.call(WALL,g,s,w,e,y,sd);g.box(0,w,s.top-.05,s.top+.3,0,.2,0x35557a,0,'b')},
   ticket(g,s,w,e,y,sd){
-   if(!land(e))return void(apronBase(g,w,y,Math.min(y+4.2,s.top-1),sd),g.face(0,w,Math.min(y+4.2,s.top-1),s.top,0,PRE,S.stone),s.top>y+8&&w>3&&band(g,w,y+5.2,Math.min(s.top-1.2,y+8.2),.05,0xa39c8d,S.ribbon,1.8,3));
+   if(!land(e))return void(apronBase(g,w,y,Math.min(y+4.2,s.top-1),sd),g.face(0,w,Math.min(y+4.2,s.top-1),s.top,0,SKIN,S.metal),s.top>y+8&&w>3&&band(g,w,y+5.2,Math.min(s.top-1.2,y+8.2),.05,0xa39c8d,S.ribbon,1.8,3));
    const b=s.g-1;y=foot(g,s,w);precast(g,w,b,s.top,PRE);curb(g,s,w,e,y);
    // upstairs: deep windows between precast fins, a bronze band at the roof
    if(s.top>y+8.4&&w>4){const lo=y+5.5,hi=Math.min(s.top-1.5,y+9.1);band(g,w,lo,hi,.05,0xc4bcab,S.grid,1.7,3.4);if(!g.lod){g.box(0,w,lo-.25,lo,0,.35,0xb3ab9a,0,'b');for(let u=0;u<=w;u+=8)g.box(Math.max(0,u-.3),Math.min(w,u+.3),lo-.25,s.top-.6,0,.5,0xd2cbbc,0,'b')}}
@@ -274,7 +282,9 @@ const Airport=(()=>{
   garage(g,s,w,e,y){
    const L=levels(s),n=Math.max(1,Math.round(w/8.6)),low=Math.max(L[0]-.5,y);
    for(const h of L)edge(g,w,h);
-   for(let i=0;i<=n;i++){const u=.36+(w-.72)*i/n,on=road(...g.at(u,.6));g.box(u-.35,u+.35,on?low:y-1,s.top,-.5,g.lod?0:.06,0xada799,0,'');
+   // the side toward I-95 is painted: our own drifting colours, not a copy of the real dancers
+   if(e.n[1]<-.6&&w>70&&![25,60,110].some(d=>taken(e.x+e.n[0]*d,e.z+e.n[1]*d,s)))for(const h of L){const m=Math.round(w/(g.lod?6:3));for(let i=0;i<m;i++){const u=(i+.5)*w/m,a=Math.sin(u*.045+h*.16)+.7*Math.sin(u*.021-h*.23+s.x),b=Math.sin(u*.11-h*.42);g.face(i*w/m,(i+1)*w/m,h-.5,h+.95,.03,a>.75?(b>.2?0xd98a3a:0xc65f38):a>.2?(b>0?0x8d3f52:0xb98a5a):a<-.8?(b>.1?0x3f7f8c:0x7fa7a0):0x3e4745)}}
+   for(let i=0;i<=n;i++){const u=.36+(w-.72)*i/n,on=road(...g.at(u,.6));g.box(u-.35,u+.35,on?low:y-1,s.top,-.5,g.lod?0:.06,0xb9a987,0,'');
     // a hanging bar with the headroom where a street goes in
     if(!g.lod&&i&&road(...g.at(u-w/n/2,.6))){const m=u-w/n/2;g.box(m-2.6,m+2.6,L[0]-1,L[0]-.78,.12,.3,0xe8b52a,0,'');for(const o of[-2,2])g.bar([m+o,L[0]-.8,.2],[m+o,L[0]-.4,.2],.03,0x4a4d50)}}
   },
@@ -342,7 +352,33 @@ const Airport=(()=>{
   }
  }
  const S_GLASS=S.glazed;
+ // dark metal block, railed deck, small slanted cab with aerials
+ function oldTower(g,s,R,top){
+  const F=axes({r:[R]}),u=F.L/2,d=F.W/2,x=F.f[0]+u*F.f[2]+d*F.f[4],z=F.f[1]+u*F.f[3]+d*F.f[5],c=top-6.5,q=Math.min(u,d)-.9;
+  rings(g,{r:[R],turn:T.ShapeUtils.area(R.map(p=>new T.Vector2(...p)))>0?1:-1},w=>g.face(0,w,s.top-.3,c-3.4,0,SKIN,S.siding));slab(g,[R],c-3.4,0x6d706f);
+  g.frame(x,z,...F.f.slice(2));g.box(-q,q,c-3.4,c,-q,q,0x2f4340,S.siding,'');
+  const P=[[-1,-1],[1,-1],[1,1],[-1,1]],a=q*.92,b=q*1.12;
+  P.forEach((p,i)=>{const n=P[(i+1)%4];g.poly([[p[0]*a,c,p[1]*a],[n[0]*a,c,n[1]*a],[n[0]*b,c+2.7,n[1]*b],[p[0]*b,c+2.7,p[1]*b]],[(p[0]+n[0])/2,-.1,(p[1]+n[1])/2],0x4d6a6c,S.glazed,[[0,0],[3,0],[3,1],[0,1]]);
+   if(!g.lod){g.bar([p[0]*a,c,p[1]*a],[p[0]*b,c+2.7,p[1]*b],.09,0x22302f);const e=q+1.1;for(const h of[-3.4,3])for(const o of[.55,1.1])g.bar([p[0]*e,c+h+o,p[1]*e],[n[0]*e,c+h+o,n[1]*e],.035,0x8b9092);for(const h of[-3.4,3])g.bar([p[0]*e,c+h,p[1]*e],[p[0]*e,c+h+1.1,p[1]*e],.04,0x8b9092)}});
+  g.box(-b-.3,b+.3,c+2.7,c+3.1,-b-.3,b+.3,0xb9bcb8,0,'ud');
+  if(!g.lod){g.turn(0,0,[[.5,c+3.1],[.9,c+3.8],[.9,c+5],[0,c+5.6]],8,0x6b4a35);for(const [i,j,h] of[[-1,-1,3.4],[1,-1,2.8],[1,1,3.4],[-1,1,2.2],[.2,1,3]])g.bar([i*a,c+3.1,j*a],[i*a,c+3.1+h,j*a],.05,0x4a4f50)}
+  g.world()
+ }
+ // the controllers' tower: tan precast shaft, a dark strip up each side, dark flared cab, white radar dome
+ function faaTower(g,s,y){
+  const top=s.top-2,c=top-6.2,q=4.1,TAN=0xb39a80,DK=0x3a3532;g.frame(s.x,s.z,1,0,0,1);
+  const ring=(a,b,y0,y1,col,kind=0,uv)=>{const k=.45,O=t=>[[-t,-t*k],[-t*k,-t],[t*k,-t],[t,-t*k],[t,t*k],[t*k,t],[-t*k,t],[-t,t*k]],A=O(a),B=O(b);A.forEach((p,i)=>{const j=(i+1)%8,n=A[j];g.poly([[p[0],y0,p[1]],[n[0],y0,n[1]],[B[j][0],y1,B[j][1]],[B[i][0],y1,B[i][1]]],[p[0]+n[0],0,p[1]+n[1]],col,kind,uv)})};
+  const cap=(t,h,col)=>{const k=.45;g.poly([[-t,h,-t*k],[-t*k,h,-t],[t*k,h,-t],[t,h,-t*k],[t,h,t*k],[t*k,h,t],[-t*k,h,t],[-t,h,t*k]],[0,1,0],col)};
+  ring(q,q,y-1,c-1.7,TAN);if(!g.lod)for(let h=y+5;h<c-3;h+=5)ring(q+.02,q+.02,h,h+.07,0x94806b);
+  for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1]])g.box(a*q-(a?.12:.75),a*q+(a?.12:.75),y+4.5,c-1.7,b*q-(b?.12:.75),b*q+(b?.12:.75),DK,0,'');
+  ring(q+.35,q+.35,c-1.7,c,0x5a4b40);cap(q+.35,c,0x6d706f);
+  ring(q*.86,q*1.12,c,c+3.9,0x45565b,S.glazed,[[0,0],[2,0],[2,1],[0,1]]);ring(q*1.12,q*1.02,c+3.9,c+5,DK);cap(q*1.02,c+5,0x55595a);
+  g.turn(0,0,[[1.1,c+5],[1.1,c+5.6],[2,c+5.9],[2.1,c+6.8],[1.4,c+7.6],[0,c+7.9]],g.lod?8:14,0xe9ebea);
+  if(!g.lod){for(const [i,j] of[[-1,-1],[1,-1],[1,1],[-1,1]])g.bar([i*2.8,c+5,j*2.8],[i*2.8,c+9,j*2.8],.06,0x8b9092);const e=q+.3,k=.45,O=[[-e,-e*k],[-e*k,-e],[e*k,-e],[e,-e*k],[e,e*k],[e*k,e],[-e*k,e],[-e,e*k]];O.forEach((p,i)=>{const n=O[(i+1)%8];for(const h of[.55,1.1])g.bar([p[0],c+h,p[1]],[n[0],c+h,n[1]],.035,0xb5b7b4)});g.frame(s.x,s.z+q,1,0,0,1);door(g,0,y)}
+  g.world()
+ }
  function tower(g,s,y){
+  if(s.s==='faa')return faaTower(g,s,y);
   const f=s.s==='faa',top=s.top,big=s.n[0]==='R',r=f?5.6:big?8.2:4.6,q=f?3.4:big?4.3:2.6,cx=s.x,cz=s.z,n=g.lod?8:16;g.frame(cx,cz,1,0,0,1);
   const c=top-(big||f?6:4.6);
   g.turn(0,0,[[q+.4,y-1],[q,y+5],[q,c-7],[r*.82,c-2.4],[r*.94,c-2.2],[r*.94,c-.9],[r*1.12,c-.9],[r*1.12,c]],n,big?0xd3d8d9:0xd5d0c4,big?S.metal:0);
@@ -365,19 +401,22 @@ const Airport=(()=>{
   g.world();
   if(s.saw)saw(g,s);
   if(s.f)shape(g,s,s.s==='hangar'?0xc6cbcc:s.s==='leaf'?0x9fb0b6:0xeff1ef,S.metal);
-  else slab(g,s.r,s.s==='garage'?s.top+.02:s.top-.1,s.s==='garage'?0x9f9b92:/ups|fedex|cargo/.test(s.s)?0xd9d9d3:0x8f8d86);
+  else slab(g,s.r,s.s==='garage'?s.top+.02:s.top-.1,s.s==='garage'?0x9f9b92:/ups|fedex|cargo/.test(s.s)?0xd9d9d3:/conc|ticket/.test(s.s)?ROOF:0x8f8d86);
   yield;
   if(s.y&&s.s!=='garage')slab(g,s.r,y+s.y,0x8f8b81,-1);
   if(s.s==='garage')return yield*garage(g,s,y);
   if(/ups|fedex|cargo|office|fire/.test(s.s))roofkit(g,s);
   for(const [R,top,big] of s.t||[]){
+   if(s.n[9]==='B'&&s.s==='ticket'&&top>30){oldTower(g,s,R,top);continue}      // the first ramp tower, still on the roof
+   const brick=s.n[9]==='B'&&s.s==='ticket'&&big&&top>20;                      // the 1950s terminal: brick under a pale roof
    const a=Math.abs(T.ShapeUtils.area(R.map(p=>new T.Vector2(...p))));
    if(g.lod&&a<30)continue;
    const q={r:[R],turn:T.ShapeUtils.area(R.map(p=>new T.Vector2(...p)))>0?1:-1},low=s.top-.3;
    rings(g,q,(w,e)=>{
-    if(big&&top-low>3){g.face(0,w,low,top,0,PRE,S.stone);if(w>5)band(g,w,low+1.2,top-.9,.05,0xa9a294,S.ribbon,1.8,3);if(!g.lod)g.box(0,w,top-.3,top+.25,0,.18,0xa9a395)}
+    if(brick){g.face(0,w,low,top,0,0x9a6247,S.brick);if(w>8)band(g,w,top-3.6,top-1.5,.05,0xe4e2da,S.ribbon,2.2,2.1);g.box(0,w,top-.5,top+.2,0,.3,0xd9dad6,0,'b')}
+    else if(big&&top-low>3){g.face(0,w,low,top,0,/conc|ticket/.test(s.s)?SKIN:PRE,/conc|ticket/.test(s.s)?S.metal:S.stone);if(w>5)band(g,w,low+1.2,top-.9,.05,0xa9a294,S.ribbon,1.8,3);if(!g.lod)g.box(0,w,top-.3,top+.25,0,.18,0xa9a395)}
     else g.face(0,w,low,top,0,0xaeb1ad,a<60?S.siding:S.metal)});
-   slab(g,[R],top,big&&/ups|cargo|fedex/.test(s.s)?0xcfcfc9:big?0x928f88:0xa3a5a1);if(++k%6===0)yield
+   slab(g,[R],top,brick?0xb4b9bb:big&&/conc|ticket/.test(s.s)?ROOF:big&&/ups|cargo|fedex/.test(s.s)?0xcfcfc9:big?0x928f88:0xa3a5a1);if(++k%6===0)yield
   }
  }
  /* long direction of an outline: frame, length, width */

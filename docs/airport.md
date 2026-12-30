@@ -18,7 +18,9 @@ In an empty work folder, with the repo served on 8172: download the area in six 
 
 Measured: outlines, every roof height, Terminal A-West's sawtooth roof, garage and tower heights, pavement edges, runway lengths and widths, stands, gate numbers, jet bridge positions, and 69 of the 79 parked aircraft (type and position as on the day of the 2022 scan). Ten freighters fill marked UPS stands that were empty that day.
 
-Estimated, never checked against a photograph: all facades, colors, doors, canopies, sign wording and places, vehicles, garage interiors. Aircraft colors are invented; there are no airline names or logos.
+Checked against photographs (listed in SOURCES.md, 2026-12-30): the gate side of the concourses (light grey ribbed panels, separate dark windows, open bays, lights on roof poles), the brick 1950s center with its pale roof and old rooftop control tower, the FAA tower, garage color, and the hangars beside the FAA tower. The painted garage sides toward I-95 stand in for the real mural, which is copyrighted art; the pattern is our own.
+
+Still estimated: the curbside fronts and canopies, A-West, sign wording and places, vehicles and garage interiors. Terminal D/E and F glass and the tall ramp tower follow written descriptions only. Aircraft colors are invented; there are no airline names or logos.
 
 ## Checks
 
