@@ -189,7 +189,21 @@ const Rebuild=(()=>{
   ['Park · Rittenhouse Square',-745,365,0,-.95,,-.01],
   ['Park · Valley Green Inn',-4630,-11281,0,1.05,,.04],
   ['Park · Forbidden Drive',-4588,-11132,0,.45,,.02],
-  ["Park · Devil's Pool",-4322,-10950,0,-.2,,.2]
+  ["Park · Devil's Pool",-4322,-10950,0,-.2,,.2],
+  // Past the city line
+  ['69th Street Terminal',-8172,-1031,0,-.27,,.1],
+  ['Lansdowne',-9301,1439,0,-2.03,,.12],
+  ['Ardmore · Suburban Square',-10793,-6252,0,-1.60,,.16],
+  ['Bryn Mawr',-13221.5,-7692,0,2.57,,.06],
+  ['Villanova',-15357,-9212,0,-.33,,.22],
+  ['Wayne',-19178,-10170,0,.40,,.12],
+  ['King of Prussia',-19245,-14950,0,.61,,.05],
+  ['Conshohocken',-11962,-13748,0,2.49,,.03],
+  ['Norristown',-15393,-18138,0,-2.27,,.2],
+  ['Media',-19489,3711,0,-.34,,.12],
+  ['Swarthmore',-16213,5310,0,.62,,.1],
+  ['Jenkintown',3237.5,-15768,0,-.41,,.06],
+  ['Haddonfield',11384,5953.5,0,.63,,.12]
  ];
  let journey=0,loading=false,flight=null,sprint=false,flyButton,runButton,hint;
  function controls(){
@@ -252,6 +266,8 @@ const Rebuild=(()=>{
     if(d<best){best=d;place=[name||'Philadelphia',u,v]}
    }
   }
+  // Past the city line: the pages in memory first, then the whole map.
+  const past=OuterMap.street(x,z)||OuterMap.nearest(x,z,best);if(past&&past[0]<best)place=past.slice(1,4);
   return place
  }
  // Walls are thin, so a spot inside a building has to be found from its outline.
@@ -433,7 +449,7 @@ const Rebuild=(()=>{
   });
   addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
   const params=new URLSearchParams(location.search);
-  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington','rittenhousesq','valleygreen','forbidden','devilspool','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
+  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington','rittenhousesq','valleygreen','forbidden','devilspool','69th','lansdowne','ardmore','brynmawr','villanova','wayne','kop','conshohocken','norristown','media','swarthmore','jenkintown','haddonfield','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
   // Stand on a station platform by name: ?station=Susquehanna-Dauphin&line=S (S subway, R Regional Rail, T trolley).
   const stop=params.get('station'),line=params.get('line')||'S';
   if(stop&&Stations.list.some(s=>s.n.startsWith(stop)&&s.P.length&&s.m===line)){

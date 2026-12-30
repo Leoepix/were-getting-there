@@ -147,7 +147,7 @@ const Suburbs=(()=>{
   if(!has.has(name)||resident.has(name))return resident.get(name);
   const [u,v]=name.split('_').map(Number),r=await fetch('map/suburb/'+name+'.bin');
   if(!r.ok)throw Error('Missing land page '+name);
-  const p=decode(await unzip(r),u,v);resident.set(name,p);return p
+  const p=decode(await unzip(r),u,v);if(typeof OuterLandmarks!=='undefined')await OuterLandmarks.place(p);resident.set(name,p);return p
  }
  function merge(p,own,uses,extra={}){
   for(let i=0;i<p.uses.length;i+=2)uses[p.uses[i]]=p.uses[i+1];
