@@ -32,8 +32,10 @@ const Rowhomes=(()=>{
     const p=pts[j-1],q=pts[j],r=[q[0]-p[0],q[1]-p[1]],det=n[0]*r[1]-n[1]*r[0];
     if(Math.abs(det)/Math.hypot(...r)<.75)continue;
     const d=[p[0]-m[0],p[1]-m[1]],t=(d[0]*r[1]-d[1]*r[0])/det,s=(d[0]*n[1]-d[1]*n[0])/det;
-    if(t>1&&t<14.5&&s>-.15&&s<1.15)street=t
+    if(t>1&&t<34&&s>-.15&&s<1.15)street=t
    }
+   /* homes behind lawns count when the city map calls the wall a street front */
+   if(!(street&&street<14.5))street=Math.abs(v.f)===2&&w>2.2?street||20:0;
    return {a,b,w,u,n,f:v.f,street}
   }).filter(v=>v.w>.02)
  }
@@ -42,6 +44,17 @@ const Rowhomes=(()=>{
  /* ---------- parts, all in the wall's own frame ---------- */
  function window_(g,u0,u1,y0,y1,o){
   const r=.13,t=o.trim,m=(u0+u1)/2,s=o.seed;
+  if(g.lod){ /* painted flat into the opening, so nothing can flicker far away */
+   const uv=[[s,0],[s,0],[s,1],[s,1]];
+   if(g.lod>1)return g.face(u0,u1,y0,y1,0,0x26343e,S.glass,uv);
+   const k=.07,h=lerp(y0,y1,.52);
+   g.face(u0,u0+k,y0,y1,0,t);g.face(u1-k,u1,y0,y1,0,t);
+   for(const [a,b] of [[y0,y0+k],[h-k/2,h+k/2],[y1-k,y1]])g.face(u0+k,u1-k,a,b,0,t);
+   g.face(u0+k,u1-k,y0+k,h-k/2,0,0x26343e,S.glass,[[s,0],[s,0],[s,.5],[s,.5]]);g.face(u0+k,u1-k,h+k/2,y1-k,0,0x26343e,S.glass,[[s,.5],[s,.5],[s,1],[s,1]]);
+   if(!o.plain){g.box(u0-.09,u1+.09,y0-.13,y0,0,.09,o.stone,0,'blru');if(o.lintel!=='none')g.face(u0-.12,u1+.12,y1,y1+.21,.035,o.lintel==='hood'?o.accent:o.stone);
+    if(o.shutter)for(const a of [u0-.42,u1+.04])g.face(a,a+.38,y0,y1,.04,o.shutter)}
+   return
+  }
   g.box(u0,u1,y0,y1,-r,0,o.reveal??o.wall,0,'bf');               /* reveal, inside out */
   for(const [a,b,n] of [[u0,u0,1],[u1,u1,-1]])g.poly([[a,y0,-r],[a,y0,0],[a,y1,0],[a,y1,-r]],[n,0,0],o.wall,0);
   g.poly([[u0,y1,-r],[u1,y1,-r],[u1,y1,0],[u0,y1,0]],[0,-1,0],o.wall,0);
@@ -67,6 +80,8 @@ const Rowhomes=(()=>{
  }
  function door(g,u0,u1,y0,o){
   const h=2.12,r=.16,m=(u0+u1)/2,top=y0+h+.42;
+  if(g.lod){g.face(u0,u1,y0,y0+h,0,o.door);g.face(u0,u1,y0+h,top,0,0x2c3a42,S.glass,[[.55,0],[.55,0],[.55,1],[.55,1]]);
+   if(g.lod<2){g.face(u0-.13,u0,y0,top,.05,o.trim);g.face(u1,u1+.13,y0,top,.05,o.trim);g.box(u0-.2,u1+.2,top,top+.17,0,.12,o.trim,0,'blr')}return}
   for(const [a,n] of [[u0,1],[u1,-1]])g.poly([[a,y0,-r],[a,y0,0],[a,top,0],[a,top,-r]],[n,0,0],o.trim,0);
   g.poly([[u0,top,-r],[u1,top,-r],[u1,top,0],[u0,top,0]],[0,-1,0],o.trim,0);
   g.poly([[u0,y0,-r],[u1,y0,-r],[u1,y0,0],[u0,y0,0]],[0,1,0],o.stone,0);
@@ -86,6 +101,7 @@ const Rowhomes=(()=>{
  /* three or four pale marble steps, scrubbed on Saturdays */
  function stoop(g,u0,u1,low,y,o){
   const n=Math.max(1,Math.round((y-low)/.19)),h=(y-low)/n,a=u0-.16,b=u1+.16;
+  if(g.lod){const d=.42+(n-1)*.27;g.lod<2?(g.box(a,b,low-.2,(y+low)/2,0,d,o.steps,0,'bu'),g.box(a,b,(y+low)/2,y-.02,0,d*.55,o.steps,0,'bu')):g.box(a,b,low-.2,(y+low)/2,0,d,o.steps,0,'blru');return d}
   for(let i=0;i<n;i++)g.box(a,b,low-.3,y-h*i-.02,0,.42+i*.27,o.steps,o.stepKind??0);
   const deep=.42+(n-1)*.27;
   if(o.rail)for(const u of o.rail===2?[a+.05,b-.05]:[o.railSide?a+.05:b-.05]){
@@ -97,6 +113,8 @@ const Rowhomes=(()=>{
  }
  function cornice(g,u0,u1,y,o,lip=0){
   const c=o.cornice,d=o.deep??.42,h=o.tall??.62;
+  if(g.lod>1)return g.box(u0,u1,y-h*.7,y+.05,0,d*.8,c,0,'blr');
+  if(g.lod){g.box(u0,u1,y-h,y-.2,0,.12,o.accent,0,'blrt');return g.box(u0,u1,y-.2,y+.05,0,d,c)}
   g.box(u0,u1,y-h,y-.2,0,.09,c);g.box(u0,u1,y-h-.07,y-h+.03,0,.15,o.accent);
   g.box(u0-lip,u1+lip,y-.2,y-.08,0,d-.1,c);g.box(u0-lip,u1+lip,y-.08,y+.05,0,d,c);
   const n=Math.max(2,Math.round((u1-u0)/(o.every??.62)));
@@ -107,16 +125,17 @@ const Rowhomes=(()=>{
   }
  }
  function awning(g,u0,u1,y,o,deep=.95,drop=.5){
-  const n=Math.max(4,Math.round((u1-u0)/.22)),[a,b]=o;
+  const n=g.lod>1?1:Math.max(4,Math.round((u1-u0)/(g.lod?.44:.22))),[a,b]=o;
   for(let i=0;i<n;i++){
    const p=lerp(u0,u1,i/n),q=lerp(u0,u1,(i+1)/n),c=i%2?a:b;
    g.poly([[p,y,0],[q,y,0],[q,y-drop,deep],[p,y-drop,deep]],[0,deep,drop],c);
+   if(g.lod)continue;
    g.poly([[p,y-.03,0],[q,y-.03,0],[q,y-drop-.03,deep],[p,y-drop-.03,deep]],[0,-deep,-drop],c);
    g.box(p,q,y-drop-.17,y-drop,deep-.02,deep,c,0,'')
   }
   for(const u of [u0,u1])g.poly([[u,y,0],[u,y-drop,deep],[u,y-drop-.17,deep],[u,y-drop-.17,0]],[u===u0?-1:1,0,0],a)
  }
- function flag(g,u,y,cols,dir=1){
+ function flag(g,u,y,cols,dir=1){if(g.lod)return;
   g.bar([u,y,.03],[u,y+.75,1.15],.018,0xe8e4d8);
   const n=cols.length,w=.95;
   for(let i=0;i<n;i++)for(const s of [1,-1]){
@@ -124,18 +143,43 @@ const Rowhomes=(()=>{
    g.poly([p(i/n),p((i+1)/n),q((i+1)/n),q(i/n)],[s,0,0],cols[i])
   }
  }
- function planter(g,u,d,y,r){
+ function planter(g,u,d,y,r){if(g.lod)return;
   g.turn(u,d,[[.13,y],[.2,y+.32],[0,y+.32]],8,0xb4633f);
   for(let i=0;i<5;i++){const a=i*1.26+r,c=[0xe04f6d,0xf2c84b,0xffffff,0xd8567f,0xf08a3c][(i+r*7|0)%5];g.turn(u+Math.cos(a)*.1,d+Math.sin(a)*.1,[[0,y+.3],[.11,y+.42],[0,y+.56]],5,0x4e7d3a);g.turn(u+Math.cos(a)*.13,d+Math.sin(a)*.13,[[.05,y+.53],[.05,y+.6],[0,y+.62]],5,c)}
  }
- function chair(g,u,d,y,c){ /* folding lawn chair */
+ function chair(g,u,d,y,c){ /* folding lawn chair */if(g.lod)return;
   const m=0xcfd3d6;
   for(const s of [-.25,.25]){g.bar([u+s,y,d+.24],[u+s,y+.62,d-.22],.015,m);g.bar([u+s,y,d-.24],[u+s,y+.4,d+.24],.015,m);g.bar([u+s,y+.4,d-.2],[u+s,y+.92,d-.34],.015,m);g.bar([u+s,y+.6,d-.26],[u+s,y+.6,d+.2],.02,0xf2f0ea)}
   for(let i=0;i<4;i++){g.box(u-.25,u+.25,y+.39,y+.4,d-.2+i*.11,d-.11+i*.11,i%2?0xf3efe2:c,0,'');g.box(u-.25,u+.25,y+.47+i*.11,y+.56+i*.11,d-.3-i*.02,d-.29-i*.02,i%2?0xf3efe2:c,0,'')}
  }
  function cone(g,u,d,y){g.box(u-.18,u+.18,y,y+.03,d-.18,d+.18,0xe8571d,0,'');g.turn(u,d,[[.13,y+.03],[.09,y+.3]],10,0xf0641e);g.turn(u,d,[[.09,y+.3],[.065,y+.46]],10,0xf6f2ea);g.turn(u,d,[[.065,y+.46],[.03,y+.7],[0,y+.7]],10,0xf0641e)}
- function trash(g,u,d,y,c){g.turn(u,d,[[.2,y],[.25,y+.72],[.27,y+.72],[.27,y+.78],[.1,y+.87],[0,y+.87]],10,c)}
+ function trash(g,u,d,y,c){if(g.lod)return;g.turn(u,d,[[.2,y],[.25,y+.72],[.27,y+.72],[.27,y+.78],[.1,y+.87],[0,y+.87]],10,c)}
 
+ function bay(g,F,p,q,out_,k,y0,y1,lev,o,seed){ /* three-sided bay; returns its corners */
+   const P=[[p,0],[p+k,out_],[q-k,out_],[q,0]];
+   for(let i=0;i<3;i++){
+    const A=P[i],C_=P[i+1],a=g.at(...A),c=g.at(...C_),l=Math.hypot(C_[0]-A[0],C_[1]-A[1]),u=[(c[0]-a[0])/l,(c[1]-a[1])/l],m=[(C_[1]-A[1])/l,(C_[0]-A[0])/l],n=[F.u[0]*-m[0]+F.n[0]*m[1],F.u[1]*-m[0]+F.n[1]*m[1]],keep=g.f;
+    g.frame(a[0],a[1],u[0],u[1],n[0],n[1]);
+    const hs=lev.map(y=>[i===1?l*.12:l*.16,i===1?l*.88:l*.84,y+.72,y+2.4]);
+    g.wall(0,l,y0,y1,hs,o.trim,S.plain);
+    hs.forEach((h,j)=>{window_(g,...h,{...o,trim:o.accent,wall:o.trim,plain:1,seed:hash2(i*5+j,seed+3)});g.box(.08,l-.08,h[2]-.58,h[2]-.12,0,.035,o.accent);g.box(.0,l,h[2]-.08,h[2],0,.07,o.trim)});
+    g.box(0,l,y0-.1,y0+.08,-.05,.08,o.accent);
+    cornice(g,0,l,y1,{...o,tall:.5,deep:.3,every:.4,dent:0});
+    g.frame(...keep)
+   }
+   g.poly([[P[0][0],y0-.1,0],[P[1][0],y0-.1,out_],[P[2][0],y0-.1,out_],[P[3][0],y0-.1,0]],[0,-1,0],o.trim);
+   return P
+ }
+ function dormer(g,p,q,y0,y1,o,slate,seed){
+    const m=(p+q)/2;
+    g.wall(p,q,y0-.1,y1,[[p+.2,q-.2,y0+.05,y1-.12]],o.trim,S.plain,.02);
+    const keep=g.f,at=g.at(0,.02);g.frame(at[0],at[1],...keep.slice(2));window_(g,p+.2,q-.2,y0+.05,y1-.12,{...o,trim:o.accent,wall:o.trim,plain:1,seed:seed});g.frame(...keep);
+    for(const [u,s] of [[p,-1],[q,1]])g.poly([[u,y0-.1,.02],[u,y1,.02],[u,y1,-1],[u,y0-.1,-.4]],[s,0,0],slate,S.slate);
+    const pk=y1+.62;
+    g.poly([[p-.1,y1,.05],[q+.1,y1,.05],[m,pk,.05]],[0,0,1],o.trim);g.poly([[p+.18,y1+.09,.07],[q-.18,y1+.09,.07],[m,pk-.14,.07]],[0,0,1],o.accent);
+    g.poly([[p-.16,y1-.04,.16],[m,pk+.06,.16],[m,pk+.06,-1.3],[p-.16,y1-.04,-1.3]],[-1,1,0],slate,S.slate);
+    g.poly([[q+.16,y1-.04,.16],[m,pk+.06,.16],[m,pk+.06,-1.3],[q+.16,y1-.04,-1.3]],[1,1,0],slate,S.slate)
+ }
  /* Openings along a wall: n windows of width w centred in [a,b]. */
  function spread(a,b,n,w){const out=[];for(let i=0;i<n;i++){const m=lerp(a,b,(i+.5)/n);out.push([m-w/2,m+w/2])}return out}
  function common(g,E,house,o){ /* party and rear walls, roof, roof clutter */
@@ -144,7 +188,7 @@ const Rowhomes=(()=>{
    if(e.done)continue;
    put(g,e);
    const holes=[];
-   if(e.f&&e.w>1.9&&!o.blank){
+   if(e.f&&e.w>1.9&&!o.blank&&g.lod<2){
     const n=Math.max(1,Math.floor(e.w/3.4)),side=e.w>7;
     for(let k=0;k<floors;k++)for(const [i,[a,b]] of spread(.3,e.w-.3,n,.82).entries()){
      if(side&&hash2(i*31+k,house.seed)<.35)continue;
@@ -153,6 +197,7 @@ const Rowhomes=(()=>{
    }
    g.wall(0,e.w,bottom,top,holes,o.side??o.wall,o.sideKind??S.brick);
    holes.forEach(([a,b,c,d],i)=>window_(g,a,b,c,d,{...o,wall:o.side??o.wall,trim:0xe9e6dc,seed:hash2(i*7+house.seed,5),plain:1}));
+   if(g.lod>1)continue;
    if(e.f&&!o.blank)g.box(0,e.w,top-.02,top+.07,-.14,.05,0x8b8d8b);
    if(!e.f)g.box(0,e.w,top-.3,top+.2,-.13,0,o.cope??0x9b958a,0,'u')
   }
@@ -163,9 +208,11 @@ const Rowhomes=(()=>{
   for(const f of T3.ShapeUtils.triangulateShape(v,[]))g.poly(f.map(i=>[ring[i][0],y,ring[i][1]]),[0,1,0],col,0)
  }
  function clutter(g,e,house,o,R){
+  if(g.lod>1)return;
   const {top}=house,y=top-.25;put(g,e);
   const back=-house.depth;
   g.box(.16,.66,y,top+.95,back*.4-.4,back*.4+.4,o.side??o.wall,S.brick,'u');g.box(.1,.72,top+.95,top+1.05,back*.4-.46,back*.4+.46,0xb9b2a4,0,'');
+  if(g.lod)return;
   for(const d of [-.2,.2])g.turn(.41,back*.4+d,[[.1,top+1.05],[.12,top+1.35],[.07,top+1.35]],8,0xb05a3a);
   if(R.chance(.55)){const u=e.w*.62;g.box(u-.45,u+.45,y,y+.5,back*.6-.5,back*.6+.5,0x9b9c98,0,'u');g.box(u-.5,u+.5,y+.5,y+.56,back*.6-.55,back*.6+.55,0x6f716e,0,'')}
   if(R.chance(.5)){const u=e.w*.7,d=back*.25;g.box(u-.45,u+.45,y+.1,y+.85,d-.4,d+.4,0xc9c9c2,0,'');g.turn(u,d,[[.33,y+.86],[.33,y+.9],[0,y+.9]],10,0x54575a)}
@@ -301,7 +348,7 @@ const Rowhomes=(()=>{
  function west(g,b,ctx){
   const E=edges(b.rings[0],b.fronts,ctx.streets);
   if(b.h<6)return shed(g,b,E);
-  const facing=E.filter(e=>e.street&&e.w>1.4&&Math.abs(dot(e.n,ctx.across))>.8);
+  const facing=E.filter(e=>e.street&&e.w>1.4&&(!ctx.across||Math.abs(dot(e.n,ctx.across))>.8));
   if(!facing.length)return shed(g,b,E);
   /* furthest-out edge sets the porch line */
   const main=facing.reduce((a,e)=>e.w>a.w*1.6||e.street<a.street&&e.w>a.w*.6?e:a),out=main.n;
@@ -338,18 +385,7 @@ const Rowhomes=(()=>{
   door(g,D[0],D[1],floor0,o);
   /* bay: three faces, panelled in the trim colours, two stories on the tower type */
   {const [p,q]=span(b0,b0+bw),out_=.85,k=.55,y0=y2-.05,y1=style===2?b.top+.15:style===0?floor0+2*fh+.05:eave+.05;
-   const P=[[p,0],[p+k,out_],[q-k,out_],[q,0]];
-   for(let i=0;i<3;i++){
-    const A=P[i],C_=P[i+1],a=g.at(...A),c=g.at(...C_),l=Math.hypot(C_[0]-A[0],C_[1]-A[1]),u=[(c[0]-a[0])/l,(c[1]-a[1])/l],m=[(C_[1]-A[1])/l,(C_[0]-A[0])/l],n=[F.u[0]*-m[0]+F.n[0]*m[1],F.u[1]*-m[0]+F.n[1]*m[1]],keep=g.f;
-    g.frame(a[0],a[1],u[0],u[1],n[0],n[1]);
-    const lev=style===2?[y2,y2+(b.top-y2)/2]:[y2],hs=lev.map(y=>[i===1?l*.12:l*.16,i===1?l*.88:l*.84,y+.72,y+2.4]);
-    g.wall(0,l,y0,y1,hs,o.trim,S.plain);
-    hs.forEach((h,j)=>{window_(g,...h,{...o,trim:o.accent,wall:o.trim,plain:1,seed:hash2(i*5+j,b.seed+3)});g.box(.08,l-.08,h[2]-.58,h[2]-.12,0,.035,o.accent);g.box(.0,l,h[2]-.08,h[2],0,.07,o.trim)});
-    g.box(0,l,y0-.1,y0+.08,-.05,.08,o.accent);
-    cornice(g,0,l,y1,{...o,tall:.5,deep:.3,every:.4,dent:0});
-    g.frame(...keep)
-   }
-   g.poly([[P[0][0],y0-.1,0],[P[1][0],y0-.1,out_],[P[2][0],y0-.1,out_],[P[3][0],y0-.1,0]],[0,-1,0],o.trim);
+   const P=bay(g,F,p,q,out_,k,y0,y1,style===2?[y2,y2+(b.top-y2)/2]:[y2],o,b.seed);
    if(style===2){const m=(p+q)/2,ya=y1+.05,yb=ya+2.1;for(let i=0;i<3;i++){const n=[[-1,.6,.6],[0,.5,1],[1,.6,.6]][i];g.poly([[P[i][0]-(i?0:.1),ya,P[i][1]+.12],[P[i+1][0]+(i===2?.1:0),ya,P[i+1][1]+.12],[m,yb,-.5]],n,slate,S.slate)}g.poly([[p-.1,ya,0],[m,yb,-.5],[q+.1,ya,0],[m,ya,-2.6]],[0,1,-1],slate,S.slate);g.turn(m,-.5,[[.05,yb-.1],[.09,yb+.15],[.03,yb+.3],[.015,yb+.7],[0,yb+.7]],8,o.accent)}
    else g.poly([[P[0][0],y1+.05,0],[P[1][0],y1+.05,out_],[P[2][0],y1+.05,out_],[P[3][0],y1+.05,0]],[0,1,0],0x5a5d5f)
   }
@@ -363,14 +399,7 @@ const Rowhomes=(()=>{
    g.box(0,w,y-.06,y+.12,-d-.1,-d+.14,o.trim);
    const list=style===2?[w-1.02]:[w*.27,w*.75];
    for(const c of list){
-    const [p,q]=span(c-.62,c+.62),y0=eave+.42,y1=y-.42,m=(p+q)/2;
-    g.wall(p,q,y0-.1,y1,[[p+.2,q-.2,y0+.05,y1-.12]],o.trim,S.plain,.02);
-    const keep=g.f,at=g.at(0,.02);g.frame(at[0],at[1],...keep.slice(2));window_(g,p+.2,q-.2,y0+.05,y1-.12,{...o,trim:o.accent,wall:o.trim,plain:1,seed:hash2(c*9,b.seed)});g.frame(...keep);
-    for(const [u,s] of [[p,-1],[q,1]])g.poly([[u,y0-.1,.02],[u,y1,.02],[u,y1,-1],[u,y0-.1,-.4]],[s,0,0],slate,S.slate);
-    const pk=y1+.62;
-    g.poly([[p-.1,y1,.05],[q+.1,y1,.05],[m,pk,.05]],[0,0,1],o.trim);g.poly([[p+.18,y1+.09,.07],[q-.18,y1+.09,.07],[m,pk-.14,.07]],[0,0,1],o.accent);
-    g.poly([[p-.16,y1-.04,.16],[m,pk+.06,.16],[m,pk+.06,-1.3],[p-.16,y1-.04,-1.3]],[-1,1,0],slate,S.slate);
-    g.poly([[q+.16,y1-.04,.16],[m,pk+.06,.16],[m,pk+.06,-1.3],[q+.16,y1-.04,-1.3]],[1,1,0],slate,S.slate)
+    dormer(g,...span(c-.62,c+.62),eave+.42,y-.42,o,slate,hash2(c*9,b.seed));
    }
   }
   for(const e of fronts)if(e!==F){put(g,e);e.done=1;g.wall(0,e.w,b.bottom,b.top,[],brick)}
@@ -378,14 +407,15 @@ const Rowhomes=(()=>{
   {put(g,F);
    const py=floor0-.06,ry=floor0+2.95,d1=deep-.12,a=0,c=w;
    g.box(a,c,py-.14,py,0,deep,0x8f8a80,0,'b');g.box(a+.03,c-.03,b.bottom,py-.14,0,deep-.1,ground===S.rubble?0x8f897f:brick,ground);
-   for(let u=.25;u<w-.8;u+=.95)g.box(u,u+.7,low+.12,py-.22,deep-.1,deep-.085,pal[0]===0xf0e8d2?0x3d4a42:pal[0]); /* lattice panels */
+   if(!g.lod)for(let u=.25;u<w-.8;u+=.95)g.box(u,u+.7,low+.12,py-.22,deep-.1,deep-.085,pal[0]===0xf0e8d2?0x3d4a42:pal[0]); /* lattice panels */
    g.poly([[a,ry,0],[c,ry,0],[c,ry,deep-.08],[a,ry,deep-.08]],[0,-1,0],pal[2]);
    g.box(a,c,ry-.02,ry+.34,deep-.42,deep-.1,o.trim,0,'');g.box(a,c,ry+.34,ry+.46,0,deep+.14,o.accent,0,'');
    g.poly([[a,ry+.95,0],[c,ry+.95,0],[c,ry+.46,deep+.14],[a,ry+.46,deep+.14]],[0,deep,.5],slate,S.slate);
    for(const [u,s] of [[a,-1],[c,1]])g.poly([[u,ry+.46,0],[u,ry+.95,0],[u,ry+.46,deep+.14]],[s,0,0],o.trim);
-   for(let u=.2;u<w-.05;u+=.3)g.box(u-.05,u+.05,ry+.36,ry+.44,deep+.14,deep+.19,o.trim);
+   if(!g.lod)for(let u=.2;u<w-.05;u+=.3)g.box(u-.05,u+.05,ry+.36,ry+.44,deep+.14,deep+.19,o.trim);
    const [s0,s1]=span(w-.42-dw-.12,w-.3),posts=[.16,w-.16,flip(w-.42-dw-.34)].concat(w>5.4?[flip((w-dw-.7)/2)]:[]);
    for(const u of posts){
+    if(g.lod){g.box(u-.11,u+.11,py,ry,d1-.22,d1,pal[3],0,'btu');if(g.lod<2)g.box(u-.17,u+.17,py,py+.9,d1-.28,d1+.05,ground===S.rubble?0x9a948a:brick,ground,'bu');continue}
     g.box(u-.15,u+.15,py,py+.85,d1-.26,d1+.04,ground===S.rubble?0x9a948a:brick,ground,'');g.box(u-.19,u+.19,py+.85,py+.94,d1-.3,d1+.08,o.stone,0,'');
     g.turn(u,d1-.11,[[.12,py+.94],[.12,py+1.02],[.09,py+1.06],[.105,py+1.6],[.08,ry-.2],[.13,ry-.12],[.13,ry-.02]],10,pal[3]);
     for(const s of [-1,1])if(u+s*.55>0&&u+s*.55<w)g.poly([[u+s*.08,ry-.02,d1-.06],[u+s*.55,ry-.02,d1-.06],[u+s*.08,ry-.5,d1-.06]],[0,0,1],o.accent)
@@ -394,6 +424,7 @@ const Rowhomes=(()=>{
    for(let i=1;i<ps.length;i++){
     const p=ps[i-1]+.15,q=ps[i]-.15;if(q-p<.2||p<s1&&q>s0&&q-p<1.7)continue;
     g.box(p,q,py+.78,py+.85,d1-.16,d1-.06,o.trim,0,'');g.box(p,q,py+.1,py+.16,d1-.15,d1-.07,o.trim,0,'');
+    if(g.lod)continue;
     const n=Math.round((q-p)/.16);for(let j=1;j<n;j++){const u=lerp(p,q,j/n);g.box(u-.022,u+.022,py+.16,py+.78,d1-.13,d1-.09,o.trim,0,'btu')}
    }
    const keep=g.f,at=g.at(0,deep),gy=ctx.y(...g.at((s0+s1)/2,deep+.9));
@@ -402,12 +433,12 @@ const Rowhomes=(()=>{
    if(Q.chance(.6))planter(g,s0>w/2?s0-.4:s1+.4,.4,ctx.y(...g.at(s0,.4)),Q.f());
    g.frame(...keep);
    if(Q.chance(.55))chair(g,flip(w*.3),1.1,py,Q.pick([0x2f7d4f,0xc8453a,0x2f6bab]));
-   if(Q.chance(.4)){const u=flip(w*.42);g.box(u-.7,u+.7,py+.32,py+.46,.35,.95,0x8c6a45,0,'');g.box(u-.7,u+.7,py+.46,py+.95,.25,.36,0x9a7650,0,'');for(const s of [-.62,.62])g.box(u+s-.05,u+s+.05,py,py+.6,.3,.9,0x7a5b3b,0,'')}
+   if(!g.lod&&Q.chance(.4)){const u=flip(w*.42);g.box(u-.7,u+.7,py+.32,py+.46,.35,.95,0x8c6a45,0,'');g.box(u-.7,u+.7,py+.46,py+.95,.25,.36,0x9a7650,0,'');for(const s of [-.62,.62])g.box(u+s-.05,u+s+.05,py,py+.6,.3,.9,0x7a5b3b,0,'')}
    if(Q.chance(.3))flag(g,flip(w-.16),ry-.7,Q.pick([[0xd9423a,0xf0913a,0xf5d547,0x3f9a57,0x3a62b0,0x6f3f8f],[0x0c4c54,0xb9c0c4],[0xc22a35,0xf4f1e8,0x25478f]]));
   }
   common(g,B,house,o);roof(g,B.map(e=>e.a),b.top-.2,[0x5b5e60,0x8f918f,0x4b4c4d][b.seed%3]);
   clutter(g,F,house,o,Q);
   return {main:F,house,o}
  }
- return {south,west,edges,chair,cone,put}
+ return {south,west,edges,chair,cone,put,shed,parts:{window_,door,stoop,cornice,awning,flag,planter,chair,trash,bay,dormer,spread,common,roof,clutter,clip,dot,mix,BRICK,AWN,DOOR}}
 })();

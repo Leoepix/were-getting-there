@@ -10,6 +10,7 @@ const Landmarks=(()=>{
  const glass=(g,u0,u1,y0,y1,d,s)=>g.face(u0,u1,y0,y1,d,GLASS,S.glass,[[s,0],[s,0],[s,1],[s,1]]);
  function arch(g,m,w,y0,y1,d,o){ /* round-headed window with a projecting surround */
   const r=w/2,sp=y1-r,s=o.seed,n=o.t>.24?10:6,k=o.k??.28,t=o.t??.22;
+  if(g.lod){const P=[[m-r,y0,d],[m+r,y0,d]];for(let i=0;i<=4;i++)P.push([m+Math.cos(Math.PI*i/4)*r,sp+Math.sin(Math.PI*i/4)*r,d]);return g.poly(P,[0,0,1],GLASS,S.glass,P.map(q=>[s,(q[1]-y0)/(y1-y0)]))}
   glass(g,m-r,m+r,y0,sp,d,s);
   for(let i=0;i<n;i++){
    const a=Math.PI*i/n,b=Math.PI*(i+1)/n,P=(q,t,z)=>[m+Math.cos(t)*q,sp+Math.sin(t)*q,z];
@@ -24,22 +25,25 @@ const Landmarks=(()=>{
   g.box(m-r-k-.1,m+r+k+.1,y0-.25,y0,d,d+t+.12,o.col)
  }
  function square(g,m,w,y0,y1,d,o){
-  const r=w/2,k=.24,t=.2;glass(g,m-r,m+r,y0,y1,d,o.seed);
+  const r=w/2,k=.24,t=.2;glass(g,m-r,m+r,y0,y1,d,o.seed);if(g.lod)return;
   g.box(m-r-k,m-r,y0,y1,d,d+t,o.col);g.box(m+r,m+r+k,y0,y1,d,d+t,o.col);g.box(m-r-k,m+r+k,y1,y1+.3,d,d+t+.06,o.col);g.box(m-r-k-.06,m+r+k+.06,y0-.22,y0,d,d+t+.1,o.col);
   g.box(m-.04,m+.04,y0,y1,d,d+.06,0x59605e)
  }
  function pediment(g,m,w,y,d,o,round){
+  if(g.lod&&w<6)return;
   const r=w/2,t=.5;g.box(m-r,m+r,y,y+.24,d,d+t,o.col);
   if(round){const n=6,h=w*.24;for(let i=0;i<n;i++){const p=t=>[m-r+w*t,y+.24+h*Math.sin(Math.PI*t)],a=p(i/n),b=p((i+1)/n);g.poly([[a[0],y+.24,d+t-.15],[b[0],y+.24,d+t-.15],[...b,d+t-.15],[...a,d+t-.15]],[0,0,1],o.col);g.poly([[...a,d],[...b,d],[...b,d+t],[...a,d+t]],[a[1]-b[1],b[0]-a[0],0],o.col)}}
   else{const h=w*.3;g.poly([[m-r,y+.24,d+t-.12],[m+r,y+.24,d+t-.12],[m,y+.24+h,d+t-.12]],[0,0,1],o.col);
    for(const s of [-1,1])g.poly([[m+s*r,y+.24,d],[m,y+.3+h,d],[m,y+.3+h,d+t],[m+s*r,y+.24,d+t]],[s*h,r,0],o.col)}
  }
  function column(g,u,d,y0,y1,r,col){
-  const h=y1-y0;g.box(u-r*1.35,u+r*1.35,y0,y0+h*.06,d-r*1.2,d+r*1.35,col,0,'bu');
+  const h=y1-y0;if(g.lod)return g.face(u-r,u+r,y0,y1,d+r,col);
+  g.box(u-r*1.35,u+r*1.35,y0,y0+h*.06,d-r*1.2,d+r*1.35,col,0,'bu');
   g.turn(u,d,[[r*1.1,y0+h*.06],[r*.88,y1-h*.12],[r*1.3,y1-h*.03]],6,col);
   g.box(u-r*1.4,u+r*1.4,y1-h*.03,y1,d-r*1.2,d+r*1.4,col,0,'b')
  }
  function belt(g,w,y,h,out,col,brackets){
+  if(g.lod)return g.box(0,w,y+h*.4,y+h,0,out*.8,col,0,'blr');
   g.box(0,w,y,y+h*.45,0,out*.45,col);g.box(-out*.6,w+out*.6,y+h*.45,y+h*.75,0,out*.8,col);g.box(-out*.75,w+out*.75,y+h*.75,y+h,0,out,col);
   if(brackets){const n=Math.max(1,Math.round(w/1.25));for(let i=0;i<=n;i++){const u=lerp(.12,w-.12,i/n);g.box(u-.13,u+.13,y+h*.02,y+h*.5,0,out*.72,col,0,'bu')}}
  }
@@ -97,13 +101,14 @@ const Landmarks=(()=>{
    }
    g.frame(...f)
   });
-  if(o.steep){ /* iron cresting along the flat top */
+  if(o.steep&&!g.lod){ /* iron cresting along the flat top */
    const i=2.2*(o.k??1),a=u0+i,c=u1-i,p=d0+i,q=d1-i,yy=y(o.top);
    const crest=(P,Q)=>{const l=Math.hypot(Q[0]-P[0],Q[1]-P[1]),n=Math.max(2,Math.round(l/1.1));g.bar([P[0],yy+.75,P[1]],[Q[0],yy+.75,Q[1]],.05,0x3a4247);for(let j=0;j<=n;j++){const u=lerp(P[0],Q[0],j/n),d=lerp(P[1],Q[1],j/n);g.turn(u,d,[[.06,yy],[.05,yy+.85],[.14,yy+1.05],[0,yy+1.35]],4,0x3a4247)}};
    crest([a,p],[c,p]);crest([c,p],[c,q]);crest([c,q],[a,q]);crest([a,q],[a,p])
   }
  }
  function figure(g,u,d,y,h,col){ /* a robed statue, simplified */
+  if(g.lod&&h<5)return;
   g.box(u-.17*h,u+.17*h,y,y+.08*h,d-.15*h,d+.15*h,col,0,'u');
   g.turn(u,d,[[.15*h,y+.08*h],[.12*h,y+.35*h],[.09*h,y+.55*h],[.14*h,y+.74*h],[.05*h,y+.82*h]],7,col,0,{sd:.8});
   g.turn(u,d,[[.03*h,y+.81*h],[.075*h,y+.89*h],[.06*h,y+.96*h],[0,y+h]],7,col);
@@ -130,13 +135,13 @@ const Landmarks=(()=>{
 
   const disc=(R,z,col,k)=>{const n=32,pts=[];for(let i=0;i<n;i++){const a=i*TAU/n;pts.push([m+Math.cos(a)*R,y+Math.sin(a)*R,z])}g.poly(pts,[0,0,1],col,k,pts.map(()=>[.55,.3]))};
   disc(r+.75,d+.1,PALE,0);disc(r+.28,d+.22,0x565d5c,0);disc(r,d+.3,0xf3ecd2,0);
-  for(let i=0;i<60;i++){const a=i*TAU/60,q=i%5?.08:.17,p=i%5?r-.35:r-1.05,s=Math.sin(a),c=Math.cos(a);g.poly([[m+s*p-c*q,y+c*p+s*q,d+.33],[m+s*p+c*q,y+c*p-s*q,d+.33],[m+s*(r-.12)+c*q,y+c*(r-.12)-s*q,d+.33],[m+s*(r-.12)-c*q,y+c*(r-.12)+s*q,d+.33]],[0,0,1],0x23282a)}
+  if(!g.lod)for(let i=0;i<60;i++){const a=i*TAU/60,q=i%5?.08:.17,p=i%5?r-.35:r-1.05,s=Math.sin(a),c=Math.cos(a);g.poly([[m+s*p-c*q,y+c*p+s*q,d+.33],[m+s*p+c*q,y+c*p-s*q,d+.33],[m+s*(r-.12)+c*q,y+c*(r-.12)-s*q,d+.33],[m+s*(r-.12)-c*q,y+c*(r-.12)+s*q,d+.33]],[0,0,1],0x23282a)}
   const hand=(a,l,q)=>{const s=Math.sin(a),c=Math.cos(a);g.poly([[m-s*.6-c*q,y-c*.6+s*q,d+.38],[m-s*.6+c*q,y-c*.6-s*q,d+.38],[m+s*l,y+c*l,d+.38]],[0,0,1],0x1a1d1f)};
   hand(TAU*(10+10/60)/12,2.75,.32);hand(TAU*10/60,3.55,.2)
  }
 
  const TC=[-1.75,-38.3],HALF=13.7;                 /* tower centre and half width, 90 ft square */
- function tower(g,b){
+ function* tower(g,b){
   const [cu,cd]=TC,y=v=>b+v,f=g.f;
   const faces=(half,fn)=>{for(const [a,c,e,k] of [[1,0,0,1],[-1,0,0,-1],[0,-1,1,0],[0,1,-1,0]]){
    const u=cu-a*half+e*half,d=cd-c*half+k*half,O=[f[0]+u*f[2]+d*f[4],f[1]+u*f[3]+d*f[5]];
@@ -144,11 +149,11 @@ const Landmarks=(()=>{
   const block=(h,a,c,col=MARBLE,k=S.stone)=>g.hip(cu-h,cu+h,cd-h,cd+h,[[0,y(a)],[0,y(c)]],col,k,PALE);
   /* shaft in three diminishing stages */
   block(HALF,33,47);faces(HALF,w=>{belt(g,w,y(45.4),1.8,1.1,PALE,1);for(const i of [0,1,2]){arch(g,w*(i+.5)/3,2.5,y(36),y(43.2),.05,{col:PALE,seed:.3+i*.11,k:.4,t:.35})}for(const u of [.9,w/3,w*2/3,w-.9])g.box(u-.75,u+.75,y(33),y(45.4),0,.45,PALE,S.stone,'bu')});
-  const h2=12.7;block(h2,47,68.5);
+  yield;const h2=12.7;block(h2,47,68.5);
   faces(h2,w=>{for(const i of [0,1,2]){const m=w*(i+.5)/3;arch(g,m,2.3,y(49.5),y(56),.05,{col:PALE,seed:.21+i*.07,k:.36,t:.3});square(g,m,2.1,y(59),y(64.6),.05,{col:PALE,seed:.4+i*.09});pediment(g,m,3.4,y(65),.05,{col:PALE},i!==1)}
    for(const u of [.8,w/3,w*2/3,w-.8])g.box(u-.7,u+.7,y(47),y(66.8),0,.4,PALE,S.stone,'bu');belt(g,w,y(57),1,.6,PALE);belt(g,w,y(66.8),1.9,1.15,PALE,1)});
   /* the tall colonnaded belfry stage */
-  const h3=11.8;block(h3,68.5,92);
+  yield;const h3=11.8;block(h3,68.5,92);
   faces(h3,w=>{
    g.box(0,w,y(68.5),y(71),0,.7,PALE,S.stone,'bu');
    arch(g,w/2,5.2,y(72),y(87),.05,{col:PALE,seed:.12,k:.6,t:.5});
@@ -159,10 +164,10 @@ const Landmarks=(()=>{
   /* balcony at 296 ft, then the last marble to 337 ft */
   g.box(cu-h3-1.9,cu+h3+1.9,y(90.2),y(90.7),cd-h3-1.9,cd+h3+1.9,PALE,0,'');
   faces(h3+1.75,w=>{for(let u=.2;u<w;u+=.9)g.box(u-.09,u+.09,y(90.7),y(91.7),-.2,0,PALE,0,'u');g.box(0,w,y(91.7),y(91.95),-.3,.08,PALE,0,'')});
-  const h4=10.9;block(h4,90.7,102.7);
+  yield;const h4=10.9;block(h4,90.7,102.7);
   faces(h4,w=>{for(let i=0;i<5;i++)arch(g,w*(i+.5)/5,1.9,y(93),y(98.6),.05,{col:PALE,seed:.2+i*.06,k:.3,t:.25});for(let i=0;i<=5;i++)g.box(clamp(w*i/5,.5,w-.5)-.45,clamp(w*i/5,.5,w-.5)+.45,y(91),y(100.4),0,.4,PALE,0,'bu');belt(g,w,y(100.4),2.3,1.4,PALE,1)});
   /* clock storey, 67 ft 8 in: chamfered square with corner columns */
-  const h5=9.3,cut=3.1,yc=110.3,oct=(h,c)=>[[h,-h+c],[h,h-c],[h-c,h],[-h+c,h],[-h,h-c],[-h,-h+c],[-h+c,-h],[h-c,-h]];
+  yield;const h5=9.3,cut=3.1,yc=110.3,oct=(h,c)=>[[h,-h+c],[h,h-c],[h-c,h],[-h+c,h],[-h,h-c],[-h,-h+c],[-h+c,-h],[h-c,-h]];
   const loop=(h,c,a,e,col,h1=h,c1=c)=>{const p=oct(h,c),q=oct(h1,c1);p.forEach((v,i)=>{const w=p[(i+1)%8],V=q[i],X=q[(i+1)%8],m=[(v[0]+w[0])/2,(v[1]+w[1])/2],l=Math.hypot(...m);g.poly([[cu+v[0],y(a),cd+v[1]],[cu+w[0],y(a),cd+w[1]],[cu+X[0],y(e),cd+X[1]],[cu+V[0],y(e),cd+V[1]]],[m[0]/l,Math.abs(e-a)<.01?1:(h-h1)/(e-a),m[1]/l],col)});};
   const slab=(h,c,a,e,col)=>{loop(h,c,a,e,col);for(const [yy,n] of [[a,-1],[e,1]])g.poly(oct(h,c).map(v=>[cu+v[0],y(yy),cd+v[1]]),[0,n,0],col)};
   slab(h5+.9,cut+.2,102.7,104.3,IRON);loop(h5,cut,104.3,121,IRON);slab(h5+.5,cut,117.4,118.1,IRON);slab(h5+1.1,cut+.2,120.6,121.6,IRON);slab(h5+1.6,cut+.3,121.6,122.4,IRON);
@@ -176,7 +181,7 @@ const Landmarks=(()=>{
    const q=h5-1.1;figure(g,cu+a*q,cd+c*q,y(122.4),7.2,0x8a958c);figure(g,cu+a*(q+.4),cd+c*(q-1.9*c*c)-0,y(122.4),3.4,0x8a958c);
    g.turn(cu+a*(h5-1.05),cd+c*(h5-1.05),[[.9,y(104.3)],[.8,y(105.2)],[.7,y(116.6)],[1,y(117.4)]],10,IRON)
   }
-  /* painted iron dome to 510 ft, ribbed, with its lantern and deck */
+  yield;/* painted iron dome to 510 ft, ribbed, with its lantern and deck */
   const D=[[8.6,122.4],[8.6,124.4],[8,125],[7.7,128],[7.1,131.5],[6.2,135],[5.1,138.4],[4.2,141],[4.6,141.4],[4.6,142.2]];
   g.turn(cu,cd,D.map(([r,h])=>[r,y(h)]),8,IRON);
   for(let i=0;i<8;i++){const a=Math.PI/8+i*TAU/8;for(let j=2;j<7;j++){const [r,h]=D[j],[s,k]=D[j+1];g.bar([cu+Math.cos(a)*r,y(h),cd+Math.sin(a)*r],[cu+Math.cos(a)*s,y(k),cd+Math.sin(a)*s],.24,PALE)}
@@ -191,14 +196,14 @@ const Landmarks=(()=>{
 
  /* arched ways through the middle of each side, 18 by 30 ft in the 1901 text */
  const WAY=2.75,WAYH=9.1,MID={'0,-1':1,'0,1':2.7,'1,-1':2.2,'1,1':1.45};
- function cityHall(b,t){
-  const g=new Mason.Builder(),base=b.base,O=[1,-3],oc=v=>[(v[0]-O[0])*CA+(v[1]-O[1])*SA,-(v[0]-O[0])*SA+(v[1]-O[1])*CA];
-  b.rings.forEach((ring,ri)=>{
-   if(ring.length<5)return;
+ function* cityHall(g,b,t){
+  const base=b.base,O=[1,-3],oc=v=>[(v[0]-O[0])*CA+(v[1]-O[1])*SA,-(v[0]-O[0])*SA+(v[1]-O[1])*CA];
+  for(const [ri,ring] of b.rings.entries()){
+   if(ring.length<5)continue;
    const open=ri===0?b.fronts:ring.map(()=>1),es=Rowhomes.edges(ring,open,[]),court=ri>0;
    for(const [i,e] of es.entries()){
     const n=court?[-e.n[0],-e.n[1]]:e.n,ln=[n[0]*CA+n[1]*SA,-n[0]*SA+n[1]*CA],A_=oc(e.a),B_=oc(e.b);
-    g.frame(e.a[0],e.a[1],e.u[0],e.u[1],n[0],n[1]);
+    yield;g.frame(e.a[0],e.a[1],e.u[0],e.u[1],n[0],n[1]);
     /* where the archway crosses this wall */
     let cut=null;
     if(ring.length>50){const k=Math.abs(ln[1])>.8?0:1,mid=(A_[1-k]+B_[1-k])/2,c=MID[[k,Math.sign(mid)]],far=k||mid<-14||mid>30;
@@ -219,13 +224,13 @@ const Landmarks=(()=>{
       for(const s of [-1,1])figure(g,c+s*1.7,.45,y+10.2,3.6,PALE)}
     }
    }
-  });
+  }
   /* the archways themselves, with their colliders */
   site(g,O[0],O[1]);const y=base;
   const passage=(k,c,side)=>{const [p0,q0]=span(k,c,side);const P=(s,h,l)=>k?[l,h,c+s]:[c+s,h,l],r=WAY,sp=y+WAYH-r;
    for(const s of [-1,1]){const [p,q]=span(k,c+s*(r-.02),side);g.poly([P(s*r,b.bottom,p),P(s*r,sp,p),P(s*r,sp,q),P(s*r,b.bottom,q)],k?[0,0,-s]:[-s,0,0],0xc3bfb2,S.stone);
     for(let l=p+2;l<q-1;l+=4.2){const w=[l-.4,l+.4],d=.22;const x0=s*r-(s>0?d:0),x1=s*r+(s>0?0:d);k?g.box(w[0],w[1],b.bottom,sp,c+Math.min(x0,x1),c+Math.max(x0,x1),PALE,0,'u'):g.box(c+Math.min(x0,x1),c+Math.max(x0,x1),b.bottom,sp,w[0],w[1],PALE,0,'u')}
-    const a=g.at(...(k?[p,c+s*(r+.07)]:[c+s*(r+.07),p])),z=g.at(...(k?[q,c+s*(r+.07)]:[c+s*(r+.07),q]));wall(t,a,z,b.bottom,b.top)}
+    const a=g.at(...(k?[p,c+s*(r+.07)]:[c+s*(r+.07),p])),z=g.at(...(k?[q,c+s*(r+.07)]:[c+s*(r+.07),q]));if(t)wall(t,a,z,b.bottom,b.top)}
    for(let i=0;i<10;i++){const a=Math.PI*i/10,z=Math.PI*(i+1)/10,X=t=>[Math.cos(t)*r,sp+Math.sin(t)*r],m=(a+z)/2,[pa,qa]=span(k,c+Math.cos(a)*(r-.02),side),[pz,qz]=span(k,c+Math.cos(z)*(r-.02),side);g.poly([P(...X(a),pa),P(...X(z),pz),P(...X(z),qz),P(...X(a),qa)],k?[0,-Math.sin(m),-Math.cos(m)]:[-Math.cos(m),-Math.sin(m),0],0xd3cfc2)}
    for(let l=p0+6;l<q0-3;l+=9){const [u,h,d]=P(0,y+WAYH-2.1,l);g.bar([u,h,d],[u,y+WAYH,d],.03,0x2b2f31);g.turn(u,d,[[.12,h-.55],[.26,h-.1],[0,h+.1]],8,0xffe2a0,S.glass)}
   };
@@ -234,7 +239,7 @@ const Landmarks=(()=>{
    const s=hits.filter(v=>v*side>0).sort((a,z)=>a*side-z*side);return [s[0],s[s.length-1]].sort((a,z)=>a-z)};
   const ways=[[0,-1],[0,1],[1,-1],[1,1]].map(([k,s])=>{const c=MID[[k,s]],v=span(k,c,s);passage(k,c,s);return [k,c,...v]});
   /* open the survey colliders where an archway passes through */
-  for(const o of t.colO.slice()){
+  if(t)for(const o of t.colO.slice()){
    if(o.fid!==b.fid)continue;const m=oc([o.x,o.z]);
    for(const [k,c,p,q] of ways){
     if(m[1-k]<p-1||m[1-k]>q+1)continue;
@@ -249,21 +254,20 @@ const Landmarks=(()=>{
   {const f=g.f;g.world();const v=b.rings.filter(r=>r.length>4).map(r=>r.map(p=>new T3.Vector2(...p))),flat=v.flat();for(const q of T3.ShapeUtils.triangulateShape(v[0],v.slice(1)))g.poly(q.map(i=>[flat[i].x,y+LV[4]+.3,flat[i].y]),[0,1,0],LEAD);g.frame(...f)}
   /* long roofs over the ranges */
   const low={attic:.3,top:39.2,bay:4.6};
-  for(const [a,c,p,q] of [[-52,-31,-60.6,-39],[29.5,50,-61.5,-39],[-50,-29.5,49.5,66.8],[31,51,49.5,66],[-64,-36,-47,-27],[45.5,63.2,-49,-28.6],[-63,-46,34,54],[47.8,63.6,32.5,52.5]])crown(g,a,c,p,q,y,low);
+  for(const [a,c,p,q] of [[-52,-31,-60.6,-39],[29.5,50,-61.5,-39],[-50,-29.5,49.5,66.8],[31,51,49.5,66],[-64,-36,-47,-27],[45.5,63.2,-49,-28.6],[-63,-46,34,54],[47.8,63.6,32.5,52.5]]){yield;crown(g,a,c,p,q,y,low)}
   const wing={attic:1.4,top:42.5,bay:4.3};
-  for(const [a,c,p,q] of [[-31,-15,-67.4,-37.5],[14.2,29.3,-67.9,-38],[-29.3,-13.2,25,69],[15.8,30.8,24,68.6],[-66.4,-35.5,-26.6,-11],[35,66.2,-25.6,-12.8],[-66,-35,17.6,33.5],[35,66.6,16,32]])crown(g,a,c,p,q,y,wing);
+  for(const [a,c,p,q] of [[-31,-15,-67.4,-37.5],[14.2,29.3,-67.9,-38],[-29.3,-13.2,25,69],[15.8,30.8,24,68.6],[-66.4,-35.5,-26.6,-11],[35,66.2,-25.6,-12.8],[-66,-35,17.6,33.5],[35,66.6,16,32]]){yield;crown(g,a,c,p,q,y,wing)}
   const corner={attic:4.1,top:49.1,steep:1,k:1.5,bay:4.6,dorm:3,big:1};
-  for(const [a,c,p,q] of [[-68.6,-52.5,-64.6,-48.5],[50.8,67.2,-66,-49.8],[-65.6,-49.9,53.8,69.8],[51.8,68.4,52.6,68.9]])crown(g,a,c,p,q,y,corner);
+  for(const [a,c,p,q] of [[-68.6,-52.5,-64.6,-48.5],[50.8,67.2,-66,-49.8],[-65.6,-49.9,53.8,69.8],[51.8,68.4,52.6,68.9]]){yield;crown(g,a,c,p,q,y,corner)}
   const mid={attic:5.9,top:61.8,steep:1,k:2,bay:4.5,dorm:3,big:1};
-  for(const [a,c,p,q] of [[-14.2,13.4,-72.8,-53.2],[-12.6,15,48,73.4],[-70.8,-45,-10.5,16],[45,72.6,-11.4,15]])crown(g,a,c,p,q,y,mid);
-  tower(g,y);
-  return g.mesh('City Hall')
+  for(const [a,c,p,q] of [[-14.2,13.4,-72.8,-53.2],[-12.6,15,48,73.4],[-70.8,-45,-10.5,16],[45,72.6,-11.4,15]]){yield;crown(g,a,c,p,q,y,mid)}
+  yield* tower(g,y)
  }
  function wall(t,a,b,y0,y1){const w=Math.hypot(b[0]-a[0],b[1]-a[1]);if(w<.05)return;const o=addCol((a[0]+b[0])/2,(a[1]+b[1])/2,w/2,.065,Math.atan2(a[1]-b[1],b[0]-a[0]),'tower');o.y0=y0;o.y1=y1;t.colO.push(o)}
 
  /* ---------- One Liberty Place, 1987: 945 ft, 61 floors ---------- */
- function oneLiberty(b){
-  const g=new Mason.Builder(),base=b.base,y=v=>base+v,FL=3.9;
+ function* oneLiberty(g,b){
+  const base=b.base,y=v=>base+v,FL=3.9;
   const STONE=[1,.5,.5],ALL=[0,.5,.5];const tint=k=>new T3.Color(k,k,k);
   site(g,-385,-10);
   const cu=-3,cd=-9.4,H=25.1;
@@ -316,7 +320,8 @@ const Landmarks=(()=>{
   g.turn(cu,cd,[[7.6,y(232)],[5.1,y(243)],[3.4,y(252)],[2.1,y(262)],[1.1,y(273)],[.42,y(274)],[.16,y(288)],[0,y(288)]],4,0x9fb2c2);
   for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2;for(const [r,h,s,k] of [[7.7,232,5.2,243],[5.2,243,3.5,252],[3.5,252,2.2,262],[2.2,262,1.2,273]])g.bar([cu+Math.cos(a)*r,y(h),cd+Math.sin(a)*r],[cu+Math.cos(a)*s,y(k),cd+Math.sin(a)*s],.16,0xd9e2ea)}
   g.turn(cu,cd,[[.3,y(286.8)],[.3,y(287.4)],[0,y(287.6)]],6,0xff5a4a);
-  return g.mesh('One Liberty Place')
+  yield
  }
- return {cityHall,oneLiberty}
+ const BY_ID={492450:'cityHall',316763:'oneLiberty'};
+ return {cityHall,oneLiberty,BY_ID,parts:{glass,arch,square,pediment,column,belt,crown,figure,eagle,clock,wall}}
 })();
