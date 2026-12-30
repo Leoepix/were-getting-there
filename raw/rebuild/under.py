@@ -19,10 +19,29 @@ from scipy.sparse.linalg import splu
 from graph import root,unpack,tunnels
 from grade import vine
 ROOM=4.75;SLOPE=.06
+# Reported stretches that stand on columns, whatever the map tags say: I-95 by
+# the Franklin Bridge, parking underneath (report 23). [x0, z0, x1, z1]
+VIADUCTS=[(1860,-335,1985,95)]
+# N 5th Street at the Franklin Bridge plaza: PATCO's roof lies just below the
+# old ground, so the street stays on top there and crosses the ramps level.
+CLOSED=[(1300,-412,1444,-252)]
+inbox=lambda B,x,z:any(a<=x<=c and b<=z<=d for a,b,c,d in B)
+def ballast():
+ """Grid points that carry a railway on the ground beside such a viaduct."""
+ out=set()
+ for t in unpack(root/'map/rails.bin')['tracks']:
+  if t[1] not in(0,3,4):continue
+  r=7 if t[1]==3 else 4.5
+  p=np.cumsum(np.array(t[2]).reshape(-1,3),axis=0)/100
+  if not any(inbox(VIADUCTS,x,z) for x,_,z in p):continue
+  for x,z in sh.get_coordinates(sh.LineString(p[:,[0,2]]).segmentize(3)):
+   if inbox(VIADUCTS,x,z):out|={(a,b) for a in range(math.ceil((x-r)/4),math.floor((x+r)/4)+1) for b in range(math.ceil((z-r)/4),math.floor((z+r)/4)+1)}
+ return out
 def keep():
  """Ground that stays as it is: around station stairs, which are built to
  meet it, and the parking deck by 30th Street, which is the terrain."""
  out={(a,b) for a in range(-393,-368) for b in range(-152,-126)}
+ out|={(a,b) for x,z,X,Z in CLOSED for a in range(math.ceil(x/4),X//4+1) for b in range(math.ceil(z/4),Z//4+1)}
  for st in unpack(root/'map/rails.bin')['stations']:
   for k,x,y,z,X,Y,Z,w in st['S']:
    if k!='s':continue
@@ -98,12 +117,15 @@ def main(scratch):
  for k in json.load(open(root/'map/transit/index.json')):
   for t in unpack(root/f'map/transit/{k}.bin').values():
    R+=[s for s in t['way'] if s[3] and len(s)>8 and s[7]!='span']
+ raised=set()
+ for i,s in enumerate(R):
+  if s[7] and s[5].startswith('motorway') and inbox(VIADUCTS,(s[0][0]+s[1][0])/2,(s[0][2]+s[1][2])/2):s[7]='';raised.add(i)
  n=len(R);E=np.array([[*s[8][0][:4],*s[8][1][:4]] for s in R]);ya=np.array([s[0][1] for s in R]);yb=np.array([s[1][1] for s in R])
  quad=sh.convex_hull(sh.multipoints(E.reshape(n,4,2)));A=np.array([[s[0][0],s[0][2]] for s in R]);B=np.array([[s[1][0],s[1][2]] for s in R])
  deck=np.array([not s[7] for s in R]);tree=sh.STRtree(quad)
  def level(i,p):
   d=B[i]-A[i];return ya[i]+(yb[i]-ya[i])*min(1,max(0,((p-A[i])@d)/((d@d) or 1)))
- own=np.array([hand(*p) for p in A])
+ own=np.array([hand(*p) or inbox(CLOSED,*p) for p in A])
  # ---- 1. under the decks
  net=unpack(root/'map/network.bin')['street'];busy=set()
  lines=[(r[0],np.array(r[6])) for r in net if r[5] not in('EXPY','RAMP') and len(r[6])>1]
@@ -138,11 +160,11 @@ def main(scratch):
     if d<16 and d<far.get(o,1e9):far[o]=d;nxt.append(o)
   todo=nxt
  bank=np.array([deck[i] and min(far.get(tuple(np.round(p,1)),99) for p in(A[i],B[i]))<9 for i in range(n)])
- cover=defaultdict(lambda:1e9);solid=set()
+ cover=defaultdict(lambda:1e9);solid=ballast()
  for i in range(n):
   # The last few metres of a bridge lie on its bank.
   if deck[i] and bank[i]:continue
-  q=quad[i].buffer(5.5 if deck[i] else 1);x,z,X,Z=q.bounds;pts=[(a,b) for a in range(math.ceil(x/4),math.floor(X/4)+1) for b in range(math.ceil(z/4),math.floor(Z/4)+1)]
+  q=quad[i].buffer(10 if i in raised else 5.5 if deck[i] else 1);x,z,X,Z=q.bounds;pts=[(a,b) for a in range(math.ceil(x/4),math.floor(X/4)+1) for b in range(math.ceil(z/4),math.floor(Z/4)+1)]
   if not pts:continue
   P=np.array(pts)*4.;ok=sh.contains_xy(q,P[:,0],P[:,1])
   if deck[i]:
@@ -178,7 +200,7 @@ def main(scratch):
  for p in (root/'map').glob('*_*.bin'):
   for t in unpack(p).values():
    for s in t['s']:cls[s[2]]=s[0]
- WIDE=[14,14,12,9,6.8,4.5];wide=sh.STRtree(quad);openset=set();count=0;shallow=[]
+ WIDE=[14,14,12,9,6.8,4.5];wide=sh.STRtree(quad);openset=set(raised);count=0;shallow=[]
  def through(P,half,above,cap,margin=2.6):
   """P: points every metre [x,z]; above: mask under a road; cap: highest allowed."""
   y=np.array([v if (v:=L.y(*p)) is not None else np.nan for p in P])
