@@ -9,7 +9,7 @@ const ways=park.lines.filter(d=>['footway','path'].includes(d.k)).map(d=>d.p);
  try{
   const p=await b.newPage({viewport:{width:320,height:200}}),errors=[];
   p.on('pageerror',e=>errors.push(e.message));p.on('console',e=>{if(e.type()==='error'&&!/ERR_/.test(e.text()))errors.push(e.text().slice(0,300))});
-  await p.route(/fonts\.g/,r=>r.abort());await p.goto('http://127.0.0.1:8172/');
+  await p.route(/fonts\.g/,r=>r.abort());await p.goto('http://127.0.0.1:8172/?nocitytrees');
   await p.waitForFunction(()=>typeof Game!=='undefined'&&Game.mode==='street'&&document.getElementById('menu').style.display==='none',null,{timeout:50000});
   const r=await p.evaluate(async ways=>{
    window.requestAnimationFrame=()=>0;const out={slow:[]},P=Game.P,wait=()=>new Promise(r=>setTimeout(r));

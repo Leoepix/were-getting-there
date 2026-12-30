@@ -416,7 +416,7 @@ const Rebuild=(()=>{
  }
  async function boot(){
   $('lmsg').textContent='Loading Philadelphia';
-  if(typeof Parks!=='undefined')await Parks.init();await Promise.all([Survey.load(),Metro.load(),Rails.load()]);await Trains.load();Survey.enable();
+  if(typeof Parks!=='undefined')await Parks.init();await Promise.all([CityTrees.load(),Survey.load(),Metro.load(),Rails.load()]);await Trains.load();Survey.enable();
   for(const [label,o,yaw] of [['El · 15th St',20,1.41],['El · 46th St',-20,1.41],['El · 5th St',20,1.41],['El · 63rd St',-20,-1.96]]){
    const at=Metro.spot(Metro.stations.findIndex(s=>s.name.startsWith(label.slice(5))),null,o);starts.push([label,at[0],at[2],0,yaw,at[1]])
   }
