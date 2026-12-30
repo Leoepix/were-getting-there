@@ -39,7 +39,7 @@ def run(page,mode):
             page.screenshot(path=f'cache/tour-{k}.jpg',quality=87)
         page.evaluate("Dev.on=1;UI.passport();MapV.k=1.3;MapV.draw()")
         page.screenshot(path='cache/map.jpg',quality=88)
-        print(page.evaluate("""()=>{
+        destruction=page.evaluate("""()=>{
           Dev.on=0;UI.closePass();
           const t=[...Tiles.values()].find(t=>t.g2&&t.lots.some(l=>l.k==='infill'))
           const l=t.lots.find(l=>l.k==='infill'),o=t.colO.find(o=>o.tag==='lot'&&o.x===l.x&&o.z===l.z)
@@ -48,7 +48,10 @@ def run(page,mode):
           const before=hits()
           Wreck.hurt(o,100000,V3(l.x,l.y+1,l.z),V3(1,0,0))
           return {before,after:hits(),solid:!!solidAt(l.x,l.z)}
-        }"""))
+        }""")
+        print(destruction)
+        if not destruction['before'] or destruction['after'] or destruction['solid']:
+            raise RuntimeError('Infill destruction left an invalid mesh or collider')
         return
     if mode=='audit':
         result=page.evaluate("""()=>{
@@ -68,6 +71,8 @@ def run(page,mode):
         }""")
         Path('cache/audit.json').write_text(json.dumps(result,indent=2))
         print(sum(result['totals'].values()),len(result['overlaps']),len(result['errors']))
+        if not result['totals'] or result['overlaps'] or result['errors']:
+            raise RuntimeError('Infill audit failed, see cache/audit.json')
         return
     if mode=='screen':
         roads=json.loads(Path('cache/roads.json').read_text())

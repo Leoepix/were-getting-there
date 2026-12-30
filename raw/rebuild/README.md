@@ -55,7 +55,7 @@ Of 144,404 footprints, 142,828 had a parcel link. 32,410 sites yielded 31,562 ac
 
 ## Performance and visual comparisons
 
-[52 paired captures](evidence/gallery.md) match camera transforms and time on Lite, including eight outside controls. The separate [timing samples](evidence/performance.json) used Chrome SwiftShader at 960×540, four warm-up frames, then ten frames including GPU readback at each TT.geo target. Traffic, weather and other machine activity varied. The originalCity switch disables district content but shares renderer code on a given build. The gallery and timings precede the final rail buffer and close-detail adjustments.
+[52 paired captures](evidence/gallery.md) match camera transforms and time on Lite, including eight outside controls. The separate [timing samples](evidence/performance.json) used Chrome SwiftShader at 960×540, four warm-up frames, then ten frames including GPU readback at each TT.geo target. Traffic, weather and other machine activity varied. The originalCity switch disables district content but shares renderer code on a given build. The gallery and timings precede the final rail buffer, close-detail adjustments and upstream police, model and greenway merges. Across 50 frames per configuration the mean rose from 2,555 to 2,788 ms (+9.1%). The median went from 2,421 to 2,698 ms and the 95th percentile from 3,101 to 3,563 ms. Texture counts changed by at most one and geometry counts by at most seven.
 
 | Camera | Mean ms before → after | Calls before → after | Loaded lots before → after | Screens |
 |---|---:|---:|---:|---|
@@ -69,9 +69,9 @@ West's streaming radius reaches the reconstruction area. Counts include distant 
 
 ## Regression checks
 
-All 169 Node tests passed. The browser audit found zero missing infill colliders or same-tile overlaps. Sampling both directions of 170 transit lines every 1.2 game units in the test envelope plus interactions produced 562,163 clearance checks. One Chestnut Hill West conflict prompted a wider rail margin. The repeat found zero conflicts.
+All 179 Node tests passed after the detailed model and greenway merge. The browser audit found zero missing infill colliders or same-tile overlaps. Sampling both directions of 170 transit lines every 1.2 game units in the test envelope plus interactions produced 562,163 clearance checks. One Chestnut Hill West conflict prompted a wider rail margin. The repeat found zero conflicts.
 
-drive-boost, room-traffic, room-parking, room-play, philly and street-physics passed with TT.start. After integrating the patrol update, dispatch.js passed delayed arrival, occlusion, pursuit, cover, warning and escape checks. patrol.js passed with four meshes and 1,168 triangles. Local detours use only the last reported target and yield to dispatch cover and retirement. The dashboard fixture now inspects the active cabin, and the wage fixture isolates unrelated goal rewards. district-live exercises twelve visits across six presets, traffic and pedestrian updates, directional restrictions, turns and police waypoints.
+drive-boost, room-traffic, room-parking, room-play, philly and street-physics passed with TT.start. After integrating the patrol update, dispatch.js passed delayed arrival, occlusion, pursuit, cover, warning and escape checks. patrol.js passed with four meshes and 1,168 triangles. Local detours use only the last reported target and yield to dispatch cover and retirement. The dashboard fixture now inspects the active cabin, and the wage fixture isolates unrelated goal rewards. district-live exercises twelve visits across six presets, traffic and pedestrian updates, directional restrictions, turns and police waypoints. The post-merge run sampled 38 walkers and 67 cars on local roads, returned 12 police waypoints and found 9 valid turns in 12 probes. Counts are observations across visits. The stream held 20–102 tiles.
 
 ## Limits and expansion
 
