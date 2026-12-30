@@ -19,6 +19,15 @@ python density.py
 python validate.py
 python verify.py network
 python report.py
+python verify.py gaps
+python blocks.py
+python footprints.py
+python junctions.py
+python density.py
+python validate.py
+python verify.py network
+python report.py
+python frontage.py
 python verify.py district-links.js street-gps.js district-movement.js district-damage.js room
 python verify.py district-rides.js ride-before ride-after innwalk.js
 python verify.py district-endurance.js latest-after latest-before
@@ -26,7 +35,12 @@ python verify.py retention-before retention-after
 python verify.py dispatch.js patrol.js gameplay-check.js gameplay-perf.js
 python verify.py probe-before probe-after seed-after seed-before
 python verify.py before after tour gallery-before gallery-after
+python verify.py district-live.js district-transit.js district-journeys.js district-traversal.js
+python verify.py clip-before clip-after
+python clipcompare.py
+python verify.py mission-check interior-check jobs-check final-check
 python publish.py
+python performance.py
 python verify.py drive-boost.js street-physics.js room-traffic.js room-parking.js room-play.js philly.js
 ```
 
@@ -40,11 +54,13 @@ The original bake2.html merges streets and removes nearby parallel samples, with
 
 Street corridors reserve space first. The bake narrows and splits runs around fixed obstacles and unsuitable terrain. It displaces unprotected row and large procedural lots, preserving churches and fixed sites. It assigns 488 displaced shop labels to the nearest available candidate fronts within 24 units before runtime exclusions. It tries progressively shallower fronts along straight runs, keeping sites with at least 23% mapped footprint overlap and 55% parcel overlap. The largest contributor supplies approximate height. The result is a simplified street-facing mass, sometimes combining several tiny houses. The bake uses 156,627 parcel polygons and counts footprint links separately. Ownership data is excluded. Where footprint evidence is weak, the original lot generator remains in charge. Runtime tests cover land use, parks, water, cuts, reserved space, interaction points, traffic and tracks. Foundations follow the standard terrain and tunnel-roof checks.
 
+A second pass fits short row ends with at least 47% footprint and 75% parcel support. The audit viewer flags 1,663 frontage gaps, 1,186 parcel candidates and 20 orientation candidates for review. These estimates precede runtime exclusions and do not establish that a lot is buildable.
+
 The block shell shares the original instanced facade batch and its night shader. Middle distance adds the shoulder, parapet and roof shapes. Nearby tiles add doors, trim, small shop canopies, lit windows, steps and signs. Historic shutters, upper bays, industrial loading doors and rear garage fronts share the close tile batch. Phone settings omit selected detail. Beyond 165 units the facade shader blends into a simpler window grid, skipping detailed wall shading past 260 units. A per-site cache retains only static suitability. Interaction and mutable keep-out checks still run on reload. The existing grid controls streaming, eviction, frustum culling and hysteresis. The new layer uses a 32-unit proximity index, groups geometry by tile and skips unrelated tiles. No per-building update loop or per-window lights. The transit preference is an optional flag on the existing pin. Destruction and room damage use the normal lot colliders.
 
 LocalRouting connects ambient cars and pedestrians at nearby endpoints using height, heading, clearance and municipal direction flags. Cars avoid walks and alleys. Police can request a short A* detour on foot or in a vehicle when a target is obscured. Searches stop at 420 expansions and fall back to normal pursuit. The local layer does not renumber transit lines.
 
-In Dev mode, zoom into the map. The overlay button cycles through loaded buildings, colliders, tile detail, mesh and triangle counts, and off. Counts describe submitted geometry candidates before renderer culling. Turquoise shows additional streets and service roads, coral shows alleys, yellow shows walks and blue shows loaded infill. Full dev readout includes counts. Use District.audit() in the rig for the current streamed area.
+In Dev mode, zoom into the map. The overlay button cycles through loaded buildings, colliders, tile detail, mesh and triangle counts, camera visibility, transit clearances, street widths, grades and off. Counts describe submitted geometry candidates before renderer culling. Turquoise shows additional streets and service roads, coral shows alleys, yellow shows walks and blue shows loaded infill. Full dev readout includes counts. Use District.audit() in the rig for the current streamed area.
 
 ## Coverage and density
 
@@ -52,30 +68,30 @@ The baseline export had 741 original road objects intersecting the mask, spannin
 
 | Class | Source | Baseline | New matches | Matched km added | Unmatched |
 |---|---:|---:|---:|---:|---:|
-| Small | 4,086 | 551 | 3,508 | 374.1 | 27 |
+| Small | 4,086 | 551 | 3,509 | 374.2 | 26 |
 | Local | 4,995 | 4,673 | 319 | 25.2 | 3 |
-| Avenue | 2,663 | 2,393 | 255 | 27.4 | 15 |
+| Avenue | 2,663 | 2,393 | 256 | 27.4 | 14 |
 | Alley | 454 | 2 | 450 | 45.4 | 2 |
 | Service | 104 | 6 | 97 | 10.8 | 1 |
 | Walk | 79 | 6 | 70 | 6.6 | 3 |
 
-Municipal classes 2–5 rose from 7,617 to 11,699 of 11,744 segments (64.9% to 99.62%). The last three rows are separate. The game adds 4,635 pieces totaling 463.7 km. [Coverage by neighborhood](evidence/coverage.csv) separates terrain rejections and other [unresolved segments](evidence/review.csv). Connectivity is a separate question. [734 endpoints](evidence/ends.csv) have no other centerline within 1.5 units, including dead ends and clipped streets.
+Municipal classes 2–5 rose from 7,617 to 11,701 of 11,744 segments (64.9% to 99.63%). The last three rows are separate. The game adds 4,637 pieces totaling 463.8 km. [Coverage by neighborhood](evidence/coverage.csv) separates terrain rejections and other [unresolved segments](evidence/review.csv). Connectivity is a separate question. [736 endpoints](evidence/ends.csv) have no other centerline within 1.5 units, including dead ends and clipped streets.
 
-Of 144,404 footprints, 142,828 had a parcel link. 32,438 sites yielded 31,600 active infill lots. Starting with 18,660 lots and displacing 8,793 gives an estimated 41,467 total (2.22×). Another 4,333 existing fronts qualified for styling. See [neighborhood estimates](evidence/density.csv). Rounded geometry checks found zero outside additions, cross-tile or same-tile overlaps, intersections with retained lots or fixed obstacles, or building-road collisions.
+Of 144,404 footprints, 142,828 had a parcel link. 34,011 sites yielded 33,116 active infill lots. Starting with 18,660 lots and displacing 8,793 gives an estimated 42,983 total (2.30×). Another 4,333 existing fronts qualified for styling. See [neighborhood estimates](evidence/density.csv). Rounded geometry checks found zero outside additions, cross-tile or same-tile overlaps, intersections with retained lots or fixed obstacles, or building-road collisions.
 
 [Massing estimates](evidence/massing.csv) give frontage, footprint and gross floor area in game units plus height bands for proposed sites before runtime exclusions.
 
 ## Rear volumes and street walls
 
-The optional geometry layers in the viewer share the footprint tiles used by footprints.py. A 5×5 occupancy sample across a parcel-backed envelope keeps the full street wall and recedes the rear third where mapped buildings thin out. The model has 3,632 active open yards and 1,037 side wings. Each wing has its own collider, instanced shell and damage state. Wings count as extensions of the original buildings. Rectangular subvolumes approximate the survey and do not reproduce every cadastral boundary. The original full envelope is still used for conservative keep-outs and for the massing table.
+The optional geometry layers in the viewer share the footprint tiles used by footprints.py. A 5×5 occupancy sample across a parcel-backed envelope keeps the full street wall and recedes the rear third where mapped buildings thin out. The model has 4,024 active open yards and 1,212 rear wings. Each wing has its own collider, instanced shell and damage state. Wings count as extensions of the original buildings. Rectangular subvolumes approximate the survey and do not reproduce every cadastral boundary. The original full envelope is still used for conservative keep-outs and for the massing table.
 
-[Block estimates](evidence/blocks.csv) cover 2,762 closed faces of at least 80 square units inside the mask. The boundaries use numbered surface streets and restored vehicle streets before grade separation. Estimated frontage is the share of that face's outer perimeter within seven units of a building whose centroid lies inside. The average across faces increased from 43.3% to 59.7%. The estimate includes proposed sites before runtime exclusions. These are road-defined blocks, so complex interchanges and gaps can skew the figures.
+[Block estimates](evidence/blocks.csv) cover 2,762 closed faces of at least 80 square units inside the mask. The boundaries use numbered surface streets and restored vehicle streets before grade separation. Estimated frontage is the share of that face's outer perimeter within seven units of a building whose centroid lies inside. The average across faces increased from 43.3% to 60.7%. The estimate includes proposed sites before runtime exclusions. These are road-defined blocks, so complex interchanges and gaps can skew the figures.
 
 ## Connectivity and review
 
 Serve the repository root with `python -m http.server 8000 --bind 127.0.0.1` and open [the street audit](http://127.0.0.1:8000/raw/rebuild/audit-map.html). Select a neighborhood, class and travel mode. Green and blue show existing and newly matched source segments. Red marks missing lines, gray marks exclusions and yellow marks actual isolated game pieces. Choose Block estimates to compare original and proposed frontage or coverage. Select a block to see both estimates and lot counts. These estimates use the neighborhood filter and remain independent of street class and travel mode. The optional lot overlay draws candidate footprints. For optional surveyed footprints, parcel outlines, retained and displaced lots and protected obstacles, run overlays.py after the bake, expand Local GIS overlays and zoom into a block. These 469 optional tiles stay in the local cache. The game loads none of this review data. Run `python -c "import publish; publish.standalone('audit.html')"` here to create a portable viewer without the optional GIS tiles.
 
-For obstructed corridors, streets.py tries offsets up to 1.95 units and tests up to six units of forward extension at an open end. It keeps the polygon and protected-site checks. The terrain screen retries narrower approaches and retains short safe pieces. This reduced isolated endpoints from 926 to 765 before the final connectivity passes brought the count to 734. Of the 45 remaining unmatched municipal streets, 26 failed terrain screening and 19 lack enough unobstructed geometry.
+For obstructed corridors, streets.py tries offsets up to 1.95 units and tests up to six units of forward extension at an open end. It keeps the polygon and protected-site checks. The terrain screen retries narrower approaches and retains short safe pieces. This reduced isolated endpoints from 926 to 765 before the final connectivity passes brought the count to 736. A final gap search tested 13 offsets up to 2.1 units, recovering runs on Commerce Street and North Fifth. Of the 43 remaining unmatched municipal streets, 25 failed terrain screening and 18 lack enough unobstructed geometry.
 
 When refreshing the base export without replacing the existing road IDs, run refit.py against the previous screened safe.json, then rerun blocks.py, footprints.py, junctions.py and validation. The bus access update required a shorter Commerce Street approach and a 1.2-unit offset on Mount Vernon Street.
 
@@ -87,8 +103,8 @@ The [network audit](evidence/connectivity.json) probes the road index at most on
 
 | Mode | Pieces reaching base | Isolated groups | Legal starting directions | Have a turn | Reach base by following turns |
 |---|---:|---:|---:|---:|---:|
-| Walk | 4,584 / 4,635 | 45 | 9,270 | 8,502 | 8,403 |
-| Drive | 4,225 / 4,275 | 44 | 5,517 | 4,848 | 4,756 |
+| Walk | 4,586 / 4,637 | 45 | 9,274 | 8,504 | 8,405 |
+| Drive | 4,227 / 4,277 | 44 | 5,520 | 4,850 | 4,758 |
 
 The [baseline](access-baseline.json) stores the isolated IDs, names and first vertices from commit a92bcb8. The [new audit](evidence/connectivity.json) found 79 previously isolated walking pieces and 68 driving pieces now connected. No previously connected pieces became isolated. The map highlights these recoveries in pink and the remaining isolated pieces in yellow. All original road IDs and vertices remain. The bake extended 27 approaches and added three pedestrian paths. The browser checked 1,085 positions across all 30 approaches with streamed collision and verified each GPS junction. These short connections approximate local access. They have not been surveyed in person.
 
@@ -98,11 +114,15 @@ The last column traces actual endpoint decisions backward from exits, including 
 
 Drop a pin or select a place on the map. On the street, the HUD shows the next street and distance along the route. The full and mini maps use teal for walking and gold for vehicles. The map panel offers transit directions for the current pin. Original transit and job routing remain available. Pins outside the graph or without a usable connection fall back to the existing guide.
 
-junctions.py exports 19,716 candidates from intersecting lines and near endpoints. The lazy graph matches numbered streets by name, endpoints and length. It checks actual road elevations before creating links. StreetGPS splits at interior crossings and uses A* over legal directions. It can end a drive within 22 units of the destination and mark the remaining distance on foot. It does not model temporary obstructions or predict closures. [Eight live routes](evidence/street-gps.json) exercised four pairs on foot and in cars. One vehicle trip ended six units from the destination. Rows contain driving mode, route length in units, planning milliseconds, first turn and final walk in units. Cold graph construction and fallback searches can still stall a frame.
+junctions.py exports 19,727 candidates from intersecting lines and near endpoints. The lazy graph matches numbered streets by name, endpoints and length. It checks actual road elevations before creating links. StreetGPS splits at interior crossings and uses A* over legal directions. It can end a drive within 22 units of the destination and mark the remaining distance on foot. It does not model temporary obstructions or predict closures. [Eight live routes](evidence/street-gps.json) exercised four pairs on foot and in cars. One vehicle trip ended six units from the destination. Rows contain driving mode, route length in units, planning milliseconds, first turn and final walk in units. The HUD shares planning across frames in roughly two-millisecond slices. Synchronous diagnostic timing includes the whole search.
 
 ## Performance and visual comparisons
 
-The [64 paired captures](evidence/gallery.md) include eight outside controls, two driving views and a ride on the El. Camera transforms and time matched for 60 pairs. Old City small street 2, South alleys 0 and 1 and South row 0 shifted and are marked in the gallery. The separate [timing samples](evidence/performance.json) used Chrome SwiftShader at 960×540, four warm-up frames, then ten frames including GPU readback at each TT.geo target. The five matched camera pairs used High and clear weather. The baseline used originalCity before the new draw order and shader changes. The reconstruction used the updated renderer before the final junction lookahead and single-face detail changes. Traffic and concurrent machine load varied.
+All [68 paired captures](evidence/gallery.md) matched camera transforms and time, including eight outside controls, two driving views, an El ride, two rooftop views and two rainy scenes. The last four use Medium and the others use Lite.
+
+### Earlier High measurements
+
+The separate [timing samples](evidence/performance.json) used Chrome SwiftShader at 960×540, four warm-up frames, then ten frames including GPU readback at each TT.geo target. The five matched camera pairs used High and clear weather. The baseline used originalCity before the new draw order and shader changes. The reconstruction used the updated renderer before the final junction lookahead and single-face detail changes. Traffic and concurrent machine load varied.
 
 Opaque building instances now draw before street furniture and sort once on tile creation. Shadow and ambient occlusion samples rotate a vector in the shader with the same tap counts. Across 50 frames per configuration the mean went from 3,281 to 3,220 ms (1.9% lower). The median went from 3,278 to 3,191 ms and the 95th percentile from 4,309 to 4,204 ms. North was 8% slower in this run. These short tests have insufficient samples for reliable 1% lows.
 
@@ -120,31 +140,27 @@ West's streaming radius reaches the reconstruction area. Counts include distant 
 
 The latest renderer also groups continuous low-rise fronts beyond three tile widths and restores individual shells below 2.65 tile widths. Phone and Lite use a shorter 2.15 / 1.9 pair to fit their streaming radii. Detailed collision stays active. Damaged groups switch back to individual shells. The close view retains projected bays, shop canopies, stepped crowns and lights. Existing material batches supply emissive accents. The comparisons above predate these changes.
 
-### Current Lite comparison
+### Lite timing
 
-[Five matched Lite views](evidence/lite.json) used a fixed initial seed and the same warm-up and readback procedure as High. The reconstruction ran first, then the same checkout with `?originalCity` disabling the layer. Both share renderer changes. Mean frame time rose 1.1% from 910.9 to 921.1 ms. Median increased from 786.5 to 882.3 ms and p95 from 1,335.4 to 1,419.0 ms. [Before tuning the compact grouping distance](evidence/lite-before-mobile-lod.json) the mean rose 3.4% from 869.5 to 899.1 ms. The baseline also varied between runs. The smaller gap cannot establish a causal improvement.
+[Renderer trials](evidence/stages.json) compare five fixed views at 960×540 in Chrome SwiftShader, four warm-up frames and ten timed frames per stop including readback. The merged build averaged 887.23 ms. The trial using diffuse lighting was discarded. Lite now applies contrast-sensitive edge smoothing in the final pass instead of two-sample MSAA. Thin edges may look different. The [initial tuning run](evidence/tuning.json) averaged 345.35 ms with reconstruction and 334.18 ms with the original city on the tuned renderer. Software rendering results cannot predict hardware frame rates.
 
-| View | Mean ms | Triangles | Images |
-|---|---:|---:|---|
-| Center City | 1002 → 926 | 1,662,345 → 1,408,199 | [Original](evidence/latest-before-center.jpg) · [New](evidence/latest-after-center.jpg) |
-| South | 730 → 717 | 515,578 → 434,285 | [Original](evidence/latest-before-south.jpg) · [New](evidence/latest-after-south.jpg) |
-| North | 786 → 871 | 718,304 → 663,917 | [Original](evidence/latest-before-north.jpg) · [New](evidence/latest-after-north.jpg) |
-| Old City | 1324 → 1374 | 1,511,961 → 1,468,477 | [Original](evidence/latest-before-old.jpg) · [New](evidence/latest-after-old.jpg) |
-| West | 713 → 716 | 504,985 → 532,197 | [Original](evidence/latest-before-west.jpg) · [New](evidence/latest-after-west.jpg) |
-
-Draw calls and triangles fell in all four target views. North and Old City still took longer. The West control had no active infill. Moving traffic and object variation can affect counts.
+### Earlier simulation timings
 
 The CPU-only gameplay-perf.js rig ran 600 simulation frames per stop after 90 warm-up frames. [Original city](evidence/cpu-before.json) and [reconstruction](evidence/cpu-after.json) means in milliseconds were 1.69 → 1.85 at City Hall, 0.64 → 0.63 at Havertown and 1.24 → 1.41 on the El at Berks. The largest 95th percentile went from 2.7 to 3.0 ms. Use ORIGINAL_CITY=1 to repeat the baseline. This is separate from GPU readback.
 
 ## Regression checks
 
-All 197 Node tests passed. gameplay-check.js passed legacy save recovery, 281 rail locations, same-size resize, 2D and 3D mini games and train return. The browser audit found zero missing infill colliders or same-tile overlaps. Sampling both directions of 170 transit lines every 1.2 game units in the test envelope plus interactions produced 562,163 clearance checks. One Chestnut Hill West conflict prompted a wider rail margin. The repeat found zero conflicts.
+All 201 Node tests passed. gameplay-check.js passed legacy save recovery, 281 rail locations, same-size resize, 2D and 3D mini games and train return. The browser audit found zero missing infill colliders or same-tile overlaps. Sampling both directions of 170 transit lines every 1.2 game units in the test envelope plus interactions produced 562,163 clearance checks. One Chestnut Hill West conflict prompted a wider rail margin. The repeat found zero conflicts.
 
-drive-boost, room-traffic, room-parking, room-play, philly and street-physics passed with TT.start. After integrating the patrol update, dispatch.js passed delayed arrival, occlusion, pursuit, cover, warning and escape checks. patrol.js passed with four meshes and 1,168 triangles. Local detours use only the last reported target and yield to dispatch cover and retirement. The dashboard fixture now inspects the active cabin, and the wage fixture isolates unrelated goal rewards. district-live exercises twelve visits across six presets, traffic and pedestrian updates, directional restrictions, turns and police waypoints. The post-merge run sampled 57 walkers and 63 cars on local roads, returned 12 police waypoints and found 9 valid turns in 12 probes. Counts are observations across visits. The stream held 20–101 tiles.
+drive-boost, room-traffic, room-parking, room-play, philly and street-physics passed with TT.start. After integrating the patrol update, dispatch.js passed delayed arrival, occlusion, pursuit, cover, warning and escape checks. patrol.js passed with four meshes and 1,168 triangles. Local detours use only the last reported target and yield to dispatch cover and retirement. The dashboard fixture now inspects the active cabin, and the wage fixture isolates unrelated goal rewards. district-live exercises twelve visits across six presets, traffic and pedestrian updates, directional restrictions, turns and police waypoints. The post-merge run sampled 64 walkers and 55 cars on local roads, returned 12 police waypoints and found 9 valid turns in 12 probes. Counts are observations across visits. The stream held 20–102 tiles.
 
 [Vehicle movement](evidence/district-movement.json) exercised walking, bicycle, dirt bike, motorcycle, ATV, horse, commuter car, box truck and a top-speed sports car on three restored streets. [Demolition and repair](evidence/district-damage.json) verified 143 fewer instances on the sampled distant tile, a destroyed lot after eviction and reload, and restoration after repair. [Two local WebSocket clients](evidence/room.json) in independent Chrome profiles confirmed replicated destruction at identical coordinates with High and Lite settings. The Lite profile emulated touch. [Interior flood fills](evidence/innwalk.json) found no missed use points or escapes in 24 locations.
 
-The [service run](evidence/district-rides.json) boarded all 170 installed lines at 40% of line length and simulated six seconds each. Route 150 stood still and route 411 stepped 1.43 units further than speed alone predicted. [Original](evidence/ride-before.json) and [reconstructed](evidence/ride-after.json) repeated those two results outside the mask. These are spot checks, not full journeys.
+The [service run](evidence/district-rides.json) boarded all 170 installed lines at 40% of line length and simulated six seconds each. Route 150 stood still. An earlier run also saw route 411 step 1.43 units further than speed alone predicted. [Original](evidence/ride-before.json) and [reconstructed](evidence/ride-after.json) repeated those two results outside the mask. These are spot checks, not full journeys.
+
+The [mission panel run](evidence/mission-check.json) exercised 147 entries. Eight initial failures are preserved for comparison. The [retry](evidence/mission-retry.json) passed the final City Hall floor after fixing its developer completion action, plus seven repeatable street events after checking their actual spawn. To repeat only the flagged cases, run `python verify.py mission-retry` before overwriting mission-check.json. The [assisted finale](evidence/final-check.json) reached the ending and returned to the street. [Job tests](evidence/jobs-check.json) used assisted movement, checked busking availability and verified four shift starts. [Interior checks](evidence/interior-check.json) exercise entry and exit and record which locations have scripted activities. These are separate from an unaided campaign playthrough.
+
+The [placement sweep](evidence/district-journeys.json) sampled both directions on 170 lines at 537,044 positions. A separate [moving El test](evidence/district-traversal.json) stepped two minutes with a rotating camera and 80 rendered frames, accepting a replacement train only on reversal at the terminal. [Triangle contacts](evidence/clip-diff.json) matched across the two sweeps with 1,768 distinct contacts each, including tunnel checks. Existing contacts remain. Instanced building clearance uses the separate transit rig.
 
 [Ten simulated minutes](evidence/district-endurance.json) exercised five circuits of six teleports, camera rotation and all six presets over 18,000 simulation steps without drawing frames. The first run uncovered a parked-vehicle group leak. Releasing nested parking groups during full-tree disposal bounded parking groups to 5–9 in the repeat. Tile and collider counts matched by location across laps 2–5. This tests retained scene objects, not GPU memory or heap size.
 
@@ -152,7 +168,7 @@ A separate [original](evidence/retention-before.json) and [reconstruction](evide
 
 ## Limits and expansion
 
-- Review the 45 unmatched municipal segments and isolated endpoints individually before extending routes through protected areas.
+- Review the 43 unmatched municipal segments and isolated endpoints individually before extending routes through protected areas.
 - Architecture and backyard treatments are procedural approximations. The audit does not establish individual property accuracy or cover every prop, mission, ride or route.
 - Full campaign, remote multiplayer under network jitter, long continuously rendered traversal, GPU memory profiling and hardware GPU/phone validation remain open.
 - Expand the source envelope, allowlists, export bounds, style selection and outside controls together. Refresh original bakes first after base road or transit changes.

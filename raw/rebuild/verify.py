@@ -17,7 +17,7 @@ def run(page,mode):
     page.wait_for_function("document.getElementById('load').style.display==='none'",timeout=180000)
     page.evaluate('Game.hold=true')
     page.add_script_tag(content=Path('../t2.js').read_text(encoding='utf8'))
-    if mode in ('clip-before','clip-after','mission-check','jobs-check','interior-check','final-check'):
+    if mode in ('clip-before','clip-after','mission-check','mission-retry','jobs-check','interior-check','final-check'):
         from regression import execute
         if mode.startswith('clip-'):page.evaluate('TT.start()')
         execute(page,mode)
@@ -79,7 +79,7 @@ def verify(page,mode):
             print(mode,page.evaluate('()=>'+code),flush=True)
             return
         result=page.evaluate('async()=>{'+code+'\n}')
-        if mode in ('district-endurance.js','district-movement.js','street-gps.js','district-damage.js','district-live.js','district-transit.js'):
+        if mode in ('district-journeys.js','district-traversal.js','district-endurance.js','district-movement.js','street-gps.js','district-damage.js','district-live.js','district-transit.js'):
             Path('evidence',mode+'on').write_text(json.dumps(result,indent=2)+'\n')
         if mode in ('district-rides.js','innwalk.js'):
             if isinstance(result,str):result=json.loads(result)

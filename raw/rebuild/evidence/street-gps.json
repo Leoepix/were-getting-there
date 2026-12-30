@@ -2,49 +2,49 @@
   [
     false,
     961,
-    60,
+    127,
     "Turn right onto",
     0
   ],
   [
     false,
     1225,
-    1,
+    2,
     "Turn right onto",
     0
   ],
   [
     false,
     1094,
-    2,
+    5,
     "Turn left onto",
     0
   ],
   [
     false,
     661,
-    1,
+    3,
     "Turn left onto",
     0
   ],
   [
     true,
     983,
-    2,
+    4,
     "Continue onto",
     0
   ],
   [
     true,
     1346,
-    2,
+    4,
     "Turn right onto",
     0
   ],
   [
     true,
     1092,
-    55,
+    97,
     "Turn left onto",
     6
   ],
