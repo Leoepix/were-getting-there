@@ -3,8 +3,8 @@
 const Snd = {
   ctx: null, on: true, musicVol: .5, sfxVol: .8, voice: true, style: 'L', combat: false, quiet: false,
   samples: {},
-  /* The recordings in audio/sfx have no listed source yet, so the built-in sounds play. Set to true once SOURCES.md names it. */
-  recordings: false,
+  /* The gun and rocket recordings in audio/sfx; false plays the built-in sounds instead. Their source still needs listing in SOURCES.md. */
+  recordings: true,
   async loadSample(name) {
     if (!this.recordings) return;
     try {
