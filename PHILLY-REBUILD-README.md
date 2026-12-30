@@ -156,7 +156,7 @@ The numbers are the owner's phase order.
 4. **Trees and parks.**
    - The rest of Forbidden Drive, then the Wissahickon side trails and landmarks.
    - A fountain and basic paths in the other parks.
-   - Citywide street trees, as a rough estimate.
+   - Citywide street trees: in, see "Trees everywhere else" in `docs/parks.md`. Not checked in Safari.
    - Walkable piers.
 5. **Street details.** Take the 18th & Walnut demo citywide: signals, lights, and a name sign for each road.
 6. **Vehicles, people and transit.**

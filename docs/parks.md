@@ -43,9 +43,9 @@ Keep these when merging:
 
 `js/city-trees.js` holds the city's trees outside js/parks.js, and `js/suburb-trees.js` draws them together with its own: full models to 46 m, light ones to 150 m, plain crowns to the end of the drawn tiles. `?nocitytrees` turns them off.
 
-- `map/trees/street`: 757,548 trees, 3.4 MB in 409 pages. 258,906 stand within 5 m of a curb, the rest in yards, lots and cemeteries. From `raw/trees/street.py`, one minute.
+- `map/trees/street`: 780,385 trees, 3.5 MB in 409 pages. 281,122 stand within 5 m of a curb, the rest in yards, lots and cemeteries. From `raw/trees/street.py`, one minute.
 - `map/trees/park`: the same format, for land inside the outlines in raw/parks/parks.json.gz. A missing page or folder is fine.
-- Place, height and crown width are the 2022 laser survey's (`raw/trees/lidar.py`). A tree at a street is moved to 0.9 m behind the curb. Which kind it is, is drawn by lot from the page's mix in the City's list (`raw/trees/plan.json`), so a single tree's kind can be wrong.
+- Place, height and crown width are the 2022 laser survey's (`raw/trees/lidar.py`). A tree at a street is moved to 0.9 m behind the curb. For 95,166 trees the kind is the City's own record (`raw/trees/inventory.py`), and small listed trees the survey missed are added. Other street trees mostly take a kind listed within 70 m, the rest are drawn by lot from the page's mix (`raw/trees/plan.json`). Twelve models stand for all species; only cherries, plums, crabapples and redbuds are pink.
 - Left out: parks, buildings, water, decks, tracks, crosswalks, and industrial, airport and port land (`raw/trees/landuse.py`).
 - When roads or buildings move, run `street.py` again. Until then the game leaves out, as a tile loads, any tree on a roadway, bike lane, raised road, track or station stair (`blocked`), and narrows crowns beside trains, the El and raised roads (`room`).
 - Soil squares are drawn where the sidewalk is paved.
