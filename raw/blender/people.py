@@ -22,7 +22,7 @@ def body(kind):
     for s in (-1, 1):
         i = len(P); a, t = b['arm'], b['th']; P += [(s * b['sh'], .008, SH + .005, a * 1.25, a * 1.25), (s * (b['sh'] + .045), .012, EL, a * .92, a * .92), (s * (b['sh'] + .06), -.02, .9, a * .68, a * .72), (s * (b['sh'] + .058), -.035, .8, a * .62, a * .9)]; E += [(3, i), (i, i + 1), (i + 1, i + 2), (i + 2, i + 3)]
         i = len(P); P += [(s * .088, 0, .84, t, t * 1.05), (s * .095, -.006, KNEE, t * .72, t * .78), (s * .097, .012, .28, t * .64, t * .72), (s * .098, .01, .07, t * .55, t * .62)]; E += [(0, i), (i, i + 1), (i + 1, i + 2), (i + 2, i + 3)]
-    return skin('body_' + kind, P, E, 1), b
+    return skin('body_' + kind, P, E, 2 if HQ[0] else 1), b
 
 def cutslots(o, planes):
     bm = bmesh.new(); bm.from_mesh(o.data)
@@ -43,7 +43,9 @@ def shoes():
     o = obj_from_bm(bm, 'shoes'); return o
 
 def head(b):
-    bm = bmesh.new(); H = 1.645; ball(bm, 0, 0, H, .079, .096, .117, 11, 8, 0)
+    bm = bmesh.new(); H = 1.645
+    if HQ[0]: hq.headshape(bm, H, b); return obj_from_bm(bm, 'head')
+    ball(bm, 0, 0, H, .079, .096, .117, 11, 8, 0)
     for v in bm.verts:  # jaw, cheeks, back of the skull
         d = v.co.z - H
         if d < 0: k = -d / .117; v.co.x *= 1 - .3 * k * k; v.co.y = v.co.y * (1 - .16 * k * k) - .012 * k
@@ -83,15 +85,23 @@ def hair(kind):
     if kind == 'hood': ball(bm, 0, .055, H - .13, .105, .085, .06, 10, 6, 1)
     return obj_from_bm(bm, kind)
 
+def strands(o, kind):
+    """locks of hair instead of a smooth cap"""
+    for v in o.data.vertices:
+        c = v.co; d = Vector((c.x, c.y - .01, c.z - 1.62)); a = math.atan2(d.x, -d.y)
+        if kind == 'fro': c += d.normalized() * (.0055 * math.sin(a * 13) * math.sin(c.z * 160) + .003 * math.sin(a * 31 + c.z * 260))
+        elif kind != 'hood': c += d.normalized() * (.0024 * math.sin(a * 19 + c.z * 46) + .001)
+    return o
+
 def extra(kind):
     bm = bmesh.new()
     if kind == 'pack': cube(bm, 0, .185, 1.24, .28, .15, .4, bevel=.045, mat=7); cube(bm, 0, .27, 1.16, .2, .05, .18, bevel=.02, mat=7); [cube(bm, s * .105, -.115, 1.31, .035, .014, .24, mat=5) for s in (-1, 1)]
     if kind == 'tote': cube(bm, .285, -.01, .62, .07, .3, .32, bevel=.012, mat=7); [cyl(bm, (.262, y, .77), (.262, y * .3, .84), .007, .007, 4, 7, False) for y in (-.1, .1)]
     if kind == 'coat':
-        r = bmesh.ops.create_cone(bm, cap_ends=False, segments=12, radius1=.25, radius2=.185, depth=.4, matrix=Matrix.Translation((0, 0, .84)) @ Matrix.Diagonal((1, .92, 1, 1)))
+        r = bmesh.ops.create_cone(bm, cap_ends=False, segments=28 if HQ[0] else 12, radius1=.25, radius2=.185, depth=.4, matrix=Matrix.Translation((0, 0, .84)) @ Matrix.Diagonal((1, .92, 1, 1)))
         for f in bm.faces: f.material_index = 1; f.smooth = True
     if kind == 'skirt':
-        r = bmesh.ops.create_cone(bm, cap_ends=False, segments=12, radius1=.25, radius2=.165, depth=.42, matrix=Matrix.Translation((0, 0, .77)) @ Matrix.Diagonal((1, .92, 1, 1)))
+        r = bmesh.ops.create_cone(bm, cap_ends=False, segments=28 if HQ[0] else 12, radius1=.25, radius2=.165, depth=.42, matrix=Matrix.Translation((0, 0, .77)) @ Matrix.Diagonal((1, .92, 1, 1)))
         for f in bm.faces: f.material_index = 2; f.smooth = True
     if kind == 'glasses': [cyl(bm, (s * .032, -.101, 1.656), (s * .032, -.104, 1.656), .021, .021, 9, 5) for s in (-1, 1)]; cube(bm, 0, -.102, 1.66, .02, .004, .004, mat=5); [cube(bm, s * .072, -.055, 1.66, .005, .09, .006, mat=5) for s in (-1, 1)]
     if kind == 'scarf': cyl(bm, (0, .008, 1.45), (0, .004, 1.535), .098, .085, 10, 7); cube(bm, .045, -.112, 1.33, .06, .02, .24, bevel=.006, mat=7)
@@ -100,15 +110,20 @@ def extra(kind):
 def build():
     mi = lambda c, f: f.material_index
     for k in 'mfh':
-        KIND['k'] = k; o, b = body(k); hi = o; lo = o.copy(); lo.data = o.data.copy(); bpy.context.scene.collection.objects.link(lo); P = [.955, KNEE - .06, .1, EL + .02, .885, 1.475]
-        decimate(hi, 470); cutslots(hi, P); decimate(lo, 150); cutslots(lo, [.955, .1, .885])
+        KIND['k'] = k; fine = HQ[0]; o, b = body(k); hi = o; lo = o.copy(); lo.data = o.data.copy(); bpy.context.scene.collection.objects.link(lo); P = [.955, KNEE - .06, .1, EL + .02, .885, 1.475]
+        decimate(hi, 1900 if fine else 470); cutslots(hi, P); decimate(lo, 150); cutslots(lo, [.955, .1, .885])
         for q in (hi, lo):  # clothes sit a little proud of the skin
             bm = bmesh.new(); bm.from_mesh(q.data); bm.normal_update()
             for v in bm.verts:
-                if v.co.z > .95 and v.co.z < 1.46 and v.co.z > (EL + .02 if abs(v.co.x) > .2 else 0): v.co += v.normal * .008
+                if v.co.z > .95 and v.co.z < 1.46 and v.co.z > (EL + .02 if abs(v.co.x) > .2 else 0): v.co += v.normal * (.008 * min(1, max(0, (v.co.z - EL - .02) / .12)) if fine and abs(v.co.x) > .2 else .008)
             for f in bm.faces: f.smooth = True
             bm.to_mesh(q.data); bm.free()
-        h = head(b); sh = shoes(); Mesh().add(hi, slot, limb).add(sh, mi, limb).add(h, mi).save('body_' + k, limb=True)
+        h = head(b); sh = shoes(); M = Mesh().add(hi, slot, limb).add(sh, mi, limb).add(h, mi)
+        if fine:  # fingers and laces
+            bm = bmesh.new(); hq.hands(bm, b); M.add(obj_from_bm(bm, 'hands'), mi, limb); bm = bmesh.new()
+            for s in (-1, 1): [cube(bm, s * .1, -.085 - i * .024, .103 - i * .003, .05, .007, .006, mat=6) for i in range(4)]
+            M.add(obj_from_bm(bm, 'laces'), mi, limb)
+        M.save('body_' + k, limb=True)
         hl = h.copy(); hl.data = h.data.copy(); bpy.context.scene.collection.objects.link(hl); decimate(hl, 70); sl = sh.copy(); sl.data = sh.data.copy(); bpy.context.scene.collection.objects.link(sl); decimate(sl, 24); Mesh().add(lo, slot, limb).add(sl, lambda c, f: 3, limb).add(hl, lambda c, f: 0).save('body_' + k + '1', limb=True)
-    for k in ('short', 'crop', 'side', 'long', 'bob', 'bun', 'pony', 'fro', 'braids', 'beard', 'beanie', 'capb', 'hijab', 'hood'): o = hair(k); Mesh().add(o, mi).save('hair_' + k); decimate(o, 46); Mesh().add(o, mi).save('hair_' + k + '1')
+    for k in ('short', 'crop', 'side', 'long', 'bob', 'bun', 'pony', 'fro', 'braids', 'beard', 'beanie', 'capb', 'hijab', 'hood'): o = hair(k); o = strands(o, k) if HQ[0] and k not in ('beanie', 'capb', 'hijab') else o; Mesh().add(o, mi).save('hair_' + k); decimate(o, 46); Mesh().add(o, mi).save('hair_' + k + '1')
     for k in ('pack', 'tote', 'coat', 'skirt', 'glasses', 'scarf'): Mesh().add(extra(k), mi, (lambda c, s: (2, 1, 1)) if k == 'tote' else cloth if k in ('coat', 'skirt') else None).save('x_' + k, limb=k in ('tote', 'coat', 'skirt'))

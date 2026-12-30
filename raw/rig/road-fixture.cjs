@@ -4,7 +4,8 @@ const THREE = require('../../lib/three.min.js');
 const src = name => fs.readFileSync(__dirname + '/../../js/' + name + '.js', 'utf8');
 
 // Real meshes and driver on a flat road. No WebGL or browser needed.
-async function setup() {
+// fine: with the close-up models of mesheshq.js. all: with the version 8.5 models too
+async function setup(fine, all) {
   const ctx = vm.createContext({
     THREE, Image: class { set src(url) { this.onload(); } },
     unpack: b64 => b64 ? new Uint8Array(zlib.inflateRawSync(Buffer.from(b64, 'base64'))) : new Uint8Array(),
@@ -19,8 +20,9 @@ async function setup() {
     PLAT: { w: 3.35 }, platEnds: st => st.hl, dim: l => l, terr: () => 0, inView: () => true, isWater: () => false,
     groundY: () => 0, roadAt: () => ({ d: 0, r: { w: 4 } }), collide() {}, collideLive() {}, solidAt() {}
   });
+  if (fine) Object.assign(ctx, { window: ctx, location: { search: '?fine' }, document: { createElement: () => ({ getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'measureText' ? () => ({ width: 9 }) : () => ({ addColorStop() {} }), set: (o, k, v) => (o[k] = v, true) }) }), head: { append(s) { run(src('mesheshq')); s.onload(); } } } });
   const run = s => vm.runInContext(s, ctx);
-  for (const f of ['util', 'meshes', 'meshes6', 'kit']) run(src(f));
+  for (const f of ['util', 'meshes', 'meshes6', ...(all ? ['meshes85'] : []), 'kit']) run(src(f));
   run('signTex = () => new T3.Texture()');
   run(src('places').split('\n').find(line => line.startsWith('function carMesh(')));
   run(src('play').split('/* anything you park')[0].slice(src('play').indexOf('const VEH =')));

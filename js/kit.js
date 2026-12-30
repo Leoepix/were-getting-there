@@ -1,10 +1,24 @@
 /* kit.js — unpacks the Blender models (meshes.js) and turns them into people, trees, cars, houses and street furniture */
 'use strict';
-const KIT = { m: {}, tex: null };
+const KIT = { m: {}, mid: {}, tex: null }; /* mid: the plain cars, for the parked ones a little way off when FINE has put close-up models in m */
 /* the game drives every vehicle nose first towards -z. These came out of Blender (raw/blender/six6.py) facing +z, so they are turned round as they are unpacked */
 const NOSEFIX = /^(car_(wagon|minivan|muscle|micro|roadster|boxtruck|schoolbus|icecream|mail|trash)|ride_(scoot|cart))1?$/;
+/* Close-up models with several times the shapes: mesheshq.js, made by raw/blender/buildhq.py. They take the place of the plain ones as they are unpacked; the far versions stay the same.
+   Phones and the two lightest picture settings never fetch them, so a change of setting counts from the next start. ?plain leaves them out, ?fine puts them in */
+const FINE = (() => {
+  try {
+    if (/[?&]plain\b/.test(location.search)) return false; if (/[?&]fine\b/.test(location.search)) return true; if (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 900) return false;
+    let g; try { g = JSON.parse(localStorage.getItem('wgt') || '{}').gfx; } catch (e) { } return !['low', 'phone', 'lite'].includes(g);
+  } catch (e) { return false; }
+})();
+/* the turned shapes the game builds by itself, rounder too */
+function fineShapes() {
+  const g = { cyl6: new T3.CylinderGeometry(1, 1, 1, 8), cyl: new T3.CylinderGeometry(1, 1, 1, 18), cyl24: new T3.CylinderGeometry(1, 1, 1, 36), cone: new T3.ConeGeometry(1, 1, 16), sph: new T3.SphereGeometry(1, 20, 13), dome: new T3.SphereGeometry(1, 28, 12, 0, TAU, 0, Math.PI / 2), torus: new T3.TorusGeometry(1, .16, 12, 34), torusT: new T3.TorusGeometry(1, .06, 8, 40) };
+  for (const k in g) { const q = g[k]; TPL[k] = { p: q.attributes.position.array, n: q.attributes.normal.array, i: q.index.array, c: q.attributes.position.count }; }
+}
 async function loadKit() {
-  for (const D of [MESHD, MESHD6, MESHD85]) { const b = await unpack(D.bin, Uint8Array); for (const k in D.dir) { let [o, nv, ni, s, uv, lm] = D.dir[k]; const take = (T, n) => { const a = new T(b.buffer.slice(o, o + n * T.BYTES_PER_ELEMENT)); o += n * T.BYTES_PER_ELEMENT; o += o % 2; return a; }, P = take(Int16Array, nv * 3), I = take(Uint16Array, ni), N = take(Int8Array, nv * 3), S = take(Uint8Array, nv), p = new Float32Array(nv * 3), n = new Float32Array(nv * 3); for (let i = 0; i < p.length; i++) { p[i] = P[i] / 32000 * s; n[i] = N[i] / 127; } const M = { p, n, i: I, s: S, nv }; if (uv) { const u = take(Uint16Array, nv * 2); M.uv = new Float32Array(u.length); for (let i = 0; i < u.length; i++) M.uv[i] = u[i] / 65535; } if (lm) { const l = take(Int8Array, nv * 3); M.l = new Float32Array(l.length); for (let i = 0; i < l.length; i++) M.l[i] = l[i] / 60; } if (NOSEFIX.test(k)) for (let i = 0; i < p.length; i += 3) { p[i] *= -1; p[i + 2] *= -1; n[i] *= -1; n[i + 2] *= -1; } KIT.m[k] = M; } D.bin = null; }
+  const sets = [MESHD, MESHD6, MESHD85]; if (FINE) { fineShapes(); await new Promise(r => { const s = document.createElement('script'); s.src = 'js/mesheshq.js'; s.onload = s.onerror = r; document.head.append(s); }); if (window.MESHDHQ) sets.push(window.MESHDHQ); }
+  for (const D of sets) { const b = await unpack(D.bin, Uint8Array); for (const k in D.dir) { let [o, nv, ni, s, uv, lm] = D.dir[k]; const take = (T, n) => { const a = new T(b.buffer.slice(o, o + n * T.BYTES_PER_ELEMENT)); o += n * T.BYTES_PER_ELEMENT; o += o % 2; return a; }, P = take(Int16Array, nv * 3), I = take(Uint16Array, ni), N = take(Int8Array, nv * 3), S = take(Uint8Array, nv), p = new Float32Array(nv * 3), n = new Float32Array(nv * 3); for (let i = 0; i < p.length; i++) { p[i] = P[i] / 32000 * s; n[i] = N[i] / 127; } const M = { p, n, i: I, s: S, nv }; if (uv) { const u = take(Uint16Array, nv * 2); M.uv = new Float32Array(u.length); for (let i = 0; i < u.length; i++) M.uv[i] = u[i] / 65535; } if (lm) { const l = take(Int8Array, nv * 3); M.l = new Float32Array(l.length); for (let i = 0; i < l.length; i++) M.l[i] = l[i] / 60; } if (NOSEFIX.test(k)) for (let i = 0; i < p.length; i += 3) { p[i] *= -1; p[i + 2] *= -1; n[i] *= -1; n[i + 2] *= -1; } if (KIT.m[k] && /^car_/.test(k)) KIT.mid[k] = KIT.m[k]; KIT.m[k] = M; } D.bin = null; }
   await new Promise(r => { const im = new Image(); im.onload = im.onerror = () => { const t = KIT.tex = new T3.Texture(im); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = T3.LinearMipmapLinearFilter; t.needsUpdate = true; r(); }; im.src = MESHD.atlas; MESHD.atlas = null; });
   buildKit();
 }
