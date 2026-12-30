@@ -61,7 +61,8 @@ const Survey=(()=>{
    }
   }else{
   // Beside a highway a steep face is the side of its cut.
-  road.steep=(ny,x,z)=>ny<.3||ny<.91&&HighwayPhase.near(t,x,z,16);
+  // Under a bridge deck at 30th Street it is the street that runs on the deck.
+  road.steep=(ny,x,z)=>StationRoads.above(x,z)||ny<.3||ny<.91&&HighwayPhase.near(t,x,z,16);
   function fill(layer,color){
    g.fillStyle=color;
    for(const polygon of D[layer]||[]){

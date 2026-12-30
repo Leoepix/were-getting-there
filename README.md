@@ -6,9 +6,11 @@ This branch rebuilds Philadelphia underneath the game. Our first goal is a city 
 
 ## Run the build
 
-From the repository root, run `python3 -m http.server 8172 --bind 127.0.0.1` and open [Philadelphia](http://127.0.0.1:8172/). The generated map pages are included. No GIS downloads or Blender installation are needed to play.
+From the repository root, run `python3 play.py` and open [Philadelphia](http://127.0.0.1:8172/). The generated map pages are included. No GIS downloads or Blender installation are needed to play.
 
 Use **WASD** to move, **Shift** to sprint, and drag to look. Press **F** for freecam, then **E/Q** to climb or descend. Press **G** to teleport, enter coordinates or toggle overlays. Press **M** for an aerial view while walking.
+
+Press **R** to report something that looks wrong. The game freezes a picture of the view; click the problem to mark it, add a note if you like, and press Enter. `play.py` saves the picture, a `.json` with the position, street, object and version, and a line in `log.md` to the folder `issue-reports` beside this repository (`--reports FOLDER` picks another). Each entry has a link that opens the same view. Reports stay out of Git. A plain file server still runs the game, but then the two files download instead.
 
 | Inspect | What to look for |
 | --- | --- |

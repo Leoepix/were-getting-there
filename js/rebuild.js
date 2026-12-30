@@ -252,7 +252,7 @@ const Rebuild=(()=>{
    if(document.querySelector('dialog[open]'))return;
    keys.add(e.code);if(e.repeat)return;
    if(e.code==='KeyF')toggleFlight();
-   if(e.code==='KeyG')keys.clear();
+   if(e.code==='KeyG'||e.code==='KeyR')keys.clear();
    if(e.code==='KeyM'&&!flight)overview=!overview;
    if(/^Digit[0-9]$/.test(e.code))start((+e.code.slice(-1)||10)-1)
   });
@@ -274,7 +274,15 @@ const Rebuild=(()=>{
    overview=false;flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(5-y,Math.hypot(a-x,c-z))};
    stream(true,flight);controls()
   }
+  // The camera of a saved report: ?cam=x,y,z,yaw,pitch (js/report.js).
+  const cam=(params.get('cam')||'').split(',').map(Number);
+  if(cam.length===5&&cam.every(Number.isFinite)){
+   const [x,y,z,yaw,pitch]=cam;
+   await Geography.near(x,z);
+   overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
+  }
+  Report.init();
   $('menu').style.display='none';$('fade').style.display='none';frame(performance.now())
  }
- return {boot,surface,sample,move,start,tiles,get vine(){return vine}}
+ return {boot,mode:()=>flight?'freecam':overview?'aerial view':'on foot',surface,sample,move,start,tiles,get vine(){return vine}}
 })();
