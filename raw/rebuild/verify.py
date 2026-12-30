@@ -19,6 +19,9 @@ def run(page,mode):
         return
     if mode.endswith('.js'):
         code=Path('../rig',mode).read_text(encoding='utf8')
+        if mode in ('dispatch.js','patrol.js'):
+            print(mode,page.evaluate('()=>'+code),flush=True)
+            return
         print(mode,page.evaluate('async()=>{'+code+'\n}'),flush=True)
         return
     if mode=='tour':

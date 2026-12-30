@@ -14,7 +14,7 @@ python blocks.py
 python validate.py
 python verify.py audit
 python report.py
-python verify.py district-live.js district-transit.js
+python verify.py district-live.js district-transit.js dispatch.js patrol.js
 python verify.py before after tour gallery-before gallery-after
 python publish.py
 python verify.py drive-boost.js street-physics.js room-traffic.js room-parking.js room-play.js philly.js
@@ -71,7 +71,7 @@ West's streaming radius reaches the reconstruction area. Counts include distant 
 
 All 169 Node tests passed. The browser audit found zero missing infill colliders or same-tile overlaps. Sampling both directions of 170 transit lines every 1.2 game units in the test envelope plus interactions produced 562,163 clearance checks. One Chestnut Hill West conflict prompted a wider rail margin. The repeat found zero conflicts.
 
-drive-boost, room-traffic, room-parking, room-play, philly and street-physics passed with TT.start. The dashboard fixture now inspects the active cabin, and the wage fixture isolates unrelated goal rewards. district-live exercises twelve visits across six presets, traffic and pedestrian updates, directional restrictions, turns and police waypoints.
+drive-boost, room-traffic, room-parking, room-play, philly and street-physics passed with TT.start. After integrating the patrol update, dispatch.js passed delayed arrival, occlusion, pursuit, cover, warning and escape checks. patrol.js passed with four meshes and 1,168 triangles. Local detours use only the last reported target and yield to dispatch cover and retirement. The dashboard fixture now inspects the active cabin, and the wage fixture isolates unrelated goal rewards. district-live exercises twelve visits across six presets, traffic and pedestrian updates, directional restrictions, turns and police waypoints.
 
 ## Limits and expansion
 
