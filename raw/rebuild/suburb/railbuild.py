@@ -1,6 +1,6 @@
 """Railways past the city line, part 3: map/suburb/rails.bin.
 
-    python railroute.py; python railheight.py; python railbuild.py; node railphases.cjs
+    python railroute.py; python railheight.py; python railbuild.py; SUBURB=1 node ../phases.cjs
 
 Same schema as map/rails.bin, joined to it by js/suburb-rail.js. Station
 shapes, wire poles and stop matching are the city's own code (../stations.py,
@@ -10,7 +10,7 @@ import types
 for k in('laspy','pyproj'):
  try:__import__(k)
  except ImportError:sys.modules[k]=types.ModuleType(k)           # only the city's laser scan scripts need them
-import halts,stations,railpack
+import halts,stations,railpack,el
 from halts import run_stops
 MODE=dict(R='R',T='T',M='S')
 GROUND,BRIDGE,STREET,SHELL,CUT=0,1,2,3,4;WIRE,FILL,OWN=1,2,4
@@ -242,7 +242,7 @@ def main():
   for way,k in(('out',0),('back',1)):
    run=(0 if (way=='out')==(tail==0) else 1) if two else 0;v=np.array(r['v'][k]);a,_,_=track(m,r[way],H[line,way]);ext.append(dict(id=r['id'],line=line,run=run,end=int(way=='out'),v=[round(float(q),2) for q in v],**a))
  real=dict(NOR='Norristown',WAR='Warminster',LAN='Doylestown',WTR='West Trenton',WIL='Newark',MED='Wawa',PAO='Thorndale',TRE='Trenton',CYN='Cynwyd',T3='Darby Transit Center',T4='Darby Transit Center')
- data=dict(drop=sorted(drops()),tracks=tracks,piers=piers,poles=poles,stations=out,services=sv,ext=ext,to=real,turn=[r['line'] for r in runs if r['v'] is not None and not r['off']],dig=[[round(float(q),2) for q in d[:6]] for d in D['digs']],omit=sorted(omit))
+ data=dict(drop=sorted(drops()),tracks=tracks,piers=piers,poles=poles,stations=out,services=sv,ext=ext,to=real,turn=[r['line'] for r in runs if r['v'] is not None and not r['off']],dig=[[round(float(q),2) for q in d[:6]] for d in D['digs']],omit=sorted(omit),el=el.make())
  from graph import pack
  pack(dest/'rails.bin',data);print((dest/'rails.bin').stat().st_size//1024,'KB',{k:len(zlib.compress(json.dumps(v,separators=(',',':')).encode()))//1024 for k,v in data.items()});pickle.dump(dict(kind={m:v['kind'] for m,v in N.items()},mine={m:v['mine'] for m,v in N.items()}),open(RAIL/'kinds.pkl','wb'))
 def stretch(e,mine,n):

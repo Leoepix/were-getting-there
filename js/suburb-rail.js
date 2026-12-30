@@ -6,18 +6,24 @@
    raw/rebuild/phases.cjs runs join() too. */
 'use strict';
 const SuburbRail=(()=>{
+ let base=1e9,feet=null,box=null;
  const digs=new Map(),FILL=2,tile=(x,z)=>Math.floor(x/128)+'_'+Math.floor(z/128);let live=false;
+ // The file, read once: the El asks for its part first.
+ const file=()=>file.p??=new URLSearchParams(location.search).has('nosuburbs')?Promise.resolve(null):Promise.all(['rails.bin','rail-phases.json'].map(n=>fetch('map/suburb/'+n))).then(async([r,f])=>r.ok?{X:await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json(),phases:f.ok?await f.json():{}}:null).catch(e=>{console.warn('No railways past the city line',e);return null});
+ /** Put the El's last kilometre to 69th Street before the city's points. Returns the number of stations added. */
+ async function el(D){
+  const E=(await file())?.X.el;if(!E||Math.hypot(E.line.at(-1)[0]-D.line[0][0],E.line.at(-1)[2]-D.line[0][2])>6)return 0;const k=E.line.length,s=k*3,q=[0,2].map(i=>E.line.map(p=>p[i]));box=q.flatMap(v=>[Math.min(...v),Math.max(...v)]);
+  D.line=E.line.concat(D.line);D.poke=D.poke.map(i=>i+k);D.bents=D.bents.map(b=>[b[0]+k,...b.slice(1)]);
+  D.stations=E.stations.concat(D.stations.map(([n,a,i,u,y,doors])=>[n,a+s,i,u,y,doors.map(([d,g,b,...o])=>[d,g,b===null?null:b+s,...o])]));return E.stations.length
+ }
  async function load(D){
-  if(new URLSearchParams(location.search).has('nosuburbs'))return;
-  try{
-   const [r,f]=await Promise.all(['rails.bin','rail-phases.json'].map(n=>fetch('map/suburb/'+n)));if(!r.ok)return;
-   join(D,await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json());D.phases=f.ok?await f.json():{};live=true;
+  const F=await file();if(!F)return;join(D,F.X);D.phases=F.phases;live=true;
    if(typeof CityMap!=='undefined'){Object.assign(CityMap.COLOR,{N:'#b06fc0',K:'#ff5f97'});Object.assign(CityMap.NAMES,{N:'Norristown Line',K:'Media and Sharon Hill'})}
-  }catch(e){console.warn('No railways past the city line',e)}
  }
  /** Put X, the suburbs' railways, into D, the city's. */
  function join(D,X){
-  const drop=new Set(X.drop.map(([i,j])=>i+'_'+j)),base=D.stations.length,own=st=>st.map(([n,s,i,...o])=>[n,s,i<0?-1:i+base,...o]);
+  const drop=new Set(X.drop.map(([i,j])=>i+'_'+j)),own=st=>st.map(([n,s,i,...o])=>[n,s,i<0?-1:i+base,...o]);
+  base=D.stations.length;
   // The city's track stops where ours takes over.
   const T=[];
   for(const c of D.tracks){
@@ -64,6 +70,13 @@ const SuburbRail=(()=>{
    run.st=e.st.concat(run.st.filter(q=>q[1]>=at).map(([n,s,...o])=>[n,+(s+shift).toFixed(2),...o]));run.p=shut(R);if(run.split!=null)run.split+=shift
   }
  }
+ // The land meets the foot of every stair and ramp of our stations.
+ const steps=()=>{
+  feet=new Map();Stations.list.forEach((st,i)=>{if(i<base||!st.P)return;for(const q of st.st){
+   if(q.kind==='i'||q.kind==='r'&&Math.abs(q.y1-q.y0-.96)<.35&&st.P.some(p=>p.pad.length))continue;
+   const x=q.x1+q.tx*1.2,z=q.z1+q.tz*1.2;for(const [a,b] of[[0,0],[9,9],[9,-9],[-9,9],[-9,-9]]){const k=tile(x+a,z+b);if(!feet.has(k))feet.set(k,new Set());feet.get(k).add(q)}
+  }})
+ };
  /* Banks under track the 8 m survey put too low, and dips where a road passes under a bridge. */
  function grade(t,D,tracks){
   if(!live||!D.suburb||D.add)return;const h=D.h,firm=[[-1,0],[1,0],[0,-1],[0,1]].map(([a,b])=>{const n=Survey.data.tiles[tkey(t.i+a,t.j+b)];return n&&!n.suburb||n?.add}),held=(u,v)=>u===0&&firm[0]||u===32&&firm[1]||v===0&&firm[2]||v===32&&firm[3];
@@ -84,11 +97,24 @@ const SuburbRail=(()=>{
    for(const [q,y] of lids){const a=q.b[0]-q.a[0],b=q.b[2]-q.a[2],f=Math.max(0,Math.min(1,((x-q.a[0])*a+(z-q.a[2])*b)/(a*a+b*b))),d=Math.hypot(q.a[0]+a*f-x,q.a[2]+b*f-z);top=Math.max(top,y-Math.max(0,d-6.5)*.12)}
    if(h[k]<top*100&&h[k]>top*100-350)h[k]=Math.round(top*100)
   }
+  if(!feet)steps();
+  for(const q of feet.get(t.i+'_'+t.j)||[]){
+   const X=q.x1+q.tx*1.2,Z=q.z1+q.tz*1.2;
+   for(let v=0;v<33;v++)for(let u=0;u<33;u++){
+    const x=t.i*128+u*4,z=t.j*128+v*4,d=Math.hypot(x-X,z-Z);if(d>9||held(u,v))continue;const k=v*33+u,e=q.y1*100-h[k],to=Math.round(h[k]+e*Math.min(1,(9-d)/4.5));if(Math.abs(e)<20||Math.abs(e)>650)continue;
+    if(e<0&&near(x,z,tracks,2.7))continue;h[k]=to
+   }
+  }
   for(const [X,Z,tx,tz,w,y] of digs.get(t.i+'_'+t.j)||[])for(let v=0;v<33;v++)for(let u=0;u<33;u++){
    const x=t.i*128+u*4-X,z=t.j*128+v*4-Z,s=Math.abs(x*tx+z*tz),o=Math.abs(x*tz-z*tx);if(s>45||o>w+2.9||held(u,v))continue;
    const m=Math.round((y+Math.max(0,s-5)*.09)*100);if(h[v*33+u]>m)h[v*33+u]=m
   }
  }
+ const near=(x,z,tracks,r)=>{
+  const i=Math.floor(x/128),j=Math.floor(z/128);
+  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const q of tracks.get(tkey(i+a,j+b))||[]){const g=q.b[0]-q.a[0],h=q.b[2]-q.a[2],f=Math.max(0,Math.min(1,((x-q.a[0])*g+(z-q.a[2])*h)/(q.l*q.l)));if(Math.hypot(q.a[0]+g*f-x,q.a[2]+h*f-z)<r)return true}
+  return false
+ };
  /** Would a road bridge's pier at x,z, reaching u,w to both sides, stand in one of our tracks? */
  function blocks(x,y,z,u,w){
   if(!live)return false;const i=Math.floor(x/128),j=Math.floor(z/128);
@@ -102,14 +128,16 @@ const SuburbRail=(()=>{
  function footprints(t,D,tracks){
   if(!live||!D.b.length)return;const L=[];
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const q of tracks.get(tkey(t.i+a,t.j+b))||[])if(q.live!==undefined)L.push(q);
-  const S=typeof Stations==='undefined'?[]:Stations.list.filter(s=>!s.u&&Math.abs(s.c[0]-t.i*128-64)<260&&Math.abs(s.c[1]-t.j*128-64)<260).flatMap(s=>s.P.flatMap(p=>p.c));if(!L.length&&!S.length)return;
+  const S=typeof Stations==='undefined'?[]:Stations.list.filter(s=>!s.u&&Math.abs(s.c[0]-t.i*128-64)<260&&Math.abs(s.c[1]-t.j*128-64)<260).flatMap(s=>s.P.flatMap(p=>p.c));
+  const M=box&&t.i*128<box[1]+20&&t.i*128+148>box[0]&&t.j*128<box[3]+20&&t.j*128+148>box[2];if(!L.length&&!S.length&&!M)return;
   D.b=D.b.filter(b=>{
    if(typeof b[3]!=='string')return true;const R=b[1][0];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const [x,z] of R){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
    const hit=(x,z)=>{if(x<x0||x>x1||z<z0||z>z1)return false;let c=false;for(let n=0,m=R.length-1;n<R.length;m=n++){const [a,b]=R[n],[p,q]=R[m];if((b>z)!==(q>z)&&x<(p-a)*(z-b)/(q-b)+a)c=!c}return c};
    for(const q of L){if(Math.max(q.a[0],q.b[0])<x0-2||Math.min(q.a[0],q.b[0])>x1+2||Math.max(q.a[2],q.b[2])<z0-2||Math.min(q.a[2],q.b[2])>z1+2)continue;const n=Math.ceil(q.l/3);for(let i=0;i<=n;i++)for(const o of[-1.7,0,1.7])if(hit(q.a[0]+(q.b[0]-q.a[0])*i/n+q.na[0]*o,q.a[2]+(q.b[2]-q.a[2])*i/n+q.na[1]*o))return false}
+   if(M)for(let i=0;i<R.length;i++){const [a,c]=R[i],[p,q]=R[(i+1)%R.length];if(Metro.owns(a,c)||Metro.owns((a+p)/2,(c+q)/2))return false}
    return !S.some(c=>hit(c[0],c[1]))
   })
  }
- return {load,join,grade,footprints,blocks}
+ return {el,load,join,grade,footprints,blocks}
 })();
 if(typeof module!=='undefined')module.exports=SuburbRail;
