@@ -3,7 +3,8 @@ chat-history/
 shots/
 raw/photos/
 raw/people/*.png
-.claude/
+.claude/*
+!.claude/settings.json
 .env*
 *.log
 *.zip

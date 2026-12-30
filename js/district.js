@@ -60,12 +60,12 @@ const District = (() => {
     const p=r.pos(s);
     return Math.abs(r.hs(s)-terr(p.x,p.z))<=.35;
   }
-  function near(x,z,pad=0,drive=false) {
+  function near(x,z,pad=0,drive=false,skip) {
     const bucket=cells.get(fkey(x,z));
     if (!bucket) return null;
     let best=null;
     for (const e of bucket) {
-      if (drive && e.r.kind==='walk') continue;
+      if (e.r.i===skip || drive && e.r.kind==='walk') continue;
       const t=clamp(((x-e.x)*e.dx+(z-e.z)*e.dz)/(e.len*e.len));
       const d2=(x-e.x-t*e.dx)**2+(z-e.z-t*e.dz)**2;
       if (d2<(e.r.w+pad)**2 && (!best || d2<best.d2))

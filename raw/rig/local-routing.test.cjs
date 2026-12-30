@@ -13,8 +13,8 @@ function setup(rows,solidAt=()=>false){
   });
   return vm.runInContext(city.slice(0,city.indexOf('const RS ='))+
     'const _rv=V3();'+highway.split('\n').find(l=>l.startsWith('const oneWay ='))+
-    source('district')+source('local-routing')+
-    ';({roads:District.roads,Knit,oneWay,...LocalRouting})',ctx);
+    source('district')+source('local-routing')+source('flow')+
+    ';({roads:District.roads,Knit,oneWay,walkRoad,walkTurn,walkTarget,...LocalRouting})',ctx);
 }
 const network=[
   ['A','small','FT',[[0,0],[0,18]],1.5],
@@ -75,4 +75,28 @@ test('a route out of the district wins over a straight dead end',()=>{
   assert.equal(actor.r,g.roads[2]);
   assert.ok(g.turn(actor));
   assert.equal(actor.r,exit);
+});
+
+test('walkers take a clear sidewalk around a local corner and reject a blocked one',()=>{
+  const rows=[network[0],['B','small','',[[0,18],[28,18]],1.5]];
+  for(const blocked of [false,true]){
+    const g=setup(rows,(x,z)=>blocked && x>2 && Math.abs(z-18)>1.5);
+    const r=g.roads[0], p={r,x:1.78,z:17.5,y:0,s:17.5,d:1,o:.28};
+    g.walkTurn(p);
+    if(blocked){
+      assert.equal(p.r,r);
+      assert.equal(p.d,-1);
+    }else{
+      assert.equal(p.r,g.roads[1]);
+      const q=g.walkTarget(p);
+      assert(q.x>r.w && q.z<18-p.r.w);
+    }
+  }
+});
+test('crossing checks see local traffic but exclude the spawn street and walk-only paths',()=>{
+  const g=setup(network);
+  assert.equal(g.walkRoad(0,10).r,g.roads[0]);
+  assert.equal(g.walkRoad(0,10,g.roads[0].i),null);
+  assert.equal(g.walkRoad(15,38).r,g.roads[3]);
+  assert.equal(setup([network[2]]).walkRoad(15,38),null);
 });
