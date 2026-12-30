@@ -1,0 +1,62 @@
+{
+  "merged": {
+    "mean": 887.23,
+    "median": 789.95,
+    "p95": 1400.3,
+    "views": {
+      "center": 977.35,
+      "south": 628.13,
+      "north": 789.46,
+      "old": 1366.09,
+      "west": 675.12
+    }
+  },
+  "diffuse": {
+    "mean": 894.72,
+    "median": 809.95,
+    "p95": 1444.1,
+    "views": {
+      "center": 959.34,
+      "south": 630.65,
+      "north": 818.84,
+      "old": 1435.76,
+      "west": 629.03
+    }
+  },
+  "diffuseOriginal": {
+    "mean": 766.3,
+    "median": 647.1,
+    "p95": 1163.8,
+    "views": {
+      "center": 898.85,
+      "south": 581.08,
+      "north": 654.56,
+      "old": 1162.84,
+      "west": 534.17
+    }
+  },
+  "tuned": {
+    "mean": 348.11,
+    "median": 335.7,
+    "p95": 440.6,
+    "views": {
+      "center": 356.3,
+      "south": 324.41,
+      "north": 335.9,
+      "old": 428.0,
+      "west": 295.94
+    }
+  },
+  "tunedOriginal": {
+    "mean": 314.98,
+    "median": 302.05,
+    "p95": 400.1,
+    "views": {
+      "center": 333.94,
+      "south": 285.3,
+      "north": 274.9,
+      "old": 381.96,
+      "west": 298.8
+    }
+  }
+}

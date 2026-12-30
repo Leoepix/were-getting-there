@@ -6,7 +6,10 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 - Skyscrapers now stand at their real height next to people, and City Hall rises to its real 548 feet. Thousands of large buildings got the height of the real building on that spot.
 - Tens of thousands of new buildings fill empty street frontage in Philadelphia, the Pennsylvania suburbs, New Jersey and Delaware, placed from mapped buildings. Parks, golf courses, cemeteries and parking lots stay open.
-- Explore 4,635 more local street, alley, service and walking segments across Center City, South Philadelphia and North Philadelphia. The zoom map distinguishes narrow paths, and the minimap shows nearby connections.
+- Lite uses a faster edge smoothing pass. Street directions now calculate across frames to keep the map responsive.
+- Find more rowhouses along short blocks, stoops and fire escapes, rooftop equipment, rear wings and produce stands. Crossings now have breaks in the curb.
+
+- Explore 4,637 more local street, alley, service and walking segments across Center City, South Philadelphia and North Philadelphia. The zoom map distinguishes narrow paths, and the minimap shows nearby connections.
 - More side streets now connect to the main network, including a Navy Yard route via Biddle Road. GPS and traffic can use level junctions on raised road foundations.
 - Drop a pin to see street directions and the next turn on foot or in a vehicle. Switch back to transit in the map panel.
 - Look for painted crossings, rear yards and narrower back extensions, rooftop crowns, illuminated storefronts and neighborhood-specific awnings.

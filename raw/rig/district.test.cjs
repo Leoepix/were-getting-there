@@ -14,6 +14,13 @@ const load = search => {
     js('district')+';({data:DISTRICTS,city:District})',ctx);
 };
 
+test('curb sections never bridge a junction or draw past tile boundaries',()=>{
+  const {city}=load('');
+  const spans=[];
+  city.clearSpans(4,27,[[1,6],[10,14],[11,18],[24,28]],(a,b)=>spans.push([a,b]));
+  assert.deepEqual(spans,[[6,10],[18,24]]);
+});
+
 test('all restored street segments are indexed, with walks excluded from tyre grip',()=>{
   const {city}=load('');
   assert.ok(city.roads.length>2000);

@@ -442,7 +442,7 @@ function resize() {
   if (W.r.getPixelRatio() !== pr) W.r.setPixelRatio(pr);
   const canvas = W.r.domElement;
   if (canvas.width !== a || canvas.height !== b) W.r.setSize(w, h, false);
-  const samples = Gfx.q && Gfx.q.aa || (W.quality > .4 ? 4 : 2);
+  const samples = Gfx.q?.aa ?? (W.quality > .4 ? 4 : 2);
   const changed = samples !== Post.main.samples;
   Post.main.samples = samples;
   if (Post.main.width !== a || Post.main.height !== b) Post.main.setSize(a, b);

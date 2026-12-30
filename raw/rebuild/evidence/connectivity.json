@@ -1,12 +1,12 @@
 {
   "walk": {
-    "pieces": 4635,
+    "pieces": 4637,
     "components": 1469,
-    "connected": 4584,
-    "direct": 3815,
-    "states": 9270,
-    "turns": 8502,
-    "escape": 8403,
+    "connected": 4586,
+    "direct": 3816,
+    "states": 9274,
+    "turns": 8504,
+    "escape": 8405,
     "isolated": [
       [
         [
@@ -622,13 +622,13 @@
     }
   },
   "drive": {
-    "pieces": 4275,
+    "pieces": 4277,
     "components": 1403,
-    "connected": 4225,
-    "direct": 3564,
-    "states": 5517,
-    "turns": 4848,
-    "escape": 4756,
+    "connected": 4227,
+    "direct": 3565,
+    "states": 5520,
+    "turns": 4850,
+    "escape": 4758,
     "isolated": [
       [
         [

@@ -1,0 +1,20 @@
+[
+  "4s in, floor 0",
+  "8s floor 0 done, ramp ok",
+  "9s floor 1 done, ramp ok",
+  "10s floor 2 done, ramp ok",
+  "11s floor 3 done, ramp ok",
+  "13s floor 4 done, ramp ok",
+  "14s echo true",
+  "14s echo true",
+  "14s echo true",
+  "14s floor 5 done, ramp ok",
+  "15s fight grid1 won",
+  "16s fight grid2 won",
+  "17s fight grid3 won",
+  "18s end=1 stage 0",
+  "18s mode end dungeon false",
+  "18s card: You got there.",
+  "19s card: They want you to run it",
+  "20s after: street done true card pass "
+]

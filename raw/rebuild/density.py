@@ -19,7 +19,7 @@ for rows in data['tiles'].values():
         depth=d*.33
         front=rectangle((x+s*depth/2,z+c*depth/2,w,d-depth,a))
         if shape!='yard':
-            u=(-1 if shape=='left' else 1)*w*.2
+            u=(-1 if shape=='left' else 1 if shape=='right' else 0)*w*.2
             v=-(d-depth)/2
             wing=rectangle((x+c*u+s*v,z-s*u+c*v,w*.6,depth-.025,a))
             front=front.union(wing)
