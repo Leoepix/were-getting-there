@@ -64,7 +64,6 @@ Ground comes from `approach.py` (the `lift` heights in `map/under/`), the decks 
 - **Uneven ground west of I-95**, between the highway and the rowhouses, `?cam=1747,30,1575,0,-0.6`. "this elevation here should be cleaned up also eventually".
 - Lumpy ground under I-95 by the Ben Franklin Bridge.
 - Parking under I-95, x 1860 to 1985, z -335 to 95, is not painted. The repo has no data for it.
-- Walt Whitman Bridge: a 50 m cliff in the color of water at (2900, 5230).
 
 ### 5. Roads
 

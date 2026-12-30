@@ -243,7 +243,7 @@ Generated map data is in `map/`, and the Python scripts that make it are in `raw
 **Traps already hit**
 
 - **Don't merge `map/*.bin` files with git.** They are compressed and rewritten by several scripts. Take one side whole, or rerun the scripts in order. For rail, follow the script order in `docs/handover.md`.
-- **Run the road scripts in this order:** `grade.py`, `markings.py`, `under.py`, `bridges.py`. Rerun the last two whenever `map/rails.bin` changes. `under.py` and `markings.py` need survey and city downloads that aren't in the repo, so fetch those again first. Playing the game doesn't need them.
+- **Run the road scripts in this order:** `grade.py`, `markings.py`, `under.py`, `bridges.py`. Rerun the last two whenever `map/rails.bin` changes. `under.py` and `markings.py` need survey and city downloads that aren't in the repo, so fetch those again first. Playing the game doesn't need them. Don't commit a whole new run: bring over single places with `patch.py` (see `docs/highways-todo.md`).
 - **`under.py` only lowers ground.** It leaves the area around station stairs alone. Stairs have fixed heights, so don't change the ground beside them.
 - **The old road generator stays off.** Mixing old roads with survey data caused the original clipping.
 - **The terrain was measured from the air.** It has solid banks under bridges and counts park covers over sunken highways as ground.
