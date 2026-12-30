@@ -136,7 +136,16 @@ const Sub = {
         if (!any) continue; const Y = l.Y, own = S0.get(l), g0 = DS * (l.kind === 'tram' ? .1 : .065); for (let i = 0; i < l.n; i++) if (C2[i] < Y[i] - .005) { Y[i] = C2[i]; moved++; } for (const u of [1, -1]) for (let i = u > 0 ? 1 : l.n - 2; i >= 0 && i < l.n; i += u) if (l.K[i] === 2) { const v = Y[i - u] + Math.max(g0, Math.abs(own[i] - own[i - u])); if (v < Y[i] - .005) Y[i] = v; } }
       this.follow(); if (!moved) break; if (round === 11) this.log.push(['tunnels did not settle', moved]); }
     this.ease(); this.follow(); this.sweep(); this.overs(); this.follow(); this.log.push(...why.values()); for (const l of R) { let n = 0; const a = S0.get(l); for (let i = 0; i < l.n; i++) if (Math.abs(a[i] - l.Y[i]) > .3) n++; if (n) this.log.push([l.id, 'tunnel moved', n * DS]); } this.scan();
-    for (const a of STOPS) if (!a.curb) a.twin = null; for (const a of STOPS) if (!a.curb) a.twin = STOPS.find(b => b.g < a.g && !b.curb && !b.twin && b.line.kind === a.line.kind && Math.hypot(b.x - a.x, b.z - a.z) < 9 && Math.abs(b.line.tan(b.s).dot(a.line.tan(a.s))) > .95) || null; this.spans(); this.touch(); lineMaps(); lineCuts(); this.early = 0; this.scan();
+    for (const a of STOPS) if (!a.curb) a.twin = null; for (const a of STOPS) if (!a.curb) a.twin = STOPS.find(b => b.g < a.g && !b.curb && !b.twin && b.line.kind === a.line.kind && Math.hypot(b.x - a.x, b.z - a.z) < 9 && Math.abs(b.line.tan(b.s).dot(a.line.tan(a.s))) > .95) || null;
+    // The express and spur pass local platforms while on the local's tracks.
+    const local = LN.B;
+    for (const line of [LN.B2, LN.B3]) {
+      line.sharedPlatforms = new Set(local.st.filter(st => {
+        const mate = line.mate[this.at(line, st.x, st.z)];
+        return mate?.[0] === local && Math.abs(mate[1] * DS - st.s) <= 2 * DS;
+      }));
+    }
+    this.spans(); this.touch(); lineMaps(); lineCuts(); this.early = 0; this.scan();
   },
   /* which other lines' tunnels open into this one, and where: they have to be drawn together */
   /* a railway over a road is a bridge, not a bank or a cutting; a road over a railway likewise */
