@@ -2,7 +2,7 @@
    metres in the CityScale projection. Do not substitute a different map
    when a request fails or the player reaches the survey boundary. */
 const Geography=(()=>{
- const banks=new Set(),available=new Set(),transit=new Set(),marks=new Set(),resident=new Map(),pending=new Map();
+ const banks=new Set(),available=new Set(),transit=new Set(),marks=new Set(),under=new Set(),resident=new Map(),pending=new Map();
  let origin='',graph,water,edges;
  async function read(name){
   const r=await fetch('map/'+name+'.bin');
@@ -14,12 +14,14 @@ const Geography=(()=>{
   for(const id of await fetch('map/transit/index.json').then(r=>r.json()))transit.add(id);
   for(const id of await fetch('map/banks/index.json').then(r=>r.json()))banks.add(id);
   for(const id of await fetch('map/markings/index.json').then(r=>r.json()))marks.add(id);
+  for(const id of await fetch('map/under/index.json').then(r=>r.json()))under.add(id);
   for(const p of pages)available.add(p.join('_'));
   water=await read('water');graph=network;return {tiles:Object.create(null),uses,rails}
  }
  async function load(name){
   if(resident.has(name))return;
-  if(!pending.has(name))pending.set(name,Promise.all([read(name),transit.has(name)?read('transit/'+name):{},banks.has(name)?read('banks/'+name):{},marks.has(name)?read('markings/'+name):{}]).then(([page,extra,shore,paint])=>{
+  if(!pending.has(name))pending.set(name,Promise.all([read(name),transit.has(name)?read('transit/'+name):{},banks.has(name)?read('banks/'+name):{},marks.has(name)?read('markings/'+name):{},under.has(name)?read('under/'+name):{}]).then(([page,extra,shore,paint,below])=>{
+   for(const [id,u] of Object.entries(below))lower(page[id],extra[id],u);
    for(const [id,t] of Object.entries(page))t.banks=shore[id];
    for(const [id,t] of Object.entries(page)){
     // Paint fitted to the curbs (raw/rebuild/markings.py), bike lanes included.
@@ -32,6 +34,15 @@ const Geography=(()=>{
    Object.assign(Survey.data.tiles,page);resident.set(name,Object.keys(page))
   }).finally(()=>pending.delete(name)));
   await pending.get(name)
+ }
+ // Room under elevated roads (raw/rebuild/under.py): lower ground, and
+ // pieces of embankment that are really a bridge.
+ function lower(t,extra,{h=[],open=[],bore}){
+  if(t&&bore)t.bore=bore;
+  if(t)for(let i=0;i<h.length;i+=2)t.h[h[i]]=h[i+1];
+  if(!open.length||!extra?.way)return;
+  const set=new Set(open.map(p=>p.join()));
+  for(const w of extra.way)if(set.has([w[0][0],w[0][2],w[1][0],w[1][2]].join()))w[7]=''
  }
  async function near(x,z){
   const a=Math.floor(x/1024),b=Math.floor(z/1024),stamp=a+'_'+b;

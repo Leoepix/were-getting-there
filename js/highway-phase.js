@@ -254,7 +254,7 @@ const HighwayPhase=(()=>{
  function build(t,D){
   const local=(i,j,source=tile(i,j)?.transit?.way||Outer.ways(i,j))=>typeof Interchange==='undefined'?source:Interchange.ways(i,j,source);
   const ways=local(t.i,t.j,D.transit?.way||[]);
-  if(!ways?.length&&!D.transit?.mouth)return;
+  if(!ways?.length&&!D.transit?.mouth&&!D.bore)return;
   const nodes=new Map(),g=new GB(),nearby=[];
   for(let i=t.i-1;i<=t.i+1;i++)for(let j=t.j-1;j<=t.j+1;j++){
    const rows=local(i,j);
@@ -312,6 +312,14 @@ const HighwayPhase=(()=>{
     const l=foot(0),r=foot(1);
     if(pt(0,o,.075)[1]-l[1]>.3||pt(1,o,.075)[1]-r[1]>.3)g.quad(l,pt(0,o,.075),pt(1,o,.075),r,'#a5a299')
    }
+   // Where an embankment gives way to a bridge, an abutment holds it.
+   if(fill)for(const [f,p] of [[0,a],[1,b]]){
+    const next=nodes.get(seg[f].join());
+    if(!next?.some(([q])=>q!==seg&&!q[7])||next.some(([q])=>q!==seg&&q[7]))continue;
+    const foot=o=>{const q=pt(f,o,.075);q[1]=Math.min(q[1],Rebuild.surface(q[0],q[2]),Rebuild.surface(q[0]+(f?dx:-dx)/len*3,q[2]+(f?dz:-dz)/len*3))-.3;return q};
+    const l=foot(-edge),r=foot(edge);
+    if(p[1]-Math.min(l[1],r[1])>.6){const u=pt(f,-edge,.075),v=pt(f,edge,.075);if(f)g.quad(l,r,v,u,'#aeaba2');else g.quad(r,l,u,v,'#aeaba2')}
+   }
    const clearance=Math.min(a[1]-Rebuild.surface(a[0],a[2]),b[1]-Rebuild.surface(b[0],b[2]));
    if(clearance<.15)continue;
    if(!fill)strip(-edge,edge,-.51,'#797a76');
@@ -347,13 +355,46 @@ const HighwayPhase=(()=>{
    const ry=Math.atan2(-uz,ux),top=Math.max(rise+.15,6),clear=Math.min(top-.8,5.4),half=w/2+.6;
    const at=(d,o)=>[x+ux*d-uz*o,z+uz*d+ux*o];
    for(const o of [-half-.5,half+.5]){const p=at(5,o);g.bx(p[0],y-.5,p[1],10,top+.5,1,'#a5a299',{ry})}
-   const h=at(5,0);g.bx(h[0],y+clear,h[1],10,top-clear,half*2,'#aaa99f',{ry});
-   const p=(o,h)=>{const q=at(3.6,o);return [q[0],y+h,q[1]]};
-   g.quad(p(-half,0),p(half,0),p(half,clear),p(-half,clear),'#14161a');
-   const floor=(d,o)=>{const q=at(d,o);return [q[0],y+.09,q[1]]};
-   g.quad(floor(-.1,-half),floor(-.1,half),floor(3.6,half),floor(3.6,-half),asphalt)
+   const h=at(8,0);g.bx(h[0],y+clear,h[1],16,top-clear,half*2,'#aaa99f',{ry});
+   // The road inside is bored() below. Walls of the head, for whoever walks.
+   for(const o of [-half-.5,half+.5]){const p=at(5,o),c=addCol(p[0],p[1],5,.5,ry,'parapet');c.y0=y-1;c.y1=y+top;t.colO.push(c)}
   }
+  if(D.bore)bored(t,g,D.bore);
   if(g.p.length){const m=g.mesh();m.name='Road bridges';t.group.add(m)}
+  if(D.bore||[-1,0,1].some(i=>[-1,0,1].some(j=>Survey.data.tiles[tkey(t.i+i,t.j+j)]?.bore)))open(t)
+ }
+ // The inside of a covered highway: road, walls, ceiling and lamps.
+ const CLEAR=5.4;
+ function bored(t,g,pieces){
+  for(const [a,b,w,s,mode] of pieces){
+   const H=w/2+.6,len=Math.hypot(b[0]-a[0],b[2]-a[2]);
+   const pt=(f,o,h)=>[lerp(a[0]+a[3]*o,b[0]+b[3]*o,f),lerp(a[1],b[1],f)+h,lerp(a[2]+a[4]*o,b[2]+b[4]*o,f)];
+   const strip=(u,v,h,col,l=0,r=1)=>g.quad(pt(l,u,h),pt(l,v,h),pt(r,v,h),pt(r,u,h),col);
+   const deck=[pt(0,-H,.075),pt(0,H,.075),pt(1,H,.075),pt(1,-H,.075)];
+   g.quad(...deck,asphalt);register(t,deck);
+   markings(w,s,len,mode,(o,width,color,l,r)=>strip(o-width/2,o+width/2,.099,color,l,r));
+   strip(H,-H,CLEAR,'#8f8c84');
+   // Seen from above only where the land over the tunnel is thin.
+   strip(-H-.6,H+.6,CLEAR+.5,'#a5a299');
+   for(const q of [-1,1]){
+    const o=q*H,e=[pt(0,o,-.2),pt(0,o,CLEAR),pt(1,o,CLEAR),pt(1,o,-.2)];
+    g.quad(...(q>0?e:e.slice().reverse()),'#c3bfb3');
+    const k=[pt(0,o-q*.03,.1),pt(0,o-q*.03,1.1),pt(1,o-q*.03,1.1),pt(1,o-q*.03,.1)];
+    g.quad(...(q>0?k:k.slice().reverse()),'#8b8880');
+    if(Math.floor(s/12)!==Math.floor((s+len)/12)){const x=q*w*.27;g.quad(pt(.2,x+.3,CLEAR-.03),pt(.2,x-.3,CLEAR-.03),pt(.8,x-.3,CLEAR-.03),pt(.8,x+.3,CLEAR-.03),'#fff1cf',1.8)}
+    const p=pt(0,o+q*.15,0),r=pt(1,o+q*.15,0),c=addCol((p[0]+r[0])/2,(p[2]+r[2])/2,len/2,.15,Math.atan2(p[2]-r[2],r[0]-p[0]),'parapet');
+    c.y0=Math.min(a[1],b[1])-1;c.y1=Math.max(a[1],b[1])+CLEAR;t.colO.push(c)
+   }
+  }
+ }
+ // The land has one height per point, so its face stands across each mouth.
+ function open(t){
+  const holes=[];
+  for(let i=t.i-1;i<=t.i+1;i++)for(let j=t.j-1;j<=t.j+1;j++)for(const [a,b,w] of Survey.data.tiles[tkey(i,j)]?.bore||[]){
+   const H=w/2+.65,e=.02,p=(q,o,u)=>[q[0]+q[3]*o+(b[0]-a[0])*u,q[2]+q[4]*o+(b[2]-a[2])*u];
+   holes.push(Object.assign(Rails.quadHole([p(a,-H,-e),p(b,-H,e),p(b,H,e),p(a,H,-e)],Math.min(a[1],b[1])+.1,Math.max(a[1],b[1])+CLEAR),{all:true}))
+  }
+  t.group.traverse(m=>{if(m.isMesh&&/^(Street|Street surface|Curbs)/.test(m.name)){m.updateWorldMatrix(true,false);Metro.punch(m,holes)}})
  }
  // Is a highway ribbon within r of this point of tile t?
  function near(t,x,z,r){

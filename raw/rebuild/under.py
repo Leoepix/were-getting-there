@@ -1,0 +1,223 @@
+"""Open the ground under every elevated road.   python3 under.py [SCRATCH]
+
+The 4 m terrain grid was made from the air, so under a bridge or a viaduct it
+often keeps the bank it saw on both sides, and streets ran into a wall there.
+Three passes, all of them only ever lower the ground:
+ 1. Under a deck the ground carries on from the open land beside it, and from
+    the ground returns the survey has below the deck.
+ 2. A street that passes below a highway gets a gentle grade through, with
+    room for a truck. A highway drawn as an embankment there becomes a bridge.
+ 3. So does a ramp or road that runs below another road.
+Writes map/under/, read by js/geography.js. Nothing else in map/ is changed.
+Run it after grade.py. SCRATCH holds survey.npz (survey.py)."""
+import json,math,sys,zlib
+from pathlib import Path
+from collections import defaultdict
+import numpy as np,shapely as sh
+from scipy.sparse import coo_matrix
+from scipy.sparse.linalg import splu
+from graph import root,unpack,tunnels
+from grade import vine
+ROOM=4.75;SLOPE=.06
+class Land:
+ """The terrain grid by global index, with what this pass lowers."""
+ def __init__(s):s.t={};s.new={};s.pages={}
+ def tile(s,i,j):
+  if (i,j) not in s.t:
+   p=(i//8,j//8)
+   if p not in s.pages:
+    f=root/f'map/{p[0]}_{p[1]}.bin';s.pages[p]=unpack(f) if f.exists() else {}
+   v=s.pages[p].get(str(i*4096+j));s.t[i,j]=v['h'] if v and str(i*4096+j) not in VINE else None
+  return s.t[i,j]
+ def at(s,a,b):
+  if (a,b) in s.new:return s.new[a,b]
+  h=s.tile(a//32,b//32);return None if h is None else h[a%32+33*(b%32)]/100
+ def y(s,x,z):
+  u,v=x/4,z/4;a,b=math.floor(u),math.floor(v);u-=a;v-=b
+  q=[s.at(a,b),s.at(a+1,b),s.at(a,b+1),s.at(a+1,b+1)]
+  if None in q:return None
+  return q[0]*(1-u-v)+q[1]*u+q[2]*v if u+v<=1 else q[3]*(u+v-1)+q[1]*(1-v)+q[2]*(1-u)
+ def lower(s,a,b,y):
+  h=s.at(a,b)
+  if h is not None and y<h-.02:s.new[a,b]=y;return True
+VINE=vine()
+hand=lambda x,z:-1790<x<-1000 and -1240<z<200
+def tunnel_pieces():
+ """The inside of each covered stretch of highway, from mouth to mouth:
+ [centre, height, unit normal to the right] at both ends of 4 m pieces."""
+ M=[m for k in json.load(open(root/'map/transit/index.json')) for t in unpack(root/f'map/transit/{k}.bin').values() for m in t.get('mouth',[])];out=[]
+ for l,w,mode in tunnels()[0]:
+  e=[min(M,key=lambda m:math.dist((m[0],m[2]),p)) for p in(l[0],l[-1])]
+  if any(math.dist((m[0],m[2]),p)>4.5 for m,p in zip(e,(l[0],l[-1]))):continue
+  p=np.array(l);d=[np.array([m[0],m[2]])-q for m,q in zip(e,(p[0],p[-1]))];s=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))];f=s/s[-1]
+  p=p+d[0]*(1-f[:,None])+d[1]*f[:,None];y=e[0][1]+(e[1][1]-e[0][1])*f;t=np.gradient(p,axis=0)
+  t[0]=e[0][3:5];t[-1]=[-v for v in e[1][3:5]];t/=np.hypot(*t.T)[:,None];w=max(e[0][5],e[1][5])
+  for i in range(len(p)-1):
+   a,b=[[*map(lambda v:round(float(v),3),(p[k][0],y[k],p[k][1],-t[k][1],t[k][0]))] for k in(i,i+1)];m=(p[i]+p[i+1])/2
+   out.append(((math.floor(m[0]/128),math.floor(m[1]/128)),[a,b,w,round(float(s[i]),2),mode]))
+ return out
+def main(scratch):
+ L=Land();R=[]
+ for k in json.load(open(root/'map/transit/index.json')):
+  for t in unpack(root/f'map/transit/{k}.bin').values():
+   R+=[s for s in t['way'] if s[3] and len(s)>8 and s[7]!='span']
+ n=len(R);E=np.array([[*s[8][0][:4],*s[8][1][:4]] for s in R]);ya=np.array([s[0][1] for s in R]);yb=np.array([s[1][1] for s in R])
+ quad=sh.convex_hull(sh.multipoints(E.reshape(n,4,2)));A=np.array([[s[0][0],s[0][2]] for s in R]);B=np.array([[s[1][0],s[1][2]] for s in R])
+ deck=np.array([not s[7] for s in R]);tree=sh.STRtree(quad)
+ def level(i,p):
+  d=B[i]-A[i];return ya[i]+(yb[i]-ya[i])*min(1,max(0,((p-A[i])@d)/((d@d) or 1)))
+ own=np.array([hand(*p) for p in A])
+ # ---- 1. under the decks
+ net=unpack(root/'map/network.bin')['street'];busy=set()
+ lines=[(r[0],np.array(r[6])) for r in net if r[5] not in('EXPY','RAMP') and len(r[6])>1]
+ for _,p in lines:
+  for x,z in sh.get_coordinates(sh.LineString(p).segmentize(3)):busy|={(math.floor(x/4)+u,math.floor(z/4)+v) for u in(0,1) for v in(0,1)}
+ cover=defaultdict(lambda:1e9);solid=set()
+ for i in range(n):
+  q=quad[i].buffer(5.5 if deck[i] else 1);x,z,X,Z=q.bounds;pts=[(a,b) for a in range(math.ceil(x/4),math.floor(X/4)+1) for b in range(math.ceil(z/4),math.floor(Z/4)+1)]
+  if not pts:continue
+  P=np.array(pts)*4.;ok=sh.contains_xy(q,P[:,0],P[:,1])
+  if deck[i]:
+   # Beside a deck, not past its end, and never a street that lies there.
+   d=(B[i]-A[i])/(math.dist(A[i],B[i]) or 1);f=(P-A[i])@d;ok&=(f>-.5)&(f<math.dist(A[i],B[i])+.5)
+   inn=sh.contains_xy(quad[i],P[:,0],P[:,1]);ok&=inn|np.array([p not in busy for p in pts])
+  for c,p in zip(np.array(pts)[ok],P[ok]):
+   c=tuple(map(int,c))
+   if deck[i]:cover[c]=min(cover[c],level(i,p))
+   else:solid.add(c)
+ grid=[c for c in cover if c not in solid and L.at(*c) is not None and not hand(c[0]*4,c[1]*4) and L.at(*c)>.4]
+ idx={c:k for k,c in enumerate(grid)};pin={}
+ rows=np.load(scratch/'survey.npz')['rows']
+ for r in rows[(rows[:,3]>=4)&(rows[:,5]>=4)&(rows[:,2]-rows[:,4]>3.5)]:
+  c=round(r[0]/4),round(r[1]/4)
+  if c in idx:pin[c]=min(pin.get(c,1e9),r[4])
+ I=[];J=[];V=[];rhs=np.zeros(len(grid));diag=np.full(len(grid),1e-6)
+ for c,k in idx.items():
+  rhs[k]+=1e-6*L.at(*c)
+  if c in pin:diag[k]+=3;rhs[k]+=3*pin[c]
+  for d in((1,0),(-1,0),(0,1),(0,-1)):
+   e=c[0]+d[0],c[1]+d[1];h=L.at(*e)
+   if h is None:continue
+   diag[k]+=1
+   if e in idx:I.append(k);J.append(idx[e]);V.append(-1)
+   else:rhs[k]+=h
+ m=len(grid);sol=splu((coo_matrix((V,(I,J)),shape=(m,m))+coo_matrix((diag,(range(m),range(m))),shape=(m,m))).tocsc()).solve(rhs)
+ low=sum(bool(L.lower(*c,float(max(.3,sol[k])))) for c,k in idx.items())
+ print('under decks:',m,'points,',low,'lowered,',len(pin),'seen by the survey',flush=True)
+ # ---- 2. streets
+ cls={}
+ for p in (root/'map').glob('*_*.bin'):
+  for t in unpack(p).values():
+   for s in t['s']:cls[s[2]]=s[0]
+ WIDE=[14,14,12,9,6.8,4.5];wide=sh.STRtree(quad);openset=set();count=0;shallow=[]
+ def through(P,half,above,cap,margin=2.6):
+  """P: points every metre [x,z]; above: mask under a road; cap: highest allowed."""
+  y=np.array([v if (v:=L.y(*p)) is not None else np.nan for p in P])
+  if np.isnan(y).all():return None
+  y=np.where(np.isnan(y),np.nanmedian(y),y);s=np.arange(len(P));k=np.abs(s[:,None]-s[None])*SLOPE
+  goal=np.minimum(y,cap);g=(goal[None]+k).min(1)
+  d=np.where(above[None],np.abs(s[:,None]-s[None]),1e9).min(1);w=np.clip((38-d)/22,0,1);w=w*w*(3-2*w)
+  g=np.minimum(y-(y-g)*w,y);return y,g,w
+ def carve(P,g,half,w,margin):
+  T=np.gradient(P,axis=0);T/=np.maximum(1e-9,np.hypot(*T.T))[:,None];best={}
+  r=half+margin+3.2;R2=r+12
+  use=np.flatnonzero(w>0)
+  if not len(use):return
+  a0,b0=np.floor((P[use].min(0)-R2)/4).astype(int);a1,b1=np.ceil((P[use].max(0)+R2)/4).astype(int)
+  for a in range(a0,a1+1):
+   for b in range(b0,b1+1):
+    dd=np.hypot(P[use,0]-a*4,P[use,1]-b*4);q=int(dd.argmin());d=dd[q]
+    if d>R2 or hand(a*4,b*4):continue
+    c=(a,b)
+    if d>r and c not in cover and (c in solid or c in busy):continue
+    L.lower(a,b,float(g[use[q]]-.02+max(0,d-r)*.75))
+ ends=defaultdict(list)
+ for q,(f,p) in enumerate(lines):
+  for e in(0,-1):ends[tuple(np.round(p[e],1))].append((q,e))
+ def reach(q,e,far):
+  """Carry a street on into the next one, for its grade."""
+  out=[];p=lines[q][1];seen={q}
+  while far>0:
+   k=tuple(np.round(p[e],1));u=p[e]-p[1 if e==0 else -2];u=u/np.hypot(*u);best=(.8,None)
+   for q2,e2 in ends[k]:
+    if q2 in seen:continue
+    p2=lines[q2][1];v=p2[1]-p2[0] if e2==0 else p2[-2]-p2[-1];c=u@v/np.hypot(*v)
+    if c>best[0]:best=(c,(q2,e2))
+   if best[1] is None:break
+   q2,e2=best[1];seen.add(q2);p2=lines[q2][1];t=p2[1:] if e2==0 else p2[-2::-1];out+=list(t);far-=np.hypot(*np.diff(p2,axis=0).T).sum();p=p2;e=-1 if e2==0 else 0
+  return out
+ jobs=[]
+ hit=wide.query([sh.LineString(p) for _,p in lines],predicate='intersects');by=defaultdict(list)
+ for q,i in zip(*hit):by[int(q)].append(int(i))
+ for q,over in by.items():
+  f,p=lines[q];before=reach(q,0,70)[::-1];after=reach(q,-1,70)
+  full=sh.LineString([*map(tuple,before),*map(tuple,p),*map(tuple,after)]);P=sh.get_coordinates(sh.line_interpolate_point(full,np.arange(0,full.length,1.)))
+  if len(P)<4:continue
+  half=WIDE[min(5,cls.get(f,5))]/2;cand=set(map(int,wide.query(full,predicate='intersects')));jobs.append((f,P,half,cand))
+ def crossing(P,half,cand,extra=()):
+  cap=np.full(len(P),1e9);mask=np.zeros(len(P),bool);who=[]
+  if not cand:return cap,mask,who
+  base=np.array([v if (v:=L.y(*p)) is not None else np.nan for p in P])
+  if np.isnan(base).all():return cap,mask,who
+  s=np.arange(len(P));env=np.nanmin(np.where(np.isnan(base),np.inf,base)[None]+np.abs(s[:,None]-s[None])*SLOPE,1)
+  for i in cand:
+   q=sh.buffer(quad[i],half*.8);m=sh.contains_xy(q,P[:,0],P[:,1])
+   if not m.any():continue
+   k=np.flatnonzero(m);h=level(i,P[k[len(k)//2]])
+   # Level with the street: a junction, not a crossing.
+   if h-env[k].min()<3.3:continue
+   mask|=m;cap[m]=np.minimum(cap[m],h-(.51+ROOM-.35 if True else 0));who.append(i)
+  return cap,mask,who
+ for f,P,half,cand in jobs:
+  cap,mask,who=crossing(P,half,cand)
+  if not who or all(own[i] for i in who):continue
+  v=through(P,half,mask,cap)
+  if v is None:continue
+  y,g,w=v;count+=1;carve(P,g,half,w,2.6)
+  strip=sh.LineString(P).buffer(half+2.4)
+  for i in wide.query(strip,predicate='intersects'):
+   if deck[i] or own[i]:continue
+   k=np.hypot(*(P-(A[i]+B[i])/2).T).argmin()
+   if level(i,P[k])-g[k]>3.2:openset.add(int(i))
+ print('streets through:',count,'embankment pieces opened:',len(openset),flush=True)
+ # ---- 3. roads below roads
+ a,b=tree.query(quad,predicate='intersects');n3=0
+ mid=(A+B)/2;ym=(ya+yb)/2
+ for i,j in zip(a,b):
+  if ym[j]-ym[i]<3.3 or own[i] or own[j]:continue
+  # i runs below j
+  if not deck[j]:openset.add(int(j))
+  w=math.dist(E[i][:2],E[i][2:4])/2
+  q=quad[i].buffer(4.6);x,z,X,Z=q.bounds
+  for u in range(math.ceil(x/4),math.floor(X/4)+1):
+   for v in range(math.ceil(z/4),math.floor(Z/4)+1):
+    if sh.contains_xy(q,u*4.,v*4.):n3+=bool(L.lower(u,v,float(level(i,np.array([u*4.,v*4.])))-.08))
+ print('ground lowered on roads below roads:',n3,'pieces opened in all:',len(openset),flush=True)
+ bores=tunnel_pieces();print('tunnel pieces',len(bores))
+ # Close single pieces left standing between two openings.
+ node=defaultdict(list)
+ for i in range(n):
+  node[tuple(np.round(A[i],1))].append(i);node[tuple(np.round(B[i],1))].append(i)
+ for _ in range(2):
+  add=set()
+  for i in range(n):
+   if deck[i] or i in openset or own[i]:continue
+   if all(any(k!=i and (deck[k] or k in openset) for k in node[tuple(np.round(p[i],1))]) for p in(A,B)):add.add(i)
+  openset|=add
+ # ---- pages
+ out=defaultdict(lambda:dict(h=[],open=[],bore=[]))
+ for (a,b),y in L.new.items():
+  for i in {(a-1)//32,a//32}:
+   for j in {(b-1)//32,b//32}:
+    if L.tile(i,j) is not None:out[i,j]['h']+= [a-i*32+33*(b-j*32),round(y*100)]
+ for i in openset:
+  m=mid[i];out[math.floor(m[0]/128),math.floor(m[1]/128)]['open'].append([float(v) for v in(*A[i],*B[i])])
+ for c,p in bores:out[c]['bore'].append(p)
+ book=defaultdict(dict);size=0;dest=root/'map/under';dest.mkdir(exist_ok=True)
+ for f in dest.glob('*'):f.unlink()
+ for (i,j),v in out.items():book[i//8,j//8][str(i*4096+j)]={k:x for k,x in v.items() if x}
+ for (a,b),v in book.items():
+  c=zlib.compressobj(9,zlib.DEFLATED,-15);z=c.compress(json.dumps(v,separators=(',',':')).encode())+c.flush();(dest/f'{a}_{b}.bin').write_bytes(z);size+=len(z)
+ (dest/'index.json').write_text(json.dumps(sorted(f'{a}_{b}' for a,b in book)))
+ print('points lowered',len(L.new),'pages',len(book),size,'bytes')
+if __name__=='__main__':main(Path(sys.argv[1]).resolve())
