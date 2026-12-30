@@ -167,6 +167,10 @@ def entrances(st,fr,base,yb,mouths,want=4,reach=26,inside=True,ban=None):
   # Stay on the passage side of the stair's foot.
   way=hall.union(room).difference(sh.Polygon([a+n*9,a-n*9,a-n*9+t*9,a+n*9+t*9]));return big(way)
  def clear(way):
+  # It must really join the level it serves, wide enough to walk through.
+  if way.is_empty or way.intersection(base).area<.35:return False
+  core=base.union(way.buffer(.02)).buffer(-.5);mine=[q for q in polys(core) if q.intersects(way.buffer(-.5))]
+  if len(mine)!=1 or mine[0].area<min(12.,max(v.area for v in polys(base.buffer(-.5)))*.4):return False
   if ban is not None and way.intersects(ban):return False
   x,z=way.centroid.coords[0]
   pts=[p for p in way.segmentize(2.5).exterior.coords]
@@ -204,6 +208,36 @@ def entrances(st,fr,base,yb,mouths,want=4,reach=26,inside=True,ban=None):
     if r and clear(way:=passage(a,t)) and not any(way.intersects(foot(o[0],o[1],1.3)) or foot(a,r[0],1.3).intersects(o[3]) or np.hypot(*(o[0]-a))<14 for o in out) and not any(foot(a,r[0],1.3,.4).intersects(m) or way.intersects(m) for m in mouths):out.append((a,*r,way,(0,k)));w.taken.append(foot(a,r[0],1.35,.6));break
    if len(out)>2:break
  return out
+def straight(st,p,want):
+ """Stairs climb straight from the platform to the street."""
+ m=st.mode
+ q=np.array(p['poly'].exterior.coords);f2=Frame(p['poly'].centroid.coords[0],p['L'].t[len(p['L'].s)//2]);track=sh.LineString(p['L'].p).buffer(EDGE[m]-.02,cap_style='flat')
+ got=entrances(st,f2,p['poly'],st.y+p['up'],[],want=want,ban=track,inside=p['isl']);whole=p['poly'];used=[]
+ for a,b,g,way,_ in got:
+  f=foot(a,b);new=big(whole.union(way.buffer(.02,join_style='mitre')).difference(f))
+  if not new.buffer(-.3).intersects(way.buffer(-.4)) or new.area<whole.area-f.area-1:continue
+  whole=new;st.stair(a,b,st.y+p['up'],g,'s');p['wells'].append(f);used.append(f)
+ if not used:st.note.append('no way out')
+ finish(st,p,whole,used,st.y+p['up'],None)
+def mezzanine(st,fr,hall,use,mezz,top,want):
+ """One fare hall: floor, walls, flights down and street stairs up."""
+ wells=[foot(a,b) for _,a,b,_ in use];got=entrances(st,fr,hall,mezz,[q.buffer(.9) for q in wells],want=want)
+ whole=hall
+ for a,b,g,way,_ in got:whole=whole.union(way.buffer(.02,join_style='mitre'))
+ ups=[foot(a,b) for a,b,*_ in got];whole=big(whole.buffer(0));ceil=mezz+2.6
+ for a,b,g,way,_ in got:st.stair(a,b,mezz,g,'s')
+ if not got:st.note.append('no way out')
+ shell=whole;floor=whole
+ for q in wells+ups:floor=floor.difference(q)
+ st.flat(floor,mezz,'m');st.flat(shell.difference(sh.union_all(ups)) if ups else shell,ceil,'c')
+ mouth=[sh.LineString([a+n,a-n]).buffer(.06) for a,b,*_ in got for t in[(b-a)/np.hypot(*(b-a))] for n in[np.array([-t[1],t[0]])*HALF]]
+ # Outer walls, open where a street stair leaves; the sides of stairs rising inside.
+ edge=big(shell.difference(sh.union_all(ups)) if ups else shell).exterior
+ st.wall('t',edge.difference(sh.union_all(mouth)) if mouth else edge,mezz,2.6)
+ for (p,a,b,h0),q in zip(use,wells):
+  st.stair(a,b,h0,mezz,'i');p['wells'].append(q);t=(b-a)/np.hypot(*(b-a));n=np.array([-t[1],t[0]])*HALF
+  head=sh.LineString([b+n,b-n]).buffer(.06);st.wall('r',q.exterior.difference(head),mezz,1.05)
+  if mezz-top>.05:st.wall('w',q.exterior,top,mezz-top)
 def subway(st):
  """Mezzanine, stairs and entrances of an underground station."""
  w=st.w;m=st.mode;P=st.plats;c=np.mean([p['poly'].centroid.coords[0] for p in P],axis=0);L=P[0]['L'];i=int(((L.p-c)**2).sum(1).argmin());fr=Frame(c,L.t[i]);st.frame=fr
@@ -213,15 +247,7 @@ def subway(st):
  if direct and st.fact.get('mezz') is not None:mezz=top+.4;direct=False
  if direct:
   # Shallow: stairs climb straight from the platform to the street.
-  for p in P:
-   q=np.array(p['poly'].exterior.coords);f2=Frame(p['poly'].centroid.coords[0],p['L'].t[len(p['L'].s)//2]);track=sh.LineString(p['L'].p).buffer(EDGE[m]-.02,cap_style='flat')
-   got=entrances(st,f2,p['poly'],st.y+p['up'],[],want=2,ban=track,inside=p['isl']);whole=p['poly']
-   for a,b,g,way,_ in got:
-    whole=big(whole.union(way.buffer(.02,join_style='mitre')));f=st.stair(a,b,st.y+p['up'],g,'s')
-    if p['poly'].intersects(f):whole=whole.difference(f)
-    p['wells'].append(foot(a,b))
-   if not got:st.note.append('no way out')
-   finish(st,p,whole,[foot(a,b) for a,b,*_ in got],st.y+p['up'],None)
+  for p in P:straight(st,p,2)
   return
  st.mezz=mezz;rise=mezz-st.y;flights=[]
  long=min(p['b']-p['a'] for p in P);pos=[-1,1] if long<150 else [-3,-1,1,3]
@@ -245,29 +271,16 @@ def subway(st):
  hall=fr.box(a0,a1,min(v0,hv.min()-2.4),max(v1,hv.max()+2.4))
  for r,lo,hi in w.box:
   if lo<mezz+2.8 and hi>mezz-.3:hall=hall.difference(r.buffer(.8))
- cut=[sh.Point(w.P[j]).buffer(2.5,4) for j in w.tree.query_ball_point(c,110) if w.Y[j]-.3<mezz+2.8 and w.Y[j]+4.6>mezz-.3]
+ cut=[sh.Point(w.P[j]).buffer(2.5,4) for j in w.tree.query_ball_point(c,110) if w.Y[j]-.3<mezz+2.8 and w.Y[j]+4.4>mezz-.05]
  if cut:hall=hall.difference(sh.union_all(cut).buffer(1.6).buffer(-1.6))
- hall=big(hall);use=[f for f in flights if hall.buffer(.1).contains(sh.Point(f[2]))]
- if len(use)<len(flights):st.note.append(f'{len(flights)-len(use)} flights cut')
- wells=[foot(a,b) for _,a,b,_ in use];got=entrances(st,fr,hall,mezz,[q.buffer(.9) for q in wells])
- whole=hall
- for a,b,g,way,_ in got:whole=whole.union(way.buffer(.02,join_style='mitre'))
- ups=[foot(a,b) for a,b,*_ in got];whole=big(whole.buffer(0));ceil=mezz+2.6
- for a,b,g,way,_ in got:st.stair(a,b,mezz,g,'s')
- if not got:st.note.append('no way out')
- shell=whole;floor=whole
- for q in wells+ups:floor=floor.difference(q)
- st.flat(floor,mezz,'m');st.flat(shell.difference(sh.union_all(ups)) if ups else shell,ceil,'c')
- mouth=[sh.LineString([a+n,a-n]).buffer(.06) for a,b,*_ in got for t in[(b-a)/np.hypot(*(b-a))] for n in[np.array([-t[1],t[0]])*HALF]]
- # Outer walls, open where a street stair leaves; the sides of stairs rising inside.
- edge=big(shell.difference(sh.union_all(ups)) if ups else shell).exterior
- st.wall('t',edge.difference(sh.union_all(mouth)) if mouth else edge,mezz,2.6)
- for (p,a,b,h0),q in zip(use,wells):
-  st.stair(a,b,h0,mezz,'i');p['wells'].append(q);t=(b-a)/np.hypot(*(b-a));n=np.array([-t[1],t[0]])*HALF
-  head=sh.LineString([b+n,b-n]).buffer(.06);st.wall('r',q.exterior.difference(head),mezz,1.05)
-  if mezz-top>.05:st.wall('w',q.exterior,top,mezz-top)
- st.hall=whole;st.doors=got
- for p in P:finish(st,p,p['poly'],[],None,top)
+ # A tunnel through the mezzanine's level splits it: each side is its own hall with its own ways out.
+ parts=[(q,[f for f in flights if q.buffer(.1).contains(sh.Point(f[2]))]) for q in polys(hall)];parts=[v for v in parts if v[1] and v[0].area>30]
+ for hall,use in parts:mezzanine(st,fr,hall,use,mezz,top,4 if len(parts)<2 else 2)
+ done={id(f[0]) for _,u in parts for f in u}
+ if sum(len(u) for _,u in parts)<len(flights):st.note.append(f'{len(flights)-sum(len(u) for _,u in parts)} flights cut')
+ for p in P:
+  if id(p) in done:finish(st,p,p['poly'],[],None,top)
+  else:straight(st,p,2)
 def finish(st,p,poly,ups,y,top):
  """Floor, ceiling and walls of one platform below ground."""
  L=p['L'];e=EDGE[st.mode];up=p['up'];lid=CEIL[st.mode]

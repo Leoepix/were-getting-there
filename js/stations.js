@@ -53,7 +53,7 @@ const Stations=(()=>{
   }
   return best
  }
- const outside=(x,z,y)=>{const h=Rails.floor(x,z,y)??HighwayPhase.floor(x,z,y)??Rebuild.sample(x,z);return h!==null&&Math.abs(h-y)<.42?h:null};
+ const outside=(x,z,y)=>{const h=Rails.floor(x,z,y)??HighwayPhase.floor(x,z,y)??Rebuild.sample(x,z)??Outer.height(x,z);return h!==null&&Math.abs(h-y)<.42?h:null};
  const roomy=(x,z,y)=>[[.24,0],[-.24,0],[0,.24],[0,-.24]].every(([a,b])=>floor(x+a,z+b,y,.75)||outside(x+a,z+b,y)!==null);
  function move(dx,dz){
   if(!ready)return;
@@ -319,7 +319,7 @@ const Stations=(()=>{
    if(!c&&d<reach)todo.push([d,st]);else if(c&&d>reach+110){disposeTree(c.grp);c.col.forEach(rmCol);built.delete(st.id)}
   }
   todo.sort((a,b)=>a[0]-b[0]);
-  for(const [,st] of all?todo:todo.slice(0,1)){if(!Rebuild.tiles.has(tkey(Math.floor(st.c[0]/128),Math.floor(st.c[1]/128)))&&!all)continue;const c=build(st);c.grp.traverse(m=>{m.matrixAutoUpdate=false;m.updateMatrix()});root.add(c.grp);built.set(st.id,c)}
+  for(const [,st] of all?todo:todo.slice(0,1)){if(!(Rebuild.tiles.has(tkey(Math.floor(st.c[0]/128),Math.floor(st.c[1]/128)))||Outer.has(Math.floor(st.c[0]/128),Math.floor(st.c[1]/128)))&&!all)continue;const c=build(st);c.grp.traverse(m=>{m.matrixAutoUpdate=false;m.updateMatrix()});root.add(c.grp);built.set(st.id,c)}
  }
  function init(){root=new T.Group();root.name='Stations';W.scene.add(root)}
  function reset(){on=false}

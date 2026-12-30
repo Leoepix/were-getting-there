@@ -189,7 +189,8 @@ const Rebuild=(()=>{
   if(!Metro.ride)for(const go of[Trains,Stations]){const r=go===Stations&&Metro.on?undefined:go.move(dx,dz);if(r!==undefined){if(r)Metro.reset();return r}}
   const el=Metro.move(dx,dz);if(el!==undefined)return el;
   const q={x:P.x+dx,z:P.z+dz,y:P.y+.5};
-  if(!Survey.at(q.x,q.z))return false;
+  // Camden is land past the surveyed city that trains still stop in.
+  const far=!Survey.at(q.x,q.z);if(far&&!(q.x>3150&&Stations.list.some(s=>s.c[0]>3000&&Math.hypot(s.c[0]-q.x,s.c[1]-q.z)<170)))return false;
   collide(q,.32);
   const portal=q.x<=-1094||q.x>=822||(Math.abs(q.x+996)<2&&Math.abs(q.z+829)<4);
   const low=level||portal?sample(q.x,q.z,1):null;
@@ -197,7 +198,7 @@ const Rebuild=(()=>{
   if(level&&!below&&!portal)return false;
   const deck=below?low:Rails.floor(q.x,q.z,P.y)??East.floor(q.x,q.z,P.y)??West.floor(q.x,q.z,P.y)??HighwayPhase.floor(q.x,q.z,P.y);
   if(deck==null&&inRiver(q.x,q.z))return false;
-  const ground=deck??sample(q.x,q.z);
+  const ground=deck??sample(q.x,q.z)??(far?Outer.height(q.x,q.z):null);
   const h=deck==null&&ground!==null&&Survey.at(q.x,q.z)?.banks?quay(q.x,q.z,ground):ground;
   if(h===null||Math.abs(h-P.y)>.42)return false;
   level=below?1:0;

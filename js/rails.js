@@ -5,7 +5,7 @@
 const Rails=(()=>{
  const T=T3,GROUND=0,BRIDGE=1,STREET=2,SHELL=3,CUT=4,WALL=1.95,CEIL={S:4.35,T:4.35,R:4.9};
  let D,ready=false,root,lit,bed,tubeBed,omit,trim;
- const open=new Map(),tubes=new Map(),piers=new Map(),poles=new Map(),cuts=new Map(),built=new Map();
+ const open=new Map(),tubes=new Map(),piers=new Map(),poles=new Map(),cuts=new Map(),built=new Map(),beyond=new Map();
  const key=(x,z)=>tkey(Math.floor(x/128),Math.floor(z/128));
  const put=(m,k,v)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(v)};
  async function load(){
@@ -206,8 +206,8 @@ const Rails=(()=>{
   }
   return out.concat(typeof Stations==='undefined'?[]:Stations.holes(t))
  }
- function clip(t){
-  if(!ready)return;const H=holes(t);if(!H.length)return;
+ function clip(t,cells){
+  if(!ready)return;const H=cells?cells.flatMap(([i,j])=>holes({i,j})):holes(t);if(!H.length)return;
   const list=[];t.group.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&m.geometry.attributes.position&&!m.name.startsWith('Railway')&&!m.name.startsWith('Station'))list.push(m)});
   for(const m of list){m.updateWorldMatrix(true,false);Metro.punch(m,H)}
  }
@@ -243,6 +243,9 @@ const Rails=(()=>{
   for(let a=-3;a<4;a++)for(let b=-3;b<4;b++){const k=tkey(i+a,j+b),d=Math.hypot(a,b);if(d<3.2&&tubes.has(k)&&!built.has(k))todo.push([d,k])}
   todo.sort((a,b)=>a[0]-b[0]);
   for(const [,k] of all?todo:todo.slice(0,1)){const c=tube(k);c.grp.traverse(m=>{m.matrixAutoUpdate=false;m.updateMatrix()});c.i=Math.floor((k+2048)/4096);c.j=k-c.i*4096;root.add(c.grp);built.set(k,c)}
+  // Across the river there are no city tiles for the tracks to belong to.
+  for(let a=-4;a<5;a++)for(let b=-4;b<5;b++){const k=tkey(i+a,j+b);if(Math.hypot(a,b)<4.4&&open.has(k)&&!beyond.has(k)&&Outer.has(i+a,j+b)&&!Survey.at((i+a+.5)*128,(j+b+.5)*128)){const t={i:i+a,j:j+b,colO:[],group:new T.Group()};build(t);W.city.add(t.group);beyond.set(k,t);if(!all)break}}
+  for(const [k,t] of beyond)if(Math.hypot(t.i-i,t.j-j)>5.3){disposeTree(t.group);t.colO.forEach(rmCol);beyond.delete(k)}
   for(const [k,c] of built)if(Math.hypot(c.i-i,c.j-j)>4.6){disposeTree(c.grp);built.delete(k)}
  }
  /** Is a point inside a tunnel tube? Used to decide whether the city can be hidden. */

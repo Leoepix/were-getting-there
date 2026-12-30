@@ -133,6 +133,6 @@ def main(scratch):
    after=lambda s:s[[k for k,v in enumerate(s) if v[0]=='Suburban Station'][0]+1:]
    H=[upto(ino)+after(bos),upto(bis)+after(ouo)]
   else:there,back,H=cut(ins,SUB,True),cut(ous,SUB,False),[ino,ouo]
-  service(a+('-'+b if b else ''),' / '.join(feed[k].get('n',k) if isinstance(feed[k].get('n',k),str) else k for k in(a,b) if k),'R','R',[there,back],H,head=1200,cars=4 if a!='CYN' else 2,to=[H[0][-1][0],H[1][-1][0]])
+  service(a+('-'+b if b else ''),' / '.join(feed[k].get('n',k) if isinstance(feed[k].get('n',k),str) else k for k in(a,b) if k),'R','R',[there,back],H,head=1200,cars=3 if a!='CYN' else 2,to=[H[0][-1][0],H[1][-1][0]])
  json.dump(out,open(scratch/'services.json','w'),default=int)
 if __name__=='__main__':main(Path(sys.argv[1]).resolve())

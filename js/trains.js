@@ -127,7 +127,7 @@ const Trains=(()=>{
  }
  function land(x,z,y){
   const f=Stations.floor(x,z,y,1.45);if(f)return f;
-  const h=Rails.floor(x,z,y)??HighwayPhase.floor(x,z,y)??Rebuild.sample(x,z);return h!==null&&h!==undefined&&y-h<1.7&&h-y<.5?{y:h}:null
+  const h=Rails.floor(x,z,y)??HighwayPhase.floor(x,z,y)??Rebuild.sample(x,z)??Outer.height(x,z);return h!==null&&h!==undefined&&y-h<1.7&&h-y<.5?{y:h}:null
  }
  function walk(w,u){
   const s=ride.q.spec,cab=ride.i===0||ride.i===ride.q.cars-1,f=s.L/2-.45,front=ride.i===0?s.L/2-2.1:f,back=ride.i===ride.q.cars-1&&(ride.q.cars>1||s.rear)?s.L/2-1.7:f;
