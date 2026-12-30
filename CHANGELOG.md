@@ -4,6 +4,10 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- What you eat matters. Menus show low fiber, some fiber or fiber-rich. Too many cheesesteaks and pretzels in a row and you're backed up: slower on foot, and food heals less.
+- Five Keep It Movin’ Pharmacies (green + on the map) sell glycerin suppositories, a lemon laxative drink, milk of magnesia, laxative tablets, stool softener, fiber powder and prune juice. Some work right away, some take a while, and the tablets work while you sleep.
+- The new Stomach app on your phone shows your fiber, what's in your bag and the way to a pharmacy. New fiber-rich food: fruit salad at the food trucks, bean salad at Jawn Mart, and a snack rack in every pharmacy. Turn it all off in Pause if you'd rather not.
+
 - Lite uses a faster edge smoothing pass. Street directions now calculate across frames to keep the map responsive.
 - Find more rowhouses along short blocks, stoops and fire escapes, rooftop equipment, rear wings and produce stands. Crossings now have breaks in the curb.
 
