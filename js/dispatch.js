@@ -32,7 +32,7 @@ const Dispatch = {
     return max;
   },
   senses(u,P,foot,dt) {
-    const range=foot?34:46, half=foot ? .84 : .65;
+    const range=(foot?34:46)*Panic.sight(), half=foot ? .84 : .65;
     // Cache the visible fan at 7 Hz. Always check the exact ray for narrow obstacles.
     u.refresh=(u.refresh||0)-dt;
     if(u.refresh<=0 || !u.fan) {

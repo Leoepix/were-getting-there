@@ -3,9 +3,9 @@
    Attack one of them and they all turn on you: turn() hands them over to Heat and Law. */
 'use strict';
 const Posse = {
-  cars: [], men: [], wait: 0, want: 0, si: 0,
+  SHOOT: 10, /* more victims than this, and they open fire */ cars: [], men: [], wait: 0, want: 0, si: 0,
   /* somebody rang: one car, two for a spree */
-  call(e) { if (!sb().cops) return; if (!this.want) this.wait = rnd(2.5, 5); this.want = Math.max(this.want, e.n > 1 || e.left > 1 ? 2 : 1); },
+  call(e) { if (!sb().cops) return; if (!this.want) this.wait = e.big ? rnd(12, 18) : rnd(2.5, 5); this.want = Math.max(this.want, e.n > 1 || e.left > 1 ? 2 : 1); },
   /* the nearest officer or police car on the job */
   close(q) { let b = null, l = 1e9; for (const o of [...this.men, ...this.cars]) { if (o.bye || o.dead || o.men) continue; const d = Math.hypot(o.x - q.x, o.z - q.z); if (d < l) { l = d; b = o; } } return b; },
   near(q) { const o = this.close(q); return o ? Math.hypot(o.x - q.x, o.z - q.z) : 1e9; },
@@ -14,16 +14,16 @@ const Posse = {
     const e = Knife.e && !Knife.e.over ? Knife.e : null, p = e && e.a, q = p && Knife.where(p);
     if (!e) this.want = this.wait = 0;
     else if (this.want && e.phase !== 'held' && (this.wait -= dt) <= 0) {
-      if (this.cars.length < this.want) { const n = this.cars.length; Heat.spawn(P, q, this.cars); this.wait = this.cars.length > n ? 5 : 1; } else this.wait = 0;
+      if (this.cars.filter(c => !c.bye).length < this.want) { const n = this.cars.length; Heat.spawn(P, q, this.cars); this.wait = this.cars.length > n ? 5 : 1; } else this.wait = 0;
     }
     if ([...this.cars].some(c => c.fuse > 0)) { this.turn(); return; }
     let loud = 1e9;
     for (const c of [...this.cars]) {
       const d = Math.hypot(c.x - P.x, c.z - P.z), crew = this.men.some(o => o.patrol === c);
       if (!c.bye && !c.halt && !e || c.men && !crew) { c.bye = 1; c.men = 0; }
-      if (c.bye) { c.ft = (c.ft || 0) + dt; if (d > 90 || c.ft > 30 || c.ft > 5 && !inView(c.x, c.z)) { this.scrap(c); continue; } }
+      if (c.bye) { c.ft = (c.ft || 0) + dt; if (this.away(c, d)) { this.scrap(c); continue; } }
       let to = q, go = 0;
-      if (c.bye) { to = this.off(c); go = 9; }
+      if (c.bye) { to = this.off(c); go = 11; }
       else if (c.halt || !e) { to = { x: c.x + Math.sin(c.a) * 9, z: c.z + Math.cos(c.a) * 9 }; if (!c.men && Math.abs(c.v) < 1.2) { c.men = 1; Law.out.call({ a: this.men, mesh: Law.mesh }, c, 2); if (d < 45) Dispatch.shout('Police! Stop running!'); } }
       else {
         const far = Math.hypot(c.x - q.x, c.z - q.z); if ((c.rt = (c.rt || 0) - dt) <= 0) { c.rt = .5; c.goal = Heat.route(c, q); } to = c.goal; go = Math.min(14, Math.max(4, (far - 6) * 1.4)); loud = Math.min(loud, d);
@@ -43,11 +43,23 @@ const Posse = {
       return;
     }
     if (e) {
+      if (this.shoot(o, e, q, dt)) return;
       const d = this.walk(o, q, 6.5, dt, 1); if (d < 1.5 && Math.abs(q.y - o.y) < 1.6) this.arrest(e, o); return;
     }
     /* nobody left to chase: back to the car */
     o.ft = (o.ft || 0) + dt; const d = home ? this.walk(o, c, 2.8, dt) : this.walk(o, { x: o.x + Math.sin(o.a) * 5, z: o.z + Math.cos(o.a) * 5 }, 1.6, dt);
     if (home && d < 2.4 || Math.hypot(o.x - P.x, o.z - P.z) > 100 || o.ft > (home ? 45 : 12) || o.ft > 14 && !inView(o.x, o.z)) this.drop(o);
+  },
+  /* Somebody who has killed that many gets no more warnings: they stop, aim and fire until the knife is on the ground. Then it is cuffs like for anybody else. */
+  shoot(o, e, q, dt) {
+    const p = e.a, d = Math.hypot(q.x - o.x, q.z - o.z); o.cd -= dt; if (e.n <= this.SHOOT || p.rag || p.out || d > 24 || d < 1.5 || Math.abs(q.y - o.y) > 3 || !Heat.see(o.x, o.z, q.x, q.z)) return false;
+    if (!e.told2) { e.told2 = 1; Dispatch.shout('Drop the knife! Drop it!'); }
+    o.a += angDiff(o.a, Math.atan2(q.x - o.x, q.z - o.z)) * Math.min(1, dt * 9); o.v = damp(o.v || 0, 0, 10, dt); o.y = damp(o.y, groundY(o.x, o.z, o.y + .5), 14, dt); o.m.position.set(o.x, o.y + .03, o.z); o.m.rotation.y = o.a; o.m.userData.walk(0, 1);
+    if (o.cd > 0 || Math.abs(angDiff(o.a, Math.atan2(q.x - o.x, q.z - o.z))) > .15) return true; o.cd = rnd(.6, 1.1);
+    const from = V3(o.x + Math.sin(o.a) * .6, o.y + 1.38, o.z + Math.cos(o.a) * .6), D = V3(q.x, q.y + 1.15, q.z).sub(from).normalize(), hit = Math.random() < clamp(1 - d / 36, .3, .8); if (!hit) { D.x += rnd(-.07, .07); D.z += rnd(-.07, .07); }
+    Law.tracer(from, D, hit ? d : d + 12); if (Math.hypot(o.x - Game.P.x, o.z - Game.P.z) < 80) Arms.noise(o.gun); if (!hit) return true;
+    Impact.hit(p.x, p.y, p.z, 'legs', 50, D); if ((e.shot = (e.shot || 0) + 1) < 3) return true;
+    Knife.release(e); e.phase = 'run'; e.left = 0; e.big = false; p.run = 3; Folk.fall(p, D, 4, 0); return true;
   },
   arrest(e, o) {
     const p = e.a, b = p.rag; if (b) { const q = b.P[0]; p.rag = null; Object.assign(p, { x: q.x, z: q.z, y: groundY(q.x, q.z, q.y), h: -1, gv: 0 }); Phys.gone(b); }
@@ -72,8 +84,21 @@ const Posse = {
     const v = Math.hypot(n.x - o.x, n.z - o.z) / Math.max(dt, .001); o.x = n.x; o.z = n.z; o.y = damp(o.y, groundY(o.x, o.z, o.y + .5), 14, dt); o.a += angDiff(o.a, a) * Math.min(1, dt * 9); o.v = damp(o.v || 0, v, 8, dt);
     o.m.position.set(o.x, o.y + .03, o.z); o.m.rotation.y = o.a; o.m.userData.walk(clamp(o.v / 3.2, 0, 1.5)); return d;
   },
-  /* where a car that is done drives: on down its street, on the right */
-  off(c) { const f = roadAt(c.x, c.z, 12); if (f) { const { r, s } = f, d = Math.cos(r.ang(s) - c.a) < 0 ? -1 : 1, t = s + d * 12; if (t > 0 && t < r.len) return r.pos(t, oneWay(r) ? 0 : d * Math.min(2, r.w * .5)); } return { x: c.x + Math.sin(c.a) * 10, z: c.z + Math.cos(c.a) * 10 }; },
+  /* where a car that is done drives: on along the streets, on the right, from one to the next. The point it steers for runs ahead of it. */
+  off(c) {
+    let g = c.go; const x = c.x + Math.sin(c.a) * 10, z = c.z + Math.cos(c.a) * 10;
+    if (!g) { const f = roadAt(c.x, c.z, 14); if (!f || !f.r.c) return { x, z }; g = c.go = { r: f.r, s: f.s, d: oneWay(f.r) || (Math.cos(f.r.ang(f.s) - c.a) < 0 ? -1 : 1) }; }
+    const at = () => g.r.pos(clamp(g.s, 0, g.r.len), oneWay(g.r) ? 0 : g.d * Math.min(2, g.r.w * .5)); let p = at();
+    for (let k = 0; k < 8 && Math.hypot(p.x - c.x, p.z - c.z) < 9; k++) { g.s += g.d * 2; if (g.s < 0 || g.s > g.r.len) { g.s = clamp(g.s, 0, g.r.len); if (!carryOn(g, 20, r => r.c > 0 && r.c < 6)) { c.go = null; c.lost = (c.lost || 0) + 1; return { x, z }; } } p = at(); }
+    if (Math.hypot(p.x - c.x, p.z - c.z) > 26) c.go = null; return p;
+  },
+  /* It drives until nobody could see it any more, as far as other cars are drawn. One that got stuck somewhere goes once nobody looks. */
+  away: (c, d) => d > 235 || d > 130 && !inView(c.x, c.z) || c.ft > 60 && d > 40 && !inView(c.x, c.z),
+  /* for the maps: red whoever is stabbing people, blue the police */
+  dots() {
+    const L = [], cop = o => { if (!o.dead) L.push({ x: o.x, z: o.z, c: '#2f8bff', r: o.m?.userData.gun ? 4 : 6 }); }; for (const c of [...this.cars, ...Heat.cops]) cop(c); for (const o of [...this.men, ...Law.a]) cop(o);
+    const e = Knife.e; if (e && !e.over && e.phase !== 'held') { const q = Knife.where(e.a); L.push({ x: q.x, z: q.z, c: '#ff2a3c', r: 7, edge: 1 }); } return L;
+  },
   scrap(c) { const i = this.cars.indexOf(c); if (i >= 0) this.cars.splice(i, 1); disposeTree(c.m); },
   drop(o) { const i = this.men.indexOf(o); if (i >= 0) this.men.splice(i, 1); disposeTree(o.m); },
   wipe() { if (!this.cars.length && !this.men.length) return; for (const o of [...this.men]) this.drop(o); for (const c of [...this.cars]) this.scrap(c); this.want = this.wait = 0; },

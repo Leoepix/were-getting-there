@@ -43,9 +43,9 @@ const Hit = {
     const k = h.kind; if (k === 'ped') Folk.hurt(h.q, dmg * h.m, d, 3 + dmg * .05, h.part); else if (k === 'cop') Law.hurt(h.q, dmg * h.m, d, h.part); else if (k === 'prop') Sand.hurt(h.q, dmg, d); else { this.spark(h.T, h.t, d); this.car(h, dmg * av, d); }
   },
   spark(T, t, d) { const p = W.cam.getWorldPosition(V3()); p.set(p.x + d.x * t, p.y + d.y * t, p.z + d.z * t); FX8.emit(5, p, { c: '#ffd27a', sp: 3, life: .3, s: .04, g: 9 }); Snd.play('hit'); },
-  /* cars: the cabin hits the driver, wheels slow it down, the body burns in the end */
+  /* Cars: wheels slow it down, the body burns in the end. Nobody sits inside: whoever drove one shows up when it is taken (Steal.run). */
   car(h, dmg, d) {
-    const c = h.q; if (h.part === 'cabin' && dmg < 400) { c.drv = (c.drv === undefined ? 60 : c.drv) - dmg; if (c.drv <= 0 && !c.dead) { c.dead = 1; if (h.kind === 'cruiser') { if (!h.remote) Law.killed(); } else { Snd.play('honk'); if (!h.remote) Law.crime(1, 'Somebody shot a driver'); } } }
+    const c = h.q;
     if (h.part === 'wheel') c.flat = Math.min(3, (c.flat || 0) + 1); c.hp = (c.hp === undefined ? 100 : c.hp) - dmg * (h.part === 'body' ? .55 : .25); if (c.hp <= 0 && !c.fuse) { c.fuse = .9; c.remoteFuse = !!h.remote; } if (h.remote) return; if (h.kind === 'cruiser') Law.crime(Math.max(0, 2 - Heat.n), 'You shot at the police'); else Law.crime(Heat.n ? 0 : 1, 'Shots fired');
   },
   /* fists, hoagie or bat against anybody in front of you */

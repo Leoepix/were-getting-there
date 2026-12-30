@@ -12,14 +12,16 @@ function setup(){
     const car=(x,z,a,o)=>({r:{},x,y:0,z,a,v:0,L6:0,...o});`,c);
   return q=>vm.runInContext(q,c);
 }
-test('a stuck bus waits 35 seconds to a minute, and a red light does not count',()=>{
+test('the laser ticker runs to 30 seconds, and neither a metre forward nor another car sets it back',()=>{
   const run=setup();
-  run('const T=bus(0,0,0);T.by={car:car(0,10,0)};let shot=0,t=0;BusForce.fire=()=>{shot=shot||t};for(;t<200&&!shot;t+=.1)BusForce.patience(T,.1)');
-  assert(run('shot')>=35&&run('shot')<=61,'fired at '+run('shot'));
-  run('red=true;const Q=bus(0,0,0);Q.by={car:car(0,10,0,{atRed:true})};shot=0;for(t=0;t<400;t+=.1)BusForce.patience(Q,.1)');
-  assert.equal(run('shot'),0,'a queue at its own red light is left alone');
-  run('red=false;for(t=0;t<400;t+=.5){Q.car.root.position.z+=1;Q.by.car.z+=1;BusForce.patience(Q,.5)}');
-  assert.equal(run('shot'),0,'crawling along is not stuck');
+  run('const T=bus(0,0,0),A=car(0,10,0),B=car(0,11,0);T.by={car:A};let shot=null,t=0;BusForce.fire=(T,c)=>{shot=shot||{t,c}};const wait=n=>{for(const e=t+n;t<e&&!shot;t+=.1)BusForce.patience(T,.1)}');
+  run('wait(14);T.car.root.position.z+=2;A.z+=2;wait(8);T.by.car=B;wait(20)');
+  assert(run('shot.t')>=29&&run('shot.t')<=32,'fired at '+run('shot.t'));assert.equal(run('shot.c===B'),true,'at whoever is in the way by then');
+  run('shot=null;t=0;wait(29)');assert.equal(run('shot'),null,'then it starts again');run('wait(3)');assert(run('shot'));
+  run('red=true;shot=null;t=0;const Q=bus(0,0,0);Q.by={car:car(0,10,0,{atRed:true})};for(;t<400;t+=.1)BusForce.patience(Q,.1)');
+  assert.equal(run('shot'),null,'a queue at its own red light is left alone');
+  run('red=false;const C=bus(0,0,0);C.by={car:car(0,10,0)};for(t=0;t<400;t+=.5){C.car.root.position.z+=1;C.by.car.z+=1;BusForce.patience(C,.5)}');
+  assert.equal(run('shot'),null,'rolling along is not stuck');
 });
 test('drivers stop short of the room a turning bus needs, but not the ones ahead of it',()=>{
   const run=setup();

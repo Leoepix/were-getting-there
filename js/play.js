@@ -126,7 +126,7 @@ const Hail = {
      a driver who waits for the bus that waits for them drives off, a blocked vehicle retries from the queue,
      and past something that never moves it squeezes by. Where a jam has shut the street it turns back after a while and the next line gets its turn. */
   go(h, by, dt) {
-    const T = h.T; if (typeof StreetLights!=='undefined' && Math.abs(by)>0 && StreetLights.stop(T,by)) { T.v=0; return; } if (typeof RightOfWay!=='undefined' && RightOfWay.bus(T,by)) { T.held = (T.held || 0) + dt; if (T.held < 12) { T.v = 0; return; } } if (busAdvance(T, by)) { T.held = 0; return; } const q = T.by; if(q.player)return; T.held = (T.held || 0) + dt; if (T.held < 1.5) return;
+    const T = h.T; if (typeof StreetLights!=='undefined' && Math.abs(by)>0 && StreetLights.stop(T,by)) { T.v=0; return; } if (typeof RightOfWay!=='undefined' && RightOfWay.bus(T,by)) { T.held = (T.held || 0) + dt; if (T.held < 12 || typeof FedUp !== 'undefined' && FedUp.stops(T, BusForce.body(T)) < 9) { T.v = 0; return; } } if (busAdvance(T, by)) { T.held = 0; return; } const q = T.by; if(q.player)return; T.held = (T.held || 0) + dt; if (T.held < 1.5) return;
     if (h.ph === 'in' && !q.bus && !q.car && Math.abs(h.s - T.s) < 3) { h.s = T.s; return; } if (T.held < 3) return;
     if (q.car) {
       /* A car in the way makes room: BusForce.makeWay asks it to roll forward or back. Only after that does the bus ease past it, in a room; on your own it waits for its lasers (bus-force.js). */

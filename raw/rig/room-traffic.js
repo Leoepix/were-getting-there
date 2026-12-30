@@ -31,8 +31,9 @@ try {
   check(local[0].hp===100,'ignore stale damage');
   receive(2,2,serial,30);
   check(local[0].flat>0 && local[0].hp<100 && Heat.n===heat,'owner damage');
+  const before=local[0].hp;
   receive(2,1,serial,61);
-  check(local[0].dead && Heat.n===heat,'remote cabin damage does not incriminate simulation owner');
+  check(local[0].hp<before && !local[0].dead && Heat.n===heat,'remote cabin damage hurts the car, nobody inside it, and does not incriminate simulation owner');
   receive(2,3,serial); receive(2,4,serial);
   check(!local[0].heldBy,'release');
   receive(2,3,serial);
