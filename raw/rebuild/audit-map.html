@@ -82,7 +82,11 @@ function draw(){
     ctx.strokeStyle=colors.lots;ctx.lineWidth=.55/k;ctx.beginPath();
     for(const tile of Object.values(DISTRICTS.tiles))for(const [a,b,width,depth,angle,,id] of tile){
       if(Math.abs(a-x)>w/2/k+12||Math.abs(b-y)>h/2/k+12||$('area').value && DISTRICTS.names[id]!==$('area').value)continue;
-      ctx.save();ctx.translate(a,b);ctx.rotate(-angle);ctx.rect(-width/2,-depth/2,width,depth);ctx.restore();
+      ctx.save();ctx.translate(a,b);ctx.rotate(-angle);
+      const rear=DISTRICTS.rear?.[Math.round(a*100)+','+Math.round(b*100)],yard=rear?depth*.33:0;
+      ctx.rect(-width/2,-depth/2+yard,width,depth-yard);
+      if(rear && rear!=='yard')ctx.rect(rear==='left'?-width/2:-width*.1,-depth/2,width*.6,yard-.025);
+      ctx.restore();
     }
     ctx.stroke();
   }

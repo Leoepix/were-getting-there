@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 def run(page,mode):
-    if mode.startswith('seed-'):
+    if mode.startswith(('retention-','seed-','ride-','latest-','gallery-')):
         page.add_init_script('''let randomState=221417;
           Math.random=()=>((randomState=Math.imul(1664525,randomState)+1013904223>>>0)/4294967296);''')
     # Keep each disposable run pinned to the local checkout.
@@ -13,11 +13,22 @@ def run(page,mode):
     page.on('response',lambda r: print(r.status,r.url,flush=True) if r.status>=400 else None)
     page.on('pageerror',lambda e: print('ERROR',e,flush=True))
     page.on('console',lambda m: print(m.text[:400]) if m.type=='error' else None)
-    page.goto('http://127.0.0.1:'+os.environ.get('PORT','8123')+'/index.html'+('' if not os.getenv('ORIGINAL_CITY') and mode not in ('gallery-before','before','probe-before','seed-before','screen','export') else '?originalCity'))
+    page.goto('http://127.0.0.1:'+os.environ.get('PORT','8123')+'/index.html'+('' if not os.getenv('ORIGINAL_CITY') and mode not in ('retention-before','gallery-before','before','probe-before','seed-before','ride-before','latest-before','screen','export') else '?originalCity'))
     page.wait_for_function("document.getElementById('load').style.display==='none'",timeout=180000)
     page.evaluate('Game.hold=true')
     page.add_script_tag(content=Path('../t2.js').read_text(encoding='utf8'))
     if mode not in ('gameplay-check.js','gameplay-perf.js'): page.evaluate('TT.start()')
+    if mode.startswith('retention-'):
+        from retention import measure
+        measure(page,mode)
+        return
+    if mode=='client':
+        page.evaluate("Gfx.set('lite',true);Game.noSave=1;TT.geo(39.925,-75.166,.24,.55)")
+        return
+    if mode=='room':
+        from room import exercise
+        exercise(page,run)
+        return
     if mode=='network':
         for probe in ('district-connectivity.js','district-transit.js','audit','district-live.js'):
             verify(page,probe)
@@ -25,6 +36,12 @@ def run(page,mode):
     verify(page,mode)
 
 def verify(page,mode):
+    if mode in ('ride-before','ride-after'):
+        code=Path('../rig/district-rides.js').read_text()
+        result=page.evaluate('async()=>{window.retryLines=true;'+code+'\n}')
+        print(mode,result,flush=True)
+        Path('evidence',mode+'.json').write_text(json.dumps(result,indent=2)+'\n')
+        return
     if mode.startswith('gallery-'):
         from gallery import capture
         capture(page,mode)
@@ -41,6 +58,17 @@ def verify(page,mode):
             print(mode,page.evaluate('()=>'+code),flush=True)
             return
         result=page.evaluate('async()=>{'+code+'\n}')
+        if mode in ('district-endurance.js','district-movement.js','street-gps.js','district-damage.js','district-live.js','district-transit.js'):
+            Path('evidence',mode+'on').write_text(json.dumps(result,indent=2)+'\n')
+        if mode in ('district-rides.js','innwalk.js'):
+            if isinstance(result,str):result=json.loads(result)
+            Path('evidence',mode+'on').write_text(json.dumps(result,indent=2)+'\n')
+            if mode=='district-rides.js':
+                failed={i:r for i,r in result.items() if r.get('error') or r['travel']<1 or r['extraStep']>1.2}
+            else:
+                failed={i:r for i,r in result.items() if r['miss'] or r['esc']}
+            print(mode,len(result),len(failed),str(failed)[:500],flush=True)
+            return
         print(mode,result,flush=True)
         if mode=='gameplay-perf.js':
             label='before' if os.getenv('ORIGINAL_CITY') else 'after'
@@ -77,22 +105,24 @@ def verify(page,mode):
         return
     if mode=='audit':
         result=page.evaluate("""()=>{
-          const totals={},overlaps=[],lotCount={},errors=[];
+          const totals={},overlaps=[],lotCount={},errors=[];let wings=0,yards=0;
           for(const k of Object.keys(DISTRICTS.tiles)){
             const i=Math.round(+k/4096),j=k-4096*i,t=Tiles.get(+k)||planTile(i,j);
             for(const l of t.lots){
-              if(l.k!=='infill') continue;
-              totals[l.district]=(totals[l.district]||0)+1
+              if(l.k!=='infill' && l.k!=='wing') continue;
+              if(l.rear==='yard')yards++;
+              if(l.k==='wing')wings++;
+              else totals[l.district]=(totals[l.district]||0)+1
               if(!t.colO.some(o=>o.x===l.x&&o.z===l.z&&o.tag==='lot'))errors.push([l.x,l.z])
               if(t.lots.some(m=>m!==l && Town.over(l,m)))overlaps.push([l.x,l.z])
             }
             lotCount[k]=t.lots.length
             if(!Tiles.has(+k))t.colO.forEach(rmCol)
           }
-          return {totals,overlaps,errors,lotCount}
+          return {totals,overlaps,errors,lotCount,wings,yards}
         }""")
         Path('cache/audit.json').write_text(json.dumps(result,indent=2))
-        print(sum(result['totals'].values()),len(result['overlaps']),len(result['errors']))
+        print(sum(result['totals'].values()),len(result['overlaps']),len(result['errors']),result['wings'],result['yards'])
         if not result['totals'] or result['overlaps'] or result['errors']:
             raise RuntimeError('Infill audit failed, see cache/audit.json')
         return
@@ -147,7 +177,8 @@ def verify(page,mode):
         print({k:len(v) for k,v in data.items()})
         Path('cache/base.json').write_text(json.dumps(data))
         return
-    page.evaluate("Gfx.set('high',true); W.weather='clear'; W.wetT=0; W.dayRate=0")
+    preset='lite' if mode.startswith('latest-') else 'high'
+    page.evaluate("preset=>{Gfx.set(preset,true); W.weather='clear'; W.wetT=0; W.dayRate=0}",preset)
     report={}
     for name,lat,lon in [('center',39.9503,-75.166),('south',39.925,-75.166),('north',39.985,-75.159),('old',39.952,-75.144),('west',39.952,-75.208)]:
         if mode.startswith(('probe-','seed-')) and name!='north': continue

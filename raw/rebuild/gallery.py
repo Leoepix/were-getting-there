@@ -34,9 +34,15 @@ def capture(page,mode):
             pins.some(([x,z])=>Math.hypot(p[0][0]-x,p[0][1]-z)<9)).slice(0,3).map(r=>r[3])
         }""",[district,kind])
         targets.extend((district+'-'+kind+str(i),p,None) for i,p in enumerate(roads))
+    for label,kind,lo,hi in [('south-alley','alley',320,1270),('south-row','small',710,1040),('north-commercial','avenue',-1750,-720)]:
+        roads=page.evaluate('''([kind,lo,hi])=>DISTRICTS.roads.filter(([name,k,d,p])=>
+            name && k===kind && p[0][1]>lo && p[0][1]<hi && Math.abs(p[0][0])<500 &&
+            Math.hypot(p.at(-1)[0]-p[0][0],p.at(-1)[1]-p[0][1])>10).slice(0,3).map(r=>r[3])''',[kind,lo,hi])
+        targets.extend((label+str(i),p,None) for i,p in enumerate(roads))
+    targets.extend([('driving-broad',39.925,-75.166),('driving-center',39.9503,-75.166),('el-berks',39.98,-75.13)])
     manifest=[]
     for i,(name,lat,lon) in enumerate(targets):
-        shot=page.evaluate("""([i,lat,lon])=>{
+        shot=page.evaluate("""([i,lat,lon,name])=>{
           const local=Array.isArray(lat),r=local?new Road('',5,lat):null
           const [x,z]=local?lat[0]:geoXZ(lat,lon)
           const q=local?{r,s:2}:roadAt(x,z,100)
@@ -44,11 +50,19 @@ def capture(page,mode):
           const night=i%5===2,day=night?.93:.55
           const view=local?0:i%4
           Game.save.chase=view===1
-          if(view===2||view===3)TT.fly(x-30,z+32,view===2?82:37,x,z,4,day)
+          if(name==='el-berks'){
+            TT.ride('L',LN.L.S('Berks')+40,1,1.54,0,-6,day)
+          }else if(name.startsWith('driving-')){
+            Game.save.chase=true
+            TT.at(a.x,a.z,yaw,day,.04)
+            Drive.on('car',a.x,a.z,yaw,{mot:'commuter',hush:1,test:1})
+            Game.veh.v=7
+            for(let j=0;j<8;j++)Game.step(1/60)
+          }else if(view===2||view===3)TT.fly(x-30,z+32,view===2?82:37,x,z,4,day)
           else TT.at(a.x,a.z,yaw,day,.04)
           Game.draw()
           return [W.cam.position.toArray(),W.cam.quaternion.toArray(),day,W.r.domElement.toDataURL('image/jpeg',.83)]
-        }""",[i,lat,lon])
+        }""",[i,lat,lon,name])
         (folder/(name+'.jpg')).write_bytes(base64.b64decode(shot[-1].split(',')[1]))
         manifest.append([name,*shot[:-1]])
         if i%10==0: print(mode,i,name,flush=True)

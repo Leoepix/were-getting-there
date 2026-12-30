@@ -328,7 +328,10 @@ const District = (() => {
   }
   function lod(T,d){
     if(!T.blocks)return;
-    const far=!T.blocks.damaged && d>(T.blocks.visible?2.65:3);
+    // Phone presets stream a smaller radius than the desktop transition.
+    const compact=Gfx.q===Gfx.L.phone || Gfx.q===Gfx.L.lite;
+    const threshold=compact?(T.blocks.visible?1.9:2.15):(T.blocks.visible?2.65:3);
+    const far=!T.blocks.damaged && d>threshold;
     T.blocks.visible=far;
     T.shell.visible=!far;
   }

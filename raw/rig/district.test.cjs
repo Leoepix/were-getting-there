@@ -102,3 +102,17 @@ test('evicting a parent tile releases even parked groups that never updated',()=
   disposeTree(other);
   assert.equal(Parked.all.size,0);
 });
+
+test('grouped walls respect mobile streaming range, hysteresis and damage',()=>{
+  const Gfx={q:'lite',L:{lite:'lite',phone:'phone'}};
+  const lod=vm.runInNewContext(js('district')+';District.lod',{
+    Gfx,location:{search:''},DISTRICTS:{remove:[],dress:{},tiles:{},roads:[]}
+  });
+  const t={shell:{},blocks:{visible:false}};
+  lod(t,2.2);assert.ok(t.blocks.visible && !t.shell.visible);
+  lod(t,2);assert.ok(t.blocks.visible);
+  lod(t,1.8);assert.ok(!t.blocks.visible && t.shell.visible);
+  Gfx.q='high';lod(t,2.3);assert.ok(t.shell.visible);
+  lod(t,3.2);assert.ok(t.blocks.visible);
+  t.blocks.damaged=true;lod(t,4);assert.ok(t.shell.visible && !t.blocks.visible);
+});

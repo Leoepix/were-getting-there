@@ -1,12 +1,14 @@
-// Ten simulated minutes, no rendered frames. Repeat the same circuit to
+// Default to ten simulated minutes without drawing. The retention run draws
+// once per stop and collects the Chrome heap between laps. Repeat to
 // check resource retention across eviction, rotations and quality changes.
+const drawStops=typeof renderLap!=='undefined' && renderLap;
 Game.noSave=1;sb().god=1;sb().cops=0;
 const places=[
   [39.925,-75.166],[39.952,-75.144],[39.985,-75.159],
   [39.958,-75.164],[39.952,-75.208],[39.9503,-75.166]
 ];
 const laps=[];
-for(let lap=0;lap<5;lap++){
+for(let lap=0;lap<(drawStops?1:5);lap++){
   const samples=[],entries=[];
   for(const [i,[lat,lon]] of places.entries()){
     const preset=['lite','phone','low','med','high','ultra'][i];
@@ -20,6 +22,7 @@ for(let lap=0;lap<5;lap++){
       if(!Number.isFinite(Game.P.x+Game.P.z+Game.P.y))throw Error('player pose');
     }
     if(Game.mode!=='street' || Tiles.size>170)throw Error('streaming '+Game.mode+' '+Tiles.size);
+    if(drawStops)Game.draw();
     entries.push({preset,tiles:Tiles.size,colliders:new Set([...COL.values()].flat()).size,parking:Parked.all.size});
   }
   samples.sort((a,b)=>a-b);

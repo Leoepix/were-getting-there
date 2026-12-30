@@ -13,7 +13,7 @@ def gallery():
     after=load('gallery-after/manifest.json')
     assert len(before)==len(after)
     report=['# Matched location review','',
-        'Chrome SwiftShader, Lite preset, clear weather. Cameras alternate street, chase and elevated views. The last column compares the actual camera transforms and time of day. A shifted camera can reflect an obstruction in one version.','',
+        'Chrome SwiftShader, Lite preset, clear weather. Views include street level, chase, elevated, driving and El cameras. The last column compares the actual camera transforms and time of day. A shifted camera can reflect an obstruction in one version.','',
         '| Target | Original | Reconstruction | Camera |','|---|---|---|---|']
     for a,b in zip(before,after):
         name=a[0]
@@ -50,6 +50,22 @@ def north():
     if 'after' in samples and 'before' in samples:
         (out/'north.json').write_text(json.dumps(samples,indent=2)+'\n')
 
+def latest():
+    results={}
+    for mode in ('before','after'):
+        key='latest-'+mode
+        if not (cache/(key+'.json')).exists():return
+        views=load(key+'.json')
+        assert len(views)==5
+        for name,(camera,times,tiles,lots,render,mem,detail) in views.items():
+            entry=results.setdefault(name,dict(camera=camera))
+            assert entry['camera']==camera
+            entry[mode]=dict(ms=[round(t,2) for t in times],mean=round(statistics.mean(times),2),
+                fps=round(1000/statistics.mean(times),3),tiles=tiles,lots=lots,**render,**mem,detail=detail)
+            copy(key+'-'+name+'.jpg')
+    (out/'lite.json').write_text(json.dumps(results,indent=2)+'\n')
+    for key,r in results.items(): print(key,r['before']['mean'],r['after']['mean'])
+
 def standalone(destination):
     # A portable copy for local review. Large GIS tile layers stay in the
     # development map so this file opens directly from disk.
@@ -68,3 +84,4 @@ if __name__=='__main__':
     gallery()
     perf()
     north()
+    latest()
