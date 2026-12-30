@@ -376,7 +376,7 @@ const HighwayPhase=(()=>{
    const along=Math.ceil((s-18)/38)*38+18-s;
    if(along<0||along>=len)continue;
    const [x,y,z]=pt(along/len,0,0);
-   if(!clearWater(x,y,z)&&!clearLand(x,y,z,w))continue;
+   if(!clearWater(x,y,z)&&!clearLand(x,y,z,w)||typeof SuburbRail!=='undefined'&&SuburbRail.blocks(x,y,z,-dz/len*w*.18,dx/len*w*.18))continue;
    const ground=Rebuild.surface(x,z)-1.5,ry=Math.atan2(-dz,dx);
    g.box(x,y-1.3,z,2.1,.8,w*.82,'#969289',{ry});
    g.bx(x,ground,z,1.7,y-1.6-ground,w*.36,'#aaa595',{ry});

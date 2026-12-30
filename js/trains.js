@@ -6,7 +6,7 @@ const Trains=(()=>{
  let plans=[],clock=0,ready=false,root,now=[],ride=null,panel,under=false;
  const sets=new Map(),angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
  async function load(){
-  const r=await fetch('map/phases.json'),ph=r.ok?await r.json():{};
+  const r=await fetch('map/phases.json'),ph={...r.ok?await r.json():{},...Rails.data.phases};
   plans=Rails.data.services.map(sv=>{
    const [p=0,far=0,near=0]=ph[sv.id]||[],q=RailPlan.plan(sv,[far,near]);q.phase=p;q.trains=Math.max(1,Math.round(q.cycle/q.head));q.step=q.cycle/q.trains;
    q.first=q.stops[0].name===sv.to[0];q.spec=RailCars.SPEC[q.art];
@@ -143,7 +143,7 @@ const Trains=(()=>{
  }
  /* ---- what the player is told ---- */
  let said='',until=0;const say=t=>{said=t;until=clock+6};
- const COLOR={B:'#f26a1b',P:'#c8202f',R:'#4b6f9e',T:'#5a960a',G:'#e0b400'};
+ const COLOR={B:'#f26a1b',P:'#c8202f',R:'#4b6f9e',T:'#5a960a',G:'#e0b400',N:'#84329b',K:'#dc2e6b'};
  const label=q=>q.mode==='R'?'Train':q.art==='P'?'PATCO':q.id;
  let tick=0,text='',tone='';
  function inform(){

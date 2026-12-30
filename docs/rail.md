@@ -1,6 +1,6 @@
 # Trains and trolleys in the 1:1 city
 
-Every line inside the city, on its mapped track: B1, B2, B3, thirteen Regional Rail lines (paired as they run through Center City), T1 to T5, G1, and PATCO to just past Camden. The El has its own pages (metro.md). D1, D2 and M1 lie outside the city line and wait for the outer map.
+Every line inside the city, on its mapped track: B1, B2, B3, thirteen Regional Rail lines (paired as they run through Center City), T1 to T5, G1, and PATCO to just past Camden. The El has its own pages (metro.md). The lines past the city line, D1, D2 and M1 among them, have their own page (suburb-rail.md).
 
 ## Files
 - `js/rails.js` `Rails`: track, tunnels, cuts, bridges and wires; digs the land down beside open track (`grade`), opens the land inside tunnels (`sinks`), and stops cellars at a tunnel roof (`lid`).

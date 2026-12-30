@@ -3,8 +3,8 @@
    they are near. Pure arithmetic: raw/rebuild/phases.cjs runs the same code to
    find departure times at which no two trains want the same track. */
 const RailPlan=(()=>{
- const V={S:24,P:29,R:31,T:12.5},ACC={S:1.1,P:1.2,R:.75,T:1.15},LAT={S:.95,P:1,R:.9,T:1.0},DWELL={S:22,P:22,R:42,T:8};
- const PITCH={B:20.9,P:21,R:26.2,T:15.4,G:14.4};
+ const V={S:24,P:29,R:31,T:12.5,K:19},ACC={S:1.1,P:1.2,R:.75,T:1.15,K:1.15},LAT={S:.95,P:1,R:.9,T:1.0,K:1},DWELL={S:22,P:22,R:42,T:8,K:14};
+ const PITCH={B:20.9,P:21,R:26.2,T:15.4,G:14.4,N:20.4,K:16.5};
  function path(d){
   const n=d.length/3,X=new Float64Array(n),Y=new Float64Array(n),Z=new Float64Array(n),S=new Float64Array(n);let x=0,y=0,z=0;
   for(let i=0;i<n;i++){x+=d[i*3];y+=d[i*3+1];z+=d[i*3+2];X[i]=x/100;Y[i]=y/100;Z[i]=z/100;if(i)S[i]=S[i-1]+Math.hypot(X[i]-X[i-1],Z[i]-Z[i-1])}
@@ -19,7 +19,7 @@ const RailPlan=(()=>{
  }
  /** pad: extra seconds waited at the far end and at the start of the round trip. */
  function plan(sv,[far=0,near=0]=[0,0]){
-  const art=sv.art,mode=art==='P'?'P':sv.mode,half=sv.cars*PITCH[art]/2,runs=sv.runs.map(r=>path(r.p)),two=runs.length>1,ring=sv.ends[0]==='ring';
+  const art=sv.art,mode=art==='P'||art==='K'?art:sv.mode,half=sv.cars*PITCH[art]/2,runs=sv.runs.map(r=>path(r.p)),two=runs.length>1,ring=sv.ends[0]==='ring';
   if(ring)runs[0].ring=true;
   const T=[],R=[],S=[],W=[],A=[],Q=[],stops=[];let t=0;
   const put=(dt,r,s,v,a,q=-1)=>{T.push(t);R.push(r);S.push(s);W.push(v);A.push(a);Q.push(q);t+=dt};
@@ -40,7 +40,7 @@ const RailPlan=(()=>{
    st=st.filter((q,i)=>!i||q.s-st[i-1].s>3);
    let s=lo,v=0;
    function leg(to,v1){
-    const n=Math.max(1,Math.round((to-s)/6)),ds=(to-s)/n;if(to-s<.4){s=to;return}
+    const n=Math.max(v||v1?1:2,Math.round((to-s)/6)),ds=(to-s)/n;if(to-s<.4){s=to;return}
     const u=new Float64Array(n+1),ac=ACC[mode];
     for(let i=0;i<=n;i++)u[i]=lim[Math.min(N,Math.round((s+i*ds)/D))];
     u[0]=Math.min(u[0],v);u[n]=Math.min(u[n],v1);
@@ -53,7 +53,7 @@ const RailPlan=(()=>{
    if(r===0&&(sBeg==='turn'))put(20+near,r,s,0,0);
    st.forEach((q,i)=>{
     leg(q.s,0);v=0;stops.push(q);q.t=t;
-    q.dt=(q.id<0?DWELL.T-(/&/.test(q.name)?1.5:0):DWELL[mode]*(mode==='R'&&/Suburban|Jefferson|30th|Temple/.test(q.name)?1.35:mode==='T'?1.9:1))+(ring&&!i&&r===0?30+near:0);
+    q.dt=(sv.runs[r].st[q.i][4]||0)+(q.id<0?DWELL.T-(/&/.test(q.name)?1.5:0):DWELL[mode]*(mode==='R'&&/Suburban|Jefferson|30th|Temple/.test(q.name)?1.35:mode==='T'?1.9:1))+(ring&&!i&&r===0?30+near:0);
     put(q.dt,r,s,0,0,stops.length-1)
    });
    leg(hi,sEnd==='off'?V[mode]:0);if(sEnd!=='off')v=0;

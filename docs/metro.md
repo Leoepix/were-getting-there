@@ -15,7 +15,7 @@ js/metro.js owns the Market-Frankford Line inside the city: track, tunnel, stati
 
 Rebuild calls Metro.footprints and Metro.clip while a tile is built, Metro.move before its own walking rules and Metro.update once a frame. RailPhase leaves the El's spans, crossovers included, to this file. Metro.clip cuts real openings in whatever ground meshes a tile holds, so new pavement or ground layers need nothing extra as long as they join the tile group before it runs.
 
-Trains follow a timetable that depends on time alone: 12 six-car trains, about five and a half minutes apart, with speeds limited by curvature. They turn round at Frankford and leave the map at Millbourne. 63rd Street is the last westbound stop a player can ride to.
+Trains follow a timetable that depends on time alone: 12 six-car trains, about five and a half minutes apart, with speeds limited by curvature. They turn round at Frankford and at 69th Street; the last 786 m, Millbourne and 69th Street come from `map/suburb/rails.bin` (suburb-rail.md). With `?nosuburbs` trains leave the map at Millbourne and 63rd Street is the last stop.
 
 While the player is deep in the tunnel the city above is not drawn.
 

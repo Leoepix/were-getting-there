@@ -11,6 +11,7 @@ const Rails=(()=>{
  async function load(){
   const r=await fetch('map/rails.bin');if(!r.ok)throw Error('Railways missing');
   D=await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json();
+  if(typeof SuburbRail!=='undefined')await SuburbRail.load(D);
   omit=new Set(D.omit);trim=D.trim;
   for(const c of D.tracks){
    const [m,kind,d,lr0,live]=c,lr=lr0?.length?lr0:null,n=d.length/3,P=[];let x=0,y=0,z=0;
@@ -79,7 +80,7 @@ const Rails=(()=>{
   if(!ready)return;
   const k0=tkey(t.i,t.j),S=open.get(k0),g=new GB(),rail=new GB(),pave=new GB(),b=new Bed(),P=piers.get(k0)||[],W=poles.get(k0)||[];
   for(const q of S||[]){
-   if(q.kind===STREET||q.kind===BRIDGE&&q.m==='T'){tram(rail,pave,q);continue}
+   if(q.kind===STREET||q.kind===BRIDGE&&q.m==='T'&&!(q.live&4)){tram(rail,pave,q);continue}
    const w=1.75;
    if(q.kind===BRIDGE){
     b.strip(at(q,0,-w,.05),at(q,0,w,.05),at(q,1,w,.05),at(q,1,-w,.05),q.s,q.s+q.l,.9);steel(g,q,0,1);
@@ -144,7 +145,7 @@ const Rails=(()=>{
  }
  // Overhead wire: catenary on the railroad, a single trolley wire in the street.
  function wires(g,S,W,t){
-  for(const q of S)if(q.live&&q.m!=='S'){
+  for(const q of S)if(q.live&1&&q.m!=='S'){
    const tr=q.m==='T',h=tr?5.55:6.0,w=.014,n=Math.max(1,Math.round(q.l/12));
    ribbon(g,q,0,1,-w,h,w,h,'#2a2b2c');ribbon(g,q,0,1,0,h-w,0,h+w,'#2a2b2c');
    if(!tr)for(let i=0;i<n;i++){
@@ -271,7 +272,7 @@ const Rails=(()=>{
  }
  // The 4 m land grid cannot follow a ballast bed: seat it just below the track.
  function grade(t,D){
-  if(!ready)return;const h=D.h;
+  if(!ready)return;if(typeof SuburbRail!=='undefined')SuburbRail.grade(t,D,open);const h=D.h;
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const q of open.get(tkey(t.i+a,t.j+b))||[]){
    if(q.kind!==GROUND&&q.kind!==STREET)continue;const n=Math.max(1,Math.ceil(q.l/1.5)),most=q.m==='T'?2000:900;
    for(let i=0;i<=n;i++){
@@ -284,7 +285,8 @@ const Rails=(()=>{
    }
   }
  }
- const footprints=D=>{
+ const footprints=(D,t)=>{
+  if(ready&&t&&typeof SuburbRail!=='undefined')SuburbRail.footprints(t,D,open);
   if(!ready||!D.b.some(b=>omit.has(b[3])||trim[b[3]]))return;
   D.b=D.b.filter(b=>!omit.has(b[3])).flatMap(b=>trim[b[3]]?trim[b[3]].map(r=>[b[0],r,r.flat().map(()=>0),b[3]]):[b])
  };
@@ -324,7 +326,7 @@ const Rails=(()=>{
  /** What the track at a point runs on. */
  const kindAt=(x,z,y)=>seek(x,z,y)?.kind??GROUND;
  /** Height the car stands on: ballast level, or as if there were ballast under a street rail. */
- const flush=(x,z,y)=>{const q=seek(x,z,y);if(!q||q.kind!==STREET)return y;const h=deckAt(x,z,y);return h===null||h===undefined?undefined:h+.056-.17};
+ const flush=(x,z,y)=>{const q=seek(x,z,y);if(!q||q.kind!==STREET)return y;const h=deckAt(x,z,y);return h===null||h===undefined||Math.abs(h-y)>8?undefined:h+.056-.17};
  function init(){root=new T.Group();root.name='Railway tunnels';W.scene.add(root);materials()}
  return {load,init,lid,seek,grade,kindAt,flush,build,clip,footprints,floor,stream,inside,holes,quadHole,EDGE,CEIL,get data(){return D},get root(){return root},get lit(){return lit},get beds(){return [bed,tubeBed]},open,tubes}
 })();

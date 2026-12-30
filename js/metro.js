@@ -14,6 +14,7 @@ const Metro=(()=>{
  async function load(){
   const r=await fetch('map/metro.bin');if(!r.ok)throw Error('El line missing');
   const D=await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json();
+  if(typeof SuburbRail!=='undefined')west=await SuburbRail.el(D);
   L=D.line;omit=new Set(D.omit);trim=D.trim;lids=D.lid;poke=new Set(D.poke);n=L.length;bents=D.bents;
   [X,Y,Z,HW,GR,K]=[0,1,2,3,4,5].map(k=>Float64Array.from(L,p=>p[k]));
   NX=new Float64Array(n);NZ=new Float64Array(n);
@@ -26,7 +27,7 @@ const Metro=(()=>{
   [portal]=portals();schedule()
  }
  const cell=(x,z)=>Math.floor(x/32)*65536+Math.floor(z/32);
- let portal,omit,trim,lids,poke;
+ let portal,omit,trim,lids,poke,west=0;   // stations before the city line
  function portals(){let a=0;while(K[a])a++;let b=n-1;while(K[b])b--;return[[a*STEP,b*STEP]]}
  /** Line coordinates of a point, or null further than 32 m from the line. */
  function locate(x,z){
@@ -251,6 +252,7 @@ const Metro=(()=>{
   }
   // Crossover where trains change track before Frankford.
   if(cross0<b&&cross1>a)rails(g,Math.max(a,cross0),Math.min(b,cross1),q=>shift(q)*half(q),null,false);
+  if(west&&stations[0].s+200>a&&stations[0].s+95<b)rails(g,Math.max(a,stations[0].s+95),Math.min(b,stations[0].s+200),q=>turned(q)*half(q),null,false);
   for(const st of stations)if(!st.under&&st.s>=a&&st.s<b)openStation(c,g,st);
   if(g.p.length)c.grp.add(g.mesh(MAT.vc))
  }
@@ -339,7 +341,7 @@ const Metro=(()=>{
   const d=Math.sign(v)||1,A=at((a+b)/2,v,0),B=at((a+b)/2,v-d,0),n=[B[0]-A[0],B[2]-A[2]];Tilework.run(skin,L,L.name,P,h,hall,()=>n,k)};
  const tileFloor=(skin,f,a,b,v0,v1,y,ry,k)=>{for(let s=a;s<b-.01;){const e=Math.min(b,(Math.floor(s/STEP+.001)+1)*STEP),p=[at(s,v0,y(s)-rail(s)),at(s,v1,y(s)-rail(s)),at(e,v1,y(e)-rail(e)),at(e,v0,y(e)-rail(e))];Tilework.ground(skin,f,[[p[0],p[1],p[2]],[p[0],p[2],p[3]]],ry,k);s=e}};
  function underStation(c,g,st){
-  const {s,y,island,edge,outer,box,low,mezz,far}=st,A=s-HALF,B=s+HALF,tile=Tilework.LOOK['L|'+st.name]?.hall.field||TILE[st.id%4],band=BAND[st.id%5],ceil=mezz+2.55;
+  const {s,y,island,edge,outer,box,low,mezz,far}=st,A=s-HALF,B=s+HALF,kin=st.id-west,tile=Tilework.LOOK['L|'+st.name]?.hall.field||TILE[kin%4],band=BAND[kin%5],ceil=mezz+2.55;
   const k=()=>.86,h=low-y,lowk=()=>.62,L=Tilework.LOOK['L|'+st.name],skin=new Tilework.Skin(),ry0=turn(s),railing=L?.rail||'#22272b';
   const ends=(r,q)=>q>Math.min(r.a,r.b)&&q<Math.max(r.a,r.b);
   const inner=st.stairs.filter(q=>q.inner);
@@ -549,11 +551,11 @@ const Metro=(()=>{
    for(let i=0;i<N;i++){const dt=2*ds/(v[i]+v[i+1]);line.push({t,dt,s:from+dir*i*ds,v:v[i],a:(v[i+1]-v[i])/dt,dir});t+=dt}
   }
   const stop=(i,dir,dt)=>{line.push({t,dt,s:stations[i].s,v:0,a:0,dir,stop:i});t+=dt};
-  leg(56,stations[0].s,1,20,0);
-  for(let i=0;i<last;i++){stop(i,1,24);leg(stations[i].s,stations[i+1].s,1,0,0)}
+  if(west)stop(0,1,60);else leg(56,stations[0].s,1,20,0);
+  for(let i=0;i<last;i++){if(i||!west)stop(i,1,24);leg(stations[i].s,stations[i+1].s,1,0,0)}
   stop(last,1,60);stop(last,-1,60);
-  for(let i=last;i>0;i--){leg(stations[i].s,stations[i-1].s,-1,0,0);stop(i-1,-1,24)}
-  leg(stations[0].s,56,-1,0,20);
+  for(let i=last;i>0;i--){leg(stations[i].s,stations[i-1].s,-1,0,0);stop(i-1,-1,west&&i===1?60:24)}
+  if(!west)leg(stations[0].s,56,-1,0,20);
   trains=Math.round((t+40)/330);cycle=Math.max(t+40,trains*300);line.end=t;clock=Date.now()/1000%cycle
  }
  function state(k){
@@ -561,12 +563,12 @@ const Metro=(()=>{
   let a=0,b=line.length-1;while(a<b){const m=(a+b+1)>>1;if(line[m].t<=t)a=m;else b=m-1}
   const q=line[a],u=t-q.t,p={k,s:q.s+q.dir*(q.v*u+q.a*u*u/2),v:q.v+q.a*u,dir:q.dir,stop:q.stop,open:0,q:a};
   if(q.stop!==undefined){
-   const last=stations.length-1,left=q.stop===last&&q.dir>0?1e3:q.dt-u,into=q.stop===last&&q.dir<0?1e3:u;
+   const last=stations.length-1,left=q.stop===last&&q.dir>0||west&&!q.stop&&q.dir<0?1e3:q.dt-u,into=q.stop===last&&q.dir<0||west&&!q.stop&&q.dir>0?1e3:u;
    p.open=clamp((into-1.2)/1.6)*clamp((left-1.2)/1.6);p.left=left
   }
   return p
  }
- const side=(p,s)=>p.dir>0?1:shift(s);
+ const turned=s=>west?2*smooth(0,1,(s-stations[0].s-95)/105)-1:1,side=(p,s)=>p.dir>0?turned(s):shift(s);
  function pose(p,i){
   const c=p.s+p.dir*(2.5-i)*CAR,q=s=>at(s,side(p,s)*half(s)),a=q(c+p.dir*5.5),b=q(c-p.dir*5.5);
   const x=a[0]-b[0],y=a[1]-b[1],z=a[2]-b[2],l=Math.hypot(x,z);
@@ -711,6 +713,7 @@ const Metro=(()=>{
   const v=st.island?st.edge-.7:g*(st.edge+.7),r=at(s,v,PLAT);P.x=r[0];P.y=r[1];P.z=r[2];on=true
  }
  /* ---- what the player is told ---- */
+ const end=()=>stations[0].name.replace(/ Transit.*/,'');
  let said='',until=0;
  function say(t){said=t;until=clock+6}
  function inform(){
@@ -720,13 +723,13 @@ const Metro=(()=>{
   else if(ride){
    const p=now.find(q=>q.k===ride.k);
    if(p){
-    const to=p.dir>0?'Eastbound to Frankford':'Westbound to 63rd St';
+    const to=p.dir>0?'Eastbound to Frankford':'Westbound to '+end();
     if(p.st){const nx=stations[p.stop+p.dir];t=to+' · '+p.st.name+(nx?' · next '+nx.name:' · last stop')}
     else{const nx=p.dir>0?stations.find(q=>q.s>p.s):[...stations].reverse().find(q=>q.s<p.s);t=to+(nx?' · next stop '+nx.name:'')}
    }
   }else if(on){
    const q=locate(P.x,P.z),st=q&&near(q.s);
-   if(st){t=st.name+' · '+[1,-1].map(d=>(d>0?'Frankford ':'63rd St ')+wait(st.id,d)).join(' · ')}
+   if(st){t=st.name+' · '+[1,-1].map(d=>(d>0?'Frankford ':end()+' ')+wait(st.id,d)).join(' · ')}
   }
   if(panel.textContent!==t)panel.textContent=t;panel.style.display=t?'':'none'
  }
