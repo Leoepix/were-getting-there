@@ -32,8 +32,17 @@ const Stations=(()=>{
      for(let i=Math.floor(h.x0/128);i<=Math.floor(h.x1/128);i++)for(let j=Math.floor(h.z0/128);j<=Math.floor(h.z1/128);j++)put(mouths,tkey(i,j),h)
     }
    }
+   if(!st.u)for(const p of st.P)for(let i=1;i<p.c.length;i++){
+    const h=Rails.quadHole(strip(p,i),Math.min(p.c[i-1][2],p.c[i][2])+p.up+.01,Math.max(p.c[i-1][2],p.c[i][2])+p.up+9);
+    for(let i=Math.floor(h.x0/128);i<=Math.floor(h.x1/128);i++)for(let j=Math.floor(h.z0/128);j<=Math.floor(h.z1/128);j++)put(beds,tkey(i,j),h)
+   }
   });ready=true
  }
+ /* A platform in the open lies in a notch of the bank beside it: the land is cut
+    away over its floor, and a retaining wall (bank) holds what is left standing. */
+ const beds=new Map(),side=(p,i)=>{const a=p.c[Math.max(0,i-1)],b=p.c[Math.min(p.c.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [-(b[1]-a[1])/l*p.g,(b[0]-a[0])/l*p.g]};
+ const strip=(p,i)=>[[i-1,-1],[i-1,1],[i,1],[i,-1]].map(([k,e])=>{const n=side(p,k),o=e*p.w[k]/2;return [p.c[k][0]+n[0]*o,p.c[k][1]+n[1]*o]});
+ const cutLand=t=>beds.get(tkey(t.i,t.j))||[];
  const holes=t=>mouths.get(tkey(t.i,t.j))||[];
  /* ---- walking ---- */
  const rise=(q,s)=>lerp(q.y0,q.y1,clamp(s/q.l));
@@ -171,7 +180,7 @@ const Stations=(()=>{
   }
   for(const [x,y,z,h,isl] of st.C)if(U)column(g,st,x,y,z,h,isl,band,k,L,skin);
   for(const q of st.st)stair(c,g,up,st,q,k,tile,skin,L);
-  if(U)below(c,g,st,k,lookup);else above(c,g,st,lookup);
+  if(U)below(c,g,st,k,lookup);else {above(c,g,st,lookup);bank(g,st)}
   skin.add(c.grp);
   const mat=U?Rails.lit:MAT.vc;
   if(g.p.length){const m=new T.Mesh(g.geo(),mat);if(!U)m.castShadow=m.receiveShadow=true;m.name='Station';c.grp.add(m)}
@@ -179,7 +188,34 @@ const Stations=(()=>{
   for(const m of c.signs||[])c.top.add(m);c.out?.add(c.top);
   c.grp.add(c.top);return c
  }
+ function bank(g,st){
+  const f=st.fact,face=f.bank||'#a39d90',cap=f.bankCap||'#bdb8ac',foe=(x,z)=>st.st.some(q=>{const u=x-q.x0,v=z-q.z0,t=u*q.tx+v*q.tz,o=u*q.nx+v*q.nz;return t>-.4&&t<q.l+.4&&Math.abs(o)<q.hw+.15});
+  const run=(a,b,ha,hb,n)=>{
+   // a, b: floor corners; ha, hb: rise of the land behind; n: away from the platform.
+   if(Math.max(ha,hb)<.1||foe((a[0]+b[0])/2+n[0]*.3,(a[2]+b[2])/2+n[1]*.3))return;
+   const at=(q,o,h)=>[q[0]+n[0]*o,q[1]+h,q[2]+n[1]*o],A=Math.max(0,ha)+(ha>.5?.14:.02),B=Math.max(0,hb)+(hb>.5?.14:.02);
+   g.quad(at(a,0,-.3),at(b,0,-.3),at(b,0,B),at(a,0,A),face);
+   g.quad(at(a,-.05,A-.16),at(b,-.05,B-.16),at(b,-.05,B),at(a,-.05,A),cap);g.quad(at(a,-.05,A),at(b,-.05,B),at(b,.4,B),at(a,.4,A),cap);g.quad(at(a,.4,A),at(b,.4,B),at(b,.4,B-1),at(a,.4,A-1),face);
+   // Joints of the poured wall.
+   if(Math.min(A,B)>.6)g.quad(at(a,-.012,0),at(a,-.012,A-.16),[...at(a,-.012,A-.16)].map((v,i)=>v+(b[i]-a[i])*(i===1?0:.01)),[...at(a,-.012,0)].map((v,i)=>v+(b[i]-a[i])*(i===1?0:.01)),'#7f7a70')
+  };
+  for(const p of st.P){
+   const n=p.c.length,pt=(k,e)=>{const m=side(p,k),o=e*p.w[k]/2;return [p.c[k][0]+m[0]*o,p.c[k][2]+p.up,p.c[k][1]+m[1]*o]};
+   if(!p.isl)for(let i=1;i<n;i++){
+    // Two metres at a time, so the wall follows the bank.
+    const a=pt(i-1,1),b=pt(i,1),m0=side(p,i-1),m1=side(p,i),hs=[0,1,2,3].map(j=>{const f=j/3,x=lerp(a[0],b[0],f),z=lerp(a[2],b[2],f),mx=lerp(m0[0],m1[0],f),mz=lerp(m0[1],m1[1],f);return Math.max(...[.1,.45].map(o=>Rebuild.surface(x+mx*o,z+mz*o)))-lerp(a[1],b[1],f)});
+    for(let j=0;j<3;j++){const q=f=>a.map((v,k)=>lerp(v,b[k],f));run(q(j/3),q((j+1)/3),hs[j],hs[j+1],m0)}
+   }
+   for(const [k,d] of[[0,-1],[n-1,1]]){
+    const m=side(p,k),t=[m[1]*p.g*d,-m[0]*p.g*d],a=pt(k,-.8),b=pt(k,1),up=q=>Math.max(...[.1,.45].map(o=>Rebuild.surface(q[0]+t[0]*o,q[2]+t[1]*o)))-q[1];
+    run(a,b,up(a),up(b),t)
+   }
+  }
+ }
  function fence(g,a,b,f){
+  // Beside a bank the railing stands on the wall that holds it.
+  const lift=q=>{const h=Math.max(...[[.3,0],[-.3,0],[0,.3],[0,-.3]].map(([x,z])=>Rebuild.surface(q[0]+x,q[2]+z)))-q[1];return h>.35?h+.12:0};
+  const A=lift(a),B=lift(b);if(A||B){a=[a[0],a[1]+A,a[2]];b=[b[0],b[1]+B,b[2]]}
   const c=f.fence||'#59666a';
   if(f.wind){wallQuad(g,a,b,.12,1.06,'#8fa3a8');g.rod(V3(a[0],a[1]+1.1,a[2]),V3(b[0],b[1]+1.1,b[2]),.035,c);return}
   railing(g,a,b,1.1,c,Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[2]-a[2])/1.8)));
@@ -413,12 +449,13 @@ const Stations=(()=>{
  function stream(view,all){
   if(!ready)return;
   let todo=[];
+  const landed=q=>{const i=Math.floor(q[0]/128),j=Math.floor(q[1]/128);return Rebuild.tiles.has(tkey(i,j))||!Survey.at(q[0],q[1])};
   for(const st of list){
    const d=Math.hypot(st.c[0]-view.x,st.c[1]-view.z),c=built.get(st.id),reach=st.u?360:560;
    if(!c&&d<reach)todo.push([d,st]);else if(c&&d>reach+110){disposeTree(c.grp);c.col.forEach(rmCol);built.delete(st.id)}
   }
   todo.sort((a,b)=>a[0]-b[0]);
-  for(const [,st] of all?todo:todo.slice(0,1)){if(!(Rebuild.tiles.has(tkey(Math.floor(st.c[0]/128),Math.floor(st.c[1]/128)))||Outer.has(Math.floor(st.c[0]/128),Math.floor(st.c[1]/128)))&&!all)continue;const c=build(st);c.grp.traverse(m=>{m.matrixAutoUpdate=false;m.updateMatrix()});root.add(c.grp);built.set(st.id,c)}
+  for(const [,st] of all?todo:todo.slice(0,1)){if(!st.u&&!all&&!st.P.every(p=>landed(p.c[0])&&landed(p.c.at(-1))))continue;if(!(Rebuild.tiles.has(tkey(Math.floor(st.c[0]/128),Math.floor(st.c[1]/128)))||Outer.has(Math.floor(st.c[0]/128),Math.floor(st.c[1]/128)))&&!all)continue;const c=build(st);c.grp.traverse(m=>{m.matrixAutoUpdate=false;m.updateMatrix()});root.add(c.grp);built.set(st.id,c)}
  }
  function init(){root=new T.Group();root.name='Stations';W.scene.add(root)}
  function reset(){on=false}
@@ -429,5 +466,5 @@ const Stations=(()=>{
  }
  /** The ceiling of an underground hall or platform at a spot, for cellars that would hang into it. */
  const roof=(x,z)=>{let y=-1e3;for(const v of cells.get(bin(x,z))||[])if(v.st.u){const Y=v.f[0][1],t=Y+(Math.abs(Y-v.st.mezz)<.1?2.6:Rails.CEIL[v.st.m]);if(t>y&&floorAt(v.st,x,z,Y))y=t}return y};
- return {roof,load,init,holes,wallAt,plate,floor,move,stream,reset,spot,get list(){return list},get on(){return on},set on(v){on=v},get root(){return root},built}
+ return {roof,load,init,holes,cutLand,wallAt,plate,floor,move,stream,reset,spot,get list(){return list},get on(){return on},set on(v){on=v},get root(){return root},built}
 })();

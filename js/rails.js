@@ -265,6 +265,8 @@ const Rails=(()=>{
   if(!ready)return;
   const S=cells?cells.flatMap(([i,j])=>sinks({i,j})):sinks(t);
   if(S.length)t.group.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&LAND.test(m.name)&&m.geometry.attributes.position){m.updateWorldMatrix(true,false);Metro.punch(m,S)}});
+  const C=cells?cells.flatMap(([i,j])=>Stations.cutLand({i,j})):Stations.cutLand(t);
+  if(C.length)t.group.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&/^(Street|Curbs|Beyond)/.test(m.name)&&m.geometry.attributes.position){m.updateWorldMatrix(true,false);Metro.punch(m,C)}});
   const H=cells?cells.flatMap(([i,j])=>holes({i,j})):holes(t);if(!H.length)return;
   const list=[];t.group.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&m.geometry.attributes.position&&!m.name.startsWith('Railway')&&!m.name.startsWith('Station'))list.push(m)});
   for(const m of list){m.updateWorldMatrix(true,false);Metro.punch(m,H)}
