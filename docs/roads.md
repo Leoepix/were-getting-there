@@ -10,6 +10,10 @@ The rebuild reads the city Bike Network, Street Centerline and Curbs from the Ph
 - Only recorded on-street separated bike lanes receive flexible posts. The compiler supplies the side, and the renderer puts posts on the edge facing motor traffic. The spacing of 8 m and exclusion of posts near crossing roads are estimates. No city inventory of individual post locations was used.
 - Pavement symbols and curbs share one geometry batch per occupied tile. Curbs and flexible posts have no rigid collision boxes. The existing continuous street surface controls walking.
 
+## Crosswalks, stop lines and bike lanes
+
+`python3 raw/rebuild/markings.py <scratch>` writes `map/markings/`, one record per tile, from the curb polygons, the street network and the City's Bike_Network and Intersection_Controls layers. A crosswalk runs from curb to curb across the real width of the road. Lane lines, stop lines and traffic islands come from the same pass. Bike lanes are plain asphalt between white lines; green blocks are drawn only where a lane crosses a junction. `js/roads.js` draws the records. A lane on a street's own bridge is not drawn on the deck.
+
 ## Checks
 
 Run `node raw/rig/roads-phase2.cjs` from this worktree. The first citywide run examined 19,651 clipped bike pieces, 5,340 occupied terrain tiles and 5,935 modeled post placements. A further bike tile for feature 28 lies entirely outside the city limits, so there is no terrain to attach there.

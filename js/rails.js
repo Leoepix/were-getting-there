@@ -77,9 +77,9 @@ const Rails=(()=>{
  /* ---- open air, once per map tile ---- */
  function build(t){
   if(!ready)return;
-  const k0=tkey(t.i,t.j),S=open.get(k0),g=new GB(),b=new Bed(),P=piers.get(k0)||[],W=poles.get(k0)||[];
+  const k0=tkey(t.i,t.j),S=open.get(k0),g=new GB(),rail=new GB(),pave=new GB(),b=new Bed(),P=piers.get(k0)||[],W=poles.get(k0)||[];
   for(const q of S||[]){
-   if(q.kind===STREET||q.kind===BRIDGE&&q.m==='T'){tram(g,q);continue}
+   if(q.kind===STREET||q.kind===BRIDGE&&q.m==='T'){tram(rail,pave,q);continue}
    const w=1.75;
    if(q.kind===BRIDGE){
     b.strip(at(q,0,-w,.05),at(q,0,w,.05),at(q,1,w,.05),at(q,1,-w,.05),q.s,q.s+q.l,.9);steel(g,q,0,1);
@@ -94,7 +94,9 @@ const Rails=(()=>{
     b.strip(at(q,0,-w,.05),at(q,0,w,.05),at(q,1,w,.05),at(q,1,-w,.05),q.s,q.s+q.l);
     // Shoulders reach down to the real ground.
     const n=Math.max(1,Math.ceil(q.l/12));
-    for(const e of[-1,1])for(let i=0;i<n;i++){
+    // On the slab over the river approach there is no ground to reach.
+    const slab=q.a[0]>-1512&&q.a[0]<-1224&&q.a[2]>-490&&q.a[2]<-333&&q.a[1]>10;
+    if(!slab)for(const e of[-1,1])for(let i=0;i<n;i++){
      const f=[i/n,(i+1)/n],h=f.map(v=>{const p=at(q,v,e*2.7,0),y=Rebuild.surface(p[0],p[2]);return clamp((y??p[1])-p[1],-2.6,.05)}),o=h.map(v=>1.75+Math.max(.5,-v*1.2));
      g.quad(at(q,f[0],e*1.75,.05),at(q,f[0],e*o[0],h[0]-.06),at(q,f[1],e*o[1],h[1]-.06),at(q,f[1],e*1.75,.05),'#7b746a')
     }
@@ -125,10 +127,16 @@ const Rails=(()=>{
   wires(g,S||[],W,t);
   if(b.p.length){const m=b.mesh(bed);m.name='Railway · beds';t.group.add(m)}
   if(g.p.length){const m=g.mesh();m.name='Railway · track';t.group.add(m)}
+  for(const [q,n,name] of[[pave,3,'Railway · track bed'],[rail,16,'Railway · street rail']])if(q.p.length){const m=q.mesh(flat(n));m.castShadow=false;m.name=name;t.group.add(m)}
  }
  // Grooved rail, flush with whatever the street really does.
- function tram(g,q){
-  const n=Math.max(1,Math.ceil(q.l/4)),pt=(i,o,h)=>{const p=at(q,i/n,o,0);p[1]=(deckAt(p[0],p[2],p[1])??p[1])+h;return p};
+ // Both layers win over the pavement at any distance, as the lane lines do; the
+ // concrete the rails are set in is what still shows from far off.
+ const FLUSH=[];
+ const flat=n=>FLUSH[n]??=(()=>{const m=makeVC({polygonOffset:true,polygonOffsetFactor:-1-n*.5,polygonOffsetUnits:-4-n*6,side:T.DoubleSide});m.userData.shared=true;return m})();
+ function tram(g,pave,q){
+  const n=Math.max(1,Math.ceil(q.l/2)),pt=(i,o,h)=>{const p=at(q,i/n,o,0);p[1]=(deckAt(p[0],p[2],p[1])??p[1])+h;return p};
+  for(let i=0;i<n;i++)pave.quad(pt(i,-1.22,.042),pt(i,1.22,.042),pt(i+1,1.22,.042),pt(i+1,-1.22,.042),'#5d5b58');
   for(let i=0;i<n;i++)for(const o of[-.7175,.7175]){
    g.quad(pt(i,o-.1,.045),pt(i,o+.1,.045),pt(i+1,o+.1,.045),pt(i+1,o-.1,.045),'#38383a');
    g.quad(pt(i,o-.045,.056),pt(i,o+.035,.056),pt(i+1,o+.035,.056),pt(i+1,o-.045,.056),'#c9c7be')
@@ -176,6 +184,7 @@ const Rails=(()=>{
       const w=at(q,(f+f1)/2,e*r,0),st=Stations.wallAt(w[0],w[2],w[1],q.m);
       if(st){
        // Across the track from a platform the wall wears the station's own tile and name.
+       if(st.skin){c.skin??=new Tilework.Skin();const h=H-.02,a=at(q,f,e*r,0),b=at(q,f1,e*r,0);Tilework.strip(c.skin,st.skin,a,b,h,q.s+f*q.l,q.s+f1*q.l,.92);continue}
        const z=e*(r-.03),t=st.tile;ribbon(g,q,f,f1,e*r,0,e*r,1.0,wall,k0,k1);ribbon(g,q,f,f1,e*(r-.42),.9,e*r,.9,'#918b80',.9,.9);ribbon(g,q,f,f1,e*(r-.42),0,e*(r-.42),.9,'#6c675e',.8,.8);
        ribbon(g,q,f,f1,z,.9,z,3.15,t,.9,.9);ribbon(g,q,f,f1,z,3.15,z,3.49,st.band,.9,.9);ribbon(g,q,f,f1,z,3.49,z,H,st.upper,.78,.78);
        if(st.stripe)for(let j=0;j<3;j++){const u=lerp(f,f1,(j+.35)/3),v=lerp(f,f1,(j+.55)/3);ribbon(g,q,u,v,e*(r-.036),.9,e*(r-.036),3.15,st.stripe,.9,.9)}
@@ -201,7 +210,7 @@ const Rails=(()=>{
     if(Math.abs(u-w)>.12&&(v>0||p>0)){g.quad(at(q,0,e*u,0),at(q,0,e*w,0),at(q,0,e*w,H),at(q,0,e*u,H),wall);dim(g,.5,.5)}
    }
   }
-  if(g.p.length)c.grp.add(new T.Mesh(g.geo(),lit));if(b.p.length)c.grp.add(b.mesh(tubeBed));
+  c.skin?.add(c.grp);if(g.p.length)c.grp.add(new T.Mesh(g.geo(),lit));if(b.p.length)c.grp.add(b.mesh(tubeBed));
   return c
  }
  const EDGE={S:1.55,R:1.66,T:1.42};
@@ -230,6 +239,8 @@ const Rails=(()=>{
   const L=[];for(let a=Math.floor(x0/128);a<=Math.floor(x1/128);a++)for(let b=Math.floor(z0/128);b<=Math.floor(z1/128);b++)for(const q of caps.get(tkey(a,b))||[]){
    const top=Math.max(q.a[1],q.b[1])+CEIL[q.m]+.15;if(top>bottom&&top<ground+1&&Math.max(q.a[0],q.b[0])>x0&&Math.min(q.a[0],q.b[0])<x1&&Math.max(q.a[2],q.b[2])>z0&&Math.min(q.a[2],q.b[2])<z1)L.push(q)
   }
+  const halls=typeof Stations!=='undefined'&&Stations.roof;
+  if(halls)for(let n=0;n<ring.length;n++){const [a,b]=ring[n],[c,d]=ring[(n+1)%ring.length],m=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/2));for(let k=0;k<m;k++){const top=halls(lerp(a,c,k/m),lerp(b,d,k/m))+.15;if(top>y&&top>bottom&&top<ground+1)y=top}}
   if(!L.length)return y;
   for(let n=0;n<ring.length;n++){
    const [a,b]=ring[n],[c,d]=ring[(n+1)%ring.length],m=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/2));

@@ -65,7 +65,7 @@ PRR=dict(style='victorian',roof='#54483f',post='#2f4d3d',fence='#3d5146')
 PLAIN=dict(style='plain',fence='#59666a')
 R={
  'Gray 30th St Station':dict(style='modern',roof='#8f9698',post='#76706a',light='#ffffff'),
- 'Suburban Station':dict(tile='#d9d3c4',band='#9a7b4a',column='round',columnColor='#c9c2b2',floor='#a8a59c',ceiling='#d5d1c5',mezzTile='#cdbf9e',mezzBand='#7d5f34',entry='shed',entryColor='#8a6b3c'),
+ 'Suburban Station':dict(mezz=1,hw=1.55,tile='#d9d3c4',band='#9a7b4a',column='round',columnColor='#c9c2b2',floor='#a8a59c',ceiling='#d5d1c5',mezzTile='#cdbf9e',mezzBand='#7d5f34',entry='shed',entryColor='#8a6b3c'),
  'Jefferson Station':dict(tile='#c98a5a',band='#5f8fae',upper='#d9d3c4',column='round',columnColor='#e2ded3',floor='#8c5f4c',ceiling='#e0dcd0',light='#ffffff',mezzTile='#c98a5a',mezzBand='#5f8fae',entry='glass',entryColor='#6e787d'),
  'Temple University':dict(style='modern',roof='#8a2432',post='#c9ccc9',fence='#8a2432'),
  'Penn Medicine Station':dict(style='modern',roof='#5f7f9f',post='#dfe3e4',fence='#7d8f9c',label='Penn Medicine'),

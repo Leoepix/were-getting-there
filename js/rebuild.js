@@ -71,7 +71,7 @@ const Rebuild=(()=>{
  }
  function build(i,j,k,D){
   const t={i,j,colO:[],group:new T.Group()},g=t.group;
-  Metro.footprints(D);Rails.footprints(D);West.grade(t,D);Interchange.grade(t,D);Rails.grade(t,D);
+  Metro.footprints(D);Rails.footprints(D);West.grade(t,D);Interchange.grade(t,D);Rails.grade(t,D);Cuts.grade(t,D);
   const [top,low,walls,lips,soffit=[]]=vine.mesh[k]||[grid(t,D.h,D.banks),[],[],[]];
   function mesh(data,color){
    const geo=new T.BufferGeometry(),mat=color?new T.MeshLambertMaterial({color,side:T.DoubleSide}):null;
@@ -120,7 +120,7 @@ const Rebuild=(()=>{
   }
   if(concrete.length)mesh(concrete,0xb3afa6).castShadow=true;
   if(cap.length)mesh(cap,0x605e58);
-  Survey.build(t,g);West.draw(t,g);StreetsPhase.build(t,D);HighwayPhase.build(t,D);Rails.build(t);GroundCover.finish(g,t);Metro.clip(t);Rails.clip(t);W.city.add(g);tiles.set(k,t)
+  Survey.build(t,g);West.draw(t,g);StreetsPhase.build(t,D);HighwayPhase.build(t,D);Cuts.draw(t);Rails.build(t);GroundCover.finish(g,t);Metro.clip(t);Rails.clip(t);W.city.add(g);tiles.set(k,t)
  }
  function stream(all,focus=P){
   const x=Math.floor(focus.x/128),z=Math.floor(focus.z/128),todo=[];
@@ -362,7 +362,8 @@ const Rebuild=(()=>{
   if(deck==null&&inRiver(q.x,q.z))return false;
   const ground=deck??sample(q.x,q.z)??(far?Outer.height(q.x,q.z):null);
   const h=deck==null&&ground!==null&&Survey.at(q.x,q.z)?.banks?quay(q.x,q.z,ground):ground;
-  if(h===null||Math.abs(h-P.y)>step)return false;
+  // A deck found within reach can always be stepped onto.
+  if(h===null||Math.abs(h-P.y)>(deck==null?step:Math.max(step,.46)))return false;
   level=below?1:0;
   P.x=q.x;P.z=q.z;P.y=h;return true
  }
