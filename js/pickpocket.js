@@ -15,7 +15,8 @@ const Thief = {
   },
   /* somebody a few steps off, better behind you than in front */
   start(P, far = 22) {
-    let a = null, l = 1e9; for (const p of Peds.a) { if (!p.r || p.rag || p.out || p.act || p.remote || p.trip || p.flee > 0 || p.dare || !(p.f > .5) || Math.abs(p.y - P.y) > 2) continue; const d = Math.hypot(p.x - P.x, p.z - P.z), r = d + (inView(p.x, p.z) ? 6 : 0); if (d > 3 && d < far && r < l) { l = r; a = p; } }
+    let a = null, l = 1e9; for (const p of Peds.a) { if (!p.r || p.rag || p.out || p.act || p.remote || p.trip || p.flee > 0 || p.dare || !(p.f > .5) || Math.abs(p.y - P.y) > 2 || Peds.w?.[p.v]?.x.includes('pack')) continue; // not somebody who has a bag already
+      const d = Math.hypot(p.x - P.x, p.z - P.z), r = d + (inView(p.x, p.z) ? 6 : 0); if (d > 3 && d < far && r < l) { l = r; a = p; } }
     if (!a) return false; Object.assign(a, { cross: null, go: 0, way: null, via: null, st: 0, stay: 1, act: (p, dt) => this.act(p, dt) });
     const e = this.e = { a, id: a.spawnId, phase: 'near', t: 0, took: 0, left: this.TIME, m: this.mesh() }; W.city.add(e.m); return true;
   },
