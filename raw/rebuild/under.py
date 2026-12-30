@@ -24,7 +24,8 @@ ROOM=4.75;SLOPE=.06
 VIADUCTS=[(1860,-335,1985,95)]
 # N 5th Street at the Franklin Bridge plaza: PATCO's roof lies just below the
 # old ground, so the street stays on top there and crosses the ramps level.
-CLOSED=[(1300,-412,1444,-252)]
+# Girard at Belmont is a level crossing of streets on a deck over the railway.
+CLOSED=[(1300,-412,1444,-252),(-4205,-2350,-4090,-2262)]
 inbox=lambda B,x,z:any(a<=x<=c and b<=z<=d for a,b,c,d in B)
 def ballast():
  """Grid points that carry a railway on the ground beside such a viaduct."""

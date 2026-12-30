@@ -59,6 +59,7 @@ const GroundCover=(()=>{
  }
  // Streams beside the map page. A missing page falls back to plain ground.
  async function page(name){
+  if(typeof CityParks!=='undefined')await CityParks.page(name);
   if(!live||pages.has(name))return;
   const get=()=>fetch('map/ground/'+name+'.bin').then(r=>r.ok?r.arrayBuffer():null);
   // One at a time, so nine pages at once don't swamp a small server
@@ -115,7 +116,7 @@ const GroundCover=(()=>{
   }
   const hand=late=>{for(const h of touching(i*128,j*128))if(h.to&&!h.late===!late)for(let n=0;n<q.length;n++)
    if((h.all||(h.was?h.was.includes(q[n]):q[n]===LOT))&&within(h,i*128+((n&255)+.5)/2,j*128+((n>>8)+.5)/2))q[n]=h.to};
-  hand();Suburbs.beyond(i,j,q);hand(1);q=field(i,j,q);
+  hand();Suburbs.beyond(i,j,q);hand(1);if(typeof CityParks!=='undefined')CityParks.paint(i,j,q);q=field(i,j,q);
   cells.set(k,q);if(cells.size>180)cells.delete(cells.keys().next().value);
   return q
  }

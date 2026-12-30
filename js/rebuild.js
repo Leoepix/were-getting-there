@@ -133,7 +133,7 @@ const Rebuild=(()=>{
    HighwayPhase.drop(t);Survey.drop(t);disposeTree(t.group);t.colO.forEach(rmCol);tiles.delete(k)
   }
   Outer.stream(focus,all);Survey.update(focus);if(typeof Models!=='undefined')Models.update(tiles,focus,all);Rails.stream(focus,all);Stations.stream(focus,all);if(all)Metro.stream(focus,true);
-  if(typeof Parks!=='undefined')Parks.update(focus,all);if(typeof SuburbTrees!=='undefined')SuburbTrees.update(tiles,focus,all)
+  if(typeof Parks!=='undefined')Parks.update(focus,all);if(typeof CityParks!=='undefined')CityParks.update(focus,all);if(typeof SuburbTrees!=='undefined')SuburbTrees.update(tiles,focus,all)
  }
  const starts=[
   ['21st & Winter',-883.1,-733.8,0,-.166],
@@ -375,7 +375,7 @@ const Rebuild=(()=>{
   const low=level||portal?sample(q.x,q.z,1):null;
   const below=level?low!==null:low!==null&&Math.abs(low-P.y)<=.42;
   if(level&&!below&&!portal)return false;
-  const deck=below?low:Rails.floor(q.x,q.z,P.y)??East.floor(q.x,q.z,P.y)??West.floor(q.x,q.z,P.y)??HighwayPhase.floor(q.x,q.z,P.y)??(typeof Parks!=='undefined'?Parks.floor(q.x,q.z,P.y):null);
+  const deck=below?low:Rails.floor(q.x,q.z,P.y)??East.floor(q.x,q.z,P.y)??West.floor(q.x,q.z,P.y)??HighwayPhase.floor(q.x,q.z,P.y)??(typeof Parks!=='undefined'?Parks.floor(q.x,q.z,P.y)??(typeof CityParks!=='undefined'?CityParks.floor(q.x,q.z,P.y):null):null);
   if(deck==null&&inRiver(q.x,q.z))return false;
   const ground=deck??sample(q.x,q.z)??(far?Outer.height(q.x,q.z):null);
   const h=deck==null&&ground!==null&&Survey.at(q.x,q.z)?.banks?quay(q.x,q.z,ground):ground;
@@ -416,7 +416,7 @@ const Rebuild=(()=>{
  }
  async function boot(){
   $('lmsg').textContent='Loading Philadelphia';
-  if(typeof Parks!=='undefined')await Parks.init();await Promise.all([Survey.load(),Metro.load(),Rails.load()]);await Trains.load();Survey.enable();
+  if(typeof Parks!=='undefined')await Parks.init();await Promise.all([CityTrees.load(),Survey.load(),Metro.load(),Rails.load()]);await Trains.load();Survey.enable();
   for(const [label,o,yaw] of [['El · 15th St',20,1.41],['El · 46th St',-20,1.41],['El · 5th St',20,1.41],['El · 63rd St',-20,-1.96]]){
    const at=Metro.spot(Metro.stations.findIndex(s=>s.name.startsWith(label.slice(5))),null,o);starts.push([label,at[0],at[2],0,yaw,at[1]])
   }
