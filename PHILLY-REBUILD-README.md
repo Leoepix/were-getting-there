@@ -21,7 +21,7 @@ The download is about 1 GB on disk. Then open http://127.0.0.1:8172/. You only n
 
 **Message to paste into the new Claude, along with this file:**
 
-> Read this README fully. Clone the repo, check out `dox-branch-map-rebuild`, and read `docs/handover.md`, `docs/handover-n5th-bst.md` and `docs/highways-todo.md`. Then read `docs/roads.md`, `docs/highway-phase.md` and `docs/rail.md`. Tell me in a few lines what is newer than these files and what you would do next, then start on the first open item.
+> Read this README fully. Clone the repo, check out `dox-branch-map-rebuild`, and read `docs/handover.md` and `docs/highways-todo.md`. Then read `docs/roads.md`, `docs/highway-phase.md` and `docs/rail.md`. Tell me in a few lines what is newer than these files and what you would do next, then start on the first open item.
 
 ## The goal
 
@@ -125,7 +125,6 @@ What you play today is a map you can walk, fly over and ride trains in. Quests, 
 
 The full list, with coordinates, files, checks to rerun and traps, is in [docs/handover.md](docs/handover.md). In short:
 
-- **Started, not in the game yet:** the N 5th St parking lot and the B St bridge. The code is in [docs/handover-n5th-bst.md](docs/handover-n5th-bst.md).
 - **Seven places** where scenery blocks a train, and loose walls at North Philadelphia.
 - **Bridge ends** that still look wrong, and uneven ground beside I-95.
 - **Highways and interchanges:** [docs/highways-todo.md](docs/highways-todo.md).
