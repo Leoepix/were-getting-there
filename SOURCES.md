@@ -163,6 +163,10 @@ How they are combined is in [docs/ground.md](docs/ground.md). Read 30 December 2
 - Other towers: [tallest buildings in Philadelphia](https://en.wikipedia.org/wiki/Philadelphia_skyline) for names, years, heights and positions, matched to footprints by position. Facades from [Three Logan Square](https://en.wikipedia.org/wiki/Three_Logan_Square) (red granite) and [Commerce Square](https://en.wikipedia.org/wiki/Commerce_Square) (pale gray granite, setbacks, stone diamonds); [Centre Square](https://en.wikipedia.org/wiki/Centre_Square_(Building)) for its two concrete towers. Commerce Square's setbacks are not drawn. Every other tower's color, window pattern and setbacks are a judgment from its age and type.
 - Shops, offices, churches, gas stations and the other building types: the type follows the city's records above, which cover 99% of outlines, otherwise zoning, size and place. The designs and all shop names are invented.
 
+### Street markings
+
+City of Philadelphia layers on services.arcgis.com (org fLeGjb7u4uXqeF9q): Bike_Network for bike lanes, Intersection_Controls for signals and stop signs, Street_Centerline for road classes and ramps. Crosswalk positions are derived from the curb polygons and the controls, so an individual crossing can differ from the paint on the street.
+
 ### Street furniture demo, 18th and Walnut
 
 - City of Philadelphia [Street Poles](https://opendataphilly.org/datasets/street-poles/) (streetlights and signal posts, 203,140 citywide), [Intersection Controls](https://catalog.data.gov/dataset/intersection-controls) and Bigbelly waste baskets, through the City feature service. City of Philadelphia License, the city keeps its rights in the database.
