@@ -1,0 +1,75 @@
+name: Desktop release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [desktop/release-tag]
+permissions:
+  contents: read
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test raw/rig/*.test.cjs
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [linux-x64, win32-x64, darwin-x64, darwin-arm64]
+    runs-on: ${{ startsWith(matrix.platform, 'darwin') && 'macos-latest' || 'ubuntu-24.04' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y nsis squashfs-tools p7zip-full
+      - run: python3 desktop/build.py ${{ matrix.platform }} dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: dist/game*
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: [tests, package]
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish the four tested builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(cat desktop/release-tag)
+          [[ "$tag" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]
+          (cd dist && sha256sum game.exe game.AppImage game-mac-arm64.zip game-mac-x64.zip > SHA256SUMS.txt)
+          if gh release view "$tag" --json isDraft > state.json; then
+            jq -e '.isDraft == true' state.json
+            gh release edit "$tag" --target "$GITHUB_SHA" --notes-file desktop/notes.md
+          else
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Philadelphia street traffic and transit" --notes-file desktop/notes.md
+          fi
+          gh release upload "$tag" dist/game.exe dist/game.AppImage dist/game-mac-arm64.zip dist/game-mac-x64.zip dist/SHA256SUMS.txt --clobber
+          gh release edit "$tag" --draft=false
