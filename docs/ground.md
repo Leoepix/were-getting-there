@@ -28,12 +28,13 @@ The surveys are from 2015 to 2018, so newer buildings and parks can stand on old
 
 ## Put right by hand
 
-`byHand` in `js/ground-cover.js` holds outlines where the survey's "lot" or the fitted stalls are wrong. Fitted rows whose middle falls inside one are dropped. `to` changes lot cells to another surface, `rows` lays stalls where they really are. All were read off the City's 2025 aerial, by 30th Street Station:
+`byHand` in `js/ground-cover.js` holds outlines where the survey's "lot" or the fitted stalls are wrong. Fitted rows whose middle falls inside one are dropped. `to` changes lot cells to another surface (every cell with `all`), `rows` lays stalls where they really are. The first four were read off the City's 2025 aerial, by 30th Street Station:
 
 - PennDOT's fenced work yard inside the I-76 ramp loop: yard paving, no stalls. OpenStreetMap has no parking there either.
 - The wedge between that ramp and I-76: gravel and dirt.
 - Amtrak's paved yard north of the Cira garage: cars park there, but no stalls are painted.
 - The parking deck beside the garage is real (OpenStreetMap way 333367700) and the yard tracks run on underneath it. Its rows follow the cars in the aerial.
+- The Autopark under the Ben Franklin Bridge (OpenStreetMap way 797145959). The bridge hides it from above, so the survey had street and sidewalk there. The outline is OpenStreetMap's; the stall layout is a guess.
 
 ## Files
 
