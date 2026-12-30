@@ -180,3 +180,8 @@ City of Philadelphia layers on services.arcgis.com (org fLeGjb7u4uXqeF9q): Bike_
 - Trees are the project's own models. In the Wissahickon their species, size and position come from a rule, not a survey.
 - Devil's Pool and the 1892 stone arch about 65 ft above it: [Friends of the Wissahickon](https://fow.org/virtual-valley/trails-to-the-past/devils-pool/). The arch follows the mapped pipeline; its span and thickness are estimates.
 - Valley Green Inn: the City outline and [its 1850 date](https://fow.org/the-valley-green-inn-is-the-heart-of-the-wissahickon/). Walls, shutters, porch, dormers and roof heights are a judgment, not checked against a photograph. So are the dams' heights, the Fingerspan's frame, benches, lamps, signs and every rock.
+
+### Outdoor stations
+
+- Looks of the open-air Regional Rail stations (canopies, station houses, shelters, lamps, fences, colors): photographs on [nycsubway.org's SEPTA Regional Rail pages](https://www.nycsubway.org/wiki/SEPTA_Regional_Rail) and in the categories that [Wikimedia Commons](https://commons.wikimedia.org/) keeps for single stations, looked at only. No photograph or part of one is in the game or in this repository. Sizes are estimates from the photos; positions are from the rail data above.
+- Not shown: SEPTA's logo.

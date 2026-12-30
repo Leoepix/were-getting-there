@@ -1,6 +1,7 @@
-/* What the 52 open-air stations look like, station by station, each written
-   while looking at photos of the real one (sources: SOURCES.md, "Outdoor
-   stations"). Shapes and heights still come from map/rails.bin; js/stations.js
+/* What the 52 open-air stations look like, station by station, written
+   while looking at photos of the real ones (sources: SOURCES.md, "Outdoor
+   stations"). No photo was found of Cheltenham or Airport Terminals C & D;
+   those two follow their neighbors. Shapes and heights still come from map/rails.bin; js/stations.js
    draws the platforms and asks here for looks and for what stands around them.
 
    Keys on top of stationfacts.py: soffit, gable (canopy underside and ends),

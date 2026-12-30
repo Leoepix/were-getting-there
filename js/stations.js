@@ -421,7 +421,7 @@ const Stations=(()=>{
     const a=p.c[i],b=p.c[i+1],ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),nx=Math.sin(ry),nz=Math.cos(ry),w=p.w[i],Y=a[2]+p.up,out=p.isl?0:p.g*(w/2-.35),under=roofed(i);if(raised((a[0]+b[0])/2,(a[1]+b[1])/2)&&!under)continue;
     const at=(q,o,h)=>[q[0]+nx*o,q[2]+p.up+h,q[1]+nz*o];
     if(under){
-     const e=w/2-.15,h=3.15;
+     const e=w<2?w/2-.38:w/2-.15,h=3.15; // cars overhang a low, narrow platform
      if(thick){const v=[at(a,-e,h),at(a,e,h),at(b,e,h),at(b,-e,h)],u=v.map(q=>[q[0],q[1]+.38,q[2]]);g.quad(u[0],u[1],u[2],u[3],roof);g.quad(v[3],v[2],v[1],v[0],roof);for(let j=0;j<4;j++)if(j===0&&roofed(i-1)||j===2&&roofed(i+1))continue;else g.quad(v[j],v[(j+1)%4],u[(j+1)%4],u[j],roof)}
      else if(p.isl&&style==='modern'){g.quad(at(a,-e,h+.5),at(a,0,h+.1),at(b,0,h+.1),at(b,-e,h+.5),roof);g.quad(at(a,0,h+.1),at(a,e,h+.5),at(b,e,h+.5),at(b,0,h+.1),roof)}
      else if(p.isl||style==='victorian'){g.quad(at(a,-e,h-.25),at(a,0,h+.35),at(b,0,h+.35),at(b,-e,h-.25),roof);g.quad(at(a,0,h+.35),at(a,e,h-.25),at(b,e,h-.25),at(b,0,h+.35),roof)}
@@ -436,7 +436,7 @@ const Stations=(()=>{
      if(style==='victorian')for(let v=.1;v<1;v+=.2)for(const s of[-1,1]){const x=lerp(a[0],b[0],v)+nx*s*e,z=lerp(a[1],b[1],v)+nz*s*e;g.box(x,Y+h-.5,z,.5,.12,.03,post,{ry})}
      if(i%1===0){
       g.bx(a[0]+nx*out,Y,a[1]+nz*out,.17,h+(p.isl?.3:0),.17,post,{ry});block(c,a[0]+nx*out,a[1]+nz*out,.12,.12,ry,Y);
-      if(style==='victorian')for(const s of p.isl?[-1,1]:[-p.g])g.rod(V3(a[0]+nx*out,Y+2.2,a[1]+nz*out),V3(a[0]+nx*(out+s*1.1),Y+3.0,a[1]+nz*(out+s*1.1)),.05,post);
+      if(style==='victorian')for(const s of p.isl?[-1,1]:[-p.g])g.rod(V3(a[0]+nx*out,Y+2.2,a[1]+nz*out),V3(a[0]+nx*(out+s*Math.min(1.1,e)),Y+3.0,a[1]+nz*(out+s*Math.min(1.1,e))),.05,post);
       else g.box(a[0],Y+h-.03,a[1],.1,.12,w-.4,post,{ry})
      }
      if(i%2===0)g.box((a[0]+b[0])/2,Y+h-.12,(a[1]+b[1])/2,1.4,.06,.16,'#fff6da',{ry,glow:1.2})

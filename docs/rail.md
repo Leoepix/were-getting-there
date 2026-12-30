@@ -46,3 +46,11 @@ Six second exits that ended in a bank, against a raised platform end or in a cut
 - An El stair that rises inside its hall takes its strip of hall floor with it (`wells` in js/metro.js), or you can't walk back up.
 - Tile end walls stop 15 cm before a platform edge (`clear` in js/stations.js), so passing cars don't touch them. A tunnel whose roof is still above the ground takes its room from buildings, as open track does.
 - `Metro.near` looks 145 m along the line, because real stairs stand up to 130 m from the middle of a platform.
+
+## Open-air stations after the real ones
+
+- `js/outdoor.js` holds the looks of the 52 open-air stations (`LOOK`, by `mode|name`) and of their station houses (`HOUSES`): canopy colors, undersides and gables, shelters, lamps, fences between the tracks, paving, retaining walls. `js/stations.js` draws the platforms with them and `js/stationhouse.js` the houses. All of it lies over `map/rails.bin`, which was not changed.
+- Land used to stand up to 6 m above the platforms of about 30 stations. `Stations.cutLand` now takes it away over a platform, `js/rails.js` applies that to street, curb and land meshes only, and a retaining wall holds the bank behind the platform.
+- `Outdoor.extend` adds the footbridges at Queen Lane and Fern Rock as real floors and stairs, so they can be walked. Their heights and places are estimates that clear the wires. Fern Rock's joins the two railroad platforms only, not the subway side.
+- Guesses, no photo found: Cheltenham and Airport Terminals C & D. 30th Street's upper platforms were not studied.
+- Still not like the real ones: the airport's second side platforms and their white lattice canopies are missing; the station houses of Stenton and Olney are plain brick boxes and Ryers and Cheltenham have large brick blocks beside them (they need footprints through `railpack.py`); Chestnut Hill East's platform is only 1.6 m wide; Mount Airy's tower and timbering are simplified.
