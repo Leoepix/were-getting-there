@@ -16,20 +16,20 @@ const Outdoor=(()=>{
  const REDWHITE={...PRR,post:RED,floor:CONC,closed:['#e6e1d4','#4a3a34',RED]};
  const RDG={style:'victorian',post:GREEN,roof:'#74777a',soffit:CREAM,gable:CREAM,floor:CONC,track:'link',lamp:'shoe',bench:TEAL,fence:TEAL,shelter:'gable'};
  const PLAIN={style:'plain',post:BLACK,roof:'#4b5254',soffit:'#8d8f8c',floor:ASPHALT,lamp:'shoe',bench:TEAL,fence:'#8f9698',shelter:'glass'};
- const NEC={...PLAIN,floor:ASPHALT,track:'link',fence:'#7f8688'};
+ const NEC={...PLAIN,cross:1,fence:'#7f8688'};
  const HIGHLEVEL={style:'modern',post:GREEN,roof:'#5b6b66',soffit:'#8d9590',floor:'#c2beb3',piers:1,lamp:'shoe',bench:BLACK,fence:GREEN,shelter:'glass'};
  const AIR={style:'concrete',roof:'#b9b3a4',post:'#b5af9f',ribs:1,floor:'#aeaaa0',lamp:'shoe',bench:BLACK,fence:'#8a9195',shelter:'glass'};
  const LOOK={
   // Center City, the shared main line and the airport.
   'S|Fern Rock Transit Center':{style:'modern',post:'#737d80',roof:'#8e9698',soffit:'#6d5650',floor:CONC,piers:1,lamp:'shoe',bench:BLACK},
-  'R|Fern Rock Transit Center':{style:'modern',post:'#7b868a',roof:'#84392f',soffit:'#7d4a42',floor:CONC,piers:1,lamp:'goose',bench:BLACK,fence:'#8f9a9d',bridge:{roof:'#84392f',frame:'#76858a',side:'#8d999c',s:104}},
-  'R|Penn Medicine Station':{style:'modern',post:'#8e3029',roof:'#8d9092',soffit:'#cfcbc2',floor:'#b9b3a8',disc:'#a4574d',bench:'#8e3029',lamp:'shoe',fence:'#294a86'},
+  'R|Fern Rock Transit Center':{style:'modern',post:'#7b868a',roof:'#6e2f28',soffit:'#7d4a42',floor:CONC,piers:1,lamp:'goose',bench:BLACK,fence:'#8f9a9d',bridge:{roof:'#6e2f28',frame:'#76858a',side:'#8d999c',s:104}},
+  'R|Penn Medicine Station':{style:'modern',post:'#8e3029',roof:'#8d9092',soffit:'#cfcbc2',floor:'#b9b3a8',disc:'#a4574d',bench:'#8e3029',lamp:'shoe',fence:'#294a86',arch:1},
   'R|Gray 30th St Station':{floor:'#b1aea6',bench:BLACK,lamp:'shoe'},
   'R|Temple University':{style:'concrete',post:'#bdb7a8',roof:'#c0baab',truss:RED,soffit:'#8d3a30',floor:'#c0bbae',piers:1,lamp:'shoe',bench:BLACK,fence:BLACK},
   'R|North Broad':{...PLAIN,bench:TEAL,fence:BLACK,bank:'#b8aa8c'},
   'R|Wayne Junction':{style:'plain',post:'#4c4f4d',roof:'#565a59',soffit:'#6a5a4a',floor:'#b7b2a4',lamp:'shoe',bench:BLACK,fence:BLACK},
   'R|Melrose Park':{...HIGHLEVEL,lamp:'bell',shelter:'green'},
-  'R|Eastwick':{...PLAIN,floor:'#7a6d5b',boards:1,edge:'#e6dfc8',track:'link',fence:'#6d7376'},
+  'R|Eastwick':{...PLAIN,floor:'#7a6d5b',boards:1,cross:1,track:'link',fence:'#6d7376'},
   'R|Airport Terminals E & F':AIR,'R|Airport Terminals C & D':AIR,'R|Airport Terminal B':AIR,'R|Airport Terminal A':AIR,
   // Manayunk/Norristown.
   'R|Allegheny':{style:'plain',post:TEAL,roof:'#435552',soffit:'#8a6c4a',floor:ASPHALT,track:'link',lamp:'shoe',bench:TEAL,closed:['#a9a89f','#4b5653',TEAL]},
@@ -43,13 +43,13 @@ const Outdoor=(()=>{
   'R|Chelten Av':{style:'plain',post:GREEN,roof:'#24473c',soffit:CREAM,floor:CONC,lamp:'shoe',bench:GREEN,fence:GREEN,bank:'#d3c6a3',bankBase:'#24473c',bankCap:'#c3b793',shelter:'green'},
   'R|Tulpehocken':PRR,'R|Upsal':{...PRR,lamp:'bell',roofHut:'#a8473a'},'R|Carpenter':{...PRR,lamp:'bell',roofHut:'#b3493b',floor:CONC},
   'R|Richard Allen Ln':{...REDWHITE,fence:TEAL},'R|St. Martins':{...PRR,post:TEAL},
-  'R|Highland':{...PRR,shelter:'glass',bank:'#8f8b80',stones:1},'R|Chestnut Hill West':{...PRR,floor:'#b9b3a6',roof:'#d5d3cb',track:'',gable:'#46564f'},
+  'R|Highland':{...PRR,shelter:'glass',bank:'#8f8b80'},'R|Chestnut Hill West':{...PRR,floor:'#b9b3a6',roof:'#d5d3cb',track:'',gable:'#46564f',runs:[[60,108]]},
   // Chestnut Hill East.
   'R|Wister':{...RDG,track:'picket',roof:'#5d5a56',bank:'#a8a294'},'R|Germantown':{...RDG,post:'#7a2f2a',roof:'#6b6358',soffit:'#d8c79a',floor:'#aaa28c',track:'picket',closed:['#7a2f2a','#c9c3ab','#d3c08c']},
   'R|Washington Ln':{...RDG,track:'picket',post:'#33403b',roof:'#4b4b49',floor:ASPHALT},'R|Stenton':RDG,'R|Sedgwick':{...RDG,track:'picket',shelter:'glass',fence:'#8f9698',floor:ASPHALT},
   'R|Mount Airy':{...RDG,gable:'#cbb98e',bank:'#a29a88'},'R|Wyndmoor':RDG,
-  'R|Gravers':{...RDG,post:'#4a3830',roof:'#5b5350',soffit:'#6b5648',gable:'#4a3830',floor:'#6b5a55',fence:TEAL,bank:'#8c8779',stones:1},
-  'R|Chestnut Hill East':{...RDG,roof:'#3e4644',track:''},
+  'R|Gravers':{...RDG,post:'#4a3830',roof:'#5b5350',soffit:'#6b5648',gable:'#4a3830',floor:'#6b5a55',fence:TEAL,bank:'#8c8779'},
+  'R|Chestnut Hill East':{...RDG,roof:'#3e4644',track:'',runs:[[36,126]]},
   // Fox Chase, Trenton, Media and Cynwyd.
   'R|Olney':{...PLAIN,post:'#4a5049',fence:'#737a7c'},'R|Lawndale':{...PLAIN,track:'link'},'R|Cheltenham':HIGHLEVEL,
   'R|Ryers':{...HIGHLEVEL,post:'#26352f',roof:'#33413c',closed:['#2f4038','#4a5a55','#26352f'],piers:0},
@@ -62,25 +62,25 @@ const Outdoor=(()=>{
  // Station houses: ground-floor and upper walls, and whether a slate skirt runs round between them.
  const brick={wall:'#8f4a39',base:'#8a8377',trim:'#e2dccb',frame:GREEN,roof:'#5d6166',door:GREEN};
  const HOUSES={
-  'Queen Ln':{...brick,wall:'#84503f',wall2:'#5b4a40',beams:'#d8cfb9',skirt:1},
+  'Queen Ln':{...brick,wall:'#84503f',wall2:'#5b4a40',beams:'#d8cfb9',skirt:1,dormers:1},
   'St. Martins':{...brick,wall:'#8d7f6c',wall2:'#a5402f',trim:'#d9cfae',frame:TEAL,door:'#1f5650',roof:'#4a4f58',skirt:1},
-  'Richard Allen Ln':{...brick,wall:'#9c4a36',wall2:'#a54b36',trim:'#e6e1d4',frame:RED,door:RED,roof:SLATE,skirt:1},
-  'Carpenter':{...brick,wall2:'#93452f',skirt:1,panel:'#e2dccb'},'Upsal':{...brick,wall2:'#7f3d2e',skirt:1,panel:'#e2dccb'},'Tulpehocken':{...brick,wall:'#8a4433',wall2:'#7c3527',skirt:1,panel:'#e2dccb'},
+  'Richard Allen Ln':{...brick,wall:'#9c4a36',wall2:'#a54b36',trim:'#e6e1d4',frame:RED,door:RED,roof:SLATE,skirt:1,dormers:1},
+  'Carpenter':{...brick,wall2:'#93452f',skirt:1,panel:'#e2dccb',dormers:1},'Upsal':{...brick,wall2:'#7f3d2e',skirt:1,panel:'#e2dccb',dormers:1},'Tulpehocken':{...brick,wall:'#8a4433',wall2:'#7c3527',skirt:1,panel:'#e2dccb',dormers:1},
   'Wyndmoor':{wall:'#97907f',base:'#cfc6b2',trim:'#cfc6b2',frame:'#39505c',roof:'#77756e',door:'#1f3b33',flat:1,awning:GREEN},
   'Chestnut Hill East':{wall:'#968872',base:'#a39a88',trim:'#d3cbb8',frame:GREEN,roof:'#565b62',door:GREEN,pots:1,awning:GREEN},
-  'Mount Airy':{wall:'#a34a33',base:'#8f897c',trim:'#ddd6bd',frame:'#33604f',roof:'#666a70',door:'#33604f',turret:1},
+  'Mount Airy':{wall:'#a34a33',base:'#8f897c',trim:'#ddd6bd',frame:'#33604f',roof:'#666a70',door:'#33604f',turret:1,timber:'#ddd6bd'},
   'Gravers':{wall:'#8c4535',wall2:'#c9a24a',beams:'#46352c',base:'#8a8377',trim:'#5a4438',frame:'#46352c',roof:'#575150',door:'#46352c',turret:1},
   'Torresdale':{wall:'#d9d6ca',base:'#8b8a80',trim:'#e8e5da',frame:'#33564c',roof:'#66716c',door:'#33564c'},
   'Fox Chase':{wall:'#a5614c',base:'#6f3b33',trim:'#d9cda6',frame:GREEN,roof:'#2f5a4a',door:GREEN},
-  'Wayne Junction':{wall:'#94908a',base:'#7d7972',trim:'#7e3129',frame:'#7e3129',roof:'#5f3631',door:'#7e3129'},
-  'Overbrook':{wall:'#4f3a30',base:'#7d766a',trim:'#6e5242',frame:'#4a342b',roof:'#a8473a',door:'#4a342b'},
+  'Wayne Junction':{wall:'#c6c5bf',base:'#a9a7a0',trim:'#7e3129',frame:'#7e3129',roof:'#5f3631',door:'#7e3129'},
+  'Overbrook':{wall:'#4f3a30',base:'#7d766a',trim:'#6e5242',frame:'#4a342b',roof:'#874036',door:'#4a342b'},
   'North Philadelphia Amtrak':{wall:'#d3cab6',base:'#a59c89',trim:'#e5decd',frame:'#4c5557',roof:'#40484c',door:'#4a4038'}
  };
  const of=st=>st.u?null:LOOK[st.m+'|'+st.n]||PLAIN,house=st=>HOUSES[st.n];
  const V=(a)=>new T.Vector3(...a);
  /** Looks laid over the generated facts, and the footbridges added to what holds you up. */
  function extend(list,poles){
-  for(const st of list){const L=of(st);if(!L||st.extra)continue;st.fact={...st.fact,...L};if(L.bridge)bridge(st,L.bridge,poles)}
+  for(const st of list){const L=of(st);if(!L||st.extra)continue;st.fact={...st.fact,...L};if(L.runs)for(const p of st.P)if(!p.roof?.length)p.roof=L.runs;if(L.bridge)bridge(st,L.bridge,poles)}
  }
  const at=(p,s)=>{const f=clamp(s/6,0,p.c.length-1.001),i=Math.floor(f),a=p.c[i],b=p.c[i+1]||a,t=f-i,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,d=[(b[0]-a[0])/l,(b[1]-a[1])/l];return {x:lerp(a[0],b[0],t),z:lerp(a[1],b[1],t),y:lerp(a[2],b[2],t)+p.up,d,n:[-d[1]*p.g,d[0]*p.g],w:p.w[i]}};
  /* A covered footbridge from one platform to the other, clear of the wires: a
@@ -164,13 +164,28 @@ const Outdoor=(()=>{
    for(const v of[-1,1]){g.quad(p(0,v*e,2.35),p(f.l,v*e,2.35),p(f.l,0,2.8),p(0,0,2.8),B.roof);g.quad(p(f.l,v*e,2.3),p(0,v*e,2.3),p(0,0,2.75),p(f.l,0,2.75),'#d9d0b4')}
   }
  }
+ /** Timber walkways laid level with the rails, where people cross between the platforms. */
+ function crossing(g,st){
+  if(st.P.length<2)return;const [p,q]=st.P,k=(p.c.length>>1)*6,a=at(p,k),E=q.c.map((_,j)=>at(q,j*6)),b=E.reduce((m,v)=>Math.abs((v.x-a.x)*a.d[0]+(v.z-a.z)*a.d[1])<Math.abs((m.x-a.x)*a.d[0]+(m.z-a.z)*a.d[1])?v:m),e=(v,o)=>[v.x-v.n[0]*(v.w/2-.02),v.y-o.up+.165,v.z-v.n[1]*(v.w/2-.02)],A=e(a,p),B=e(b,q);
+  if(Math.hypot(A[0]-B[0],A[2]-B[2])>18)return;const w=1.5,m=(t,s)=>[lerp(A[0],B[0],t)+a.d[0]*s,lerp(A[1],B[1],t),lerp(A[2],B[2],t)+a.d[1]*s];
+  for(let i=0;i<8;i++)g.quad(m(0,-w+i*w/4+.02),m(1,-w+i*w/4+.02),m(1,-w+(i+1)*w/4),m(0,-w+(i+1)*w/4),i===0||i===7?'#d0a32c':'#8d7c5e')
+ }
+ /** Penn Medicine's street door: a glazed barrel vault in red and white. */
+ function arch(c,g,st){
+  const w=st.st.find(q=>q.kind==='r'||q.kind==='o');if(!w)return;const s0=w.l+.6,R=1.9,L=5,H=2.5,y=w.y1,q=(s,v,h)=>[w.x0+w.tx*(s0+s)+w.nx*v,y+h,w.z0+w.tz*(s0+s)+w.nz*v],two=(a,b,d,e,k)=>{g.quad(a,b,d,e,k);g.quad(b,a,e,d,k)},ry=Math.atan2(-w.tz,w.tx),n=10,P=i=>[Math.cos(Math.PI*i/n)*R,H+Math.sin(Math.PI*i/n)*R];
+  for(let j=0;j<5;j++)for(let i=0;i<n;i++){const [a,b]=P(i),[d,e]=P(i+1);two(q(j,a,b),q(j+1,a,b),q(j+1,d,e),q(j,d,e),j%2?'#c9cdcc':'#93362f')}
+  for(const s of[0,L]){for(let i=0;i<n;i++){const [a,b]=P(i),[d,e]=P(i+1);g.rod(V(q(s,a,b)),V(q(s,d,e)),.08,'#e4e6e4')}for(const i of[2,4,6,8]){const [a,b]=P(i);g.rod(V(q(s,0,H)),V(q(s,a,b)),.035,'#e4e6e4')}g.rod(V(q(s,-R,H)),V(q(s,R,H)),.09,'#e4e6e4')}
+  for(const s of[0,L/2,L])for(const v of[-R,R]){const a=q(s,v,-.3);g.cyl(a[0],a[1],a[2],.12,H+.3,'#e4e6e4')}
+  for(const v of[-R,R])two(q(0,v,.1),q(L,v,.1),q(L,v,H-.1),q(0,v,H-.1),'#a9babd');
+  Stations.hang(c.grp,Stations.sign('Penn Medicine Station',{bg:'#1f3f8f'}),...q(L+.06,0,H+.15),Math.atan2(w.tx,w.tz),3,false)
+ }
  /** The name on a tall post where people come in from the street. */
  function totem(c,g,st){
   const w=st.st.find(q=>q.kind==='o'||q.kind==='r');if(!w)return;
-  const lowEnd=w.l+1.2,x=w.x0+w.tx*lowEnd+w.nx*(w.hw+1),z=w.z0+w.tz*lowEnd+w.nz*(w.hw+1),y=Rebuild.surface(x,z);
+  const f=of(st);if(f.arch)return arch(c,g,st);const lowEnd=w.l+1.2,x=w.x0+w.tx*lowEnd+w.nx*(w.hw+1),z=w.z0+w.tz*lowEnd+w.nz*(w.hw+1),y=Rebuild.surface(x,z);
   if(y===null||Math.abs(y-w.y1)>1.2||Rails.seek(x,z,y)||Rails.kindAt&&st.P.some(p=>p.c.some((q,i)=>Math.hypot(q[0]-x,q[1]-z)<p.w[i]/2+.6)))return;
   const ry=Math.atan2(w.tx,w.tz);g.cyl(x,y-.2,z,.26,.6,'#aaa59a');g.cyl(x,y+.3,z,.06,3.7,'#9aa0a2');
   Stations.hang(c.grp,Stations.sign(Stations.nameOf(st),{bg:'#1f3f8f',line:'#c8202f',top:1,w:512,h:256}),x,y+3.4,z,ry,1.3,false)
  }
- return {of,house,extend,between,lamp,wall,span,totem}
+ return {crossing,of,house,extend,between,lamp,wall,span,totem}
 })();

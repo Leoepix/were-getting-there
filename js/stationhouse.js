@@ -31,6 +31,9 @@ const StationDetail=(()=>{
    }
    // Eave brackets.
    if(L.flat){g.box(...at(l/2,top+.3,-.15),l+.1,.7,.34,L.wall,{ry});g.box(...at(l/2,top+.7,-.15),l+.2,.14,.46,L.trim,{ry})}else if(h.look!=='chateau')for(let s=.6;s<l-.3;s+=1.7)g.rod(V3(...at(s,top-1.0,.08)),V3(...at(s,top-.08,.95)),.055,L.frame,{t:'cyl6'});
+   if(L.timber&&!two){wall(0,l,h.y+1.15,top,.025,L.timber);for(let s=0;s<=l+.01;s+=l/Math.max(1,Math.round(l/1.25)))g.box(...at(s,h.y+(fh+1.15)/2,.06),.13,fh-1.15,.06,L.frame,{ry});g.box(...at(l/2,h.y+1.15,.06),l,.13,.07,L.frame,{ry})}
+   // Gabled dormers rise from the wall through the eaves.
+   if(L.dormers&&two&&l>7){const k=Math.max(1,Math.round(l/4.2));for(let j=0;j<k;j++){const s=l*(j+.5)/k,H=1.55,W=1.0,a=at(s-W,top-.1,.95),b=at(s+W,top-.1,.95),d=at(s,top+H,.95),e=at(s,top+H,-2.3),A=at(s-W-.15,top-.2,1.1),B=at(s+W+.15,top-.2,1.1),D=at(s,top+H+.08,1.1);g.quad(a,b,d,d,L.panel||L.trim);g.quad(b,a,d,d,L.panel||L.trim);g.quad(A,D,e,at(s-W-.15,top-.2,-.3),L.roof);g.quad(D,B,at(s+W+.15,top-.2,-.3),e,L.roof);g.rod(V3(...A),V3(...D),.07,L.frame);g.rod(V3(...D),V3(...B),.07,L.frame)}}
    // A slate skirt between the floors, on brackets: the porch of a Pennsylvania Railroad station.
    if(L.skirt&&two&&l>1){const o=1.75,y=h.y+fh,c=[at(-.5,y-.55,o),at(l+.5,y-.55,o),at(l,y+.28,.03),at(0,y+.28,.03)];g.quad(...c,L.roof);const d=c.map(p=>[p[0],p[1]-.08,p[2]]);g.quad(d[1],d[0],d[3],d[2],L.trim);g.rod(V3(...c[0]),V3(...c[1]),.07,L.frame);for(let s=.4;s<l;s+=2.4)g.rod(V3(...at(s,y-1.35,.08)),V3(...at(s,y-.55,o-.2)),.055,L.frame)}
    if(L.awning&&l===Math.max(...R.map((p,k)=>Math.hypot(R[(k+1)%n][0]-p[0],R[(k+1)%n][1]-p[1])))){g.box(...at(l/2,h.y+2.95,.9),3.4,.22,1.8,L.awning,{ry})}

@@ -151,6 +151,8 @@ const Stations=(()=>{
    if(kind==='m')face(g,t,0,f.mezzFloor||'#a39d90',k*.98);
    if(kind==='c')face(g,t,0,(t[0][0][1]>st.y+H+.3?L?.mezzCeiling:L?.ceiling)||f.ceiling||'#cbc6b9',.66)
   }
+  // Planks across a timber platform.
+  if(f.boards)for(const p of st.P)for(let i=1;i<p.c.length;i++){const a=p.c[i-1],b=p.c[i],n=side(p,i),d=[(b[0]-a[0])/6*.03,(b[1]-a[1])/6*.03];for(let t=0;t<1;t+=.05){const x=lerp(a[0],b[0],t),z=lerp(a[1],b[1],t),y=lerp(a[2],b[2],t)+p.up+.004,u=-p.w[i]/2+.65,v=p.w[i]/2-.02;g.quad([x+n[0]*u,y,z+n[1]*u],[x+n[0]*v,y,z+n[1]*v],[x+n[0]*v+d[0],y,z+n[1]*v+d[1]],[x+n[0]*u+d[0],y,z+n[1]*u+d[1]],'#4d4438')}}
   // Platform edges: a face to the track bed, a warning strip and a nosing.
   for(const e of st.E)for(let i=1;i<e.length;i++){
    const a=e[i-1],b=e[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l<.05)continue;
@@ -467,7 +469,7 @@ const Stations=(()=>{
     const D=q(0,s*.35,.46);g.box(D[0],D[1],D[2],3.4,.07,.4,'#8a6844',{ry});block(c,x+nx*s*.6,z+nz*s*.6,2.2,.15,ry,Y)
    }
   });
-  if(!st.extra){if(f.track)Outdoor.between(c,g,st,f.track);Outdoor.span(g,st);Outdoor.totem(c,g,st)}
+  if(!st.extra){if(f.track)Outdoor.between(c,g,st,f.track);if(f.cross)Outdoor.crossing(g,st);Outdoor.span(g,st);Outdoor.totem(c,g,st)}
   if(typeof StationDetail!=='undefined')StationDetail.build(c,g,st)
  }
  /* ---- streaming ---- */
