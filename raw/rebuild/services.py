@@ -42,7 +42,7 @@ def main(scratch):
  def service(id,name,art,mode,shapes,halts,cost=cost,**o):
   g=G[mode];kw=dict(bend=.15,free=6,lead=140,reach=95,slack=40,along=.1) if mode=='T' else dict(lead=450,reach=75)
   legs=[];cutoff=[]
-  if mode=='R':
+  if mode in'RS':
    # Each track keeps one direction wherever there is another to take.
    base=cost;cost=lambda e:base(e)*(1.9 if builtins.id(e) in ran else 1)
   for p in shapes:
@@ -50,7 +50,7 @@ def main(scratch):
    L=np.r_[0,np.hypot(*np.diff(p,axis=0).T).cumsum()];S=np.unique(np.r_[L,np.arange(0,L[-1],15)]);q=np.column_stack([np.interp(S,L,p[:,k]) for k in(0,1)])
    ok=np.flatnonzero(sh.contains_xy(C,q));parts=np.split(ok,np.flatnonzero(np.diff(ok)>1)+1);m=max(parts,key=len);c=q[m[0]:m[-1]+1]
    cutoff.append([m[0]>0,m[-1]<len(q)-1]);legs.append(c)
-  rev=lambda i:(i+g.n)%(2*g.n);against=lambda run:ran.update(builtins.id(g.e[rev(i)]) for i in run) if mode=='R' else None
+  rev=lambda i:(i+g.n)%(2*g.n);against=lambda run:ran.update(builtins.id(g.e[rev(i)]) for i in run) if mode in'RS' else None
   if id=='PAO-LAN':against(g.route(legs[1],bad=cost,**kw)[0]) # outbound owns the north side at Overbrook
   one,f,x=g.route(legs[0],bad=cost,**kw);against(one);print(id,'reach',round(f,3),'off',round(x),end=' ')
   two,f2,x2=g.route(legs[1],bad=cost,**kw);join=[]
@@ -73,13 +73,6 @@ def main(scratch):
    # The yard loop has two platform tracks: come round onto the one trains leave from.
    again,f2,x2=g.route(legs[1],bad=cost,start=[rev(one[-1])],goal=[one[0]],**kw)
    if again and again[-1]==one[0] and f2>.95:two=again[:-1];near=[]
-  if (far=='turn' or near=='turn') and not(id=='B1' and near==[]):
-   # A train goes back out over the track it came in on.
-   s=[rev(one[-1])] if far=='turn' else None;t=[rev(one[0])] if near=='turn' else None
-   again,f2,x2=g.route(legs[1],bad=cost,start=s,goal=t,**kw)
-   if not again or f2<.95:print('!! cannot turn',far,near,f2,end=' ')
-   else:two=again
-  print('back',round(f2,3),'off',round(x2),'ends',far if isinstance(far,str) else f'loop {len(far)}',near if isinstance(near,str) else f'loop {len(near)}')
   def onward(i,far=150):
    # Rails run on past the last stop: a train needs the room, and platforms reach there.
    out=[];l=0
@@ -88,7 +81,19 @@ def main(scratch):
     if not n:break
     i=max(n,key=lambda j:g.t[i]@g.t[j]);out.append(int(i));l+=g.len[i]
    return out
-  if far=='turn':x=onward(one[-1]);one=one+x;two=[rev(i) for i in x[::-1]]+two
+  if (far=='turn' or near=='turn') and not(id=='B1' and near==[]):
+   # A train goes back out over the track it came in on.
+   s=[rev(one[-1])] if far=='turn' else None;t=[rev(one[0])] if near=='turn' else None
+   back=legs[1]
+   if mode=='S' and far=='turn':
+    # It runs on past the last platform first: the switch to the other track may lie there.
+    x=onward(one[-1]);one=one+x;s=[rev(one[-1])]
+    if x:back=np.r_[g.p[g.b[x[::-1]]],back[int(np.argmin(np.hypot(*(back-g.p[g.a[x[0]]]).T))):]]
+   again,f2,x2=g.route(back,bad=cost,start=s,goal=t,**kw)
+   if not again or f2<.95:print('!! cannot turn',far,near,f2,end=' ')
+   else:two=again
+  print('back',round(f2,3),'off',round(x2),'ends',far if isinstance(far,str) else f'loop {len(far)}',near if isinstance(near,str) else f'loop {len(near)}')
+  if far=='turn' and mode!='S':x=onward(one[-1]);one=one+x;two=[rev(i) for i in x[::-1]]+two
   if near=='turn':x=onward(two[-1]);two=two+x;one=[rev(i) for i in x[::-1]]+one
   against(two);runs=[]
   if isinstance(far,list) and isinstance(near,list):runs=[dict(e=one+far+two+near,halts=[halts[0],halts[1]],split=len(one)+len(far))];ends=['ring']
@@ -126,10 +131,10 @@ def main(scratch):
  sides=[]
  for w in W:
   w=w if w[-1][0]>w[0][0] else w[::-1];k=(w[:,0]>1385)&(w[:,0]<3545)
-  if k.sum()>4 and np.ptp(w[k,0])>1900:sides.append(w[k])
- sides.sort(key=lambda w:np.interp(2300,w[:,0],w[:,1]));north,south=sides[0],sides[-1];print('PATCO over the bridge',len(sides))
- over=lambda w:np.r_[p[:int(np.argmax(p[:,0]>1385))],w,p[int(np.argmax(p[:,0]>3545)):]]
- service('PATCO','PATCO Speedline','P','S',[over(south),over(north)[::-1]],[S,S[::-1]],head=480,cars=4,to=['Lindenwold','15-16th & Locust'])
+  if k.sum()>4 and np.ptp(w[k,0])>1900:sides.append(w)
+ mid=lambda w:w[np.argmin(abs(w[:,0]-2300)),1];sides.sort(key=mid);north,south=sides[0],sides[-1];print('PATCO over the bridge',len(sides))
+ near=lambda v:int(np.argmin(np.hypot(*(p-v).T)));over=lambda w:np.r_[p[:near(w[0])],w,p[near(w[-1])+1:]]
+ service('PATCO','PATCO Speedline','P','S',[over(south),over(north)[::-1]],[S,[(n,x,-366 if n=='Franklin Square' else z) for n,x,z in S[::-1]]],head=480,cars=4,to=['Lindenwold','15-16th & Locust'])
  names=dict(T1='Lancaster Avenue',T2='Baltimore Avenue',T3='Chester Avenue',T4='Woodland Avenue',T5='Elmwood Avenue',G1='Girard Avenue')
  for r,name in names.items():
   a,b=T(r,0),T(r,1)

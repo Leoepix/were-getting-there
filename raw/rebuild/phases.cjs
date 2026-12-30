@@ -20,7 +20,9 @@ function samples(q){
 const key=(x,z)=>Math.floor(x/8)*100003+Math.floor(z/8);
 function hash(S){const m=new Map();for(const q of S)for(const [dx,dz] of [[0,0]]){const k=key(q.x+dx,q.z+dz);if(!m.has(k))m.set(k,[]);m.get(k).push(q)}return m}
 function* pairs(A,H){for(const p of A)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const q of H.get(key(p.x+i*8,p.z+j*8))||[]){
- if(Math.abs(p.y-q.y)>2.2)continue;const dx=q.x-p.x,dz=q.z-p.z;if(Math.abs(dx*p.tx+dz*p.tz)<=G/2+.2&&Math.abs(dx*p.tz-dz*p.tx)<1.25)yield[p,q]}}
+ if(Math.abs(p.y-q.y)>2.2)continue;const dx=q.x-p.x,dz=q.z-p.z;const c=Math.abs(p.tx*q.tx+p.tz*q.tz);
+ // On one track, or where two tracks cross.
+ if(c>.97?Math.abs(dx*p.tx+dz*p.tz)<=G/2+.2&&Math.abs(dx*p.tz-dz*p.tx)<1.25:Math.hypot(dx,dz)<7)yield[p,q]}}
 // Forbidden differences phase(B)-phase(A), as time is t = clock - phase.
 function forbid(A,B,h,same){const bad=new Uint16Array(h);
  for(const [p,q] of pairs(A,B)){if(same&&p.r===q.r&&Math.abs(p.s-q.s)<80)continue;const lo=Math.ceil(p.a-q.b),hi=Math.floor(p.b-q.a);if(hi-lo>=h){bad.fill(999);continue}for(let d=lo;d<=hi;d++)if(!same||d%same)bad[((d%h)+h)%h]++}
