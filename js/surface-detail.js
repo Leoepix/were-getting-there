@@ -115,27 +115,27 @@ const SurfaceDetail=(()=>{
   m.onBeforeCompile=function(s,r){before?.call(this,s,r);s.uniforms.sdNoise={value:texture()};edit(s)};
   m.customProgramCacheKey=()=>(old?old():'')+key;m.needsUpdate=true;return m
  }
- function apply(m,{kind='auto',angle=0,edge}={}){
+ function apply(m,{kind='auto',angle=0,edge,turn:heading}={}){
   if(m.userData.surfaceDetail)return m;m.userData.surfaceDetail=true;
   const turn={value:new T.Vector2(Math.cos(angle),Math.sin(angle))};
-  return hook(m,'|surface-'+kind+(edge||''),s=>{
+  return hook(m,'|surface-'+kind+(edge||'')+(heading||''),s=>{
    s.uniforms.sdDir=turn;
-   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying highp vec3 vSdAt;varying vec3 vSdUp;'+(edge?`attribute float ${edge};varying float vSdEdge;`:''))
-    .replace('#include <project_vertex>','#include <project_vertex>\nvSdAt=(modelMatrix*vec4(transformed,1.)).xyz;vSdUp=mat3(modelMatrix)*normal;'+(edge?`vSdEdge=${edge};`:''));
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying highp vec3 vSdAt;varying vec3 vSdUp;'+(edge?`attribute float ${edge};varying float vSdEdge;`:'')+(heading?`attribute float ${heading};flat varying vec3 vSdTurn;`:''))
+    .replace('#include <project_vertex>','#include <project_vertex>\nvSdAt=(modelMatrix*vec4(transformed,1.)).xyz;vSdUp=mat3(modelMatrix)*normal;'+(edge?`vSdEdge=${edge};`:'')+(heading?`vSdTurn=vec3(cos(mod(${heading},20.)),sin(mod(${heading},20.)),step(${heading},10.));`:''));
    const call={asphalt:'sdAsphalt(c,vSdAt.xz,sdDir,g)',concrete:'sdConcrete(c,vSdAt.xz,sdDir,1.52)',auto:'sdPavement(c,vSdAt.xz,sdDir,g)',
     curb:'sdCurb(c,vSdAt,vSdUp)'}[kind];
    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-    varying highp vec3 vSdAt;varying vec3 vSdUp;uniform vec2 sdDir;${edge?'varying float vSdEdge;':''}${glsl}
+    varying highp vec3 vSdAt;varying vec3 vSdUp;${heading?'flat varying vec3 vSdTurn;\n#define sdDir vSdTurn.xy\n':'uniform vec2 sdDir;'}${edge?'varying float vSdEdge;':''}${glsl}
     // Two metre stones with tight joints, scuffed and darker at the foot
     vec3 sdCurb(vec3 c,highp vec3 p,vec3 up){
      up=normalize(up);float side=1.-smoothstep(.3,.6,abs(up.y));vec2 along=normalize(vec2(-up.z,up.x)+1e-4);
      highp float u=dot(p.xz,along)/2.13;float f=u-floor(u);
-     c*=1.+(sdF.r-.5)*.5+(sdA.g-.5)*.35;
+     c*=1.+((sdF.r-.5)*.5+(sdA.g-.5)*.35)*(1.-.85*side);
      c*=1.-.6*side*sdLine(min(f,1.-f)*2.13,.012,max(sdPx,fwidth(p.y)));
      return c;
     }`)
     .replace('#include <color_fragment>',`#include <color_fragment>
-    sdRead(vSdAt.xz);
+    sdRead(vSdAt.xz);${heading?'sdCuts=vSdTurn.z;':''}
     if(${kind==='curb'?'true':'abs(normalize(vSdUp).y)>.7'}){vec3 c=diffuseColor.rgb;float g=${edge?'1.-smoothstep(.05,.55,vSdEdge)':'0.'};diffuseColor.rgb=${call};}`)
   })
  }

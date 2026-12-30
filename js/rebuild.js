@@ -71,7 +71,7 @@ const Rebuild=(()=>{
  }
  function build(i,j,k,D){
   const t={i,j,colO:[],group:new T.Group()},g=t.group;
-  West.grade(t,D);Interchange.grade(t,D);
+  Metro.footprints(D);West.grade(t,D);Interchange.grade(t,D);
   const [top,low,walls,lips,soffit=[]]=vine.mesh[k]||[grid(t,D.h,D.banks),[],[],[]];
   function mesh(data,color){
    const geo=new T.BufferGeometry(),mat=color?new T.MeshLambertMaterial({color,side:T.DoubleSide}):null;
@@ -120,7 +120,7 @@ const Rebuild=(()=>{
   }
   if(concrete.length)mesh(concrete,0xb3afa6).castShadow=true;
   if(cap.length)mesh(cap,0x605e58);
-  Survey.build(t,g);West.draw(t,g);StreetsPhase.build(t,D);HighwayPhase.build(t,D);RailPhase.build(t,D);GroundCover.finish(g);W.city.add(g);tiles.set(k,t)
+  Survey.build(t,g);West.draw(t,g);StreetsPhase.build(t,D);HighwayPhase.build(t,D);RailPhase.build(t,D);GroundCover.finish(g,t);Metro.clip(t);W.city.add(g);tiles.set(k,t)
  }
  function stream(all,focus=P){
   const x=Math.floor(focus.x/128),z=Math.floor(focus.z/128),todo=[];
@@ -132,7 +132,7 @@ const Rebuild=(()=>{
   for(const [k,t] of tiles)if(Math.hypot(t.i-x,t.j-z)>5.3){
    HighwayPhase.drop(t);Survey.drop(t);disposeTree(t.group);t.colO.forEach(rmCol);tiles.delete(k)
   }
-  Outer.stream(focus,all);Survey.update(focus)
+  Outer.stream(focus,all);Survey.update(focus);if(typeof Models!=='undefined')Models.update(tiles,focus,all);if(all)Metro.stream(focus,true)
  }
  const starts=[
   ['21st & Winter',-883.1,-733.8,0,-.166],
@@ -153,10 +153,32 @@ const Rebuild=(()=>{
   ['Market offices',-345.84,-54.01,0,1.41],
   ['Old City · 3rd',1595.93,-150.45,0,-.16],
   ['West · Walnut',-4313.92,-350.08,0,1.41],
-  ['Trial · Clarion St',-253.2,2327,0,Math.PI-.16],
-  ['Trial · Hazel Ave',-5050,181.3,0,1.41],
-  ['Trial · City Hall',-14,-124,0,Math.PI-.12,,.42],
-  ['Trial · One Liberty',-460,-86,0,-2.3,,.8]
+  ['Homes · Clarion St',-253.2,2327,0,Math.PI-.16],
+  ['Homes · Hazel Ave',-5050,181.3,0,1.41],
+  ['City Hall',-14,-124,0,Math.PI-.12,,.42],
+  ['One Liberty',-460,-86,0,-2.3,,.8],
+  ['Art Museum',-1330,-1320,0,0.81,,0.1],
+  ['Comcast Center',-411,-168,0,0.26,,0.75],
+  ['Comcast Technology Center',-679,-352,0,-2.09,,0.75],
+  ['BNY Mellon Center',-460,-248,0,2.75,,0.6],
+  ['Two Liberty Place',-259,53,0,1.97,,0.8],
+  ['PSFS Building',336,52,0,2.36,,0.75],
+  ['Independence Hall',1173,348,0,2.80,,0.3],
+  ['Christ Church',1695,226,0,0.12,,0.45],
+  ['Cira Centre',-1540,-520,0,1.17,,0.35],
+  ['Homes · Washington Square',1202.5,812.8,0,1.87,,0.02],
+  ['Homes · Rittenhouse',-1163.0,488.0,0,1.88,,0.02],
+  ['Homes · North Philly',-1517.6,-2978.2,0,0.30,,0.02],
+  ['Homes · Fishtown',3030.5,-2594.5,0,0.86,,0.02],
+  ['Homes · Northern Liberties',1703.2,-1671.6,0,0.31,,0.02],
+  ['Homes · Cobbs Creek',-6556.3,-580.3,0,1.87,,0.02],
+  ['Homes · Northeast',9262.1,-9336.3,0,-1.75,,0.02],
+  ['Homes · Fairmount',-928.3,-1534.9,0,1.87,,0.02],
+  ['Shops',733.9,1579.8,0,.1,,.05],
+  ['Strip mall',15419.4,-16823.7,0,-2.07,,.03],
+  ['Old mill',872.1,-1142.7,0,-2.77,,.16],
+  ['Apartment block',4463.9,-4458.8,0,-2.14,,.05],
+  ['Office towers',-560,300,0,0,170,-.22]
  ];
  let journey=0,loading=false,flight=null,sprint=false,flyButton,runButton,hint;
  function controls(){
@@ -186,10 +208,11 @@ const Rebuild=(()=>{
   const [name,x,z,l,yaw]=place;
   await Geography.near(x,z);if(current!==journey)return;
   const y=place[5]??sample(x,z,l);if(y===null)throw Error('Start outside surface');
-  flight=null;controls();home=name;level=l;Game.setSpace({parent:W.scene},[x,y,z],yaw,place[6]??-.055);stream(true);Game.mode='street'
+  flight=null;controls();home=name;level=l;Metro.reset();Game.setSpace({parent:W.scene},[x,y,z],yaw,place[6]??-.055);stream(true);Game.mode='street'
   }finally{if(current===journey)loading=false}
  }
  function move(dx,dz){
+  const el=Metro.move(dx,dz);if(el!==undefined)return el;
   const q={x:P.x+dx,z:P.z+dz,y:P.y+.5};
   if(!Survey.at(q.x,q.z))return false;
   collide(q,.32);
@@ -225,6 +248,7 @@ const Rebuild=(()=>{
    }
    Geography.near(view.x,view.z);stream(false,view)
   }
+  Metro.update(dt,view);
   cam.position.set(view.x,view.y+(flight?0:CityScale.eye),view.z);
   cam.rotation.set(view.pitch,view.yaw,0,'YXZ');
   if(overview){cam.position.set(P.x,P.y+150,P.z+70);cam.lookAt(P.x,P.y,P.z-26)}
@@ -235,10 +259,13 @@ const Rebuild=(()=>{
  }
  async function boot(){
   $('lmsg').textContent='Loading Philadelphia';
-  await Survey.load();Survey.enable();
+  await Promise.all([Survey.load(),Metro.load()]);Survey.enable();
+  for(const [label,o,yaw] of [['El · 15th St',20,1.41],['El · 46th St',-20,1.41],['El · 5th St',20,1.41]]){
+   const at=Metro.spot(Metro.stations.findIndex(s=>s.name.startsWith(label.slice(5))),null,o);starts.push([label,at[0],at[2],0,yaw,at[1]])
+  }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
   W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;
+  W.scene.add(W.city,W.cam);Metro.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
   panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small>WASD walk · Shift run · Drag to look · M aerial view</small>';
@@ -264,7 +291,7 @@ const Rebuild=(()=>{
   canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
   canvas.onpointermove=e=>{if(e.buttons){const v=flight||P;v.yaw-=e.movementX*.004;v.pitch=clamp(v.pitch-e.movementY*.004,-1.56,1.56)}};
   const params=new URLSearchParams(location.search);
-  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty'].indexOf(params.get('start'))));
+  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','el15','el46','el5'].indexOf(params.get('start'))));
   // Reopen each reported camera angle without relocating the player's feet.
   const views={
    parkway:[-693,65,-754,-768,-737],winter:[-927,110,-809,-930,-770],
@@ -280,5 +307,10 @@ const Rebuild=(()=>{
   }
   $('menu').style.display='none';$('fade').style.display='none';frame(performance.now())
  }
- return {boot,surface,sample,move,start,tiles,get vine(){return vine}}
+ /** Hold the free camera at one point, looking at another. */
+ async function eye([x,y,z],[a,b,c]){
+  await Geography.near(x,z);overview=false;
+  flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(b-y,Math.hypot(a-x,c-z))};stream(true,flight);controls()
+ }
+ return {boot,eye,surface,sample,move,start,tiles,streamTest:p=>stream(false,p),get vine(){return vine}}
 })();

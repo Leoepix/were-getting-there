@@ -11,7 +11,7 @@ const Survey=(()=>{
  const at=(x,z)=>enabled&&data.tiles[Math.floor(x/128)*4096+Math.floor(z/128)];
  const tile=t=>enabled&&data.tiles[tkey(t.i,t.j)];
  function pavement(t,D,mesh,lower=false){
-  const resolution=lower?7:D.transit?.bike.length||D.transit?.main.length?5:3;
+  const resolution=3;
   const canvas=document.createElement('canvas');canvas.width=canvas.height=128*resolution;
   const g=canvas.getContext('2d'),x=t.i*128,z=t.j*128;
   g.scale(resolution,resolution);g.translate(-x,-z);g.lineJoin=g.lineCap='round';
@@ -22,10 +22,10 @@ const Survey=(()=>{
    g.beginPath();g.lineWidth=width;g.strokeStyle=col;g.moveTo(...pts[0]);
    for(let i=1;i<pts.length;i++)g.lineTo(...pts[i]);g.stroke()
   }
+  const g0=g,road=new RoadSurface.Drape(x,z,(a,b)=>Rebuild.sample(a,b,lower?1:0));
   if(lower){
-   const shade=g.createLinearGradient(-1096,0,-1050,0);
-   shade.addColorStop(0,'#525356');shade.addColorStop(1,'#48494c');
-   g.fillStyle=x===-1152?shade:'#48494c';g.fillRect(x,z,128,128);
+   const g=road,line=(...a)=>road.line(...a);
+   g0.fillStyle=ROAD;g0.fillRect(x,z,128,128);g.lineCap='butt';
    const {axis,fork,ramp}=Rebuild.vine;
    const white='#f2eee1',gold='#efb431';
    // Interpolate paint across the actual abutment sections. Split stripes
@@ -61,6 +61,8 @@ const Survey=(()=>{
     g.setLineDash([])
    }
   }else{
+  // Beside a highway a steep face is the side of its cut.
+  road.steep=(ny,x,z)=>ny<.3||ny<.91&&HighwayPhase.near(t,x,z,16);
   function fill(layer,color){
    g.fillStyle=color;
    for(const polygon of D[layer]||[]){
@@ -70,11 +72,12 @@ const Survey=(()=>{
    }
   }
   if(!ground)fill('park','#869967');if(!D.banks)fill('water','#56818e');fill('river','#407c90');
-  // The survey knows the verge better than a halo round each centreline.
-  StreetsPhase.pavement(t,D,g,ground?(p,w,c)=>c==='#c8bfb0'||line(p,w,c):line);
-  HighwayPhase.paint(g,D,line);
-  if(typeof Winter!=="undefined")Winter.paint(t,D,g,line);
-  StreetsPhase.bikePaint(g,D,line);
+  // The survey knows the sidewalk better than a halo round each centreline.
+  const lay=(p,w,c)=>ground&&c==='#c8bfb0'||road.line(p,w,c);
+  StreetsPhase.pavement(t,D,road,lay);road.pass++;
+  HighwayPhase.paint(road,D,lay);road.pass++;
+  if(typeof Winter!=="undefined")Winter.paint(t,D,road,lay);road.pass++;
+  StreetsPhase.bikePaint(road,D,lay);
   for(let [p] of D.a){line(p,2,'#837973');line(p,.32,'#494745')}
   }
   const map=new T3.CanvasTexture(canvas);map.colorSpace=T3.SRGBColorSpace;map.anisotropy=4;
@@ -82,6 +85,13 @@ const Survey=(()=>{
   for(let i=0;i<pts.count;i++)uv.push((pts.getX(i)-x)/128,1-(pts.getZ(i)-z)/128);
   geom.setAttribute('uv',new T3.Float32BufferAttribute(uv,2));
   mesh.material=GroundCover.material(t,map);
+  if(lower){
+   // The floor of the cut is asphalt throughout, the same as a deck.
+   map.dispose();mesh.material.dispose();const c=C(ROAD),n=pts.count,a=new Float32Array(n*3);
+   for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3);
+   geom.setAttribute('color',new T3.BufferAttribute(a,3));geom.setAttribute('glow',new T3.BufferAttribute(new Float32Array(n),1));mesh.material=MAT.vc
+  }
+  road.build(t.group,lower?'I-676 markings':'Street surface')
  }
  function build(t,group){
   const D=tile(t);if(!D)return;
@@ -103,9 +113,10 @@ const Survey=(()=>{
    }
   const vectors=rings.map(r=>r.map(p=>new T.Vector2(...p))),faces=T.ShapeUtils.triangulateShape(vectors[0],vectors.slice(1)),flat=vectors.flat();
   if(faces.length)t.surveyCount++;
-  const claim=typeof Trial!=='undefined'&&faces.length&&Trial.claim(cx,cz,fid);
+  const claim=typeof Models!=='undefined'&&faces.length&&Models.claim({cx,cz,fid,h,fronts,ring:rings[0],area:Math.abs(T.ShapeUtils.area(vectors[0])),use:(data.uses[fid]||['unknown'])[0],zone:(data.uses[fid]||[])[1]||''});
   if(claim){
-   models.push({claim,h,rings,fronts,fid,base,top,bottom,cx,cz,area:Math.abs(T.ShapeUtils.area(vectors[0])),use:(data.uses[fid]||['unknown'])[0],
+   const use=(data.uses[fid]||['unknown'])[0];if(pilotKit(cx,cz))(t.useCounts??={})[use]=(t.useCounts[use]||0)+1;
+   models.push({claim,h,rings,fronts,fid,base,top,bottom,cx,cz,area:Math.abs(T.ShapeUtils.area(vectors[0])),use,zone:(data.uses[fid]||[])[1]||'',party:claim.party,
     seed:Math.abs(Math.imul(Math.round(xs[0]*100),17389)^Math.imul(Math.round(zs[0]*100),3191))%65521});
    continue
   }
@@ -143,7 +154,7 @@ const Survey=(()=>{
    for(let j=0;j<6;j++){colors.push(style.tint.r,style.tint.g,style.tint.b);bays.push(style.k,door,type,seed%251)}
   }
  }
- if(models.length)Trial.draw(t,group,models);
+ if(models.length)Models.draw(t,group,models);
  if(!walls.length)return;
  for(let [vs,mat] of [[walls,wallMat],[roofs,roofMat]]){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vs,3));g.computeVertexNormals();

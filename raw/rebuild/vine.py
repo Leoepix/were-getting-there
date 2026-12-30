@@ -1,8 +1,10 @@
 """Compile exclusive upper/lower surfaces from the city pages."""
-from city import *
+import base64,functools,json,math,zlib
 from pathlib import Path as P
+import numpy as np,shapely as sh
 from shapely import box
-import functools,base64
+root=P(__file__).resolve().parents[2];dest=root/'map'
+def xy(p):return np.round(sh.get_coordinates(p),2).tolist()
 tiles={}
 for u in [-2,-1,0]:
  for v in [-1]:
@@ -13,27 +15,35 @@ def link(a,b):
  for _,name,u,v,_,_,p in roads:
   if {u,v}=={a,b}:return p if u==a else p[::-1]
  raise ValueError((a,b))
-axis=sh.LineString([q for a,b in zip(chain,chain[1:]) for q in link(a,b)]+[[872,-487.1]]).simplify(.08)
+west=sh.LineString([q for a,b in zip(chain,chain[1:]) for q in link(a,b)]+[[872,-487.1]]).simplify(.08)
+# That chain is the westbound roadway. The survey puts the middle of the cut
+# this far south of it, and the open cut this wide on either side. Both ends
+# meet the roads that carry on (Interchange, and the painted lanes at 824).
+middle=[(-1330,9),(-1096,8.7),(-1060,8.4),(-1010,8.2),(-870,8.5),(-815,8.4),(-600,7.5),(-440,7.5),(-350,6.3),(-200,6),(-160,5.6),(0,5.7),(100,6.2),(190,6.5),(280,6.8),(310,8),(400,7.6),(540,7.3),(600,8),(740,8.3),(765,7.5),(800,4.3),(824,.4),(880,0)]
+half=[(-1096,15.5),(-430,15.2),(-200,15),(-160,12.8),(185,12.6),(290,13.2),(310,15.2),(824,15.5)]
+def beside(line,off):
+ out=[];L=line.length
+ for d in np.linspace(0,L,math.ceil(L/6)+1):
+  x,z=line.interpolate(d).coords[0];(a,b),(c,e)=[line.interpolate(min(L,max(0,d+k))).coords[0] for k in(-4,4)];r=math.hypot(c-a,e-b);o=off(x)
+  out.append((x-(e-b)/r*o,z+(c-a)/r*o))
+ return sh.LineString(out)
+at=lambda table:lambda x:float(np.interp(x,*zip(*table)))
+axis=beside(west,at(middle)).simplify(.03)
 extent=box(-1096,-950,824,-410)
-cut=axis.buffer(15.5,join_style='mitre').intersection(extent)
+wide=at(half);north=beside(axis,lambda x:-wide(x));south=beside(axis,wide)
+def straight(l):
+ # Run each edge past the ends so the clip leaves a clean end section.
+ c=list(l.coords);(a,b),(p,q)=c[0],c[1];(e,f),(g,h)=c[-1],c[-2];u=30/math.hypot(p-a,q-b);v=30/math.hypot(g-e,h-f)
+ return [(a-(p-a)*u,b-(q-b)*u)]+c+[(e-(g-e)*v,f-(h-f)*v)]
+cut=sh.Polygon(straight(north)+straight(south)[::-1]).buffer(0).intersection(extent)
 fork=[[-969,-782],[-1010,-783.2],[-1024,-783.4],[-1040,-779.69],[-1066,-779.79],[-1098,-780.7]]
 cut=cut.union(sh.LineString(fork).buffer(3.6).intersection(extent))
-ramp=[[-996,-829],[-970,-819.9],[-942,-809.4],[-918,-801.7],[-887,-791.5],[-854,-780.5]]
-cut=cut.union(sh.LineString(ramp).buffer(3.12,join_style='round').intersection(box(-996,-850,-820,-760)))
-# Actual street bearings at the crossing. Widths include both sidewalks.
-spans={'21ST':16,'22ND':16,'19TH':16,'18TH':16,'17TH':16,'BENJAMIN FRANKLIN':24,'16TH':16,'15TH':16,'BROAD':18,'13TH':16,'12TH':16,'11TH':16,'10TH':16}
-bridges=[]
-network=[]
-for _,label,a,b,_,kind,path in roads:
- r=sh.LineString(path)
- if not r.intersects(extent):continue
- name=next((n for n in spans if n in (label or '')),None)
- if kind not in ('EXPY','RAMP'):network.append([label,a,b,path])
- if name in spans and kind not in ('EXPY','RAMP') and r.crosses(axis):
-  bridges.append(r.buffer(spans[name]/2,cap_style='square'))
-  print(name,r.intersection(axis))
-# Keep the median of each divided bridge on the same deck.
-cover=sh.union_all(bridges).buffer(3,join_style='mitre').buffer(-3,join_style='mitre')
+ramp=[[-996,-829],[-970,-819.9],[-942,-809.4],[-918,-801.7],[-887,-791.5],[-854,-780.5],[-826,-773.2]]
+cut=cut.union(sh.LineString(ramp).buffer(3.12,join_style='round').intersection(box(-996,-850,-812,-755)))
+# Streets and parks cross on covers. Their outlines are measured (lids.py):
+# a street's own width leaves out the plazas, and most of the Parkway.
+cover=sh.union_all([sh.Polygon(p).buffer(0) for p in json.loads((P(__file__).parent/'vine-lids.json').read_text())])
+network=[[label,a,b,path] for _,label,a,b,_,kind,path in roads if kind not in('EXPY','RAMP') and sh.LineString(path).intersects(extent)]
 deck=cover.intersection(cut)
 hole=cut.difference(cover)
 # Interpolate deck and lip controls from bare-earth samples on both banks.

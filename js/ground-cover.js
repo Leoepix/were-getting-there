@@ -8,7 +8,7 @@ const GroundCover=(()=>{
  const T=T3,W0=256,W1=512,STALL=30,LOT=3,ROAD=1;
  // name, colour, second colour, family. Colours are chosen by eye, not surveyed.
  const looks=[
-  ['none','#8d8a78','#7d8a5a',4],['road','#48494c','#48494c',0],['walk','#b5afa3','#b5afa3',1],['lot','#56575a','#56575a',0],['drive','#a39c90','#a39c90',2],
+  ['none','#8d8a78','#7d8a5a',4],['road','#47484c','#47484c',0],['walk','#b5afa3','#b5afa3',1],['lot','#56575a','#56575a',0],['drive','#a39c90','#a39c90',2],
   ['alley','#928d84','#928d84',2],['patio','#a69e92','#a69e92',2],['plaza','#b3aa9b','#b3aa9b',3],['yard','#6f6c67','#6f6c67',0],['pool','#4fb0c4','#4fb0c4',9],
   ['earth','#8d7c63','#776a55',5],['infield','#a5744d','#94643f',6],['ballast','#77726b','#8b857c',7],['soil','#776552','#625443',5],['wood','#5e513c','#535c39',8],
   ['marsh','#5f5a42','#5d6b3a',8],['water','#407c90','#407c90',9],['lawn','#5f6e44','#777952',4],['garden','#606c45','#7d7556',4],['rough','#6f7050','#8a7f5c',4],
@@ -173,7 +173,7 @@ const GroundCover=(()=>{
  }
  // Per half metre: street direction for joints, and where the stall lines are.
  function guide(t,D){
-  const n=W0,g=new Uint8Array(n*n*4),X=t.i*128,Z=t.j*128,segs=[];
+  const n=W0,g=new Uint8Array(n*n*4),turn=t.turn=new Uint8Array(256),X=t.i*128,Z=t.j*128,segs=[];
   for(const [,p] of D.s||[])for(let k=1;k<p.length;k++){
    const [a,b]=p[k-1],[c,d]=p[k];if(Math.hypot(c-a,d-b)>3)segs.push([a-X,b-Z,c-a,d-b,Math.round(Math.atan2(d-b,c-a)/Math.PI*256)&255])
   }
@@ -183,6 +183,7 @@ const GroundCover=(()=>{
     const p=x*8+4-a,q=y*8+4-b,f=Math.max(0,Math.min(1,(p*u+q*v)/(u*u+v*v))),d=(p-u*f)**2+(q-v*f)**2;
     if(d<best){best=d;angle=k}
    }
+   turn[y*16+x]=angle;
    for(let r=0;r<16;r++)for(let c=0;c<16;c++)g[((y*16+r)*n+x*16+c)*4]=angle
   }
   const q=tile(t.i,t.j);if(!q)return g;
@@ -335,13 +336,35 @@ const GroundCover=(()=>{
  }
  // Curbs and road decks are other modules' meshes with one shared material.
  // They get a copy of it that adds the grain. Nothing about them moves.
+ // The draped streets have materials of their own, so those take it directly,
+ // with the heading of the nearest street on every vertex.
  let stone,deck;
- function finish(group){
+ const paving=/^(Road bridges|I-676$|Ben Franklin|Station district)/;
+ function finish(group,t){
   if(!live)return;
   for(const m of group.children){
+   // Drawn last, the ground is not shaded where a road or a house covers it
+   if(m.name==='Street'||m.name==='Beyond the city limit')m.renderOrder=1;
+   if(m.name==='Street surface'||m.name==='I-676 markings'){
+    const p=m.geometry.attributes.position,n=p.count,a=new Float32Array(n).fill(.17);
+    const q=t?.turn,ix=m.geometry.index.array;
+    if(q){
+     // Where the heading changes there are no repairs: +20 says so.
+     const head=Float32Array.from(q,(k,c)=>{
+      const x=c&15,z=c>>4,off=(X,Z)=>X>=0&&Z>=0&&X<16&&Z<16&&Math.abs((q[Z*16+X]-k+384&255)-128)>8;
+      return k*Math.PI/256+(off(x-1,z)||off(x+1,z)||off(x,z-1)||off(x,z+1)?20:0)
+     });
+     // No two terrain squares share a vertex, so a triangle can own its three
+     for(let i=0;i<ix.length;i+=3){
+      const [b,c,d]=[ix[i],ix[i+1],ix[i+2]],x=((p.getX(b)+p.getX(c)+p.getX(d))/3-t.i*128)>>3,z=((p.getZ(b)+p.getZ(c)+p.getZ(d))/3-t.j*128)>>3;
+      a[b]=a[c]=a[d]=head[Math.min(15,Math.max(0,z))*16+Math.min(15,Math.max(0,x))]
+     }
+    }
+    m.geometry.setAttribute('heading',new T.BufferAttribute(a,1));SurfaceDetail.apply(m.material,{turn:'heading'});continue
+   }
    if(m.material!==MAT.vc)continue;
    if(m.name==='Curbs and cycle facilities')m.material=stone??=SurfaceDetail.copy(MAT.vc,{kind:'curb',angle:.17});
-   else if(m.name==='Road bridges'||m.name.startsWith('Ben Franklin')||m.name.startsWith('Station district'))m.material=deck??=SurfaceDetail.copy(MAT.vc,{angle:.17})
+   else if(paving.test(m.name))m.material=deck??=SurfaceDetail.copy(MAT.vc,{angle:.17})
   }
  }
  // Land past the limit. Its vertex colours already mark water and roads.

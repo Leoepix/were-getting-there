@@ -128,7 +128,8 @@ The map pages use City of Philadelphia public GIS records. See the [city open da
 - Existing raw/roads-major.json and raw/tags.json contain © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) data under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Transport pages and atlas overlays incorporate those alignments, structure tags, lane counts and tunnel indications. Structures and markings are interpreted for gameplay.
 - Class 17 deck controls use the previously sampled NOAA Philadelphia LiDAR tiles. Most heights away from the observed corridors use the 4 m terrain grid and estimated grade profiles.
 
-- Bridge and approach heights: [NOAA 2022 Philadelphia LiDAR point cloud](https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/entwine/geoid18/9848/ept.json), the survey behind the terrain grid (raw/rebuild/survey.py).
+- Bridge and approach heights: [NOAA 2022 Philadelphia LiDAR point cloud](https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/entwine/geoid18/9848/ept.json), the survey behind the terrain grid (raw/rebuild/survey.py). It also set the covers over Vine Street, road widths at 30th Street and the river bridges, and the JFK Boulevard deck.
+- The El (raw/rebuild/metro.py): alignment © OpenStreetMap contributors, ODbL; platform outlines from [Overture Maps](https://overturemaps.org/) (OpenStreetMap data, ODbL); open-air heights from the same NOAA point cloud. Tunnel depths, stair positions and station fittings are estimates, see docs/metro.md.
 - Land past the city limit: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), zoom 13, from USGS 3DEP. Water, parks and roads there are © OpenStreetMap contributors, ODbL (raw/rebuild/outer.py).
 
 ### Ground surfaces
@@ -149,8 +150,21 @@ How they are combined is in [docs/ground.md](docs/ground.md). Read 30 December 2
 select distinct round(st_x(the_geom)::numeric,6) x,round(st_y(the_geom)::numeric,6) y,building_code_description b,category_code_description c,zoning z from opa_properties_public where the_geom && ST_MakeEnvelope(-75.235,39.89,-75.135,39.968,4326)
 ```
 
-### Building trial
+### Buildings at real size
 
 - Outlines and heights: the City building footprints above. Rowhome colors, trim, props, window counts and room heights are designed, not surveyed. No photographs were used.
 - City Hall: [an illustrated description of the building](https://archive.org/details/illustrateddescr00phil) for storey heights, pavilion and wing heights, the 90 ft tower base, the 18 by 30 ft archways and the clock storey, and [Wikipedia](https://en.wikipedia.org/wiki/Philadelphia_City_Hall) for the 548 ft total, 26 ft clock faces, 37 ft statue and the eagles. The tower's intermediate stages, window spacing, sculpture and roof slopes are estimates.
 - One Liberty Place: [Wikipedia](https://en.wikipedia.org/wiki/Liberty_Place) and [Philadelphia YIMBY](https://phillyyimby.com/2021/01/designing-one-liberty-place-the-tower-that-transformed-the-skyline.html) for 945 ft, 61 floors, recessed corners, four gabled setbacks and the 146 ft spire. Shaft width, setback heights and the podium front are estimates.
+- Neighborhood home types: the mix and its bounds are a judgment about each area's usual housing, not a record of individual houses.
+- Art Museum: [SAH Archipedia](https://sah-archipedia.org/node/18509) and [Wikipedia](https://en.wikipedia.org/wiki/Philadelphia_Museum_of_Art) for the three temples, stone and pediment. Column counts, storeys, roof color and step size are estimates.
+- Towers: Wikipedia on the [Comcast Center](https://en.wikipedia.org/wiki/Comcast_Tower), [BNY Mellon Center](https://en.wikipedia.org/wiki/1735_Market), [PSFS Building](https://en.wikipedia.org/wiki/PSFS_Building), [Cira Centre](https://en.wikipedia.org/wiki/Cira_Centre) and [Two Liberty Place](https://en.wikipedia.org/wiki/Liberty_Place), and the [Skyscraper Center](https://www.skyscrapercenter.com/building/comcast-technology-center/16192) and [Dezeen](https://www.dezeen.com/2019/10/24/comcast-technology-center-foster-partners-philadelphia-pennsylvannia/) on the Comcast Technology Center, for heights and described shapes. Setback heights, cutout sizes, crowns and window grids are estimates.
+- [Independence Hall](https://home.nps.gov/inde/learn/historyculture/places-independencehall-architecture.htm) and [Christ Church](https://en.wikipedia.org/wiki/Christ_Church_(Philadelphia)): lengths, steeple heights and described features. Steeple stages are estimates.
+- Other towers: [tallest buildings in Philadelphia](https://en.wikipedia.org/wiki/Philadelphia_skyline) for names, years, heights and positions, matched to footprints by position. Facades from [Three Logan Square](https://en.wikipedia.org/wiki/Three_Logan_Square) (red granite) and [Commerce Square](https://en.wikipedia.org/wiki/Commerce_Square) (pale gray granite, setbacks, stone diamonds); [Centre Square](https://en.wikipedia.org/wiki/Centre_Square_(Building)) for its two concrete towers. Commerce Square's setbacks are not drawn. Every other tower's color, window pattern and setbacks are a judgment from its age and type.
+- Shops, offices, mills, warehouses, schools and apartment blocks: the type follows recorded use and zoning where the city has it, otherwise size and place. Shop names are invented.
+
+### Street furniture demo, 18th and Walnut
+
+- City of Philadelphia [Street Poles](https://opendataphilly.org/datasets/street-poles/) (streetlights and signal posts, 203,140 citywide), [Intersection Controls](https://catalog.data.gov/dataset/intersection-controls) and Bigbelly waste baskets, through the City feature service. City of Philadelphia License, the city keeps its rights in the database.
+- Bus shelters, bins, bike racks, hydrants and Indego stations: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), through Overture Maps release 2026-12-16.0. `map/street/` is derived from it and stays under the ODbL.
+- Signal colours, post heights, mounting heights and sign placement: Philadelphia Streets Department [traffic engineering standards](https://www.phila.gov/media/20220210142438/Streets-traffic-engineering-standards.pdf). Sidewalk light height: [CNU](https://cnu.org/node/1955). Hydrant colour: [Inquirer](https://inquirer.com/philly/news/think-you-cant-park-there-take-a-closer-look-at-that-fire-hydrant-20170824.html).
+- Bus routes at the stops: SEPTA GTFS already in raw/gtfs8.json.

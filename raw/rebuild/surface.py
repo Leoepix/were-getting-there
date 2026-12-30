@@ -310,6 +310,30 @@ def outside(scratch,dest):
  for k in map(int,cells):
   a=(k+2048)//4096;b=k-a*4096;X=(a*128-x0)/10;Z=(b*128-z0)/10;use[max(0,int(Z)-1):int(Z)+15,max(0,int(X)-1):int(X)+15]=True
  q[~use]=0;out=zlib.compress(q.tobytes(),9)[2:-4];(dest/'outer.bin').write_bytes(out);print('outer',len(out))
+def verge(u,v,grid):
+ """The survey's roadway can reach a metre or two past the City's curb line,
+ which the game draws. Give such strips to the ground beside them."""
+ K=16;q=np.zeros((2048+2*K,)*2,'uint8');streets=[]
+ for a in(-1,0,1):
+  for b in(-1,0,1):
+   g=grid(u+a,v+b)
+   if g is None:continue
+   x,z=K+a*2048,K+b*2048;X,Z=max(0,x),max(0,z);U,V=min(len(q),x+2048),min(len(q),z+2048)
+   q[Z:V,X:U]=g[Z-z:V-z,X-x:U-x]
+ for a in(-1,0,1):
+  for b in(-1,0,1):
+   f=root/f'map/{u+a}_{v+b}.bin'
+   if not f.exists():continue
+   for t in json.loads(zlib.decompress(f.read_bytes(),-15)).values():
+    for p in t.get('pave') or[]:
+     if len(p[0])>2:streets.append(sh.make_valid(sh.Polygon(p[0],[r for r in p[1:] if len(r)>2])))
+ if not streets:return q[K:-K,K:-K]
+ inside=paint([(p,1) for p in streets],Affine(CELL,0,u*S-K*CELL,0,CELL,v*S-K*CELL),size=len(q))>0
+ stray=(q==ROAD)&~inside;y,x=np.ogrid[-3:4,-3:4]
+ lane=nd.binary_opening(np.pad(stray,4,'edge'),x*x+y*y<=6.5)[4:-4,4:-4]
+ strip=stray&~lane&(nd.distance_transform_edt(~inside)<=6)
+ far,(i,j)=nd.distance_transform_edt((q==ROAD)|(q==NONE)|(q==WATER)|(q==POOL)|inside,return_indices=True)
+ fill=strip&(far<=8);q[fill]=q[i,j][fill];return q[K:-K,K:-K]
 SLOTS=1056+32*32
 def tiles_of(q):
  for i in range(8):
@@ -318,6 +342,7 @@ def main(scratch,args):
  grids=scratch/'work/grids';grids.mkdir(exist_ok=True)
  pages=json.loads((root/'map/index.json').read_text())
  if args[0]=='pack':
+  raw=lambda u,v:np.load(grids/f'{u}_{v}.npz')['q'] if (grids/f'{u}_{v}.npz').exists() else None
   tile=coder();count=np.zeros(SLOTS*2,'int64');P0=np.zeros(SLOTS,'uint16');blank=np.zeros(0,'uint16')
   for u,v in pages[::3]:
    for _,q in tiles_of(np.load(grids/f'{u}_{v}.npz')['q'].astype('int64')):
@@ -325,7 +350,7 @@ def main(scratch,args):
   zero,one=count[::2],count[1::2];P0=np.clip(np.rint((zero+.4)/(zero+one+.8)*4096),32,4064).astype('uint16')
   dest=root/'map/ground';dest.mkdir(exist_ok=True);rows=all_stalls(scratch);total=0;hist=np.zeros(32,'int64')
   for u,v in pages:
-   head=np.zeros(65,'<u4');body=b'';q=np.load(grids/f'{u}_{v}.npz')['q'];hist+=np.bincount(q.ravel(),minlength=32)
+   head=np.zeros(65,'<u4');body=b'';q=verge(u,v,raw);hist+=np.bincount(q.ravel(),minlength=32)
    for k,t in tiles_of(q.astype('int64')):
     if t.any():
      out=np.zeros(200000,'uint8');P=P0.copy();n=tile(t,P,out,False);body+=out[1:n].tobytes()

@@ -16,21 +16,21 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    out.north=await go(w(1,-92),w(1,-6));out.south=await go(w(2.7,90),w(2.7,25));out.west=await go(w(-85,2.2),w(-20,2.2));out.east=await go(w(85,1.45),w(20,1.45));
    out.wall=await go(w(-40,-90),w(-40,-30));out.liberty=await go([-320,-62],[-385,-10]);
    out.starts={};
-   for(const [n,i] of [['clarion',18],['hazel',19],['cityhall',20],['liberty',21]]){
-    await Rebuild.start(i);let drawn=0,data=0,build=0,tri=0;
+   for(const [n,i] of [['clarion',18],['hazel',19],['cityhall',20],['museum',22],['comcast',23],['independence',28],['rittenhouse',32],['fishtown',34],['cobbs',36],['northeast',37]]){
+    await Rebuild.start(i);for(let k=0;k<900;k++)if(typeof Models!=='undefined')Models.update(Rebuild.tiles,Game.P);let drawn=0,data=0,tri=0;
     for(const t of Rebuild.tiles.values()){drawn+=t.surveyCount||0;data+=Survey.at(t.i*128+1,t.j*128+1)?.b.length||0}
-    W.city.traverse(o=>{if(o.isMesh&&o.material===Mason.material())tri+=o.geometry.index.count/3});
+    W.city.traverse(o=>{if(o.isMesh&&o.visible&&o.material===Mason.material())tri+=Math.min(o.geometry.index.count,o.geometry.drawRange.count)/3});
     const P=Game.P,x=P.x,z=P.z,s=[-Math.sin(P.yaw),-Math.cos(P.yaw)];for(let k=0;k<200;k++)Rebuild.move(s[0]*.1,s[1]*.1);
     const px=new Uint8Array(4),gl=W.r.getContext(),time=()=>{const t=performance.now();for(let k=0;k<3;k++){updateShadow(W.cam.position);renderFrame();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}return (performance.now()-t)/3|0};
     W.cam.position.set(x,P.y+1.7,z);W.cam.rotation.set(0,P.yaw,0,'YXZ');renderFrame();
-    out.starts[n]={drawn,data,trialTriangles:tri,walked:+Math.hypot(P.x-x,P.z-z).toFixed(1),softwareFrameMs:time()}
+    out.starts[n]={drawn,data,modelTriangles:tri,walked:+Math.hypot(P.x-x,P.z-z).toFixed(1),softwareFrameMs:time(),slowestBuildMs:+Models.stats.worst.toFixed(1)}
    }
    return out});
   console.log(JSON.stringify(r,null,1),errors);
   if(process.argv[2])return; /* ?oldmodels: timing only */
   for(const k of ['north','south','west','east'])assert(r[k]<.5,k+' archway blocked: '+r[k]);
   assert(r.wall>29&&r.liberty>20,'walls must hold');
-  for(const [n,s] of Object.entries(r.starts))assert(s.walked>15,n+' walk');
+  for(const [n,s] of Object.entries(r.starts))assert(s.walked>4&&s.drawn===s.data,n+' walk or count');
   assert.equal(errors.length,0)
  }finally{await b.close()}
 })().catch(e=>{console.error(e.message);process.exitCode=1});

@@ -1,6 +1,6 @@
 # Ground surfaces
 
-Every tile's ground is painted from a 50 cm grid of surface classes. The grid says what is there; a shader says what it looks like up close. Heights, collision, road shapes and markings are untouched. `?oldground` shows the earlier flat colours.
+Every tile's ground is painted from a 50 cm grid of surface classes. The grid says what is there; a shader says what it looks like up close. Heights, collision, road shapes, base colours and markings are untouched. `?oldground` shows the earlier flat colours. Streets are meshes of their own above this ground ([shared road surfaces](highway-phase.md#shared-road-surfaces)); they get the asphalt grain, not the grid.
 
 ## What comes from data
 
@@ -21,14 +21,15 @@ Every tile's ground is painted from a 50 cm grid of surface classes. The grid sa
 - **Buildings in the 2015 survey but not on our map** become cleared ground.
 - **Riverbanks** get a strip of mud where vegetation meets the water.
 - **Colours, cracks, patches, slab joints, dry spots, court and track colours.** No court lines are drawn.
+- **Curb line.** The survey's roadway can reach a metre or two past the City's curb line, which the game draws. `verge` gives such strips, 0.73 km² in all, to the ground beside them.
 - **Paving on slopes too steep to walk** is drawn as a plain concrete wall. The height grid makes such slopes where a real wall stands.
 
 The surveys are from 2015 to 2018, so newer buildings and parks can stand on older ground. The survey layers sit 0.2 m east and 0.88 m south of the map; the generator shifts them. That was measured by matching building outlines in six districts.
 
 ## Files
 
-- `js/surface-detail.js`: `SurfaceDetail`, asphalt, concrete and curb detail in world metres for any material. It adds grain, patches, cracks, slabs and joints over the colour and markings already there. It knows nothing about tiles, so a road mesh can use it: `SurfaceDetail.apply(material, {kind:'asphalt', angle})`, or `SurfaceDetail.copy(MAT.vc, {...})` when the material is shared. `kind` is `auto` (by colour), `asphalt`, `concrete` or `curb`. `angle` is the street's direction in radians. `edge` names a vertex attribute holding metres from the curb, for the dirty gutter.
-- `js/ground-cover.js`: `GroundCover` loads and decodes the pages, lays the first coat on each tile's canvas, and builds the tile's material. Half alpha on the canvas marks ground; roads painted over it are opaque. `GroundCover.at(x, z)` names the surface at a spot. Colours are in the `looks` table.
+- `js/surface-detail.js`: `SurfaceDetail`, asphalt, concrete and curb detail in world metres for any material. It adds grain, patches, cracks, slabs and joints over the colour and markings already there. It knows nothing about tiles, so a road mesh can use it: `SurfaceDetail.apply(material, {kind:'asphalt', angle})`, or `SurfaceDetail.copy(MAT.vc, {...})` when the material is shared. `kind` is `auto` (by colour), `asphalt`, `concrete` or `curb`. `angle` is the street's direction in radians. `turn` names a vertex attribute holding it instead; 20 added to it means no repair patches there. `edge` names a vertex attribute holding metres from the curb, for the dirty gutter.
+- `js/ground-cover.js`: `GroundCover` loads and decodes the pages, lays the first coat on each tile's canvas, and builds the tile's material. Half alpha on the canvas marks ground; rails and water painted over it are opaque. `finish(group, t)` puts the detail on meshes by name: `Street surface`, `I-676 markings`, `Road bridges`, `I-676`, curbs, the Ben Franklin Bridge and the station roads. Those that use the shared `MAT.vc` get a copy, so buildings, the El and street furniture never change. It must run before `Metro.clip`. `GroundCover.at(x, z)` names the surface at a spot. Colours are in the `looks` table.
 - `map/ground/U_V.bin`: one 1024 m page. 65 offsets, the stall rows, then 64 tiles of 256 by 256 classes, arithmetic coded with the odds in `odds.bin`. `outer.bin` is the land past the limit. About 16.5 MB together.
 
 ## Rebuild
