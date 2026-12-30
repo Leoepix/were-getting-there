@@ -211,11 +211,11 @@ const Knife = {
   reach: e => clamp(1 - Math.abs(e.jab - .06) / .16),
   cut(e, x, z) {
     const v = e.v, D = V3(x, .25, z), last = ++e.cuts >= (e.big ? 2 : 3); Impact.hit(v.x, v.y, v.z, 'chest', last ? 130 : 60, D);
-    if (Math.hypot(v.x - EYE.p.x, v.z - EYE.p.z) < 45) { Snd.play('swish'); Snd.play('hit'); }
+    if (Math.hypot(v.x - EYE.p.x, v.z - EYE.p.z) < 45) { if (!e.gun) Snd.play('swish'); Snd.play('hit'); }
     if (!last) return; e.n++; e.left--; e.tries = 0; e.v = null; v.act = null; Folk.fall(v, D, 3, 1, undefined, true); this.alarm(v.dx, v.dz, e); Posse.call(e); if (e.left < 1) this.flee(e);
   },
   /* the ones close by saw it: they run, screaming */
-  alarm(x, z, e) { const a = e.a, w = e.fear ||= { p: a }; for (const q of Peds.a) if (q !== a && Panic.calm(q) && Math.hypot(q.x - x, q.z - z) < 23) Panic.scare(q, w); },
+  alarm(x, z, e) { const a = e.a, w = e.fear ||= { p: a }; for (const q of Peds.a) if (q !== a && Panic.calm(q) && Math.hypot(q.x - x, q.z - z) < (e.gun ? 45 : 23)) Panic.scare(q, w); },
   release(e) { const v = e.v; if (this.same(e)) { v.act = null; v.stay = 0; } e.v = null; e.held = 0; },
   /* off along the nearest pavement, away from whoever is after them */
   flee(e) {

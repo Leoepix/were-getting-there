@@ -4,6 +4,7 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Shootings. Every five minutes on the street there is a 3% chance that somebody pulls a gun and shoots at people, mostly one, at most four. Everybody runs, the police come and shoot back, and if you are close and in sight they may fire at you too. Stopping them is not a crime. Not in a room; dev mode, World tab, starts one.
 - Some people shoot back. How many own a gun follows survey figures for the kind of place: 20% in the city, 30% in the suburbs, 47% in the country. Few carry it, about 2 in 100 people in the city and 4 or 5 in the suburbs. Attack somebody they can see and they draw, take a second to aim, fire up to seven rounds and leave. Get out of sight and they stop. Dev mode, World tab, shows the figures where you stand. Not in a room.
 - Pickpockets. Now and then somebody near you takes 1 to 20% of your cash. You have a minute to find them: black backpack, orange arrow over their head, orange dot on the map. Grab them with E or hit them and you get all of it back.
 - Two buses stuck on each other no longer make one of them vanish. One backs up, the other goes through, and then it drives on.

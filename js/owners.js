@@ -40,10 +40,10 @@ const Owners = {
     if (e.aim && e.n > 0 && e.cd <= 0 && Math.abs(a) < .15) { e.cd = rnd(.8, 1.4); e.n--; this.fire(p, d); } drawStreetPed(p); return true;
   },
   /* one round. They are no marksmen: it can miss, hit a wall, your car or you */
-  fire(p, d) {
+  fire(p, d, why = 'Somebody shot back') {
     const P = Game.P, v = Game.veh, sp = v ? Math.abs(v.v) : Math.hypot(P.kx || 0, P.kz || 0), o = V3(p.x + Math.sin(p.a) * .6, p.y + 1.38, p.z + Math.cos(p.a) * .6), D = V3(P.x - o.x, P.y + (v ? .85 : 1.15) - o.y, P.z - o.z).normalize(), s = .06 + d * .0012 + sp * .003 + (Game.save.easy ? .03 : 0);
     D.x += rnd(-s, s); D.y += rnd(-s, s) * .7; D.z += rnd(-s, s); D.normalize(); const h = Hit.me(o, D, 60); Law.tracer(o, D, h ? h.t : Math.min(60, d + 14)); Arms.noise('pistol'); if (!h) return;
-    Game.killed = 'Somebody shot back'; if (h.kind === 'mine') { Boom.mine(v, 8); if (h.part === 'cabin') Law.wound(9); } else Law.wound(14 * (h.part === 'head' ? 2 : h.part === 'legs' ? .7 : 1)); if (!Sand.dead) Game.killed = '';
+    Game.killed = why; if (h.kind === 'mine') { Boom.mine(v, 8); if (h.part === 'cabin') Law.wound(9); } else Law.wound(14 * (h.part === 'head' ? 2 : h.part === 'legs' ? .7 : 1)); if (!Sand.dead) Game.killed = '';
   },
   /* put away: off they go, away from you */
   end(e, still) { this.L = this.L.filter(q => q !== e); disposeTree(e.m); const p = e.p; if (p.spawnId !== e.id || !p.r) return; p.act = null; p.armed = null; p.stay = 0; if (still || p.rag) return; p.gun = false; Panic.scare(p, Panic.me || { me: 1, gun: 0, t: 0 }); },
@@ -58,8 +58,8 @@ const Owners = {
   /* The gun follows the hand: held where officers hold theirs (law.js), moved by the elbow and shoulder angles of codes 3 and 4 in kit.js. */
   pose(e) {
     const p = e.p, k = p.sc || 1, el = e.aim ? .16 : 1.22, sh = e.aim ? 1.36 : .08, turn = (y, z, y0, a) => [y0 + (y - y0) * Math.cos(a) + z * Math.sin(a), -(y - y0) * Math.sin(a) + z * Math.cos(a)];
-    const [y1, z1] = turn(.8, .03, JOINT.el, el), [y, z] = turn(y1, z1, JOINT.sh, sh), s = Math.sin(p.a), c = Math.cos(p.a), f = z * k, r = -.235 * k;
-    e.m.visible = p.f > .3; e.m.position.set(p.x + s * f + c * r, p.y + .04 + y * k, p.z + c * f - s * r); e.m.rotation.set(el + sh - Math.PI / 2, p.a + Math.PI, 0, 'YXZ'); e.m.scale.setScalar(k);
+    const l = !e.aim && running(gait(p.gv || 0)) ? LEAN : 0, [y1, z1] = turn(.8, .03, JOINT.el, el), [y2, z2] = turn(y1, z1, JOINT.sh, sh), [y, z] = turn(y2, z2, JOINT.hip, -l), s = Math.sin(p.a), c = Math.cos(p.a), f = z * k, r = -.235 * k;
+    e.m.visible = p.f > .3; e.m.position.set(p.x + s * f + c * r, p.y + .04 + y * k, p.z + c * f - s * r); e.m.rotation.set(el + sh - l - Math.PI / 2, p.a + Math.PI, 0, 'YXZ'); e.m.scale.setScalar(k);
   }
 };
 {
