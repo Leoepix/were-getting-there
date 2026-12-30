@@ -193,6 +193,7 @@ const UI = {
         <nav aria-label="Pause menu"><button data-panel="settings" aria-pressed="true">Settings</button><button data-panel="controls" aria-pressed="false">Controls</button><button data-panel="friends" aria-pressed="false">Multiplayer</button></nav>
       </header>
       <p id="matches" class="dim" role="status" hidden></p>
+      <div class="update-row"><button data-update>Check for updates</button></div>
       ${Loadout.overview()}
       <div class="opts">${volume('musicVol', 'Music')}${volume('sfxVol', 'Sound')}${volume('ambienceVol', 'City ambience')}
         <label>Exploration soundtrack<select id="v-exploreMusic" aria-label="Exploration soundtrack"><option value="intermittent" ${Game.save.exploreMusic!=='continuous'&&Game.save.exploreMusic!=='off'?'selected':''}>Intermittent</option><option value="continuous" ${Game.save.exploreMusic==='continuous'?'selected':''}>Continuous</option><option value="off" ${Game.save.exploreMusic==='off'?'selected':''}>Ambient only</option></select></label>

@@ -67,6 +67,7 @@
 <div id="pass" style="display:none"></div>
 
 <div id="menu">
+  <button id="check-release" data-update disabled>Check for updates</button>
   <div class="title">
     <h1><span>We’re</span><span>Getting</span><span>There</span></h1>
     <p>All of Philadelphia, wide open. Walk it, bike it, ride everything. Eat well. Don’t let traffic win.</p>
@@ -78,6 +79,12 @@
     <small>Unofficial fan game. Not affiliated with SEPTA, PATCO, NJ Transit or any business shown. Musicians appear as fictional cameos; they aren’t affiliated with this game and haven’t endorsed it. Streets, routes and building data © OpenStreetMap contributors and Overture Maps Foundation. Terrain: USGS 3D Elevation Program.</small>
   </div>
 </div>
+<dialog id="release" aria-labelledby="release-title" aria-describedby="release-note">
+  <small>WE’RE GETTING THERE</small>
+  <h2 id="release-title"></h2>
+  <p id="release-note" role="status"></p>
+  <div><button id="release-later">Later</button><button class="big" id="release-install">Update &amp; reload</button></div>
+</dialog>
 <div id="fade"></div>
 
 <script src="lib/three.min.js"></script>
@@ -231,7 +238,8 @@
 <script src="js/knife-anim.js"></script>
 <script src="js/airport-library.js"></script>
 <script src="js/city-games.js"></script>
-<script>boot();</script>
+<script src="js/updates.js"></script>
+<script>boot().then(() => RideUpdates.start());</script>
 </body>
 </html>
 

@@ -156,3 +156,21 @@ body #say { bottom:104px; font-size:16px; width:min(460px,50vw); padding:9px 14p
 @media (prefers-reduced-motion:reduce) {
   body #booo.go { animation:hd 1.5s }
 }
+
+#check-release { position:absolute; top:max(20px,env(safe-area-inset-top)); right:max(24px,env(safe-area-inset-right)); background:#131d2eef; border:1px solid #ffffff45; font-size:17px; padding:12px 18px; z-index:1 }
+#check-release::before { content:"↻"; color:var(--gold); margin-right:8px }
+#check-release:disabled { visibility:hidden }
+#pause-menu .update-row { display:flex; justify-content:flex-end; margin:14px 0 0 }
+#pause-menu .update-row button { padding:9px 14px; font-size:16px }
+#release { margin:auto; width:min(425px,92vw); color:var(--paper); background:#171f2e; border:1px solid #ffffff35; border-top:5px solid var(--gold); border-radius:16px; padding:26px; box-shadow:0 20px 90px #0009 }
+#release::backdrop { background:#070c16ba }
+#release small { font:700 13px var(--b); color:var(--gold); letter-spacing:.12em }
+#release h2 { margin:10px 0; font:800 34px/1 var(--d) }
+#release p { font:500 17px/1.45 var(--b); color:#d6deeb; margin:0 0 20px }
+#release div { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap }
+#release button { font-size:18px; padding:11px 15px }
+#release button[hidden],#pause-menu:not([data-panel="settings"]) .update-row,#pause-menu.filtering .update-row { display:none }
+@media(max-width:700px) {
+  #menu:has(#check-release) { padding-top:60px }
+  #check-release { top:max(10px,env(safe-area-inset-top)); right:14px; padding:9px 12px; font-size:15px }
+}

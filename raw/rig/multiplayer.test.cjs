@@ -9,6 +9,7 @@ const local = '127.0.0.1', wifi = '192.0.2.10', guest = '192.0.2.20';
 function setup(clock = Date, overrides = {}) {
   const listeners = new Map(), ticks = [];
   const modules = {
+    './updates.js': () => ({file:u=>path.join(dir,'..',u)}),
     fs, path, './room.js': (tell, send) => require('../../server/room.js')(tell,send,clock), zlib: require('node:zlib'), './lib/qrcode.js': require('../../server/lib/qrcode.js'),
     os: { networkInterfaces: () => ({ WiFi: [{ family: 'IPv4', address: wifi }] }) },
     dgram: { createSocket: () => ({ on() {}, connect(port, ip, done) { done(); }, address: () => ({ address: wifi }), close() {} }) },
