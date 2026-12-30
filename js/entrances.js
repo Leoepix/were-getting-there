@@ -5,12 +5,16 @@
    iron      Broad Street's black cast-iron balustrade with its SUBWAY panel
    arch      the black name board on two posts over the outer stations' stairs
    teal      Race-Vine's glass house with a steep blue-green glass roof
+   canopy    33rd Street's white arched roof on blue posts
+   pcc       37th Street's green and cream trolley car, over the first stair
+   juniper   the green steel shelter with the curved roof at Juniper Street
    fascia    the flat concrete roofs with an orange band at Oregon and Pattison
    stations.js cuts the hole, lays the steps and stops you at the sides. */
 const Entrances=(()=>{
  const {tex,words,shadeOf}=Tilework,T=T3,KIND={
   'R|Suburban Station':'suburban',
   'S|Race-Vine':'teal','S|Oregon':'fascia','S|NRG Station':'fascia',
+  'T|33rd St':'canopy','T|37th-Spruce':'pcc','T|13th St':'juniper','T|15th St/City Hall':'juniper',
   'S|Erie':'arch','S|Hunting Park':'arch','S|Wyoming':'arch','S|Logan':'arch',
  };
  for(const n of['Snyder','Tasker-Morris','Ellsworth-Federal','Lombard-South','Walnut-Locust','Broad-Spring Garden','Fairmount','Broad-Girard','Susquehanna-Dauphin','North Philadelphia','Broad-Allegheny'])KIND['S|'+n]='iron';
@@ -99,6 +103,34 @@ const Entrances=(()=>{
    for(let i=0;i<4;i++){const j=(i+1)%4;up.quad(R[i],R[j],I[j],I[i],i%2?'#5fa3aa':'#6fb2b8');up.quad(R[j],R[i],I[i],I[j],'#5b9aa0');up.rod(V3(...R[i]),V3(...R[j]),.07,'#e6e9e8');up.rod(V3(...R[i]),V3(...I[i]),.05,'#e6e9e8');for(let k=1;k<5;k++)up.rod(V3(...R[i]).lerp(V3(...R[j]),k/5),V3(...I[i]).lerp(V3(...I[j]),k/5),.025,'#e6e9e8')}
    up.quad(I[3],I[2],I[1],I[0],'#e6e9e8');up.quad(I[0],I[1],I[2],I[3],'#e6e9e8');
    sheet(skin,board('Broad Street Line','','#e2612a','#fff',900,170),p(L+.33,e,top-.36),p(L+.33,-e,top-.36),.34,1,false);return true
+  }
+  // A curved roof across the stair: from s0 to s1, half width e, springing at y, rising by r.
+  const vault=(s0,s1,e,y,r,top,under,k=10)=>{const H=f=>y+r*(1-f*f);for(let i=0;i<k;i++){const a=-1+2*i/k,b=-1+2*(i+1)/k,q=[p(s0,a*e,H(a)),p(s1,a*e,H(a)),p(s1,b*e,H(b)),p(s0,b*e,H(b))];up.quad(q[3],q[2],q[1],q[0],top);up.quad(...q.map(v=>[v[0],v[1]-.1,v[2]]),under);
+    for(const [s,o] of[[s0,1],[s1,0]]){const A=p(s,a*e,H(a)),B=p(s,b*e,H(b)),c=[A[0],A[1]-.1,A[2]],d=[B[0],B[1]-.1,B[2]];up.quad(A,B,d,c,top);up.quad(B,A,c,d,top)}}};
+  if(kind==='canopy'||kind==='juniper'){
+   const drexel=kind==='canopy',e=hw+(drexel?.55:.3),y=Math.max(G0,G1)+2.55,fr=drexel?'#2b4f9e':'#1f4f4c',S=drexel?L*.35:-.2,E=L+(drexel?1.3:.5);
+   for(const v of[-hw-.12,hw+.12])balusters(-.1,L,v,v,fr,1.02,drexel?.16:.13);balusters(-.1,-.1,-hw-.12,hw+.12,fr,1.02,.16);
+   for(const v of[-1,1])for(const s of[S+.3,E-.35]){const b=ground(clamp(s,0,L));if(drexel){cube(s,v*e,b-.2,.62,1.25,.5,'#4d78a8');cube(s,v*e,b+1.05,.7,.1,.58,'#e8e6de')}cube(s,v*e,b,.13,y-b+.05,.13,fr)}
+   vault(S,E,e+.35,y,drexel?.75:.5,drexel?'#e9eaea':'#24605a',drexel?'#f1f1ee':'#b9cfc8');
+   for(const v of[-1,1]){const m=p((S+E)/2,v*e,0);up.bx(m[0],y-.08,m[2],E-S,.14,.12,fr,{ry})}
+   const m=p(E-.3,0,0);up.bx(m[0],y-.36,m[2],.1,.44,2*e,fr,{ry});
+   const mat=drexel?board('33rd Street Station','Trolleys to Center City','#22418f','#fff',1024,200):board(name.includes('13th')?'13th':'15th','','#1f4f4c','#e7f0ec',1024,200);sheet(skin,mat,p(E-.22,e*.92,y-.36),p(E-.22,-e*.92,y-.36),.42,1,false);
+   if(!drexel){const a=p(L+.35,e+.45,0);totem(up,skin,[a[0],G1,a[2]],ry+Math.PI/2,'Trolley Lines','#3f8f3a')}return true
+  }
+  if(kind==='pcc'){
+   const first=st.st.filter(v=>v.kind==='s').indexOf(q)===0;for(const v of[-hw-.12,hw+.12])balusters(-.1,L,v,v,'#22272b');balusters(-.1,-.1,-hw-.12,hw+.12,'#22272b');
+   const a=p(L+.1,0,0),y=G1+2.35;
+   if(!first){for(const v of[-hw-.12,hw+.12]){const c=p(L+.05,v,0);up.cyl(c[0],G1,c[2],.05,2.8,'#22272b')}sheet(skin,board('37th Street Station','Trolleys','#22418f','#fff',1024,240),p(L+.12,hw+.1,y),p(L+.12,-hw-.1,y),.44);return true}
+   // The front of a streamlined trolley standing over the stair: green skirt, cream above, an open end with the station sign.
+   const e=hw+.34,S=-.6,E=L+.7,gr='#1f7a3e',cr='#e9e0c0',top=Math.max(G0,G1)+2.75,sk=.95,skin2=(v,s0,s1,y0,y1,c)=>{for(const [i,j] of[[s0,s1],[s1,s0]])up.quad(p(i,v,y0(i)),p(j,v,y0(j)),p(j,v,y1(j)),p(i,v,y1(i)),c)},G=s=>ground(clamp(s,0,L));
+   for(const v of[-e,e]){skin2(v,S,E,s=>G(s)-.2,s=>G(s)+sk,gr);skin2(v,S,E,s=>G(s)+sk,s=>G(s)+sk+.07,cr);skin2(v,S,E,()=>top-.55,()=>top,cr);
+    for(let i=0,n=Math.round((E-S)/1.15);i<=n;i++){const s=lerp(S,E,i/n);cube(s,v,G(s)+sk,.13,top-.5-G(s)-sk,.09,i%4===3?gr:cr)}}
+   for(const [y0,y1,c] of[[G0-.2,G0+sk,gr],[G0+sk,G0+sk+.35,cr],[top-.6,top,cr]])for(const [i,j] of[[-e,e],[e,-e]])up.quad(p(S,i,y0),p(S,j,y0),p(S,j,y1),p(S,i,y1),c);
+   for(const v of[-.36,0,.36])cube(S,v*e*1.9,G0+sk+.3,.1,top-G0-sk-.8,.1,cr);
+   vault(S-.25,E+.35,e+.06,top,.42,cr,'#d8caa0',12);
+   const l=p(S-.03,0,G0+sk*.55),n=12,u=[Math.cos(ry),-Math.sin(ry)];up.sph(l[0]-u[0]*.02,l[1],l[2]-u[1]*.02,.13,'#fff6d8',{});
+   sheet(skin,board('56    WOODLAND AVE','','#17181a','#f2efe2',1024,170),p(S-.04,-e*.7,top-.42),p(S-.04,e*.7,top-.42),.3);
+   sheet(skin,board('37th Street Station','Trolleys Eastbound to Center City','#22418f','#fff',1024,240),p(E+.02,e*.8,top-.5),p(E+.02,-e*.8,top-.5),.44);return true
   }
   if(kind==='fascia'){
    const e=hw+1.1,top=Math.max(G0,G1)+2.75,S=-1.0,E=L+1.5,b='#b9b5aa';

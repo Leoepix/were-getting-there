@@ -188,6 +188,9 @@ const Stations=(()=>{
  function column(g,st,x,y,z,h,isl,band,k,L,skin){
   const q=near(st,x,z),ry=q?.ry??0,f=st.fact;
   if(L&&(L.post||L.stripes)){const w=Math.min(L.wide||.44,(q?.w||3)*.2);Tilework.column(skin,L,x,y,z,h,w,ry,k);return}
+  if(L?.round){
+   // Cast iron of 1907: a broad green foot, a slim white shaft, a flared head.
+   const [lo,hi]=L.round;g.cyl(x,y,z,.3,.12,lo,{hi:1});g.cyl(x,y+.12,z,.22,.18,lo,{hi:1});g.cyl(x,y+.3,z,.16,.95,lo,{hi:1});g.cyl(x,y+1.25,z,.2,.1,lo,{hi:1});g.cyl(x,y+1.35,z,.12,h-1.75,hi,{hi:1});g.cyl(x,y+h-.4,z,.2,.12,hi,{hi:1});g.cyl(x,y+h-.28,z,.3,.28,hi,{hi:1});return}
   if(L?.steel){const w=L.wide?.5:.42;g.bx(x,y,z,w,h,w,'#a3a9ab',{ry});shade24(g,k);g.bx(x,y,z,w+.05,.14,w+.05,'#3f4042',{ry});return}
   if(L?.alt){g.bx(x,y,z,.36,h,.36,L.alt[Math.abs(Math.round(x*.7+z*.9))%2],{ry});shade24(g,k);return}
   if(L?.drum){g.cyl(x,y,z,.36,h-.75,'#a8998c',{hi:1});for(let i=0;i<4;i++)g.cyl(x,y+h-.75+i*.16,z,.4+i*.17,.17,L.drum,{hi:1});return}

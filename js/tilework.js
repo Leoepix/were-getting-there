@@ -9,7 +9,7 @@ const Tilework=(()=>{
  const deco=(top,line,motif,o={})=>({kind:'deco',top,line,motif,field:white,base:maroon,ink:'#f4f1e6',...o});
  const lines=(field,line,o={})=>({kind:'lines',field,line,ink:'#3a2320',base:'#5b4438',...o});
  const post=(...bands)=>({bands});
-  const elBlue='#1f56b3';
+  const elBlue='#1f56b3',tGreen='#3c8a3e';
  const LOOK={
   // Broad Street Line.
   'S|NRG Station':{name:'Pattison',wall:{kind:'plain',field:'#e6ddbb',big:2,trim:'#e8742c'},hall:{kind:'plain',field:'#e6ddbb',big:2,trim:'#e8742c'},floor:['#7f3f34'],drum:'#e2612a'},
@@ -52,6 +52,15 @@ const Tilework=(()=>{
   'L|Drexel Station at 30th St':{name:'30th Street',wall:{kind:'el',field:'#e8e4cf',line:'#6aa86f',above:'#e8e4cf'},hall:{kind:'el',field:'#e8e4cf',line:'#6aa86f'},floor:['#a4543b',null,0,1],post:post(['#a9adb0',0,9]),smooth:'steel',columns:.5,ceiling:'#4a4a48'},
   'L|34th St':{name:'34th Street',wall:{kind:'el',field:'#b09476',line:'#5a4334'},hall:{kind:'el',field:'#b09476',line:'#5a4334',art:'quilt'},floor:['#a4573d',null,0,1],post:post(['#a9adb0',0,9]),smooth:'steel',columns:.5,ceiling:'#474542'},
   'L|40th St':{name:'40th Street',wall:{kind:'el',field:'#e0a08c',big:1.5,line:'#26397a',keys:'#c3b190'},hall:{kind:'el',field:'#e0a08c',big:1.5,line:'#26397a',keys:'#c3b190'},floor:['#a55a34',null,0,1],post:post(['#d59a86',0,9]),columns:.45,ceiling:'#3a3a3a',rail:'#2a66b5'},
+  // The trolley tunnel: white tile under a green band, each station with its own pattern.
+  'T|13th St':{name:'Juniper Street',wall:{kind:'plain',field:'#b4522a',trim:'#2f8a3c'},hall:{kind:'plain',field:'#b4522a',trim:'#2f8a3c'},floor:['#8f9684','#6f7f6d',.3,2],post:post(['#8d8a7c',0,.3],['#e9e8d6',.3,1.25],['#3f8f52',1.25,1.75],['#e9e8d6',1.75,2.5],['#2c4a48',2.5,9]),wide:.6,ceiling:'#4a4a46'},
+  'T|15th St/City Hall':{name:'15th Street',wall:{kind:'el',field:'#ece5d2',brick:1,line:tGreen},hall:{kind:'el',field:'#ece5d2',brick:1,line:tGreen},floor:['#a19d92'],post:post([tGreen,0,9]),ceiling:'#55524c'},
+  'T|19th St':{name:'19th Street',wall:{kind:'el',field:'#eceade',line:tGreen,above:'#eceade'},hall:{kind:'el',field:'#eceade',line:tGreen},floor:['#7d3b30',null,0,1],round:['#2f7a4c','#e9e7dd'],ceiling:'#37352f'},
+  'T|22nd St':{name:'22nd Street',wall:{kind:'el',field:'#e9e3c8',line:tGreen,zig:['#c99a3c','#b27a2c']},hall:{kind:'el',field:'#e9e3c8',line:tGreen,zig:['#c99a3c','#b27a2c']},floor:['#8a3f31',null,0,1],steel:1,stairs:'#3d6b48',ceiling:'#37352f'},
+  'T|Drexel Station at 30th St':{name:'30th Street',wall:{kind:'el',field:'#e8e4cf',line:'#6aa86f',above:'#e8e4cf'},hall:{kind:'el',field:'#e8e4cf',line:'#6aa86f'},floor:['#a4543b',null,0,1],steel:1,ceiling:'#4a4a48'},
+  'T|33rd St':{name:'33rd Street',wall:{kind:'el',field:'#e9e4d0',line:tGreen,zig:['#a8483c','#7c2f2b']},hall:{kind:'el',field:'#e9e4d0',line:tGreen,zig:['#a8483c','#7c2f2b']},floor:['#96493a',null,0,1],post:post(['#6fa67a',0,1.6],['#ecebe2',1.6,9]),stairs:'#3d6b48',ceiling:'#3a3833'},
+  'T|36th-Sansom':{name:'36th Street',wall:{kind:'el',field:'#e9e4d0',line:tGreen,zig:['#4f82a8','#335f86']},hall:{kind:'el',field:'#e9e4d0',line:tGreen,zig:['#4f82a8','#335f86']},floor:['#96493a',null,0,1],steel:1,ceiling:'#3a3833'},
+  'T|37th-Spruce':{name:'37th Street',wall:{kind:'el',field:'#ebe3c4',line:tGreen,zig:['#c8893a','#a35f2c']},hall:{kind:'el',field:'#ebe3c4',line:tGreen,zig:['#c8893a','#a35f2c']},floor:['#a05a35',null,0,1],steel:1,ceiling:'#3a3833'},
  };
  const rnd=(a,b)=>hash2(a*7+3,b*13+5);
  // The picture's final grading strengthens colour, so tile goes in a third greyer and a little darker than it looks in a photograph.
@@ -109,6 +118,10 @@ const Tilework=(()=>{
      g.restore()
     }else if(d.art==='quilt'){
      const a=top+deep*1.5,z=h-PX*4,q=PX/2,C=['#3f5a3a','#8c2f2f','#2b2c33','#c08a34','#5f7a45','#403a52'];for(let x=w*.2;x<w*.8;x+=q)for(let y=a;y<z;y+=q){const i=Math.floor(x/q/7),j=Math.floor(y/q/5);g.fillStyle=shadeOf(C[Math.floor(rnd(i+Math.floor(rnd(x,y)*1.5),j)*C.length)],.8+.35*rnd(x,y+3));g.fillRect(x,y,q-.6,q-.6)}
+    }
+    if(d.zig){
+     // Stepped mountains of darker tile standing on the floor line.
+     const b=h-PX,span=PX*24,[c1,c2]=d.zig;for(let i=0;i*PX<w;i++)for(let j=1;j*PX<b-top-deep;j++){const u=Math.abs(((i*PX+span/2)%span)/span-.5)*2,peak=(1-u)*9,v=Math.floor(peak/2)*2;if(j<=v&&j>v-5&&(j+i)%7!==0)tiles(g,i*PX,b-j*PX,PX,PX,j>v-2?c1:rnd(i,j)>.35?c2:c1)}
     }
     if(d.keys){tiles(g,0,0,w,top,d.keys);for(let x=0;x<w;x+=PX*3){g.fillStyle=shadeOf(d.line,1);for(let k=0;k<3;k++)g.fillRect(x+PX*(k*.5),top-PX*(3-k),PX*(3-k),PX*1.02)}}
     else if(d.above){g.fillStyle=shadeOf(d.above,.95);g.fillRect(0,0,w,top)}

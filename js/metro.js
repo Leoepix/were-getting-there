@@ -105,7 +105,7 @@ const Metro=(()=>{
   for(const q of st.stairs)add(q.a,q.b,q.v0,q.v1,ramp(q.a,q.ya,q.b,q.yb),{stair:q});
   return st
  }
- const near=(s,d=80)=>stations.find(q=>Math.abs(q.s-s)<d);
+ const near=(s,d=145)=>stations.find(q=>Math.abs(q.s-s)<d);
  /** Floor under (s, v) closest to height y, among everything the El owns. */
  function floor(s,v,y,reach=.45){
   const st=near(s);if(!st)return null;

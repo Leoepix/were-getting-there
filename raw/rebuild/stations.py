@@ -246,8 +246,14 @@ def entrances(st,fr,base,yb,mouths,want=4,reach=26,inside=True,ban=None):
    path=[q,e] if not v else [q,e+n*v,e]
    if v and np.hypot(*(e+n*v-q))<.5:path=[q,e]
    way=big(sh.LineString(path).buffer(1.3,cap_style='flat',join_style='mitre').union(room).difference(foe))
-   if way.buffer(.05).contains(room.buffer(-.1)) and way.intersection(base).area>=.35:return way
+   if not way.buffer(.05).contains(room.buffer(-.1)) or way.intersection(base).area<.35:continue
+   # Wide enough all along, past the stair's own shaft.
+   free=big(base.union(way.buffer(.02,join_style='mitre')).difference(foe).buffer(-.42));spot=room.difference(foe).buffer(-.42)
+   if spot.is_empty or free.intersects(spot):return way
   return sh.Polygon()
+ def whole(a,b,hw):
+  """A shaft through the floor must leave it in one piece."""
+  f=foot(a,b,hw);return big(base.difference(f)).area>=base.area-f.intersection(base).area-1
  def clear(way):
   # It must really join the level it serves, wide enough to walk through.
   if way.is_empty or way.intersection(base).area<.35:return False
@@ -261,7 +267,7 @@ def entrances(st,fr,base,yb,mouths,want=4,reach=26,inside=True,ban=None):
  hub=np.array(base.centroid.coords[0]);REAL=[]
  for x,z,way,name,lift in doors():
   e=np.array([x,z]);far=base.distance(sh.Point(e))
-  if far<DOORWAY and st.mine(e) and not any(np.hypot(*(e-o))<4 for o in st.used):REAL.append((far,e,way))
+  if far<(DOORWAY if ban is None else 45) and st.mine(e) and not any(np.hypot(*(e-o))<4 for o in st.used):REAL.append((far,e,way))
  for far,e,known in sorted(REAL,key=lambda v:v[0]):
   if len(out)>=8:break
   dirs=[]
@@ -282,7 +288,7 @@ def entrances(st,fr,base,yb,mouths,want=4,reach=26,inside=True,ban=None):
     a=h-t*max(1,(g-yb)/RISE);r=test(a,t,loose,hw)
     if not r:continue
     way=passage(a,t,hw)
-    if not clear(way) or any(way.intersects(foot(o[0],o[1],1.3)) or foot(a,r[0],1.3).intersects(o[3]) for o in out):no('way');continue
+    if not clear(way) or not whole(a,r[0],hw) or any(way.intersects(foot(o[0],o[1],1.3)) or foot(a,r[0],1.3).intersects(o[3]) for o in out):no('way');continue
     if any(foot(a,r[0],1.3,.4).intersects(m) or way.intersects(m) for m in mouths):continue
     hit=(a,*r,way,('real',len(out)),hw);break
    if hit:break
@@ -304,7 +310,7 @@ def entrances(st,fr,base,yb,mouths,want=4,reach=26,inside=True,ban=None):
      a=fr(q,vv);t=beside(a,fr.t*d);r=test(a,t,loose)
      if not r:continue
      way=passage(a,t)
-     if not clear(way) or any(way.intersects(foot(o[0],o[1],1.3)) or foot(a,r[0],1.3).intersects(o[3]) for o in out):continue
+     if not clear(way) or not whole(a,r[0],HALF) or any(way.intersects(foot(o[0],o[1],1.3)) or foot(a,r[0],1.3).intersects(o[3]) for o in out):continue
      if any(foot(a,r[0],1.3,.4).intersects(m) or way.intersects(m) for m in mouths):continue
      out.append((a,*r,way,(side,d),HALF));w.taken.append(foot(a,r[0],1.35,.6));break
   if len(out)>=2:break
@@ -328,7 +334,7 @@ def straight(st,p,want):
  got=entrances(st,f2,p['poly'],st.y+p['up'],[],want=want,ban=track,inside=p['isl']);whole=p['poly'];used=[]
  for a,b,g,way,_,hw in got:
   f=foot(a,b,hw);new=big(whole.union(way.buffer(.02,join_style='mitre')).difference(f))
-  if not new.buffer(-.3).intersects(way.buffer(-.4)) or new.area<whole.area-f.area-1:continue
+  if not new.buffer(-.3).intersects(way.buffer(-.4)) or new.area<whole.area-f.area-1 or new.intersection(whole).area<whole.area-f.intersection(whole).area-1:continue
   whole=new;st.stair(a,b,st.y+p['up'],g,'s',hw);p['wells'].append(f);used.append(f)
  if not used:st.note.append('no way out')
  finish(st,p,whole,used,st.y+p['up'],None)
