@@ -135,3 +135,10 @@ The map pages use City of Philadelphia public GIS records. See the [city open da
 ```sql
 select distinct round(st_x(the_geom)::numeric,6) x,round(st_y(the_geom)::numeric,6) y,building_code_description b,category_code_description c,zoning z from opa_properties_public where the_geom && ST_MakeEnvelope(-75.235,39.89,-75.135,39.968,4326)
 ```
+
+### Street furniture demo, 18th and Walnut
+
+- City of Philadelphia [Street Poles](https://opendataphilly.org/datasets/street-poles/) (streetlights and signal posts, 203,140 citywide), [Intersection Controls](https://catalog.data.gov/dataset/intersection-controls) and Bigbelly waste baskets, through the City feature service. City of Philadelphia License, the city keeps its rights in the database.
+- Bus shelters, bins, bike racks, hydrants and Indego stations: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), through Overture Maps release 2026-12-16.0. `map/street/` is derived from it and stays under the ODbL.
+- Signal colours, post heights, mounting heights and sign placement: Philadelphia Streets Department [traffic engineering standards](https://www.phila.gov/media/20220210142438/Streets-traffic-engineering-standards.pdf). Sidewalk light height: [CNU](https://cnu.org/node/1955). Hydrant colour: [Inquirer](https://inquirer.com/philly/news/think-you-cant-park-there-take-a-closer-look-at-that-fire-hydrant-20170824.html).
+- Bus routes at the stops: SEPTA GTFS already in raw/gtfs8.json.
