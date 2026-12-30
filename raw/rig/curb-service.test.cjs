@@ -16,7 +16,7 @@ function corner(lines){
     const busClear=(l,s,d,self)=>!busBlock(l,s,d,self);
     const busAdvance=(T,by)=>{T.by=busBlock(T.line,T.s+by,T.dir,T);if(T.by){T.v=0;return false;}T.s+=by;return true;};
     const LN={},STOPS=[];const nearbyStops=(x,z,R)=>STOPS.filter(s=>Math.hypot(s.x-x,s.z-z)<R);
-    for(let n=0;n<${lines};n++){const l={id:String(n),kind:'bus',street:true,len:400,vmax:14,ends:['a','b'],st:[],pos:(s,o,v)=>{v=v||{};v.x=s;v.z=-o;return v;}};LN[n]=l;[20,200,380].forEach((s,i)=>l.st.push({line:l,i,s,x:s,z:0,curb:true,sp:[{x:s,z:-4},{x:s,z:4}]}));STOPS.push(...l.st);}
+    for(let n=0;n<${lines};n++){const l={id:String(n),kind:'bus',off:()=>0,street:true,len:400,vmax:14,ends:['a','b'],st:[],pos:(s,o,v)=>{v=v||{};v.x=s;v.z=-o;return v;}};LN[n]=l;[20,200,380].forEach((s,i)=>l.st.push({line:l,i,s,x:s,z:0,curb:true,sp:[{x:s,z:-4},{x:s,z:4}]}));STOPS.push(...l.st);}
   `,c);
   vm.runInContext(section('play','const Hail = {','\n};')+'\n};',c);
   const run=s=>vm.runInContext(s,c);
@@ -33,16 +33,30 @@ test('the ride the route guide sends you to comes first',()=>{
   k.go(90,t=>{if(!first&&k.run("Hail.a.some(h=>h.l===LN[9]&&h.d===-1&&h.ph==='dock')"))first=t;});
   assert(first>0&&first<45,'after '+first.toFixed(0)+' s');
 });
-test('two buses that wait for each other do not wait for ever',()=>{
-  const k=corner(2);k.run('Hail.a=[]');
-  k.run("const A={ph:'out',l:LN[0],d:1,s:0,T:makeTrain(LN[0],1)},B={ph:'out',l:LN[1],d:-1,s:400,T:makeTrain(LN[1],-1)};A.T.s=100;B.T.s=110;Hail.a=[A,B];");
-  k.run('block=(l,s,d,self)=>{const o=self===A.T?B.T:A.T;return self&&self.past!==o&&Math.abs(s-o.s)<12&&(o.s-s)*d>0?{bus:o}:null;}');
-  for(let t=0;t<12;t+=.1)k.run('Hail.go(A,.5,.1);Hail.go(B,-.5,.1)');
-  assert(k.run('A.T.s>B.T.s'),'they passed: '+k.run('A.T.s.toFixed(1)+" "+B.T.s.toFixed(1)'));assert.equal(k.run('Game.killed'),0);
+test('two lines board together with a full vehicle length and a gap',()=>{
+  const k=corner(2);
+  k.run('Hail.a=[0,1].map(i=>Hail.entry(LN[i].st[1],1,{t:0}));Hail.t=30');
+  k.go(14);
+  const [first,second]=k.run('Hail.a');
+  assert.equal(first.ph,'dock');
+  assert.equal(second.ph,'dock');
+  assert(Math.abs(first.T.s+6.25-200)<.5);
+  assert(first.T.s-second.T.s>=14);
+  assert(first.T.doors>.5 && second.T.doors>.5);
+});
+test('a head-on deadlock yields and retries without driving through',()=>{
+  const k=corner(2);
+  k.run(`const A=Hail.entry(LN[0].st[1],1,{ph:'in',T:makeTrain(LN[0],1)});
+    const B=Hail.entry(LN[1].st[1],-1,{ph:'in',T:makeTrain(LN[1],-1)});
+    A.T.s=100;B.T.s=114;Hail.a=[A,B];
+    block=(l,s,d,self)=>({bus:self===A.T?B.T:A.T});
+    for(let i=0;i<50&&A.T&&B.T;i++){Hail.go(A,.5,.1);if(A.T)Hail.go(B,-.5,.1);}`);
+  assert.equal(k.run('Game.killed'),1);
+  assert.equal(k.run('Hail.a.filter(h=>h.ph==="wait").length'),1);
 });
 test('a bus held up right before its stop opens its doors where it stands; one in a shut street turns back',()=>{
-  const k=corner(1);k.run("const A={ph:'in',l:LN[0],st:LN[0].st[1],d:1,s:200,T:makeTrain(LN[0],1)};A.T.s=188;Hail.a=[A];block=()=>({});");
-  for(let t=0;t<2;t+=.1)k.run('Hail.go(A,.5,.1)');assert.equal(k.run('A.s'),188);
+  const k=corner(1);k.run("const A={ph:'in',l:LN[0],st:LN[0].st[1],d:1,s:200,T:makeTrain(LN[0],1)};A.T.s=198;Hail.a=[A];block=()=>({});");
+  for(let t=0;t<2;t+=.1)k.run('Hail.go(A,.5,.1)');assert.equal(k.run('A.s'),198);
   k.run("A.ph='in';A.s=200;A.T.s=120;A.T.held=0;");for(let t=0;t<60&&k.run('!!A.T');t+=.1)k.run('Hail.go(A,.5,.1)');
   assert.equal(k.run('A.T'),null);assert.equal(k.run('A.ph'),'wait');
 });

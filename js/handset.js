@@ -4,6 +4,8 @@
 const Handset = (() => {
   const drafts = [], liked = new WeakSet();
   const icons = {
+    tuid: 'M3 5h18v14H3zM6 15h5m-2.5-3a2 2 0 1 0 0-4 2 2 0 1 0 0 4M14 9h4m-4 4h3',
+    tuportal: 'M3 8l9-5 9 5H3zm3 3v6m6-6v6m6-6v6M3 21h18',
     courier: 'M3 6h12v13H3zm12 4h3l3 4v5h-6M6 19a2 2 0 1 0 4 0m7 0a2 2 0 1 0 4 0',
     map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15',
     chat: 'M3 4h18v13H9l-5 4v-4H3zM7 9h10m-10 4h6',
@@ -73,6 +75,36 @@ const Handset = (() => {
       update(); row.append(name, body, like); list.append(row);
     }
   }
+  SAVE0_EXTRA.printAllocation = 0;
+  Game.awardPrint = function () {
+    if (Dev.on || Math.random() >= .3) return;
+    this.save.printAllocation = (this.save.printAllocation || 0) + 250;
+    UI.toast('+$2.50 print allocation', 'Phone · TUID', 4);
+  };
+  function campus(portal) {
+    const balance = (Game.save.printAllocation || 0) / 100;
+    const student = esc(StreetApps.rider());
+    const header = portal ? 'TUportal' : 'TUID';
+    const allocation = `<div class="allocation">Print allocation<strong>$${balance.toFixed(2)}</strong></div>`;
+    UI.card(`<article id="handset" class="campus">
+      <header><button id="apps-back">Apps</button><b>${header}</b><button id="apps-close">Close</button></header>
+      <section><div class="temple">Temple University</div>
+      ${portal ? `<h3>Welcome, ${student}</h3>
+        <small>Student tools</small>${allocation}
+        <p>Complete jobs and delivery missions around Philadelphia for a chance to earn print credit.</p>
+        <button id="campus-jobs">Courier missions →</button>` :
+        `<div class="owl"><span>T</span><div><small>Student • Main Campus</small><h3>${student}</h3>OWLcard</div></div>
+        ${allocation}<small>Philadelphia • In-game student ID</small>`}
+      <button id="campus-switch">${portal ? 'Show TUID' : 'Open TUportal'} →</button>
+      </section></article>`);
+    $('apps-back').onclick = open;
+    $('apps-close').onclick = () => UI.card(null);
+    $('campus-switch').onclick = () => campus(!portal);
+    if (portal) {
+      $('campus-jobs').disabled = Final.on || GuestFight.on;
+      $('campus-jobs').onclick = () => Courier.open(() => campus(true));
+    }
+  }
   function open() {
     const S = Game.save, back = () => UI.card(null), tab = id => () => { UI.card(null, false, true); UI.passport(id); };
     const live = fn => () => { back(); fn(); };
@@ -81,6 +113,7 @@ const Handset = (() => {
       ['map','Map',tab('map'),limited], ['bank','Bank',() => Bank.open()], ['music','Music',() => Portable.open(open)], ['social','On Broad',feed],
       ['studio','Studio',StreetApps.studio,limited], ['alias','Rider IDs',StreetApps.identities],
       ['pulse','Hacks',StreetApps.scanner,limited], ['career','Career',() => Career.open(open)], ['courier','Courier',() => Courier.open(open),limited],
+      ['tuid','TUID',() => campus(false)], ['tuportal','TUportal',() => campus(true)],
       ['chat','Chat',() => { if (!Net.id || !Net.modern) pause('friends'); else RoomChat.open(); }],
       ['people','Friends',tab('friends'),limited], ['city','City',tab('city'),limited], ['stamp','Stamps',tab('stamps'),limited],
       ['photo','Photos',tab('photos'),limited], ['gear','Gear',tab('perks'),limited],

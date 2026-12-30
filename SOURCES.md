@@ -98,6 +98,13 @@ The Leor and CJ rigs in js/guestModels.js use proportions and outfit details fro
 
 [Friends' Central School directions](https://www.friendscentral.org/about/directions) locates the City Avenue campus. The game uses an original, simplified building and library activity. Switchback Apartments, the Velvet Room, Pulse and Heavy Rotation are fictional.
 
+## Philadelphia paths, bikeways and terrain
+
+- [Philadelphia Parks & Recreation trails](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/PPR_Trails/FeatureServer/0) supplies existing centerlines, trail systems and hard/soft surfaces. [Friends of the Wissahickon](https://fow.org/visit-the-park/) and [park photographs](https://en.wikipedia.org/wiki/Wissahickon_Valley_Park) informed the valley canopy, gravel, leaf litter and timber details. Scenery is interpretive. The game does not encode trail access regulations.
+- [Philadelphia Bike Network](https://opendataphilly.org/datasets/bike-network/) supplies facilities, grouping, side and flow. [Street Centerline](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Street_Centerline/FeatureServer/0) supplies one-way directions by segment. [Bicycle Coalition of Greater Philadelphia](https://bicyclecoalition.org/a-work-in-progress-w-chestnut-street-parking-protected-bike-lane/) documents the parking-protected West Chestnut corridor. Lane dimensions, barriers and parking adapt to the compressed road network. Run `python3 raw/gen/greenways.py` from the project root to refresh `js/greenway-data.js`.
+- [City spot elevations](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Topo_Spot_Elevations_2004/FeatureServer/0) consulted for topographic context. Terrain uses the existing USGS 3DEP grid with isolated one-cell spikes and pits limited before street grading.
+- [Temple OWLcard](https://its.temple.edu/owlcard) and [TUportal](https://tuportal.temple.edu/) inspired the fictional student phone screens. The rewards and balances exist only in the game.
+
 ## Airport and reading locations
 - SEPTA Airport Line official route/stops/transfers: https://schedules.septa.org/current/AIR.pdf — reuses existing game track and adds the absent Terminal B platform at an interpolated game-scale position.
 - PHL passenger terminal and ground transportation guide: https://www.phl.org/about/accessibility/ground-transportation
