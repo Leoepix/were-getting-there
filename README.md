@@ -44,6 +44,12 @@ Use **WASD** to move, **Shift** to sprint, and drag to look. Press **F** for fre
 | [Strip mall](http://127.0.0.1:8172/?start=stripmall) | One-story shops in the Northeast |
 | [Old mill](http://127.0.0.1:8172/?start=mill) | Brick factory with steel windows |
 | [Apartment block](http://127.0.0.1:8172/?start=apartments) | Brick mid-rise |
+| [Italian Market](http://127.0.0.1:8172/?start=italianmarket) | Shops along 9th Street |
+| [South Street](http://127.0.0.1:8172/?start=southst) | Shops near Front to 8th |
+| [52nd Street](http://127.0.0.1:8172/?start=fiftysecond) | West Philly shopping street |
+| [East Passyunk](http://127.0.0.1:8172/?start=passyunk) | South Philly shopping street |
+| [Chestnut Hill](http://127.0.0.1:8172/?start=chestnuthill) | Shops along the trolley tracks |
+| [Kensington Avenue](http://127.0.0.1:8172/?start=kensington) | Shops under the El |
 
 ## Design decisions
 

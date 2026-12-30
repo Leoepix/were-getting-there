@@ -17,6 +17,10 @@ const Models=(()=>{
   if(typeof Landmarks!=='undefined'&&Landmarks.BY_ID[b.fid])return {special:Landmarks.BY_ID[b.fid]};
   const Z=ZONES.find(Z=>{const [a,c]=local(Z,b.cx,b.cz);return Math.abs(a)<Z.along&&Math.abs(c)<Z.across});
   if(Z)return {zone:Z,party:2};
+  /* the city's records decide first; homes and unrecorded outlines go on by size */
+  const rec=typeof BlockTypes!=='undefined'&&BlockTypes.byRecord(b);
+  if(rec&&rec!=='home')return {block:rec,party:0};
+  if(rec)b={...b,use:b.use==='apartment'?'apartment':/shop|mixed/.test(b.use)?b.use:'house'};
   if(b.h<4.5||b.h>26||b.area<26||b.area>950||!/house|unknown|mixed|shop|apartment/.test(b.use)||b.use==='shop'&&b.area>190||(b.h>15.2||b.area>300)&&(!/house|unknown|apartment/.test(b.use)||b.h<8))return other(b);
   let party=0,street=0;const r=b.ring,big=b.h>15.2||b.area>300;
   for(let i=0;i<r.length;i++){const q=r[(i+1)%r.length],w=Math.hypot(q[0]-r[i][0],q[1]-r[i][1]);if(!b.fronts[i]&&w>3.5)party++;if(Math.abs(b.fronts[i])===2&&w>2.2)street=Math.max(street,w)}

@@ -178,7 +178,13 @@ const Rebuild=(()=>{
   ['Strip mall',15419.4,-16823.7,0,-2.07,,.03],
   ['Old mill',872.1,-1142.7,0,-2.77,,.16],
   ['Apartment block',4463.9,-4458.8,0,-2.14,,.05],
-  ['Office towers',-560,300,0,0,170,-.22]
+  ['Office towers',-560,300,0,0,170,-.22],
+  ['Shops · Italian Market',406.9,1960.2,0,-0.37,,.05],
+  ['Shops · South Street',878.0,1140.2,0,1.2,,.05],
+  ['Shops · 52nd Street',-5315.9,-327.2,0,2.77,,.05],
+  ['Shops · East Passyunk',-242.8,2777.6,0,-0.95,,.05],
+  ['Shops · Chestnut Hill',-3620.1,-13696.5,0,0.71,,.05],
+  ['Shops · Kensington Avenue',4027.9,-4708.8,0,-1.16,,.05]
  ];
  let journey=0,loading=false,flight=null,sprint=false,flyButton,runButton,hint;
  function controls(){
@@ -285,7 +291,7 @@ const Rebuild=(()=>{
   canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
   canvas.onpointermove=e=>{if(e.buttons){const v=flight||P;v.yaw-=e.movementX*.004;v.pitch=clamp(v.pitch-e.movementY*.004,-1.56,1.56)}};
   const params=new URLSearchParams(location.search);
-  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers'].indexOf(params.get('start'))));
+  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington'].indexOf(params.get('start'))));
   // Reopen each reported camera angle without relocating the player's feet.
   const views={
    parkway:[-693,65,-754,-768,-737],winter:[-927,110,-809,-930,-770],
