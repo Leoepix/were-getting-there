@@ -123,20 +123,31 @@ const Hail = {
     for (const h of this.a.filter(q => !q.T).sort((a, b) => this.led(b) - this.led(a) || (b.t <= 0) - (a.t <= 0) || (a.t <= 0 ? this.turn(b) - this.turn(a) : a.t - b.t))) { free.sort((a, b) => a - b); h.eta = Math.max(h.t, free[0], 0); free[0] = h.eta + 30; }
   },
   /* Forward along the route. A real line always has a way through, so nothing holds a vehicle up for good: near its stop it opens its doors where it stands,
-     a driver who waits for the bus that waits for them drives off, a blocked vehicle retries from the queue,
-     and past something that never moves it squeezes by. Where a jam has shut the street it turns back after a while and the next line gets its turn. */
+     of buses that only wait for each other one backs up and lets the others through,
+     and past something that never moves it squeezes by. Where a jam has shut the street it waits. Only one that nobody can see is taken off, so the next line gets its turn. */
   go(h, by, dt) {
-    const T = h.T; if (typeof StreetLights!=='undefined' && Math.abs(by)>0 && StreetLights.stop(T,by)) { T.v=0; return; } if (typeof RightOfWay!=='undefined' && RightOfWay.bus(T,by)) { T.held = (T.held || 0) + dt; if (T.held < 12 || typeof FedUp !== 'undefined' && FedUp.stops(T, BusForce.body(T)) < 9) { T.v = 0; return; } } if (busAdvance(T, by)) { T.held = 0; return; } const q = T.by; if(q.player)return; T.held = (T.held || 0) + dt; if (T.held < 1.5) return;
+    const T = h.T; if (T.give && this.yields(T, dt)) return; if (typeof StreetLights!=='undefined' && Math.abs(by)>0 && StreetLights.stop(T,by)) { T.v=0; return; } if (typeof RightOfWay!=='undefined' && RightOfWay.bus(T,by)) { T.held = (T.held || 0) + dt; if (T.held < 12 || typeof FedUp !== 'undefined' && FedUp.stops(T, BusForce.body(T)) < 9) { T.v = 0; return; } } if (busAdvance(T, by)) { T.held = 0; return; } const q = T.by; if(q.player)return; T.held = (T.held || 0) + dt; if (T.held < 1.5) return;
     if (h.ph === 'in' && !q.bus && !q.car && Math.abs(h.s - T.s) < 3) { h.s = T.s; return; } if (T.held < 3) return;
     if (q.car) {
       /* A car in the way makes room: BusForce.makeWay asks it to roll forward or back. Only after that does the bus ease past it, in a room; on your own it waits for its lasers (bus-force.js). */
       const c = q.car; if (c.v < .4 && !c.heldBy && !c.hold) { const a = (T.car.root.rotation?.y || 0) + Math.PI; if (typeof Net !== 'undefined' && Net.id && T.held > (Math.cos((c.a || 0) - a) < .6 ? 6 : 16)) { c.ghost = 4; c.backed = 0; } }
-    } else if (!q.bus) T.sure = 1; else if (q.bus.held > 3 && q.bus.by?.bus === T) {
-      // Only one service yields. Never grant permission to drive through a bus.
-      this.back(h);
-      return;
+    } else if (!q.bus) T.sure = 1; else if (T.held > 4 && !(T.stay > U.time.value) && this.knot(T)) T.give = { to: q.bus, u: 0, t: 0 }; // never permission to drive through a bus
+    const p = T.car.root.position; if ((!q.car || Net.id) && T.held > 20 && this.unseen(p)) this.back(h);
+  },
+  unseen: p => !inView(p.x, p.z, 8) && Math.hypot(p.x - Game.P.x, p.z - Game.P.z) > 70,
+  /* do these buses wait for each other in a ring, and does nobody in it give way yet? */
+  knot(T) { let o = T, n = 0; do { o = o.by?.bus; if (!o || o !== T && (!(o.held > 2) || o.give)) return false; } while (o !== T && ++n < 6); return o === T; },
+  /* The one that gives way rolls back up to a bus length and a half, then stands until the other one is gone. True while it does. */
+  yields(T, dt) {
+    const g = T.give, o = g.to, p = T.car.root.position; g.t += dt; T.held = 0;
+    if (!o.car?.root.parent || g.t > 40) { T.give = null; return false; } const q = o.car.root.position, far = Math.hypot(q.x - p.x, q.z - p.z);
+    if (g.u < 16 && !g.stop && far < 26) {
+      const st = 1.7 * dt, was = T.s; T.sure = 1; if (T.s - T.dir * st > 0 && T.s - T.dir * st < T.line.len && busAdvance(T, -T.dir * st)) { g.u += Math.abs(T.s - was); T.v = 0; g.w = 0; return true; }
+      T.v = 0; const c = T.by?.car; if (c && typeof BusForce !== 'undefined') BusForce.backUp(c, c.a || 0, 6, .6);
+      if ((g.w = (g.w || 0) + dt) < (c ? 5 : 1)) return true; g.stop = 1; if (g.u < 1.5) { T.give = null; T.stay = U.time.value + 12; return false; } // no room behind: somebody else's turn
     }
-    const p = T.car.root.position; if ((!q.car || Net.id) && T.held > (inView(p.x, p.z) ? 40 : 20)) this.back(h);
+    T.v = 0; T.by = null; if (g.to.v > .5) g.moved = 1;
+    if (g.t > 6 && (far > dim(T.line).L / 2 + dim(o.line).L / 2 + 7 || g.moved && o.v < .1 && g.t > 22)) { T.give = null; return false; } return true;
   },
   /* It leaves early enough to arrive on time. The one the route guide sends you to never takes more than a minute. */
   due(st, d) { const t = Schedule.due(st, d) * (Game.save.items.key ? .5 : 1); return Math.max(1, Math.min(t, this.led({ l: st.line, d }) ? 60 : 1e9) - 24); },

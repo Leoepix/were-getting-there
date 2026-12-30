@@ -8,20 +8,20 @@ function setup(){
   return q=>vm.runInContext(q,c);
 }
 test('those close to an attack run away from it, with a gun three times as far off',()=>{
-  const run=setup();run('Peds.a=[ped(10),ped(30),ped(50),ped(8,{trip:{T:1}})];Panic.raise(false)');
+  const run=setup();run('Peds.a=[ped(17),ped(30),ped(60),ped(8,{trip:{T:1}})];Panic.raise(false)');
   assert.equal(run('JSON.stringify(Peds.a.map(p=>!!p.fear))'),'[true,false,false,false]');assert.equal(run('Peds.a[0].d'),1,'turned round');
   run('Panic.raise(true)');assert.equal(run('JSON.stringify(Peds.a.map(p=>!!p.fear))'),'[true,true,false,false]');
   assert.equal(run('Panic.stop({me:1,gun:1})/Panic.stop({me:1,gun:0})'),3);assert.equal(run('Panic.see({gun:1})/Panic.see({gun:0})'),3);
 });
 test('whoever stands beside a runner runs too, but only while it is going on',()=>{
-  const run=setup();run('Peds.a=[ped(12),ped(16),ped(40)];Panic.raise(false);Panic.spread()');
+  const run=setup();run('Peds.a=[ped(14),ped(19.5),ped(50)];Panic.raise(false);Panic.spread()');
   assert.equal(run('JSON.stringify(Peds.a.map(p=>!!p.fear))'),'[true,true,false]');
   run('Peds.a.push(ped(17));for(let i=0;i<400;i++)Panic.update(.05);Peds.a.push(ped(13));Panic.t=0;Panic.update(.05)');
   assert.equal(run('Panic.me'),null);assert.equal(run('!!Peds.a[4].fear'),false,'long over');
 });
 test('they stop once they are far enough from the player, but never for the one with the knife',()=>{
-  const run=setup();run('Peds.a=[ped(10)];Panic.raise(false);const p=Peds.a[0];p.z=40;Panic.run(p,.1)');assert.equal(run('p.flee>0'),true);
-  run('p.z=46;Panic.run(p,.1)');assert.equal(run('p.flee||p.fear||0'),0);
+  const run=setup();run('Peds.a=[ped(10)];Panic.raise(false);const p=Peds.a[0];p.z=55;Panic.run(p,.1)');assert.equal(run('p.flee>0'),true);
+  run('p.z=60;Panic.run(p,.1)');assert.equal(run('p.flee||p.fear||0'),0);
   run('const k={x:0,z:0};Panic.scare(p,{p:k});p.z=300;Panic.run(p,.1)');assert.equal(run('p.flee>0'),true);
 });
 test('the running stride is never the code for sitting, whatever they hold',()=>{

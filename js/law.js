@@ -35,11 +35,13 @@ const Law = {
     for(const o of [...this.a]) {
       const dx=P.x-o.x,dz=P.z-o.z,d=Math.hypot(dx,dz);
       const leaving=!n || o.retired;
-      if(d>105 || leaving && (d>45 || !inView(o.x,o.z)) || o.bye>14) {this.drop(o);continue;}
+      // Once it is over they walk back to the car they came in, and it waits for them (Heat.update).
+      const car=leaving && Heat.cops.includes(o.patrol) && !o.patrol.dead && !(o.patrol.fuse>0) ? o.patrol : null, seat=car && Posse.door(o,car);
+      if(d>(car?160:105) || (car ? Dispatch.distance(o,seat)<.9 || o.bye>14 && !inView(o.x,o.z) || o.bye>60 : leaving && (d>45 || !inView(o.x,o.z)) || o.bye>14)) {this.drop(o);continue;}
       let goal=Dispatch.last, sp=2.6;
       if(leaving) {
         o.bye=(o.bye||0)+dt;
-        goal={x:o.x+Math.sin(o.a)*5,z:o.z+Math.cos(o.a)*5};sp=1.6;
+        goal=car?Chase.to(o,seat):{x:o.x+Math.sin(o.a)*5,z:o.z+Math.cos(o.a)*5};sp=car?Posse.pace(o,car):1.6;
       } else if(o.los) {
         const stopped=Math.hypot(P.kx,P.kz)<.65;
         const stop=v?3:stopped?1.7:Dispatch.stage>=4 && n>=2?7:5;
@@ -61,18 +63,13 @@ const Law = {
           if(cover.t>3.8 || cover.travel>7 || cover.car.dead || cover.car.bye) {o.cover=null;o.retry=1.8;}
         }
       } else o.cover=null;
-      // Navigate only to the last reported position. Keep dispatch cover,
-      // line-of-sight movement and retiring officers on their own paths.
-      if(!leaving && !o.los && !o.cover) {
-        o.routeTime=(o.routeTime||0)-dt;
-        if(o.routeTime<=0) {
-          o.waypoint=LocalRouting.waypoint(o,goal,true);
-          o.routeTime=.48;
-        }
-        if(o.waypoint && Dispatch.distance(o,o.waypoint)>.3) goal=o.waypoint;
-      } else { o.routeTime=0; o.waypoint=null; }
+      // Navigate only to the last reported position, round whatever stands in between.
+      // Keep dispatch cover and retiring officers on their own paths.
+      if(!leaving && !o.cover && sp>0) {
+        if(typeof Chase!=='undefined') goal=Chase.to(o,goal);
+      }
       const dist=Dispatch.distance(o,goal), mx=(goal.x-o.x)/(dist||1), mz=(goal.z-o.z)/(dist||1);
-      if(dist<.3) sp=0;
+      if(dist<.3) sp=0; else sp=Math.min(sp,dist/Math.max(dt,.001));
       const w = o.turn > 0 ? 1.2 * Math.sign(o.side) : 0; if (o.turn > 0) o.turn -= dt; const cx = mx * Math.cos(w) - mz * Math.sin(w), cz = mx * Math.sin(w) + mz * Math.cos(w), q = { x: o.x + cx * sp * dt, z: o.z + cz * sp * dt, y: o.y + .1 }; for (const e of this.a) if (e !== o) { const ex = q.x - e.x, ez = q.z - e.z, l = Math.hypot(ex, ez); if (l < .9 && l > .01) { q.x += ex / l * (.9 - l) * .5; q.z += ez / l * (.9 - l) * .5; } } for(const c of Heat.cops) {
         if(c.bye || Math.abs(c.v)>1) continue;
         const sn=Math.sin(c.a),cs=Math.cos(c.a);
@@ -84,7 +81,7 @@ const Law = {
         }
       }
       if (collide(q, .34)) { if (sp > 2 && !(o.turn > 0)) { o.turn = .8; if (Math.random() < .4) o.side *= -1; } } const mv = Math.hypot(q.x - o.x, q.z - o.z) / Math.max(dt, .001); o.x = q.x; o.z = q.z;
-      const gy = groundY(o.x, o.z, o.y + .5); if (o.y > gy + .3) { o.vy = o.vy || 0; Phys.fall(o, dt); if (o.y < gy) { o.y = gy; o.vy = 0; } } else { o.y = gy; o.vy = 0; } o.a += angDiff(o.a, leaving ? o.a : o.los || o.cover ? Math.atan2(Dispatch.last.x-o.x,Dispatch.last.z-o.z) : dist<.5 ? o.a+.12 : Math.atan2(cx, cz)) * Math.min(1, dt * 9); o.m.position.set(o.x, o.y + .03, o.z); o.m.rotation.y = o.a; o.v = damp(o.v, mv, 8, dt); o.m.userData.walk(clamp(o.v / 3.2, 0, 1.5), !leaving && o.los && Dispatch.armed());
+      const gy = groundY(o.x, o.z, o.y + .5); if (o.y > gy + .3) { o.vy = o.vy || 0; Phys.fall(o, dt); if (o.y < gy) { o.y = gy; o.vy = 0; } } else { o.y = gy; o.vy = 0; } o.a += angDiff(o.a, leaving && !car ? o.a : o.los || o.cover ? Math.atan2(Dispatch.last.x-o.x,Dispatch.last.z-o.z) : dist<.5 ? o.a+.12 : Math.atan2(cx, cz)) * Math.min(1, dt * 9); o.m.position.set(o.x, o.y + .03, o.z); o.m.rotation.y = o.a; o.v = damp(o.v, mv, 8, dt); o.m.userData.walk(clamp(o.v / 3.2, 0, 1.5), !leaving && o.los && Dispatch.armed());
       o.cd-=dt;
       if(leaving || quiet || !Dispatch.armed() || !o.los || d>30 || o.cd>0 ||
          Dispatch.nextShot>0 || o.cover && o.cover.t<1.25) continue;

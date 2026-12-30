@@ -69,10 +69,12 @@ test('the knife comes out in three five-minute windows out of ten',()=>{
   run('Miss.on=1;n=0;for(let t=0;t<9000;t++){dice.length=0;dice.push(0);Knife.update(1,{})}');assert.equal(run('n'),0,'not during a mission');
   run('Miss.on=0;Posse.cars=[1];for(let t=0;t<900;t++){dice.length=0;dice.push(0);Knife.update(1,{})}');assert.equal(run('n'),0,'nor before the police have left');
 });
-test('mostly one victim, now and then a spree of two to fourteen',()=>{
+test('mostly one victim, now and then a spree of one to a hundred',()=>{
   const run=setup();
-  run('let one=0,lo=99,hi=0;for(let i=0;i<100;i++)for(let k=0;k<100;k++){dice.push(i/100,k/100);const n=Knife.plan();dice.length=0;if(n===1)one++;else{lo=Math.min(lo,n);hi=Math.max(hi,n)}}');
-  assert.equal(run('one'),7000);assert.equal(run('lo'),2);assert.equal(run('hi'),14);
+  run('let one=0,lo=99,hi=0;for(let i=0;i<100;i++)for(let k=0;k<100;k++){dice.push(i/100,k/100);const n=Knife.plan();dice.length=0;if(i>=30)one+=n===1;else{lo=Math.min(lo,n);hi=Math.max(hi,n)}}');
+  assert.equal(run('one'),7000);assert.equal(run('lo'),1);assert.equal(run('hi'),100);
+  run('lo=999;hi=0;for(let k=0;k<100;k++){dice.push(k/100);const n=Knife.spree(50);lo=Math.min(lo,n);hi=Math.max(hi,n)}');
+  assert.equal(run('lo'),50);assert.equal(run('hi'),100);
 });
 test('they come after you only after the first stabbing, close up, on foot and with no police about',()=>{
   const run=setup();
@@ -83,15 +85,28 @@ test('they come after you only after the first stabbing, close up, on foot and w
   }
   assert.equal(run('Knife.sees(e,P)'),true);
 });
+test('on the way to you they take whoever stands in between, and nobody off to the side or behind you',()=>{
+  const run=setup();
+  run('Heat.see=()=>true;const p={r:1,x:0,y:0,z:0},P={x:0,y:0,z:8},at=(x,z,o)=>({r:1,x,y:0,z,...o}),Peds={a:[]}');
+  run('const near=at(1,3),far=at(0,6);Peds.a=[p,far,near,at(5,3),at(0,10)]');assert.equal(run('Knife.between(p,P)===near'),true);
+  run('near.rag=1');assert.equal(run('Knife.between(p,P)===far'),true);run('far.r=null');assert.equal(run('Knife.between(p,P)'),null);
+});
+test('several attacks can go on at once and end one by one',()=>{
+  const run=setup();
+  run('const W={city:{add(){}}},Snd={play(){}},disposeTree=()=>{};Knife.mesh=()=>({});const who=n=>({r:1,spawnId:n});const [a,b,v]=[1,2,3].map(who);Knife.begin(a,v,1);Knife.begin(b,null,80,true)');
+  assert.equal(run('Knife.L.length'),2);assert.equal(run('Knife.of(a).left'),1);assert.equal(run('Knife.of(b).high&&Knife.of(b).big'),true);
+  run('Knife.clear(Knife.of(a))');assert.equal(run('Knife.L.length'),1);assert.equal(run('Knife.of(b)===Knife.e'),true);assert(!run('a.act||v.stay'));
+  run('Knife.clear()');assert.equal(run('Knife.L.length'),0);
+});
 function police(){
   const c=vm.createContext({console,rnd:(a,b)=>(a+b)/2,clamp:(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),angDiff:(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),damp:(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt)),Net:{},Under:()=>null,oneWay:()=>0});
-  vm.runInContext(`let hid=0,calls=[];const sb=()=>({cops:true}),inView=()=>true,groundY=()=>0,collide=()=>false,pushBox(){},disposeTree(){},drawStreetPed(){},hidePed=p=>{hid++;p.r=null},roadAt=()=>null;
+  vm.runInContext(`let hid=0,calls=[];const sb=()=>({cops:true}),inView=()=>true,groundY=()=>0,collide=()=>false,solidAt=()=>null,pushBox(){},disposeTree(){},drawStreetPed(){},hidePed=p=>{hid++;p.r=null},roadAt=()=>null;
     const Snd={play(){},tone(){}},UI={toast(t){calls.push(t)}},Dispatch={shout(){}},Phys={gone(){}},Hit={car(){}},LocalRouting={waypoint:()=>null};
     const mesh=()=>({position:{set(){}},rotation:{},userData:{walk(){},L:[{},{}]}});
     const Law={a:[],mesh,hurt(){},out(c){for(const s of [-1,1])this.a.push({m:mesh(),x:c.x+s*1.7,y:0,z:c.z,a:c.a,side:s,patrol:c})}};
     const Heat={n:0,cops:[],see:()=>true,route:(c,q)=>q,spawn(P,q,L){L.push({m:mesh(),x:q.x,y:0,z:q.z-90,a:0,v:3,st:0,stk:0})},
       roll(c,x,z,go,dt){c.v=go;c.a=Math.atan2(x-c.x,z-c.z);c.x+=Math.sin(c.a)*go*dt;c.z+=Math.cos(c.a)*go*dt;return true}};
-    const Game={P:{x:0,y:0,z:0}},Knife={e:null,where:p=>p,release(){},act:(p,dt)=>Posse.held(Knife.e,dt)};`.replace('pushBox(){}','pushBox=()=>{}').replace('disposeTree(){}','disposeTree=()=>{}').replace('drawStreetPed(){}','drawStreetPed=()=>{}')
+    const Game={P:{x:0,y:0,z:0}},Knife={e:null,get L(){return this.e?[this.e]:[]},of(p){return this.L.find(e=>e.a===p)||null},where:p=>p,release(){},act:(p,dt)=>Posse.held(Knife.e,dt)};`.replace('pushBox(){}','pushBox=()=>{}').replace('disposeTree(){}','disposeTree=()=>{}').replace('drawStreetPed(){}','drawStreetPed=()=>{}')
     +src('posse').replace("'use strict';",'')+`
     const go=(sec,speed,till)=>{let t=0;for(;t<sec;t+=.05){const e=Knife.e;if(e){if(e.phase==='held')e.a.act(e.a,.05);else e.a.z+=speed*.05;Game.P.z=e.a.z;if(!e.a.r)Knife.e=null}Posse.update(.05,Game.P);if(till())break}return t};
     const wanted=()=>{Knife.e={a:{r:1,x:0,y:0,z:0,a:0},n:1,left:0,phase:'run'};Posse.call(Knife.e)};`,c);

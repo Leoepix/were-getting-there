@@ -1,9 +1,9 @@
 /* panic.js: running away from somebody with a knife or a gun. Whoever sees it runs, whoever is next to somebody who runs does too,
-   and nobody stops before they are a good way off. Panic.me is the player after an attack, the knife attacker is Knife.e (street-drama.js).
+   and nobody stops before they are a good way off. Panic.me is the player after an attack, the knife attackers are in Knife.L (street-drama.js).
    Buses don't stop where people are running from the player (Hail in play.js). Run node --test raw/rig/panic.test.cjs. */
 'use strict';
 const Panic = {
-  SEE: 14, STOP: 45, GUN: 3, NEXT: 6, LAST: 14, me: null, armed: 0, t: 0,
+  SEE: 18.2, STOP: 58.5, GUN: 3, NEXT: 6, LAST: 14, me: null, armed: 0, t: 0,
   CRY: ['AAAAAAH!', 'AAAHHH!', 'RUN!', 'OH MY GOD!', 'HELP!', 'THEY’VE GOT A KNIFE!', 'CALL 911!', 'NOOOO!', 'MOVE! MOVE!', 'GET AWAY!', 'EEEEEK!'],
   SHOT: ['AAAAAAH!', 'GUN! GUN!', 'RUN!', 'OH MY GOD!', 'GET DOWN!', 'CALL 911!', 'THEY’RE SHOOTING!', 'MOVE! MOVE!', 'NOOOO!'],
   /* the player hurt somebody, or fired */
@@ -30,7 +30,7 @@ const Panic = {
   /* everybody close enough to see it */
   look() { const w = this.me; if (!w) return; const P = Game.P, r = this.see(w); for (const p of Peds.a) if (this.calm(p) && Math.hypot(p.x - P.x, p.z - P.z) < r && Math.abs(p.y - P.y) < 6) this.scare(p, w); },
   /* still going on? Once it is over nobody new starts running. */
-  live: w => w.me ? w.t > 0 : !!Knife.e && Knife.e.a === w.p && !Knife.e.over && Knife.e.phase !== 'held',
+  live(w) { if (w.me) return w.t > 0; const e = Knife.of(w.p); return !!e && !e.over && e.phase !== 'held'; },
   /* and whoever is beside somebody who runs, as long as the danger is anywhere near */
   spread() {
     const L = Peds.a.filter(p => p.r && !p.rag && p.flee > 0 && p.fear && this.live(p.fear)); if (!L.length) return;
@@ -48,7 +48,7 @@ const Panic = {
 {
   const shot = Law.shot; Law.shot = function () { Panic.raise(1); return shot.call(this); };
   const hurt = Folk.hurt; Folk.hurt = function (p, dmg, d, f, part, down, remote) {
-    const mine = !remote && !Game.veh && p.r && !p.rag; const r = hurt.apply(this, arguments); if (mine && Knife.e?.a !== p) Panic.raise(!!GUN[Game.arms()[Game.wpn]]); return r;
+    const mine = !remote && !Game.veh && p.r && !p.rag, armed = Knife.of(p); const r = hurt.apply(this, arguments); if (mine && !armed) Panic.raise(!!GUN[Game.arms()[Game.wpn]]); return r;
   };
   const street = Game.street; Game.street = function (dt) { street.call(this, dt); if (this.mode === 'street') Panic.update(dt); };
   /* a bus drives on past a stop where people run from you, and one that stands there shuts its doors */
