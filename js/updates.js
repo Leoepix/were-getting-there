@@ -3,7 +3,7 @@
 const RideUpdates = (() => {
   const box = $('release'), later = $('release-later'), install = $('release-install');
   const minutes = 5 * 60000;
-  const reminder=$('update-reminder'), back=$('release-back');
+  const back=$('release-back');
   const historyButton=$('release-history'), versions=$('release-list');
   let generation=0;
   let checking=false, busy=false, offered, declined, held, locked;
@@ -34,7 +34,6 @@ const RideUpdates = (() => {
     if (busy || !box.open) return;
     if (!install.hidden) declined=offered;
     generation++;
-    reminder.hidden=false;
     box.close();
     Game.hold=held;
     if (locked) Inp.lock();
@@ -80,10 +79,10 @@ const RideUpdates = (() => {
     checking=true;
     if (manual) show('Checking for updates', 'Looking for a new version on GitHub…',false,true);
     try {
-      const {available,title,rollback,offline}=await api();
+      const {available,title,rollback,offline,message}=await api();
       if (!available) {
         if (manual) {
-          show(offline?'GitHub unavailable':'You’re up to date',offline?'You can restore the saved build offline.':'This is the latest game build on main.');
+          show(offline?'GitHub unavailable':'You’re up to date',offline?(message || 'You can restore the saved build offline.'):'This is the latest game build on main.');
           back.hidden=!rollback; historyButton.hidden=!!offline;
         }
         return;

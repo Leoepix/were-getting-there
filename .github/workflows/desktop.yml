@@ -64,12 +64,29 @@ jobs:
           set -euo pipefail
           tag=$(cat desktop/release-tag)
           [[ "$tag" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]
-          (cd dist && sha256sum game.exe game.AppImage game-mac-arm64.zip game-mac-x64.zip > SHA256SUMS.txt)
+          files=(game.exe game.AppImage game-mac-arm64.zip game-mac-x64.zip)
+          export GNUPGHOME
+          GNUPGHOME=$(mktemp -d)
+          gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key "Game release $tag" ed25519 sign 0
+          fingerprint=$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1=="fpr" {print $10;exit}')
+          test -n "$fingerprint"
+          echo "Release signing fingerprint $fingerprint" >> "$GITHUB_STEP_SUMMARY"
+          echo >> desktop/notes.md
+          echo "OpenPGP fingerprint for $tag — $fingerprint" >> desktop/notes.md
+          cd dist
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          files+=(SHA256SUMS.txt)
+          gpg --batch --armor --export "$fingerprint" > release-key.asc
+          gpg --batch --dearmor --output check.gpg release-key.asc
+          for file in "${files[@]}"; do
+            gpg --batch --armor --detach-sign --local-user "$fingerprint" "$file"
+            gpg --batch --no-default-keyring --keyring "$PWD/check.gpg" --verify "$file.asc" "$file"
+          done
           if gh release view "$tag" --json isDraft > state.json; then
             jq -e '.isDraft == true' state.json
-            gh release edit "$tag" --target "$GITHUB_SHA" --notes-file desktop/notes.md
+            gh release edit "$tag" --target "$GITHUB_SHA" --notes-file ../desktop/notes.md
           else
-            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Philadelphia street traffic and transit" --notes-file desktop/notes.md
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Philadelphia • $tag" --notes-file ../desktop/notes.md
           fi
-          gh release upload "$tag" dist/game.exe dist/game.AppImage dist/game-mac-arm64.zip dist/game-mac-x64.zip dist/SHA256SUMS.txt --clobber
+          gh release upload "$tag" "${files[@]}" "${files[@]/%/.asc}" release-key.asc --clobber
           gh release edit "$tag" --draft=false
