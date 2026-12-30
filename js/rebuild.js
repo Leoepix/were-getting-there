@@ -71,7 +71,7 @@ const Rebuild=(()=>{
  }
  function build(i,j,k,D){
   const t={i,j,colO:[],group:new T.Group()},g=t.group;
-  Metro.footprints(D);Rails.footprints(D,t);West.grade(t,D);Interchange.grade(t,D);Rails.grade(t,D);Cuts.grade(t,D);
+  Cuts.banks(t,D);Metro.footprints(D);Rails.footprints(D,t);West.grade(t,D);Interchange.grade(t,D);Rails.grade(t,D);Cuts.grade(t,D);
   const [top,low,walls,lips,soffit=[]]=vine.mesh[k]||[grid(t,D.h,D.banks),[],[],[]];
   function mesh(data,color){
    const geo=new T.BufferGeometry(),mat=color?new T.MeshLambertMaterial({color,side:T.DoubleSide}):null;

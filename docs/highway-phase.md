@@ -49,6 +49,8 @@ Run `node raw/rig/ramps.cjs 7` with the server up to walk a sample of the joints
 
 Every street or ramp that runs below a highway gets an open underpass. `python3 raw/rebuild/under.py <scratch>` (about 3 minutes) writes `map/under/`: ground heights under decks and along the streets through them, embankment pieces that become open decks, ramp ends joined to their street, and the inside of the covered stretches of I-95. It only ever lowers ground, and leaves alone the ground around station stairs and the deck beside 30th Street. Run it after grade.py, and again whenever `map/rails.bin` changes.
 
+`under.py` leaves the last 9 m of a bridge on its bank. Land beside those metres that the air survey drew at deck height used to stay as spikes and torn walls, up to 51 m high. `Cuts.banks` in `js/cuts.js` brings such points down to a slope of 0.6 over the open land within 12 m, once, when a tile is built. Points under a road, or near a street, track, stair or building, are left alone. Step 4 of `under.py` holds the same rule, so after its next run the game has little left to do there.
+
 `js/highway-phase.js` draws abutments, tunnel interiors, the median barrier and the parapets. A parapet is left out where the ground beside the deck is level with it, because that is a junction.
 
 `js/cuts.js` holds the walls placed by hand beside 30th Street: the portals of the Powelton yard and of the tracks under JFK Boulevard, the work yard by I-76, and the parked Silverliners. The coordinates follow the terrain and survey tracks; the wall, column and portal details are inferred.
