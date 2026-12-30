@@ -28,6 +28,9 @@ test('signals change by approach and only penalize a crossing once per stop',()=
  assert.equal(run('driverFare({},4,true,()=>0).cents'),30);
  assert.equal(run('driverFare({},4,false,()=>0).cents'),40);
  assert.equal(run('driverFare({},4,false,()=>.99).cents'),0);
+ assert.equal(run('driverPay(false,()=>0)'),100);
+ assert.equal(run('driverPay(false,()=>.999)'),1000);
+ assert.equal(run('driverPay(true,()=>.999)'),750);
  assert.equal(run('U.time.value=1;StreetLights.ahead(0,0,0,0,2)'),Infinity);
 });
 test('a walking pair shares its heading and speed while leaving room on the sidewalk',()=>{
