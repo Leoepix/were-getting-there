@@ -22,7 +22,7 @@ async function setup(fine, all) {
   });
   if (fine) Object.assign(ctx, { window: ctx, location: { search: '?fine' }, document: { createElement: () => ({ getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'measureText' ? () => ({ width: 9 }) : () => ({ addColorStop() {} }), set: (o, k, v) => (o[k] = v, true) }) }), head: { append(s) { run(src('mesheshq')); s.onload(); } } } });
   const run = s => vm.runInContext(s, ctx);
-  for (const f of ['util', 'meshes', 'meshes6', ...(all ? ['meshes85'] : []), 'kit']) run(src(f));
+  for (const f of ['util', 'meshes', 'meshes6', 'meshesYard', ...(all ? ['meshes85'] : []), 'kit']) run(src(f));
   run('signTex = () => new T3.Texture()');
   run(src('places').split('\n').find(line => line.startsWith('function carMesh(')));
   run(src('play').split('/* anything you park')[0].slice(src('play').indexOf('const VEH =')));
