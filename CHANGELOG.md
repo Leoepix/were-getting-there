@@ -4,11 +4,18 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- People on foot find their way round whatever stands in their way: station entrances, planters, stopped cars. Before, one in five around City Hall was stuck walking on the spot. They no longer step off the curb while a car or bus stands across the way over, and somebody who is already crossing waits for whatever drives by in front of them.
+- Hurt somebody with a knife and everyone close by runs, with a gun from three times as far. Whoever stands next to somebody who runs does too, and they don't stop until they are well away. Buses don't stop where people are running from you, and police make you out from further off after you fire a gun.
+- People who run from a stabbing keep running until they are out of sight instead of vanishing on the street. Everybody who runs has a proper run, and nobody runs sitting down any more.
+- A knife spree can pass ten victims. When it does, the police shoot, and arrest the attacker once they are down. Police hold their guns right, running or aiming. Police cars that are done drive away until nobody can see them.
+- The map shows a red dot for somebody stabbing people and blue dots for police.
+- Nobody sits in cars. The driver appears when you take one, and shooting at the windows only damages the car.
+- Bus lasers run on a 30-second ticker that nothing sets back. The car is thrown off the bus's way and is gone 30 seconds later. Cars no longer back up and drive back in over and over.
 - Railroad crossings: 31 places where a street crosses Regional Rail at street level now have lamps, a bell and gates, and trains run past while you are on the street. Cars, buses, police and people on foot wait. One driver in seven rolls onto the track behind a queue, and a car the train catches there blows up, yours too. You can drive through a gate arm.
 - Driving a bus pays $1 to $10 more at every stop, on top of the fares.
 - One person in a hundred who comes to a curb while the cars have green walks out anyway. Drivers don't see them, and it ends badly.
 - People sit down at bus stops, three to a bench, and stay there until their bus is in. Stops without a shelter get a bench where there is room for one.
-- Every five minutes on the street there is a 30% chance that somebody pulls a knife on somebody else. Usually they stab one person and run, sometimes they go on for up to ten. Get close and they come after you too. Stopping them is not a crime.
+- Every five minutes on the street there is a 30% chance that somebody pulls a knife on somebody else. Usually they stab one person and run, sometimes they go on. Get close and they come after you too. Stopping them is not a crime.
 - Police come for whoever did it, chase them on foot, arrest them and take them to the car. If they get away, the police drive off.
 - Parked cars have their lights off.
 - Traffic pulls over for police who are after you and waits before crossing their path. Police steer around cars in their way and no longer block each other nose to nose.

@@ -4,7 +4,7 @@
    the crossing for a minute gets driven through. What is left of the crowd walks off along real routes. */
 'use strict';
 const BusForce = {
-  runs: [], shots: [], WAIT: [35, 60], TAKEOVER: 60,
+  runs: [], shots: [], WAIT: 30, TAKEOVER: 60, GONE: 30,
   /* where a bus is and which way its front points */
   body(T) { const r = T.car.root, p = r.position, a = r.rotation.y + Math.PI; return { x: p.x, z: p.z, y: p.y - dim(T.line).fl, a, fx: Math.sin(a), fz: Math.cos(a), L: dim(T.line).L / 2 }; },
   street: T => !!T && (T.line.kind === 'bus' || T.line.kind === 'tless'),
@@ -109,13 +109,13 @@ const BusForce = {
     if (Math.cos((c.a || 0) - b.a) > .5) { const J = c.nx?.n.J; if (c.atRed || J && StreetLights.state(c.a, U.time.value, J) === 2) return null; }
     return c;
   },
+  /* A ticker: every moment a car keeps the bus standing counts, and neither a metre forward nor another car in front sets it back.
+     At thirty seconds whoever is in the way right now goes, and it starts again. */
   patience(T, dt) {
-    const p = T.car.root.position;
-    if (!T.mark || Math.hypot(p.x - T.mark.x, p.z - T.mark.z) > 1.5) { T.mark = { x: p.x, z: p.z }; T.stuck = 0; T.limit = rnd(...this.WAIT); }
-    const c = this.blocker(T); if (!c || c.doom) return;
-    T.stuck += dt; if (T.stuck < T.limit) return;
-    /* the next one in the same jam goes quickly: it has waited long enough */
-    T.limit = T.stuck + 4; this.fire(T, c);
+    const p = T.car.root.position, m = T.mark, still = !m || Math.hypot(p.x - m.x, p.z - m.z) < .4 * dt; T.mark = { x: p.x, z: p.z }; if (!still) return;
+    const c = this.blocker(T); if (!c || c.doom) return; if (c !== T.who) { T.who = c; T.same = 0; }
+    T.same += dt; T.stuck = (T.stuck || 0) + dt; if (T.stuck < this.WAIT || T.same < 2) /* nobody goes for pulling up this very second */ return;
+    T.stuck = 0; this.fire(T, c);
   },
   /* two lamps on the outside of the bus, on the front corners of the roof, pointed at the road */
   pods(T) {
@@ -151,7 +151,9 @@ const BusForce = {
     if (!outside()) { FX8.boom(V3(x, y + .7, z), 1.2); return; } // on board: the loose pieces only move out on the street
     Boom.show(x, y + .6, z, 4.6); Boom.mark(x, groundY(x, z, y + 1), z, 4.5); Folk.panic(x, z);
     const w = Impact.wreck(MOTORS[id] || MOTORS.commuter, x, y, z, a, 0);
-    if (w && T) { const b = this.body(T), side = (x - b.x) * b.fz - (z - b.z) * b.fx > 0 ? 1 : -1; w.vx = b.fz * side * 7 + b.fx * 2; w.vz = -b.fx * side * 7 + b.fz * 2; w.vy = 9; w.life = 25; }
+    if (w && T) { const b = this.body(T), side = (x - b.x) * b.fz - (z - b.z) * b.fx > 0 ? 1 : -1; w.vx = b.fz * side * 11 + b.fx * 2; w.vz = -b.fx * side * 11 + b.fz * 2; w.vy = 11; w.wx = rnd(-6, 6); w.wz = rnd(-6, 6); }
+    /* it lies there for half a minute, and then it is gone in a puff of smoke */
+    if (w) { const tick = w.tick; w.tick = (q, ...a) => { tick?.(q, ...a); if (q.t > this.GONE) { FX8.emit(26, V3(q.x, q.y + .5, q.z), { k: 1, c: '#8d8a86', sp: 2.6, life: 1.1, s: .9, g: -.6, r: 1.2 }); Phys.gone(q); } }; }
   },
 
   /* ---------- people on the road ---------- */
@@ -268,7 +270,7 @@ const BusForce = {
       if (Math.hypot(p.x - E.x, p.z - E.z) > this.NEAR - 2 || !inView(p.x, p.z)) { p.hush = .2; continue; }
       /* not across what somebody else is screaming */
       const at = spot(p); if (this.said.some(s => s.v && Math.abs(s.v.x - at.x) < .3 && Math.abs(s.v.y - at.y) < .08)) { p.hush = .2; continue; }
-      const el = document.createElement('div'); el.className = 'scream'; el.textContent = pick(this.CRY); $('pops').append(el);
+      const el = document.createElement('div'); el.className = 'scream'; el.textContent = pick(!p.fear ? this.CRY : p.fear.gun ? Panic.SHOT : Panic.CRY); $('pops').append(el);
       const t = rnd(1.1, 1.9); p.hush = t + rnd(.3, 1.6); this.said.push({ p, id: p.spawnId, el, t, v: at });
     }
     for (const s of this.said) {
@@ -324,7 +326,7 @@ const BusForce = {
       for (let k = 0; k < 6 && !to && routes.length; k++) { turns = pick(routes); to = this.corner(q, turns[0], [7, 10, 13, 17, 21]); }
       if (!to) { free.get(p.v).push(p); continue; }
       const way = turns.slice(1).map((t, i) => ({ ...t, from: turns[i].r, near: turns[i].r.w }));
-      Object.assign(p, { spawnId: (p.spawnId || 0) + 1, hp: undefined, cross: null, go: 0, bl: 0, trip: null, alighted: false, ...to, joining: true, way: way.length ? way : null, sp: rnd(1.2, 1.8), st: 0, fl: 0, x: q.x, z: q.z, y: q.y, f: 1, out: 0, a: Math.atan2(e.x - q.x, e.z - q.z), ck: 0, xg: 1, age: 0, stay: 1 }, scared ? { flee: rnd(8, 12), hush: rnd(0, .5), fl: 1, sp: rnd(1.4, 1.8) } : {}); n++;
+      Object.assign(p, { spawnId: (p.spawnId || 0) + 1, hp: undefined, cross: null, go: 0, bl: 0, trip: null, alighted: false, ...to, joining: true, way: way.length ? way : null, sp: rnd(1.2, 1.8), st: 0, fl: 0, x: q.x, z: q.z, y: q.y, f: 1, out: 0, a: Math.atan2(e.x - q.x, e.z - q.z), ck: 0, xg: 1, age: 0, stay: 1 }, scared ? { flee: 60, run: rnd(4.2, 5.6), hush: rnd(0, .5), fl: 1, sp: rnd(1.4, 1.8) } : {}); n++;
     }
     return n;
   },

@@ -160,7 +160,7 @@ const Steal = {
   },
   alarm(x, z) { this.al = { x, z, t: 11 }; UI.toast('Alarm!', '', 1.4); if (this.seen(38) >= 1 || Math.random() < .5) Heat.add(1, 'Somebody heard that'); },
   jack(c) {
-    c.hold = 1; const id = K2M[c.k], M = MOTORS[id]; const easy = this.first(); this.begin({ title: `“Out. Please. Quickly.”`, seq: ['tug'], drag: easy ? .14 : M.t === 'l' ? .3 : .2, max: easy ? 7 : 4.5, car: c, quit: () => { c.hold = 0; }, bad: () => { c.hold = 0; c.v = c.vm = 14; Snd.play('honk'); UI.say('Driver', pick(['Absolutely NOT.', 'I got a CASSEROLE in here!', 'Get a JOB! I’ll give you a ride to one!'])); if (!easy) Heat.add(1, 'They called it in'); return false; }, done: () => {
+    c.hold = 1; const id = K2M[c.k], M = MOTORS[id]; const easy = this.first(); this.begin({ title: `Taking a ${M.n}`, seq: ['tug'], drag: easy ? .14 : M.t === 'l' ? .3 : .2, max: easy ? 7 : 4.5, car: c, quit: () => { c.hold = 0; }, bad: () => { c.hold = 0; c.v = c.vm = 14; Snd.play('honk'); UI.toast('It got away', 'Pull faster next time.', 2.4); if (!easy) Heat.add(1, 'They called it in'); return false; }, done: () => {
       if (!c.r) return; const x = c.x, z = c.z, h = c.a + Math.PI; const q = new T3.Color(); Cars.k[c.k][0].getColorAt(c.j, q); c.hold = 0; c.r = null; c.out = 0; c.f = 0; c.x = 1e6; for (const m of Cars.k[c.k]) { m.setMatrixAt(c.j, NOCAR); m.instanceMatrix.needsUpdate = true; } this.run(x - Math.cos(c.a) * -1.7, z + Math.sin(c.a) * -1.7, c.a); Drive.on('car', x, z, h, { col: '#' + q.getHexString(), mot: id, hot: 1, hp: rnd(75, 100), hush: 1 }); Snd.play('open'); Game.save.stats.jack = (Game.save.stats.jack || 0) + 1; UI.toast(`${M.n}. Very hot.`, 'Get out of sight, or get it to a body shop.', 4); UI.say('Driver', pick(['Take it! The transmission’s shot anyway! JOKE’S ON YOU!', 'My podcast was just getting GOOD!', 'There’s a hoagie in the back seat, at least let me have the HOAGIE!', 'I just had it WASHED!', 'You know what? I’ll take the bus. The bus is NICE.'])); if (!easy) Heat.add(this.seen(26) > 2 ? 2 : 1, 'Carjacking reported');
     } });
   },
@@ -234,7 +234,7 @@ const Heat = {
     for(const c of [...this.cops]) {
       const d=Dispatch.distance(c,P);
       if(c.bye) c.ft=(c.ft||0)+dt;
-      if((c.bye && (d>90 || c.ft>16 || c.ft>5 && !inView(c.x,c.z))) || d>220) {
+      if(c.bye ? Posse.away(c,d) : d>220) {
         disposeTree(c.m); this.cops.splice(this.cops.indexOf(c),1); continue;
       }
       if(!c.bye) close=Math.min(close,d);
@@ -243,10 +243,9 @@ const Heat = {
         c.goal=c.eye?target:this.route(c,target); c.rt=.55;
       }
       c.rt=(c.rt||0)-dt;
-      const tx=c.bye?c.x+Math.sin(c.a)*10:c.goal.x;
-      const tz=c.bye?c.z+Math.cos(c.a)*10:c.goal.z;
+      const {x:tx,z:tz}=c.bye?Posse.off(c):c.goal;
       const pursuit=c.eye && v && spv>6;
-      let go=c.bye?9:Math.min(pursuit?Math.min(23,spv+2):9+this.n*.5,
+      let go=c.bye?11:Math.min(pursuit?Math.min(23,spv+2):9+this.n*.5,
         Math.max(0,(remaining-(c.eye&&!pursuit?13:4))*1.3));
       if((c.men && !c.bye) || c.dead) {go=0;c.rev=0;}
       let held=false;
@@ -305,7 +304,7 @@ INTER.push((add, a, m, P) => {
   for (const p of PLACES) { if (p.dist > 60) continue; if (p.dealer && !v) p.spots.forEach(([x, z, k]) => { const q = L2W(p, x, z); add(q.x, q.z, 2.3, `Look at the ${MOTORS[k].n} (${$n(MOTORS[k].price)})`, () => { Snd.play('ui'); Deal.show(p.dealer, k); }); }); if (p.body && slow) { const q = L2W(p, -2.6, v ? -2 : -5); add(q.x, q.z, v ? 6 : 3.6, v ? 'Body shop' : 'Body shop: sell a car', () => Deal.body(p.body), v ? -8 : .5); } }
   if (v && v.K && slow && !v.test && !Miss.on) for (const R of RACES) if (R.p) add(R.x, R.z, 11, 'Race: ' + R.n, () => Race.card(R), -12);
   if (v || Heat.box > 1) return; Steal.pt = (Steal.pt || 0) - 1; if (Steal.pt < 0) { Steal.pt = 6; Steal.pk = Steal.parked(P); } const q = Steal.pk; if (q && Math.hypot(q[2][0] - P.x, q[2][1] - P.z) < 4.6) a.push([1.1 + q.d * .5, `Steal this ${MOTORS[K2M[parkKind(q[2][0], q[2][1])]].s}`, () => { const k = Steal.parked(Game.P); if (k) Steal.hotwire(k); }, near(q.d, 1.7)]);
-  for (const c of Cars.a) if (c.r && c.f > .8 && c.v < 6 && Math.abs((c.y || 0) - P.y) < 2 && Math.abs(c.x - P.x) < 7 && Math.abs(c.z - P.z) < 7) { const dx = P.x - c.x, dz = P.z - c.z, sn = Math.sin(c.a), cs = Math.cos(c.a), d = Math.hypot(Math.max(0, Math.abs(dx * cs - dz * sn) - .9), Math.max(0, Math.abs(dx * sn + dz * cs) - 2.1)); if (d < 2.4) a.push([1 + d * .5, `Take this ${MOTORS[K2M[c.k]].s} from its driver`, () => Steal.jack(c), near(d, 2.4)]); }
+  for (const c of Cars.a) if (c.r && c.f > .8 && c.v < 6 && Math.abs((c.y || 0) - P.y) < 2 && Math.abs(c.x - P.x) < 7 && Math.abs(c.z - P.z) < 7) { const dx = P.x - c.x, dz = P.z - c.z, sn = Math.sin(c.a), cs = Math.cos(c.a), d = Math.hypot(Math.max(0, Math.abs(dx * cs - dz * sn) - .9), Math.max(0, Math.abs(dx * sn + dz * cs) - 2.1)); if (d < 2.4) a.push([1 + d * .5, `Take this ${MOTORS[K2M[c.k]].s}`, () => Steal.jack(c), near(d, 2.4)]); }
 });
 {
   const st = Game.street; Game.street = function (dt) { st.call(this, dt); const P = this.P, v = this.veh; this.pT = (this.pT || 0) - dt; if (this.pT < 0) { this.pT = .4; Props.stream(P); } Steal.update(dt, P); Heat.update(dt, P); if (v) { Motor.smoke(v, dt); if (v.K && v.K.charm && v.v > 3) this.save.hp = Math.min(this.maxHp(), this.save.hp + dt * 1.2); } else if (Motor.sm) Motor.sm.visible = false; for (const p of PLACES) if (p.tube && p.dist < 90) { const t = U.time.value; p.tube.userData.s.forEach((m, i) => { m.rotation.z = Math.sin(t * 3.1 + i * .7) * .16 + Math.sin(t * 7.3 + i) * .05; m.rotation.x = Math.cos(t * 2.3 + i * .5) * .14; }); } };

@@ -144,6 +144,13 @@ const Traffic = {
     if (c.blocked > (by.wall ? 12 : queue ? 40 : 6) && !by.bus) { if (by.wall) { if (!inView(c.x, c.z)) c.out = 1; } else c.ghost = 2.5; c.blocked = 0; }
     else if (c.blocked > 75 && !inView(c.x, c.z)) c.out = 1;
   },
+  /* Backing up and driving straight back in helps nobody. After making room a car stands still for a moment, and the third time on the same
+     spot within half a minute it eases past whatever it is instead. */
+  again(c) {
+    if (!(c.back > 0)) { if (c.bk) { c.bk = 0; c.rest = 1.4 * c.bn; } return; } if (c.bk) return; const now = U.time.value;
+    if (!(now - c.bt < 30) || Math.hypot(c.x - c.bx, c.z - c.bz) > 12) { c.bn = 0; c.bx = c.x; c.bz = c.z; } c.bt = now;
+    if (++c.bn > 2) { c.back = c.rest = 0; c.bn = 1; c.ghost = Math.max(c.ghost || 0, 3.5); } else c.bk = 1;
+  },
   /* somebody was in the way of a car that could not stop */
   strike(c) {
     if (c.v < 2.6 || c.f < .6 || typeof Folk === 'undefined') return; const sn = Math.sin(c.a), cs = Math.cos(c.a);
@@ -177,7 +184,7 @@ function updateCars(dt, P, py) {
     /* a driver who has waited a while for someone who isn't getting out of the way rolls on at walking pace */
     if (foot < 14) { c.wp = c.v < .3 ? (c.wp || 0) + dt : c.wp || 0; go = Math.min(go, c.wp > 4 ? 1.5 : RightOfWay.brake(foot - 3.6 - c.L6)); } else c.wp = 0;
     /* asked to make room, by a bus or by a car nose to nose with this one */
-    if (c.back > 0) { c.back -= dt; go = -2.4; } else if (c.push > 0) { c.push -= dt; if (foot > 4 + c.L6) go = 2.4; } if (c.ghost > 0) { c.ghost -= dt; if (!c.atRed) go = Math.max(go, 2); }
+    Traffic.again(c); if (c.back > 0) { c.back -= dt; go = -2.4; } else if (c.rest > 0 && !(c.push > 0)) { c.rest -= dt; go = Math.min(go, 0); } else if (c.push > 0) { c.push -= dt; if (foot > 4 + c.L6) go = 2.4; } if (c.ghost > 0) { c.ghost -= dt; if (!c.atRed) go = Math.max(go, 2); }
     if (c.heldBy || c.hold && Steal.w?.car === c) c.v = go = 0; if (typeof Takeovers !== 'undefined') go = Takeovers.trafficLimit(c, go);
     if (Math.abs(go) < .5 && c.v < .3) { c.stk = (c.stk || 0) + dt; if (c.stk > 125 && !inView(c.x, c.z)) { c.out = 1; c.stk = 0; } } else c.stk = 0; const prior={s:c.s,x:c.x,z:c.z,a:c.a,y:c.y,nw:c.nw}, bent=c.bend&&c.bend.g; c.v = go < c.v ? Math.max(go, c.v - 13 * dt) : damp(c.v, go, 1.2, dt); let p; if (c.bend) p = Corner.move(c, dt); else { c.s = Math.max(0, c.s + c.d * c.v * dt); p = Corner.follow(c.r, clamp(c.s, 0, c.r.len), side, c.d); }
     { const o = cutAt(p.x, p.z, 1.5); if (o && !c.r.lifted(c.s) && !carries(c.r, clamp(c.s, 0, c.r.len), o)) { if (inView(c.x, c.z) && d < 160 && c.f > .1) c.out = 1; else { c.r = null; return; } } }
@@ -246,12 +253,12 @@ function updatePeds(step, P, vehV) {
       if(live<Peds.want && births<8 && walkingPartner(p)){live++;births++;}
     } if (!p.r) continue;
     }
-    const d = Math.hypot(p.x - P.x, p.z - P.z); p.age += dt; if (d > 88 || !p.alighted && !p.stay && live > Peds.want + 1 && (d > 60 || !inView(p.x, p.z) && d > 16)) { if (!p.out) { p.out = 1; live--; } } if (p.out) { p.f -= dt * 1.1; if (p.f <= 0 || !inView(p.x, p.z) && d > 14) { hidePed(p); continue; } } else p.f = Math.min(1, p.f + dt * .9);
-    if (p.flee > 0) { p.fl = Math.max(p.fl, .5); if ((p.flee -= dt) <= 0) p.out = 1; } // running from a takeover, and gone at the end of it
+    const d = Math.hypot(p.x - P.x, p.z - P.z); p.age += dt; if (d > 88 || !p.alighted && !p.stay && !(p.flee > 0 && inView(p.x, p.z)) && live > Peds.want + 1 && (d > 60 || !inView(p.x, p.z) && d > 16)) { if (!p.out) { p.out = 1; live--; } } if (p.out) { p.f -= dt * 1.1; if (p.f <= 0 || !inView(p.x, p.z) && d > 14) { hidePed(p); continue; } } else p.f = Math.min(1, p.f + dt * .9);
+    if (p.flee > 0) { p.fl = Math.max(p.fl, .5); if ((p.flee -= dt) <= 0) { p.run = 0; p.fear = null; } else if (p.fear) Panic.run(p, dt); } // running from something (panic.js) until they are out of the picture: past 88 above
     let sp = p.st ? 0 : p.sp; if (d < 2.4 && vehV > 3 && !p.fl) { p.fl = 1.6; Peds.say = Math.random() < .6 ? pick(YO) : 0; } if (p.fl > 0) { p.fl -= dt; sp = p.run || 4; p.o = damp(p.o, 2.2, 4, dt); }
     /* wait at the kerb for the light, or for a gap where there is none */
     if (p.go > 0) { if ((p.go -= dt) <= 0) p.dare = 0; } // let across
-    else if (!p.cross && !p.st && !(p.fl > 0) && (p.look = (p.look || 0) - dt) < 0) {
+    else if (!p.cross && !p.st && !p.via && !(p.fl > 0) && (p.look = (p.look || 0) - dt) < 0) {
       p.look = .1 + Math.random() * .06;
       const k = kerbAhead(p, sp * (dt + .16) * 1.2);
       if (k === 'turn') walkTurn(p); else p.cross = k;
@@ -260,11 +267,12 @@ function updatePeds(step, P, vehV) {
       const c = p.cross; c.t += dt;
       if (p.fl > 0) p.cross = null;
       else if (typeof Dare !== 'undefined' && Dare.go(p, c, dt)) p.cross = null;
-      else if ((c.ck -= dt) < 0) { c.ck = .25 + Math.random() * .2; /* a wide street needs a brisk step to be over before the light changes */ const pace = clamp(c.len / 12, p.sp, 1.9); if (RightOfWay.walk(c.x, c.z, p.y, c.a, c.w, c.t, c.len / pace)) { p.cross = null; p.go = c.len / pace + .5; p.pace = pace; } }
+      else if ((c.ck -= dt) < 0) { c.ck = .25 + Math.random() * .2; /* a wide street needs a brisk step to be over before the light changes */ const pace = clamp(c.len / 12, p.sp, 1.9); if (RightOfWay.walk(c.x, c.z, p.y, c.a, c.w, c.t, c.len / pace)) if (Foot.shut(p, c)) { /* a car or a bus stands across the way over: stay on the kerb, and go another way if it doesn't move */ if ((c.shut = (c.shut || 0) + .35) > 9) { p.cross = null; walkTurn(p); } } else { p.cross = null; p.go = c.len / pace + .5; p.pace = pace; } }
       if (p.cross) { if (d > 88 || p.out) { p.out = 1; } p.gv = damp(p.gv || 0, 0, 10, dt); p.a += clamp(angDiff(p.a, Math.atan2(c.x - p.x, c.z - p.z)), -4 * dt, 4 * dt); drawStreetPed(p); continue; }
     }
     if (!(p.fl > 0) && typeof Gates !== 'undefined' && Gates.foot(p)) { p.gv = damp(p.gv || 0, 0, 10, dt); drawStreetPed(p); continue; } // a train is coming
     if (p.go > 0 && !(p.fl > 0)) sp = p.dare ? Dare.pace(p) : Math.max(sp, p.pace);
+    if (Foot.hold(p, dt) || Foot.follow(p, dt, sp)) continue; // something goes by in front of them, or they are on their way round something (on-foot.js)
     if (p.way) BusForce.follow(p); // on the way home from a takeover
     if (!p.joining) {
       p.s += p.d * sp * dt;
@@ -284,18 +292,20 @@ function updatePeds(step, P, vehV) {
       continue;
     }
     const ex = q.x - p.x, ez = q.z - p.z, e = Math.hypot(ex, ez), mv = Math.min(e, Math.max(sp * (p.joining ? 1.08 : 1.2), .9) * dt); if (e > 1e-4) { p.x += ex / e * mv; p.z += ez / e * mv; } const v = mv / Math.max(dt, .001), face = v > .25 ? Math.atan2(ex, ez) : p.st ? (d < 5 ? Math.atan2(P.x - p.x, P.z - p.z) : p.r.ang(clamp(p.s, 0, p.r.len)) + (p.sd > 0 ? -1 : 1) * Math.PI / 2) : p.a; p.a += clamp(angDiff(p.a, face), -5 * dt, 5 * dt); p.y = groundY(p.x, p.z, p.y + .3); p.gv = damp(p.gv || 0, v / 1.45, 8, dt);
-    drawStreetPed(p);
+    drawStreetPed(p); Foot.tick(p, sp, dt);
   }
   Peds.seen = 1;
   showStreetPools();
 }
+/* the stride code of kit.js. In a room the host sends the code itself, and 5 for somebody sitting. */
+const strideOf = p => p.remote ? p.gv > 4.95 ? -1 : p.gv : p.trip?.sit && p.trip.waiting ? -1 : p.armed ? p.armed(p) : gait(p.gv || 0);
 function drawStreetPed(p) {
-  _e.set(0, p.a, 0); _q.setFromEuler(_e); _m.compose(_p.set(p.x, p.y + .04, p.z), _q, _s.setScalar(p.sc)); const h = Math.hypot(p.x - EYE.p.x, p.z - EYE.p.z) < Peds.close ? 0 : 1; if (h !== p.h) { p.L[1 - h].setMatrixAt(p.k, NOCAR); p.h = h; } const m = p.L[h], A = m.userData.full, j = p.k * 3; m.setMatrixAt(p.k, _m); A[j] = p.ph; A[j + 1] = p.trip?.sit && p.trip.waiting || p.gv > 3 ? -1 : p.armed ? p.armed(p) : Math.min(1.7, p.gv); /* below 0: sitting */ A[j + 2] = clamp(p.f);
+  _e.set(0, p.a, 0); _q.setFromEuler(_e); _m.compose(_p.set(p.x, p.y + .04, p.z), _q, _s.setScalar(p.sc)); const h = Math.hypot(p.x - EYE.p.x, p.z - EYE.p.z) < Peds.close ? 0 : 1; if (h !== p.h) { p.L[1 - h].setMatrixAt(p.k, NOCAR); p.h = h; } const m = p.L[h], A = m.userData.full, j = p.k * 3, c = strideOf(p), r = running(c); if (r !== !!p.rn) { p.rn = r; if (!p.remote) p.ph = runPhase(p.ph, r); } m.setMatrixAt(p.k, _m); A[j] = p.ph; A[j + 1] = c; A[j + 2] = clamp(p.f);
 }
 function showStreetPools() {
   for (const L of Peds.m) for (const m of L) packPool(m, m.userData.ph, m.userData.full, 3);
   for (const k in Cars.k) for (const m of Cars.k[k]) packPool(m, m.userData.fd, m.userData.full, 1);
   Peds.close = nearest(Peds.a, 14, 24); Cars.close = nearest(Cars.a, 14, 46);
 }
-function hidePed(p) { p.trip=null; p.act=null; p.armed=null; p.run=0; p.dare=0; p.way=null; p.stay=0; p.flee=0; p.alighted=false; p.r = null; p.x = 1e6; p.out = 0; p.f = 0; p.h = -1; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } }
+function hidePed(p) { p.trip=null; p.act=null; p.armed=null; p.run=0; p.dare=0; p.way=null; p.via=null; p.fear=null; p.stay=0; p.flee=0; p.alighted=false; p.r = null; p.x = 1e6; p.out = 0; p.f = 0; p.h = -1; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } }
 

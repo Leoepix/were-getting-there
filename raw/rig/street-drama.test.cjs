@@ -69,10 +69,10 @@ test('the knife comes out in three five-minute windows out of ten',()=>{
   run('Miss.on=1;n=0;for(let t=0;t<9000;t++){dice.length=0;dice.push(0);Knife.update(1,{})}');assert.equal(run('n'),0,'not during a mission');
   run('Miss.on=0;Posse.cars=[1];for(let t=0;t<900;t++){dice.length=0;dice.push(0);Knife.update(1,{})}');assert.equal(run('n'),0,'nor before the police have left');
 });
-test('mostly one victim, now and then a spree of two to ten',()=>{
+test('mostly one victim, now and then a spree of two to fourteen',()=>{
   const run=setup();
   run('let one=0,lo=99,hi=0;for(let i=0;i<100;i++)for(let k=0;k<100;k++){dice.push(i/100,k/100);const n=Knife.plan();dice.length=0;if(n===1)one++;else{lo=Math.min(lo,n);hi=Math.max(hi,n)}}');
-  assert.equal(run('one'),7000);assert.equal(run('lo'),2);assert.equal(run('hi'),10);
+  assert.equal(run('one'),7000);assert.equal(run('lo'),2);assert.equal(run('hi'),14);
 });
 test('they come after you only after the first stabbing, close up, on foot and with no police about',()=>{
   const run=setup();

@@ -25,7 +25,7 @@ const RoomCrowd = {
     const a = [];
     for (const p of Peds.a) {
       if (!p.r || p.rag || p.k >= 12 || !RoomPlay.near(p.x,p.y,p.z,120)) continue;
-      const r = [this.slot(p),p.spawnId,p.x,p.y,p.z,p.a%TAU,p.sc,p.trip?.sit&&p.trip.waiting?4:Math.min(1.7,p.gv||0),
+      const r = [this.slot(p),p.spawnId,p.x,p.y,p.z,p.a%TAU,p.sc,p.trip?.sit&&p.trip.waiting?5:gait(p.gv||0),
         p.ph%TAU,clamp(p.f),p.hp ?? 60];
       if (r.every(Number.isFinite)) a.push(r.map(v=>Math.round(v*100)/100));
     }
