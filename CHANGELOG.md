@@ -4,6 +4,8 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+Surfaces have more to them up close. Pavement, asphalt, grass and flat roofs have fine relief, worn patches and uneven shine, and the same patch no longer repeats down the street. Shadows from the sun are sharp where they touch and soft further away, and fade out in the distance instead of stopping at a line. Corners, and the ground under cars and awnings, are shaded better, now on Medium too. Low and Phone, fastest look as they did.
+
 Fixed: the story could not go past Level 4 under City Hall. The Waiting Room has its missing door back, so you can reach Dot and the way down. You can no longer drop past a locked gate from the stairs, and the presses on Level 5 stay below their ceiling.
 
 Fixed: streets beside and over the sunken highways. North Broad at Vine, Reed Street and a dozen highway exits were shut by walls nobody could see, and Vine Street, Front Street and Columbus Boulevard looked solid but dropped you into the trench. They carry on now, with pavement, walls and railings, and traffic uses them. The exit from Plymouth Road at the Turnpike stays level with the road instead of diving under it.
