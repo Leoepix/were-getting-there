@@ -9,18 +9,32 @@ const Cuts=(()=>{
   {top:11.2,portal:1,deep:.5,color:'#4a4b4d',p:[[-1566,-606.5,-1564,-594],[-1545,-602.4,-1543,-592],[-1524,-598.3,-1522,-587],[-1503,-594.2,-1501,-585],[-1483.5,-590.4,-1481.5,-584]]},
   // Tracks under JFK Boulevard, and the sides of the cut before it.
   {top:11.9,p:[[-1724,-474,-1734,-474],[-1723,-452,-1734,-452],[-1721,-434,-1730,-434],[-1717,-420,-1726,-418],[-1712.5,-411,-1722,-404]]},
-  {top:11.9,portal:1,p:[[-1712.5,-411,-1716,-400],[-1700,-411,-1700,-394],[-1688,-411,-1688,-392],[-1676,-411,-1676,-395],[-1667,-411,-1664,-399]]},
-  {top:11.3,p:[[-1667,-411,-1659,-407],[-1667,-420,-1659,-420],[-1664.3,-428,-1657,-428],[-1664,-440,-1655,-440],[-1660.3,-446,-1653,-446],[-1660,-462,-1651,-462],[-1665,-474,-1651,-474]]},
+  {top:11.9,portal:1,p:[[-1712.5,-411,-1722,-403.9],[-1700,-411,-1700,-403.9],[-1688,-411,-1688,-403.9],[-1672,-411,-1671.9,-403.9],[-1669,-411,-1669.6,-404.2],[-1667,-411,-1667.9,-407.9]]},
+  {top:11.3,p:[[-1667,-411,-1663.9,-408],[-1667,-420,-1663.9,-420],[-1665.6,-424,-1663.9,-424],[-1664.3,-428,-1659.9,-428],[-1664,-440,-1659.9,-440],[-1661.5,-444,-1655.9,-444],[-1660,-462,-1655.9,-462],[-1665,-474,-1652,-474]]},
   // The work yard between 30th Street and the expressway.
   {top:11.3,p:[[-1443.6,-478,-1449,-478],[-1443.6,-504.6,-1449,-498],[-1458,-505,-1458,-497],[-1474.6,-505.5,-1480,-498]]},
   {top:10.6,road:1,p:[[-1474.6,-505.5,-1481,-505],[-1474.6,-522,-1481,-522],[-1470.6,-531,-1478,-531],[-1470.6,-546,-1476,-546],[-1466.8,-558,-1474,-558],[-1465.6,-568,-1472,-568],[-1460.4,-581,-1469,-580],[-1460.2,-606,-1467,-600],[-1468,-607.5,-1470,-601]]}
  ];
  // Land the grid throws up inside the yard: [x0,z0,x1,z1,height].
  const FLAT=[[-1461,-607,-1430,-546,4.9],[-1714,-470,-1667,-411,4.3]];
+ /* The corner of JFK Boulevard and 30th Street, over the yard's portal. The
+    land is at street level there, so the bridge ribbons the map source has
+    across it go, and the streets lie on the land along the City's curbs. Land
+    the grid lost behind the portal comes back at the street's height. */
+ const CORNER=[-1712,-458,-1638,-360],BACK=[[-1700,-404,-1672,-400,-396],[-1668,-408,-1668,-408,-400],[-1664,-424,-1664,-424,-420]];
  // Silverliners laid up in Powelton yard: track by its x at z -690, first and last car.
  const PARKED=[[-1545,-742,3],[-1535,-712,4],[-1524,-748,3],[-1505,-738,4],[-1496,-694,3]];
  const wall='#a5a299',cap='#c3bfb3',dark='#17181b';
+ const corner=(a,b)=>{const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;return x>CORNER[0]&&x<CORNER[2]&&z>CORNER[1]&&z<CORNER[3]};
  function grade(t,D){
+  if(t.i>=-14&&t.i<=-13&&t.j>=-4&&t.j<=-3){
+   D.ride=D.ride?.filter(r=>!corner(r,[r[3],r[4]]));
+   if(D.transit?.way)D.transit.way=D.transit.way.filter(([a,b])=>!corner([a[0],a[2]],[b[0],b[2]]));
+   for(const [x0,z0,x1,z1,like] of BACK)for(let z=z0;z<=z1;z+=4)for(let x=x0;x<=x1;x+=4){
+    const u=x/4-t.i*32,v=z/4-t.j*32,w=like/4-t.j*32;if(u<0||u>32||v<0||v>32||w<0||w>32)continue;
+    if(D.h[w*33+u]-D.h[v*33+u]>100)D.h[v*33+u]=D.h[w*33+u]
+   }
+  }
   for(const [x0,z0,x1,z1,y] of FLAT){
    const X=t.i*128,Z=t.j*128;
    if(x1<X||x0>X+128||z1<Z||z0>Z+128)continue;
@@ -119,6 +133,12 @@ const Cuts=(()=>{
     for(let j=0;j<=n;j++){const p=at(j/n,-.1,0);g.bx(p[0],p[1],p[2],.06,1.1,.06,'#3f474b')}
    }
    const c=addCol(mx,mz,L/2,.15,ry,'parapet');c.y0=base;c.y1=Math.max(ya,yb)+(W.road?.3:1.1);t.colO.push(c)
+  }
+  if(t.i===-14&&t.j===-4){
+   const y=land(-1662,-412,11.3),lay=(h,c,...q)=>{const p=q.map(([x,z])=>[x,y+h,z]);g.quad(...p,c);HighwayPhase.register(t,p)};
+   lay(.05,'#a39e93',[-1667.9,-407.9],[-1667,-411],[-1665.9,-411],[-1667.6,-408]);
+   lay(.07,ROAD,[-1667.6,-408],[-1665.9,-411],[-1663.9,-411],[-1663.9,-407.9]);
+   lay(.07,ROAD,[-1665.9,-411],[-1663.9,-415.3],[-1663.9,-411],[-1663.9,-411])
   }
   park(t);
   if(g.p.length){const m=g.mesh();m.name='Retaining walls';t.group.add(m)}
