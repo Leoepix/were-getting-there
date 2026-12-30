@@ -18,6 +18,10 @@ function rebuildGradeSeams() {
       const a = r.ang(s), y = r.hs(s);
       Knit.near(r.i, p.x, p.z, r.w + 10, (q, d, u, b) => {
         if (q.gone || d > r.w + q.w - .3) return;
+        // The welded bridge ends share an exact profile endpoint. Blending
+        // with a capped highway beyond it bends the deck across the lanes.
+        const span = r.bfb ? r : q.bfb ? q : null;
+        if (span?.lk?.some(link => link?.[0] === (span === r ? q : r))) return;
         const dy = Math.abs(q.hs(u) - y);
         if (!Knit.joins(r, s, q, u, dy, d, Math.abs(Math.cos(a - b)) > .87)) return;
         // Unraised streets use terr() for contact and have no deck collider.

@@ -45,6 +45,7 @@ function assembleMetricWorld(index) {
       for (const walk of s.walk||[]) walk[1]*=f;
     }
   }
+  joinFranklinBridge();
   FH.clear(); TR.clear(); index();
   DECK.clear(); CUTS.length=0; CH2.clear(); BUSWAY.clear();
   Bus8.G=null; rebuildGradeSeams();

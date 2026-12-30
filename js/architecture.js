@@ -46,7 +46,7 @@ const Architecture = (() => {
           const a=ROADS[ri];
           if (a.gone || a.kd(s)===2) continue;
           const dx=x1-x,dz=z1-z;
-          if(crosses(x,z,dx,dz,Math.hypot(dx,dz),a.w+(a.c ? .25 : 1))) return true;
+          if(crosses(x,z,dx,dz,Math.hypot(dx,dz),a.w+(a.bfb ? SW+1 : a.c ? .25 : 1))) return true;
         }
         for(const e of District.cells.get(k)||[])
           if(crosses(e.x,e.z,e.dx,e.dz,e.len,e.r.w+.18))return true;
