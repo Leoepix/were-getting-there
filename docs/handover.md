@@ -2,7 +2,6 @@
 
 For an agent that has seen none of this. State of December 30, 2026, 5 PM Eastern, on `dox-branch-map-rebuild` at `9638c5f` plus documents. The owner paused all fixing here so these documents could be written. Read [the handoff README](../PHILLY-REBUILD-README.md) first for the goal and the owner's rules, then this file.
 
-- Unfinished code with instructions: [handover-n5th-bst.md](handover-n5th-bst.md)
 - Small test tools that are not in the repo: [handover-tools.md](handover-tools.md)
 - Highways and interchanges: [highways-todo.md](highways-todo.md), written separately
 - The PHL airport model belongs to another agent of the owner's. Leave it alone.
@@ -24,15 +23,10 @@ Coordinates are x (east), z (south) in meters. Camera links go after `http://127
 | Scenery cleared off the tracks, except the places below | `js/rails.js`, `raw/rebuild/railtrims.py` |
 | Arch St junction on the City's curb lines. Lane lines there are estimates | `BEND` in `js/station-roads.js` |
 | 30th St and JFK Blvd corner over the rail yard | `CORNER`, `BACK`, `WALLS` in `js/cuts.js` |
+| N 5th St parking lot beside PATCO: level, with the cut's own wall as its edge. The bike lane is no longer painted across the plaza | `LOT` in `js/cuts.js`, `PLAZA` in `raw/rebuild/markings.py` |
+| B St bridge: even concrete banks under the deck | `BANKED` and `under` in `js/cuts.js` |
 
 ## Still to fix
-
-### 1. Two places the owner marked: work started, not pushed
-
-- **N 5th St parking lot by the PATCO cut**, `?cam=1348.4,40.72,-321.06,2.888,-0.887`. The owner wants "a clean elevation change, flat parking lot that doesn't affect the train line". The unfinished code does this and looked right.
-- **B St bridge**, `?cam=3153.63,17.2,-4384.39,1.0,-0.12`. The owner wants the wall and ground left of the tracks cleaned up. The left bank is good in the unfinished code. The right bank still shows shards of street paving.
-
-Both, with the code and what remains: [handover-n5th-bst.md](handover-n5th-bst.md).
 
 ### 2. Seven places where scenery blocks a train
 

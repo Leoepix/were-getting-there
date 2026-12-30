@@ -25,6 +25,16 @@ const Cuts=(()=>{
  // Silverliners laid up in Powelton yard: track by its x at z -690, first and last car.
  const PARKED=[[-1545,-742,3],[-1535,-712,4],[-1524,-748,3],[-1505,-738,4],[-1496,-694,3]];
  const wall='#a5a299',cap='#c3bfb3',dark='#17181b';
+ /* Beside PATCO's cut at N 5th Street the height grid dips with the trench, and
+    the parking lot slid into it. Between the two rows [from,to] the land runs
+    straight, so the cut's own walls stand at the edge of a level lot. */
+ const LOT=[[1356,1392,-300,-288],[1396,1400,-296,-284]];
+ /* Ground under a street bridge as two even banks: [x,z on the track, the way
+    across it (ux,uz), the track's floor, the street's level, where each bank
+    starts and tops out across, the deck's middle along and how far it reaches].
+    The banks are even concrete slabs. The land under them starts to climb 4 m
+    later, or its 4 m folds would stand up through the concrete. */
+ const BANKED=[[3145,-4393,.76,-.65,12.95,19.4,[-22,-13],[4,10.5],2.8,14,22]];
  const corner=(a,b)=>{const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;return x>CORNER[0]&&x<CORNER[2]&&z>CORNER[1]&&z<CORNER[3]};
  function grade(t,D){
   if(t.i>=-14&&t.i<=-13&&t.j>=-4&&t.j<=-3){
@@ -33,6 +43,19 @@ const Cuts=(()=>{
    for(const [x0,z0,x1,z1,like] of BACK)for(let z=z0;z<=z1;z+=4)for(let x=x0;x<=x1;x+=4){
     const u=x/4-t.i*32,v=z/4-t.j*32,w=like/4-t.j*32;if(u<0||u>32||v<0||v>32||w<0||w>32)continue;
     if(D.h[w*33+u]-D.h[v*33+u]>100)D.h[v*33+u]=D.h[w*33+u]
+   }
+  }
+  if(t.i===10&&t.j===-3)for(const [x0,x1,z0,z1] of LOT)for(let x=x0;x<=x1;x+=4){
+   const u=x/4-320,v0=z0/4+96,v1=z1/4+96;
+   for(let v=v0+1;v<v1;v++)D.h[v*33+u]=Math.round(lerp(D.h[v0*33+u],D.h[v1*33+u],(v-v0)/(v1-v0)))
+  }
+  for(const [x0,z0,ux,uz,lo,hi,w,e,mid,full,none] of BANKED){
+   if(Math.abs(t.i*128+64-x0)>150||Math.abs(t.j*128+64-z0)>150)continue;
+   for(let v=0;v<33;v++)for(let u=0;u<33;u++){
+    const x=t.i*128+u*4-x0,z=t.j*128+v*4-z0,d=x*ux+z*uz,a=Math.abs(-x*uz+z*ux-mid);
+    if(d<w[0]||d>e[1]||a>none)continue;
+    const y=lerp(lo,hi,Math.max(clamp((w[1]-4-d)/(w[1]-4-w[0])),clamp((d-e[0]-5)/(e[1]-5-e[0])))),k=v*33+u;
+    D.h[k]=Math.round(lerp(y*100,D.h[k],clamp((a-full)/(none-full))))
    }
   }
   for(const [x0,z0,x1,z1,y] of FLAT){
@@ -140,6 +163,22 @@ const Cuts=(()=>{
    lay(.07,ROAD,[-1667.6,-408],[-1665.9,-411],[-1663.9,-411],[-1663.9,-407.9]);
    lay(.07,ROAD,[-1665.9,-411],[-1663.9,-415.3],[-1663.9,-411],[-1663.9,-411])
   }
+  // Concrete slope paving on the banks under the deck.
+  for(const [x0,z0,ux,uz,lo,hi,w,e,mid] of BANKED){
+   if(Math.floor(x0/128)!==t.i||Math.floor(z0/128)!==t.j)continue;
+   const at=(d,a,y)=>[x0+ux*d-uz*a,y,z0+uz*d+ux*a],W=9.5;
+   for(const [d0,d1] of [[w[1],w[0]],[e[0],e[1]]]){
+    const y=f=>lerp(lo,hi,f)+.06,p=(f,o,h=0)=>at(lerp(d0,d1,f),mid+o,y(f)+h),n=3,m=5;
+    for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+     const a=-W+2*W*j/m,b=a+2*W/m,q=[p(i/n,a),p((i+1)/n,a),p((i+1)/n,b),p(i/n,b)];
+     g.quad(...q,'#a39e93');HighwayPhase.register(t,q);
+     g.quad(p(i/n,a,.012),p(i/n+.012,a,.012),p(i/n+.012,b,.012),p(i/n,b,.012),'#837f76');
+     g.quad(p(i/n,a,.012),p((i+1)/n,a,.012),p((i+1)/n,a+.08,.012),p(i/n,a+.08,.012),'#837f76')
+    }
+    for(const o of [-W,W])g.quad(p(0,o,-1),p(1,o,-1.6),p(1,o),p(0,o),wall);
+    g.quad(p(0,-W,-.8),p(0,W,-.8),p(0,W),p(0,-W),wall)
+   }
+  }
   park(t);
   if(g.p.length){const m=g.mesh();m.name='Retaining walls';t.group.add(m)}
  }
@@ -180,5 +219,7 @@ const Cuts=(()=>{
  }
  // The expressway keeps its side barrier where it runs level past the yard.
  const guard=(x,z)=>x>-1500&&x<-1380&&z>-800&&z<-520;
- return {banks,grade,draw,guard}
+ // Under a street bridge with banks of its own nothing of the street lies on the ground.
+ const under=(x,z)=>BANKED.some(([x0,z0,ux,uz,,,w,e,mid,full])=>{const d=(x-x0)*ux+(z-z0)*uz,a=(z-z0)*ux-(x-x0)*uz-mid;return d>w[0]&&d<e[1]&&Math.abs(a)<full});
+ return {banks,grade,draw,guard,under}
 })();
