@@ -94,7 +94,9 @@ const Rails=(()=>{
     b.strip(at(q,0,-w,.05),at(q,0,w,.05),at(q,1,w,.05),at(q,1,-w,.05),q.s,q.s+q.l);
     // Shoulders reach down to the real ground.
     const n=Math.max(1,Math.ceil(q.l/12));
-    for(const e of[-1,1])for(let i=0;i<n;i++){
+    // On the slab over the river approach there is no ground to reach.
+    const slab=q.a[0]>-1512&&q.a[0]<-1224&&q.a[2]>-490&&q.a[2]<-333&&q.a[1]>10;
+    if(!slab)for(const e of[-1,1])for(let i=0;i<n;i++){
      const f=[i/n,(i+1)/n],h=f.map(v=>{const p=at(q,v,e*2.7,0),y=Rebuild.surface(p[0],p[2]);return clamp((y??p[1])-p[1],-2.6,.05)}),o=h.map(v=>1.75+Math.max(.5,-v*1.2));
      g.quad(at(q,f[0],e*1.75,.05),at(q,f[0],e*o[0],h[0]-.06),at(q,f[1],e*o[1],h[1]-.06),at(q,f[1],e*1.75,.05),'#7b746a')
     }

@@ -342,12 +342,15 @@ const HighwayPhase=(()=>{
     const p=pt(0,m,0),q=pt(1,m,0),wall=addCol((p[0]+q[0])/2,(p[2]+q[2])/2,Math.hypot(q[0]-p[0],q[2]-p[2])/2,.2,Math.atan2(p[2]-q[2],q[0]-p[0]),'barrier');
     wall.y0=Math.min(a[1],b[1]);wall.y1=Math.max(a[1],b[1])+.9;t.colO.push(wall)
    }
-   if(clearance<.15)continue;
+   const kept=mode==='motorway'&&Cuts.guard(a[0],a[2]);
+   if(clearance<.15&&!kept)continue;
    if(!fill)strip(-edge,edge,-.51,'#797a76');
+   // No parapet where the street beside the deck is level with it: a junction.
+   const level=o=>[.15,.85].every(f=>{const p=pt(f,o,0);return Rebuild.surface(p[0],p[2])>p[1]-.45});
    for(const side of [-1,1]){
     const o=side*edge;
     if(!fill)face(o,-.51,.075,'#969790');
-    if(side<0&&median||clearance<(fill?1.2:.5)||(edges?beside(seg,pt,o,nearby):crossesLane(seg,pt,o,nearby)))continue;
+    if(side<0&&median||!kept&&(clearance<(fill?1.2:.5)||level(o+side*1.2))||(edges?beside(seg,pt,o,nearby):crossesLane(seg,pt,o,nearby)))continue;
     const inward=o-side*.25;
     face(o,.075,.91,'#aaa99f');face(inward,.075,.91,'#b6b4a8');
     strip(o,inward,.91,'#cac7bb');
@@ -426,5 +429,5 @@ const HighwayPhase=(()=>{
   }
   return false
  }
- return {build,drop,floor,paint,near,tooClose}
+ return {build,drop,floor,paint,near,tooClose,register}
 })();
