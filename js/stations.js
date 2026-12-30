@@ -156,14 +156,14 @@ const Stations=(()=>{
   // Platform edges: a face to the track bed, a warning strip and a nosing.
   for(const e of st.E)for(let i=1;i<e.length;i++){
    const a=e[i-1],b=e[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l<.05)continue;
-   const q0=near(st,(a[0]+b[0])/2,(a[2]+b[2])/2),A=q0?clamp(a[1]-q0.y,.2,1.3):1.2;const m=inward(st,a,b),w=.61;
+   const q0=near(st,(a[0]+b[0])/2,(a[2]+b[2])/2),A=q0?clamp(a[1]-q0.y,.2,1.3):1.2;const m=inward(st,a,b),w=.61,LIFT=U?.007:.022;
    if(!U&&f.piers&&A>.7){
     // A concrete deck on stub piers, dark underneath.
     const o=q=>[q[0]+m[0]*.75,q[1],q[2]+m[1]*.75];wallQuad(g,a,b,-.42,0,'#aaa598');g.quad([a[0],a[1]-.42,a[2]],[b[0],b[1]-.42,b[2]],[o(b)[0],b[1]-.42,o(b)[2]],[o(a)[0],a[1]-.42,o(a)[2]],'#55524b');wallQuad(g,o(a),o(b),-A-.1,-.4,'#3f3d39');
     const n=Math.max(1,Math.round(l/4.5)),r=Math.atan2(-(b[2]-a[2]),b[0]-a[0]);for(let i=0;i<n;i++){const t=(i+.5)/n;g.bx(lerp(a[0],b[0],t)+m[0]*.42,lerp(a[1],b[1],t)-A-.1,lerp(a[2],b[2],t)+m[1]*.42,.75,A-.3,.6,'#b3aea1',{ry:r})}
    }else wallQuad(g,a,b,-A-(U?0:.1),0,U?'#77716a':'#8f8a80',U?.7:1);
-   g.quad([a[0],a[1]+.007,a[2]],[b[0],b[1]+.007,b[2]],[b[0]+m[0]*w,b[1]+.007,b[2]+m[1]*w],[a[0]+m[0]*w,a[1]+.007,a[2]+m[1]*w],f.edge||'#e2ba34');if(k!==1)shade(g,k);
-   g.quad([a[0],a[1]+.009,a[2]],[b[0],b[1]+.009,b[2]],[b[0]+m[0]*.07,b[1]+.009,b[2]+m[1]*.07],[a[0]+m[0]*.07,a[1]+.009,a[2]+m[1]*.07],'#d7d4ca');if(k!==1)shade(g,k)
+   g.quad([a[0],a[1]+LIFT,a[2]],[b[0],b[1]+LIFT,b[2]],[b[0]+m[0]*w,b[1]+LIFT,b[2]+m[1]*w],[a[0]+m[0]*w,a[1]+LIFT,a[2]+m[1]*w],f.edge||'#e2ba34');if(k!==1)shade(g,k);
+   g.quad([a[0],a[1]+LIFT+.004,a[2]],[b[0],b[1]+LIFT+.004,b[2]],[b[0]+m[0]*.07,b[1]+LIFT+.004,b[2]+m[1]*.07],[a[0]+m[0]*.07,a[1]+LIFT+.004,a[2]+m[1]*.07],'#d7d4ca');if(k!==1)shade(g,k)
   }
   let sinceName=0;
   for(const [kind,h,pts] of st.W)if(kind==='t'&&L)Tilework.run(skin,L,L.name||nameOf(st),clear(st,pts),h,h<=3,(a,b)=>inward(st,a,b),k);
@@ -418,7 +418,7 @@ const Stations=(()=>{
   st.P.forEach((p,pi)=>{
    const n=p.c.length,cov=clamp(f.canopy??.35),mid=(n-1)/2,wide=Math.min(...p.w),roofed=i=>p.roof?p.roof.some(([a,b])=>i*6+3>a-1&&i*6+3<b+1):cov>0&&Math.abs(i+.5-mid)<=mid*cov,flights=st.st.filter(q=>q.kind==='i'),open=(x,z,m=1.1)=>flights.every(q=>{const u=x-q.x0,v=z-q.z0,t=u*q.tx+v*q.tz;return t<-m||t>q.l+m+2.4||Math.abs(u*q.nx+v*q.nz)>q.hw+m}),raised=(x,z)=>p.pad.length&&st.st.some(q=>q.kind==='r'&&Math.hypot((q.x0+q.x1)/2-x,(q.z0+q.z1)/2-z)<11);
    for(let i=0;i<n-1;i++){
-    const a=p.c[i],b=p.c[i+1],ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),nx=Math.sin(ry),nz=Math.cos(ry),w=p.w[i],Y=a[2]+p.up,out=p.isl?0:p.g*(w/2-.35),under=roofed(i);if(raised((a[0]+b[0])/2,(a[1]+b[1])/2)&&!under)continue;
+    const a=p.c[i],b=p.c[i+1],ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),nx=Math.sin(ry),nz=Math.cos(ry),w=p.w[i],Y=a[2]+p.up,out=p.isl?0:p.g*(w/2-.35),under=roofed(i)&&!p.glass;if(p.glass)Outdoor.lattice(c,g,p,i,ry,nx,nz);if(raised((a[0]+b[0])/2,(a[1]+b[1])/2)&&!under)continue;
     const at=(q,o,h)=>[q[0]+nx*o,q[2]+p.up+h,q[1]+nz*o];
     if(under){
      const e=w<2?w/2-.38:w/2-.15,h=3.15; // cars overhang a low, narrow platform
@@ -440,6 +440,7 @@ const Stations=(()=>{
       else g.box(a[0],Y+h-.03,a[1],.1,.12,w-.4,post,{ry})
      }
      if(i%2===0)g.box((a[0]+b[0])/2,Y+h-.12,(a[1]+b[1])/2,1.4,.06,.16,'#fff6da',{ry,glow:1.2})
+    }else if(p.cover||p.glass){
     }else if(i%4===1&&f.lamp){const x=a[0]+nx*out,z=a[1]+nz*out;if(open(x,z,.5)){Outdoor.lamp(g,x,Y,z,ry,f.lamp,p.isl?0:-p.g,post);block(c,x,z,.08,.08,ry,Y)}
     }else if(i%4===1){
      // Lamp posts light the uncovered ends.
@@ -447,8 +448,8 @@ const Stations=(()=>{
     }
     if((under?i%4===2:i%6===2||n<9&&i===2)&&w>1.5&&open(a[0]+nx*out,a[1]+nz*out)){
      const x=a[0]+nx*out,z=a[1]+nz*out,h=p.up>.6?2.35:2.5;
-     if(!under)for(const e of[-1.05,1.05])g.bx(x+Math.cos(ry)*e,Y,z-Math.sin(ry)*e,.08,h+.25,.08,'#2d3338',{ry});
-     hang(c.grp,sign(nameOf(st),lookup),x,Y+h-(under?0:.1),z,ry,2.2,false)
+     if(!under&&!p.cover)for(const e of[-1.05,1.05])g.bx(x+Math.cos(ry)*e,Y,z-Math.sin(ry)*e,.08,h+.25,.08,'#2d3338',{ry});
+     hang(c.grp,sign(nameOf(st),lookup),x,Y+h+(p.cover?.45:under?0:-.1),z,ry,2.2,false)
     }
     if(i%5===3&&w>1.9&&open(a[0],a[1],2)){
      const x=a[0]+nx*(p.isl?.0:out*.92),z=a[1]+nz*(p.isl?.0:out*.92);
@@ -469,7 +470,7 @@ const Stations=(()=>{
     const D=q(0,s*.35,.46);g.box(D[0],D[1],D[2],3.4,.07,.4,'#8a6844',{ry});block(c,x+nx*s*.6,z+nz*s*.6,2.2,.15,ry,Y)
    }
   });
-  if(!st.extra){if(f.track)Outdoor.between(c,g,st,f.track);if(f.cross)Outdoor.crossing(g,st);Outdoor.span(g,st);Outdoor.totem(c,g,st)}
+  if(!st.extra){if(f.track)Outdoor.between(c,g,st,f.track);if(f.cross)Outdoor.crossing(g,st);Outdoor.span(g,st);Outdoor.totem(c,g,st);Outdoor.blocks(c,g,st);if(st.shed)Outdoor.shed(c,g,st);if(st.link)Outdoor.link(c,g,st)}
   if(typeof StationDetail!=='undefined')StationDetail.build(c,g,st)
  }
  /* ---- streaming ---- */

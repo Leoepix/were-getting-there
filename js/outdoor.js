@@ -50,7 +50,7 @@ const Outdoor=(()=>{
   'R|Washington Ln':{...RDG,track:'picket',post:'#33403b',roof:'#4b4b49',floor:ASPHALT},'R|Stenton':RDG,'R|Sedgwick':{...RDG,track:'picket',shelter:'glass',fence:'#8f9698',floor:ASPHALT},
   'R|Mount Airy':{...RDG,gable:'#cbb98e',bank:'#a29a88'},'R|Wyndmoor':RDG,
   'R|Gravers':{...RDG,post:'#4a3830',roof:'#5b5350',soffit:'#6b5648',gable:'#4a3830',floor:'#6b5a55',fence:TEAL,bank:'#8c8779'},
-  'R|Chestnut Hill East':{...RDG,roof:'#3e4644',track:'',runs:[[36,126]]},
+  'R|Chestnut Hill East':{...PLAIN,post:GREEN,roof:'#3e4644',soffit:'#6b6a60',floor:'#b5afa1',fence:GREEN},
   // Fox Chase, Trenton, Media and Cynwyd.
   'R|Olney':{...PLAIN,post:'#4a5049',fence:'#737a7c'},'R|Lawndale':{...PLAIN,track:'link'},'R|Cheltenham':HIGHLEVEL,
   'R|Ryers':{...HIGHLEVEL,post:'#26352f',roof:'#33413c',closed:['#2f4038','#4a5a55','#26352f'],piers:0},
@@ -63,6 +63,10 @@ const Outdoor=(()=>{
  // Station houses: ground-floor and upper walls, and whether a slate skirt runs round between them.
  const brick={wall:'#8f4a39',base:'#8a8377',trim:'#e2dccb',frame:GREEN,roof:'#5d6166',door:GREEN};
  const HOUSES={
+  'Olney':{wall:'#b9a98a',base:'#7b5b48',trim:'#6a4a3a',frame:'#6a4a3a',roof:'#6f706c',door:'#6a4a3a'},
+  // No photo of Cheltenham's house was found: roof and outline are real, the walls a guess.
+  'Cheltenham':{wall:'#a08a72',base:'#7d776c',trim:'#d9d2c0',frame:'#3c4a48',roof:'#5b5d60',door:'#3c4a48'},
+  'Stenton':{wall:'#8c867b',base:'#77726a',trim:'#a59f92',frame:GREEN,roof:'#6d7175',door:GREEN},
   'Queen Ln':{...brick,wall:'#84503f',wall2:'#5b4a40',beams:'#d8cfb9',skirt:1,dormers:1},
   'St. Martins':{...brick,wall:'#8d7f6c',wall2:'#a5402f',trim:'#d9cfae',frame:TEAL,door:'#1f5650',roof:'#4a4f58',skirt:1},
   'Richard Allen Ln':{...brick,wall:'#9c4a36',wall2:'#a54b36',trim:'#e6e1d4',frame:RED,door:RED,roof:SLATE,skirt:1,dormers:1},
@@ -188,5 +192,51 @@ const Outdoor=(()=>{
   const ry=Math.atan2(w.tx,w.tz);g.cyl(x,y-.2,z,.26,.6,'#aaa59a');g.cyl(x,y+.3,z,.06,3.7,'#9aa0a2');
   Stations.hang(c.grp,Stations.sign(Stations.nameOf(st),{bg:'#1f3f8f',line:'#c8202f',top:1,w:512,h:256}),x,y+3.4,z,ry,1.3,false)
  }
- return {crossing,of,house,extend,between,lamp,wall,span,totem}
+ const glassy=()=>glassy.m??=(()=>{const m=new T.MeshLambertMaterial({color:0xdfeaec,transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide});m.userData.shared=true;return m})();
+ const pane=(c,Q)=>{const P=[],I=[];for(const q of Q){const n=P.length/3;P.push(...q.flat());I.push(n,n+1,n+2,n,n+2,n+3)}const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setIndex(I);G.computeVertexNormals();const m=new T.Mesh(G,glassy());m.name='Station glass';c.grp.add(m)};
+ /** The airport's second platforms: white steel arms from a row of posts at the back, glass between them. */
+ function lattice(c,g,p,i,ry,nx,nz){
+  const a=p.c[i],b=p.c[i+1],w=p.w[i],s=p.g,W='#dcdeda',q=(t,o,h)=>[lerp(a[0],b[0],t)+nx*o*s,lerp(a[2],b[2],t)+p.up+h,lerp(a[1],b[1],t)+nz*o*s],k=w/2-.45,f=-w/2-.2,y=o=>3.0+(k-o)/(k-f)*1.15;
+  for(const t of[0,.5]){const v=q(t,k,0);g.bx(v[0],v[1],v[2],.2,3.1,.2,W,{ry});g.rod(V(q(t,k+.35,y(k+.35))),V(q(t,f,y(f))),.09,W);g.rod(V(q(t,k,2.1)),V(q(t,k-1.6,y(k-1.6)-.1)),.06,W);const o=addCol(v[0],v[2],.12,.12,ry,'station');o.y0=v[1];o.y1=v[1]+3;c.col.push(o)}
+  for(let j=0;j<=5;j++){const o=lerp(k+.35,f,j/5);g.rod(V(q(0,o,y(o)+.06)),V(q(1,o,y(o)+.06)),j%5?.04:.08,W)}
+  pane(c,[[q(0,k+.35,y(k+.35)+.12),q(1,k+.35,y(k+.35)+.12),q(1,f,y(f)+.12),q(0,f,y(f)+.12)]]);
+  // Clay planters stand along the back.
+  if(i%3===1){const v=q(.3,k-.15,0);g.cyl(v[0],v[1],v[2],.38,.55,'#b98a70');g.sph(v[0],v[1]+.75,v[2],.42,'#5d7a45')}
+ }
+ /** Walkways over the tracks to the terminals, and the stair houses beside the platforms. */
+ function blocks(c,g,st){
+  for(const {ring:R,y0,y1,look} of st.blocks||[]){
+   const walk=look==='walk',H=y1-y0,wallC=walk?'#b7b3a8':'#8c8478',f=T.ShapeUtils.triangulateShape(R.map(p=>new T.Vector2(p[0],p[1])),[]),turn=T.ShapeUtils.area(R.map(p=>new T.Vector2(p[0],p[1])))>0?1:-1;
+   for(const t of f){const q=t.map(i=>R[i]);for(const [y,k] of[[y1,'#6f706d'],...(walk?[[y0,'#8f8b81']]:[])]){const v=q.map(p=>[p[0],y,p[1]]);g.quad(v[0],v[1],v[2],v[2],k);g.quad(v[2],v[1],v[0],v[0],k)}}
+   R.forEach((a,i)=>{
+    const b=R[(i+1)%R.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.05)return;const ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),nx=(b[1]-a[1])/l*turn,nz=-(b[0]-a[0])/l*turn,q=(s,y,o=0)=>[lerp(a[0],b[0],s/l)+nx*o,y,lerp(a[1],b[1],s/l)+nz*o],face=(y,z,k,o=0)=>{g.quad(q(0,y,o),q(l,y,o),q(l,z,o),q(0,z,o),k);g.quad(q(l,y,o),q(0,y,o),q(0,z,o),q(l,z,o),k)};
+    face(y0,y1,wallC);if(l<2)return;const lo=walk?y0+1.1:y0+3.1,hi=y1-.8;face(lo,hi,'#33444d',.03);const n=Math.max(1,Math.round(l/2.4));for(let j=0;j<=n;j++){const v=q(l*j/n,(lo+hi)/2,.06);g.box(v[0],v[1],v[2],.12,hi-lo,.1,'#c9c6bc',{ry})}
+    if(!walk){const o=addCol((a[0]+b[0])/2,(a[1]+b[1])/2,l/2,.15,ry,'station house');o.y0=y0;o.y1=y1;c.col.push(o)}
+   })
+  }
+ }
+ /** 30th Street: one flat roof on steel posts over all the upper tracks, with long skylights. */
+ function shed(c,g,st){
+  const {ring:[A,B,C,D],y}=st.shed,q=(s,t,h)=>[lerp(lerp(A[0],B[0],s),lerp(D[0],C[0],s),t),y+h,lerp(lerp(A[1],B[1],s),lerp(D[1],C[1],s),t)],L=Math.hypot(B[0]-A[0],B[1]-A[1]),W=Math.hypot(D[0]-A[0],D[1]-A[1]),ry=Math.atan2(-(B[1]-A[1]),B[0]-A[0]);
+  // Across the roof: solid strips with skylights over each platform's two sides.
+  const T0=[];for(const p of st.P){const m=p.c[p.c.length>>1],v=((m[0]-A[0])*(D[0]-A[0])+(m[1]-A[1])*(D[1]-A[1]))/W/W;for(const o of[-3.6,3.6])T0.push(clamp(v+o/W,.03,.97))}T0.sort((a,b)=>a-b);
+  let last=0;const slab=(t0,t1)=>{g.quad(q(0,t0,.5),q(1,t0,.5),q(1,t1,.5),q(0,t1,.5),'#77756d');g.quad(q(0,t1,0),q(1,t1,0),q(1,t0,0),q(0,t0,0),'#8d8a80')};
+  const glass=[];for(const t of T0){const e=.8/W;slab(last,t-e);last=t+e;for(const [s0,s1] of[[0,.03],[.97,1]]){g.quad(q(s0,t-e,.5),q(s1,t-e,.5),q(s1,t+e,.5),q(s0,t+e,.5),'#77756d');g.quad(q(s0,t+e,0),q(s1,t+e,0),q(s1,t-e,0),q(s0,t-e,0),'#8d8a80')}
+   glass.push([q(.03,t-e,.6),q(.97,t-e,.6),q(.97,t+e,.6),q(.03,t+e,.6)]);for(const o of[-e,e]){g.quad(q(.03,t+o,0),q(.97,t+o,0),q(.97,t+o,.62),q(.03,t+o,.62),'#a5a297');g.quad(q(.97,t+o,0),q(.03,t+o,0),q(.03,t+o,.62),q(.97,t+o,.62),'#a5a297')}
+   const n=Math.round(L*.94/6);for(let i=0;i<=n;i++)g.rod(V(q(.03+.94*i/n,t-e,.6)),V(q(.03+.94*i/n,t+e,.6)),.05,'#a5a297')}
+  slab(last,1);pane(c,glass);
+  for(const [a,b] of[[[0,0],[1,0]],[[1,0],[1,1]],[[1,1],[0,1]],[[0,1],[0,0]]]){const u=q(...a,-.35),v=q(...b,-.35),U=q(...a,.75),X=q(...b,.75);g.quad(u,v,X,U,'#b3ad9e');g.quad(v,u,U,X,'#b3ad9e')}
+  const n=Math.round(L/9);for(let i=1;i<n;i++)g.rod(V(q(i/n,0,-.18)),V(q(i/n,1,-.18)),.17,'#6b675f');
+  // Posts down the middle of each platform, lights between them.
+  for(const p of st.P)for(let i=1;i<p.c.length-1;i+=2){const a=p.c[i],Y=a[2]+p.up;if(st.st.some(s=>Math.hypot(s.x0-a[0],s.z0-a[1])<4))continue;g.bx(a[0],Y,a[1],.32,y-Y,.32,'#6b675f',{ry});g.bx(a[0],Y,a[1],.5,.5,.5,'#4d4a45',{ry});const o=addCol(a[0],a[1],.2,.2,ry,'station');o.y0=Y;o.y1=y;c.col.push(o);const b=p.c[i+1];g.box(b[0],Y+4.2,b[1],2.4,.1,.22,'#fff6da',{ry,glow:1.3});for(const e of[-1,1])g.rod(new T.Vector3(b[0]+Math.cos(ry)*e,Y+4.2,b[1]-Math.sin(ry)*e),new T.Vector3(b[0]+Math.cos(ry)*e,y,b[1]-Math.sin(ry)*e),.015,'#6b675f')}
+ }
+ /** Chestnut Hill East: the canopy goes round the ends of the tracks to the house. */
+ function link(c,g,st){
+  const {ring:R,y}=st.link,f=of(st),q=h=>R.map(p=>[p[0],y+h,p[1]]),a=q(3.0),b=q(3.4);g.quad(b[0],b[1],b[2],b[3],f.roof);g.quad(b[3],b[2],b[1],b[0],f.roof);g.quad(a[3],a[2],a[1],a[0],f.soffit);g.quad(a[0],a[1],a[2],a[3],f.soffit);
+  for(let i=0;i<4;i++){const j=(i+1)%4;g.quad(a[i],a[j],b[j],b[i],f.post);g.quad(a[j],a[i],b[i],b[j],f.post)}
+  for(const t of[.2,.5,.8]){const x=lerp(R[3][0],R[2][0],t)+.5,z=lerp(R[3][1],R[2][1],t);g.bx(x,y,z,.18,3,.18,f.post);const o=addCol(x,z,.12,.12,0,'station');o.y0=y;o.y1=y+3;c.col.push(o)}
+  // Bumping posts where the rails end.
+  for(const p of st.P){const e=p.c.at(-1),n=p.c.at(-2),l=Math.hypot(e[0]-n[0],e[1]-n[1]),s=p.w[0]/2+1.66,x=e[0]-(-(e[1]-n[1])/l*p.g)*s,z=e[1]-((e[0]-n[0])/l*p.g)*s;g.box(x,e[2]+.85,z,.5,.5,2.0,'#d0a32c');for(const o of[-.72,.72])g.rod(new T.Vector3(x,e[2]+.85,z+o),new T.Vector3(x+2,e[2]+.1,z+o),.09,'#d0a32c')}
+ }
+ return {crossing,lattice,blocks,shed,link,of,house,extend,between,lamp,wall,span,totem}
 })();
