@@ -12,7 +12,14 @@ const ParkingDecks=(()=>{
  let data={},root=null,geo=null,job=null;
  /* no texture inside, so a plain material: many floors are on screen at once */
  let mat;const flatMat=()=>mat??=new T.MeshLambertMaterial({vertexColors:true});
- async function init(){if(on)data=await fetch('map/parking.json').then(r=>r.json())}
+ async function init(){
+  if(!on)return;data=await fetch('map/parking.json').then(r=>r.json());
+  if(typeof CityTrees==='undefined')return;
+  // No street tree in a driveway: the way in, from the street to the first aisle.
+  const list=CityTrees.list,ways=[];for(const L of Object.values(data)){const c=Math.cos(L.a),s=Math.sin(L.a),w=L.way.map(([u,d])=>[u*c-d*s,u*s+d*c]);for(let i=1;i<w.length;i++)ways.push([...w[i-1],...w[i]])}
+  CityTrees.list=(i,j)=>{const near=ways.filter(w=>Math.abs(w[0]-i*128-64)<110&&Math.abs(w[1]-j*128-64)<110),T=list(i,j);
+   return near.length?T.filter(([,x,z])=>!near.some(([a,b,p,q])=>{const u=p-a,v=q-b,f=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1));return (a+u*f-x)**2+(b+v*f-z)**2<9})):T}
+ }
  const get=fid=>live.get(fid)||null,has=fid=>!!data[fid];
 
  /* ---------- one garage: called as its tile is built, before it is drawn ---------- */

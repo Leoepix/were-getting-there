@@ -17,7 +17,8 @@ for Y,k,n,ring,holes,shore,a in dk['decks']:
   if 1:
     w=g.buffer({'port':3,'float':.5}.get(k,2),join_style=2).simplify(.3);ring=[[r1(x),r1(z)] for x,z in list(w.exterior.coords)[:-1]]
   if k!='float' and Y<1.4:Y=2.2 if k!='wild' else 1.4
-  if re.search("RACE STREET|53S|PROMENADE|PENN TREATY|68|FESTIVAL|SUGAR HOUSE",n):k='park' if a<20000 else 'port'
+  if "PENN TREATY" in n:continue                       # a park on land now; js/city-parks.js has it
+  if re.search("RACE STREET|53S|PROMENADE|68|FESTIVAL|SUGAR HOUSE",n):k='park' if a<20000 else 'port'
   decks.append([Y,k,re.sub(r'\s*\(.*|\s-\s.*','',n).title().replace("'S","'s") if n.startswith('PIER') else n,[v for p in ring for v in p],[[v for p in h for v in p] for h in holes],[v for p in shore for v in p]])
 # ---- tanks
 raw=[]
