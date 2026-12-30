@@ -103,7 +103,7 @@ const Contact = {
       }
     };
     for(const c of Cars.a) if(c.r && c.f>.05) visit(c,c.x,c.y+.05,c.z,c.a+Math.PI,c.k,c.pitch);
-    for(const c of Heat.cops) visit(c,c.x,c.y+.05,c.z,c.a+Math.PI,'sedan',c.m.rotation.x);
+    for(const c of typeof Posse==='undefined'?Heat.cops:[...Heat.cops,...Posse.cars]) visit(c,c.x,c.y+.05,c.z,c.a+Math.PI,'sedan',c.m.rotation.x);
     for(const c of this.runners) {
       const {position:p,rotation:a}=c.m;
       visit(c,p.x,p.y,p.z,a.y,c.vehicle,a.x,a.z);

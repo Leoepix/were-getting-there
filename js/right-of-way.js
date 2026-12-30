@@ -335,7 +335,7 @@ const RightOfWay = {
     });
     /* The driver brakes for whoever is on the road, but not for long: after two seconds the bus goes. */
     let foot = Infinity;
-    for (const q of Around.crossing) foot = Math.min(foot, look(q, 1.9, 1.5));
+    for (const q of Around.crossing) if (!q.dare) foot = Math.min(foot, look(q, 1.9, 1.5));
     const now = U.time.value;
     if (foot > 1.5) T.footAt = 0; else T.footAt ||= now;
     if (!T.footAt || now - T.footAt < 2) gap = Math.min(gap, foot);

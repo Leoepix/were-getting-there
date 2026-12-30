@@ -53,12 +53,16 @@ function kitPerson(o = {}) {
   if (w.hat === 'conductor' || w.hat === 'ben') { const q = new GB(); if (w.hat === 'conductor') { q.cyl(0, 1.715, 0, .1, .07, '#1b2a44'); q.cyl(0, 1.775, 0, .118, .02, '#1b2a44'); q.box(0, 1.722, .115, .13, .012, .07, '#101820'); q.box(0, 1.75, .1, .045, .03, .012, '#ffd34d'); } else { q.add('sph', 0, 1.66, -.02, .098, .11, .11, '#cfcabd'); for (const s of [-1, 1]) { q.add('torusT', s * .032, 1.657, .1, .022, .022, .03, '#d4af37'); q.box(s * .09, 1.6, -.02, .03, .16, .1, '#cfcabd'); } } m.add(q.mesh()); } return m;
 }
 /* walking people: hips, knees, shoulders and elbows all move, worked out on the graphics chip. aPh = phase, stride, fade.
+   Stride below 0 is somebody sitting, 2 to 3 a knife arm drawn back to stretched out, 6 and up walking with a knife in that hand.
    The beat must not depend on the stride: it is multiplied by the whole time played, so the least change of pace used to spin the legs */
 function walkMat() {
   const m = makeVC({ side: T3.FrontSide }), f = m.onBeforeCompile, J = JOINT, V = `attribute vec3 limb;attribute vec3 aPh;uniform float uT;varying float vFade;
 void rx(inout vec3 p,inout vec3 n,float y,float a){float c=cos(a),s=sin(a);vec2 q=vec2(p.y-y,p.z);p.y=y+q.x*c-q.y*s;p.z=q.x*s+q.y*c;q=n.yz;n.y=q.x*c-q.y*s;n.z=q.x*s+q.y*c;}
-void step1(inout vec3 p,inout vec3 n){float k=abs(limb.x),sd=sign(limb.x),t=uT*7.6+aPh.x,a=min(aPh.y,1.6);if(k<.5){p.y+=abs(cos(t))*.028*a-.014*a;return;}
+void step1(inout vec3 p,inout vec3 n){float k=abs(limb.x),sd=sign(limb.x),t=uT*7.6+aPh.x,a=min(aPh.y,1.6),jab=0.;bool armed=aPh.y>1.9;if(armed){a=aPh.y>5.?min(aPh.y-6.,1.6):0.;jab=aPh.y>5.?0.:aPh.y-2.;}
+if(aPh.y<-.5){if(k>.5&&k<1.5){rx(p,n,${J.knee.toFixed(2)},1.5*limb.z);rx(p,n,${(J.hip - .02).toFixed(2)},-1.5*limb.y);}else if(k>1.5){rx(p,n,${J.el.toFixed(2)},-1.05*limb.z);rx(p,n,${J.sh.toFixed(2)},-.28*limb.y);}p.y-=.44;return;}
+if(k<.5){p.y+=abs(cos(t))*.028*a-.014*a;return;}
 if(k<1.5){rx(p,n,${J.knee.toFixed(2)},max(0.,cos(t)*sd)*1.05*a*limb.z);rx(p,n,${J.hip.toFixed(2)},-sin(t)*sd*.52*a*limb.y);p.y+=abs(cos(t))*.028*a-.014*a;}
+else if(armed&&sd<0.){rx(p,n,${J.el.toFixed(2)},-(1.35-1.05*jab)*limb.z);rx(p,n,${J.sh.toFixed(2)},-(.2+.8*jab)*limb.y);}
 else{rx(p,n,${J.el.toFixed(2)},-(.18+.4*a)*limb.z);rx(p,n,${J.sh.toFixed(2)},sin(t)*sd*.5*a*limb.y);p.y+=abs(cos(t))*.028*a-.014*a;}}`;
   m.onBeforeCompile = s => { f(s); s.uniforms.uT = U.time; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + V).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{vec3 pp=position;step1(pp,objectNormal);}').replace('#include <begin_vertex>', '#include <begin_vertex>\n{vec3 nn=vec3(0.,1.,0.);step1(transformed,nn);}vFade=aPh.z;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFade;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + DITHER); }; return m;
 }
@@ -74,6 +78,8 @@ function treeMat() {
 }
 /* ---------------- cars, houses, street furniture ---------------- */
 const CARK = ['sedan', 'suv', 'hatch', 'sedan', 'van', 'suv', 'pickup', 'hatch'], CGEO = {};
+/* A parked car is switched off: its lamps keep their colour but don't shine. The same shape with other glow values, made once for each. */
+const DARKG = new WeakMap(), lightsOff = o => { o.traverse(m => { const g = m.geometry, w = g?.attributes.glow; if (!w || g.userData.dark) return; let d = DARKG.get(g); if (!d) { d = new T3.BufferGeometry(); for (const k in g.attributes) if (k !== 'glow') d.setAttribute(k, g.attributes[k]); d.setAttribute('glow', new T3.BufferAttribute(new Float32Array(w.count), 1)); d.setIndex(g.index); d.userData = { ...g.userData, shared: true, dark: 1 }; DARKG.set(g, d); } m.geometry = d; }); return o; };
 const carCol = s => [['#ffffff'], ['#141b22'], ['#b81a14', -2.2], ['#9aa0a6'], ['#f0ecdc'], ['#141416'], ['#fff2c8', -3.4], ['#c8ccd0'], ['#f0a020', -2], ['#c8202a'], ['#2f8f5a'], ['#f2f1ec'], ['#7a4e2e']][s], houseCol = v => s => [['#ffffff'], [['#4a4038', '#54484a', '#3d4248'][v % 3]], ['#6d8494', -1.55], ['#f1ece0'], [['#7a2a24', '#2f4a3a', '#24406a'][v % 3]], ['#8a5140'], [['#22302a', '#3a2a26', '#26324a'][v % 3]], ['#8a857a'], ['#b0aa9c']][s], propCol = s => [['#c8302a'], ['#23262a'], ['#8a6242'], ['#234f9a'], ['#d9ab22'], ['#4c7a3f'], ['#a49e92'], ['#f0ece2'], ['#d9702a'], ['#f07aa0'], ['#ffd27a', -2.4], ['#cfae62'], ['#17181b'], ['#9db4bd']][s];
 /* instance colour paints only the body, not the glass or tyres */
 function paintMat(o) { const m = makeVC(o), f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('#include <color_vertex>', '#if defined(USE_INSTANCING_COLOR)\nvColor=color;if(color.r>.99&&color.g>.99&&color.b>.99)vColor*=instanceColor.xyz;\n#else\nvColor=color;\n#endif'); }; return m; }

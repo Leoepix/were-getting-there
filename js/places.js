@@ -232,6 +232,14 @@ function shelterSpot(p, ry, s, y) {
     return [back, z, g - y];
   } return null;
 }
+/* A stop without a shelter gets a bench where one fits, under the same rules. */
+function benchSpot(p, ry, s, y) {
+  const c = Math.cos(ry), n = Math.sin(ry), at = (x, z) => [p.x - s * x * c + z * n, p.z + s * x * n + z * c];
+  for (const back of [.75, 1.2, .4, 1.7]) for (const z of [1.7, -1.7, 2.6, -2.6, 3.6, -3.6]) {
+    const [X, Z] = at(back, z), g = groundY(X, Z, y + .5); if (Math.abs(g - y) > .6) continue;
+    if ([-.95, 0, .95].every(d => !Route.hit(...at(back - .3, z + d), .3) && [-.55, 0, .25].every(x => { const [u, v] = at(back + x, z + d), t = nearTrack(u, v, 5); return !onRoadway(u, v, g, .1) && !isWater(u, v) && !overCut(u, v, .3) && Math.abs(groundY(u, v, g + .5) - g) < .2 && !(t && t.d < 2.4 && Math.abs(t.y - g) < 3) && !solidAt(u, v, .1); }))) return [back, z, g - y];
+  } return null;
+}
 function stopModel(st) {
   const G = new T3.Group(), l = st.line;
   st.sp.forEach((p, i) => {
@@ -242,8 +250,10 @@ function stopModel(st) {
     const g = new GB(), I = new T3.Group(), cs = [[0, 0, .07, .07]], s = dir; I.position.set(p.x, groundY(p.x, p.z, yb), p.z); I.rotation.y = ry;
     g.bx(0, 0, 0, .09, 2.9, .09, '#2b2e33'); const t = panel(signTex(bul(l), { bg: l.color, ink: l.ink, center: true, w: 128, h: 96 }), .62, .46, .5, { double: true }); t.position.set(-.36, 2.6, 0); I.add(t);
     (st.co || []).slice(1, 6).forEach((o, n) => { const t = panel(signTex(bul(o), { bg: o.color, ink: o.ink, center: true, w: 128, h: 64 }), .5, .25, .4, { double: true }); t.position.set(-.36, 2.22 - n * .27, 0); I.add(t); });
+    /* three places to sit, facing the road */ const seat = (x, z, y, gap) => { const c = Math.cos(ry), n = Math.sin(ry); for (const k of [0, 1, -1]) (G.userData.seats = G.userData.seats || []).push({ x: I.position.x + x * c + (z + k * gap) * n, z: I.position.z - x * n + (z + k * gap) * c, y: I.position.y + y + .07, a: Math.atan2(s * c, -s * n) }); };
     const S = st.g % 2 === 0 && !solidAt(p.x, p.z, 1.5) && shelterSpot(p, ry, s, I.position.y);
-    if (S) { const [back, z, y] = S, x = -s * (.75 + back); g.box(x - s * .5, y + 1.25, z, .06, 2.1, 3, '#9fc4cf'); g.box(x + s * .05, y + 2.35, z, 1.3, .1, 3.3, '#33383b'); for (const d of [-1.5, 1.5]) g.bx(x - s * .5, y, z + d, .09, 2.35, .09, '#33383b'); g.box(x - s * .2, y + .5, z, .4, .07, 2.2, '#8a6242'); cs.push([x - s * .36, z, .3, 1.55]); }
+    if (S) { const [back, z, y] = S, x = -s * (.75 + back); g.box(x - s * .5, y + 1.25, z, .06, 2.1, 3, '#9fc4cf'); g.box(x + s * .05, y + 2.35, z, 1.3, .1, 3.3, '#33383b'); for (const d of [-1.5, 1.5]) g.bx(x - s * .5, y, z + d, .09, 2.35, .09, '#33383b'); g.box(x - s * .2, y + .5, z, .4, .07, 2.2, '#8a6242'); cs.push([x - s * .36, z, .3, 1.55]); seat(x - s * .2, z, y, .7); }
+    else { const B = benchSpot(p, ry, s, I.position.y); if (B) { const [back, z, y] = B, x = -s * back; g.box(x, y + .5, z, .4, .06, 1.9, '#8a6242'); g.box(x - s * .22, y + .82, z, .05, .3, 1.9, '#8a6242'); for (const d of [-.8, .8]) { g.bx(x, y, z + d, .34, .48, .06, '#33383b'); g.bx(x - s * .23, y + .4, z + d, .05, .55, .06, '#33383b'); } cs.push([x - s * .06, z, .24, .97]); seat(x, z, y, .62); } }
     I.add(g.mesh()); G.add(I); (G.userData.col = G.userData.col || []).push(...nearCols({ x: p.x, z: p.z, ry }, cs));
   }); return G;
 }
@@ -252,7 +262,7 @@ function dockModel(d) { const G = new T3.Group(), g = new GB(); seatOn(G, d.x, d
 function carMesh(col, share) { const m = new T3.InstancedMesh(CGEO[share ? 'hatch' : 'sedan'][0], MAT.car, 1); m.setMatrixAt(0, _m.identity()); m.setColorAt(0, C(col)); m.frustumCulled = false; m.castShadow = true; if (share) { const g = new T3.Group(); g.add(m); const p = panel(signTex('SHARE', { bg: '#2fbf71', center: true, w: 256, h: 80 }), 1, .3, .8, { double: true }); p.position.set(0, 1.65, .4); g.add(p); return g; } return m; }
 // Street entry and route edits prime several frames of objects in one search.
 function streamNear(pos, limit = 3) {
-  const want = new Map(), add = (k, x, z, r, f) => { if (Math.abs(x - pos.x) < r && Math.abs(z - pos.z) < r) want.set(k, f); }; for (const e of ENTS) add('e' + e.st.g, e.x, e.z, 170, () => entModel(e)); for (const s of nearbyStops(pos.x, pos.z, 150, 'curb')) if (!s.twin) add('s' + s.g, s.x, s.z, 150, () => stopModel(s)); DOCKS.forEach((d, i) => add('d' + i, d.x, d.z, 110, () => dockModel(d))); SHARES.forEach((c, i) => { if (!c.taken) add('c' + i, c.x, c.z, 140, () => { const bk = isRide(c), T = c.line && Bus.make(c.line), m = T ? T.grp : c.mot ? motorMesh(c.mot, c.col) : bk ? bikeMesh(c.col) : carMesh(c.col || '#e8ecee', !c.own); if (T) { T.car.root.position.y = dim(c.line).fl; } seatOn(m, c.x, c.z, c.h + Math.PI, T ? 8 : bk ? 1 : 2.8, 0, T ? .05 : .04); if (c.y !== undefined && Math.abs(c.y - m.position.y) > 1) m.position.y = c.y + .05; const k = MOTORS[c.mot]?.k || (T ? 'bus' : bk ? 'bike' : c.own ? 'sedan' : 'hatch'), shape = typeof Coachwork !== 'undefined' && Coachwork.shapes.get(k); c.o = addCol(c.x, c.z, shape?.w || (T ? 1.42 : bk ? .25 : .9), shape?.L || (T ? dim(c.line).L / 2 : bk ? .85 : 2.1), m.rotation.y, 'share'); c.o.vehicle = { k, y: m.position.y, pitch: m.rotation.x, roll: m.rotation.z, share: i }; return m; }); });
+  const want = new Map(), add = (k, x, z, r, f) => { if (Math.abs(x - pos.x) < r && Math.abs(z - pos.z) < r) want.set(k, f); }; for (const e of ENTS) add('e' + e.st.g, e.x, e.z, 170, () => entModel(e)); for (const s of nearbyStops(pos.x, pos.z, 150, 'curb')) if (!s.twin) add('s' + s.g, s.x, s.z, 150, () => stopModel(s)); DOCKS.forEach((d, i) => add('d' + i, d.x, d.z, 110, () => dockModel(d))); SHARES.forEach((c, i) => { if (!c.taken) add('c' + i, c.x, c.z, 140, () => { const bk = isRide(c), T = c.line && Bus.make(c.line), m = T ? T.grp : c.mot ? motorMesh(c.mot, c.col) : bk ? bikeMesh(c.col) : carMesh(c.col || '#e8ecee', !c.own); if (T) { T.car.root.position.y = dim(c.line).fl; } else lightsOff(m); seatOn(m, c.x, c.z, c.h + Math.PI, T ? 8 : bk ? 1 : 2.8, 0, T ? .05 : .04); if (c.y !== undefined && Math.abs(c.y - m.position.y) > 1) m.position.y = c.y + .05; const k = MOTORS[c.mot]?.k || (T ? 'bus' : bk ? 'bike' : c.own ? 'sedan' : 'hatch'), shape = typeof Coachwork !== 'undefined' && Coachwork.shapes.get(k); c.o = addCol(c.x, c.z, shape?.w || (T ? 1.42 : bk ? .25 : .9), shape?.L || (T ? dim(c.line).L / 2 : bk ? .85 : 2.1), m.rotation.y, 'share'); c.o.vehicle = { k, y: m.position.y, pitch: m.rotation.x, roll: m.rotation.z, share: i }; return m; }); });
   let n = 0; for (const [k, f] of want) if (!Near.m.has(k)) { const g = f(); W.city.add(g); Near.m.set(k, g); if (++n >= limit) break; } if (!W.keep) for (const [k, g] of Near.m) if (!want.has(k)) { if (g.userData.col) g.userData.col.forEach(rmCol); disposeTree(g); Near.m.delete(k); if (k[0] === 'c') { const c = SHARES[+k.slice(1)]; if (c.o) { rmCol(c.o); c.o = null; } } }
   for (const P of PLACES) { const d = Math.hypot(P.x - pos.x, P.z - pos.z); P.G.visible = d < (P.shop ? 330 : 1500); P.dist = d; }
   Sights.near(pos);

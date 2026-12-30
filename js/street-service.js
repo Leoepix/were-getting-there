@@ -331,12 +331,32 @@ const Transfers={
     return p;
   },
   key:(line,st,dir)=>line.id+':'+st.i+':'+(dir>0?1:-1),
-  crowd(key){return Peds.a.filter(p=>p.r&&!p.rag&&p.trip?.key===key&&p.trip.waiting);},
+  crowd(key){return Peds.a.filter(p=>p.r&&!p.rag&&p.trip?.key===key&&(p.trip.waiting||p.trip.sit));},
   // null: nobody has been placed here, so the timetable's estimate stands.
   waitingFor(line,st,dir){
     const key=this.key(line,st,dir),stop=this.stops.get(key);
     return stop?Math.min(stop.want,this.crowd(key).length+stop.short):null;
   },
+  /* Whoever stands at a stop with a free seat takes it, and stays there until the bus is in. Out of sight they simply sit. */
+  seats(P){
+    const free=[];
+    for(const G of Near.m.values())for(const s of G.userData.seats||[])
+      if(!(s.p&&s.p.r&&!s.p.rag&&s.p.trip?.sit===s)&&Math.hypot(s.x-P.x,s.z-P.z)<90)free.push(s);
+    if(!free.length)return;
+    for(const p of Peds.a){
+      const t=p.trip;
+      if(!p.r||p.rag||!t?.waiting||t.sit||p.out)continue;
+      let best=null,near=9;
+      for(const s of free){const d=Math.hypot(s.x-p.x,s.z-p.z);if(d<near&&Math.abs(s.y-p.y)<1.2){near=d;best=s;}}
+      if(!best)continue;
+      free.splice(free.indexOf(best),1);best.p=p;
+      if(!inView(p.x,p.z,3)&&!inView(best.x,best.z,3)){
+        Object.assign(p,{x:best.x,z:best.z,y:best.y,a:best.a});
+        p.trip={key:t.key,waiting:true,face:best.a,sit:best};
+      }else p.trip={key:t.key,path:[this.front(best),{x:best.x,z:best.z,y:best.y,fixed:true}],end:'wait',face:best.a,sit:best,age:0};
+    }
+  },
+  front(s){return {x:s.x+Math.sin(s.a)*.62,z:s.z+Math.cos(s.a)*.62};},
   // A free place to stand along the kerb by the pole.
   place(side,j){
     const u=side.s+(j%2?1:-1)*Math.ceil(j/2)*.8;
@@ -423,8 +443,8 @@ const Transfers={
       // Too far off to walk over while the doors are open: take the seat at once.
       if(!p||!entry||r.look===undefined||Math.hypot(p.x-door.x,p.z-door.z)>16)return;
       dressRider(r,p.v);r.m.visible=false;
-      const z=r.m.position.z;
-      p.trip={T,delay:.4+i*gap(added.length),rider:r,end:'seat',age:0,speed:2.3,path:[ground(at(x*2.3,front)),aboard(x*1.42,front),
+      const z=r.m.position.z,up=p.trip.sit&&p.trip.waiting?[{...this.front(p.trip.sit),fixed:true}]:[];
+      p.trip={T,delay:.4+i*gap(added.length),rider:r,end:'seat',age:0,speed:2.3,path:[...up,ground(at(x*2.3,front)),aboard(x*1.42,front),
         aboard(0,front),aboard(0,z),aboard(r.slot*.6,z)]};
     });
   },
@@ -433,7 +453,7 @@ const Transfers={
     p.trip=null;
     if(t.end==='seat'){if(t.rider)t.rider.m.visible=true;hidePed(p);}
     else if(t.end==='hide')hidePed(p);
-    else if(t.end==='wait')p.trip={key:t.key,waiting:true,face:t.face};
+    else if(t.end==='wait')p.trip={key:t.key,waiting:true,face:t.face,...(t.sit&&{sit:t.sit})};
     else p.joining=true;
   },
   move(p,dt){
@@ -441,7 +461,12 @@ const Transfers={
     if(p.fl>0&&!t.T){p.trip=null;return false;}
     if(!t.T&&Math.hypot(p.x-P.x,p.z-P.z)>96){hidePed(p);return true;}
     if(t.waiting){
-      p.age+=dt;p.gv=0;p.a+=clamp(angDiff(p.a,t.face+.35*Math.sin(p.ph+U.time.value*.13)),-2*dt,2*dt);
+      if(t.sit){
+        // The seat went with the street, or somebody broke it.
+        if(t.sit.p!==p)t.sit=null;
+        else Object.assign(p,{x:t.sit.x,z:t.sit.z,y:t.sit.y});
+      }
+      p.age+=dt;p.gv=0;p.a+=clamp(angDiff(p.a,t.face+(t.sit?.4:1)*.35*Math.sin(p.ph+U.time.value*.13)),-2*dt,2*dt);
       drawStreetPed(p);return true;
     }
     // The bus has gone: people inside went with it.
@@ -590,7 +615,7 @@ const Transfers={
     const mode=Game.mode;
     if((this.scan-=dt)<0){
       this.scan=.5;
-      if((mode==='street'||mode==='train'&&Game.T?.line.street)&&!RoomCrowd.roster.size&&!W.deep)this.load(mode==='street'?Game.P:EYE.p);
+      if((mode==='street'||mode==='train'&&Game.T?.line.street)&&!RoomCrowd.roster.size&&!W.deep){const at=mode==='street'?Game.P:EYE.p;this.load(at);this.seats(at);}
       for(const T of Around.buses){
         const p=T.car.root.position,mine=T===Game.T&&mode==='train'||T===Game.veh?.T;
         // Whoever was to take this seat never made it.
