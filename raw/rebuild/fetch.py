@@ -16,7 +16,7 @@ def fetch(url, dest, args=None):
             time.sleep(2**i)
 
 fetch('https://raw.githubusercontent.com/opendataphilly/odp-data-storage/master/philadelphia-neighborhoods/philadelphia-neighborhoods.geojson',cache/'districts.json')
-for layer,fields in [('Street_Centerline','streetlabe,class,oneway,seg_id'),('LI_BUILDING_FOOTPRINTS','approx_hgt,parcel_id_num')]:
+for layer,fields in [('Street_Centerline','streetlabe,class,oneway,seg_id'),('LI_BUILDING_FOOTPRINTS','approx_hgt,parcel_id_num'),('PWD_PARCELS','objectid')]:
     def page(n):
         return fetch('https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/'+layer+'/FeatureServer/0/query',
             cache/f'{layer}-{n:04}.json',dict(where='1=1', geometry='-75.224,39.865,-75.112,40.032',geometryType='esriGeometryEnvelope',

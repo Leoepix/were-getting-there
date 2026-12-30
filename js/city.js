@@ -253,7 +253,7 @@ function realLots(T) {
 }
 const inPark = (x, z) => isPark(x, z) || (!planTile.raw && LandUse.treePark(x,z));
 /* the tracks are wider where a station is, so a house the map has beside them may not fit */
-function lotOnRail(L) { const c = Math.cos(L.ry), s = Math.sin(L.ry), y = terr(L.x, L.z); for (const u of [-.5, 0, .5]) for (const v of [-.5, 0, .5]) { const a = u * L.w, b = v * L.d; if (Fix.onRail(L.x + c * a + s * b, L.z - s * a + c * b, y - 1, y + L.h, null, .35)) return true; } return false; }
+function lotOnRail(L, margin=.35) { const c = Math.cos(L.ry), s = Math.sin(L.ry), y = terr(L.x, L.z); for (const u of [-.5, 0, .5]) for (const v of [-.5, 0, .5]) { const a = u * L.w, b = v * L.d; if (Fix.onRail(L.x + c * a + s * b, L.z - s * a + c * b, y - 1, y + L.h, null, margin)) return true; } return false; }
 /* Deterministic small woodland loops in existing mapped green space.
    The original city lot and street data are never changed. */
 function forestPatch(T){
@@ -496,8 +496,14 @@ function layer1(T) { // street furniture you can make out from the train
   b.build(G); flatMesh(G, a, FLAT.a, FLAT.da, 2); flatMesh(G, curb, FLAT.a, FLAT.da, 2.5); flatMesh(G, mk, FLAT.c, FLAT.dc, 4); if (g.p.length) G.add(g.mesh()); return G;
 }
 function layer2(T) { T.col2 = []; const hyd = new Merge(); // up-close Philadelphia: stoops, awnings, porches, wires, signs, chairs saving parking spots
-  const G = new T3.Group(); T.t2 = treesMesh([...T.trees, ...(T.bush || [])], 0); T.c2 = parkedMesh(T.cars, 1); T.h2 = housesMesh(T.lots, 1); for (const m of [T.t2, T.c2, T.h2, furniture(T), yards(T)]) if (m) G.add(m); const g = new GB(), Qd = new Quads(), named = T.lots.filter(L => L.nm && L.st===1 && (L.k==='row'||L.k==='big'&&L.landUse)).map(L => L.nm), Qn = new Quads(Math.ceil(named.length / 2) || 1); let nk = 0;
+  const G = new T3.Group(); T.t2 = treesMesh([...T.trees, ...(T.bush || [])], 0); T.c2 = parkedMesh(T.cars, 1); T.h2 = housesMesh(T.lots, 1); for (const m of [T.t2, T.c2, T.h2, furniture(T), yards(T)]) if (m) G.add(m); const g = new GB(), Qd = new Quads(), named = T.lots.filter(L => L.k==='infill' && L.nm).map(L=>L.nm).concat(T.lots.filter(L => L.nm && L.st===1 && (L.k==='row'||L.k==='big'&&L.landUse)).map(L => L.nm)), Qn = new Quads(Math.ceil(named.length / 2) || 1); let nk = 0;
   District.detail(T,g,true);
+  for(const L of T.lots) if(L.k==='infill' && L.st===1) {
+    const f=L.d/2+.085, x=L.x+Math.sin(L.ry)*f, z=L.z+Math.cos(L.ry)*f;
+    const w=Math.min(4.8,L.w-.15);
+    if(L.nm) Qn.add(x,L.y+3.16,z,L.ry,w,.54,nk++);
+    else Qd.add(x,L.y+3.16,z,L.ry,w,.54,L.q%32);
+  }
   for (const L of T.lots) { if (L.k === "infill") continue; const c = Math.cos(L.ry), s = Math.sin(L.ry), f = L.d / 2, at = (u, v, y = 0) => V3(L.x + c * u + s * v, y + L.y, L.z - s * u + c * v), bx = (u, v, y, w, h, d, col, o) => { const p = at(u, v), dn = y ? 0 : .5; g.bx(p.x, p.y + y - dn, p.z, w, h + dn, d, col, { ry: L.ry, ...o }); }, R = new RNG((L.q || L.s * 7) + 3); if (L.k === 'house') { bx(R.r(-2, 2), f + 2, 0, .9, .06, 3, '#a9a498'); continue; } if (L.k === 'civic') continue; if (L.k === 'big') { if(L.landUse && L.st===1) { const n=Math.max(1,Math.floor(L.w/5.4)), ww=L.w/n; for(let j=0;j<n;j++){const u=(j-(n-1)/2)*ww,w=Math.min(4.7,ww-.3),p=at(u,f+.07,3.05); if(j===0&&L.nm) Qn.add(...p.toArray(),L.ry,w,.82,nk++); else Qd.add(...p.toArray(),L.ry,w,.82,(L.shop+j*7)%32); const a=at(u,f+.48,2.63); g.box(a.x,a.y,a.z,w,.12,.9,['#415666','#78634e','#465c51','#743d32'][(L.shop+j)%4],{ry:L.ry});} continue; } if(L.landUse) continue; if (R.chance(.5)) bx(R.r(-6, 6), f + .6, 3.1, 4.6, .14, 1.3, R.pick(['#8d2f28', '#1f4a6e', '#2f5d46', '#33383f'])); for (let i = 0; i < 2; i++) bx(R.r(-9, 9), f + 1.7, 0, .7, .55, .7, '#6d675c'); continue; }
     const du = -1.35; if (L.st === 1) { L.nm ? Qn.add(...at(0, f + .07, 2.95).toArray(), L.ry, 4.7, .82, nk++) : Qd.add(...at(0, f + .07, 2.95).toArray(), L.ry, 4.7, .82, L.shop); if (R.chance(.55)) { const p = at(0, f + .6); g.box(p.x, p.y + 2.5, p.z, 4.8, .08, 1.3, R.pick(['#a3222a', '#1f5b45', '#24508a', '#d6a02a', '#33363c']), { ry: L.ry, rx: .32 }); } if (R.chance(.3)) { bx(1.2, f + .7, 0, 1.6, .7, .8, '#8a6a42'); for (let i = 0; i < 6; i++) { const p = at(.6 + (i % 3) * .55, f + .5 + (i > 2 ? .35 : 0), .8); g.sph(p.x, p.y, p.z, .17, R.pick(['#e0392c', '#f2b632', '#6db04a', '#e88a34'])); } } }
     else if (L.por) { bx(0, f + 1.1, 0, L.w - .2, .5, 2.1, '#8d877c'); bx(0, f + 1.15, 2.95, L.w - .1, .22, 2.4, R.pick(['#5a4a40', '#6b7270', '#7a3b30'])); for (const u of [-L.w / 2 + .3, L.w / 2 - .3]) bx(u, f + 2.05, .5, .2, 2.5, .2, '#ece6d8'); for (let u = -L.w / 2 + .5; u < L.w / 2 - .4; u += .4) if (Math.abs(u - du) > .7) bx(u, f + 2.05, .5, .06, .75, .06, '#ece6d8'); bx(0, f + 2.05, 1.22, L.w - .5, .07, .1, '#ece6d8'); bx(du, f + 2.5, 0, 1.2, .26, .7, '#a59d90'); if (R.chance(.5)) bx(1, f + 1.2, .5, .6, .8, .6, R.pick(['#a5322a', '#2f5d86', '#e8e2d2'])); }

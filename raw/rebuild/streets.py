@@ -42,8 +42,13 @@ def inputs():
     yield from read('shortcuts.json')
 half={'small':1.52,'local':2.06,'avenue':2.8,'alley':1.05,'service':1.32,'walk':.86}
 
+def movable(r,p):
+    # Keep landmark/civic models and churches. Storefront labels can move
+    # with their businesses onto the nearest replacement frontage.
+    return r[5] in ('row','big') and not r[9] and area.contains(p)
+
 def bake():
-    protected=fixed+[p for p,r in zip(lots,base['lots']) if r[5]!='row' or r[6] or not area.contains(p)]
+    protected=fixed+[p for p,r in zip(lots,base['lots']) if not movable(r,p)]
     blocked=g.STRtree(protected)
     old=g.STRtree(existing)
     out=[]
@@ -69,11 +74,16 @@ def bake():
             if covered(added):
                 stat['duplicate']+=1
                 continue
-        if line.length<3 or blocked.query(line,predicate='dwithin',distance=w+.35).size:
-            stat['blocked']+=1
-            continue
-        out.append([name,kind,direction,np.round(line.coords,2).tolist(),w])
-        stat['added']+=1
+        # Try a narrower section before splitting at a protected obstacle.
+        hits=blocked.query(line,predicate='dwithin',distance=w+.38)
+        if hits.size:
+            clearance=min(line.distance(protected[i]) for i in hits)
+            w=min(w,max(min(w,1.22),math.floor((clearance-.38)*100)/100))
+            line=line.difference(g.union_all([protected[i].buffer(w+.38) for i in hits]))
+        for part in g.get_parts(line):
+            if part.length<1.6: continue
+            out.append([name,kind,direction,np.round(part.coords,2).tolist(),w])
+            stat['added']+=1
     print(stats)
     (cache/'roads.json').write_text(json.dumps(out))
     (cache/'counts.json').write_text(json.dumps(stats,indent=2))

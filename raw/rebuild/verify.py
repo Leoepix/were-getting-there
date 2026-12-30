@@ -4,14 +4,19 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 def run(page,mode):
+    page.route('**/favicon.ico',lambda r:r.fulfill(status=204))
     page.on('response',lambda r: print(r.status,r.url,flush=True) if r.status>=400 else None)
     page.on('pageerror',lambda e: print('ERROR',e,flush=True))
     page.on('console',lambda m: print(m.text[:400]) if m.type=='error' else None)
-    page.goto('http://127.0.0.1:'+os.environ.get('PORT','8123')+'/index.html'+('' if not os.getenv('ORIGINAL_CITY') and mode not in ('before','screen','export') else '?originalCity'))
+    page.goto('http://127.0.0.1:'+os.environ.get('PORT','8123')+'/index.html'+('' if not os.getenv('ORIGINAL_CITY') and mode not in ('gallery-before','before','screen','export') else '?originalCity'))
     page.wait_for_function("document.getElementById('load').style.display==='none'",timeout=180000)
     page.evaluate('Game.hold=true')
     page.add_script_tag(content=Path('../t2.js').read_text(encoding='utf8'))
     page.evaluate('TT.start()')
+    if mode.startswith('gallery-'):
+        from gallery import capture
+        capture(page,mode)
+        return
     if mode.endswith('.js'):
         code=Path('../rig',mode).read_text(encoding='utf8')
         print(mode,page.evaluate('async()=>{'+code+'\n}'),flush=True)
@@ -65,15 +70,25 @@ def run(page,mode):
         roads=json.loads(Path('cache/roads.json').read_text())
         accepted=page.evaluate("""rows=>rows.map(([n,k,d,p,w])=>{
             const r=new Road(n,5,p)
-            for(let i=0;i<=Math.ceil(r.len/1.8);i++){
-              const s=Math.min(i*1.8,r.len),{x,z}=r.pos(s),y=terr(x,z)
+            const intervals=[]
+            let start=null,last=0
+            for(let i=0;i<=Math.ceil(r.len);i++){
+              const s=Math.min(i,r.len),{x,z}=r.pos(s),y=terr(x,z)
               if(isWater(x,z)||overCut(x,z,w)||Fix.onRail(x,z,y-.5,y+2.5,null,w)
-                ||Math.abs(y-r.hs(Math.max(0,s-1.8)))>.65)return false
+                ||Math.abs(y-r.hs(last))>.4){
+                if(start!==null && last-start>=4)intervals.push([start,last])
+                start=null
+              }else if(start===null)start=s
+              last=s
             }
-            return true
+            if(start!==null && (start===0 || last-start>=4))intervals.push([start,last])
+            return intervals.map(([a,b])=>{
+              const at=s=>{const v=r.pos(s);return [+v.x.toFixed(2),+v.z.toFixed(2)]}
+              return [n,k,d,[at(a),...p.filter((_,i)=>r.cum[i]>a+.01&&r.cum[i]<b-.01),at(b)],w]
+            })
         })""",roads)
-        print(len(roads),sum(accepted))
-        Path('cache/safe.json').write_text(json.dumps([r for r,a in zip(roads,accepted) if a]))
+        print(len(roads),sum(map(len,accepted)))
+        Path('cache/safe.json').write_text(json.dumps([r for runs in accepted for r in runs]))
         return
     if mode=='export':
         data=page.evaluate("""()=>{
@@ -81,10 +96,10 @@ def run(page,mode):
           for(const r of ROADS) if(!r.gone && r.p.some(([x,z])=>Math.abs(x)<1800&&Math.abs(z)<3200))
             roads.push([r.n,r.w,r.p,r.c]);
           for(const o of new Set([...COL.values()].flat())) if(!['lot','car','prop'].includes(o.tag))
-            fixed.push([o.x,o.z,o.w*2,o.d*2,Math.atan2(o.s,o.c)]);
+            fixed.push([o.x,o.z,o.w*2,o.d*2,Math.atan2(o.s,o.c),o.tag,o.y0,o.y1,terr(o.x,o.z)]);
           for(let i=-14;i<=11;i++)for(let j=-23;j<=24;j++){
             const t=Tiles.get(tkey(i,j))||planTile(i,j);
-            for(const l of t.lots)lots.push([l.x,l.z,l.w,l.d,l.ry,l.k,!!(l.nm||l.church),l.h]);
+            for(const l of t.lots)lots.push([l.x,l.z,l.w,l.d,l.ry,l.k,!!(l.nm||l.church),l.h,l.nm||null,!!l.church,l.r,l.i4]);
             if(!Tiles.has(tkey(i,j)))t.colO.forEach(rmCol);
           }
           indexSpots(); markers.push(...SPOTS);

@@ -27,7 +27,17 @@ const Law = {
     if (n >= 2) for (const c of Heat.cops) { if (c.bye || c.dead) continue; const d = Math.hypot(c.x - P.x, c.z - P.z); if (!c.men && d < 26 && (Math.abs(c.v) < 4 || d < 12) && (!v || Math.abs(v.v) < 7)) { c.men = 1; this.out(c, n); } c.sh = (c.sh === undefined ? rnd(1, 2) : c.sh) - dt; if (!quiet && n >= 3 && !c.men && c.eye && d < 40 && c.sh < 0) { c.sh = rnd(.35, .9); this.fire(V3(c.x + Math.cos(c.a) * .9, c.y + 1.15, c.z - Math.sin(c.a) * .9), 'pistol', .055); } }
     for (const o of [...this.a]) {
       const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz) || 1; if (d > 95 || !n && (d > 45 || !inView(o.x, o.z)) || o.bye > 14) { this.drop(o); continue; } o.lt = (o.lt || 0) - dt; if (o.lt < 0) { o.lt = .25; o.los = d < 48 && !Arms.blocked(o.x, o.z, P.x, P.z); }
-      let mx = 0, mz = 0, sp = 0; if (!n) { o.bye = (o.bye || 0) + dt; mx = -dx / d; mz = -dz / d; sp = 1.6; } else { if (o.los) Heat.t = 0; if (!o.los || d > o.want + 2) { mx = dx / d; mz = dz / d; sp = 4.3; } else if (d < 4 && !v) { mx = -dx / d; mz = -dz / d; sp = 2; } else { mx = dz / d * Math.sign(o.side); mz = -dx / d * Math.sign(o.side); sp = 1.3; if (Math.random() < dt * .5) o.side *= -1; } if (o.b > 0) sp *= .25; }
+      let mx = 0, mz = 0, sp = 0; if (!n) { o.bye = (o.bye || 0) + dt; mx = -dx / d; mz = -dz / d; sp = 1.6; } else { if (o.los) Heat.t = 0; if (!o.los || d > o.want + 2) { mx = dx / d; mz = dz / d; sp = 4.3;
+        if(!o.los) {
+          if((o.pathTime=(o.pathTime||0)-dt)<=0) {
+            o.pathTime=.55;
+            o.corner=LocalRouting.waypoint(o,P,true);
+          }
+          if(o.corner) {
+            const x=o.corner.x-o.x,z=o.corner.z-o.z,len=Math.hypot(x,z);
+            if(len>.6) { mx=x/len; mz=z/len; }
+          }
+        } } else if (d < 4 && !v) { mx = -dx / d; mz = -dz / d; sp = 2; } else { mx = dz / d * Math.sign(o.side); mz = -dx / d * Math.sign(o.side); sp = 1.3; if (Math.random() < dt * .5) o.side *= -1; } if (o.b > 0) sp *= .25; }
       const w = o.turn > 0 ? 1.2 * Math.sign(o.side) : 0; if (o.turn > 0) o.turn -= dt; const cx = mx * Math.cos(w) - mz * Math.sin(w), cz = mx * Math.sin(w) + mz * Math.cos(w), q = { x: o.x + cx * sp * dt, z: o.z + cz * sp * dt, y: o.y + .1 }; for (const e of this.a) if (e !== o) { const ex = q.x - e.x, ez = q.z - e.z, l = Math.hypot(ex, ez); if (l < .9 && l > .01) { q.x += ex / l * (.9 - l) * .5; q.z += ez / l * (.9 - l) * .5; } } if (collide(q, .34)) { if (sp > 2 && !(o.turn > 0)) { o.turn = .8; if (Math.random() < .4) o.side *= -1; } } const mv = Math.hypot(q.x - o.x, q.z - o.z) / Math.max(dt, .001); o.x = q.x; o.z = q.z;
       const gy = groundY(o.x, o.z, o.y + .5); if (o.y > gy + .3) { o.vy = o.vy || 0; Phys.fall(o, dt); if (o.y < gy) { o.y = gy; o.vy = 0; } } else { o.y = gy; o.vy = 0; } o.a += angDiff(o.a, n && o.los ? Math.atan2(dx, dz) : Math.atan2(cx, cz)) * Math.min(1, dt * 9); o.m.position.set(o.x, o.y + .03, o.z); o.m.rotation.y = o.a; o.v = damp(o.v, mv, 8, dt); o.m.userData.walk(clamp(o.v / 3.2, 0, 1.5));
       if (n < 2 || quiet) continue; o.cd -= dt; if (o.los && d < 42 && o.cd <= 0 && !(o.b > 0)) { o.b = o.gun === 'm4' ? 5 : 3; o.bt = .28; } if (o.b > 0 && (o.bt -= dt) <= 0) { o.b--; o.bt = o.gun === 'm4' ? .12 : .24; if (o.los) this.fire(V3(o.x + Math.sin(o.a) * .6, o.y + 1.3, o.z + Math.cos(o.a) * .6), o.gun, .03 + d * .0007); if (!o.b) o.cd = rnd(.9, 1.9) - n * .1; }

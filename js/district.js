@@ -41,6 +41,15 @@ const District = (() => {
       }
     }
   }
+  function neighbors(x,z,radius,visit) {
+    const seen=new Map();
+    for(const e of cells.get(fkey(x,z))||[]) {
+      const t=clamp(((x-e.x)*e.dx+(z-e.z)*e.dz)/(e.len*e.len));
+      const d=Math.hypot(x-e.x-t*e.dx,z-e.z-t*e.dz);
+      if(d<=radius && !(seen.get(e.r)?.d<=d)) seen.set(e.r,{d,s:e.s+t*e.len});
+    }
+    for(const [r,q] of seen) visit(r,q.d,q.s);
+  }
   function near(x,z,pad=0,drive=false) {
     const bucket=cells.get(fkey(x,z));
     if (!bucket) return null;
@@ -73,6 +82,10 @@ const District = (() => {
       L.st=use==='mixed'||use==='retail'?1:glass?4:loft||use==='industrial'?2:stone?8:0;
     }
   }
+  // Terrain, the numbered lanes and the baked railway alignment are static
+  // for this session. Recheck mutable keep-outs and interactions on every
+  // visit. No geometry, colliders or destructible objects live in this cache.
+  const suitability=new WeakMap();
   function plan(T) {
     if (!enabled) return;
     const k=tkey(T.i,T.j);
@@ -80,20 +93,31 @@ const District = (() => {
     T.local=runs.get(k);
     T.lots=T.lots.filter(L=>{
       const id=key(L);
-      if (removed.has(id) && !L.nm && !L.church && L.k==='row') return false;
+      if (removed.has(id) && !L.church && (L.k==='row'||L.k==='big')) return false;
       if (data.dress[id]!==undefined) style(L,data.dress[id]);
       return true;
     });
     const points=spotsByTile.get(k)||[];
-    for (const [x,z,w,d,ry,fl,id] of data.tiles[k]||[]) {
+    for (const site of data.tiles[k]||[]) {
+      const [x,z,w,d,ry,fl,id,nm]=site;
+      const memo=suitability.get(site);
+      if (memo===false) continue;
       const landUse=LandUse.type(x,z);
-      if (landUse==='open'||inPark(x,z)||isWater(x,z)||overCut(x,z,1)||keepNear(x,z,-1)) continue;
+      if (keepNear(x,z,-1)) continue;
+      if (!memo && (landUse==='open'||inPark(x,z)||isWater(x,z)||overCut(x,z,1))) {
+        suitability.set(site,false); continue;
+      }
       const radius=Math.hypot(w,d)/2+1.42;
       if (points.some(([a,b])=>Math.abs(x-a)<radius && Math.abs(z-b)<radius &&
           obbHit([x,z,w/2,d/2,ry],[a,b,1,1,0]))) continue;
       const L={x,z,w,d,ry,fl,h:fl*3.05+.4,k:'infill',H:hoodAt(x,z),landUse,n:0,q:Math.floor(hash2(x*10,z*10)*9999),shop:-1};
-      if (lotInRoad(L)||lotOnRail(L)) continue;
+      if (!memo) {
+        const usable=!lotInRoad(L) && !lotOnRail(L,.85);
+        suitability.set(site,usable);
+        if (!usable) continue;
+      }
       style(L,id);
+      if(nm) { L.st=1; L.nm=nm; }
       T.lots.push(L);
     }
     T.cars=T.cars.filter(([x,z])=>!near(x,z,2.3));
@@ -131,11 +155,12 @@ const District = (() => {
     }
   }
   function detail(T,g,close) {
+    const transform=new T3.Matrix4();
     const lite=Gfx.q===Gfx.L.lite || Gfx.q===Gfx.L.phone;
     for(const L of T.lots) {
       if (!L.district || (L.k!=='infill' && (!close || lite))) continue;
       const {w,d,h,trim,q,district}=L, f=d/2;
-      g.base=new T3.Matrix4().makeRotationY(L.ry).setPosition(L.x,L.y,L.z);
+      g.base=transform.makeRotationY(L.ry).setPosition(L.x,L.y,L.z);
       if (!close) {
         if (L.k==='infill') {
           g.box(0,h-.12,f-.09,w,.25,.25,trim);
@@ -154,12 +179,26 @@ const District = (() => {
       if (lite) continue;
       g.box(-w*.25,2.22,f+.06,1.04,.14,.14,trim);
       g.box(w*.19,1.56,f+.05,w*.37,1.28,.12,q%3?'#2e3842':'#edbc78',{glow:q%3?0:.54});
+      // Keep the rear treatments flush with the shell so that service
+      // vehicles still fit in narrow lanes. Reuse the tile geometry batch.
+      if (L.st===2 || (q%5===1 && w>=3)) {
+        const bay=Math.min(4,w-.36),top=L.st===2?2.95:2.24;
+        g.bx(0,0,-f-.025,bay,top,.06,'#555956');
+        g.box(0,top,-f-.06,bay+.16,.15,.14,trim);
+        g.box(0,top*.69,-f-.065,bay*.83,.19,.04,'#293436');
+      } else if (/OLD_CITY|SOCIETY_HILL|QUEEN_VILLAGE/.test(district)) {
+        for(const side of [-1,1]) g.box(w*(.19+side*.24),1.56,f+.06,w*.09,1.4,.14,accent);
+        g.box(w*.19,.88,f+.09,w*.43,.11,.2,trim);
+      } else if (q%6===2 && !shop && h>6) {
+        g.box(w*.18,4.46,f+.085,w*.46,1.51,.22,'#37454b');
+        g.box(w*.18,5.25,f+.1,w*.51,.14,.26,trim);
+      }
       if (shop) {
         g.box(0,2.68,f+.24,w*.96,.17,.57,accent,{rx:.18});
         g.box(0,2.87,f+.06,w*.8,.12,.12,'#ffce83',{glow:.92});
       } else {
         g.bx(-w*.25,-.17,f+.2,1.12,.36,.42,'#867d72');
-        if (q%4===0) g.bx(w*.24,0,-f-.13,.47,.83,.36,'#455447');
+        if (q%4===0 && L.st!==2 && !(q%5===1 && w>=3)) g.bx(w*.24,0,-f-.13,.47,.83,.36,'#455447');
       }
     }
     g.base=null;
@@ -172,5 +211,5 @@ const District = (() => {
     }
     return {infill,restyled,segments};
   }
-  return {roads,runs,near,plan,pave,detail,signs,audit};
+  return {roads,runs,near,neighbors,plan,pave,detail,signs,audit};
 })();

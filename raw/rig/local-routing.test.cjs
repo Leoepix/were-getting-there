@@ -1,0 +1,44 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const vm=require('node:vm'),fs=require('node:fs');
+const source=n=>fs.readFileSync(require.resolve('../../js/'+n+'.js'),'utf8');
+function setup(rows,solidAt=()=>false){
+  const city=source('city'), highway=source('highway');
+  const ctx=vm.createContext({
+    DISTRICTS:{roads:rows,tiles:{},dress:{},remove:[],names:[]},
+    location:{search:''},V3:()=>({}),TILE:128,FC:32,terr:()=>0,solidAt,
+    isWater:()=>false,overCut:()=>false,roadAt:()=>null,Knit:{near(){}},
+    clamp:(x,a=0,b=1)=>Math.max(a,Math.min(x,b)),tkey:(i,j)=>i*4096+j,
+    fkey:(x,z)=>Math.floor(x/32)*8192+Math.floor(z/32)
+  });
+  return vm.runInContext(city.slice(0,city.indexOf('const RS ='))+
+    'const _rv=V3();'+highway.split('\n').find(l=>l.startsWith('const oneWay ='))+
+    source('district')+source('local-routing')+
+    ';({roads:District.roads,oneWay,...LocalRouting})',ctx);
+}
+const network=[
+  ['A','small','FT',[[0,0],[0,18]],1.5],
+  ['A','small','TF',[[0,38],[0,18]],1.5],
+  ['B','walk','',[[0,38],[28,38]],1],
+  ['C','local','FT',[[28,38],[0,38]],2]
+];
+test('traffic follows FT and TF through junctions and avoids walking-only links',()=>{
+  const g=setup(network),c={r:g.roads[0],d:1,s:18};
+  assert.equal(g.nearest(0,10,15).r,c.r);
+  assert.ok(g.turn(c));assert.equal(c.r,g.roads[1]);assert.equal(c.d,-1);
+  assert.equal(g.turn(c),false);
+  assert.ok(g.turn(c,true));assert.equal(c.r,g.roads[2]);
+});
+test('foot pursuit finds the corner while vehicles respect the one-way restriction',()=>{
+  const g=setup(network),a={x:0,z:10},b={x:22,z:38};
+  const p=g.waypoint(a,b,true);
+  assert.ok(p&&p.z>10&&Math.abs(p.x)<2);
+  assert.equal(g.waypoint(a,b),null);
+  assert.equal(setup(network,(x,z)=>z>=21&&z<=25).waypoint(a,b,true),null);
+});
+test('rejects turns onto a different deck and connections across a gap',()=>{
+  const g=setup(network);
+  g.roads[1].hs=()=>9;
+  assert.equal(g.turn({r:g.roads[0],d:1}),false);
+  assert.equal(g.nearest(99,0,26),null);
+});

@@ -91,9 +91,14 @@ $('p-go').click();
 check(!UI.open, 'Resume');
 const saved = JSON.parse(localStorage.getItem('wgt'));
 check(saved.career.worn === 'pulse' && saved.career.stamina === 1, 'Persisted upgrades');
-const before = S.cash, base = Math.round(JOB85.dogs.pay[2] * 1.5);
+// A randomly selected shift goal can award separate cash during Work.pay.
+const goals=six().g;
+six().g=[{k:'photo',n:0,d:false}];
+const before=S.cash, wage=Math.round(JOB85.dogs.pay[2]*1.5);
+const base=Math.round(wage*(Game.perk('cash')?1.5:1)), rate=Career.rate();
 Work.pay('dogs', 3);
-check(S.cash === before + base + Math.round(base * Career.rate() / 100), 'Actual wage bonus');
+six().g=goals;
+check(S.cash === before + base + Math.round(base * rate / 100), 'Actual wage bonus '+JSON.stringify({before,after:S.cash,base,rate}));
 S.ice = Game.maxIce(); S.hp = Game.maxHp();
 Career.open();
 $('cr-reset').click();

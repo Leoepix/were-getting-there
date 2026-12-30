@@ -185,7 +185,11 @@ const Heat = {
   spawn(P) { /* out of sight on a street that leads here: back along your own trail if there is one, else any road nearby */
     let q = null; for (const c of this.trail) { const d = Math.hypot(c.x - P.x, c.z - P.z); if (d > 55 && d < 110 && !inView(c.x, c.z)) { q = { x: c.x, z: c.z, i: c.i }; } } if (!q) for (let k = 0; k < 24 && !q; k++) { const a = Math.random() * TAU, d = rnd(55, 95), f = roadAt(P.x + Math.cos(a) * d, P.z + Math.sin(a) * d, 25); if (!f || f.r.c > 5 || !f.r.c || f.r.lifted(f.s)) continue; const p = f.r.pos(f.s, f.sd * f.r.w * .3); if (inView(p.x, p.z) && k < 18 || isWater(p.x, p.z) || solidAt(p.x, p.z, 1)) continue; q = { x: p.x, z: p.z, i: -1 }; } if (!q) return; const m = this.mesh(); W.city.add(m); this.cops.push({ ...q, m, y: groundY(q.x, q.z), a: Math.atan2(P.x - q.x, P.z - q.z), v: 12, st: 0, side: rnd(-1, 1) }); },
   /* the streets between a patrol car and you, for when it has no trail to follow */
-  route(c, P) { const a = roadAt(c.x, c.z, 40), b = roadAt(P.x, P.z, 40); c.tx = P.x; c.tz = P.z; if (!a || !b || a.r === b.r) return; let best = null, bd = 1e9; for (const e of [0, a.r.len]) { const p = a.r.pos(e), d = Math.hypot(p.x - P.x, p.z - P.z) + Math.abs(e - a.s) * .3; if (d < bd) { bd = d; best = p; } } if (best && Math.hypot(best.x - c.x, best.z - c.z) > 5) { c.tx = best.x; c.tz = best.z; } },
+  route(c, P) {
+    const next=LocalRouting.waypoint(c,P);
+    if(next) { c.tx=next.x; c.tz=next.z; c.rt=.36; return; }
+    // roadAt returns a shared scratch result. Keep both road references.
+    const first=roadAt(c.x,c.z,40), a=first && {r:first.r,s:first.s}, b=roadAt(P.x,P.z,40); c.tx = P.x; c.tz = P.z; if (!a || !b || a.r === b.r) return; let best = null, bd = 1e9; for (const e of [0, a.r.len]) { const p = a.r.pos(e), d = Math.hypot(p.x - P.x, p.z - P.z) + Math.abs(e - a.s) * .3; if (d < bd) { bd = d; best = p; } } if (best && Math.hypot(best.x - c.x, best.z - c.z) > 5) { c.tx = best.x; c.tz = best.z; } },
   update(dt, P) {
     const G = Game, v = G.veh; { const L = this.trail[this.trail.length - 1]; if (this.n && (!L || Math.hypot(L.x - P.x, L.z - P.z) > 3)) { this.trail.push({ x: P.x, z: P.z, i: ++this.tn }); if (this.trail.length > 90) this.trail.shift(); } }
     if (this.n) { this.sp -= dt; this.age += dt; const want = Math.min(4, this.n + (this.n > 3 ? 0 : 0)); if (this.sp < 0 && this.cops.filter(c => !c.bye).length < want) { this.sp = 3.5; if (this.t < 6) this.spawn(P); } }
