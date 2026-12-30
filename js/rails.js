@@ -5,7 +5,7 @@
 const Rails=(()=>{
  const T=T3,GROUND=0,BRIDGE=1,STREET=2,SHELL=3,CUT=4,WALL=1.95,CEIL={S:4.35,T:4.35,R:4.9};
  let D,ready=false,root,lit,bed,tubeBed,omit,trim;
- const open=new Map(),tubes=new Map(),piers=new Map(),poles=new Map(),cuts=new Map(),built=new Map(),beyond=new Map();
+ const open=new Map(),tubes=new Map(),piers=new Map(),poles=new Map(),cuts=new Map(),caps=new Map(),low=new Map(),built=new Map(),beyond=new Map();
  const key=(x,z)=>tkey(Math.floor(x/128),Math.floor(z/128));
  const put=(m,k,v)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(v)};
  async function load(){
@@ -26,6 +26,7 @@ const Rails=(()=>{
      pl:lr&&i>1?lr[2*i-4]/10:null,pr:lr&&i>1?lr[2*i-3]/10:null,first:i===1,last:i===n-1};
     const k=key((a[0]+b[0])/2,(a[2]+b[2])/2);put(kind===SHELL?tubes:open,k,seg);
     if(kind===CUT)for(const k2 of new Set([k,key(a[0],a[2]),key(b[0],b[2]),...[-3,3].flatMap(o=>[key(a[0]+o,a[2]+o),key(a[0]+o,a[2]-o)])]))put(cuts,k2,seg);
+    if(kind===SHELL)put(caps,k,seg);
     s+=l
    }
   }
@@ -216,8 +217,44 @@ const Rails=(()=>{
   }
   return out.concat(typeof Stations==='undefined'?[]:Stations.holes(t))
  }
+ // Tunnels near the surface: where the land dips under their roof it must not run on inside them.
+ const land=(x,z)=>{const h=Survey.at(x,z)?.h;if(!h)return Outer.height(x,z)??1e3;const u=(x/128-Math.floor(x/128))*32,v=(z/128-Math.floor(z/128))*32,k=Math.floor(u)+33*Math.floor(v);return Math.min(h[k],h[k+1],h[k+33],h[k+34])/100};
+ const shallow=(i,j)=>{
+  const k=tkey(i,j);if(low.has(k))return low.get(k);
+  const r=(caps.get(k)||[]).filter(q=>Math.min(land(q.a[0],q.a[2]),land(q.b[0],q.b[2]),land((q.a[0]+q.b[0])/2,(q.a[2]+q.b[2])/2))<Math.max(q.a[1],q.b[1])+CEIL[q.m]+(q.m==='T'?10:4));
+  low.set(k,r);return r
+ };
+ /** The highest tunnel roof under a building's walls, so its cellar can stop there. */
+ function lid(ring,bottom,ground){
+  let y=-1e3,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const [x,z] of ring){x0=Math.min(x0,x-3);x1=Math.max(x1,x+3);z0=Math.min(z0,z-3);z1=Math.max(z1,z+3)}
+  const L=[];for(let a=Math.floor(x0/128);a<=Math.floor(x1/128);a++)for(let b=Math.floor(z0/128);b<=Math.floor(z1/128);b++)for(const q of caps.get(tkey(a,b))||[]){
+   const top=Math.max(q.a[1],q.b[1])+CEIL[q.m]+.15;if(top>bottom&&top<ground+1&&Math.max(q.a[0],q.b[0])>x0&&Math.min(q.a[0],q.b[0])<x1&&Math.max(q.a[2],q.b[2])>z0&&Math.min(q.a[2],q.b[2])<z1)L.push(q)
+  }
+  if(!L.length)return y;
+  for(let n=0;n<ring.length;n++){
+   const [a,b]=ring[n],[c,d]=ring[(n+1)%ring.length],m=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/2));
+   for(const q of L){
+    if(Math.max(q.a[0],q.b[0])<Math.min(a,c)-3||Math.min(q.a[0],q.b[0])>Math.max(a,c)+3||Math.max(q.a[2],q.b[2])<Math.min(b,d)-3||Math.min(q.a[2],q.b[2])>Math.max(b,d)+3)continue;
+    const u=q.b[0]-q.a[0],v=q.b[2]-q.a[2],top=Math.max(q.a[1],q.b[1])+CEIL[q.m]+.15;if(top<y)continue;
+    for(let k=0;k<=m;k++){const x=lerp(a,c,k/m),z=lerp(b,d,k/m),f=clamp(((x-q.a[0])*u+(z-q.a[2])*v)/(u*u+v*v));if(Math.hypot(q.a[0]+u*f-x,q.a[2]+v*f-z)<2.4){y=top;break}}
+   }
+  }
+  return y
+ }
+ function sinks(t){
+  const out=[];
+  for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const q of shallow(t.i+i,t.j+j)){
+   const l=(Math.abs(q.L)||1.7)+.03,r=(Math.abs(q.R)||1.7)+.03,e=.15/q.l;
+   out.push(quadHole([[-e,-l],[1+e,-l],[1+e,r],[-e,r]].map(([f,o])=>{const p=at(q,f,o,0);return [p[0],p[2]]}),Math.min(q.a[1],q.b[1])-.4,Math.max(q.a[1],q.b[1])+CEIL[q.m]-.1))
+  }
+  return out
+ }
+ const LAND=/^(Street|Street surface|Curbs|Beyond|30th Street)/;
  function clip(t,cells){
-  if(!ready)return;const H=cells?cells.flatMap(([i,j])=>holes({i,j})):holes(t);if(!H.length)return;
+  if(!ready)return;
+  const S=cells?cells.flatMap(([i,j])=>sinks({i,j})):sinks(t);
+  if(S.length)t.group.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&LAND.test(m.name)&&m.geometry.attributes.position){m.updateWorldMatrix(true,false);Metro.punch(m,S)}});
+  const H=cells?cells.flatMap(([i,j])=>holes({i,j})):holes(t);if(!H.length)return;
   const list=[];t.group.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&m.geometry.attributes.position&&!m.name.startsWith('Railway')&&!m.name.startsWith('Station'))list.push(m)});
   for(const m of list){m.updateWorldMatrix(true,false);Metro.punch(m,H)}
  }
@@ -225,11 +262,14 @@ const Rails=(()=>{
  function grade(t,D){
   if(!ready)return;const h=D.h;
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const q of open.get(tkey(t.i+a,t.j+b))||[]){
-   if(q.kind!==GROUND)continue;const n=Math.max(1,Math.ceil(q.l/3));
+   if(q.kind!==GROUND&&q.kind!==STREET)continue;const n=Math.max(1,Math.ceil(q.l/1.5)),most=q.m==='T'?2000:900;
    for(let i=0;i<=n;i++){
-    const f=i/n,x=lerp(q.a[0],q.b[0],f)/4-t.i*32,z=lerp(q.a[2],q.b[2],f)/4-t.j*32,y=Math.round(lerp(q.a[1],q.b[1],f)*100)-7;
-    if(x<-2||x>34||z<-2||z>34)continue;
-    for(let u=Math.max(0,Math.ceil(x-1.45));u<=Math.min(32,x+1.45);u++)for(let v=Math.max(0,Math.ceil(z-1.45));v<=Math.min(32,z+1.45);v++)if(Math.hypot(u-x,v-z)<1.46){const k=v*33+u;if(h[k]>y&&h[k]<y+75)h[k]=y}
+    const f=i/n,y=Math.round(lerp(q.a[1],q.b[1],f)*100)-7;
+    // Every square of land the train passes over goes down with all its corners.
+    for(const o of[-1.95,0,1.95]){
+     const p=at(q,f,o,0),x=p[0]/4-t.i*32,z=p[2]/4-t.j*32,u0=Math.floor(x),v0=Math.floor(z);
+     for(const u of[u0,u0+1])for(const v of[v0,v0+1]){if(u<0||v<0||u>32||v>32)continue;const k=v*33+u;if(q.kind===STREET?h[k]>y+75&&h[k]<y+2000:h[k]>y&&h[k]<y+most)h[k]=y}
+    }
    }
   }
  }
@@ -275,5 +315,5 @@ const Rails=(()=>{
  /** Height the car stands on: ballast level, or as if there were ballast under a street rail. */
  const flush=(x,z,y)=>{const q=seek(x,z,y);if(!q||q.kind!==STREET)return y;const h=deckAt(x,z,y);return h===null||h===undefined?undefined:h+.056-.17};
  function init(){root=new T.Group();root.name='Railway tunnels';W.scene.add(root);materials()}
- return {load,init,grade,kindAt,flush,build,clip,footprints,floor,stream,inside,holes,quadHole,EDGE,CEIL,get data(){return D},get root(){return root},get lit(){return lit},get beds(){return [bed,tubeBed]},open,tubes}
+ return {load,init,lid,seek,grade,kindAt,flush,build,clip,footprints,floor,stream,inside,holes,quadHole,EDGE,CEIL,get data(){return D},get root(){return root},get lit(){return lit},get beds(){return [bed,tubeBed]},open,tubes}
 })();

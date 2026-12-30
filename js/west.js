@@ -127,30 +127,33 @@ const West=(()=>{
     }
    }
    if(hits.length<2)return null;
-   return [x,Math.min(...hits)-2.32,Math.max(...hits)+2.32]
+   // The slab goes down with the tracks on it towards Suburban Station.
+   const ys=[];for(let z=Math.min(...hits)-1;z<Math.max(...hits)+1;z++)for(const y of[deck,deck-2.5,deck-5]){const q=Rails.seek(x,z,y);if(q){ys.push(Math.min(q.a[1],q.b[1]));break}}
+   const y=ys.length?Math.min(deck,Math.min(...ys)-.02):deck;
+   return [x,Math.min(...hits)-2.32,Math.max(...hits)+2.32,y]
   };
   const stone='#a49d90',metal='#455560';
   let prev=null;
   for(let x=-1510;x<=-1226;x+=2){
    const next=envelope(x);if(!next){prev=null;continue}
-   const [,lo,hi]=next;
+   const [,lo,hi,dy]=next;
    if(prev){
-    const p=(r,j,h)=>[r[0],deck+h,r[j]];
+    const p=(r,j,h)=>[r[0],r[3]+h,r[j]];
     for(const h of [-.23,-1.02])g.quad(p(prev,1,h),p(prev,2,h),p(next,2,h),p(next,1,h),'#6e706d');
     for(const j of [1,2]){
      const segment=(a,b,c)=>g.quad(p(prev,j,a),p(prev,j,b),p(next,j,b),p(next,j,a),c);
      segment(-1.02,-.23,metal);segment(-.23,.18,stone);
      segment(.46,.53,'#525455');segment(.84,.91,metal);
-     if(x%4===0)g.box(x,deck+.4,next[j],.11,1.06,.11,metal)
+     if(x%4===0)g.box(x,dy+.4,next[j],.11,1.06,.11,metal)
     }
    }
    if([-1426,-1380,-1334].includes(x)){
     const mid=(lo+hi)/2,w=hi-lo-2;
-    g.box(x,deck-1.38,mid,3.1,.84,w,stone);
+    g.box(x,dy-1.38,mid,3.1,.84,w,stone);
     for(const side of [-1,1]){
      const z=mid+side*w*.36;
-     g.bx(x,-1.2,z,2.5,deck-.52,3.2,stone);
-     g.box(x,deck-2.05,z,2.88,.65,3.82,'#c2bdad');
+     g.bx(x,-1.2,z,2.5,dy-.52,3.2,stone);
+     g.box(x,dy-2.05,z,2.88,.65,3.82,'#c2bdad');
      g.box(x,.78,z,3.65,1.28,4.3,'#807d78')
     }
    }

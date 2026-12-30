@@ -122,7 +122,14 @@ def main(scratch):
  S=[('15-16th & Locust',-290,436),('12-13th & Locust',185,512),('9-10th & Locust',600,578),('8th-Market',854,165),('Franklin Square',1125,-292),('City Hall Camden',3625,735),('Broadway',3755,1034)]
  # The land drawn across the river ends here, so trains run on out of sight.
  C=C.union(sh.LineString(p[(p[:,0]<5330)|(p[:,1]<1500)]).buffer(150))
- service('PATCO','PATCO Speedline','P','S',[p,p[::-1]],[S,S[::-1]],head=480,cars=4,to=['Lindenwold','15-16th & Locust'])
+ # Over the bridge the two tracks run 35 m apart, either side of the roadway: eastbound takes the south one.
+ sides=[]
+ for w in W:
+  w=w if w[-1][0]>w[0][0] else w[::-1];k=(w[:,0]>1385)&(w[:,0]<3545)
+  if k.sum()>4 and np.ptp(w[k,0])>1900:sides.append(w[k])
+ sides.sort(key=lambda w:np.interp(2300,w[:,0],w[:,1]));north,south=sides[0],sides[-1];print('PATCO over the bridge',len(sides))
+ over=lambda w:np.r_[p[:int(np.argmax(p[:,0]>1385))],w,p[int(np.argmax(p[:,0]>3545)):]]
+ service('PATCO','PATCO Speedline','P','S',[over(south),over(north)[::-1]],[S,S[::-1]],head=480,cars=4,to=['Lindenwold','15-16th & Locust'])
  names=dict(T1='Lancaster Avenue',T2='Baltimore Avenue',T3='Chester Avenue',T4='Woodland Avenue',T5='Elmwood Avenue',G1='Girard Avenue')
  for r,name in names.items():
   a,b=T(r,0),T(r,1)

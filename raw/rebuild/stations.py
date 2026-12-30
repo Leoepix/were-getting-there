@@ -22,11 +22,16 @@ HIGH=dict(S=1.17,R=1.2,T=.3);LOW=.24
 r2=lambda v:round(float(v),2)
 class World:
  """What stands and runs near a point."""
- def __init__(s,X,use):
+ def __init__(s,X,use,G):
   s.street=Street();s.P=np.vstack([X[m][use[m]][:,[0,2]] for m in X]);s.Y=np.concatenate([X[m][use[m]][:,1] for m in X]);s.M=np.concatenate([[m]*use[m].sum() for m in X])
   el=unpack(root/'map/metro.bin');L=np.array([p[:5] for p in el['line']]);s.el=el
   T=np.gradient(L[:,[0,2]],axis=0);T/=np.hypot(*T.T)[:,None];N=np.column_stack([-T[:,1],T[:,0]]);s.elN=N;s.elL=L
-  e=np.vstack([L[:,[0,2]]+N*L[:,3:4]*g for g in(-1,1)]);s.P=np.vstack([s.P,e]);s.Y=np.r_[s.Y,L[:,1],L[:,1]];s.M=np.r_[s.M,['L']*len(e)];s.tree=cKDTree(s.P)
+  e=np.vstack([L[:,[0,2]]+N*L[:,3:4]*g for g in(-1,1)]);s.P=np.vstack([s.P,e]);s.Y=np.r_[s.Y,L[:,1],L[:,1]];s.M=np.r_[s.M,['L']*len(e)]
+  # Nodes stand up to 10 m apart: fill in, or a wall slips between two of them.
+  for m,g in G.items():
+   ok=use[m][g.a]&use[m][g.b];A,B=X[m][g.a[ok]],X[m][g.b[ok]];n=np.ceil(np.hypot(*(B-A)[:,[0,2]].T)/2.4).astype(int)
+   q=np.vstack([A[n==k]+(B-A)[n==k]*(j/k) for k in np.unique(n) if k>1 for j in range(1,k)]);s.P=np.vstack([s.P,q[:,[0,2]]]);s.Y=np.r_[s.Y,q[:,1]];s.M=np.r_[s.M,[m]*len(q)]
+  s.tree=cKDTree(s.P)
   s.taken=[];s.box=[];s.stairs=[]
   at=lambda q,v:L[min(len(L)-1,int(q/3)),[0,2]]+N[min(len(L)-1,int(q/3))]*v
   for name,q,isl,under,y,doors in el['stations']:
@@ -126,9 +131,23 @@ class Station:
     s.F.append([style,[[[r2(x),r2(s.height(p,x,z)+(p['up'] if up is None else up)),r2(z)] for x,z in r.coords[:-1]] for r in(c.exterior,*c.interiors)]])
  def flat(s,poly,y,style):
   for c in simple(poly):s.F.append([style,[[[r2(x),r2(y),r2(z)] for x,z in r.coords[:-1]] for r in(c.exterior,*c.interiors)]])
+ def clear(s,line,y,h):
+  """The parts of a wall that leave room for every train beside it."""
+  out=lines(line)
+  if not out:return out
+  w=s.w;u=[]
+  for l in out:
+   c=l.centroid;r=l.length/2+max(3,math.hypot(l.bounds[2]-l.bounds[0],l.bounds[3]-l.bounds[1]))
+   for j in w.tree.query_ball_point((c.x,c.y),r):
+    if w.M[j]=='L':continue
+    o=sh.Point(w.P[j]);d=l.distance(o)
+    if d>1.62:continue
+    b=y(*w.P[j]) if callable(y) else y
+    if b<w.Y[j]+3.8 and b+h>w.Y[j]+.3:u.append(o.buffer(1.9))
+  return lines(sh.union_all(out).difference(sh.union_all(u))) if u else out
  def wall(s,style,line,y,h):
   """A wall along a line; y is a number or a function of position."""
-  for l in lines(line):s.W.append([style,r2(h),[[r2(x),r2(y(x,z) if callable(y) else y),r2(z)] for x,z in l.segmentize(6 if callable(y) else 40).coords]])
+  for l in s.clear(line,y,h):s.W.append([style,r2(h),[[r2(x),r2(y(x,z) if callable(y) else y),r2(z)] for x,z in l.segmentize(6 if callable(y) else 40).coords]])
  def stair(s,a,b,ya,yb,kind,hw=HALF):
   a,b=np.array(a),np.array(b);s.S.append([kind,r2(a[0]),r2(ya),r2(a[1]),r2(b[0]),r2(yb),r2(b[1]),hw]);return foot(a,b,hw)
 def foot(a,b,hw=HALF,ext=0):
@@ -270,9 +289,10 @@ def subway(st):
     q=mid+(d*(4+more) if long<150 else k*long/9+d*more)
     if not p['a']+1<q<p['b']-1:break
     a=L.at(q,cen);b=L.at(q+d*run,cen);h0=st.height(p,*a)+p['up'];ok=True
-    for f in np.linspace(.35,1.15,9):
+    for f in np.linspace(0,1.15,14):
      y=h0+(mezz-h0)*min(1,f);x=a+(b-a)*f
-     if any(st.w.Y[j]-.3<y+2.3 and st.w.Y[j]+4.5>y and abs(st.w.Y[j]-st.y)>2 for j in w.tree.query_ball_point(x,2.9)) or any(lo<y+2.3 and hi>y and bx.distance(sh.Point(x))<1 for bx,lo,hi in w.box):ok=False
+     over=mezz+1.1 if y+2.6>top else y+2.3   # past the platform's ceiling the shaft is open up to the hall
+     if any(st.w.Y[j]-.3<over and st.w.Y[j]+4.5>y and abs(st.w.Y[j]-st.y)>2 for j in w.tree.query_ball_point(x,2.9)) or any(lo<y+2.3 and hi>y and bx.distance(sh.Point(x))<1 for bx,lo,hi in w.box):ok=False
     if ok:flights.append((p,a,b,h0));break
  if not flights:st.note.append('no flight');[finish(st,p,p['poly'],[],None,top) for p in P];return
  heads=np.array([b for _,_,b,_ in flights]);hs,hv=fr.inv(heads);a0,a1=hs.min()-3.4,hs.max()+3.4;mids=(a0+a1)/2
@@ -337,29 +357,31 @@ def open_air(st):
    for d,q in((-1,L.s[0]),(1,L.s[-1])):
     o=g*float((p['far'][0 if d<0 else -1]+e)/2);a=L.at(q,o);C.append((0 if p['isl'] else 1,a,L.at(q+d*4,o)-a,('end',q,d)))
    got=[]
-   for bias,a,t,k in C:
-    t=t/np.hypot(*t);y=h(*a);nn=np.array([-t[1],t[0]])
-    for slope in((.12,.3,RISE) if up>.6 else(.3,RISE)):
-     g0=terrain(*(a+t*3))
-     if g0 is None:break
-     ok=True
-     for _ in range(4):
-      run=max(1.2,abs(y-g0)/slope);gg=terrain(*(a+t*run))
-      if gg is None:ok=False;break
-      g0=gg
-     if not ok or run>70:continue
-     end=a+t*run;sign=1 if g0<y else -1
-     if abs(abs(y-g0)/slope-run)>.6+.1*run:continue
-     bad=False
-     for fr in np.linspace(.06,1.0,max(4,int(run/2.5))):
-      x=a+t*run*fr;yy=y+(g0-y)*fr;gr=terrain(*x)
-      if gr is None or gr>yy+.5 and sign>0:bad=True;break
-      if k[0]=='end' and p['isl']:
-       if w.tree.query(x)[0]<e+.75 and w.rail(*x,e+.75,yy-1.5,yy+2.4):bad=True;break
-      elif w.rail(*x,e+1.05,yy-1.2,yy+2.4):bad=True;break
-      if not p['isl'] and yy-gr<2.6 and (w.near(sh.Point(x),.9) or w.street.paved(*x)):bad=True;break
-     if bad:continue
-     got.append((bias+run*.35+(0 if slope<.2 else 2 if slope<.5 else 4)+(3 if slope<.2 and run>24 else 0),a,end,y,g0,k,slope));break
+   for give in(0,.5,1.1):   # a tight site: closer to the rails, as at a crossing on foot
+    if got:break
+    for bias,a,t,k in C:
+     t=t/np.hypot(*t);y=h(*a);nn=np.array([-t[1],t[0]])
+     for slope in((.12,.3,RISE) if up>.6 else(.3,RISE)):
+      g0=terrain(*(a+t*3))
+      if g0 is None:break
+      ok=True
+      for _ in range(4):
+       run=max(1.2,abs(y-g0)/slope);gg=terrain(*(a+t*run))
+       if gg is None:ok=False;break
+       g0=gg
+      if not ok or run>70:continue
+      end=a+t*run;sign=1 if g0<y else -1
+      if abs(abs(y-g0)/slope-run)>.6+.1*run:continue
+      bad=False
+      for fr in np.linspace(.06,1.0,max(4,int(run/2.5))):
+       x=a+t*run*fr;yy=y+(g0-y)*fr;gr=terrain(*x)
+       if gr is None or gr>yy+.5 and sign>0:bad=True;break
+       if k[0]=='end' and p['isl']:
+        if w.tree.query(x)[0]<e+.75-give and w.rail(*x,e+.75-give,yy-1.5,yy+2.4):bad=True;break
+       elif w.rail(*x,e+1.05-give,yy-1.2,yy+2.4):bad=True;break
+       if not p['isl'] and yy-gr<2.6 and (w.near(sh.Point(x),.9) or w.street.paved(*x)):bad=True;break
+      if bad:continue
+      got.append((bias+run*.35+(0 if slope<.2 else 2 if slope<.5 else 4)+(3 if slope<.2 and run>24 else 0),a,end,y,g0,k,slope));break
    got.sort(key=lambda v:v[0])
    for v in got:
     if len(way)<2 and all(abs(v[5][1]-o[5][1])>25 for o in way) and not any(foot(v[1],v[2],1.2,.3).intersects(foot(o[1],o[2],1.2,.3)) for o in way):way.append(v)
@@ -385,6 +407,13 @@ def open_air(st):
   if level<3 and not way:st.note.append('no way down')
   whole,cutout=raised(st,p,whole)
   st.slab(p,whole);b=whole.exterior;st.E+=[[[r2(x),r2(h(x,z)),r2(z)] for x,z in l.coords] for l in lines(b.intersection(sides))]
+  # The land beside the track is dug down to it. Where people walk on from the side, a paved strip bridges the dip.
+  for l in lines(sh.line_merge(sh.union_all(free))) if free else []:
+   for q0,q1 in zip(*(lambda k:(k[:-1],k[1:]))(np.array(l.segmentize(8).coords))):
+    d=q1-q0;d=np.array([-d[1],d[0]])/np.hypot(*d);d=-d if poly.contains(sh.Point((q0+q1)/2+d*.5)) else d
+    if any(w.tree.query(q+d*3.4)[0]<2.7 for q in(q0,q1,(q0+q1)/2)):continue
+    out=[(q+d*3.4,max(h(*q)-.35,min(h(*q)+.35,(terrain(*(q+d*3.4)) or h(*q))+.02))) for q in(q0,q1)]
+    st.F.append(['p',[[[r2(q[0]),r2(y),r2(q[1])] for q,y in(lambda k:k if sh.Polygon([v[0] for v in k]).exterior.is_ccw==sh.Polygon(b).exterior.is_ccw else k[::-1])([(q0,h(*q0)),(q1,h(*q1)),out[1],out[0]])]]])
   rest=b.difference(sides)
   if cutout is not None:rest=rest.difference(cutout.buffer(.06))
   if free:rest=rest.difference(sh.union_all(free).buffer(.08))
@@ -431,7 +460,7 @@ def house(st):
   for t in polys(sh.constrained_delaunay_triangles(sh.set_precision(a if b is None else a.difference(b),.01))):roof.append([[r2(x),r2(y0+wall+z(x,y)),r2(y)] for x,y in t.exterior.coords[:3]])
  st.house=dict(id=fid,look=look,y=r2(y0),h=r2(wall),top=r2(y0+wall+rise),ring=[[r2(x),r2(y)] for x,y in sh.geometry.polygon.orient(body).exterior.coords[:-1]],roof=roof)
 def build(G,N,services,log=print):
- X={m:N[m]['xyz'] for m in N};w=World(X,{m:N[m]['use'] for m in N});ST=[];halts={}
+ X={m:N[m]['xyz'] for m in N};w=World(X,{m:N[m]['use'] for m in N},G);ST=[];halts={}
  trees={m:cKDTree(X[m][:,[0,2]]) for m in X}
  def near(m):
   def f(p,r):

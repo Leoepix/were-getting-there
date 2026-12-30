@@ -32,7 +32,7 @@ class Rails:
    for u,v in zip(keep,keep[1:]):
     n=max(1,math.ceil((v-u)/cut));q=np.linspace(u,v,n+1);xy=np.column_stack([np.interp(q,L,P[:,k]) for k in(0,1)])
     f={x for l in tag(flags,(u+v)/2/L[-1]) for x in l};lv=(tag(levels,(u+v)/2/L[-1]) or [0])[-1]
-    kind='t' if f&{'is_tunnel'} else 'c' if 'is_covered' in f else 'b' if 'is_bridge' in f else ''
+    kind='t' if f&{'is_tunnel'} else 'c' if 'is_covered' in f and not('is_bridge' in f or lv>1) else 'b' if 'is_bridge' in f else ''
     k=[node(xy[a],at.get(b,(w,round(float(b),2)))) for a,b in enumerate([u,*q[1:-1],v])]
     for i,j in zip(k,k[1:]):
      if i!=j:E.append((i,j,kind,lv,name,cls,w))

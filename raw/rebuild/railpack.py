@@ -18,7 +18,7 @@ from services import KINDS
 from halts import PLAT
 import stations
 GROUND,BRIDGE,STREET,SHELL,CUT=0,1,2,3,4;WALL=1.95
-def bridge(X,own):
+def bridge(X,g):
  """PATCO keeps to the outside of the Ben Franklin Bridge's towers, on the deck East draws."""
  row=next(r for r in unpack(root/'map/network.bin')['street'] if r[0]==13644)[6][::-1];(a,b,c)=row;y=[14.8,16.5,18.3,19.9,21.5,23.2,24.8,26.5,28.1,29.8,31.4,33.1,34.8,36.5,38.3,40]
  cen=lambda x:np.interp(x,[a[0],b[0],c[0]],[a[1],b[1],c[1]]) if x<=c[0] else c[1]+(x-c[0])*(c[1]-b[1])/(c[0]-b[0])
@@ -26,11 +26,11 @@ def bridge(X,own):
   if x>=2150:t=min(1,(x-2150)/364);return 40+6.2*t*(2-t)
   return float(np.interp(x,1400+50*np.arange(16),y))
  S=lambda u,v,x:(lambda t:t*t*(3-2*t))(min(1,max(0,(x-u)/(v-u))))
- for i in np.flatnonzero((own=='P')&(X[:,0]>1450)&(X[:,0]<2700)&(np.abs(X[:,2]-np.vectorize(cen)(X[:,0]))<40)):
+ for i in np.flatnonzero(np.isin(np.arange(len(X)),[v for e in g.e if e[4].startswith('PATCO') for v in e[:2]])&(X[:,0]>1450)&(X[:,0]<2700)&(np.abs(X[:,2]-np.vectorize(cen)(X[:,0]))<40)):
   x,yy,z=X[i];k=S(1450,1600,x)*(1-S(2520,2700,x));side=np.sign(z-cen(x));X[i,2]=z+(cen(x)+side*19.55-z)*k;X[i,1]=yy+(high(x)-.55-yy)*k
 def main(scratch):
  G={m:Rails(k) for m,k in KINDS.items()};N={m:dict(np.load(scratch/f'net_{m}.npz')) for m in G};S=json.load(open(scratch/'services.json'))
- bridge(N['S']['xyz'],N['S']['own'])
+ bridge(N['S']['xyz'],G['S'])
  ST,H,w=stations.build(G,N,S,log=lambda *a:None);print(len(ST),'stations, trouble:',[(s.name,s.note) for s in ST if any('no way' in n or 'no flight' in n for n in s.note)])
  plats=[(p['poly'],st) for st in ST for p in st.plats];pt=sh.STRtree([p[0] for p in plats])
  el=w.elL;eltree=cKDTree(el[:,[0,2]]);street=w.street
@@ -59,7 +59,8 @@ def main(scratch):
    gs=[v for o in(-1.7,0,1.7) if (v:=terrain(x+nn[k,0]*o,z+nn[k,1]*o)) is not None];top=max(gs) if gs else None
    if top is None:kind[k]=BRIDGE if e=='b' else GROUND;continue
    if e=='b' and min(gs)<y-1.2:kind[k]=BRIDGE
-   elif top>y+(5.0 if m=='R' else 4.6):kind[k]=SHELL
+   elif m=='T' and top>y+3:kind[k]=STREET if street.paved(x,z) else GROUND
+   elif m!='T' and top>y+(5.0 if m=='R' else 4.6):kind[k]=SHELL   # trolleys have no tunnel but the mapped one
    elif m!='T' and abs((terrain(x,z) or 99)-y)<.45 and street.paved(x,z):kind[k]=STREET   # level crossing
    elif top>y+(.3 if m!='T' or not street.paved(x,z) else .6):kind[k]=CUT
    elif min(gs)<y-2.2:kind[k]=BRIDGE
@@ -130,7 +131,7 @@ def main(scratch):
    cut[fid].append(z);seen[fid]=(poly,h)
  for fid,zs in cut.items():
   poly,h=seen[fid];lap=sh.union_all(zs).intersection(poly).area
-  if poly.area>4000 and h>12 and poly.centroid.x>-6000:continue   # built over the railway: 30th Street, the Convention Center
+  if poly.area>4000 and h>12 and poly.centroid.x>-6000 and lap>.04*poly.area:continue   # built over the railway: 30th Street, the Convention Center
   if lap>.45*poly.area:omit.add(fid);continue
   # What is left of a building may fall in several pieces, as the airport does along its railway.
   left=[q for q in stations.polys(sh.make_valid(poly.difference(sh.union_all(zs).buffer(.35,join_style='mitre'))).buffer(0)) if q.area>(6 if poly.area<4000 else 60)]
