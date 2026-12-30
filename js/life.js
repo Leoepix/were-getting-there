@@ -136,7 +136,7 @@ function updateCars(dt, P, py) {
 /* ---------------- people on foot ---------------- */
 /* how many people you would really meet on foot: by neighbourhood, time of day and weather */
 const CROWD = { cc: 18, campus: 13, old: 11, fish: 9, south: 9, yunk: 7, west: 6, north: 6, twin: 4, stone: 3, ne: 2, ind: 1, sub: 1, line: 1 };
-const Peds = { v: 12, k: 10, a: [], m: [], say: 0, want: 0, t: 0 };
+const Peds = { v: 12, k: 12, a: [], m: [], say: 0, want: 0, t: 0 };
 function initPeds() {
   MAT.ped = limbMat(); const g1 = new Set(); for (let i = 0; i < Peds.v; i++) { const w = whois({ seed: i * 37 + 11, body: ['m','f','h','f','m','f','m','f','h','f','m','m'][i], skin: SKIN[i * 5 % 7] });
     w.top=['beanie','bun','capb','braids','fro','bob','crop','pony','side','long','short','beanie'][i];
@@ -150,7 +150,7 @@ function crowdAt(P) { const h = hoodAt(P.x, P.z).k, t = W.day, tm = t > .3 && t 
   if(q?.r.shop)n+=3;
   if(nearbyStops(P.x,P.z,45,'curb').some(st=>!st.closed))n+=4;
   if(q?.r.c && !isPark(P.x,P.z))n+=2;
-  return Math.min(Peds.a.length, Math.round((n + (isPark(P.x,P.z)?12:94)*Math.pow(Flow.density(P).walk,1.4)) * tm * (1 - .45 * (W.wetT || 0)))); }
+  return Math.min(Peds.a.length-24, Math.round((n + (isPark(P.x,P.z)?12:94)*Math.pow(Flow.density(P).walk,1.4)) * tm * (1 - .45 * (W.wetT || 0)))); }
 // A pair shares its pace until a turn or obstruction separates them.
 function walkingPartner(p){
   if(p.st || p.r.kind || p.r.len<20 || Math.random()>.22)return false;

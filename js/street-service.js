@@ -147,7 +147,33 @@ const Transfers={
       hp:undefined,f:1,st:0,fl:0,ck:0,xg:0,gv:0,out:0,trip,alighted:!trip.enter});
     return p;
   },
+  queue(T,st){
+    if(!st || !['bus','tless'].includes(T.line.kind) || T.queued===st || RoomCrowd.roster.size)return;
+    const pole=Hail.pole(st,T.dir);
+    if(!pole)return;
+    const side=this.sidewalk(pole);
+    if(!side)return;
+    T.queued=st;
+    const {target,keep}=Flow.plan(T,st);
+    // Reserve curb space by service, even where several routes share a pole.
+    let count=0;
+    for(let j=0;j<26 && count<target-keep;j++){
+      const u=side.s+(j%2?1:-1)*Math.ceil(j/2)*.83;
+      if(u<.5 || u>side.r.len-.5)continue;
+      const q=side.r.pos(u,side.sd*(side.r.w+side.o));
+      if(solidAt(q.x,q.z,.3)||isWater(q.x,q.z)||walkerBlocked(q.x,q.z,terr(q.x,q.z)) ||
+         Peds.a.some(p=>p.r && Math.hypot(p.x-q.x,p.z-q.z)<.65))continue;
+      const cross=walkRoad(q.x,q.z,side.r.i);
+      if(cross && cross.d<cross.r.w+.2)continue;
+      const p=this.spawn(q,{...side,s:u},{waiting:true,enter:true,T,st,age:0});
+      if(!p)break;
+      p.a=side.r.ang(u)-side.sd*Math.PI/2;
+      count++;
+    }
+  },
   bus(T,on,off){
+    const waiting=Peds.a.filter(p=>p.r && !p.rag && p.trip?.waiting && p.trip.T===T);
+    T.queued=null;
     const D=dim(T.line),r=T.car.root;
     r.updateWorldMatrix(true,false);
     for(const enter of [false,true]){
@@ -161,6 +187,11 @@ const Transfers={
         const curb=solidAt(q.x,q.z,.25)||isWater(q.x,q.z)?side.q:q;
         const target=enter?door:curb;
         const trip={T,enter,target,delay:.22+i*.16+(enter?.25:0),age:0};
+        if(enter && waiting.length){
+          const p=waiting.shift();
+          p.trip=trip;
+          continue;
+        }
         const p=this.spawn(enter?curb:door,{...side,s:u},trip);
         if(p && !enter)p.f=0;
       }
@@ -168,6 +199,15 @@ const Transfers={
   },
   move(p,dt){
     const t=p.trip;
+    if(t.waiting){
+      t.age+=dt;
+      if(!t.T.grp.parent || t.T.queued!==t.st || t.age>65){
+        p.trip=null;
+        return false;
+      }
+      drawStreetPed(p);
+      return true;
+    }
     if((t.age+=dt)<t.delay){
       if(t.enter)drawStreetPed(p);
       return true;
@@ -204,6 +244,14 @@ const Transfers={
     }
   },
   tick(dt){
+    for(const h of Hail.a)if(h.ph==='in' && h.T && Math.abs(h.s-h.T.s)<55)this.queue(h.T,h.st);
+    if(Game.mode==='train' && Game.T?.state==='run' && Game.T.next?.curb && Math.abs(Game.T.s-Game.T.next.s)<55)
+      this.queue(Game.T,Game.T.next);
+    const v=Game.veh;
+    if(v?.T && v.run && !(v.dw>0) && Math.hypot(Game.P.x-v.run.x,Game.P.z-v.run.z)<55){
+      v.T.dir=v.dir;
+      this.queue(v.T,v.run.st);
+    }
     if(this.platforms.length)this.platforms=this.platforms.filter(q=>{
       const {m,T,side,enter}=q;
       q.t+=dt;

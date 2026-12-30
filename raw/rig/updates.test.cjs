@@ -15,6 +15,9 @@ function fixture(t) {
   const rev='a'.repeat(40), downloaded=[];
   let corrupt=false;
   const mock=async url=>{
+    if(url.endsWith('/commits?sha=main&per_page=50'))return Response.json([
+      {sha:'c'.repeat(40),commit:{message:'Merge pull request #17 from branch\n\nBus stops'}}
+    ]);
     if (url.endsWith('/commits/main')) return Response.json({sha:rev});
     if (url.endsWith('?recursive=1')) {
       const tree=Object.entries(remote).map(([file,b])=>({path:file,type:'blob',mode:'100644',
@@ -141,4 +144,21 @@ test('automatic offers expire after five seconds and leave a manual check',async
   assert.equal(r.Game.hold,false);
   assert.equal(r.$('update-reminder').hidden,false);
   assert.equal(r.stats().posts,0);
+});
+test('history accepts only a revision listed by main and retains rollback after installation', async t=>{
+  const f=fixture(t);
+  const server=f.open();
+  const read=async()=>{
+    let result;
+    await server.handle({method:'GET',headers:{'x-wgt':'update','x-history':'main'}},
+      {writeHead(){},end(body){result=JSON.parse(body)}});
+    return result;
+  };
+  const old='c'.repeat(40);
+  assert.equal((await f.call('POST',old,server)).status,409);
+  const list=await read();
+  assert.equal(list.versions[0].title,'Bus stops');
+  assert.equal((await f.call('POST','d'.repeat(40),server)).status,409);
+  assert.equal((await f.call('POST',old,server)).installed,old);
+  assert.equal((await f.call('POST','rollback',server)).installed,'rollback');
 });

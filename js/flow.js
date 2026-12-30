@@ -42,11 +42,10 @@ const Flow = {
     }
     return {stops,peak,total};
   },
-  exchange(T,st,arrival=false) {
+  plan(T,st,arrival=false) {
     const line=T.line;
-    if(!['bus','tless'].includes(line.kind)) return false;
-    if (!arrival && T.exchanged===st) return true;
-    if (!arrival) T.exchanged=st;
+    const cached=T.stopPlan;
+    if(!arrival && cached?.st===st && cached.dir===T.dir && cached.before===T.riders.length)return cached;
     if(!T.demand || T.demand.dir!==T.dir){
       const h=W.day*24;
       const time=h<5||h>=22?.35:h>=7&&h<10||h>=15&&h<19?1.24:.82;
@@ -60,6 +59,16 @@ const Flow = {
     const target=end?0:Math.max(0,Math.round(scale*(stop?(arrival?stop.before:stop.after):rnd(.52,1))));
     const off=stop?Math.round(stop.off*scale*rnd(.8,1.2)):Math.floor(rnd(0,3));
     const keep=arrival?0:Math.max(0,Math.min(target,before-off));
+    const plan={st,dir:T.dir,before,target,keep};
+    if(!arrival)T.stopPlan=plan;
+    return plan;
+  },
+  exchange(T,st,arrival=false) {
+    if(!['bus','tless'].includes(T.line.kind))return false;
+    if(!arrival && T.exchanged===st && T.exchangedDir===T.dir)return true;
+    const {target,keep,before}=this.plan(T,st,arrival);
+    T.stopPlan=null;
+    if(!arrival){T.exchanged=st;T.exchangedDir=T.dir;}
     fillRiders(T,target,keep);
     if(!arrival){
       T.turnover={on:T.riders.length-keep,off:before-keep};

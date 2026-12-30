@@ -4,13 +4,14 @@ const RideUpdates = (() => {
   const box = $('release'), later = $('release-later'), install = $('release-install');
   const minutes = 5 * 60000;
   const reminder=$('update-reminder'), back=$('release-back');
+  const historyButton=$('release-history'), versions=$('release-list');
   let generation=0;
   let checking=false, busy=false, offered, declined, held, locked;
   const active = () => Game.mode !== 'title';
   function show(title, note, action=false, wait=false) {
     generation++;
     box.classList?.remove("timed");
-    back.hidden=true;
+    back.hidden=historyButton.hidden=versions.hidden=true;
     if (!box.open) {
       held=Game.hold; locked=Inp.locked;
       Game.hold=true;
@@ -38,8 +39,9 @@ const RideUpdates = (() => {
     Game.hold=held;
     if (locked) Inp.lock();
   }
-  async function api(version) {
+  async function api(version,history=false) {
     const headers={'X-WGT':'update'};
+    if(history)headers['X-History']='main';
     if (version) headers['X-Version']=version;
     const response=await fetch('/updates',{method:version?'POST':'GET',headers,cache:'no-store'});
     if ([403,404,405].includes(response.status)) throw Error('Start the game on this computer with PLAY.bat or node server/server.js --local.');
@@ -82,7 +84,7 @@ const RideUpdates = (() => {
       if (!available) {
         if (manual) {
           show(offline?'GitHub unavailable':'You’re up to date',offline?'You can restore the saved build offline.':'This is the latest game build on main.');
-          back.hidden=!rollback;
+          back.hidden=!rollback; historyButton.hidden=!!offline;
         }
         return;
       }
@@ -92,7 +94,7 @@ const RideUpdates = (() => {
       show(title || 'Game update available', active()
         ? 'Update now? Your progress will be saved. You’ll return at your location or nearest stop. Any active boss fight will reset.'
         : 'A new version is ready on main. Update and reload the game now?',true);
-      if (manual) back.hidden=!rollback;
+      if (manual) {back.hidden=!rollback;historyButton.hidden=false;}
       else {
         const current=generation;
         box.classList?.add("timed");
@@ -110,6 +112,26 @@ const RideUpdates = (() => {
     // Only a game served by this computer can update itself.
     if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) { document.body.classList.add('no-updates'); return; }
     $('check-release').disabled=false;
+    historyButton.onclick=async()=>{
+      show('Version history','Looking up builds on GitHub…',false,true);
+      const current=generation;
+      try{
+        const data=await api(null,true);
+        if(generation!==current)return;
+        if(!data.versions?.length)throw Error('No other builds are available on this server.');
+        show('Version history','Choose a recent main build. Older builds may not read newer saves.');
+        versions.replaceChildren(new Option('Select a build…',''));
+        for(const item of data.versions)versions.add(new Option(
+          item.date+' · '+item.sha.slice(0,7)+' · '+item.title,item.sha));
+        versions.hidden=false;
+        versions.onchange=()=>{
+          offered=versions.value;
+          install.hidden=!offered;
+          install.textContent='Install selected build';
+        };
+        versions.focus();
+      }catch(e){if(current===generation)show('History unavailable',e.message);}
+    };
     back.onclick=()=>{
       offered='rollback';
       show('Restore the previous build?', 'Your ride will be saved before reloading. Older builds may not support newer saves.',true);

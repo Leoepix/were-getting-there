@@ -4,7 +4,7 @@
    It relays player actions and holds a temporary street map for each room. No accounts or chat history. Everyone keeps their own save. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), os = require('os'), dgram = require('dgram'), { WebSocketServer } = require('./lib/ws.js'), qrcode = require('./lib/qrcode.js');
-const ROOT = path.resolve(__dirname, '..'), PORT = +process.env.PORT || 8123, ROOM = 16, ROOMS = 200, RATE = 50, LOCAL = process.argv.includes('--local'), SHOW = process.argv.includes('--open');
+const ROOT = process.env.WGT_ROOT || path.resolve(__dirname, '..'), PORT = +process.env.PORT || 8123, ROOM = 16, ROOMS = 200, RATE = 50, LOCAL = process.argv.includes('--local'), SHOW = process.argv.includes('--open');
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.webp':'image/webp', '.wasm':'application/wasm', '.json':'application/json' };
 const OPEN = /^\/(index\.html|models\.html|manifest\.webmanifest|(js|css|lib|img|audio\/(?:radio|voice|parties|ambience|sfx))\/(?:[\w-]+\/)*[\w-][\w.-]*)$/, cache = new Map();
 const updates = LOCAL ? require('./updates.js')(ROOT) : null;

@@ -90,6 +90,24 @@ module.exports = function releases(root, request = fetch) {
     active=target; version=previous.version; previous=null; pending=null; last=0;
     if(old!==root) await fs.promises.rm(old,{recursive:true,force:true}).catch(()=>{});
   }
+  // Never accept an arbitrary URL, branch or client-provided revision.
+  // Keep a short-lived allowlist of builds from this repository's main history.
+  let history=[],historyAt=0;
+  const subject=commit=>{
+    const lines=(commit.commit?.message||'').split('\n').filter(Boolean);
+    return (/^Merge pull request /.test(lines[0]) ? lines[1] : lines[0])?.slice(0,140);
+  };
+  async function versions(){
+    if(!historyAt || Date.now()-historyAt>300000){
+      const commits=await (await get(api+'/commits?sha=main&per_page=50')).json();
+      if(!Array.isArray(commits))throw Error('Invalid history');
+      history=commits.filter(c=>sha.test(c.sha)).map(c=>({
+        sha:c.sha,title:subject(c)||c.sha.slice(0,7),date:c.commit?.committer?.date?.slice(0,10)||''
+      }));
+      historyAt=Date.now();
+    }
+    return history.filter(c=>c.sha!==version && c.sha!==pending);
+  }
   let pending, checking, installing=false, last=0;
   async function check() {
     const commit = await (await get(api+'/commits/main')).json();
@@ -105,9 +123,8 @@ module.exports = function releases(root, request = fetch) {
       if (same) version=next;
     }
     pending = version===next ? null : next;
-    const lines=(commit.commit?.message||'').split('\n').filter(Boolean);
-    title=(/^Merge pull request /.test(lines[0]) ? lines[1] : lines[0])?.slice(0,140);
-    if(pending && commit.commit && !/^Merge pull request /.test(lines[0])){
+    title=subject(commit);
+    if(pending && commit.commit && !/^Merge pull request /.test(commit.commit.message)){
       try {
         const prs=await (await get(api+'/commits/'+next+'/pulls')).json();
         title=prs.find(p=>p.merged_at && p.base.ref==='main')?.title?.slice(0,140)||title;
@@ -167,15 +184,21 @@ module.exports = function releases(root, request = fetch) {
         finally { installing=false; }
         return;
       }
+      if(q.method==='GET' && q.headers['x-history']==='main'){
+        try { return send(200,{versions:await versions()}); }
+        catch { return send(503,{error:'Could not load build history from GitHub.'}); }
+      }
       if (q.method==='GET') {
         if (Date.now()-last<15000) return send(200,summary());
         checking ||= check().finally(()=>{checking=null;});
         try { return send(200,await checking); }
         catch { return previous ? send(200,{rollback:previous.version||'bundled',offline:true}) : send(503,{error:'Could not reach GitHub. Try again later.'}); }
       }
-      if (q.method!=='POST' || checking || !pending || q.headers['x-version']!==pending) return send(409,{error:'Check for updates again.'});
+      const requested=q.headers['x-version'];
+      const listed=Date.now()-historyAt<=300000 && history.some(c=>c.sha===requested);
+      if (q.method!=='POST' || checking || !sha.test(requested||'') || requested===version || (requested!==pending && !listed)) return send(409,{error:'Check for updates again.'});
       installing=true;
-      try { await install(pending); send(200,{installed:version}); }
+      try { await install(requested); send(200,{installed:version}); }
       catch { send(503,{error:'Update failed. Your current build is still available.'}); }
       finally { installing=false; }
     }
