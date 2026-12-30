@@ -1,6 +1,7 @@
-/* lines.js — real alignments (OpenStreetMap) at 0.3 map scale: metro, PATCO, Regional Rail, trolleys, trackless trolleys, buses. x = east, z = south, City Hall = origin */
+/* lines.js — real alignments (OpenStreetMap) baked at 0.3, played at 1:2: metro, PATCO, Regional Rail, trolleys, trackless trolleys, buses. x = east, z = south, City Hall = origin */
 'use strict';
-const geoXZ = (lat, lon) => [(lon + 75.1636) * 111320 * Math.cos(39.9524 * Math.PI / 180) * .3, -(lat - 39.9524) * 110990 * .3];
+let assemblingLegacy = false;
+const geoXZ = (lat, lon) => CityScale.project(lat, lon, assemblingLegacy ? CityScale.legacy : CityScale.units);
 /* kind: metro | rail (Regional Rail) | tram (street trolley) | tless (trackless trolley) | bus */
 const RRC = { shell: '#c6cbd0', stripe: '#1f4f9e', wall: '#e4e6e4', seat: '#274a86', floor: '#4d525a', trim: '#aeb5bb' }, TRC = { shell: '#eef0ee', stripe: '#2f8f4e', wall: '#eceee9', seat: '#3a6f55', floor: '#4b4d50', trim: '#b9c0bd' }, BUC = { shell: '#f1f2f2', stripe: '#c8202f', wall: '#eceeed', seat: '#2f5fa8', floor: '#474b52', trim: '#c3c9cc' };
 const LMETA = {
@@ -34,7 +35,7 @@ const STN = {
   P: { '15th-16th & Locust': '15–16th & Locust', '12th-13th & Locust': '12–13th & Locust', '9th-10th & Locust': '9–10th & Locust', '8th & Market': '8th–Market', 'City Hall': 'City Hall (Camden)', 'Broadway': 'Broadway/Rand Center' },
   M: { '69th Street Transportation Center': '69th St Transit Center', 'Penfield': 'Penfield', 'Ardmore Junction': 'Ardmore Junction', 'Ardmore Avenue': 'Ardmore Avenue', 'Bryn Mawr': 'Bryn Mawr South', 'Stadium-Ithan Avenue': 'Stadium', 'Radnor': 'Radnor South', 'Gulph Mills': 'Gulph Mills', 'DeKalb Street': 'DeKalb Street', 'Bridgeport': 'Bridgeport', 'Norristown Transportation Center': 'Norristown Transit Center' }
 };
-const DS = 2;
+let DS = 2;
 const niceStop = (id, n) => { if (id === '104') n = n.replace('Chester Pike', 'West Chester Pike'); return n.replace('69th Street Transportation Center West Terminal', '69th St Transit Center').replace('Philadelphia 30th Street Station', '30th Street Station').replace('Norristown Transportation Center', 'Norristown Transit Center').replace(/ Avenue & /, ' & ').replace(/;.*$/, '').replace(/(\d+)(st|nd|rd|th) Street$/, '$1$2 St'); };
 /* K[i]: what the track stands on at each sample. 0 ground, 1 open cut, 2 tunnel, 3 bridge or viaduct, 4 low fill, 9 in the street */
 class Line {
@@ -160,8 +161,11 @@ function buildLines() {
 }
 /* transfers + walking links, computed once */
 function linkStops() {
-  const C = 100, M = new Map(), k = (x, z) => Math.floor(x / C) * 4096 + Math.floor(z / C); for (const a of STOPS) { a.xf = []; a.walk = []; const q = k(a.x, a.z); let c = M.get(q); if (!c) M.set(q, c = []); c.push(a); }
-  const link = (a, b) => { if (a.line === b.line || a.closed || b.closed) return; const d = Math.hypot(a.x - b.x, a.z - b.z); if (!a.curb && !b.curb && d < 52) { a.xf.push(b); b.xf.push(a); } else if (d < 95) { a.walk.push([b, d]); b.walk.push([a, d]); } };
+  // DS is the original 2-unit sample stride while assembling the old network.
+  // Rebuilding links after conversion must preserve the same catchment.
+  const factor=DS/2;
+  const C = 100*factor, M = new Map(), k = (x, z) => Math.floor(x / C) * 4096 + Math.floor(z / C); for (const a of STOPS) { a.xf = []; a.walk = []; const q = k(a.x, a.z); let c = M.get(q); if (!c) M.set(q, c = []); c.push(a); }
+  const link = (a, b) => { if (a.line === b.line || a.closed || b.closed) return; const d = Math.hypot(a.x - b.x, a.z - b.z); if (!a.curb && !b.curb && d < 52*factor) { a.xf.push(b); b.xf.push(a); } else if (d < 95*factor) { a.walk.push([b, d]); b.walk.push([a, d]); } };
   for (const a of STOPS) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const b of M.get(k(a.x + i * C, a.z + j * C)) || []) if (b.g > a.g) link(a, b);
   for (const a of STOPS) if (!a.curb) for (const [p, q, r, s] of XFER) if (a.line.id === p && a.name === q) { const b = LN[r] && LN[r].st.find(t => t.name === s); if (b && !a.xf.includes(b) && !a.closed && !b.closed) { a.xf.push(b); b.xf.push(a); } }
 }

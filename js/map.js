@@ -48,7 +48,7 @@ const MapV = {
   /* the point under (x,y) on the canvas stays put while the scale changes */
   zoom(f, x, y) { const c = this.c, w = c.width, h = c.height; x = x === undefined ? w / 2 : x; y = y === undefined ? h / 2 : y; const k = clamp(this.k * f, this.min, 9 * this.d), X = (x - w / 2) / this.k + this.x, Z = (y - h / 2) / this.k + this.z; this.k = k; this.x = X - (x - w / 2) / k; this.z = Z - (y - h / 2) / k; this.keep(); },
   /* the view never drifts off the region: far out it settles in the middle, close in it can reach every edge */
-  keep() { const f = (v, a, b, h) => a + h > b - h ? (a + b) / 2 : clamp(v, a + h, b - h); this.x = f(this.x, -7200, 5900, this.c.width / 2 / this.k * .9); this.z = f(this.z, -6600, 4300, this.c.height / 2 / this.k * .9); this.ask(); },
+  keep() { const f = (v, a, b, h) => a + h > b - h ? (a + b) / 2 : clamp(v, a + h, b - h); this.x = f(this.x, -7200*CityScale.factor, 5900*CityScale.factor, this.c.width / 2 / this.k * .9); this.z = f(this.z, -6600*CityScale.factor, 4300*CityScale.factor, this.c.height / 2 / this.k * .9); this.ask(); },
   ask() {
     const c = this.c;
     if (!c || this.q === c) return;
@@ -64,11 +64,11 @@ const MapV = {
     const c=this.c;if(!c||!c.isConnected)return;
     const d=this.d||1,w=Math.round(c.parentNode.clientWidth*d),h=Math.round(c.parentNode.clientHeight*d);
     if(w<2||h<2||w===c.width&&h===c.height)return;
-    c.width=w;c.height=h;this.min=Math.min(w/14000,h/11500)*1.05;
+    c.width=w;c.height=h;this.min=Math.min(w/14000,h/11500)*1.05/CityScale.factor;
     this.k=clamp(this.k,this.min,9*d);this.draw();
   },
   open() {
-    if (!this.S) this.build(); const c = this.c = $('mapc'), d = this.d = Math.min(2, devicePixelRatio || 1), W0 = c.parentNode; c.width = W0.clientWidth * d; c.height = W0.clientHeight * d; this.min = Math.min(c.width / 14000, c.height / 11500) * 1.05; if (!this.k) this.me(.32); this.k = clamp(this.k, this.min, 9 * d);
+    if (!this.S) this.build(); const c = this.c = $('mapc'), d = this.d = Math.min(2, devicePixelRatio || 1), W0 = c.parentNode; c.width = W0.clientWidth * d; c.height = W0.clientHeight * d; this.min = Math.min(c.width / 14000, c.height / 11500)/CityScale.factor * 1.05; if (!this.k) this.me(.32); this.k = clamp(this.k, this.min, 9 * d);
     const hb = UI.sel && HUBS.find(h => h.id === UI.sel); if (hb && UI.sel !== this.was) { const p = hb.pos || hb.st.line.pos(hb.st.s); this.x = p.x; this.z = p.z; this.k = Math.max(this.k, .7 * d); this.pick = { t: 'hub', o: hb, x: p.x, z: p.z }; } this.was = UI.sel;
     const bx = document.createElement('div'); bx.id = 'mapb'; bx.innerHTML = '<button data-a="in" aria-label="Zoom in">+</button><button data-a="out" aria-label="Zoom out">−</button><button data-a="me">Me</button><button data-a="all">All</button>'; W0.append(bx); bx.querySelectorAll('button').forEach(b => b.onclick = () => { const a = b.dataset.a; if (a === 'in') this.zoom(1.6); else if (a === 'out') this.zoom(1 / 1.6); else if (a === 'me') this.me(Math.max(1.1, this.k / d)); else this.whole(); });
     const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.width, (e.clientY - r.top) / r.height * c.height]; }, F = new Map(); let mv = 0, gap = 0, lastTap = null;
@@ -280,7 +280,7 @@ const MapV = {
         const a = X(x), b = Z(z), u = used.get(s); if (u && u.some(q => Math.hypot(q[0] - a, q[1] - b) < 330 * d)) continue; const zf = cl === 0 ? 12.5 : clamp(10 + K * 1.2, 10.5, 15); g.font = `600 ${zf * d}px ${FONT}`; const L = g.measureText(s).width / 2 + 4 * d; if (len * k < L * 1.7 || !fits(a, b, Math.abs(Math.cos(t)) * L + 7 * d, Math.abs(Math.sin(t)) * L + 7 * d)) continue; g.save(); g.translate(a, b); g.rotate(t); tx(g, s, 0, 0, zf * d, cl === 0 ? '#ffcf8f' : '#e6ebf2', 'center', 600, 1); g.restore(); n++; u ? u.push([a, b]) : used.set(s, [[a, b]]);
       }
     }
-    { const mi = [.05, .1, .25, .5, 1, 2, 5], L = m => m * 1609.34 * .3 * k, m = mi.filter(q => L(q) < 150 * d).pop() || .05, x = 14 * d, y = h - 16 * d; g.strokeStyle = '#fff'; g.lineWidth = 2 * d; g.beginPath(); g.moveTo(x, y - 5 * d); g.lineTo(x, y); g.lineTo(x + L(m), y); g.lineTo(x + L(m), y - 5 * d); g.stroke(); tx(g, m + (m === 1 ? ' mile' : ' miles'), x + 6 * d, y - 9 * d, 12 * d, '#fff', 'left', 600, 1); }
+    { const mi = [.05, .1, .25, .5, 1, 2, 5], L = m => m * CityScale.mile * k, m = mi.filter(q => L(q) < 150 * d).pop() || .05, x = 14 * d, y = h - 16 * d; g.strokeStyle = '#fff'; g.lineWidth = 2 * d; g.beginPath(); g.moveTo(x, y - 5 * d); g.lineTo(x, y); g.lineTo(x + L(m), y); g.lineTo(x + L(m), y - 5 * d); g.stroke(); tx(g, m + (m === 1 ? ' mile' : ' miles'), x + 6 * d, y - 9 * d, 12 * d, '#fff', 'left', 600, 1); }
   }
 };
 UI.map = () => MapV.open();

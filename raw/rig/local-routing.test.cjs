@@ -11,7 +11,7 @@ function setup(rows,solidAt=()=>false){
     clamp:(x,a=0,b=1)=>Math.max(a,Math.min(x,b)),tkey:(i,j)=>i*4096+j,
     fkey:(x,z)=>Math.floor(x/32)*8192+Math.floor(z/32)
   });
-  return vm.runInContext(city.slice(0,city.indexOf('const RS ='))+
+  return vm.runInContext(city.slice(0,city.indexOf('let RS ='))+
     'const _rv=V3();'+highway.split('\n').find(l=>l.startsWith('const oneWay ='))+
     source('district')+source('local-routing')+source('flow')+
     ';({roads:District.roads,Knit,oneWay,walkRoad,walkTurn,walkTarget,...LocalRouting})',ctx);

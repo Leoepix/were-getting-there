@@ -67,7 +67,7 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - stomach.js (after city-games.js): `Stomach`, fiber and constipation (`save.gut`, read it through `Stomach.gut()`), the remedies (`CURE`) and the pharmacies (`WHERE`; pick flat lots, the floor doesn't follow a slope). `KINDS` rates dishes by name, and an unknown dish counts as low fiber, so check new food with `Stomach.rate(name)`. Food given without a menu must call `Stomach.ate(name, heal)`. `Game.pace` scales walking speed. Run node --test raw/rig/stomach.test.cjs.
 - ui.js: `Inp.wants()` is the only rule for capturing the pointer. game.js, play.js, nav.js.
 
-World is 0.3 map scale in every direction including height, x east, z south, City Hall at the origin. Save key is `wgt` in localStorage; old saves must keep loading. New fields go in SAVE0_EXTRA.
+World is 0.5 map scale in every direction including height (legacy 0.3 during source assembly and baking), x east, z south, City Hall at the origin. Save key is `wgt` in localStorage; old saves must keep loading. New fields go in SAVE0_EXTRA.
 
 ## Baking (when roads, tracks, bridges or big places change)
 After rebuilding the original map, refresh the local street and building layer with [raw/rebuild/README.md](raw/rebuild/README.md). Never edit js/district-data.js or js/district-junctions.js by hand. Run the geometry and junction bakes together. StreetGPS uses directional street links for pins. Trip still handles transit. District in js/district.js loads after city.js and before map.js. Local roads have negative IDs, never use them as ROADS subscripts. Use District.near for local pavement and roadAt for the original scheduled traffic network. LocalRouting in js/local-routing.js handles ambient turns and short police detours. Keep the numbered transit routes stable. From raw/rebuild, run python verify.py network and then python report.py after changing the layer. Serve the repo over HTTP and open raw/rebuild/audit-map.html to inspect missing or isolated streets. The originalCity query skips the entire layer. Dev mode highlights it on the map.
@@ -160,3 +160,11 @@ Known and not done:
 - Work on a branch and open a pull request; see CONTRIBUTING.md.
 - Never commit photos of real people, reference photos, saves, logs or anything with personal details.
 - Don't build from Google Street View or Google Earth; their terms forbid it. Use OpenStreetMap tags, USGS 3DEP elevation and freely licensed references, and list sources in SOURCES.md.
+
+## Philadelphia architecture and scale
+
+Keep the original road IDs and indices through fixes. js/scale.js and js/metric-world.js convert the assembled world before play. Rebuild spatial indices including js/grade-clearance.js after conversion. CityScale.migrate handles legacy save coordinates. See docs/grade-clearance.md for the remaining approach issues.
+
+Run python raw/blender/build_regions.py with bpy installed to regenerate raw/blender/regions.blend, js/meshesRegions.js and img/brick-* from the region scripts and brick-apartment.glb. Edit the scripts to persist changes. Run python raw/rebuild/study.py /path/to/street-study with Shapely and the five numbered JS bakes to regenerate js/study-sites.js. The bakes are external inputs. Ground samples constrain terrain locally before road grading. Building rectangles are filtered candidates and may shift or be omitted to preserve clearance. Outside the five studies, js/architecture.js uses the district planner. The custom towers are simplified exterior models.
+
+Run node raw/rig/architecture.cjs http://localhost:8152/ with the full game running and Playwright installed to sample eight areas. These checks cover generated lots in the sampled areas only.

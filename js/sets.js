@@ -70,8 +70,29 @@ SETDEF.push({ n: '69th Street Terminal', ll: [39.9622, -75.2592], off: [-12, 3.2
       for (let i = 0; i < 9; i++) { const x = .4 + i * 1.05; g.bx(x, 11.2, -4, .09, 4.4, .09, '#4a4742'); g.rod(V3(x, 15.4, -4), V3(x, 11.4, -6), .05, '#4a4742'); } for (const y of [12.8, 14.2, 15.5]) g.box(4.6, y, -4, 8.6, .09, .09, '#4a4742'); g.base = null; S.sign(G, 'TERMINAL SQUARE', X - 4.6, P.lift(X, 24) + 14.3, F + 3.9, 8.2, 1.6, '#20242c', '#ffcf7a', { ry: Math.PI, glow: .8 }); }
   } });
 /* City Hall: four wings round an open courtyard, an archway through the middle of each side, slate-blue roofs, and William Penn on top */
-SETDEF.push({ n: 'City Hall', ll: [39.9524, -75.1636], ry: -.166, sc: [.97, 1, .97], w: 37, d: 37, vis: 6000, pave: [[0, 0, 48, 46, '#a9a296']], po: { check: 1 },
-  cols: [...[0, 1, 2, 3].flatMap(k => { const a = k * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); return [-1, 1].map(u => { const x = u * 10, z = 13; return [x * c + z * s, -x * s + z * c, k % 2 ? 4.8 : 8.2, k % 2 ? 8.2 : 4.8]; }); })],
+// Model units end at Penn's hat (57.9 + 4.6). The accessible deck wraps
+// the narrow pedestal above the dome, with human-sized rails and scopes.
+const HallScale = {
+  plan: .97 * CityScale.factor,
+  height: CityScale.metric ? 548 * .3048 * CityScale.units / 62.5 : 1,
+  cols() {
+    const f = this.plan, h = this.height, out = [];
+    for (let k = 0; k < 4; k++) {
+      const angle = k * Math.PI / 2, c = Math.cos(angle), s = Math.sin(angle);
+      const box = (x, z, w, d, base, top) => out.push([(x*c+z*s)*f, (z*c-x*s)*f, w*f, d*f, base*h, top*h, angle]);
+      for (const u of [-1, 1]) {
+        box(u*9.2, 12.8, 4.7, 4.5, -4, 12.6);
+        box(u*3.3, 13.4, 1.6, 5.2, -4, 14);
+        box(u*16, 16, 3.2, 3.2, -4, 14);
+        for (const x of [2.2, 4.6]) box(u*x, 18.9, .24, .24, 0, 5.4);
+      }
+      box(0, 13.4, 2, 5.2, 5.6, 14);
+    }
+    return out;
+  }
+};
+SETDEF.push({ n: 'City Hall', ll: [39.9524, -75.1636], ry: -.166, sc: [HallScale.plan, HallScale.height, HallScale.plan], w: 37 * CityScale.factor, d: 37 * CityScale.factor, vis: 6000, pave: [[0, 0, 48 * CityScale.factor, 46 * CityScale.factor, '#a9a296']], po: { check: 1 },
+  cols: CityScale.metric ? HallScale.cols() : [...[0, 1, 2, 3].flatMap(k => { const a = k * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); return [-1, 1].map(u => { const x = u * 10, z = 13; return [x * c + z * s, -x * s + z * c, k % 2 ? 4.8 : 8.2, k % 2 ? 8.2 : 4.8]; }); })],
   draw(g, G) {
     const S = Sights, c = '#cdc5b4', t = '#e4ddce', roof = '#4d5a70', dk = '#39424d', H = 12.6;
     for (let k = 0; k < 4; k++) {
@@ -228,7 +249,7 @@ SETDEF.push({ n: 'Norristown Transit Center', ll: [40.1128, -75.3447], off: [4, 
     Sets.canopy(g, -17, 12, 4, -13, 4.4, '#8f9ba1', '#5d6a70', 7); for (let i = 0; i < 5; i++) Sets.bench(g, -14 + i * 5, -13); for (let i = 0; i < 4; i++) Sets.lamp(g, -16 + i * 9, -17.4);
   } });
 /* Dilworth Park: one of the leaning glass wedges over the stairs to the trains */
-SETDEF.push({ n: 'Dilworth Park', ll: [39.9524, -75.1636], off: [-20.6, -18], ry: -.166, w: 8, d: 16, cols: [[-1.7, 0, .15, 5], [1.7, 0, .15, 5], [0, -5, 1.7, .15]], trees: [[0, 0, 8]],
+SETDEF.push({ n: 'Dilworth Park', ll: [39.9524, -75.1636], off: [-20.6 * CityScale.factor, -18 * CityScale.factor], ry: -.166, w: 8, d: 16, cols: [[-1.7, 0, .15, 5], [1.7, 0, .15, 5], [0, -5, 1.7, .15]], trees: [[0, 0, 8]],
   draw(g, G) {
     const m = '#dfe5e8', q = '#9fc0cf', h = z => 1.2 + (z + 5) / 10 * 4.2; for (let i = 0; i < 6; i++) { const a = -5 + i * 10 / 6, b = a + 10 / 6; for (const s of [-1, 1]) { g.quad([s * 1.7, 0, a], [s * 1.7, 0, b], [s * 1.7, h(b), b], [s * 1.7, h(a), a], q); g.quad([s * 1.7, h(a), a], [s * 1.7, h(b), b], [s * 1.7, 0, b], [s * 1.7, 0, a], q); g.rod(V3(s * 1.7, 0, b), V3(s * 1.7, h(b), b), .06, m); } g.quad([-1.7, h(a), a], [-1.7, h(b), b], [1.7, h(b), b], [1.7, h(a), a], q); g.quad([1.7, h(a), a], [1.7, h(b), b], [-1.7, h(b), b], [-1.7, h(a), a], q); g.rod(V3(-1.7, h(b), b), V3(1.7, h(b), b), .07, m); }
     for (const s of [-1, 1]) g.rod(V3(s * 1.7, h(-5), -5), V3(s * 1.7, h(5), 5), .1, m); for (let i = 0; i < 6; i++) g.box(0, .02 + .01 * i, 4 - i * .7, 3, .05, .5, i % 2 ? '#4a4f54' : '#6b7176'); Sights.sign(G, 'CITY HALL STATION', 0, 5.7, 5.05, 3.3, .5, '#1b2a44', '#fff', { glow: .6 });

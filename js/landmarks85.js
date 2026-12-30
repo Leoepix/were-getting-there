@@ -5,7 +5,7 @@ const PIE = Math.PI, FULL85 = () => { const S = Game.save; S.ice = Game.maxIce()
 const INN = {
   /* ================= City Hall ================= */
   cityhall: {
-    n: 'City Hall', hood: 'Center City', hi: 'Nearly 700 rooms. You can see four of them.', aim: 'find the <b>tower elevator</b> and go up.', at: P0 => L2W({ x: 0, z: 0, ry: -.166 }, 0, -21.6), ry: -.166 + PIE, sky: 1.45, hue: '#ffeccc',
+    n: 'City Hall', hood: 'Center City', hi: 'Nearly 700 rooms. You can see four of them.', aim: 'find the <b>tower elevator</b> and go up.', at: P0 => L2W({ x: 0, z: 0, ry: -.166 }, 0, CityScale.metric ? -19.2 * HallScale.plan : -21.6), ry: -.166 + PIE, sky: 1.45, hue: '#ffeccc',
     build(B) {
       const g = B.g, w = '#d9ceb6', mah = '#5b2f1e'; B.shell(-6, 6, -26, 6.4, w, { dado: '#b9a888', trim: '#f0e8d4', top: '#efe6d2' }); B.floor(-6, -26, 6, 0, 0, '#e4dcc8', ['#8a3f34', 1]);
       for (const z of [-4, -9, -14, -19]) for (const e of [-1, 1]) { B.col(e * 4.6, z, 6.3, 0, 6.4); g.box(e * 5.9, 3.4, z - 2.5, .06, 3, 1.4, '#e8d8a8', { glow: .25 }); } for (const z of [-6.5, -16.5]) { B.m('i_chandelier', 0, 5.2, z); B.light(0, 4.4, z, 46); } B.light(0, 4, -23.5, 30);

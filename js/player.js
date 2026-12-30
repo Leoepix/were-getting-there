@@ -18,7 +18,20 @@ const Me = {
     const w = LOOKS[Game.save.look || 0] || LOOKS[0], W1 = { ...w, h: 1, long: true, shorts: false };
     const g = fuse(personParts(W1, false), { limb: 1, shared: false }); this.rest = { p: g.attributes.position.array.slice(), n: g.attributes.normal.array.slice(), l: g.attributes.limb.array };
     if (this.G) { this.G.removeFromParent(); this.m.geometry.dispose(); }
-    this.m = new T3.Mesh(g, MAT.soft); this.m.castShadow = this.m.receiveShadow = true; this.m.frustumCulled = false; this.G = new T3.Group(); this.G.rotation.order = 'YXZ'; this.G.add(this.m); this.yaw = Game.P.yaw + Math.PI; this.look = Game.save.look; this.tint(w);
+    this.m = new T3.Mesh(g, MAT.soft); this.m.castShadow = this.m.receiveShadow = true; this.m.frustumCulled = false; this.G = new T3.Group(); this.G.rotation.order = 'YXZ'; this.G.add(this.m);
+    // Keep the shared limb rig in model space. Measure each outfit once, before animation.
+    this.sole = 0;
+    if (typeof CityScale !== 'undefined' && CityScale.metric) {
+      const pos = this.rest.p;
+      let low = Infinity, high = -Infinity;
+      for (let i = 1; i < pos.length; i += 3) {
+        low = Math.min(low, pos[i]);
+        high = Math.max(high, pos[i]);
+      }
+      this.m.scale.setScalar(CityScale.height / (high - low));
+      this.m.position.y = this.sole = -low * this.m.scale.y;
+    }
+    this.yaw = Game.P.yaw + Math.PI; this.look = Game.save.look; this.tint(w);
   },
   /* the sleeves and hands you see in first person match the outfit */
   tint(w) {
@@ -41,9 +54,11 @@ const Me = {
   reach(y, z, a, b, dir) { const D = clamp(Math.hypot(y, z), Math.abs(a - b) + .02, a + b - .004), f = Math.PI - Math.acos(clamp((a * a + b * b - D * D) / (2 * a * b), -1, 1)), r = Math.atan2(z, -y) + dir * Math.acos(clamp((a * a + D * D - b * b) / (2 * a * D), -1, 1)); return [-r, dir * f]; },
   /* seated: hip at a point, leaning by some angle, feet and hands on given points (y up, z forward) */
   seat(hip, lean, feet, hands, head) {
-    const c = Math.cos(lean), s = Math.sin(lean), loc = p => { const y = p[0] - hip[0], z = p[1] - hip[1]; return [y * c + z * s, -y * s + z * c]; }, q = { hp: [], kn: [], sh: [], el: [], head: head === undefined ? -lean * .8 : head, out: [.12, .12] };
+    // Seat targets are in vehicle meters. Solve in local joint coordinates.
+    const scale = this.m.scale.y;
+    const c = Math.cos(lean), s = Math.sin(lean), loc = p => { const y = (p[0] - hip[0]) / scale, z = (p[1] - hip[1]) / scale; return [y * c + z * s, -y * s + z * c]; }, q = { hp: [], kn: [], sh: [], el: [], head: head === undefined ? -lean * .8 : head, out: [.12, .12] };
     for (let i = 0; i < 2; i++) { const f = loc(feet[i]), h = loc(hands[i]), a = this.reach(f[0], f[1], this.L1, this.L2, 1), b = this.reach(h[0] - (JOINT.sh - JOINT.hip), h[1], this.A1, this.A2, -1); q.hp[i] = a[0]; q.kn[i] = a[1]; q.sh[i] = b[0]; q.el[i] = b[1]; }
-    this.pose(q); this.m.rotation.x = lean; this.m.position.set(0, hip[0] - JOINT.hip * c, hip[1] - JOINT.hip * s);
+    this.pose(q); this.m.rotation.x = lean; this.m.position.set(0, hip[0] - JOINT.hip * scale * c, hip[1] - JOINT.hip * scale * s);
   },
   /* is the player character on screen this frame? */
   third() { const G = Game; return !!G.save.chase && !G.cam && !G.ads && (G.playing() || UI.open) && G.space && G.mode !== 'mini' && G.mode !== 'title' && G.mode !== 'end' && !(Cab.on && G.mode === 'train' && G.T) && !Dev.fly; },
@@ -70,7 +85,7 @@ const Me = {
     this.G.position.set(P.x, P.y, P.z); this.G.rotation.set(0, this.yaw, 0, 'YXZ'); const t = P.bob, q = { hp: [], kn: [], sh: [], el: [], out: [.05, .05], head: 0 }, br = Math.sin(U.time.value * 1.8) * .02, run = clamp((sp - 5.5) / 3);
     for (let i = 0; i < 2; i++) { const s = i ? -1 : 1; if (air) { q.hp[i] = -(i ? .75 : .15); q.kn[i] = i ? 1.1 : .5; q.sh[i] = -.5; q.el[i] = -.9; q.out[i] = .5; } else { q.hp[i] = -Math.sin(t) * s * .52 * A * dirn - run * .15 * A; q.kn[i] = Math.max(0, Math.cos(t) * s * dirn) * (1.05 + run * .5) * A + .04; q.sh[i] = Math.sin(t) * s * (.5 + run * .25) * A + br; q.el[i] = -(.18 + (.4 + run * .7) * A); } }
     if (G.blk) { q.sh = [-1.35, -1.35]; q.el = [-1.1, -1.1]; } else if (GUN[G.arms()[G.wpn]] && (G.wd > 0 || fight)) { q.sh = [-1.35 - P.pitch, -1.4 - P.pitch]; q.el = [-.5, -.08]; } else if (atk > 0) { const k = 1 - atk; q.sh[1] = k < .35 ? lerp(0, -2.7, k / .35) : lerp(-2.7, -.5, (k - .35) / .65); q.el[1] = k < .35 ? -1.2 : -.25; q.out[1] = .1; } else if (fight) { q.sh = [-.7, -.9]; q.el = [-1.4, -1.3]; }
-    if (Eat.m) { q.sh[1] = -1.1; q.el[1] = -1.75; } this.pose(q); this.m.rotation.x = air ? .06 : run * .16; this.m.position.set(0, (air ? 0 : Math.abs(Math.cos(t)) * .028 * A - .014 * A), 0); return true;
+    if (Eat.m) { q.sh[1] = -1.1; q.el[1] = -1.75; } this.pose(q); this.m.rotation.x = air ? .06 : run * .16; this.m.position.set(0, this.sole + (air ? 0 : Math.abs(Math.cos(t)) * .028 * A - .014 * A), 0); return true;
   },
   /* pull the camera back behind the shoulder, stopping at walls */
   camera(dt) {
