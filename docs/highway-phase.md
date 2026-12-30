@@ -55,6 +55,8 @@ Every street or ramp that runs below a highway gets an open underpass. `python3 
 
 `python3 raw/rebuild/bridges.py` gives every street bridge its street's real width, sidewalks and parapets. `RoadSurface` lifts the street's own paint onto the deck and leaves nothing of it below. `VIADUCTS` and `CLOSED` in under.py hold the two places set by hand: I-95 by the Franklin Bridge stands on columns, and N 5th Street stays at ground level there because PATCO's tunnel roof lies just below it.
 
+Where a deck meets its street, [approach.py](../raw/rebuild/approach.py) (called by bridges.py) carries the road's grade on into the 4 m terrain and bridges.py writes it as `lift`, separate from the `h` of under.py, so it can be run again and again. The squares across the deck's end still slope into the underpass, so an approach slab of 6 m or more (a `ride` record with 17 fields) covers them: asphalt, sidewalks, walls and an abutment. `RoadSurface` cuts the street's pavement along the slab and lays its paint on top. `flat` lists the embankment ribbons this replaces. Ends that go on as a highway, or that were fitted by hand, are left alone.
+
 Test on foot: `node raw/rig/under.cjs 14` walks every 14th crossing and all covered stretches. `ONLY='<street name>'` limits it to one street.
 
 ## Verification
