@@ -169,6 +169,15 @@ const Suburbs=(()=>{
    if(t.marks.line.length)c.marks={...c.marks,line:(c.marks?.line||[]).concat(t.marks.line)}
   }
  }
+ /* Either side of the line may be lowered for a road (raw/rebuild/under.py,
+    map/highway). The edge two tiles share follows, or the ground tears open. */
+ function meet(tiles){
+  const T=Survey.data.tiles;
+  for(const id in tiles)for(const [d,side] of [[-4096,0],[4096,1],[-1,2],[1,3]]){
+   const t=T[id],c=T[+id+d],s=side;if(!t?.h||!c?.h||!t.suburb===!c.suburb)continue;
+   for(let k=0;k<33;k++){const e=s=>s===0?k*33:s===1?k*33+32:s===2?k:32*33+k;t.h[e(s)]=c.h[e(s^1)]=Math.min(t.h[e(s)],c.h[e(s^1)])}
+  }
+ }
  function drop(name,uses){
   const p=resident.get(name);if(!p)return;resident.delete(name);
   for(let i=0;i<p.uses.length;i+=2)delete uses[p.uses[i]];
@@ -237,5 +246,5 @@ const Suburbs=(()=>{
   const p=pageAt(Math.floor(x/128),Math.floor(z/128));if(!p)return false;
   return p.areas.some(o=>o.big&&o.box[0]<x&&o.box[2]>x&&o.box[1]<z&&o.box[3]>z&&inside(o.rings,x,z))
  }
- return {load,page,merge,drop,ground,look,beyond,open,wet,has:n=>has.has(n),covers:(i,j)=>has.has((i>>3)+'_'+(j>>3)),name:id=>names[+id.slice(1)]||'',resident,get index(){return index},get names(){return names}}
+ return {load,page,merge,meet,drop,ground,look,beyond,open,wet,has:n=>has.has(n),covers:(i,j)=>has.has((i>>3)+'_'+(j>>3)),name:id=>names[+id.slice(1)]||'',resident,get index(){return index},get names(){return names}}
 })();

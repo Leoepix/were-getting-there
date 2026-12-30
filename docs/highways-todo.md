@@ -15,24 +15,18 @@ Push to `dox-branch-map-rebuild` only. Not `main`, no pull requests, no force pu
 
 ## 1. City spots with a known cause
 
-| Place | What is wrong | Cause |
-| --- | --- | --- |
-| E Cheltenham Ave at Rowland Ave, (4327, -10618), and on to (4377, -10540) | Ribbon ends in the air over a pit 4 to 8 m deep, broken centre lines, loose parapets | `under.py` dug it by mistake. Cheltenham, Rowland and Crescentville all meet at one level here; nothing passes below |
-| City Ave at I-76 by the Falls bridges, (-3770, -6443); pit spans about x -3960 to -3660, z -6540 to -6260 | Cliffs and pillars of earth 15 to 20 m high, decks that end in the air | The same mistake, made worse by three levels in a chain. The survey shows the ramps and City Ave lying on the hillside; only I-76 and a ramp near (-3727, -6436) are bridges |
-| Walt Whitman Bridge at the city limit, (2900, 5230), x 2832 to 2944, z 5200 to 5256 | A water-coloured cliff 50 m high under the bridge | The air survey stored the bridge deck (y 52.5) as ground. `under.py` clears that under city deck pieces but not under pieces marked `span`, which start at x 2896 |
+Cheltenham at Rowland, City Ave at I-76 and the Walt Whitman Bridge are done. What was wrong: `under.py` took any street that runs downhill, a highway's own centre line, or the land under a street's own bridge for something that passes below. It now refuses those (`sinks`, `itself`, `rides`), and treats a survey height near deck level over tidal water as the deck, not land.
 
-**Fix that was started.** A small script, run after `under.py` and before `bridges.py`, that works in one box per place and edits `map/under/U_V.bin`:
-- Put every 4 m grid point in the box back to the survey height, which means dropping its entry from `h`.
-- Where a point lies within 6 m of a deck or `span` ribbon and the survey height is within 2 m of that deck, the survey saw the deck, not the land. Fill those points in from their neighbours (solve for a smooth surface with the points around them fixed). Leave out the last 9 m where a deck joins a road: that is the real bank.
-- Where a `road` or `fill` ribbon runs lower than the point, cap the point 8 cm below the ribbon.
-- Remove the ribbon pieces from `open` that stand less than 2.5 m above the restored ground, so they are embankments again.
-- Then run `python3 raw/rebuild/bridges.py`, which drops their `ride` records.
+**Do not take a whole new run of `under.py`.** It changes about 32,000 points and disturbs roads that were fine (Roosevelt at Broad flickers, the Betsy Ross Bridge gets earth back). Rebuild in a copy of the repository, then bring over one place at a time and look at it: `python3 raw/rebuild/patch.py REBUILT_ROOT x,z,r ...`.
 
-Boxes used, [x0, z0, x1, z1]: (4280, -10644, 4440, -10500), (-3964, -6560, -3660, -6250), (2820, 5180, 2944, 5272).
+Still to bring over or look at, by size of the pit: (-2548, -6036), (-2396, -4656), (232, -7532), (-1808, -1292), (1244, -7464), (-1632, -6580), (-2804, 1000), (-2628, -6612), (-1900, -6428), (-2660, -2540).
 
-A first run gave sensible heights by the numbers: 50 and 203 embankment pieces closed, 295 points under the Walt Whitman Bridge replaced. It was **never looked at in the game** and is not pushed. It left ground 0.2 to 0.3 m above the road at five pieces near (-3710, -6434) and (-3732, -6424): the cap has to use the lowest road within 6 m, not only within 4.6 m. That run also changed `map/under/-5_0.bin`, which has nothing to do with these places; find out why before pushing.
+**A barrier across the road where a ramp leaves.** Walking City Ave stops at (-3801, -6371), (-3772, -6444) and (-4003, -6251): the ramp's edge runs on across the street's lanes.
 
-**Look for more of the first kind.** The same false pits probably exist elsewhere. Sign: pieces listed in `open` whose ribbon is within 0.5 m of the *survey* height, where every street nearby shares a junction node with the road instead of crossing it. Better still, make `under.py` refuse them, but it needs survey downloads that are not in the repo.
+**Heights that were plain wrong.** `raw/rebuild/resurvey.py SCRATCH` lists roads that sag away from the height the survey saw at the same spot, and with `--write x,z,r` corrects them. Done: Girard at Belmont (Belmont now has its deck over the Main Line), I-676 from 5th to 7th, the I-95 ramp at Broad. Not done, because the half past the city line has to rise with them:
+- Ben Franklin Bridge, x 2495 to 2561: the road lies on the river, and so does the New Jersey half.
+- I-76 across from Manayunk, (-5250, -7920) to (-4929, -7680): stands on a viaduct at 18 to 29 m, drawn at 10 to 15 m.
+- I-95 by the airport, (-8536, 8440): 0.7 m, should be 11 m. Left to whoever builds the airport.
 
 ## 2. Other city spots from the scan
 
@@ -100,7 +94,7 @@ Serve with `python3 play.py` (port 8172).
 - Pictures: `node raw/rig/suburb-shots.cjs OUT name=x,z,height,heading,pitch`. Fog hides an interchange from above; fix `W.scene.fog.density` at about .0007 for these.
 
 ## Traps
-- **Script order:** `grade.py`, `markings.py`, `under.py`, any fix to its pits, `bridges.py`. A new run of `under.py` brings the pits back.
+- **Script order:** `grade.py`, `markings.py`, `under.py`, any fix to its pits, `bridges.py`. See above before taking a new run of `under.py`.
 - **`map/*.bin` files can't be merged by git.** Take one side whole or rerun the script.
 - **Keep as they are:** the records in x -1700 to -1370, z -650 to 150 (I-76 by 30th Street, drawn by `js/station-roads.js`) and x 1290 to 1470, z -400 to -240 (Franklin Bridge plaza).
 - **`js/suburb-rail.js` changes the ground after** `map/highway` does: it raises banks under track and lowers roads under rail bridges.

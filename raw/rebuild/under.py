@@ -24,7 +24,8 @@ ROOM=4.75;SLOPE=.06
 VIADUCTS=[(1860,-335,1985,95)]
 # N 5th Street at the Franklin Bridge plaza: PATCO's roof lies just below the
 # old ground, so the street stays on top there and crosses the ramps level.
-CLOSED=[(1300,-412,1444,-252)]
+# Girard at Belmont is a level crossing of streets on a deck over the railway.
+CLOSED=[(1300,-412,1444,-252),(-4205,-2350,-4090,-2262)]
 inbox=lambda B,x,z:any(a<=x<=c and b<=z<=d for a,b,c,d in B)
 def ballast():
  """Grid points that carry a railway on the ground beside such a viaduct."""
@@ -69,13 +70,16 @@ class Land:
   if s.at(a,b) is None:return False
   k=i,j
   if k not in s.water:
-   v=s.pages[i//8,j//8].get(str(i*4096+j));P=[sh.make_valid(sh.Polygon(q[0],q[1:])) for q in(v.get('water') or []) if q and len(q[0])>2];s.water[k]=sh.union_all(P) if P else None
+   v=s.pages[i//8,j//8].get(str(i*4096+j));P=[sh.make_valid(sh.Polygon(q[0],q[1:])) for q in(v.get('water') or []) if q and len(q[0])>2];s.water[k]=sh.buffer(sh.union_all(P),.6) if P else None
   return s.water[k] is not None and bool(sh.contains_xy(s.water[k],a*4,b*4))
  def y(s,x,z):
   u,v=x/4,z/4;a,b=math.floor(u),math.floor(v);u-=a;v-=b
   q=[s.at(a,b),s.at(a+1,b),s.at(a,b+1),s.at(a+1,b+1)]
   if None in q:return None
   return q[0]*(1-u-v)+q[1]*u+q[2]*v if u+v<=1 else q[3]*(u+v-1)+q[1]*(1-v)+q[2]*(1-u)
+ def was(s,x,z):
+  """The height before any of this."""
+  new,s.new=s.new,{};y=s.y(x,z);s.new=new;return y
  def lower(s,a,b,y):
   h=s.at(a,b)
   if (a,b) in s.keep:return
@@ -116,7 +120,7 @@ def main(scratch):
  L=Land();R=[]
  for k in json.load(open(root/'map/transit/index.json')):
   for t in unpack(root/f'map/transit/{k}.bin').values():
-   R+=[s for s in t['way'] if s[3] and len(s)>8 and s[7]!='span']
+   R+=[s if s[7]!='span' else s[:7]+['']+s[8:] for s in t['way'] if s[3] and len(s)>8]
  raised=set()
  for i,s in enumerate(R):
   if s[7] and s[5].startswith('motorway') and inbox(VIADUCTS,(s[0][0]+s[1][0])/2,(s[0][2]+s[1][2])/2):s[7]='';raised.add(i)
@@ -183,6 +187,19 @@ def main(scratch):
  m=len(grid);sol=splu((coo_matrix((V,(I,J)),shape=(m,m))+coo_matrix((diag,(range(m),range(m))),shape=(m,m))).tocsc()).solve(rhs)
  # Tidal water goes on below a bridge at the depth it has beside it.
  low=sum(bool(L.lower(*c,-1.3 if sol[k]<3 and L.wet(*c) else float(max(.3,sol[k])))) for c,k in idx.items())
+ # Beside a long river bridge the air survey drew the deck itself as land.
+ wide_=0
+ for i in range(n):
+  if not deck[i] or min(ya[i],yb[i])<20:continue
+  # A tidal river, not a creek in its valley.
+  c=(A[i]+B[i])/2;d=B[i]-A[i];d=np.array([-d[1],d[0]])/(np.hypot(*d) or 1)*60
+  if not all((h:=L.y(*(c+d*s)))is None or h<0 for s in(1,-1)):continue
+  x,z,X,Z=quad[i].buffer(26).bounds
+  for a in range(math.ceil(x/4),math.floor(X/4)+1):
+   for b in range(math.ceil(z/4),math.floor(Z/4)+1):
+    h=L.tile(a//32,b//32)
+    if h is not None and h[a%32+33*(b%32)]/100>min(ya[i],yb[i])-8 and L.wet(a,b):L.lower(a,b,-1.3);wide_+=1
+ print('deck drawn as land over water:',wide_)
  print('under decks:',m,'points,',low,'lowered,',len(pin),'seen by the survey',flush=True)
  # ---- 2. streets
  cls={}
@@ -190,12 +207,23 @@ def main(scratch):
   for t in unpack(p).values():
    for s in t['s']:cls[s[2]]=s[0]
  WIDE=[14,14,12,9,6.8,4.5];wide=sh.STRtree(quad);openset=set(raised);count=0;shallow=[]
- def through(P,half,above,cap,margin=2.6):
+ def rides(P):
+  """Where the street is on its own bridge: the land there is not its level."""
+  on=np.zeros(len(P),bool);l=sh.LineString(P)
+  for i in tree.query(l,predicate='intersects'):
+   if not deck[i] or R[i][5] in('motorway','motorway_link'):continue
+   k=np.flatnonzero(sh.contains_xy(sh.buffer(quad[i],1.5),P[:,0],P[:,1]))
+   if not len(k):continue
+   c=k[len(k)//2];v=P[min(len(P)-1,c+2)]-P[max(0,c-2)];e=B[i]-A[i]
+   if abs(v@e)>.9*math.hypot(*v)*math.hypot(*e):on[k]=True
+  return on
+ def through(P,half,above,cap,on,margin=2.6):
   """P: points every metre [x,z]; above: mask under a road; cap: highest allowed."""
   y=np.array([v if (v:=L.y(*p)) is not None else np.nan for p in P])
   if np.isnan(y).all():return None
   y=np.where(np.isnan(y),np.nanmedian(y),y);s=np.arange(len(P));k=np.abs(s[:,None]-s[None])*SLOPE
-  goal=np.minimum(y,cap);g=(goal[None]+k).min(1)
+  # Room below the deck, eased in at 6%. The land itself may be steeper.
+  g=np.minimum((np.minimum(cap,1e6)[None]+k).min(1),(np.where(on,1e6,y)[None]+k*2.7).min(1))
   d=np.where(above[None],np.abs(s[:,None]-s[None]),1e9).min(1);w=np.clip((38-d)/22,0,1);w=w*w*(3-2*w)
   g=np.minimum(y-(y-g)*w,y);return y,g,w
  def carve(P,g,half,w,margin):
@@ -229,17 +257,29 @@ def main(scratch):
  jobs=[]
  hit=wide.query([sh.LineString(p) for _,p in lines],predicate='intersects');by=defaultdict(list)
  for q,i in zip(*hit):by[int(q)].append(int(i))
+ # The City's own centrelines of an expressway or ramp, some filed under
+ # CITY BOUNDARY, are the highway. Nothing passes below it along them.
+ def itself(q,over):
+  if name[lines[q][0]]=='CITY BOUNDARY':return True
+  m=sh.get_coordinates(sh.LineString(lines[q][1]).segmentize(4));c=(m[1:]+m[:-1])/2;v=np.diff(m,axis=0);w=np.hypot(*v.T);on=np.zeros(len(c),bool)
+  for i in over:
+   if not R[i][5].startswith('motorway'):continue
+   d=B[i]-A[i];on|=sh.contains_xy(quad[i],c[:,0],c[:,1])&(np.abs(v@d)>.94*w*math.hypot(*d))
+  return w[on].sum()>.5*w.sum()
+ name={r[0]:r[1] for r in net};own_lines=0
  for q,over in by.items():
-  f,p=lines[q];before=reach(q,0,70)[::-1];after=reach(q,-1,70)
+  f,p=lines[q]
+  if itself(q,over):own_lines+=1;continue
+  before=reach(q,0,70)[::-1];after=reach(q,-1,70)
   full=sh.LineString([*map(tuple,before),*map(tuple,p),*map(tuple,after)]);P=sh.get_coordinates(sh.line_interpolate_point(full,np.arange(0,full.length,1.)))
   if len(P)<4:continue
   half=WIDE[min(5,cls.get(f,5))]/2;cand=set(map(int,wide.query(full,predicate='intersects')));jobs.append((f,P,half,cand))
- def crossing(P,half,cand,extra=()):
+ def crossing(P,half,cand,on):
   cap=np.full(len(P),1e9);mask=np.zeros(len(P),bool);who=[]
   if not cand:return cap,mask,who
   base=np.array([v if (v:=L.y(*p)) is not None else np.nan for p in P])
   if np.isnan(base).all():return cap,mask,who
-  s=np.arange(len(P));env=np.nanmin(np.where(np.isnan(base),np.inf,base)[None]+np.abs(s[:,None]-s[None])*SLOPE,1)
+  roofed=None;s=np.arange(len(P));env=np.nanmin(np.where(np.isnan(base)|on,1e6,base)[None]+np.abs(s[:,None]-s[None])*.1,1)
   for i in cand:
    q=sh.buffer(quad[i],half*.8);m=sh.contains_xy(q,P[:,0],P[:,1])
    if not m.any():continue
@@ -250,20 +290,38 @@ def main(scratch):
     if abs(v@e)>.9*math.hypot(*v)*math.hypot(*e):continue
    # Level with the street: a junction, not a crossing.
    if h-env[k].min()<3.3:continue
+   # Nor does a street pass below that only runs downhill from here.
+   if not deck[i] and i not in raised:
+    if roofed is None:
+     roofed=np.zeros(len(P),bool)
+     for q in cand:roofed|=sh.contains_xy(sh.buffer(quad[q],half*.8+3),P[:,0],P[:,1])
+    if not sinks(P,k,h,roofed):refused[i]=f;continue
    mask|=m;cap[m]=np.minimum(cap[m],h-(.51+ROOM-.35 if True else 0));who.append(i)
   return cap,mask,who
+ refused={}
+ def sinks(P,k,h,roofed):
+  """A street that passes below an embankment is well below it on both sides,
+  in the first 36 m of open land."""
+  low=[]
+  for q in(range(k[0]-1,-1,-1),range(k[-1]+1,len(P))):
+   v=[y for c in [c for c in q if not roofed[c]][:36] if (y:=L.was(*P[c])) is not None]
+   if len(v)>8:low.append(h-min(v))
+  return bool(low) and max(low)>=3 and min(low)>=1.8
  for f,P,half,cand in jobs:
-  cap,mask,who=crossing(P,half,cand)
+  on=rides(P);cap,mask,who=crossing(P,half,cand,on)
   if not who or all(own[i] for i in who):continue
-  v=through(P,half,mask,cap)
+  v=through(P,half,mask,cap,on)
   if v is None:continue
   y,g,w=v;count+=1;carve(P,g,half,w,2.6)
   strip=sh.LineString(P).buffer(half+2.4)
   for i in wide.query(strip,predicate='intersects'):
-   if deck[i] or own[i]:continue
+   if deck[i] or own[i] or i in refused:continue
    k=np.hypot(*(P-(A[i]+B[i])/2).T).argmin()
    if level(i,P[k])-g[k]>3.2:openset.add(int(i))
+ print('highway centrelines left out:',own_lines)
  print('streets through:',count,'embankment pieces opened:',len(openset),flush=True)
+ print('left as embankment, no street below:',len(set(refused)-openset),flush=True)
+ json.dump([[*map(float,(A[i]+B[i])/2),R[i][5],int(f),int(i in openset)] for i,f in refused.items()],open(scratch/'refused.json','w'))
  # ---- 3. roads below roads
  a,b=tree.query(quad,predicate='intersects');n3=0
  mid=(A+B)/2;ym=(ya+yb)/2
