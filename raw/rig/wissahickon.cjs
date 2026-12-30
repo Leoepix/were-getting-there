@@ -18,7 +18,7 @@ const {chromium}=require('playwright'),[what='drive',part=0,of=1]=process.argv.s
    const D=Wild.data,ray=new T3.Raycaster(),down=new T3.Vector3(0,-1,0);
    // keep the ground loaded round the walker, and wait for what is solid there
    let last=[1e9,1e9];const load=async()=>{if(Math.hypot(P.x-last[0],P.z-last[1])<30)return;last=[P.x,P.z];await Geography.near(P.x,P.z);Rebuild.streamTest?.(P);for(let k=0;k<400;k++){Parks.update(P,true);if(k>3&&Parks.idle())break;if(k%40===39)await tick()}out.worst=Math.max(out.worst,Parks.stats.worst)};
-   const put=(x,z)=>{P.x=x;P.z=z;P.y=Parks.floor(x,z,Rebuild.surface(x,z)+.4)??Rebuild.surface(x,z)};
+   const put=(x,z)=>{P.x=x;P.z=z;let y=Rebuild.surface(x,z);for(let k=0;k<4;k++)y=Parks.floor(x,z,y+.3)??y;P.y=y};
    const come=async q=>{await Geography.near(...q);await Rebuild.start(0,['t',q[0],q[1],0,0]);last=[1e9,1e9];await load();put(...q)};
    async function walk(l,name){
     await come(l[0]);out.lines++;

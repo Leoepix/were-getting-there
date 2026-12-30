@@ -37,7 +37,7 @@ Keep these when merging:
 ## Known
 
 - Forbidden Drive can be walked end to end both ways. Beside Valley Green Inn, from (-4679,-11525) to (-4787,-11697), it is Valley Green Road, a paved city street.
-- Spots that stop the player: the bridge ends at (-3666,-6943) and (-4088,-10458), and trails at (-4413,-12068), (-5836,-14504), (-4559,-11491) and (-2873,-8713). About 14 km of the 115 km of trails were walked.
+- The few trail spots that still stop the player are in [trees-handover.md](trees-handover.md).
 - The creek can be walked on. Horses, people and leaves on the ground are not in.
 - Speed was measured on a software renderer only.
 
