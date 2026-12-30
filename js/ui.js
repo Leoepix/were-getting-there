@@ -230,6 +230,7 @@ const UI = {
       'v-sens': 'sensitivity camera look', 'v-voice': 'audio speech voice train',
       'v-easy': 'difficulty health', 'p-look': 'character outfit appearance avatar skin',
       'v-gfx': 'video quality resolution performance', 'v-gfxa': 'automatic downgrade performance resolution adaptive',
+      'v-density': 'density people pedestrians cars vehicles population busy performance fps lag',
       'v-mb': 'graphics video', 'p-map': 'map gear stamps photos'
     };
     // Read the finished menu, including settings added by later scripts.

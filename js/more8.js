@@ -2,7 +2,7 @@
    picture settings in the pause menu, and dev mode's list of everything new. */
 'use strict';
 {
-  const defaults = { gfx: 'high', gfxA: 0, mblur: 1 };
+  const defaults = { gfx: 'high', gfxA: 0, mblur: 1, density: 'high' };
   Object.assign(SAVE0_EXTRA, defaults);
   Object.assign(Game.save, defaults);
 }
@@ -44,7 +44,8 @@
 {
   const ps = UI.pause; UI.pause = function () {
     const was = this.open; ps.call(this); if (was || this.open !== 'card' && !$('p-go')) return; const o = document.querySelector('#card .opts'); if (!o) return; const S = Game.save;
-    o.insertAdjacentHTML('beforeend', `<label>Graphics<select id="v-gfx">${Object.keys(Gfx.L).map(k => `<option value="${k}" ${Gfx.lv === k ? 'selected' : ''}>${Gfx.L[k].n}</option>`).join('')}</select></label><label class="ck"><input type="checkbox" id="v-gfxa" ${S.gfxA ? 'checked' : ''}> Automatically lower graphics when FPS drops</label><label class="ck"><input type="checkbox" id="v-mb" ${S.mblur ? 'checked' : ''}> Motion blur</label>`);
+    o.insertAdjacentHTML('beforeend', `<label>Graphics<select id="v-gfx">${Object.keys(Gfx.L).map(k => `<option value="${k}" ${Gfx.lv === k ? 'selected' : ''}>${Gfx.L[k].n}</option>`).join('')}</select></label><label>Crowds and traffic<select id="v-density">${Object.keys(DENSITY).map(k => `<option value="${k}" ${(DENSITY[S.density] ? S.density : 'high') === k ? 'selected' : ''}>${DENSITY[k].n}</option>`).join('')}</select></label><label class="ck"><input type="checkbox" id="v-gfxa" ${S.gfxA ? 'checked' : ''}> Automatically lower graphics when FPS drops</label><label class="ck"><input type="checkbox" id="v-mb" ${S.mblur ? 'checked' : ''}> Motion blur</label>`);
+    $('v-density').onchange = e => { S.density = e.target.value; Peds.t = 0; Game.store(); };
     $('v-gfx').onchange = e => {
       S.gfx = e.target.value; S.gfxA = 0; $('v-gfxa').checked = false;
       Game.q = null; W.quality = 1; Gfx.st = 0;

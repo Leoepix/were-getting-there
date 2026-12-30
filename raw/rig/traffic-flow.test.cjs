@@ -72,3 +72,17 @@ test('the walking beat does not depend on the length of the stride',()=>{
   const shader=src('kit').match(/t=uT\*[^,]+/)[0];
   assert.doesNotMatch(shader,/aPh\.y/);
 });
+test('the density setting: High is the default and the measure, and unknown or old saves get it',()=>{
+  const s=src('life'),i=s.indexOf('const DENSITY = '),j=s.indexOf('  inBox(',i);
+  const c=vm.createContext({Game:{},Gfx:{lv:'high'}});vm.runInContext(s.slice(i,j)+'};',c);
+  const at=(d,lv='high')=>{c.Game.save={density:d};c.Gfx.lv=lv;return vm.runInContext('Traffic.scale()',c);};
+  assert.match(src('more8'),/density: 'high'/);
+  assert.deepEqual(['vlow','low','med','high','vhigh'].map(d=>at(d)),[.25,.5,.75,1,1.5]);
+  assert.equal(at(undefined),1);assert.equal(at('high','low'),.6);
+});
+test('every person a room uses has a number the server accepts',()=>{
+  const limit=+src('../server/room').match(/cars \? 40 : (\d+)/)[1],v=+src('life').match(/const Peds = \{ v: (\d+)/)[1];
+  const slot=vm.runInNewContext('({'+src('room-crowd').match(/slot\(p\) \{[^}]*\}/)[0]+'}).slot',{Peds:{k:+src('life').match(/v: \d+, k: (\d+)/)[1]}});
+  const all=new Set();for(let a=0;a<v;a++)for(let k=0;k<12;k++)all.add(slot({v:a,k}));
+  assert.equal(all.size,v*12);assert(Math.max(...all)<limit);
+});

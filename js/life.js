@@ -94,7 +94,7 @@ function nearest(a, most, far) {
   const d = []; for (const o of a) if (o.r) { const q = Math.hypot(o.x - EYE.p.x, o.z - EYE.p.z); if (q < far) d.push(q); }
   return d.length <= most ? far : d.sort((x, y) => x - y)[most];
 }
-const Cars = { n: 240, close: 46, a: [], k: {}, jam: 0 };
+const Cars = { n: 360, close: 46, a: [], k: {}, jam: 0 };
 function initTraffic() {
   const cnt = {}; for (let i = 0; i < Cars.n; i++) { const t6 = TRAFN.find(q => q[0] === i), k = t6 ? t6[1] : i === 13 ? 'coupe' : i === 27 ? 'lux' : i === 34 ? 'classic' : CARK[i % CARK.length]; Cars.a.push({ L6: carLong[k] || 0, r: null, s: 0, d: 1, v: 0, x: 1e6, z: 0, k, j: cnt[k] = (cnt[k] === undefined ? -1 : cnt[k]) + 1, i, f: 0 }); }
   const mat = Cars.mat = paintMat({ roughness: .32, metalness: .35 }), g0 = mat.onBeforeCompile; mat.onBeforeCompile = s => { g0(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFd;varying float vFade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade=aFd;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFade;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + DITHER); };
@@ -125,8 +125,11 @@ function trafficBodyBlocked(c,x,z,a,y,solids=true,from=c){
   }
   return null;
 }
+/* Pause > Crowds and traffic. x is what the player reads; the city is tuned for High, so that is the 1 everything else is measured from. */
+const DENSITY = { vlow: { n: 'Very low', x: .5 }, low: { n: 'Low', x: 1 }, med: { n: 'Medium', x: 1.5 }, high: { n: 'High', x: 2 }, vhigh: { n: 'Very high', x: 3 } };
 const Traffic = {
-  scale: () => ({ lite: .4, phone: .45, low: .6 }[typeof Gfx === 'undefined' ? '' : Gfx.lv] || 1),
+  density: () => (DENSITY[Game.save?.density] || DENSITY.high).x / DENSITY.high.x,
+  scale() { return ({ lite: .4, phone: .45, low: .6 }[typeof Gfx === 'undefined' ? '' : Gfx.lv] || 1) * this.density(); },
   inBox(r, s) { const e = r.c && Junctions.next(r, s, 1); return !!e && s > e.a - 2 && s < e.b + 2; },
   /* Nose to nose: whoever can, backs up. If neither can, one eases past at a crawl instead of shutting the street. */
   blocked(c, by, dt) {
@@ -186,7 +189,7 @@ function updateCars(dt, P, py) {
 /* ---------------- people on foot ---------------- */
 /* how many people you would really meet on foot: by neighbourhood, time of day and weather */
 const CROWD = { cc: 18, campus: 13, old: 11, fish: 9, south: 9, yunk: 7, west: 6, north: 6, twin: 4, stone: 3, ne: 2, ind: 1, sub: 1, line: 1 };
-const Peds = { v: 12, k: 30, close: 24, a: [], m: [], say: 0, want: 0, t: 0 };
+const Peds = { v: 12, k: 46, close: 24, a: [], m: [], say: 0, want: 0, t: 0 };
 function initPeds() {
   MAT.ped = limbMat(); const g1 = new Set(); for (let i = 0; i < Peds.v; i++) { const w = whois({ seed: i * 37 + 11, body: ['m','f','h','f','m','f','m','f','h','f','m','m'][i], skin: SKIN[i * 5 % 7] });
     w.top=['beanie','bun','capb','braids','fro','bob','crop','pony','side','long','short','beanie'][i];

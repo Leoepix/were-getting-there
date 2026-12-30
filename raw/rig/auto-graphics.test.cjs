@@ -12,7 +12,7 @@ function setup(phone, save) {
   const W = { quality: 1, sunL: { shadow: { mapSize: { x: 2048, set(x) { this.x = x; } } } } };
   const Gfx = { lv: 'high', L: { high: {}, med: {}, ultra: {}, phone: { sh: 1024 }, lite: { sh: 1024 } },
     set(k) { this.lv = k; this.q = this.L[k]; } };
-  const ctx = vm.createContext({ $, Gfx, UI, W, Home: {}, INTER: [], DevUI: {}, Dev: {}, cityTab() {},
+  const ctx = vm.createContext({ $, Gfx, UI, W, DENSITY: { high: { n: "High" } }, Peds: {}, Home: {}, INTER: [], DevUI: {}, Dev: {}, cityTab() {},
     Snd: { init() {}, play() {}, setVol() {} }, Inp: { lock() {} }, LN: {}, Mini: {}, navigator: {},
     document: { body: $('body'), querySelector: () => opts, addEventListener() {} },
     screen: { width: 640, height: 360 }, matchMedia: () => ({ matches: phone }),

@@ -221,7 +221,7 @@ const Transfers={
   // null: nobody has been placed here, so the timetable's estimate stands.
   waitingFor(line,st,dir){
     const key=this.key(line,st,dir),stop=this.stops.get(key);
-    return stop?this.crowd(key).length+stop.short:null;
+    return stop?Math.min(stop.want,this.crowd(key).length+stop.short):null;
   },
   // A free place to stand along the kerb by the pole.
   place(side,j){
@@ -256,7 +256,8 @@ const Transfers={
             const q=this.place(side,j);
             if(q&&this.spawn(q,{...side,s:q.s,o:q.o},{key,waiting:true,face:q.a})){n++;total++;}
           }
-          stop.short=Math.min(3,stop.want-this.crowd(key).length);
+          // With fewer people about, the ones who aren't shown still ride and pay.
+          stop.short=Math.min(Traffic.density()<1?9:3,stop.want-this.crowd(key).length);
           continue;
         }
       }
