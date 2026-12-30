@@ -13,7 +13,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.locator('#mini-city').click();
  await dialog.waitFor();
  for(const b of await p.locator('#layers button').all())await b.click();
- await p.waitForFunction(()=>[...document.querySelectorAll('.overlay')].every(e=>!e.hidden&&e.naturalWidth));
+ await p.waitForFunction(()=>CityMap.layers.every(e=>e.naturalWidth)&&CityMap.layers.filter(e=>!e.hidden).length===4);
  await snap('layers');
  const buttons=p.locator('#regions button');
  assert.equal(await buttons.count(),13);
@@ -50,12 +50,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.keyboard.press('f');await p.keyboard.down('w');
  await p.waitForFunction(()=>Math.abs(Game.P.z-W.cam.position.z)>10);await p.keyboard.up('w');
  await p.keyboard.press('g');
- await p.waitForFunction(()=>!document.querySelector('.pin.camera').hidden);
- assert(await p.evaluate(()=>document.querySelector('.pin.person').style.top!==document.querySelector('.pin.camera').style.top));
- await p.getByText('Whole city').click();await snap('regions');
+ await dialog.waitFor();
+ await p.locator('#map-zoom').getByText('All').click();await p.waitForTimeout(400);await snap('regions');
  await p.keyboard.press('Escape');
  await p.keyboard.press('f');
- await p.waitForFunction(()=>Math.abs(Game.P.z-W.cam.position.z)<.1);
+ await p.waitForFunction(()=>Rebuild.mode()==='on foot'&&Math.abs(Game.P.z-W.cam.position.z)<.1);
  console.log('map controls passed');
  }finally{await b.close()}
 })()

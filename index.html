@@ -80,6 +80,8 @@
 </div>
 <div id="fade"></div>
 
+<script>/* check every map file for a newer copy, so an update never mixes old data with new code */
+{const get=window.fetch;window.fetch=(u,o)=>get(u,{cache:'no-cache',...o})}</script>
 <script src="lib/three.min.js"></script>
 <script src="js/data.js"></script>
 <script src="js/streets.js"></script>
@@ -229,6 +231,8 @@
 <script src="js/knife-anim.js"></script>
 <script src="js/airport-library.js"></script>
 <script src="js/city-games.js"></script>
+<script src="js/surface-detail.js"></script>
+<script src="js/ground-cover.js"></script>
 <script src="js/outer.js"></script>
 <script src="js/geography.js"></script>
 <script src="js/vine-data.js"></script>
@@ -237,8 +241,15 @@
 <script src="js/district-west.js"></script>
 <script src="js/district-center.js"></script>
 <script src="js/architecture.js"></script>
+<script src="js/mason.js"></script>
+<script src="js/rowhomes.js"></script>
+<script src="js/landmarks-real.js"></script>
 <script src="js/road-surface.js"></script>
+<script src="js/landmarks-more.js"></script>
+<script src="js/home-types.js"></script><script src="js/block-types.js"></script><script src="js/place-types.js"></script>
+<script src="js/model-stream.js"></script>
 <script src="js/blocks-rebuild.js"></script>
+<script src="js/city-map.js"></script>
 <script src="js/atlas.js"></script>
 <script src="js/south.js"></script>
 <script src="js/west-paths.js"></script>
@@ -249,7 +260,10 @@
 <script src="js/interchange.js"></script><script src="js/highway-phase.js"></script>
 <script src="js/metro.js"></script>
 <script src="js/rails.js"></script><script src="js/tilework.js"></script><script src="js/entrances.js"></script><script src="js/stations.js"></script><script src="js/stationhouse.js"></script><script src="js/railcars.js"></script><script src="js/rail-plan.js"></script><script src="js/trains.js"></script>
+<script src="js/parks.js"></script><script src="js/wild.js"></script>
+<script src="js/report.js"></script>
 <script src="js/rebuild.js"></script>
+<script src="js/street-details.js"></script>
 <script>Rebuild.boot().catch(e=>{console.error(e);$('lmsg').textContent=e.message})</script>
 </body>
 </html>
