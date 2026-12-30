@@ -76,6 +76,10 @@ def main(scratch):
  for m,g in G.items():
   d=np.load(scratch/f'rails_{m}.npz');use=sh.contains_xy(C,g.p);under=np.zeros(len(g.p),bool);sky=np.zeros(len(g.p),bool)
   for i in range(g.n):(under if g.e[i][2]=='t' else sky)[[g.a[i],g.b[i]]]=True
+  if m=='S':
+   # Over the Ben Franklin Bridge the scan saw the ground beside the deck on the north track. An estimate: both tracks at the south one's height.
+   n_,s_=[np.unique([v for i in range(g.n) if g.e[i][6]==w and g.e[i][2]!='t' for v in(g.a[i],g.b[i]) if 1395<g.p[v,0]<3640]) for w in(1738,1739)]
+   j=cKDTree(g.p[s_]).query(g.p[n_])[1];d=dict(y=d['y'].copy(),w=d['w'].copy());d['y'][n_]=d['y'][s_][j];d['w'][n_]=d['w'][s_][j];print('PATCO north track takes the deck height at',len(n_),'nodes')
   net[m]=dict(use=use,under=under&~sky,mouth=under&sky,y=d['y'],w=np.minimum(d['w'],1),p=g.p.copy(),lev=np.zeros(len(g.p),int),name=np.zeros(len(g.p),int))
   for i in range(g.n):
    for v in(g.a[i],g.b[i]):
@@ -144,7 +148,7 @@ def main(scratch):
    for name,where,_ in at:stations[q,name].append(np.unique(nodes[np.abs(L-where)<(28 if q=='T' else 66 if q=='S' else 100)]))
  done=[];rows=[]
  # PATCO stays under North 5th and 6th Streets and climbs onto the bridge from there, at the five percent it has.
- N=net['S'];x,z=N['p'].T;k=(x>1340)&(x<1425)&(z>-312)&(z<-272);N['y1'][k]=np.minimum(N['y1'][k],8.6+np.maximum(0,x[k]-1352)*.055)
+ N=net['S'];x,z=N['p'].T;k=(x>1340)&(x<1425)&((z>-312)&(z<-272)|(z>-352)&(z<-318));N['y1'][k]=np.minimum(N['y1'][k],8.6+np.maximum(0,x[k]-1352)*.055)
  for m in ORDER:
   q=mode[m];g,N=G[q],net[q];n=len(g.p);p=N['p'];x,z=p.T
   if q=='S':k=own==m

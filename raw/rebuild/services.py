@@ -11,6 +11,7 @@ import builtins,json,sys
 from pathlib import Path
 import numpy as np,shapely as sh,shapely.ops
 from graph import root,unpack
+from scipy.spatial import cKDTree
 from railgraph import Rails
 KINDS={'S':('subway','light_rail'),'R':('standard_gauge','unknown'),'T':('tram','light_rail')}
 SUB=(-357,-165)
@@ -111,7 +112,13 @@ def main(scratch):
    # Northbound ends round the Fern Rock yard loop, as the express's path shows.
    x=T('B2',1);o=next(v for v in x[1] if v[0].startswith('Olney'))[1:];k=lambda p:int(np.argmin(np.hypot(*(p-o).T)));b=(np.r_[b[0][:k(b[0])],x[0][k(x[0]):]],b[1])
   service(r,name,'B','S',[a[0],b[0]],[a[1],b[1]],head=300 if r=='B1' else 600,cars=5 if r=='B1' else 2,to=['NRG Station' if r=='B1' else '8th-Market','Fern Rock'],cost=cost if r=='B1' else inner)
-  if r=='B1':own|={builtins.id(G['S'].e[i]) for q in out[0]['runs'] for e in q['e'] for i in(e,(e+G['S'].n)%(2*G['S'].n))}
+  if r=='B1':
+   own|={builtins.id(G['S'].e[i]) for q in out[0]['runs'] for e in q['e'] for i in(e,(e+G['S'].n)%(2*G['S'].n))}
+   # Trains keep right: under Broad Street a track with more tracks on its right than on its left is the wrong way.
+   g=G['S'];mid=(g.p[g.a]+g.p[g.b])/2;near=cKDTree(mid)
+   for i in np.flatnonzero([e[4]=='Broad Street Line' for e in g.e]):
+    d=mid[near.query_ball_point(mid[i],15)]-mid[i];n=d@np.array([-g.t[i][1],g.t[i][0]]);n=n[(abs(d@g.t[i])<10)&(abs(n)>2.5)&(abs(n)<14)];n=np.unique(np.round(n/3))
+    if (n>0).sum()>(n<0).sum():ran.add(builtins.id(g.e[i]))
  # Southbound leaves Fern Rock the way the local does, off the yard loop.
  b=T('B2',1);south=b[0][::-1];olney=next(v for v in b[1] if v[0].startswith('Olney'))[1:];near=lambda p:int(np.argmin(np.hypot(*(p-olney).T)));q=T('B1',0)[0];south=np.r_[q[:near(q)],south[near(south):]]
  service('B2','Broad Street Line Express','B','S',[south,b[0]],[b[1][::-1],b[1]],head=600,cars=5,to=['Walnut-Locust','Fern Rock'],cost=inner)
