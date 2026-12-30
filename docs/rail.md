@@ -49,8 +49,13 @@ Six second exits that ended in a bank, against a raised platform end or in a cut
 
 ## Open-air stations after the real ones
 
-- `js/outdoor.js` holds the looks of the 52 open-air stations (`LOOK`, by `mode|name`) and of their station houses (`HOUSES`): canopy colors, undersides and gables, shelters, lamps, fences between the tracks, paving, retaining walls. `js/stations.js` draws the platforms with them and `js/stationhouse.js` the houses. All of it lies over `map/rails.bin`, which was not changed.
+- `js/outdoor.js` holds the looks of the 52 open-air stations (`LOOK`, by `mode|name`) and of their station houses (`HOUSES`): canopy colors, undersides and gables, shelters, lamps, fences between the tracks, paving, retaining walls. `js/stations.js` draws the platforms with them and `js/stationhouse.js` the houses. `map/rails.bin` was not changed.
 - Land used to stand up to 6 m above the platforms of about 30 stations. `Stations.cutLand` now takes it away over a platform, `js/rails.js` applies that to street, curb and land meshes only, and a retaining wall holds the bank behind the platform.
 - `Outdoor.extend` adds the footbridges at Queen Lane and Fern Rock as real floors and stairs, so they can be walked. Their heights and places are estimates that clear the wires. Fern Rock's joins the two railroad platforms only, not the subway side.
-- Guesses, no photo found: Cheltenham and Airport Terminals C & D. 30th Street's upper platforms were not studied.
-- Still not like the real ones: the airport's second side platforms and their white lattice canopies are missing; the station houses of Stenton and Olney are plain brick boxes and Ryers and Cheltenham have large brick blocks beside them (they need footprints through `railpack.py`); Chestnut Hill East's platform is only 1.6 m wide; Mount Airy's tower and timbering are simplified.
+- `raw/rebuild/stationfix.py` writes `map/station-fix.json`, and `js/station-fix.js` lays it over `map/rails.bin` at load. Run it again after `railpack.py`, then `phases.cjs`. It holds what the City's 2025 air photos show and the railway data lacked:
+  - Airport: A and B share one long platform and C & D has its own; every stop has a second platform, a glass canopy and closed walkways to the terminal. The terminal (outline 9030) has its inner roads and window bands on every side.
+  - Chestnut Hill East: the trains end between two platforms beside the station house.
+  - 30th Street, upper level: the third platform and one roof over all six tracks.
+  - Station houses for Olney, Stenton, Cheltenham and Chestnut Hill East, and no more brick block at Ryers.
+- Estimates: Cheltenham's house and Airport Terminals C & D (no photo found), the heights of the airport walkways, and the stairs of 30th Street's third platform, which copy the other two.
+- Still simplified: Mount Airy's tower and timbering.

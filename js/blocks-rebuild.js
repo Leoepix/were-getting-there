@@ -96,7 +96,7 @@ const Survey=(()=>{
   }
   road.build(t.group,lower?'I-676 markings':'Street surface')
  }
- const AIRPORT=9030;
+ const AIRPORT=9030;   // the terminal: pale concrete with bands of windows, which seed 38 gives an office
  function build(t,group){
   const D=tile(t);if(!D)return;
   
@@ -104,7 +104,8 @@ const Survey=(()=>{
   library.begin(tkey(t.i,t.j));
   const walls=[],uv=[],colors=[],roofs=[],bays=[],models=[];
   t.surveyCount=0;
-  for(const [h,rings,fronts,fid] of D.b){
+  for(const [h,rings,sides,fid] of D.b){
+   const fronts=fid===AIRPORT?rings[0].map(()=>1):sides; // glass on every side
    const points=rings.flat(),xs=points.map(p=>p[0]),zs=points.map(p=>p[1]),ys=points.map(p=>height(...p)),base=Math.max(...ys),top=base+h,bottom=Math.max(Math.min(...ys)-1,Rails.lid(rings[0],Math.min(...ys)-1,base+2));
    const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
    
@@ -117,11 +118,11 @@ const Survey=(()=>{
    }
   const vectors=rings.map(r=>r.map(p=>new T.Vector2(...p))),faces=T.ShapeUtils.triangulateShape(vectors[0],vectors.slice(1)),flat=vectors.flat();
   if(faces.length)t.surveyCount++;
-  const claim=fid!==AIRPORT&&typeof Models!=='undefined'&&faces.length&&Models.claim({cx,cz,fid,h,fronts,ring:rings[0],area:Math.abs(T.ShapeUtils.area(vectors[0])),use:(data.uses[fid]||['unknown'])[0],zone:(data.uses[fid]||[])[1]||'',kind:(data.uses[fid]||[])[2]||'',back:(data.uses[fid]||[])[3]||0});
+  const claim=fid===AIRPORT?{block:'office',party:0}:typeof Models!=='undefined'&&faces.length&&Models.claim({cx,cz,fid,h,fronts,ring:rings[0],area:Math.abs(T.ShapeUtils.area(vectors[0])),use:(data.uses[fid]||['unknown'])[0],zone:(data.uses[fid]||[])[1]||'',kind:(data.uses[fid]||[])[2]||'',back:(data.uses[fid]||[])[3]||0});
   if(claim){
    const use=(data.uses[fid]||['unknown'])[0];if(pilotKit(cx,cz))(t.useCounts??={})[use]=(t.useCounts[use]||0)+1;
    models.push({claim,h,rings,fronts,fid,base,top,bottom,cx,cz,area:Math.abs(T.ShapeUtils.area(vectors[0])),use,zone:(data.uses[fid]||[])[1]||'',kind:(data.uses[fid]||[])[2]||'',party:claim.party,
-    seed:Math.abs(Math.imul(Math.round(xs[0]*100),17389)^Math.imul(Math.round(zs[0]*100),3191))%65521});
+    seed:fid===AIRPORT?38:Math.abs(Math.imul(Math.round(xs[0]*100),17389)^Math.imul(Math.round(zs[0]*100),3191))%65521});
    continue
   }
   for(const face of faces){
@@ -135,9 +136,7 @@ const Survey=(()=>{
   if(h<16&&area<310)kit=district===2?2:district===4?4:3;
   if(east)kit=h<17?(area>750?6:3):h<34&&area>900?6:0;
   if(south&&typeof southStyle==='function')kit=southStyle(cx,cz,h,area,seed);
-  const style=library.style(fid===AIRPORT?6:kit,h,seed,area);style.south=south;
-  // The airport terminal is pale concrete with bands of windows on every side.
-  if(fid===AIRPORT)style.tint.setRGB(1.25,2.3,2.9);
+  const style=library.style(kit,h,seed,area);style.south=south;
   const pilot=pilotKit(cx,cz),[use='unknown',zone='']=data.uses[fid]||[];
   Object.assign(style,{pilot,use,zone,x:cx,z:cz});
   if(pilot){
@@ -147,7 +146,7 @@ const Survey=(()=>{
   }
   for(let ring of rings)for(let i=0;i<ring.length;i++){
    let [a,b]=ring[i],[c,d]=ring[(i+1)%ring.length],w=Math.hypot(c-a,d-b);
-   const face=ring===rings[0]&&fid!==AIRPORT?fronts[i]:1;
+   const face=ring===rings[0]?fronts[i]:1;
    const street=Math.abs(face)===2;
    const n=Math.max(1,Math.round(w/style.bay)),door=street&&w>2.05?(seed%2?n-1:0):-1;
    const store=pilot?street&&w>=3&&(use==="shop"||use==="mixed"):style.k!==6&&street&&w>6&&(style.k===0||style.k===1||h>16||seed%4===0);

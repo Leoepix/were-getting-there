@@ -151,16 +151,16 @@ N=[(-3570.2,-14227.62),(-3591.34,-14243.55),(-3669.12,-14277.84),(-3705.51,-1427
 M=[(-3598.12,-14243.24),(-3693.28,-14274.7),(-3730.69,-14275.58),(-3775.59,-14276.63)];south=Line(chain(zip(M,M[1:])));north=Line(tail)
 che=json.loads(json.dumps(S['R','Chestnut Hill East']));che.update(P=[],F=[],E=[],W=[],S=[])
 up=.24;g=lambda l,x,z:min((-1,1),key=lambda k:math.dist(l.at(l.s(x,z),3*k),(x,z)))
-D=[deck(l,l.s(x0,z),l.s(x1,z),g(l,x0,z),w,up,roof=[]) for l,x0,x1,z,w in((north,-3677,-3774.5,-14285,5.6),(south,-3697,-3774.5,-14272,5.9))]
+D=[deck(l,l.s(x0,z),l.s(x1,z),g(l,x0,z),w,up,roof=[]) for l,x0,x1,z,w in((north,-3677,-3775.4,-14285,5.6),(south,-3697,-3775.4,-14272,5.9))]
 for d,(x0,x1) in zip(D,((-3727,-3775),(-3729,-3775))):
  d[0]['roof']=[[r2(abs(d[0]['c'][0][0]-x0)),r2(6*(len(d[0]['c'])-1))]];d[3].clear();add(che,d)
-y=r2(north.y[-1]+up);link=[[-3774.5,-14288.3],[-3774.5,-14269.2],[-3785.2,-14269.4],[-3785.5,-14288.5]];che['F'].append(['p',[[[x,y,z] for x,z in link]]]);che['c']=[-3735,-14278];che['link']=dict(ring=link,y=y)
+y=r2(north.y[-1]+up);link=[[-3775.4,-14288.3],[-3775.4,-14269.2],[-3785.2,-14269.4],[-3785.5,-14288.5]];che['F'].append(['p',[[[x,y,z] for x,z in link]]]);che['c']=[-3735,-14278];che['link']=dict(ring=link,y=y)
 T,h=footprint(14271,-3770,-14270);che['house']=dict(house(T.intersection(box(-3800,-14269.0,-3750,-14240)).difference(whole(che).buffer(.4)),h,.7),id=14271);out['set'].append(che)
 # The stop itself is as far in as the train goes: js/rail-plan.js holds it a train's half length from the end.
 runs=[]
 for r in next(s for s in R['services'] if s['id']=='TRE-CHE')['runs']:
  P=path(r['p']);flip=math.dist((P[0][0],P[0][2]),(-3780,-14290))<60;P=P[::-1] if flip else P;i=min(range(len(P)),key=lambda i:math.dist((P[i][0],P[i][2]),N[0]));Q=P[:i]+tail;old=sum(math.dist(p[::2],q[::2]) for p,q in zip(P[i:],P[i+1:]));new=north.L.length
- runs.append(dict(keep=[len(P)-i,0] if flip else [0,len(P)-i],add=pack(tail[::-1] if flip else tail),shift=r2(new-old) if flip else 0,st={'Chestnut Hill East':0 if flip else r2(Line(Q).L.length)}))
+ runs.append(dict(keep=[len(P)-i,0] if flip else [0,len(P)-i],add=pack(tail[::-1] if flip else tail),shift=r2(new-old) if flip else 0,side={'Chestnut Hill East':-1 if flip else 1},st={'Chestnut Hill East':0 if flip else r2(Line(Q).L.length)}))
 out['runs']['TRE-CHE']=runs
 # ---- station houses ----
 def dress(n,fid,look,at,part=lambda q:q,**k):
@@ -174,7 +174,10 @@ P,h=footprint(423821,6555,-12350);ry=json.loads(json.dumps(S['R','Ryers']));porc
 th=json.loads(json.dumps(S['R','Gray 30th St Station']));ring,y=R['extra'][0];c0,c1=[[(ring[i][k]+ring[j][k])/2 for k in(0,1)] for i,j in((0,3),(1,2))];n=31
 w=r2(math.dist(ring[0],ring[3])*.985);th['P'].append(dict(roof=[],shed=[],pad=[],isl=1,up=1.2,g=-1,c=[[r2(c0[0]+(c1[0]-c0[0])*i/n),r2(c0[1]+(c1[1]-c0[1])*i/n),y] for i in range(n+1)],w=[w]*(n+1)))
 Y=r2(y+1.2);R3=[[p[0],Y,p[1]] for p in ring];th['F'].append(['p',[R3]]);th['E']+=[[R3[0],R3[1]],[R3[3],R3[2]]]
-th['W']+=[['f',1.1,[R3[0],R3[3]]],['f',1.1,[R3[1],R3[2]]]]
+# The stairs at its east end are a guess: they copy those of the other two.
+u=[(c1[k]-c0[k])/math.dist(c0,c1) for k in(0,1)];foot=[c1[0]+u[0]*22.5,c1[1]+u[1]*22.5];mid=lambda e:[r2(c1[0]+(e[0]-c1[0])/abs(math.dist(e[::2],c1))*1.05),Y,r2(c1[1]+(e[2]-c1[1])/math.dist(e[::2],c1)*1.05)]
+th['S'].append(['o',r2(c1[0]),Y,r2(c1[1]),r2(foot[0]),r2(terrain(*foot)),r2(foot[1]),.95])
+th['W']+=[['f',1.1,[R3[0],R3[3]]],['f',1.1,[R3[1],mid(R3[1])]],['f',1.1,[mid(R3[2]),R3[2]]]]
 for p in th['P']:p.update(roof=[[9000,9001]],cover=1)
 th['shed']=dict(ring=[[-1682.6,-503.2],[-1494.4,-477.6],[-1501.8,-434.2],[-1689.3,-460.6]],y=r2(max(c[2] for p in th['P'] for c in p['c'])+7.2))
 out['set'].append(th);out['extra']=[]

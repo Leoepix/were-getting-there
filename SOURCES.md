@@ -184,4 +184,5 @@ City of Philadelphia layers on services.arcgis.com (org fLeGjb7u4uXqeF9q): Bike_
 ### Outdoor stations
 
 - Looks of the open-air Regional Rail stations (canopies, station houses, shelters, lamps, fences, colors): photographs on [nycsubway.org's SEPTA Regional Rail pages](https://www.nycsubway.org/wiki/SEPTA_Regional_Rail) and in the categories that [Wikimedia Commons](https://commons.wikimedia.org/) keeps for single stations, looked at only. No photograph or part of one is in the game or in this repository. Sizes are estimates from the photos; positions are from the rail data above.
+- Places of platforms, canopies, walkways and station houses in `map/station-fix.json`: worked out by looking at [Philadelphia Imagery 2025](https://imagery.pasda.psu.edu/arcgis/rest/services/pasda/PhiladelphiaImagery2025/MapServer), City of Philadelphia, served by PASDA, with the City's building outlines. No part of the pictures is in the game.
 - Not shown: SEPTA's logo.

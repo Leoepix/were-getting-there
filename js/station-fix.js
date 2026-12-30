@@ -15,7 +15,7 @@ const StationFix={
     let x=0,y=0,z=0;const P=[],out=[],open=d=>{let x=0,y=0,z=0;const o=[];for(let k=0;k<d.length;k+=3){x+=d[k];y+=d[k+1];z+=d[k+2];o.push([x,y,z])}return o},old=open(r.p),add=open(f.add),[a,b]=f.keep;
     P.push(...(a?add:[]),...old.slice(a,old.length-b),...(a?[]:add));for(const q of P){out.push(q[0]-x,q[1]-y,q[2]-z);[x,y,z]=q}r.p=out
    }
-   r.st=r.st.map(q=>[q[0],f.st[q[0]]??q[1]+(f.shift||0),...q.slice(2)])
+   r.st=r.st.map(q=>[q[0],f.st[q[0]]??q[1]+(f.shift||0),q[2],f.side?.[q[0]]??q[3]])
   });
   return D
  }
