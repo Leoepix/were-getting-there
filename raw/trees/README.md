@@ -1,6 +1,6 @@
 # Philadelphia street trees
 
-Five species missing from `raw/blender/trees.py` (pear, plane, maple, oak, spruce, bush), in the same style: cherry, honeylocust, linden, zelkova and ginkgo. Built by `python3 raw/blender/trees_philly.py`. Not loaded by the game yet.
+Five species missing from `raw/blender/trees.py` (pear, plane, maple, oak, spruce, bush), in the same style: cherry, honeylocust, linden, zelkova and ginkgo. Built by `python3 raw/blender/trees_philly.py`. The game loads them from map/parks/trees.bin (raw/blender/tree_pack.py).
 
 - `tree_<species>0.glb` is the close version, `tree_<species>1.glb` the light one. Units are metres and the trunk stands at the origin.
 - Vertex colour `shade` darkens the inner and lower leaves. three.js multiplies it in when `vertexColors` is on. Leaves need alpha testing, not blending.

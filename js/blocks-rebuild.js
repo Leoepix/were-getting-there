@@ -71,7 +71,7 @@ const Survey=(()=>{
     g.fill('evenodd')
    }
   }
-  fill('park','#869967');if(!D.banks)fill('water','#56818e');fill('river','#407c90');
+  fill('park','#869967');if(!D.banks&&!D.wild)fill('water','#56818e');if(!D.wild)fill('river','#407c90');
   const lay=(...a)=>road.line(...a);
   StreetsPhase.pavement(t,D,road,lay);road.pass++;
   HighwayPhase.paint(road,D,lay);road.pass++;
