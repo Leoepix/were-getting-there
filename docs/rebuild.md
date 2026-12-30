@@ -2,7 +2,7 @@
 
 Run from this worktree with `python3 play.py`, then open http://127.0.0.1:8172/. The separate entry uses the game renderer, player state, geometry library and collision boxes. It never calls the old world generator or starts quests, traffic, transit simulation or saved rides.
 
-Use WASD to walk, Shift to run, the mouse or arrows to look (Esc frees the cursor, a click on the city takes it back) and M for aerial view. G opens the atlas. Click near a street or enter latitude and longitude. Both methods pick the nearest local street segment within 550 m. Keys 1 through 9 and 0 jump directly. The start query accepts winter, vine, love, south, north, northeast, east, west, yard or bridge. Add &aerial to a start query for a high view.
+Use WASD to walk, Shift to run, the mouse or arrows to look (Esc frees the cursor, a click on the city takes it back) and M for aerial view. G opens the atlas, drawn by js/city-map.js: scroll or pinch to zoom, drag to move. Its transit layer reads the same tracks and stations the trains use, so a new service in map/rails.bin shows up by itself; a new vehicle type needs a colour in COLOR and NAMES. Click near a street or enter latitude and longitude. Both methods pick the nearest local street segment within 550 m. Keys 1 through 9 and 0 jump directly. The start query accepts winter, vine, love, south, north, northeast, east, west, yard or bridge. Add &aerial to a start query for a high view.
 
 ## Current scope
 
@@ -32,7 +32,7 @@ Press F or click Freecam to fly independently. WASD moves along the view, E rise
 
 ## Transport phase
 
-The new street, bridge and rail layers supersede the original painted rail and road-only prototype described above. See [streets](roads.md), [highways](highway-phase.md) and [railways](rail-phase.md). The 13 regional shortcuts and 14 quick stops are on G or the live minimap. The gold arrow is the player, the cyan arrow is the free camera. Use the three map buttons to overlay bike lanes, road bridges and railways. Zoom to player centers the map on the player. Quick stops also support ?start=bike, ?start=i95, ?start=i76 and ?start=el. The Market Street steel supports are illustrative and limited to selected unobstructed sites.
+The new street, bridge and rail layers supersede the original painted rail and road-only prototype described above. See [streets](roads.md), [highways](highway-phase.md) and [railways](rail-phase.md). The 13 regional shortcuts and 14 quick stops are on G or the live minimap. The gold arrow is the player, the cyan arrow is the free camera. Use the three map buttons to overlay bike lanes, road bridges and railways. Me centers the map on the player and All shows the whole city. Quick stops also support ?start=bike, ?start=i95, ?start=i76 and ?start=el. The Market Street steel supports are illustrative and limited to selected unobstructed sites.
 
 To regenerate after the city pages, run in the same snapshot directory. Supply deck.npy for the measured controls. This is the prior survey's 1 m class 17 grid, indexed by east + 2050 and south + 1250, with missing cells marked NaN. Without the grid the compiler uses estimated profiles.
 

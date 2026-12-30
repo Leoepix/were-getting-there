@@ -2,24 +2,32 @@
    actual street segment, including along long sparse roads near the port. */
 function cityPicker(panel,visit,starts){
  const dialog=document.createElement('dialog');dialog.id='phl-atlas';
- dialog.innerHTML='<section><strong>PHILADELPHIA</strong><p>Choose a street, enter coordinates or jump to a region.</p><form><input aria-label="Latitude and longitude" placeholder="39.95501, -75.14769"><button>Go</button></form><output></output><h4>Regions</h4><nav id="regions"></nav><h4>Quick stops</h4><nav id="quick"></nav><button type="button">Close · Esc</button></section><figure><div class="extent"><img alt="Philadelphia street map" src="map/atlas.png"><i class="pin person"></i><i class="pin camera"></i></div><div id="layers"></div><figcaption><span>● Player</span> &nbsp; <span>● Freecam</span></figcaption></figure>';
+ dialog.innerHTML='<section><strong>PHILADELPHIA</strong><p>Scroll or pinch to zoom, drag to move. Click a street or a station to go there, enter coordinates or jump to a region.</p><form><input aria-label="Latitude and longitude" placeholder="39.95501, -75.14769"><button>Go</button></form><output></output><h4>Regions</h4><nav id="regions"></nav><h4>Quick stops</h4><nav id="quick"></nav><button type="button">Close · Esc</button></section><figure><canvas id="city-map" tabindex="0" aria-label="Philadelphia street map"></canvas><div id="layers"></div><div id="map-zoom"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button><button type="button">Me</button><button type="button">All</button></div><figcaption><span>● Player</span> &nbsp; <span>● Freecam</span></figcaption></figure>';
  document.body.append(dialog);
- const info=dialog.querySelector('output'),img=dialog.querySelector('img');
- const layers=[],extent=dialog.querySelector('.extent');
- let zoom=1;
- function scale(){
-  const player=Game.P;
-  const u=clamp((player.x+10752)/28672,.5/zoom,1-.5/zoom);
-  const v=clamp((player.z+21120)/31360,.5/zoom,1-.5/zoom);
-  extent.style.transform='translate('+(50-100*zoom*u)+'%, '+(50-100*zoom*v)+'%) scale('+zoom+')';
- }
+ const info=dialog.querySelector('output'),img=new Image();img.src='map/atlas.png';
+ const layers=CityMap.layers;
+ const lines=s=>s.lines.map(l=>l==='L'?'El':l).join(', ');
+ CityMap.init(dialog.querySelector('#city-map'),img,{
+  hover:s=>info.textContent=s?s.name+' · '+lines(s):'',
+  pick(s,x,z){
+   if(!s||s.stop)return select(s?s.x:x,s?s.z:z);
+   visit(-1,CityMap.platform(s)).then(()=>dialog.close()).catch(e=>info.textContent=e.message)
+  }
+ });
+ {const [a,b,c,d]=dialog.querySelectorAll('#map-zoom button');a.onclick=()=>CityMap.zoom(1.6);b.onclick=()=>CityMap.zoom(1/1.6);c.onclick=()=>CityMap.me(Math.max(.8,CityMap.view.k));d.onclick=()=>CityMap.whole()}
+ dialog.addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT')CityMap.key(e)});
  function control(label,action){
   const b=document.createElement('button');b.textContent=label;b.onclick=action;
   dialog.querySelector('#layers').append(b);return b
  }
- for(const [id,label,color] of [['cycling','Bike lanes','#54efbc'],['elevated','Road bridges','#ff9459'],['railways','Rail','#f2aafa'],['uses','Building use','#ffc353'],['zones','OPA zoning','#73d993']]){
+ {
+  const b=control('Transit',()=>{CityMap.transit=!CityMap.transit;key.hidden=!CityMap.transit;b.setAttribute('aria-pressed',String(CityMap.transit))}),key=document.createElement('div');
+  b.setAttribute('aria-pressed','true');b.style.setProperty('--tint','#7fd0ff');key.id='transit-key';
+  key.innerHTML=Object.entries(CityMap.NAMES).map(([k,v])=>'<b style="color:'+CityMap.COLOR[k]+'">● '+v+'</b>').join(' ');dialog.querySelector('figcaption').append(key)
+ }
+ for(const [id,label,color] of [['cycling','Bike lanes','#54efbc'],['elevated','Road bridges','#ff9459'],['railways','All tracks','#f2aafa'],['uses','Building use','#ffc353'],['zones','OPA zoning','#73d993']]){
   const layer=new Image();layer.src='map/'+id+'.png';layer.alt='';
-  layer.hidden=true;layer.className='overlay';extent.insertBefore(layer,extent.querySelector('i'));layers.push(layer);
+  layer.hidden=true;layer.onload=CityMap.ask;layers.push(layer);
   const legend=document.createElement('div');
   if(id==='uses'||id==='zones'){
    const labels=id==='uses'?['House','Apartment','Mixed','Shop','Office','Industrial','Civic']:['Residential','','Special','Commercial','','Industrial'];
@@ -29,10 +37,9 @@ function cityPicker(panel,visit,starts){
    legend.hidden=true;dialog.querySelector('figcaption').append(legend)
   }
   const b=control(label,()=>{if(legend.isConnected&&layer.hidden)for(const other of layers)if(other!==layer&&!other.hidden&&other.legend?.isConnected)other.toggle.click();
-   layer.hidden=!layer.hidden;legend.hidden=layer.hidden;b.setAttribute('aria-pressed',String(!layer.hidden))});layer.legend=legend;layer.toggle=b;
+   layer.hidden=!layer.hidden;legend.hidden=layer.hidden;CityMap.ask();b.setAttribute('aria-pressed',String(!layer.hidden))});layer.legend=legend;layer.toggle=b;
   b.style.setProperty('--tint',color);b.setAttribute('aria-pressed','false')
  }
- const zoomButton=control('Zoom to player',()=>{zoom=zoom===1?4:1;scale();zoomButton.textContent=zoom===1?'Zoom to player':'Whole city'});
  function select(x,z){
   let best=550,place;
   for(const [,name,,,,kind,p] of Geography.graph.street){
@@ -48,10 +55,6 @@ function cityPicker(panel,visit,starts){
   info.textContent=place[0];
   visit(-1,place).then(()=>dialog.close()).catch(e=>info.textContent=e.message)
  }
- img.onclick=e=>{
-  const r=img.getBoundingClientRect();
-  select((e.clientX-r.x)/r.width*28672-10752,(e.clientY-r.y)/r.height*31360-21120)
- };
  dialog.querySelector('form').onsubmit=e=>{
   e.preventDefault();const q=dialog.querySelector('input').value.trim().split(/[,\s]+/).map(Number);
   if(q.length===2&&q.every(Number.isFinite))select(...CityScale.project(...q));
@@ -75,23 +78,22 @@ function cityPicker(panel,visit,starts){
   const b=document.createElement('button');b.textContent=(i<10?((i+1)%10)+'  ':'')+name;
   b.onclick=()=>visit(i).then(()=>dialog.close()).catch(e=>info.textContent=e.message);dialog.querySelector('#quick').append(b)
  });
+ let pins=[];
  const mini=document.createElement('canvas');mini.width=mini.height=360;mini.id='mini-city';
  mini.setAttribute('aria-label','Open Philadelphia map');mini.onclick=()=>show();document.body.append(mini);
- const ctx=mini.getContext('2d'),person=dialog.querySelector('.person'),camera=dialog.querySelector('.camera');
- const show=()=>{scale();dialog.showModal()},button=document.createElement('button');button.textContent='Open city map  ·  G';button.onclick=show;panel.querySelector('section').append(button);
+ const ctx=mini.getContext('2d');
+ const show=()=>{info.textContent='';CityMap.mark(pins);dialog.showModal();CityMap.open();dialog.querySelector('#city-map').focus()},button=document.createElement('button');button.textContent='Open city map  ·  G';button.onclick=show;panel.querySelector('section').append(button);
  addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&e.target.tagName!=='INPUT')dialog.open?dialog.close():show()})
  return function update(player,view){
-  function pin(el,p){
-   el.style.left=((p.x+10752)/28672*100)+'%';el.style.top=((p.z+21120)/31360*100)+'%';
-   el.style.transform='translate(-50%,-50%) rotate('+(-p.yaw)+'rad) scale('+(1/zoom)+')'
-  }
-  if(dialog.open){pin(person,player);pin(camera,view);camera.hidden=view===player}
+  pins=[{x:player.x,z:player.z,yaw:player.yaw,color:'#ffce68'}];if(view!==player)pins.push({x:view.x,z:view.z,yaw:view.yaw,color:'#5ef4ed'});
+  if(dialog.open)CityMap.mark(pins);
   if(!img.naturalWidth)return;
   const x=180-view.x*.16,z=180-view.z*.16;
   ctx.fillStyle='#132833';ctx.fillRect(0,0,360,360);
   ctx.drawImage(img,x-10752*.16,z-21120*.16,28672*.16,31360*.16);
   for(const layer of layers)if(!layer.hidden&&layer.naturalWidth)
    ctx.drawImage(layer,x-10752*.16,z-21120*.16,28672*.16,31360*.16);
+  if(CityMap.transit)ctx.drawImage(CityMap.small(),x-10752*.16,z-21120*.16,28672*.16,31360*.16);
   function dot(p,col){
    ctx.save();ctx.translate(x+p.x*.16,z+p.z*.16);ctx.rotate(-p.yaw);
    ctx.fillStyle=col;ctx.strokeStyle='#0a2635';ctx.lineWidth=5;
