@@ -176,6 +176,50 @@ const District = (() => {
     const dir=oneWay(r);
     if(!dir || dir===-sign)paint(setback+1.65,.16,dir||sign>0?-r.w+.12:0,dir||sign<0?r.w-.12:0);
   }
+  // Cache the keep-outs for turn mouths on each road. The projected half
+  // width grows for an oblique crossing. Separate decks never cut the curb.
+  const mouths=new WeakMap();
+  function openings(r){
+    if(mouths.has(r))return mouths.get(r);
+    const ranges=[];
+    const add=(other,d,s,t)=>{
+      if(other===r||other.gone||!other.c||d>1.6||!surface(other,s)||
+          Math.abs(other.hs(s)-r.hs(t))>.55)return;
+      const sine=Math.abs(Math.sin(other.ang(s)-r.ang(t)));
+      if(sine<.36)return;
+      const reach=(other.w+.48+r.w*Math.sqrt(1-sine*sine))/sine;
+      ranges.push([t-reach,t+reach]);
+    };
+    for(const t of stations(r)){
+      const p=r.pos(t),visit=(q,d,s)=>add(q,d,s,t);
+      neighbors(p.x,p.z,1.6,visit);
+      Knit.near(-1,p.x,p.z,1.6,visit);
+    }
+    ranges.sort((a,b)=>a[0]-b[0]);
+    mouths.set(r,ranges);
+    return ranges;
+  }
+  let crossingStations;
+  function stations(r){
+    if(!crossingStations){
+      crossingStations=new Map();
+      for(const [i,a,j,b] of JUNCTIONS.links){
+        if(i<roads.length)push(crossingStations,i,a);
+        if(j<roads.length)push(crossingStations,j,b);
+      }
+    }
+    return new Set([0,r.len,...(crossingStations.get(-1-r.i)||[])]);
+  }
+  function clearSpans(start,end,gaps,draw){
+    for(const [lo,hi] of gaps){
+      if(hi<=start)continue;
+      if(lo>=end)break;
+      if(lo>start+.1)draw(start,lo);
+      start=Math.max(hi,start);
+      if(start>=end)return;
+    }
+    if(end>start+.1)draw(start,end);
+  }
   function pave(T,g,detail) {
     if (!T.local) return;
     for (const [r,start,end] of T.local) {
@@ -186,10 +230,17 @@ const District = (() => {
         if(end>=r.len-.001)entrance(g,r,r.len,-1);
       }
       if (!detail) strip(-w,w,.052,asphalt[r.kind]);
-      else for(const sign of [-1,1]) {
-        const a=sign*w,b=sign*(w+sidewalk);
-        strip(Math.min(a,b),Math.max(a,b),.038,r.kind==='walk'?'#8b6554':'#948f86');
-      }
+      else if(Gfx.q===Gfx.L.lite || r.kind==='walk'){
+        for(const s of [-1,1])strip(Math.min(s*w,s*(w+sidewalk)),Math.max(s*w,s*(w+sidewalk)),.038,r.kind==='walk'?'#8b6554':'#948f86');
+      }else clearSpans(start,end,openings(r),(lo,hi)=>{
+        for(const s of [-1,1]){
+          const a=s*w,b=s*(w+sidewalk);
+          roadStrip(g,r,lo,hi,Math.min(a,b),Math.max(a,b),.038,'#948f86');
+          if(sidewalk>.3)roadStrip(g,r,lo,hi,Math.min(a,a+s*.11),Math.max(a,a+s*.11),.065,'#b4afa5');
+        }
+        if(w>2.2 && !oneWay(r) && hi-lo>5)
+          for(const s of [-1,1])roadStrip(g,r,lo+.45,hi-.45,s*.1-.035,s*.1+.035,.069,'#dbb657');
+      });
     }
   }
   function signs(T,g,list) {
@@ -353,5 +404,5 @@ const District = (() => {
     }
     return {infill,restyled,segments};
   }
-  return {roads,runs,surface,near,neighbors,plan,pave,detail,signs,blocks,lod,audit};
+  return {roads,runs,clearSpans,surface,near,neighbors,plan,pave,detail,signs,blocks,lod,audit};
 })();

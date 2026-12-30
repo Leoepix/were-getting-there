@@ -13,10 +13,15 @@ def run(page,mode):
     page.on('response',lambda r: print(r.status,r.url,flush=True) if r.status>=400 else None)
     page.on('pageerror',lambda e: print('ERROR',e,flush=True))
     page.on('console',lambda m: print(m.text[:400]) if m.type=='error' else None)
-    page.goto('http://127.0.0.1:'+os.environ.get('PORT','8123')+'/index.html'+('' if not os.getenv('ORIGINAL_CITY') and mode not in ('retention-before','gallery-before','before','probe-before','seed-before','ride-before','latest-before','screen','export') else '?originalCity'))
+    page.goto('http://127.0.0.1:'+os.environ.get('PORT','8123')+'/index.html'+('' if not os.getenv('ORIGINAL_CITY') and mode not in ('clip-before','retention-before','gallery-before','before','probe-before','seed-before','ride-before','latest-before','screen','export') else '?originalCity'))
     page.wait_for_function("document.getElementById('load').style.display==='none'",timeout=180000)
     page.evaluate('Game.hold=true')
     page.add_script_tag(content=Path('../t2.js').read_text(encoding='utf8'))
+    if mode in ('clip-before','clip-after','mission-check','jobs-check','interior-check','final-check'):
+        from regression import execute
+        if mode.startswith('clip-'):page.evaluate('TT.start()')
+        execute(page,mode)
+        return
     if mode not in ('gameplay-check.js','gameplay-perf.js'): page.evaluate('TT.start()')
     if mode.startswith('retention-'):
         from retention import measure
@@ -28,6 +33,10 @@ def run(page,mode):
     if mode=='room':
         from room import exercise
         exercise(page,run)
+        return
+    if mode=='gaps':
+        import gaps
+        gaps.run(page)
         return
     if mode in ('connect','detours'):
         import connect
