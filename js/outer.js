@@ -72,7 +72,7 @@ const Outer=(()=>{
   }
   const g=new T.BufferGeometry();
   for(const [name,v] of [['position',pos],['color',col],['normal',nor]])g.setAttribute(name,new T.Float32BufferAttribute(v,3));
-  mat??=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  mat??=GroundCover.beyond(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   const m=new T.Mesh(g,mat);m.name='Beyond the city limit';m.receiveShadow=true;t.group.add(m);
   t.parts=decks.map(([i,j,way])=>{const d={i,j,colO:[],group:t.group};HighwayPhase.build(d,{transit:{way}});return d});
   W.city.add(t.group);built.set(k,t)

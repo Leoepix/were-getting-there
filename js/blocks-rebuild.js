@@ -15,7 +15,8 @@ const Survey=(()=>{
   const canvas=document.createElement('canvas');canvas.width=canvas.height=128*resolution;
   const g=canvas.getContext('2d'),x=t.i*128,z=t.j*128;
   g.scale(resolution,resolution);g.translate(-x,-z);g.lineJoin=g.lineCap='round';
-  g.fillStyle='#b4afa3';g.fillRect(x,z,128,128);
+  const ground=!lower&&GroundCover.base(t,D,g);
+  if(!ground){g.fillStyle='#b4afa3';g.fillRect(x,z,128,128)}
   function line(pts,width,col){
    if(!pts.length)return;
    g.beginPath();g.lineWidth=width;g.strokeStyle=col;g.moveTo(...pts[0]);
@@ -68,8 +69,9 @@ const Survey=(()=>{
     g.fill('evenodd')
    }
   }
-  fill('park','#869967');if(!D.banks)fill('water','#56818e');fill('river','#407c90');
-  StreetsPhase.pavement(t,D,g,line);
+  if(!ground)fill('park','#869967');if(!D.banks)fill('water','#56818e');fill('river','#407c90');
+  // The survey knows the verge better than a halo round each centreline.
+  StreetsPhase.pavement(t,D,g,ground?(p,w,c)=>c==='#c8bfb0'||line(p,w,c):line);
   HighwayPhase.paint(g,D,line);
   if(typeof Winter!=="undefined")Winter.paint(t,D,g,line);
   StreetsPhase.bikePaint(g,D,line);
@@ -79,7 +81,7 @@ const Survey=(()=>{
   const geom=mesh.geometry,pts=geom.attributes.position,uv=[];
   for(let i=0;i<pts.count;i++)uv.push((pts.getX(i)-x)/128,1-(pts.getZ(i)-z)/128);
   geom.setAttribute('uv',new T3.Float32BufferAttribute(uv,2));
-  mesh.material=new T3.MeshLambertMaterial({map});mesh.material.userData.own=true;
+  mesh.material=GroundCover.material(t,map);
  }
  function build(t,group){
   const D=tile(t);if(!D)return;

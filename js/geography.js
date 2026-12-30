@@ -10,7 +10,7 @@ const Geography=(()=>{
   return new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json()
  }
  async function init(){
-  const [pages,rails,network,uses]=await Promise.all([fetch('map/index.json').then(r=>r.json()),read('station'),read('network'),read('uses'),read('outer').then(Outer.load)]);
+  const [pages,rails,network,uses]=await Promise.all([fetch('map/index.json').then(r=>r.json()),read('station'),read('network'),read('uses'),read('outer').then(Outer.load),GroundCover.load()]);
   for(const id of await fetch('map/transit/index.json').then(r=>r.json()))transit.add(id);
   for(const id of await fetch('map/banks/index.json').then(r=>r.json()))banks.add(id);
   for(const p of pages)available.add(p.join('_'));
@@ -18,7 +18,7 @@ const Geography=(()=>{
  }
  async function load(name){
   if(resident.has(name))return;
-  if(!pending.has(name))pending.set(name,Promise.all([read(name),transit.has(name)?read('transit/'+name):{},banks.has(name)?read('banks/'+name):{}]).then(([page,extra,shore])=>{
+  if(!pending.has(name))pending.set(name,Promise.all([read(name),transit.has(name)?read('transit/'+name):{},banks.has(name)?read('banks/'+name):{},GroundCover.page(name)]).then(([page,extra,shore])=>{
    for(const [id,t] of Object.entries(page))t.banks=shore[id];
    for(const [id,t] of Object.entries(page))t.transit=StreetsPhase.filterTransit(extra[id]);
    for(const [id,t] of Object.entries(page)){t.river=water['+'+id]||[];t.water=(water[id]||[]).concat(t.river)}
@@ -36,7 +36,7 @@ const Geography=(()=>{
   try{await Promise.all([...keep].map(load))}catch(e){origin='';throw e}
   if(stamp!==origin)return;
   for(const [id,keys] of resident)if(!keep.has(id)){
-   for(const k of keys)delete Survey.data.tiles[k];resident.delete(id)
+   for(const k of keys)delete Survey.data.tiles[k];resident.delete(id);GroundCover.drop(id)
   }
  }
  function find(query){

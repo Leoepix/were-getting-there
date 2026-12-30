@@ -120,7 +120,7 @@ const Rebuild=(()=>{
   }
   if(concrete.length)mesh(concrete,0xb3afa6).castShadow=true;
   if(cap.length)mesh(cap,0x605e58);
-  Survey.build(t,g);West.draw(t,g);StreetsPhase.build(t,D);HighwayPhase.build(t,D);RailPhase.build(t,D);W.city.add(g);tiles.set(k,t)
+  Survey.build(t,g);West.draw(t,g);StreetsPhase.build(t,D);HighwayPhase.build(t,D);RailPhase.build(t,D);GroundCover.finish(g);W.city.add(g);tiles.set(k,t)
  }
  function stream(all,focus=P){
   const x=Math.floor(focus.x/128),z=Math.floor(focus.z/128),todo=[];
@@ -238,7 +238,7 @@ const Rebuild=(()=>{
   await Survey.load();Survey.enable();
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
   W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);await Geography.near(1350,-318);East.build();W.day=.48;W.dayRate=0;
+  W.scene.add(W.city,W.cam);await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
   panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small>WASD walk · Shift run · Drag to look · M aerial view</small>';

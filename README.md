@@ -48,4 +48,6 @@ Use **WASD** to move, **Shift** to sprint, and drag to look. Press **F** for fre
 
 With the local server running and Playwright plus Chrome available, run `node raw/rig/station-link.cjs` for the southern I-76 joins, `node raw/rig/corridor.cjs` for the Vine Street crossings, `node raw/rig/ramps.cjs` for ramps and bridge approaches citywide and `node raw/rig/districts.cjs` for pilot footprint counts and map controls. Review the screenshots too. Successful walking tests cannot rule out visual gaps.
 
+The ground is painted from the City's surface survey and land cover: roads, sidewalks, parking lots, yards, lawns, woods and riverbanks. See [ground surfaces](docs/ground.md).
+
 See the [map build guide](docs/rebuild.md), [data sources](SOURCES.md) and [original game overview](README-original-game.md). Keep development isolated on this branch until integration is explicitly approved.
