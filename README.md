@@ -4,6 +4,8 @@
 
 This branch rebuilds Philadelphia underneath the game. Our first goal is a city that feels right to walk through, with recognizable blocks, connected roads and credible changes in elevation. Once the map is reliable, we plan to bring the original game systems back in stages. The current entry point is a playable map inspection build. Quests, traffic, saves and transit simulation are inactive.
 
+**Picking up the work?** Read [the handoff README](PHILLY-REBUILD-README.md) for the goal and rules, then [the handover](docs/handover.md) for what is done, what is broken and what to check.
+
 ## Run the build
 
 From the repository root, run `python3 play.py` and open [Philadelphia](http://127.0.0.1:8172/). The generated map pages are included. No GIS downloads or Blender installation are needed to play.
