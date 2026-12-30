@@ -65,7 +65,9 @@ trails = [t for t in trails if t[1] != 4 or mid7.intersection(t[2]).length < t[2
 drive = sh.union_all([g for w, k, g, n in trails if k == 0])
 soft = [g for g in sh.get_parts(sh.line_merge(sh.union_all([sh.intersection(g, lane) for w, k, g, n in trails if k] + [g for w, k, g, n in bridges]))) if g.geom_type == 'LineString' and g.length > 4]
 path = sh.union_all([g.buffer(w / 2 + (1.6 if k == 0 else .75), quad_segs=2) for w, k, g, n in trails] + [g.buffer(w / 2 + 2.5) for w, k, g, n in bridges])
-clear = sh.union_all([path, creek.buffer(1.5), pool.buffer(4), *[s.buffer(1.4) for s in streams], *keep, *roads]); inn = sh.box(-4690, -11400, -4600, -11265)
+# the landmarks of js/wild-landmarks.js keep their own ground free
+f = os.path.join(HERE, 'landmarks.json'); marked = [sh.Polygon(d['ring']) for d in json.load(open(f))] if os.path.exists(f) else []
+clear = sh.union_all([path, *marked, creek.buffer(1.5), pool.buffer(4), *[s.buffer(1.4) for s in streams], *keep, *roads]); inn = sh.box(-4690, -11400, -4600, -11265)
 own = park.buffer(8); grow = own.difference(sh.union_all([clear, inn])); shut = sh.union_all([creek.buffer(-3), *keep]); sh.prepare(grow); sh.prepare(shut); sh.prepare(own)
 tops = []
 for u in range(BOX[0] // 1024 - 1, -(-BOX[2] // 1024)):
@@ -97,10 +99,10 @@ marks = [[d.get('name') or d['k'], *r1([d['p']])[0]] for p in P for d in p['poin
 ring = lambda g: [[r1(sh.get_coordinates(r)) for r in (q.exterior, *q.interiors)] for q in sh.get_parts(g) if q.geom_type == 'Polygon' and q.area > 4]
 line = lambda g: r1(sh.get_coordinates(sh.simplify(g, .15)))
 D = {'name': 'Wissahickon', 'at': [(BOX[0] + BOX[2]) / 2, (BOX[1] + BOX[3]) / 2], 'wild': 1, 'box': BOX, 'tiles': tiles, 'trails': [[round(w, 1), k, line(g), n] for w, k, g, n in trails], 'bridges': [[round(w, 1), k, line(g), n] for w, k, g, n in bridges],
-     'creek': ring(sh.simplify(creek, .2)), 'pool': ring(pool), 'streams': [r1(sh.get_coordinates(sh.simplify(q, .2))) for g in streams for q in sh.get_parts(g) if q.geom_type == 'LineString' and q.length > 2], 'points': points, 'rails': rails, 'extra': extra, 'dams': dams, 'marks': marks}
+     'creek': ring(sh.simplify(creek, .2)), 'pool': ring(pool), 'streams': [r1(sh.get_coordinates(sh.simplify(q, .2))) for g in streams for q in sh.get_parts(g) if q.geom_type == 'LineString' and q.length > 2], 'points': points, 'rails': rails, 'extra': extra, 'dams': dams, 'marks': marks, 'clear': [r1(sh.get_coordinates(q.exterior)) for q in marked]}
 z = zlib.compressobj(9, zlib.DEFLATED, -15); b = z.compress(json.dumps(D, separators=(',', ':')).encode()) + z.flush(); open(os.path.join(MAP, 'parks', 'wissahickon.bin'), 'wb').write(b)
 f = os.path.join(MAP, 'parks', 'index.json'); rows = {}
 for i, j in mine: rows.setdefault(str(j), []).append(i)
-L = [p for p in json.load(open(f)) if p['file'] != 'wissahickon'] + [{'file': 'wissahickon', 'box': BOX, 'at': D['at'], 'r': 1200, 'wild': 1, 'own': rows, 'drive': [r1(sh.get_coordinates(sh.simplify(g, .5))) for g in [*sh.get_parts(sh.line_merge(drive)), *soft]]}]; json.dump(L, open(f, 'w'), separators=(',', ':'))
+L = [p for p in json.load(open(f)) if p['file'] != 'wissahickon'] + [{'file': 'wissahickon', 'box': BOX, 'at': D['at'], 'r': 1200, 'wild': 1, 'own': rows, 'gone': [11210], 'drive': [r1(sh.get_coordinates(sh.simplify(g, .5))) for g in [*sh.get_parts(sh.line_merge(drive)), *soft]]}]; json.dump(L, open(f, 'w'), separators=(',', ':'))
 json.dump([r1(sh.get_coordinates(sh.simplify(q.exterior, 1))) for q in sh.get_parts(own.intersection(land)) if q.geom_type == 'Polygon'], open(os.path.join(TOPS, 'wild.json'), 'w'))   # raw/trees/lidar.py leaves these trees to the park
 print(len(b) // 1024, 'KB', len(mine), 'tiles', len(tiles), 'with trees', len(trails), 'trails', round(sum(g.length for w, k, g, n in trails)), 'm', 'drive', round(drive.length), 'm;', len(bridges), 'bridges', [(n, round(g.length, 1), r1([g.coords[0]])[0]) for w, k, g, n in bridges], C.Counter(p[0] for p in points), 'dams', [(n, p[0]) for n, p in dams], 'marks', marks, 'extra', extra)

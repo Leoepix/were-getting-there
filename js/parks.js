@@ -221,8 +221,12 @@ float wv(vec2 p){return wh(p*.9+vec2(uT*.25,uT*.6))+.5*wh(p*2.3-vec2(uT*.4,-uT*.
   if(!on)return;const j=((+id+2048)%4096+4096)%4096-2048,i=(+id-j)/4096;
   const P=index?.find(P=>P.wild&&P.own[j]?.includes(i));if(!P)return;
   t.wild=true;
+  if(P.gone)t.b=t.b.filter(b=>!P.gone.includes(b[3])); // the covered bridge is a building in the city's file
   // Forbidden Drive is a street in the city's file for the stretch past the inn.
-  const by=(x,z,r=9)=>P.drive.some(l=>l.some(([a,b],i)=>{if(!i)return false;const [c,d]=l[i-1];const u=a-c,v=b-d,f=clamp(((x-c)*u+(z-d)*v)/(u*u+v*v||1));return Math.hypot(x-c-u*f,z-d-v*f)<r}));
+  // Only the pieces near this tile: the ground asks for every spot of it.
+  const X=i*128,Z=j*128,G=40,S=[];
+  for(const l of P.drive)for(let k=1;k<l.length;k++){const [c,d]=l[k-1],[a,b]=l[k];if(Math.max(a,c)>X-G&&Math.min(a,c)<X+128+G&&Math.max(b,d)>Z-G&&Math.min(b,d)<Z+128+G)S.push([c,d,a-c,b-d,(a-c)**2+(b-d)**2||1])}
+  const by=(x,z,r=9)=>{for(const [c,d,u,v,q] of S){const f=clamp(((x-c)*u+(z-d)*v)/q);if((x-c-u*f)**2+(z-d-v*f)**2<r*r)return true}return false};
   t.drive=by; // ground-cover.js paints no asphalt here
   if(t.pave)t.pave=t.pave.filter(q=>{const p=q[0]||[];return p.filter(([x,z])=>by(x,z,11)).length<p.length*.6});
   t.s=t.s.filter(s=>s[3]!=='TRL').flatMap(s=>{

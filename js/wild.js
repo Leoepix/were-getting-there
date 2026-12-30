@@ -7,7 +7,7 @@
 const Wild=(()=>{
  const T=T3,CHUNK=430,LEAVE=560,THINGS=240;
  // Colours read off photos of Forbidden Drive: grey crushed stone, brown leaves along its edge, weathered rails.
- const GRAVEL='#85827a',LITTER='#6e5b47',RAIL=0x8b7d67,DIRT=0x7a6a54,PAVED='#8d8a82',EARTH=0x5f5547,WOOD=0x6b4e35,DARK=0x2f3a35,ROCK=[0x77756d,0x68665e,0x85807a,0x6f7068];
+ const GRAVEL='#948b7b',LITTER='#6e5b47',RAIL=0x8b7d67,DIRT=0x7a6a54,PAVED='#8d8a82',EARTH=0x5f5547,WOOD=0x6b4e35,DARK=0x2f3a35,ROCK=[0x77756d,0x68665e,0x85807a,0x6f7068];
  const ground=(x,z)=>Rebuild.surface(x,z),key=(i,j)=>i+'_'+j,rnd=(...a)=>Parks.rnd(...a);
  const mine=(i,j)=>!!P.own[j]?.includes(i);
  let P,D,gravel,chunks=new Map(),roofs=new Map(),job=null,segs,busy=true;
@@ -33,6 +33,15 @@ const Wild=(()=>{
   let best=null,d=reach;const i=Math.floor(x/128),j=Math.floor(z/128);
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const s of segs.trail.get(key(i+a,j+b))||[])if(!kinds||kinds.includes(s.k)){const q=s.p[s.i],e=Math.hypot(q[0]-x,q[1]-z);if(e<d){d=e;best=q}}
   return best
+ }
+ /* A trunk that would stand in a trail steps back from it, so there is room to pass. */
+ function aside(x,z){
+  const i=Math.floor(x/128),j=Math.floor(z/128);let best=null;
+  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const s of segs.trail.get(key(i+a,j+b))||[]){
+   const p=s.p[s.i-1],q=s.p[s.i];if(Math.abs(q[0]-x)>7||Math.abs(q[1]-z)>7)continue;
+   const u=q[0]-p[0],v=q[1]-p[1],f=clamp(((x-p[0])*u+(z-p[1])*v)/(u*u+v*v||1)),dx=x-p[0]-u*f,dz=z-p[1]-v*f,d=Math.hypot(dx,dz)||.01,o=s.w/2+1.25-d;if(o>0&&(!best||o>best[0]))best=[o,dx/d,dz/d]
+  }
+  return best?[x+best[1]*best[0],z+best[2]*best[0]]:[x,z]
  }
  /* Level water: the lowest ground within a few metres, so a bank stays dry. */
  function level(x,z,r=5){let y=1e9;for(const [a,b] of [[0,0],[r,0],[-r,0],[0,r],[0,-r]])y=Math.min(y,ground(x+a,z+b));return y+.07}
@@ -79,6 +88,7 @@ const Wild=(()=>{
 
  /* ---------- one tile ---------- */
  function rock(g,x,z,s,seed,o={}){
+  if(D.clear?.some(r=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>z)!==(r[j][1]>z)&&x<(r[j][0]-r[i][0])*(z-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c}))return;
   // a rough block of schist: a squashed eight-sided drum with uneven corners
   const y=(o.y??ground(x,z))-s*.35,a=rnd(seed,3)*6.3,n=o.flat?6:7,h=s*(o.flat??(.75+.6*rnd(seed,5))),col=new T.Color(ROCK[seed%4&3]).multiplyScalar(.8+.4*rnd(seed,9));
   const ring=(r,yy,k)=>Array.from({length:n},(_,i)=>{const t=a+i*TAU/n,q=r*(.72+.5*rnd(seed,i,k));return [x+Math.cos(t)*q*1.25,yy+h*.18*(rnd(seed,i,k+7)-.5),z+Math.sin(t)*q*.9]});
@@ -209,10 +219,10 @@ const Wild=(()=>{
 varying vec3 vGr;float gh(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+1.),f.x),f.y);}`)
     .replace('#include <color_fragment>',`#include <color_fragment>
-{vec2 p=vGr.xz;float d=length(vViewPosition),near=1.-smoothstep(5.,26.,d),brown=smoothstep(.05,.2,(diffuseColor.r-diffuseColor.b)/max(diffuseColor.r,.01));
+{vec2 p=vGr.xz;float d=length(vViewPosition),near=1.-smoothstep(5.,26.,d),brown=smoothstep(.38,.55,(diffuseColor.r-diffuseColor.b)/max(diffuseColor.r,.01));
 diffuseColor.rgb*=.86+.16*gn(p*.45)+.12*gn(p*2.3)+near*.5*(gh(floor(p*42.))-.5);
 vec2 c=floor(p*9.);float l=gh(c+7.),r=length(fract(p*9.)-.5+.25*(vec2(gh(c),gh(c+3.))-.5));
-float leaf=step(mix(.955,.55,brown),l)*step(r,.42)*(1.-smoothstep(12.,45.,d));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.23,.12,.05),vec3(.36,.22,.07),gh(c+5.)),leaf*.75);}`)
+float leaf=step(mix(.975,.55,brown),l)*step(r,.42)*(1.-smoothstep(12.,45.,d));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.23,.12,.05),vec3(.36,.22,.07),gh(c+5.)),leaf*.75);}`)
   });gravel.set(m,n);return n
  }
  function* open(c){
@@ -229,7 +239,7 @@ float leaf=step(mix(.955,.55,brown),l)*step(r,.42)*(1.-smoothstep(12.,45.,d));di
    const a=s.p[s.i-1],b=s.p[s.i],m=normal(s.p,s.i-1),q=normal(s.p,s.i),h=n/2,E=(p,o,t)=>[p[0]+o[0]*t,p[1]+o[1]*t];
    if(s.k===0){road.pass=0;road.convex([E(a,m,-h-.9),E(a,m,h+.9),E(b,q,h+.9),E(b,q,-h-.9)],LITTER)}
    road.pass=1;road.convex([E(a,m,-h),E(a,m,h),E(b,q,h),E(b,q,-h)],s.k===0?GRAVEL:PAVED);
-   if(s.k===0){road.pass=2;for(const t of [-1,1])road.convex([E(a,m,t-.45),E(a,m,t+.45),E(b,q,t+.45),E(b,q,t-.45)],'#8f8c84')}}
+   if(s.k===0){road.pass=2;for(const t of [-1,1])road.convex([E(a,m,t-.45),E(a,m,t+.45),E(b,q,t+.45),E(b,q,t-.45)],'#9a9080')}}
   yield;{const n=g.children.length;road.build(g,'Forbidden Drive');for(const m of g.children.slice(n))m.material=stony(m.material)}yield;
   // water
   const wet=new RoadSurface.Drape(x0,z0,(x,z)=>level(x,z)),still=new RoadSurface.Drape(x0,z0,()=>c.pool);
@@ -256,10 +266,10 @@ float leaf=step(mix(.955,.55,brown),l)*step(r,.42)*(1.-smoothstep(12.,45.,d));di
  /* ---------- trees ---------- */
  const SPECIES=[['tulip',.27,23,31],['oak',.31,17,26],['maple',.2,14,22],['hemlock',.12,13,21],['maple',.1,6,9]];
  function grow(i,j){
-  const m=D.tiles[key(i,j)],trees=[],cols=[],bad=typeof SuburbTrees!=='undefined'?SuburbTrees.blocked(i,j,true):()=>false;
+  const X=i*128,Z=j*128,m=D.tiles[key(i,j)],trees=[],cols=[],bad=typeof SuburbTrees!=='undefined'?SuburbTrees.blocked(i,j,true):()=>false;
   for(let b=0;b<16;b++)for(let a=0;a<16;a++){
-   const x0=i*128+a*8,z0=j*128+b*8,x=x0+.6+6.8*rnd(x0,z0,1),z=z0+.6+6.8*rnd(x0,z0,2),bit=(x,z)=>m[0][Math.floor((z-j*128)/4)]>>>Math.floor((x-i*128)/4)&1;
-   if(rnd(x0,z0,3)<.97&&bit(x,z)&&!bad(x,z)){
+   const x0=i*128+a*8,z0=j*128+b*8,[x,z]=aside(x0+.6+6.8*rnd(x0,z0,1),z0+.6+6.8*rnd(x0,z0,2)),bit=(x,z)=>m[0][Math.floor((z-j*128)/4)]>>>Math.floor((x-i*128)/4)&1;
+   if(rnd(x0,z0,3)<.97&&x>=X&&x<X+128&&z>=Z&&z<Z+128&&bit(x,z)&&!bad(x,z)&&!WildPlaces.over(x,z,1.3)){
     const wet=m[2][Math.floor(b/4)*4+Math.floor(a/4)];let r=rnd(x0,z0,4),s=SPECIES[0];
     if(wet<22&&r<.4)s=['plane',0,19,28];else{if(wet<22)r=(r-.4)/.6;for(s of SPECIES){if(r<s[1])break;r-=s[1]}}
     const seen=parseInt(m[3][b*17+a],36)*1.5;if(seen<11&&s[0]!=='hemlock')s=SPECIES[4];
@@ -283,10 +293,16 @@ float leaf=step(mix(.955,.55,brown),l)*step(r,.42)*(1.-smoothstep(12.,45.,d));di
    c.set(['#55803a','#4b7636','#648a3c','#3f6c35'][rnd(x,z,72)*4|0]).multiplyScalar(low?.35:.78+.25*rnd(x,z,73));
    id.set(k,pos.length/3);pos.push(x+(low?0:(rnd(x,z,74)-.5)*3*(a%16&&b%16?1:0)),y,z+(low?0:(rnd(x,z,75)-.5)*3*(a%16&&b%16?1:0)));colr.push(c.r,c.g,c.b);return id.get(k)
   }
+  // the wood's edge swells out half way down, as a row of crowns does, and is dark beneath
+  function belly(a,b,da,db){
+   const k=a+b*20+2000+(da+1)*1000+(db+1)*4000;if(id.has(k))return id.get(k);
+   const t=vert(a,b)*3,m=vert(a,b,1)*3,x=i*128+a*8,z=j*128+b*8,o=1.2+3.2*rnd(x,z,76),f=.42+.25*rnd(x,z,77);id.set(k,pos.length/3);
+   pos.push(pos[t]+da*o,lerp(pos[m+1],pos[t+1],f),pos[t+2]+db*o);const l=.62+.25*rnd(x,z,78);colr.push(colr[t]*l,colr[t+1]*l,colr[t+2]*l);return id.get(k)
+  }
   const full=(a,b)=>roof(i,j,a,b)&&roof(i,j,a+1,b)&&roof(i,j,a,b+1)&&roof(i,j,a+1,b+1);
   for(let b=0;b<16;b++)for(let a=0;a<16;a++){
    if(!full(a,b))continue;const p=vert(a,b),q=vert(a+1,b),r=vert(a,b+1),s=vert(a+1,b+1);idx.push(p,r,q,q,r,s);
-   for(const [da,db,A,B] of [[-1,0,[a,b],[a,b+1]],[1,0,[a+1,b+1],[a+1,b]],[0,-1,[a+1,b],[a,b]],[0,1,[a,b+1],[a+1,b+1]]])if(!full(a+da,b+db)){const u=vert(...A),v=vert(...B),m=vert(...A,1),n=vert(...B,1);idx.push(u,m,v,v,m,n)}
+   for(const [da,db,A,B] of [[-1,0,[a,b],[a,b+1]],[1,0,[a+1,b+1],[a+1,b]],[0,-1,[a+1,b],[a,b]],[0,1,[a,b+1],[a+1,b+1]]])if(!full(a+da,b+db)){const u=vert(...A),v=vert(...B),e=belly(...A,da,db),f=belly(...B,da,db),m=vert(...A,1),n=vert(...B,1);idx.push(u,e,v,v,e,f,e,m,f,f,m,n)}
   }
   if(!idx.length)return null;
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(colr,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
