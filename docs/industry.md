@@ -31,3 +31,17 @@ To add something, put it in the script that makes its list, or by hand in `raw/i
 - Ships lie where they lay on the day of the survey. The liner SS United States (Pier 82) and the aircraft carrier at the Navy Yard are in the scan but have left since, so they are not drawn. The refinery is gone too; only tanks that still stood in the survey are here.
 - Colors, the ships' upper works, substation gear and the shape of each water tower are judgment, not survey.
 - Work is done in 128 m cells: plant within 740 m, containers 640 m, cars 400 m, solids within 90 m, 3 ms a frame.
+
+## Factories
+
+`js/works.js` adds sawtooth roofs, stacks, silos, dust collectors, rooftop bins and invented company signs to the buildings the city records as factories, and to about 60% of large industrial warehouses. Pieces stay inside the building's own outline. `?noworks` turns it off. Rooftop pieces have no colliders.
+
+## Parking decks
+
+`js/parking-decks.js` turns 53 recorded garages into decks with ramps, open sides, stalls and a usable roof. Layouts are in `map/parking.json`, fitted to the real outlines by `raw/industry/parking.py`; the layouts inside are made up. Stair towers are solid. The airport's garages are left to the airport model. `?noparkingdecks` brings back the closed boxes.
+
+## Look and check
+
+- Start spots: `?start=packer`, `tioga`, `southport`, `racestreet`, `pennslanding`, `chemical`, `parkingdeck`. A factory from above: `?cam=-4330,62,1520,-2.356,-0.328`.
+- `PART=0/4` to `3/4`, `solid` and `speed` with `raw/rig/industry.cjs`; `raw/rig/parking-decks.cjs 0 2` and `1 2`.
+- Checked in headless Chromium only, not in Safari.

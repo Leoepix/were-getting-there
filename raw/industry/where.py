@@ -8,4 +8,4 @@ if '--scratch' in sys.argv:
   i=sys.argv.index('--scratch');d=sys.argv[i+1];del sys.argv[i:i+2]
 os.environ['INDUSTRY_SCRATCH']=os.path.abspath(d);os.makedirs(d,exist_ok=True);os.chdir(d)
 # Sheds still in the city's file that the 2022 scan shows as open yard: two at Packer, one on Navy Yard Pier 6
-PULLED_DOWN=[17814,17314,546236]
+PULLED_DOWN=[17814,17314,546236]+[418103,418210,418601,419812]   # the last three are the legs of the Navy Yard gantry crane

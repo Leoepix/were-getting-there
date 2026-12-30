@@ -207,11 +207,10 @@ const Rebuild=(()=>{
   // Work: js/industry.js, js/works.js, js/parking-decks.js
   ['Port · Packer Terminal',2470,5530,0,2.82,,.12],
   ['Port · Tioga',6905,-3010,0,-2.5,,.12],
-  ['Port · Southport imports',1100,6900,0,.6,,-.02],
-  ['Pier · Race Street',1990,-105,0,-1.5,,-.02],
+  ['Port · Southport imports',918.2,6963.7,0,.9,,-.02],
+  ['Pier · Race Street',2075,-88,0,-1.5,,-.02],
   ['Pier · Penn’s Landing',2004,1060,0,.05,,-.02],
   ['Chemical plant · Bridesburg',7985,-5905,0,.4,,.2],
-  ['Factory · Kensington',3712,-3478,0,.5,,.15],
   ['Parking deck · 10th Street',984,196,0,-1.4,,.1]
  ];
  let journey=0,loading=false,flight=null,sprint=false,flyButton,runButton,hint;
@@ -459,7 +458,7 @@ const Rebuild=(()=>{
   });
   addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
   const params=new URLSearchParams(location.search);
-  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington','rittenhousesq','valleygreen','forbidden','devilspool','69th','lansdowne','ardmore','brynmawr','villanova','wayne','kop','conshohocken','norristown','media','swarthmore','jenkintown','haddonfield','packer','tioga','southport','racestreet','pennslanding','chemical','factory','parkingdeck','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
+  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington','rittenhousesq','valleygreen','forbidden','devilspool','69th','lansdowne','ardmore','brynmawr','villanova','wayne','kop','conshohocken','norristown','media','swarthmore','jenkintown','haddonfield','packer','tioga','southport','racestreet','pennslanding','chemical','parkingdeck','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
   // Stand on a station platform by name: ?station=Susquehanna-Dauphin&line=S (S subway, R Regional Rail, T trolley).
   const stop=params.get('station'),line=params.get('line')||'S';
   if(stop&&Stations.list.some(s=>s.n.startsWith(stop)&&s.P.length&&s.m===line)){
