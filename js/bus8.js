@@ -4,6 +4,7 @@
 'use strict';
 const BUS8 = typeof ROUTES8 === 'undefined' ? {} : ROUTES8;
 const Bus8 = {
+  narrow: [["123", -4027.5, -3800, 24, 1.15]], // route, place, how far round it, lane offset: onto the Mid-County Expressway
   poles: new Map(), n: 0,
   build() {
     const base = { shell: '#f1f2f2', wall: '#eceeed', seat: '#2f5fa8', floor: '#474b52', trim: '#c3c9cc' };
@@ -84,6 +85,11 @@ const Bus8 = {
     const near = new Uint8Array(n); for (let i = 0, j = 0; i < n; i++) { const d = i * DS; while (j < C.length - 2 && C[j + 1] < d) j++; const f = clamp((d - C[j]) / (C[j + 1] - C[j] || 1)), u = f < .5 ? j : j + 1; l.X[i] = lerp(PX[j], PX[j + 1], f); l.Z[i] = lerp(PZ[j], PZ[j + 1], f); l.RR[i] = R[u]; l.RT[i] = R[j] === R[j + 1] ? lerp(S[j], S[j + 1], f) : S[u]; const r = ROADS[l.RR[i]]; l.O[i] = !r ? 1.3 : r.c === 0 && !r.ramp ? 4.3 : r.ramp ? .6 : Math.min(1.95, Math.max(1.3, r.w - 1.75)); }
     for (const c of cut) { const i = Math.round(C[Math.min(c, C.length - 1)] / DS); for (let k = -7; k <= 7; k++) if (i + k > 0 && i + k < n - 1) near[i + k] = 1; }
     /* round the corners */ for (let q = 0; q < 3; q++) { const X = l.X.slice(), Z = l.Z.slice(); for (let i = 1; i < n - 1; i++) if (near[i]) { let x = 0, z = 0, c = 0; for (let k = -3; k <= 3; k++) { const j = clamp(i + k, 0, n - 1); x += X[j]; z += Z[j]; c++; } l.X[i] = x / c; l.Z[i] = z / c; } } { const O = l.O.slice(); for (let i = 0; i < n; i++) { let a = 0, c = 0; for (let k = -5; k <= 5; k++) if (O[i + k] !== undefined) { a += O[i + k]; c++; } l.O[i] = a / c; } }
+    // Where a route crosses from one road to another at a slant, both lanes draw in towards its middle.
+    for (const [id, x, z, reach, most] of Bus8.narrow) if (l.id === id) for (let i = 0; i < n; i++) {
+      const d = Math.hypot(l.X[i] - x, l.Z[i] - z);
+      if (d < reach) l.O[i] = Math.min(l.O[i], lerp(most, 2, smooth(reach * .5, reach, d)));
+    }
     // Continuous lane normals prevent the body stepping sideways at each
     // two-unit sample. Keep the schedule distances and speed profile intact.
     l.laneX=new Float32Array(n); l.laneZ=new Float32Array(n);

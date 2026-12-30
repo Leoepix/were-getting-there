@@ -36,11 +36,11 @@ const Game = {
     else if (T.state === 'closing') { setDoors(T, damp(T.doors, 0, 7, dt)); T.dw -= h; if (T.dw <= 0) this.depart(); }
     else if (T.state === 'run') {
       const st = T.next, target = st.curb ? Hail.dock(st,T.dir) : st.s, d = (target - T.s) * T.dir; let vm = l.vat ? l.vat(T.s) : l.vmax; const ac = l.acc || 3.1, bk = l.brk || 3; if (Combat.on) vm = Math.min(vm, d > 260 ? 15 : Math.max(0, (d - 42) * .22)); if (Cab.on) Cab.run(T, d, h); else T.v = Math.min(T.v + ac * h, Math.max(vm, T.v - 9 * h), Math.sqrt(Math.max(0, 2 * bk * d)) + .15); const mv = Cab.on ? T.v * h : Math.min(T.v * h, Math.max(0, d)); if (st.curb && !Cab.on && (l.kind==='bus'||l.kind==='tless')) {
-        if(StreetLights.stop(T,mv)){ T.v=0; return; }
+        if(StreetLights.stop(T,mv)||RightOfWay.bus(T,mv)){ T.v=0; return; }
         // The player ride follows the fixed route, but must yield to traffic.
         T.sure=true;
         if(!busAdvance(T,T.dir*mv)){
-          if(T.by?.car && (T.blockTime=(T.blockTime||0)+h)>5 && T.by.car.v<.4 && !T.by.car.heldBy)T.by.car.out=1;
+          if(T.by?.car && (T.blockTime=(T.blockTime||0)+h)>5 && T.by.car.v<.4 && !T.by.car.heldBy){T.by.car.ghost=4;T.blockTime=2;}
           if(T.by?.car||T.by?.bus||T.by?.player)return;
           T.s+=T.dir*mv;
         }else T.blockTime=0;

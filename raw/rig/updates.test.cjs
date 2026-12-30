@@ -166,34 +166,13 @@ test('history accepts only a revision listed by main and retains rollback after 
   assert.equal((await f.call('POST','rollback',server)).installed,'rollback');
 });
 
-test('private updates use the signed-in CLI for metadata and verified blobs after an anonymous 404',async t=>{
-  const f=fixture(t), endpoints=[];
-  const bytes=Buffer.from([0,128,255,10]);
-  const id=crypto.createHash('sha1').update('blob 4\0').update(bytes).digest('hex');
-  let anonymous=0;
-  const server=releases(f.root,async()=>{anonymous++;return new Response(null,{status:404});},async(endpoint,raw)=>{
-    endpoints.push(endpoint);
-    if(endpoint==='/commits/main')return Response.json({sha:f.rev});
-    if(endpoint==='/git/trees/'+f.rev+'?recursive=1')return Response.json({
-      tree:['index.html','js/game.js','js/updates.js','css/game.css'].map(path=>({path,type:'blob',mode:'100644',sha:id}))
-    });
-    assert.equal(endpoint,'/git/blobs/'+id);
-    assert(raw);
-    return new Response(bytes);
-  });
-  assert.equal((await f.call('GET',f.rev,server)).available,f.rev);
-  assert(!endpoints.some(s=>s.startsWith('/git/blobs/')));
-  assert.equal((await f.call('POST',f.rev,server)).installed,f.rev);
-  assert.equal(anonymous,1);
-  assert.deepEqual(fs.readFileSync(server.file('/js/game.js')),bytes);
-});
-
-test('a missing CLI gives sign-in guidance and keeps local files unchanged',async t=>{
+test('updates need no Git, GitHub CLI or account, and a rate limit is explained',async t=>{
+  const code=fs.readFileSync(path.join(__dirname,'../../server/updates.js'),'utf8');
+  assert.doesNotMatch(code,/gh auth|'gh'|Authorization/);
   const f=fixture(t);
-  const server=releases(f.root,async()=>new Response(null,{status:404}),async()=>{throw Error('private diagnostic');});
-  const result=await f.call('GET',f.rev,server);
-  assert.equal(result.status,503);
-  assert.match(result.error,/gh auth login/);
-  assert.doesNotMatch(result.error,/private diagnostic/);
-  assert.equal(server.file('/index.html'),path.join(f.root,'index.html'));
+  const reply=(status,headers)=>releases(f.root,async()=>new Response(null,{status,headers}));
+  const busy=await f.call('GET',f.rev,reply(403,{'x-ratelimit-remaining':'0'}));
+  assert.equal(busy.status,503);assert.match(busy.error,/an hour/);
+  const missing=await f.call('GET',f.rev,reply(404));
+  assert.equal(missing.status,503);assert.match(missing.error,/Try again later/);
 });

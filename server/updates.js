@@ -10,29 +10,11 @@ const sha = /^[a-f0-9]{40}$/;
 const web = /^(?:index\.html|models\.html|manifest\.webmanifest|(?:js|lib|css|img|audio\/sfx)\/(?:[\w-]+\/)*[\w-][\w.-]*\.(?:js|css|png|jpg|webp|json|wasm|wav))$/;
 const blob = b => createHash('sha1').update('blob ' + b.length + '\0').update(b).digest('hex');
 
-// GitHub CLI owns its login. Only fixed read endpoints run here, never shell
-// commands, browser credentials, client-provided paths or arbitrary URLs.
-const run = require('node:util').promisify(require('node:child_process').execFile);
-const loginHint = 'For private updates, install GitHub CLI, run gh auth login for github.com with an account that can read this repository, then retry.';
-class AccessError extends Error {}
-async function githubRead(endpoint, raw) {
-  const args = ['api','--hostname','github.com','--method','GET'];
-  if (raw) args.push('-H','Accept: application/vnd.github.raw+json');
-  args.push('repos/'+repo+endpoint);
-  const binaries = process.platform==='darwin' ? ['gh','/opt/homebrew/bin/gh','/usr/local/bin/gh'] : ['gh'];
-  for (const binary of binaries) {
-    try {
-      const {stdout}=await run(binary,args,{encoding:'buffer',maxBuffer:64*1024*1024,
-        windowsHide:true,timeout:30000,env:{...process.env,GH_PROMPT_DISABLED:'1',GH_NO_UPDATE_NOTIFIER:'1'}});
-      return new Response(stdout);
-    } catch (err) {
-      if (err.code!=='ENOENT') throw err;
-    }
-  }
-  throw Error('GitHub CLI unavailable');
-}
+// The repository is public. Checks and downloads are plain anonymous reads, so
+// nobody needs Git, GitHub CLI or an account.
+class Busy extends Error {}
 
-module.exports = function releases(root, request = fetch, signedRead = githubRead) {
+module.exports = function releases(root, request = fetch) {
   const folder = path.join(process.env.WGT_DATA || root, 'runtime', 'releases');
   const pointer = path.join(folder,'current.json');
   const git = (...args) => execFileSync('git',args,{cwd:root,encoding:'utf8',timeout:5000,stdio:['ignore','pipe','ignore']}).trim();
@@ -66,23 +48,15 @@ module.exports = function releases(root, request = fetch, signedRead = githubRea
     }
   } catch { /* First start uses the bundled game. */ }
 
-  let privateAccess=false;
-  async function get(url, blobId) {
-    const authenticated=async()=>{
-      try { return await signedRead(blobId ? '/git/blobs/'+blobId : url.slice(api.length),!!blobId); }
-      catch { throw new AccessError(); }
-    };
-    if (privateAccess) return authenticated();
+  async function get(url) {
     for(let attempt=0;attempt<3;attempt++){
       try {
         const r=await request(url,{redirect:'error',signal:AbortSignal.timeout(30000),headers:{'User-Agent':'WGT-game-updater'}});
         if(r.ok)return r;
-        if([401,403,404].includes(r.status)){
-          privateAccess=true;
-          return authenticated();
-        }
+        // GitHub allows 60 anonymous checks an hour from one address.
+        if(r.status===429 || r.status===403 && r.headers.get('x-ratelimit-remaining')==='0')throw new Busy();
         if(r.status<500)break;
-      }catch(e){if(attempt===2)throw e;}
+      }catch(e){if(e instanceof Busy || attempt===2)throw e;}
       await new Promise(done=>setTimeout(done,500*(attempt+1)));
     }
     throw Error('GitHub unavailable');
@@ -178,7 +152,7 @@ module.exports = function releases(root, request = fetch, signedRead = githubRea
         const batch=await Promise.allSettled(list.slice(i,i+6).map(async e=>{
           let b = await existing(e);
           if (!b) {
-            b = Buffer.from(await (await get('https://raw.githubusercontent.com/'+repo+'/'+next+'/'+e.path,e.sha)).arrayBuffer());
+            b = Buffer.from(await (await get('https://raw.githubusercontent.com/'+repo+'/'+next+'/'+e.path)).arrayBuffer());
             if (blob(b)!==e.sha) throw Error('File verification failed');
           }
           const dest = path.join(stage,e.path);
@@ -225,7 +199,7 @@ module.exports = function releases(root, request = fetch, signedRead = githubRea
         checking ||= check().finally(()=>{checking=null;});
         try { return send(200,await checking); }
         catch (err) {
-          const message=err instanceof AccessError ? loginHint : 'Could not reach GitHub. Try again later.';
+          const message=err instanceof Busy ? 'GitHub is limiting checks from this network. Try again in an hour.' : 'Could not reach GitHub. Try again later.';
           return previous ? send(200,{rollback:previous.version||'bundled',offline:true,message}) : send(503,{error:message});
         }
       }

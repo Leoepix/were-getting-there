@@ -155,12 +155,60 @@ function terminalPole(st) {
     }
   }
 }
+/* How far a pole is from the bus that calls there, and how much higher or lower its pavement is.
+   A road with several carriageways can leave the pole on the far side of one the bus never uses. */
+function poleGap(st, d, p = Hail.pole(st,d), at = Hail.dock(st,d)) {
+  const l = st.line, c = V3();
+  let gap = 1e9, s = at;
+  for (let u=Math.max(0,at-14); u<=Math.min(l.len,at+14); u+=1) {
+    l.pos(u,d*l.off(u),c);
+    const q = Math.hypot(c.x-p.x,c.z-p.z);
+    if (q < gap) { gap = q; s = u; }
+  }
+  return { gap, rise: groundY(p.x,p.z,l.y(s)+.5)-l.y(s) };
+}
+const poleBad = q => q.gap > 11 || q.gap < 1.75 || Math.abs(q.rise) > 1.5;
+// Bring such a pole to ground beside the bus: further along, or on the strip between the carriageways.
+function closerPole(st) {
+  const l = st.line;
+  if (l.kind !== 'bus' && l.kind !== 'tless' || !st.sp) return;
+  for (const d of [1,-1]) {
+    const index = d > 0 ? 0 : 1, key = d > 0 ? 'forwardDock' : 'reverseDock';
+    if (!poleBad(poleGap(st,d)) && !(st[key].miss >= 2)) continue;
+    const room = side => l.st[st.i+side] ? Math.abs(l.st[st.i+side].s-st.s)*.4 : 1e9;
+    let best = null, cost = 1e9;
+    for (let k=0; k<=66; k+=3) for (const u of k ? [k,-k] : [0]) {
+      const s = st.s+u;
+      if (k*.12 >= cost || s < 6 || s > l.len-6 || k > room(Math.sign(u)||1)) continue;
+      const spots = [stopPos({...st,s},d)];
+      for (const e of [2.6,3.2,4,5,6,7,7.6,8.2,9]) spots.push(l.pos(s,d*(l.off(s)+e)));
+      for (const p of spots) {
+        if (inTheWay(p.x,p.z,0,-1) || isWater(p.x,p.z) || overCut(p.x,p.z,.8) || onRoadway(p.x,p.z,l.y(s),.3)) continue;
+        const q = poleGap(st,d,p,s);
+        const c = k*.12+Math.max(0,q.gap-4)*.5;
+        if (poleBad(q) || q.gap < 2.2 || c >= cost) continue;
+        const trial = {...st,sp:st.sp.slice()};
+        trial.sp[index] = p;
+        trial[key] = null;
+        Hail.dock(trial,d);
+        if (trial[key].miss >= 2 || poleBad(poleGap(trial,d))) continue;
+        best = p; cost = c;
+      }
+    }
+    if (!best) continue;
+    if (st.twin) { st.twin.co = st.twin.co.filter(line => line !== l); st.twin = null; }
+    st.sp = st.sp.slice();
+    st.sp[index] = best;
+    st.ent = {x:st.sp[0].x,z:st.sp[0].z,ry:0,st};
+  }
+}
 function initEnts() {
   for (const st of STOPS) if (!st.curb && !st.closed) entFor(st);
   // Resolve each pole before later routes copy its coordinates in Bus8.
   for (const st of STOPS) if (st.curb) {
     curbFor(st);
     terminalPole(st);
+    closerPole(st);
   }
   const near = (a, x, z, r) => a.some(q => Math.hypot(q.x - x, q.z - z) < r); const dock = (x, z) => { if (near(DOCKS, x, z, 60)) return; const q = roadAt(x, z, 50); if (!q || !q.r.c) return; const r = q.r, base = q.s, sd0 = q.sd; for (let k = 2; k < 12; k++) for (const u of [-1, 1]) { const s = base + u * k * 3.2; if (s < 5 || s > r.len - 5) continue; const p = r.pos(s, sd0 * (r.w + .75)), o = roadAt(p.x, p.z, 10, r.i); if (o && o.d < o.r.w + 3 || isWater(p.x, p.z) || near(ENTS, p.x, p.z, 5)) continue; DOCKS.push({ x: p.x, z: p.z, ry: r.ang(s) + Math.PI / 2, a: r.ang(s) }); return; } };
   for (const h of HUBS) if (h.pos) dock(h.pos.x, h.pos.z); for (const e of ENTS) if (/^(L|B|P|M|NOR|PAO)$/.test(e.st.line.id)) dock(e.x, e.z);

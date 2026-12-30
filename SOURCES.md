@@ -135,6 +135,9 @@ The Leor and CJ rigs in js/guestModels.js use proportions and outfit details fro
 
 Building footprints, heights, kinds and land use: Overture Maps Foundation, release 2026-12-16, buildings and base themes, read from tiles.overturemaps.org. © OpenStreetMap contributors, Microsoft and Overture Maps Foundation, Open Database License (ODbL). No Google Street View or Google Earth data was used. Steps are in raw/scan/README.md.
 
+### Bus frequency
+- js/timetable-data.js counts trips per hour from the [SEPTA GTFS release v202612200](https://github.com/septadev/GTFS/releases) (bus feed, weekday service on 13 January 2027, 150 routes). The game waits a quarter of the average real gap, between 20 seconds and 6 minutes. Rebuild with `python3 raw/gen/timetable.py`.
+
 ### Street signals and driver fares
 - Signal positions come from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, via the [BBBike Philadelphia extract](https://download.bbbike.org/osm/bbbike/Philadelphia/Philadelphia.osm.pbf). Run `python3 raw/gen/signals.py Philadelphia.osm.pbf` with pyosmium. The game models phases, approach orientation and stop lines. They are not measured signal plans.
 - The [FTA 2024 SEPTA profile](https://www.transit.dot.gov/sites/fta.dot.gov/files/transit_agency_profile_doc/2024/30019.pdf) reports $122,928,038 in bus fares over 105,093,533 unlinked trips and $2,588,023 over 3,840,931 trolleybus trips. The game divides each average by a $2 reference fare for a simulated chance of a paid boarding. Passes, discounts and transfers affect revenue. These ratios do not measure fare evasion.

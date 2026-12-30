@@ -1,5 +1,0 @@
-{
-  "mcpServers": {
-    "blender": { "command": "bash", "args": ["raw/tools/blender-mcp.sh"] }
-  }
-}

@@ -52,11 +52,12 @@ function kitPerson(o = {}) {
   const w = whois(o), g = fuse(personParts(w, o.lod), { limb: 1, shared: false }); posed(g, o.pose || 'stand'); g.deleteAttribute('limb'); const m = new T3.Mesh(g, MAT.soft); m.castShadow = m.receiveShadow = true; m.scale.setScalar(w.h); m.userData.bob = ((o.seed || 1) * 7919 % 628) / 100;
   if (w.hat === 'conductor' || w.hat === 'ben') { const q = new GB(); if (w.hat === 'conductor') { q.cyl(0, 1.715, 0, .1, .07, '#1b2a44'); q.cyl(0, 1.775, 0, .118, .02, '#1b2a44'); q.box(0, 1.722, .115, .13, .012, .07, '#101820'); q.box(0, 1.75, .1, .045, .03, .012, '#ffd34d'); } else { q.add('sph', 0, 1.66, -.02, .098, .11, .11, '#cfcabd'); for (const s of [-1, 1]) { q.add('torusT', s * .032, 1.657, .1, .022, .022, .03, '#d4af37'); q.box(s * .09, 1.6, -.02, .03, .16, .1, '#cfcabd'); } } m.add(q.mesh()); } return m;
 }
-/* walking people: hips, knees, shoulders and elbows all move, worked out on the graphics chip. aPh = phase, stride, fade */
+/* walking people: hips, knees, shoulders and elbows all move, worked out on the graphics chip. aPh = phase, stride, fade.
+   The beat must not depend on the stride: it is multiplied by the whole time played, so the least change of pace used to spin the legs */
 function walkMat() {
   const m = makeVC({ side: T3.FrontSide }), f = m.onBeforeCompile, J = JOINT, V = `attribute vec3 limb;attribute vec3 aPh;uniform float uT;varying float vFade;
 void rx(inout vec3 p,inout vec3 n,float y,float a){float c=cos(a),s=sin(a);vec2 q=vec2(p.y-y,p.z);p.y=y+q.x*c-q.y*s;p.z=q.x*s+q.y*c;q=n.yz;n.y=q.x*c-q.y*s;n.z=q.x*s+q.y*c;}
-void step1(inout vec3 p,inout vec3 n){float k=abs(limb.x),sd=sign(limb.x),t=uT*(5.6+aPh.y*2.4)+aPh.x,a=min(aPh.y,1.6);if(k<.5){p.y+=abs(cos(t))*.028*a-.014*a;return;}
+void step1(inout vec3 p,inout vec3 n){float k=abs(limb.x),sd=sign(limb.x),t=uT*7.6+aPh.x,a=min(aPh.y,1.6);if(k<.5){p.y+=abs(cos(t))*.028*a-.014*a;return;}
 if(k<1.5){rx(p,n,${J.knee.toFixed(2)},max(0.,cos(t)*sd)*1.05*a*limb.z);rx(p,n,${J.hip.toFixed(2)},-sin(t)*sd*.52*a*limb.y);p.y+=abs(cos(t))*.028*a-.014*a;}
 else{rx(p,n,${J.el.toFixed(2)},-(.18+.4*a)*limb.z);rx(p,n,${J.sh.toFixed(2)},sin(t)*sd*.5*a*limb.y);p.y+=abs(cos(t))*.028*a-.014*a;}}`;
   m.onBeforeCompile = s => { f(s); s.uniforms.uT = U.time; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + V).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{vec3 pp=position;step1(pp,objectNormal);}').replace('#include <begin_vertex>', '#include <begin_vertex>\n{vec3 nn=vec3(0.,1.,0.);step1(transformed,nn);}vFade=aPh.z;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFade;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + DITHER); }; return m;

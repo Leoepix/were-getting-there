@@ -18,7 +18,7 @@ function corner(lines){
     const LN={},STOPS=[];const nearbyStops=(x,z,R)=>STOPS.filter(s=>Math.hypot(s.x-x,s.z-z)<R);
     for(let n=0;n<${lines};n++){const l={id:String(n),kind:'bus',off:()=>0,street:true,len:400,vmax:14,ends:['a','b'],st:[],pos:(s,o,v)=>{v=v||{};v.x=s;v.z=-o;return v;}};LN[n]=l;[20,200,380].forEach((s,i)=>l.st.push({line:l,i,s,x:s,z:0,curb:true,sp:[{x:s,z:-4},{x:s,z:4}]}));STOPS.push(...l.st);}
   `,c);
-  vm.runInContext(section('play','const Hail = {','\n};')+'\n};',c);
+  vm.runInContext(section('play','const Schedule = {','\n};\nconst Hail')+'\n};'+section('play','const Hail = {','\n};')+'\n};',c);
   const run=s=>vm.runInContext(s,c);
   return {run,go(sec,each){for(let t=0;t<sec;t+=.1){run('Hail.update(.1)');if(each)each(t);}}};
 }
