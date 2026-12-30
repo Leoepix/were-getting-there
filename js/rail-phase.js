@@ -132,6 +132,11 @@ const RailPhase=(()=>{
     if(Math.min(a[0],b[0])>x0+210||Math.max(a[0],b[0])<x0-82||
        Math.min(a[2],b[2])>z0+210||Math.max(a[2],b[2])<z0-82)continue;
     const len=Math.hypot(a[0]-b[0],a[2]-b[2]);if(len<.01)continue;
+    // metro.js draws the El from its own survey.
+    if(mode==='subway'&&!name?.includes('PATCO')&&Metro.owns((a[0]+b[0])/2,(a[2]+b[2])/2)){
+     if(a[0]>=x0-20&&a[0]<x0+148&&a[2]>=z0-20&&a[2]<z0+148)fallback.push([a,b]);
+     continue
+    }
     const u=node(a,mode,name),v=node(b,mode,name);
     u.edges.push([v,len]);v.edges.push([u,len]);
     if(i===t.i&&j===t.j)spans.push([u,v,mode,bridge,s,name]);
@@ -194,33 +199,6 @@ const RailPhase=(()=>{
   }
   for(const [u,v,m,b,s,name] of spans){
    const a=end(u,v),c=end(v,u);c[3]*=-1;c[4]*=-1;
-   // Paired lines above West Market Street. Emit one bent from the
-   // eastbound track only, with legs beyond the carriageway. Reject sites
-   // at intersections, inside structures, or beside a large grade change.
-   if(name==='Market-Frankford Line'&&b&&a[0]<-3000&&c[0]>a[0]&&Math.abs(c[2]-a[2])<(c[0]-a[0])*.45){
-    const L=Math.hypot(c[0]-a[0],c[2]-a[2]),d=Math.ceil((s-10)/28)*28+10-s;
-    if(d>=0&&d<L){
-     const dx=(c[0]-a[0])/L,dz=(c[2]-a[2])/L;
-     const x=lerp(a[0],c[0],d/L)+1.75*dz,z=lerp(a[2],c[2],d/L)-1.75*dx;
-     const y=lerp(a[1],c[1],d/L)-.85,ry=-Math.atan2(dz,dx);
-     const legs=[-1,1].map(sign=>{
-      const px=x-sign*dz*10.8,pz=z+sign*dx*10.8;
-      const h=Rebuild.sample(px,pz),tile=Survey.at(px,pz);
-      if(h==null||y-h<5||!tile||tile.s.some(([,path])=>path.some((q,i)=>i&&dist2(px,pz,path[i-1],q)<36)))return null;
-      if(tile.b.some(([,rings])=>rings[0].some((q,i,r)=>dist2(px,pz,q,r[(i+1)%r.length])<2.25)))return null;
-      return [px,pz,h]
-     });
-     if(legs.every(Boolean)){
-      g.box(x,y-.4,z,.7,1,22.5,'#46626b',{ry});
-      for(const [px,pz,h] of legs){
-       g.bx(px,h-.4,pz,.56,y-h+.3,.56,'#536f77',{ry});
-       g.bx(px,h-.4,pz,.96,1.05,.96,'#918c80',{ry});
-       const col=addCol(px,pz,.36,.36,ry,'el support');
-       col.y0=h-.4;col.y1=y;t.colO.push(col)
-      }
-     }
-    }
-   }
    draw(a,c,m,b||Math.min(u.y-u.ground,v.y-v.ground)>1.7,s)
   }
   // City-only spurs are useful in freight yards. Discard submerged,
