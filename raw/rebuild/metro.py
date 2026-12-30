@@ -117,8 +117,8 @@ def main(scratch):
   i=int(tree.query(p)[1]);st.append(dict(name=name,i=i,island=name in ISLAND,under=bool(a<=i<=b)))
  # Room for an island platform between the tracks.
  for q in st:
-  if q['island'] and half[q['i']]<5:
-   half=np.maximum(half,2.02+3.6*np.clip((130-np.abs(s-s[q['i']]))/65,0,1));half=gaussian_filter1d(half,4)
+  if q['island'] and half[q['i']]<(4.2 if q['under'] else 5):
+   half=np.maximum(half,2.02+(2.22 if q['under'] else 3.6)*np.clip((130-np.abs(s-s[q['i']]))/65,0,1));half=gaussian_filter1d(half,4)
  # Ground above the tunnel: the lowest anywhere across the box.
  cover=np.array([min((v for o in(-7,-3.5,0,3.5,7) if (v:=terrain(*at(i,o))) is not None),default=np.nan) for i in range(a,b+1)])
  U=cover-6.2
@@ -127,6 +127,8 @@ def main(scratch):
   if -1500<C[i][0]<-1395:U[i-a]=min(U[i-a],-11)
   # The rail yard and expressway beside the river lie at about 4 m.
   if -1700<C[i][0]<=-1500:U[i-a]=min(U[i-a],-2.6)
+  # The outbound trolley track crosses above the El west of 32nd Street.
+  if -2200<C[i][0]<-2125:U[i-a]=min(U[i-a],4.1)
  for q in st:
   if q['under']:
    i=q['i']-a;w=slice(max(0,i-22),i+23);q['cover']=float(np.nanmin(cover[w]));U[w]=np.minimum(U[w],q['cover']-8.3)

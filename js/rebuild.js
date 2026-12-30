@@ -71,7 +71,7 @@ const Rebuild=(()=>{
  }
  function build(i,j,k,D){
   const t={i,j,colO:[],group:new T.Group()},g=t.group;
-  Metro.footprints(D);West.grade(t,D);Interchange.grade(t,D);
+  Metro.footprints(D);Rails.footprints(D);West.grade(t,D);Interchange.grade(t,D);Rails.grade(t,D);
   const [top,low,walls,lips,soffit=[]]=vine.mesh[k]||[grid(t,D.h,D.banks),[],[],[]];
   function mesh(data,color){
    const geo=new T.BufferGeometry(),mat=color?new T.MeshLambertMaterial({color,side:T.DoubleSide}):null;
@@ -120,7 +120,7 @@ const Rebuild=(()=>{
   }
   if(concrete.length)mesh(concrete,0xb3afa6).castShadow=true;
   if(cap.length)mesh(cap,0x605e58);
-  Survey.build(t,g);West.draw(t,g);StreetsPhase.build(t,D);HighwayPhase.build(t,D);RailPhase.build(t,D);Metro.clip(t);W.city.add(g);tiles.set(k,t)
+  Survey.build(t,g);West.draw(t,g);StreetsPhase.build(t,D);HighwayPhase.build(t,D);Rails.build(t);Metro.clip(t);Rails.clip(t);W.city.add(g);tiles.set(k,t)
  }
  function stream(all,focus=P){
   const x=Math.floor(focus.x/128),z=Math.floor(focus.z/128),todo=[];
@@ -132,7 +132,7 @@ const Rebuild=(()=>{
   for(const [k,t] of tiles)if(Math.hypot(t.i-x,t.j-z)>5.3){
    HighwayPhase.drop(t);Survey.drop(t);disposeTree(t.group);t.colO.forEach(rmCol);tiles.delete(k)
   }
-  Outer.stream(focus,all);Survey.update(focus);if(all)Metro.stream(focus,true)
+  Outer.stream(focus,all);Survey.update(focus);Rails.stream(focus,all);Stations.stream(focus,all);if(all)Metro.stream(focus,true)
  }
  const starts=[
   ['21st & Winter',-883.1,-733.8,0,-.166],
@@ -182,10 +182,11 @@ const Rebuild=(()=>{
   const [name,x,z,l,yaw]=place;
   await Geography.near(x,z);if(current!==journey)return;
   const y=place[5]??sample(x,z,l);if(y===null)throw Error('Start outside surface');
-  flight=null;controls();home=name;level=l;Metro.reset();Game.setSpace({parent:W.scene},[x,y,z],yaw,-.055);stream(true);Game.mode='street'
+  flight=null;controls();home=name;level=l;Metro.reset();Stations.reset();Trains.reset();Game.setSpace({parent:W.scene},[x,y,z],yaw,-.055);stream(true);Game.mode='street'
   }finally{if(current===journey)loading=false}
  }
  function move(dx,dz){
+  if(!Metro.ride)for(const go of[Trains,Stations]){const r=go===Stations&&Metro.on?undefined:go.move(dx,dz);if(r!==undefined){if(r)Metro.reset();return r}}
   const el=Metro.move(dx,dz);if(el!==undefined)return el;
   const q={x:P.x+dx,z:P.z+dz,y:P.y+.5};
   if(!Survey.at(q.x,q.z))return false;
@@ -194,7 +195,7 @@ const Rebuild=(()=>{
   const low=level||portal?sample(q.x,q.z,1):null;
   const below=level?low!==null:low!==null&&Math.abs(low-P.y)<=.42;
   if(level&&!below&&!portal)return false;
-  const deck=below?low:East.floor(q.x,q.z,P.y)??West.floor(q.x,q.z,P.y)??HighwayPhase.floor(q.x,q.z,P.y);
+  const deck=below?low:Rails.floor(q.x,q.z,P.y)??East.floor(q.x,q.z,P.y)??West.floor(q.x,q.z,P.y)??HighwayPhase.floor(q.x,q.z,P.y);
   if(deck==null&&inRiver(q.x,q.z))return false;
   const ground=deck??sample(q.x,q.z);
   const h=deck==null&&ground!==null&&Survey.at(q.x,q.z)?.banks?quay(q.x,q.z,ground):ground;
@@ -222,7 +223,7 @@ const Rebuild=(()=>{
    }
    Geography.near(view.x,view.z);stream(false,view)
   }
-  Metro.update(dt,view);
+  Metro.update(dt,view);Trains.update(dt,view);
   cam.position.set(view.x,view.y+(flight?0:CityScale.eye),view.z);
   cam.rotation.set(view.pitch,view.yaw,0,'YXZ');
   if(overview){cam.position.set(P.x,P.y+150,P.z+70);cam.lookAt(P.x,P.y,P.z-26)}
@@ -233,13 +234,16 @@ const Rebuild=(()=>{
  }
  async function boot(){
   $('lmsg').textContent='Loading Philadelphia';
-  await Promise.all([Survey.load(),Metro.load()]);Survey.enable();
+  await Promise.all([Survey.load(),Metro.load(),Rails.load()]);await Trains.load();Survey.enable();
   for(const [label,o,yaw] of [['El · 15th St',20,1.41],['El · 46th St',-20,1.41],['El · 5th St',20,1.41],['El · 63rd St',-20,-1.96]]){
    const at=Metro.spot(Metro.stations.findIndex(s=>s.name.startsWith(label.slice(5))),null,o);starts.push([label,at[0],at[2],0,yaw,at[1]])
   }
+  for(const [label,name,mode] of [['Broad St Line · City Hall','15th St/City Hall','S'],['PATCO · 8th-Market','8th-Market','S'],['Regional Rail · Suburban','Suburban','R'],['Trolley · 13th St','13th St','T'],['Regional Rail · Chestnut Hill East','Chestnut Hill East','R']]){
+   const q=Stations.spot(name,12,0,mode);starts.push([label,q.x,q.z,0,q.yaw,q.y])
+  }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
   W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);Metro.init();await Geography.near(1350,-318);East.build();W.day=.48;W.dayRate=0;
+  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();W.day=.48;W.dayRate=0;
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
   panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small>WASD walk · Shift run · Drag to look · M aerial view</small>';
@@ -265,7 +269,7 @@ const Rebuild=(()=>{
   canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
   canvas.onpointermove=e=>{if(e.buttons){const v=flight||P;v.yaw-=e.movementX*.004;v.pitch=clamp(v.pitch-e.movementY*.004,-1.56,1.56)}};
   const params=new URLSearchParams(location.search);
-  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','el15','el46','el5','el63'].indexOf(params.get('start'))));
+  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
   // Reopen each reported camera angle without relocating the player's feet.
   const views={
    parkway:[-693,65,-754,-768,-737],winter:[-927,110,-809,-930,-770],

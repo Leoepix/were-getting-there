@@ -562,7 +562,7 @@ const Metro=(()=>{
   const v=Math.sign(side(p,st.s)),toward=st.island?-v:v;return toward*p.dir
  }
  // The car art has working doorways on one side only. Open the other side too.
- function doorways(m){
+ function doorways(m,DOORS){
   const g=m.geometry,P=g.attributes.position.array,U=g.attributes.uv.array,p=[],u=[],ix=[];
   const put=(q,w)=>{const k=p.length/3;q.forEach(v=>p.push(...v));w.forEach(v=>u.push(...v));ix.push(k,k+1,k+2,k,k+2,k+3)};
   for(let i=0;i<P.length;i+=12){
@@ -579,17 +579,18 @@ const Metro=(()=>{
   }
   const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(p,3));o.setAttribute('uv',new T.Float32BufferAttribute(u,2));o.setIndex(ix);o.computeVertexNormals();m.geometry=o
  }
- function prototypes(){
-  if(protos)return protos;
-  ART.L.sides='LR';const l={id:'L',...LMETA.L};
-  return protos=[true,false].map(lead=>{
+ const prototypes=()=>protos??=art('L',DOORS);
+ /** Cars cut from the vehicle art, with working doors on both sides: [leading, middle]. */
+ function art(id,DOORS){
+  ART[id].sides='LR';const l={id,...LMETA[id]};
+  return [true,false].map(lead=>{
    const full=buildCarMesh(l,lead),far=new T.Group(),by=new Map();
-   full.root.traverse(m=>{if(m.isMesh&&m.material===Fleet.mat('L')&&m.parent===full.root)doorways(m)});
+   full.root.traverse(m=>{if(m.isMesh&&m.material===Fleet.mat(id)&&m.parent===full.root)doorways(m,DOORS)});
    full.root.updateMatrixWorld(true);
    full.root.traverse(m=>{
     if(!m.isMesh)return;m.geometry.userData.shared=true;m.material.userData.own=false;
     if(m.material.transparent&&m.material.opacity<.2)return;
-    const id=m.material.uuid;if(!by.has(id))by.set(id,[m.material,[]]);by.get(id)[1].push(m)
+    const u=m.material.uuid;if(!by.has(u))by.set(u,[m.material,[]]);by.get(u)[1].push(m)
    });
    for(const [mat,list] of by.values()){
     const geo=new T.BufferGeometry(),keys=Object.keys(list[0].geometry.attributes),ind=[];let base=0;const data=keys.map(()=>[]);
@@ -744,7 +745,7 @@ const Metro=(()=>{
  }
  function reset(){on=false;ride=null}
  const spot=(i,v,o=0,up=PLAT)=>{const st=stations[i];return at(st.s+o,v??(st.island?0:st.edge+1),up)};
- return {load,init,footprints,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,rail,half,wait,
+ return {load,init,footprints,punch,art,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,rail,half,wait,
   get stations(){return stations},get trains(){return now},get on(){return on},get ride(){return ride},
   get portal(){return portal},get lengths(){return n*STEP},advance:t=>{clock+=t},get root(){return root}}
 })();
