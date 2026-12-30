@@ -319,7 +319,7 @@ def main(scratch):
     if t is not None:top=max(top,h[a]+(h[b]-h[a])*f-t)
   return top
  for tiles in g.pages.values():
-  for t in tiles.values():t.pop('mouth',0);t.pop('under',0);t['way']=[s[:7] for s in t['way'] if len(s)<8 or not s[7]]
+  for t in tiles.values():t.pop('mouth',0);t.pop('under',0);t['way']=[s for s in t['way'] if len(s)<8 or not s[7]];[s.__delitem__(slice(7,None)) for s in t['way']]
  along={};todo=[]
  for i,(a,b,w,m,s) in enumerate(g.edges[:g.decks]):
   if s!='span':along.setdefault(a,s[4]);along.setdefault(b,s[4]+g.length(i))
