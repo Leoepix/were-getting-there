@@ -14,6 +14,46 @@ const Bus8 = {
     }
     for (const id in LN) if (LN[id].kind === 'tram') this.tram(LN[id]); { const T = ['T1', 'T2', 'T3', 'T4', 'T5'].map(i => LN[i]).filter(Boolean); T.forEach((l, a) => { for (let i = 0; i < l.n; i++) if (l.dup[i] && !(l.mate && l.mate[i])) for (const m of T.slice(0, a)) { const j = Fix.on(m, l.X[i], l.Z[i], 2.2); if (j >= 0 && m.K[j] === l.K[i]) { if (Math.abs(m.Y[j] - l.Y[i]) < 4) l.Y[i] = m.Y[j]; break; } } }); } this.chester(); Sub.follow(); /* rails in a street are never under its paving */ for (const id in LN) { const l = LN[id]; if (l.kind === 'tram') for (let i = 0; i < l.n; i++) { const r = l.K[i] === 9 && ROADS[l.RR[i]]; if (!r || r.gone) continue; const y = r.hs(l.RT[i]) + .03; if (l.Y[i] < y && y - l.Y[i] < 1.2) l.Y[i] = y; } } this.share(); linkStops();
   },
+  // The schedule has short access links between streets. Fill only missing
+  // pavement. A scheduled link over a depression needs its own deck.
+  accessRoads(index) {
+    const seen=new Set();
+    for (const id in BUS8) {
+      const l=LN[id];
+      if(!l?.laneX) continue;
+      let start=-1;
+      for(let i=0;i<=l.n;i++){
+        let missing=false;
+        if (i<l.n) {
+          const x=l.X[i], z=l.Z[i], r=ROADS[l.RR[i]];
+          const q=r && r.pos(l.RT[i]);
+          if(!r || r.gone || Math.hypot(x-q.x,z-q.z)>r.w-1.9){
+            const near=roadAt(x,z,12);
+            const surface=!isWater(x,z) && !overCut(x,z,.4) && Math.abs(l.Y[i]-terr(x,z))<1.15;
+            missing=(!near || near.d>near.r.w-1.8) && (surface || (!r && l.Y[i]>=terr(x,z)-.2));
+          }
+        }
+        if(missing){ if(start<0) start=i; continue; }
+        if(start<0) continue;
+        const pts=[], first=Math.max(0,start-1);
+        for(let j=Math.max(0,start-1);j<=Math.min(l.n-1,i);j++) pts.push([l.X[j],l.Z[j]]);
+        start=-1;
+        const key=pts.map(([x,z])=>Math.round(x)+','+Math.round(z)).join('/');
+        if(seen.has(key)) continue;
+        seen.add(key);
+        const link=new Road('',5,pts);
+        if(link.len<3) continue;
+        link.xt=1; link.busLink=true;
+        if(pts.some(([x,z],j)=>isWater(x,z)||l.Y[first+j]-terr(x,z)>.6)){
+          const n=Math.ceil(link.len/RS)+1;
+          link.K=new Uint8Array(n).fill(3);
+          link.Y=Float32Array.from(link.K,(_,j)=>l.y((first+(pts.length-1)*Math.min(1,j*RS/link.len))*DS)-.06);
+        }
+        ROADS.push(link);
+      }
+    }
+    if(seen.size){ FH.clear(); TR.clear(); index(); }
+  },
   /* some routes in the timetable data jump between roads that do not meet: here they take the streets that do. Stops further on move with the route */
   detour(id, at, cut, pieces) {
     const b = BUS8[id]; if (!b) return; const len = L => L.reduce((a, e) => a + (e[0] < 0 ? b.x[e[1]].reduce((c, p, i, P) => i ? c + Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0, 0) : Math.abs(e[2] - e[1])), 0);
@@ -44,6 +84,14 @@ const Bus8 = {
     const near = new Uint8Array(n); for (let i = 0, j = 0; i < n; i++) { const d = i * DS; while (j < C.length - 2 && C[j + 1] < d) j++; const f = clamp((d - C[j]) / (C[j + 1] - C[j] || 1)), u = f < .5 ? j : j + 1; l.X[i] = lerp(PX[j], PX[j + 1], f); l.Z[i] = lerp(PZ[j], PZ[j + 1], f); l.RR[i] = R[u]; l.RT[i] = R[j] === R[j + 1] ? lerp(S[j], S[j + 1], f) : S[u]; const r = ROADS[l.RR[i]]; l.O[i] = !r ? 1.3 : r.c === 0 && !r.ramp ? 4.3 : r.ramp ? .6 : Math.min(1.95, Math.max(1.3, r.w - 1.75)); }
     for (const c of cut) { const i = Math.round(C[Math.min(c, C.length - 1)] / DS); for (let k = -7; k <= 7; k++) if (i + k > 0 && i + k < n - 1) near[i + k] = 1; }
     /* round the corners */ for (let q = 0; q < 3; q++) { const X = l.X.slice(), Z = l.Z.slice(); for (let i = 1; i < n - 1; i++) if (near[i]) { let x = 0, z = 0, c = 0; for (let k = -3; k <= 3; k++) { const j = clamp(i + k, 0, n - 1); x += X[j]; z += Z[j]; c++; } l.X[i] = x / c; l.Z[i] = z / c; } } { const O = l.O.slice(); for (let i = 0; i < n; i++) { let a = 0, c = 0; for (let k = -5; k <= 5; k++) if (O[i + k] !== undefined) { a += O[i + k]; c++; } l.O[i] = a / c; } }
+    // Continuous lane normals prevent the body stepping sideways at each
+    // two-unit sample. Keep the schedule distances and speed profile intact.
+    l.laneX=new Float32Array(n); l.laneZ=new Float32Array(n);
+    for (let i=0;i<n;i++) {
+      const a=Math.max(0,i-2), b=Math.min(n-1,i+2);
+      const x=l.X[b]-l.X[a], z=l.Z[b]-l.Z[a], size=Math.hypot(x,z)||1;
+      l.laneX[i]=-z/size; l.laneZ[i]=x/size;
+    }
     for (const [nm, s] of b.st) { const st = { name: nm, raw: nm, s: clamp(s, 5, l.len - 5), i: l.st.length, line: l, closed: false, kd: 9, under: false, curb: true }; l.pos(st.s, 0, q); st.x = q.x; st.z = q.z; l.st.push(st); }
     l.fillY(); this.hops(l); this.climb(l, near); /* no bus drops off a ledge where two roads do not quite meet */ { const Y = l.Y, g = DS * .15; for (let i = 1; i < n; i++) Y[i] = Math.max(Y[i], Y[i - 1] - g); for (let i = n - 2; i >= 0; i--) Y[i] = Math.max(Y[i], Y[i + 1] - g); } return l.st.length > 1 ? l : null;
   },
@@ -51,7 +99,7 @@ const Bus8 = {
   tram(l) { const Y = l.Y, n = l.n, p = V3(), H = new Float32Array(n), g = DS * .09; let any = 0; for (let i = 0; i < n; i++) { if (l.K[i] !== 9 && l.K[i] !== 3 && l.K[i] !== 4 && l.K[i] !== 0) continue; let m = 0; for (const o of [-l.off(i * DS) - 1, 0, l.off(i * DS) + 1]) { l.pos(i * DS, o, p); Knit.near(-1, p.x, p.z, 10, (r, d, s) => { if (r.gone || !r.c || r.i === l.RR[i] || d > r.w + SW + .4 || r.kd(s) === 2) return; const u = r.hs(s) + (d < r.w ? .06 : .16) - Y[i]; if (u > .05 && u < 1.7 && u > m) m = u; }); } if (m) { H[i] = Y[i] + m; any++; } }
     if (!any) return; const Q = Y.slice(), G = (i, k) => Math.max(g, Y[k] - Y[i] + (l.K[i] === 1 ? .05 : .01)); /* the raised part eases back no steeper than the track already was, and never into a tunnel */ for (let i = 0; i < n; i++) if (H[i]) Q[i] = H[i]; for (let i = 1; i < n; i++) if (l.K[i] !== 2 && Q[i - 1] > Y[i - 1] + .01 && Q[i] < Q[i - 1] - G(i, i - 1)) Q[i] = Q[i - 1] - G(i, i - 1); for (let i = n - 2; i >= 0; i--) if (l.K[i] !== 2 && Q[i + 1] > Y[i + 1] + .01 && Q[i] < Q[i + 1] - G(i, i + 1)) Q[i] = Q[i + 1] - G(i, i + 1); l.Y = Q; },
   /* across a gap with no street of its own the bus keeps to the heights at either end, not to whatever expressway happens to pass overhead */
-  hops(l) { const Y = l.Y, p = V3(); for (let i = 0; i < l.n; i++) if (l.RR[i] < 0) { let e = i; while (e < l.n - 1 && l.RR[e + 1] < 0) e++; const a = i ? Y[i - 1] : NaN, b = e < l.n - 1 ? Y[e + 1] : NaN, y0 = a === a ? a : b, y1 = b === b ? b : a; if (y0 === y0) for (let k = i; k <= e; k++) { const y = lerp(y0, y1, (k - i + 1) / (e - i + 2)); l.pos(k * DS, 0, p); let v = Math.max(terr(p.x, p.z) + .06, -99), bd = Math.abs(v - y); Knit.near(-1, p.x, p.z, 12, (r, d, s) => { if (r.gone || d > r.w + 2) return; const h = r.hs(s) + .06; if (Math.abs(h - y) < bd) { bd = Math.abs(h - y); v = h; } }); Y[k] = bd < 2 ? v : y; } i = e; } },
+  hops(l) { const Y = l.Y, p = V3(); for (let i = 0; i < l.n; i++) if (l.RR[i] < 0) { let e = i; while (e < l.n - 1 && l.RR[e + 1] < 0) e++; const a = i ? Y[i - 1] : NaN, b = e < l.n - 1 ? Y[e + 1] : NaN, y0 = a === a ? a : b, y1 = b === b ? b : a; if (y0 === y0) for (let k = i; k <= e; k++) { const y = lerp(y0, y1, (k - i + 1) / (e - i + 2)); l.pos(k * DS, 0, p); let v = Math.max(terr(p.x, p.z) + .06, -99), bd = Math.abs(v - y); Knit.near(-1, p.x, p.z, 12, (r, d, s) => { if (r.gone || d > r.w + 2) return; const h = r.hs(s) + .06; if (Math.abs(h - y) < bd) { bd = Math.abs(h - y); v = h; } }); Y[k] = bd < 2 ? v : Math.max(y,terr(p.x,p.z)+.06); } i = e; } },
   /* where a route goes from one road up onto another, the bus rides on whichever surface is higher, not up through it */
   climb(l, near) {
     const Y = l.Y, n = l.n, p = V3(), H = new Float32Array(n), g = DS * .13; let any = 0; for (let i = 0; i < n; i++) { if (!near[i] && !near[i - 6] && !near[i + 6] && l.RR[i] >= 0) continue; let m = 0; for (const o of [-l.O[i] - .6, 0, l.O[i] + .6]) { l.pos(i * DS, o, p); Knit.near(-1, p.x, p.z, 9, (r, d, s) => { if (r.gone || r.i === l.RR[i] || d > r.w + .9 || r.kd(s) === 2) return; const u = r.hs(s) + .06 - Y[i]; if (u > .12 && u < 1.5 && u > m) m = u; }); } if (m) { H[i] = Y[i] + m; any++; } }
