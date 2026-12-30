@@ -1,0 +1,31 @@
+/* Fiber labels, the backed-up line under the health ring, the pharmacy counter and the Stomach app */
+#vitals #gut { grid-column:2; font:700 14px/1.2 var(--d); color:#ffbe5c }
+#vitals #gut:empty { display:none }
+/* a phone has the route right under the ring, so the line sits beside it */
+.phone #vitals #gut { position:absolute; left:calc(100% + 8px); top:0; width:max-content; max-width:132px; padding:6px 10px; border-radius:10px; background:#101623d9 }
+.fib { display:inline-block; margin-left:7px; padding:1px 7px; border-radius:9px; font:700 13px/1.4 var(--b); background:#ffffff1c; color:#d9e0e8; white-space:nowrap }
+.fib.f0 { background:#7a3b2a; color:#ffdccb }
+.fib.f1 { background:#6a5a22; color:#ffeeb8 }
+.fib.f2 { background:#1f6b45; color:#c9ffe0 }
+.dishes.rx { grid-template-columns:repeat(auto-fit,minmax(176px,1fr)) }
+.dishes.rx small { margin:6px 14px 0; color:#8dffba; font:700 15px/1.2 var(--d) }
+.dishes.rx small:empty { display:none }
+#handset.gut { background:linear-gradient(160deg,#14472f,#14263a 70%) }
+#handset.gut section { text-align:left; padding:12px 2px 4px }
+#handset.gut h3 { margin:4px 0; font:800 30px/1.1 var(--d); color:#8dffba }
+#handset.gut h3.j1 { color:#ffbe5c }
+#handset.gut h3.j2 { color:#ff8f6b }
+#handset.gut h4 { margin:18px 0 8px; font:700 17px/1.2 var(--d); color:#d6e6dd }
+#handset.gut p { margin:0 0 10px; line-height:1.35 }
+#handset.gut .fiber { height:12px; border-radius:7px; background:#0a1a14; overflow:hidden; margin-bottom:5px }
+#handset.gut .fiber i { display:block; height:100%; border-radius:7px; background:linear-gradient(90deg,#ff8f6b,#ffd23f 35%,#5cffb0 70%) }
+#handset.gut section > button { width:100%; margin-bottom:8px; background:#ffffff18; border-radius:14px; text-align:left }
+#handset.gut .rx { display:flex; align-items:center; gap:12px; padding:8px 12px 8px 8px }
+#handset.gut .rx img { width:74px; border-radius:9px; display:block }
+#handset.gut .rx span { flex:1; min-width:0 }
+#handset.gut .rx b, #handset.gut .rx small { display:block }
+#handset.gut .rx small { color:#c4d3cb; margin-top:3px; font:500 14px/1.2 var(--b) }
+#handset.gut .rx em { font:800 16px/1 var(--d); color:#ffd23f; white-space:nowrap }
+#handset.gut #gut-go { text-align:center; background:#1f9d5b; color:#fff }
+#handset.gut ul { list-style:none; margin:0 0 12px; padding:0 }
+#handset.gut li { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:5px 0; border-bottom:1px solid #ffffff1c }
