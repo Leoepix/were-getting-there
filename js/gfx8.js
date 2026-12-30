@@ -98,7 +98,7 @@ if(pu>.01&&uReflA>.01&&abs(vW8.y-uReflY)<1.1){vec3 V=normalize(vViewPosition);fl
   /* give any new model the look of the rest: Gfx.adopt(mesh or group, 'car' | 'paint' | 'body' | 'metal' | 'vc'). Models that use MAT.car, MAT.vc, MAT.soft or motorMesh have it already */
   adopt(o, kind = 'vc') { o.traverse(m => { for (const q of [].concat(m.material || [])) if (q.isMeshStandardMaterial) this.dress(q, kind); if (m.isMesh) m.castShadow = m.receiveShadow = true; }); return o; },
   /* walls: bricks and stone in relief, and windows that sit back in the wall with a room behind the glass */
-  WIN: `float win8(vec2 uv,vec4 st){float s=floor(st.x+.5);uv/=st.z;if(uv.y<0.)return 0.;float fh=3.05,bw=2.8,ww=.18,hh=.29,cy=.52;if(s>1.5&&s<2.5){fh=3.8;bw=4.2;ww=.36;hh=.32;}else if(s>2.5&&s<3.5)return 0.;else if(s>3.5&&s<4.5){fh=3.6;bw=2.1;ww=.26;hh=.3;cy=.5;if(uv.y<3.6)return 0.;}if(s>6.5&&s<7.5)ww=.36;bool gf=uv.y<fh;if(gf&&s>.5&&s<1.5)return step(uv.y,2.45)*step(.35,uv.y)*step(.04,fract(uv.x/2.2));if(gf&&mod(floor(uv.x/bw),2.)<.5&&(s<.5||s>5.5))return 0.;return step(abs(fract(uv.x/bw)-.5),ww)*step(abs(fract(uv.y/fh)-cy),hh);}
+  WIN: `float win8(vec2 uv,vec4 st){float s=floor(st.x+.5);uv/=st.z;if(uv.y<0.)return 0.;float fh=3.05,bw=2.8,ww=.18,hh=.29,cy=.52;if(s>1.5&&s<2.5){fh=3.8;bw=4.2;ww=.36;hh=.32;}else if(s>2.5&&s<3.5)return 0.;else if(s>3.5&&s<4.5){fh=3.6;bw=2.1;ww=.26;hh=.3;cy=.5;if(uv.y<3.6)return 0.;}if(s>6.5&&s<7.5)ww=.36;bool gf=uv.y<fh;if(gf&&s>.5&&s<1.5&&st.w<1.5)return step(uv.y,2.45)*step(.35,uv.y)*step(.04,fract(uv.x/2.2));if(gf&&mod(floor(uv.x/bw),2.)<.5&&(s<1.5||s>5.5))return 0.;return step(abs(fract(uv.x/bw)-.5),ww)*step(abs(fract(uv.y/fh)-cy),hh);}
 vec3 room8(vec2 uv,vec2 vt,vec4 st){float s=floor(st.x+.5),fh=s>1.5&&s<2.5?3.8:s>3.5&&s<4.5?3.6:3.05,bw=s>1.5&&s<2.5?4.2:s>3.5&&s<4.5?2.1:2.8;uv/=st.z;vec2 id=floor(uv/vec2(bw,fh)),p=fract(uv/vec2(bw,fh))*vec2(bw,fh);vec2 r=-vt;vec2 t2=(step(0.,r)*vec2(bw,fh)-p)/(r+sign(r)*1e-4+1e-5);float D=3.2+d8h(id+st.y)*2.,t=min(min(t2.x,t2.y),D);vec3 h=vec3(p+r*t,t);float q=d8h(id+st.y*3.);vec3 wc=mix(vec3(.62,.5,.36),mix(vec3(.4,.5,.55),vec3(.6,.36,.32),d8h(id+4.)),q);vec3 c=wc;if(t2.y<=t+.001)c=r.y>0.?vec3(.85,.8,.7):vec3(.26,.17,.1);else if(t2.x<=t+.001)c=wc*.75;else{c=wc*.9;vec2 f=h.xy/vec2(bw,fh);if(abs(f.x-.3-q*.4)<.14&&abs(f.y-.58)<.12)c=mix(vec3(.8),.5+.5*cos(6.28*(vec3(0.,.33,.67)+q*3.)),.6)*.7;if(f.y<.3&&f.x>q*.5&&f.x<q*.5+.45)c=vec3(.2,.12,.09)+.25*vec3(q,.3,1.-q);}return c*(1.-.45*t/D);}`,
   wall(m) {
     if (!m || m.userData.g8) return m; m.userData.g8 = 'wall'; const f = m.onBeforeCompile, inst = m === M2.fac; m.onBeforeCompile = (s, r) => {
@@ -109,7 +109,7 @@ if(fd<260.) diffuseColor.rgb=facade(uv8,vTop,vF.z,vSt,vBase,fGlow,fGloss);
 if(fd>165.){
   vec2 cell=uv8/vec2(2.8,3.05);
   float lit=step(.65,d8h(floor(cell)+vSt.y))*uNight*step(.5,fract(cell.y))*step(.4,fract(cell.x));
-  vec3 farWall=vF.z>.5?vBase*.29:mix(vBase*.8,vec3(.98,.69,.39),lit);
+  vec3 farWall=vF.z>.5?(vSt.x-floor(vSt.x+.5)>.05?roof9(vSt,vBase,vec2(0.)):vBase*.29):mix(vBase*.8,vec3(.98,.69,.39),lit);
   diffuseColor.rgb=mix(diffuseColor.rgb,farWall,horizon);
   fGlow=mix(fGlow,vF.z>.5?0.:lit,horizon);
   fGloss*=1.-horizon;

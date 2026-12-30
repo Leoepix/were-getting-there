@@ -134,3 +134,9 @@ The Leor and CJ rigs in js/guestModels.js use proportions and outfit details fro
 ## Real heights and infill buildings
 
 Building footprints, heights, kinds and land use: Overture Maps Foundation, release 2026-12-16, buildings and base themes, read from tiles.overturemaps.org. © OpenStreetMap contributors, Microsoft and Overture Maps Foundation, Open Database License (ODbL). No Google Street View or Google Earth data was used. Steps are in raw/scan/README.md.
+
+## Grass
+
+The lawns (img/grass-a.jpg, grass-b.jpg, grass-n.jpg) are made from two materials by [ambientCG](https://ambientcg.com), [Grass 004](https://ambientcg.com/a/Grass004) and [Grass 001](https://ambientcg.com/a/Grass001), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). They were taken from a [mirror on GitHub](https://github.com/zuujis-cc0/ambientcg-materials-grass) at commit 17bf05d5, because ambientcg.com could not be reached from the build machine. raw/grass/build.py makes the three files. The blades, trees, stones, rooftop equipment, alley furniture and the eight new murals are drawn by the game's own code.
+
+The buildings added to Center City's gaps and block middles are invented. They follow the free land in the game's own map, not a record of what stands there.

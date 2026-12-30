@@ -390,7 +390,8 @@ const District = (() => {
       if (!close) {
         if (L.k==='infill') {
           panel(0,h-.12,f+.035,w,.25,trim);
-          if (h>15) {
+          // In Center City rooftops.js furnishes the roof, up to the towers.
+          if (h>(L.cc9?24:15)) {
             const tower=h>24 && w>5,cap=Math.min(4,h*.12);
             g.bx(0,h,0,w*.65,cap,d*.63,L.c);
             if(tower){
@@ -412,7 +413,7 @@ const District = (() => {
               g.box(0,h+cap-.18,0,w*.665,.18,d*.65,'#debc81',{glow:.58});
             }
           }
-          else if(!lite && q%9===2 && L.st!==2 && w>3.1){
+          else if(!lite && !L.cc9 && q%9===2 && L.st!==2 && w>3.1){
             g.box(0,h+.24,0,w*.83,.08,d*.63,'#796350');
             for(const s of [-1,1])g.box(0,h+.62,s*d*.3,w*.83,.09,.07,'#474747');
           }else if (!lite && q%3===0) g.bx(-w*.28,h,-d*.27,.4,.78,.51,'#744137');

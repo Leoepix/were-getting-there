@@ -4,6 +4,11 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Center City's blocks are built up. More than 2,400 new buildings close the gaps between houses and fill the middle of the blocks from Vine to South and river to river, some low and some tall. Parks, plazas and the way to every door stay open.
+- Look up: Center City's flat roofs carry air conditioners, satellite dishes, water tanks, skylights, vents, solar panels, decks and antennas, and the skyscrapers have machine rooms, masts and red lights at night.
+- Fourteen paved alleys run between the new buildings, with dumpsters, wall lamps, strings of lights and fire escapes. Older buildings have air conditioners in their windows, and eight new murals brighten bare walls. Strips too thin for a house have planted beds with hedges and pear trees, as on Delancey Place.
+- Parks, yards and open land have real grass: blades that bend in the wind and under your feet, daisies and fallen leaves, on a new lawn with depth. Thousands of new trees and bushes stand in what used to be empty green, with stones, picnic tables, benches and lamps in the parks. Low and Phone show the new lawn without the blades.
+
 - Skyscrapers now stand at their real height next to people, and City Hall rises to its real 548 feet. Thousands of large buildings got the height of the real building on that spot.
 - Tens of thousands of new buildings fill empty street frontage in Philadelphia, the Pennsylvania suburbs, New Jersey and Delaware, placed from mapped buildings. Parks, golf courses, cemeteries and parking lots stay open.
 - The campus apps on your phone now belong to the made-up Broad Street College. Check for updates only shows where the game can update itself.
