@@ -276,3 +276,6 @@ body.phone:has(#menu:not(.off)) #b-p{display:none}
 #choice.compact svg{width:31%}
 #wheel:has(.compact){background:radial-gradient(circle,#121627ee 25%,#fff6 25.3%,#111728ef 26%,#161a2bed 69.9%,#ffadac 70%)}
 #fares{position:fixed;left:50%;top:44%;margin-left:70px;display:flex;flex-direction:column-reverse;gap:3px;z-index:5;pointer-events:none}.fare{font-weight:700;font-size:17px;color:#5cffb0;text-shadow:0 1px 4px #000,0 0 2px #000;animation:fare 1s ease-out forwards}@keyframes fare{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}60%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+
+.tip10{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:#262e3a;border-radius:8px;padding:9px 13px}
+#fish10{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);width:min(380px,66vw);display:none;grid-template-columns:44px 1fr;gap:7px 10px;align-items:center;background:rgba(16,19,26,.84);border-radius:10px;padding:10px 16px;font:600 15px/1 var(--d)}#fish10 b{grid-column:1/3;text-align:center;font-size:18px}#fish10 div{height:11px;border-radius:6px;background:#000a;overflow:hidden}#fish10 i{display:block;height:100%;width:0}#fish10 .dst i{background:#ffd23f}

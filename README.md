@@ -135,4 +135,4 @@ In the game, press <kbd>`</kbd> for dev mode and then <kbd>T</kbd> for a menu th
 - Terrain: USGS 3D Elevation Program, public domain.
 - [three.js](https://threejs.org), MIT license. The game server includes [ws](https://github.com/websockets/ws) and [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), both MIT ([licenses](server/lib/LICENSES.txt)).
 
-Unofficial fan game. Not affiliated with SEPTA, PATCO, NJ Transit or any business shown. Musicians appear as fictional cameos; they aren't affiliated with this game and haven't endorsed it.
+Unofficial fan game. Not affiliated with SEPTA, PATCO, NJ Transit or any business shown. Musicians and other public figures appear as fictional cameos; they aren't affiliated with this game and haven't endorsed it.
