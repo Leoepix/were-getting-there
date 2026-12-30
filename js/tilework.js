@@ -26,7 +26,7 @@ const Tilework=(()=>{
   'S|Broad-Girard':{name:'GIRARD',wall:deco(maroon,gold,'diamond'),hall:deco(maroon,gold,'diamond'),floor:['#cfccc2'],post:post([black,0,.3],[gold,.3,.6],[white,.6,.9],[gold,.9,1.2],[white,1.2,1.65],[maroon,1.65,2.1],[gold,2.1,9]),gem:[maroon,.75]},
   'S|Cecil B. Moore':{wall:deco('#ffffff','#8fc3a5','chevron',{dark:green,ink:green,base:'#7b3a30',low:1,sub:'TEMPLE  UNIVERSITY'}),hall:deco(green,mint,'check',{dark:green}),floor:['#7d4a40'],post:post([green,0,9])},
   'S|Susquehanna-Dauphin':{wall:deco('#7a3a22',gold,'diamond',{dark:'#6d2a1e'}),hall:deco('#7a3a22',gold,'diamond',{dark:'#6d2a1e'}),floor:['#8a4a36']},
-  'S|North Philadelphia':{wall:deco(navy,sky,'chevron',{field:cream,base:'#6f8fc4'}),hall:deco(navy,sky,'chevron',{field:cream,base:'#6f8fc4'}),floor:['#c9c6ba','#8d9290',.08,1],alt:['#93c99f','#c3322c'],ceiling:'#5d86a8'},
+  'S|North Philadelphia':{wall:deco(navy,sky,'chevron',{field:cream,base:'#6f8fc4'}),hall:deco(navy,sky,'chevron',{field:cream,base:'#6f8fc4'}),floor:['#c9c6ba','#8d9290',.08,1],alt:['#93c99f','#c3322c'],ceiling:'#4b5a62'},
   'S|Broad-Allegheny':{name:'ALLEGHENY',wall:deco(maroon,gold,'diamond'),hall:deco(maroon,gold,'diamond'),floor:['#94503f']},
   'S|Erie':{wall:deco('#2f7a52',mint,'check',{dark:green}),hall:deco('#2f7a52',mint,'check',{dark:green}),floor:['#bdbab0','#9a9d9a',.1,1],post:post(['#3a8d62',0,9])},
   'S|Hunting Park':{wall:deco('#8a3f2c','#e2b25c','diamond',{dark:'#8a3f2c'}),hall:deco('#8a3f2c','#e2b25c','diamond',{dark:'#8a3f2c'}),floor:['#8d5a45']},
