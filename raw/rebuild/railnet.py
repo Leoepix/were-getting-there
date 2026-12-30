@@ -49,15 +49,16 @@ def apart(g,p,out,use,least=3.72):
    o=M[k]-p[v];al=o@tan[v];sd=o@np.array([-tan[v][1],tan[v][0]])
    if abs(al)<4.6 and abs(sd)>.3:s=int(sd>0);gap[v,s]=min(gap[v,s],abs(sd))
  # The tightest gap within 45 m along the track: small where a switch is near.
- tight=gap.min(1)
- for v in np.flatnonzero(tight<least):
+ tight=gap.min(1);L=np.full(n,least)
+ L[np.hypot(*(p-[-2390,-10936]).T)<90]=3.46 # Carpenter: the station house stands at the platform's edge, so there is no more room.
+ for v in np.flatnonzero(tight<L):
   seen={v:0.};h=[(0.,v)];w=tight[v]
   while h:
    c,u=heapq.heappop(h);w=min(w,tight[u])
    for j,d in out[u]:
     if c+d<45 and c+d<seen.get(j,1e9):seen[j]=c+d;heapq.heappush(h,(c+d,j))
   f=np.clip((w-2.3)/.35,0,1)
-  if f:push=[max(0,least-x)/2 for x in gap[v]];yield v,np.array([-tan[v][1],tan[v][0]])*(push[0]-push[1])*f
+  if f:push=[max(0,L[v]-x)/2 for x in gap[v]];yield v,np.array([-tan[v][1],tan[v][0]])*(push[0]-push[1])*f
 def falls(out,U,rate=GRADE):
  """Lowest cone: no node higher than any neighbour allows at this grade."""
  y=U.copy();h=[(v,i) for i,v in enumerate(y) if np.isfinite(v)];heapq.heapify(h)

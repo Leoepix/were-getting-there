@@ -10,6 +10,11 @@ from collections import defaultdict
 import numpy as np
 from scipy.spatial import cKDTree
 from graph import root
+# The switches between the express tracks at Walnut-Locust are mapped beside the
+# platforms, where every train stopping would stand across them. An estimate:
+# they lie just south of the platforms, before the tail tracks.
+W0,W1,E0,E1=[-77.74,449.61],[-81.71,474.],[-74.01,450.26],[-77.92,474.2];X0=[(W0[k]+W1[k]+E0[k]+E1[k])/4 for k in(0,1)]
+MOVED={1536:lambda P:[*P,W0],1537:lambda P:[E0,*P],1541:lambda P:[W0,W1],1544:lambda P:[E1,E0],1542:lambda P:[W1,X0,E0],1543:lambda P:[W0,X0,E1],1531:lambda P:[W1,P[-1]],1532:lambda P:[P[0],E1]}
 class Rails:
  def __init__(s,classes,cut=8.0,apart=0.):
   s.apart=apart
@@ -20,6 +25,7 @@ class Rails:
   def tag(rules,at):return [v for (a,b),v in rules if a-1e-9<=at<=b+1e-9]
   for w,(cls,name,P,join,flags,levels) in enumerate(json.load(gzip.open(root/'raw/rails.json.gz'))['rail']):
    if cls not in classes:continue
+   if w in MOVED:P=MOVED[w](P)
    P=np.array(P);L=np.r_[0,np.hypot(*np.diff(P,axis=0).T).cumsum()]
    # Every joint, every change of structure and every bend is a node.
    # Joints always sit on a vertex; their stated fraction is only roughly planar.

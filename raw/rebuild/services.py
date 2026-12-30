@@ -94,7 +94,7 @@ def main(scratch):
    if not again or f2<.95:print('!! cannot turn',far,near,f2,end=' ')
    else:two=again
   print('back',round(f2,3),'off',round(x2),'ends',far if isinstance(far,str) else f'loop {len(far)}',near if isinstance(near,str) else f'loop {len(near)}')
-  if far=='turn' and mode!='S':x=onward(one[-1]);one=one+x;two=[rev(i) for i in x[::-1]]+two
+  if far=='turn' and (mode!='S' or id=='B1'):x=onward(one[-1]);one=one+x;two=[rev(i) for i in x[::-1]]+two
   if near=='turn':x=onward(two[-1]);two=two+x;one=[rev(i) for i in x[::-1]]+one
   against(two);runs=[]
   if isinstance(far,list) and isinstance(near,list):runs=[dict(e=one+far+two+near,halts=[halts[0],halts[1]],split=len(one)+len(far))];ends=['ring']
