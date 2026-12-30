@@ -5,7 +5,8 @@ const s=fs.readFileSync(require.resolve('../../js/pursuit.js'),'utf8');
 function setup(wall='false',more=''){
   const c=vm.createContext({console,clamp:(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),angDiff:(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))});
   vm.runInContext(`const U={time:{value:0}},solidAt=(x,z,r)=>(${wall}),isWater=()=>false,streetBusAt=()=>null,overCut=()=>false,terr=()=>0,groundY=()=>0,Around={visit(){return false}},Heat={cops:[]},Posse={cars:[]};${more}`+s.slice(s.indexOf('const Chase'),s.lastIndexOf('\n{\n')),c);
-  vm.runInContext(`const walk=(o,q,sec)=>{let t=0,inside=0;for(;t<sec&&Math.hypot(q.x-o.x,q.z-o.z)>1;t+=.05){U.time.value=t;Chase.begin();const g=Chase.to(o,q),d=Math.hypot(g.x-o.x,g.z-o.z)||1,st=Math.min(d,.3);o.x+=(g.x-o.x)/d*st;o.z+=(g.z-o.z)/d*st;if(solidAt(o.x,o.z,.2))inside++}return{t,inside}}`,c);
+  // Inside means the middle of the body. A shoulder that brushes a corner is what collide() is for in the game.
+  vm.runInContext(`const walk=(o,q,sec)=>{let t=0,inside=0;for(;t<sec&&Math.hypot(q.x-o.x,q.z-o.z)>1;t+=.05){U.time.value=t;Chase.begin();const g=Chase.to(o,q),d=Math.hypot(g.x-o.x,g.z-o.z)||1,st=Math.min(d,.3);o.x+=(g.x-o.x)/d*st;o.z+=(g.z-o.z)/d*st;if(solidAt(o.x,o.z,0))inside++}return{t,inside}}`,c);
   return q=>vm.runInContext(q,c);
 }
 test('on open ground they go straight there without a search',()=>{
