@@ -32,6 +32,10 @@ const GroundCover=(()=>{
   // above, so every cell changes. No picture shows its stalls: these are a guess.
   {to:LOT,all:1,edge:[[1779.9,-208.9],[1785.3,-239.7],[1841.3,-228.3],[1860.8,-223.7],[1853.1,-192.9]],rows:[
    [1786.7,-239,17,1,26],[1784.6,-226.5,17,1,26],[1781.5,-209.2,17,-1,26]]}];
+ // Under the Knights Road bridge the survey saw the road, not the creek.
+ byHand.push({to:19,all:1,late:1,edge:[[17466,-16025],[17487,-16014],[17506,-16044],[17484,-16058]]},
+  {to:19,was:[1,2,3,4,5,6,7,8,10],late:1,edge:[[17478,-16016],[17492,-16004],[17522,-16004],[17522,-16040],[17500,-16036]]},
+  {to:16,all:1,late:1,edge:[[17460,-16051],[17472,-16045],[17481,-16037.5],[17490,-16032],[17503,-16029],[17508,-16022],[17500,-16022],[17488,-16027],[17477,-16033],[17468,-16041],[17458,-16045]]});
  for(const h of byHand){const x=h.edge.map(p=>p[0]),z=h.edge.map(p=>p[1]);h.box=[Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z)]}
  const within=(h,x,z)=>{
   if(x<h.box[0]||x>h.box[2]||z<h.box[1]||z>h.box[3])return false;
@@ -107,9 +111,9 @@ const GroundCover=(()=>{
    if(q[n]===16)q[n]=14;
    else if(q[n]===ROAD&&own.drive(i*128+((n&255)+.5)/2,j*128+((n>>8)+.5)/2,10))q[n]=10
   }
-  for(const h of touching(i*128,j*128))if(h.to)for(let n=0;n<q.length;n++)
-   if((h.all||q[n]===LOT)&&within(h,i*128+((n&255)+.5)/2,j*128+((n>>8)+.5)/2))q[n]=h.to;
-  Suburbs.beyond(i,j,q);
+  const hand=late=>{for(const h of touching(i*128,j*128))if(h.to&&!h.late===!late)for(let n=0;n<q.length;n++)
+   if((h.all||(h.was?h.was.includes(q[n]):q[n]===LOT))&&within(h,i*128+((n&255)+.5)/2,j*128+((n>>8)+.5)/2))q[n]=h.to};
+  hand();Suburbs.beyond(i,j,q);hand(1);
   cells.set(k,q);if(cells.size>180)cells.delete(cells.keys().next().value);
   return q
  }
