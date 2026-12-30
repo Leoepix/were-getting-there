@@ -6,9 +6,11 @@
 'use strict';
 const Wild=(()=>{
  const T=T3,CHUNK=430,LEAVE=560,THINGS=240;
- const GRAVEL='#a99b82',DIRT=0x7a6a54,PAVED='#8d8a82',EARTH=0x5f5547,WOOD=0x6b4e35,DARK=0x2f3a35,ROCK=[0x77756d,0x68665e,0x85807a,0x6f7068];
+ // Colours read off photos of Forbidden Drive: grey crushed stone, brown leaves along its edge, weathered rails.
+ const GRAVEL='#948b7b',LITTER='#6e5b47',RAIL=0x8b7d67,DIRT=0x7a6a54,PAVED='#8d8a82',EARTH=0x5f5547,WOOD=0x6b4e35,DARK=0x2f3a35,ROCK=[0x77756d,0x68665e,0x85807a,0x6f7068];
  const ground=(x,z)=>Rebuild.surface(x,z),key=(i,j)=>i+'_'+j,rnd=(...a)=>Parks.rnd(...a);
- let P,D,chunks=new Map(),roofs=new Map(),job=null,segs,busy=true;
+ const mine=(i,j)=>!!P.own[j]?.includes(i);
+ let P,D,gravel,chunks=new Map(),roofs=new Map(),job=null,segs,busy=true;
 
  /* ---------- where things are ---------- */
  function put(map,x,z,v){const k=key(Math.floor(x/128),Math.floor(z/128));let a=map.get(k);if(!a)map.set(k,a=[]);a.push(v)}
@@ -24,13 +26,22 @@ const Wild=(()=>{
    const p=resample(pts,1.5);for(let i=1;i<p.length;i++)put(segs.trail,(p[i-1][0]+p[i][0])/2,(p[i-1][1]+p[i][1])/2,{w,k,p,i});yield
   }
   for(const pts of D.streams){const p=resample(pts,2);for(let i=1;i<p.length;i++)put(segs.stream,(p[i-1][0]+p[i][0])/2,(p[i-1][1]+p[i][1])/2,{p,i});yield}
-  busy=false
+  WildPlaces.load(D);busy=false
  }
  /* The nearest point of the drive or a trail, for things that face it. */
  function near(x,z,kinds,reach=14){
   let best=null,d=reach;const i=Math.floor(x/128),j=Math.floor(z/128);
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const s of segs.trail.get(key(i+a,j+b))||[])if(!kinds||kinds.includes(s.k)){const q=s.p[s.i],e=Math.hypot(q[0]-x,q[1]-z);if(e<d){d=e;best=q}}
   return best
+ }
+ /* A trunk that would stand in a trail steps back from it, so there is room to pass. */
+ function aside(x,z){
+  const i=Math.floor(x/128),j=Math.floor(z/128);let best=null;
+  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const s of segs.trail.get(key(i+a,j+b))||[]){
+   const p=s.p[s.i-1],q=s.p[s.i];if(Math.abs(q[0]-x)>7||Math.abs(q[1]-z)>7)continue;
+   const u=q[0]-p[0],v=q[1]-p[1],f=clamp(((x-p[0])*u+(z-p[1])*v)/(u*u+v*v||1)),dx=x-p[0]-u*f,dz=z-p[1]-v*f,d=Math.hypot(dx,dz)||.01,o=s.w/2+1.25-d;if(o>0&&(!best||o>best[0]))best=[o,dx/d,dz/d]
+  }
+  return best?[x+best[1]*best[0],z+best[2]*best[0]]:[x,z]
  }
  /* Level water: the lowest ground within a few metres, so a bank stays dry. */
  function level(x,z,r=5){let y=1e9;for(const [a,b] of [[0,0],[r,0],[-r,0],[0,r],[0,-r]])y=Math.min(y,ground(x+a,z+b));return y+.07}
@@ -60,6 +71,7 @@ const Wild=(()=>{
  }
  /* What holds the player up on a trail, easing off beyond its edge. */
  function floor(x,z,y){
+  if(busy)return null;const on=WildPlaces.floor(x,z,y);if(on!==null)return on;
   const c=chunks.get(key(Math.floor(x/128),Math.floor(z/128)));if(!c?.grid)return null;
   let best=null;
   for(const s of c.grid.get(Math.floor(x/6)*4096+Math.floor(z/6))||[]){
@@ -76,6 +88,7 @@ const Wild=(()=>{
 
  /* ---------- one tile ---------- */
  function rock(g,x,z,s,seed,o={}){
+  if(D.clear?.some(r=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>z)!==(r[j][1]>z)&&x<(r[j][0]-r[i][0])*(z-r[i][1])/(r[j][1]-r[i][1])+r[i][0])c=!c;return c}))return;
   // a rough block of schist: a squashed eight-sided drum with uneven corners
   const y=(o.y??ground(x,z))-s*.35,a=rnd(seed,3)*6.3,n=o.flat?6:7,h=s*(o.flat??(.75+.6*rnd(seed,5))),col=new T.Color(ROCK[seed%4&3]).multiplyScalar(.8+.4*rnd(seed,9));
   const ring=(r,yy,k)=>Array.from({length:n},(_,i)=>{const t=a+i*TAU/n,q=r*(.72+.5*rnd(seed,i,k));return [x+Math.cos(t)*q*1.25,yy+h*.18*(rnd(seed,i,k+7)-.5),z+Math.sin(t)*q*.9]});
@@ -95,7 +108,7 @@ const Wild=(()=>{
    const y=ground(x,z)+.03,q=near(x,z),l=q&&Math.hypot(q[0]-x,q[1]-z),d=l>.05?[(q[0]-x)/l,(q[1]-z)/l]:[0,1];
    if(k==='bench'){seat(g,x,z,...d);c.solid.push([x,z,1,.3,Math.atan2(d[0],d[1]),.9]);continue}
    g.frame(x,z,d[1],-d[0],d[0],d[1]);
-   if(k==='street_lamp'){g.turn(0,0,[[.13,y-.3],[.1,y+.4],[.055,y+.5],[.045,y+3.7]],6,DARK);g.turn(0,0,[[.05,y+3.7],[.2,y+3.85],[.17,y+4.2]],6,0xf3ead0);g.turn(0,0,[[.24,y+4.2],[0,y+4.42]],6,DARK);c.solid.push([x,z,.12,.12,0,4])}
+   if(k==='street_lamp'){g.turn(0,0,[[.13,y-.3],[.11,y+3],[.085,y+5.6]],7,0x6d6354);for(const [a,b,c,d] of [[5.1,0,5.45,.8],[5.45,.8,5.5,1.9]])g.bar([0,y+a,b],[0,y+c,d],.035,0x6f7472);g.box(-.09,.09,y+5.42,y+5.5,1.8,2.35,0x5b605e,0,'');c.solid.push([x,z,.12,.12,0,4])}
    else if(k==='information'){for(const u of [-.42,.42])g.box(u-.05,u+.05,y-.3,y+1.75,-.05,.05,WOOD,0,'u');g.box(-.55,.55,y+.95,y+1.6,.05,.1,0x3b5a3c,0,'');g.box(-.47,.47,y+1.02,y+1.53,.1,.112,0xd9cfae,0,'');g.box(-.62,.62,y+1.72,y+1.8,-.14,.2,WOOD,0,'');c.solid.push([x,z,.5,.1,Math.atan2(d[0],d[1]),1.8])}
    else if(k==='waste_basket'){g.turn(0,0,[[.27,y-.1],[.3,y+.85],[.3,y+.9]],9,0x3a4a3c);g.turn(0,0,[[.32,y+.9],[.1,y+1.02],[0,y+1.03]],9,0x232b26);c.solid.push([x,z,.3,.3,0,1])}
    else if(/gate/.test(k)){for(const u of [-1.5,1.5])g.box(u-.1,u+.1,y-.3,y+1.15,-.1,.1,WOOD,0,'u')}
@@ -111,8 +124,8 @@ const Wild=(()=>{
     for(const d of [-.24,.24])g.poly([[0,lo,d],[w,lo,d],[w,yb+h,d],[0,ya+h,d]],[0,0,d],0x8b867a,FINISH.rubble);g.poly([[0,ya+h,-.3],[w,yb+h,-.3],[w,yb+h,.3],[0,ya+h,.3]],[0,1,0],0xa09a8c,FINISH.stone);
     g.world();c.solid.push([(a[0]+b[0])/2,(a[1]+b[1])/2,w/2,.26,Math.atan2(-u[1],u[0]),1])
    }else{
-    const [x,z]=a;g.box(x-.08,x+.08,ya-.3,ya+1.12,z-.08,z+.08,WOOD,0,'u');
-    for(const h of [.45,.92])g.bar([x,ya+h,z],[b[0],yb+h,b[1]],.055,0x7a5d42);
+    const [x,z]=a;g.box(x-.08,x+.08,ya-.3,ya+1.2,z-.08,z+.08,RAIL,0,'u');
+    for(const h of [.45,.92])g.bar([x,ya+h,z],[b[0],yb+h,b[1]],.055,RAIL);
     c.solid.push([(a[0]+b[0])/2,(a[1]+b[1])/2,w/2,.06,Math.atan2(-u[1],u[0]),1.1])
    }
   }
@@ -143,8 +156,8 @@ const Wild=(()=>{
    }
    aqueduct(g,c)
   }
-  for(const [name,h] of [['Livezey Dam',1.5],['Magarge Dam',1.1]]){
-   const p=D.extra[name];if(!p||!at(c,...p[0]))continue;
+  for(const [name,p] of D.dams){
+   if(!at(c,...p[0]))continue;const h=name==='Livezey Dam'?1.5:1.1;
    for(let i=1;i<p.length;i++){
     const [a,b]=[p[i-1],p[i]],w=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/w,(b[1]-a[1])/w];g.frame(a[0],a[1],u[0],u[1],-u[1],u[0]);
     const y=Math.max(ground(a[0]-u[1]*4,a[1]+u[0]*4),ground(a[0]+u[1]*4,a[1]-u[0]*4))+.12,lo=y-h-.8;
@@ -153,6 +166,7 @@ const Wild=(()=>{
     g.poly([[0,y+.03,-.6*s],[w,y+.03,-.6*s],[w,y+.03,.72*s],[0,y+.03,.72*s]],[0,1,0],0xb8c8c4);g.poly([[0,y+.03,.72*s],[w,y+.03,.72*s],[w,lo,1.25*s],[0,lo,1.25*s]],[0,.3,s],0xdfe9e6);g.world()
    }
   }
+  WildPlaces.build(c,g);
   const f=D.extra.Fingerspan;if(f&&at(c,...f[0]))span(g,c,f)
  }
  const inside=(poly,x,z)=>{let q=false;for(const r of poly)for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[u,v]=r[j];if((b>z)!==(v>z)&&x<(u-a)*(z-b)/(v-b)+a)q=!q}return q};
@@ -195,11 +209,27 @@ const Wild=(()=>{
   }
   return out
  }
+ /* Crushed stone with fallen leaves on it, instead of the streets' asphalt. */
+ function stony(m){
+  gravel??=new Map();if(gravel.has(m))return gravel.get(m);
+  const n=makeVC({polygonOffset:true,polygonOffsetFactor:m.polygonOffsetFactor,polygonOffsetUnits:m.polygonOffsetUnits,roughness:.97});
+  SurfaceDetail.hook(n,'|gravel',s=>{
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGr;').replace('#include <begin_vertex>','#include <begin_vertex>\nvGr=position;');
+   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vGr;float gh(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+1.),f.x),f.y);}`)
+    .replace('#include <color_fragment>',`#include <color_fragment>
+{vec2 p=vGr.xz;float d=length(vViewPosition),near=1.-smoothstep(5.,26.,d),brown=smoothstep(.38,.55,(diffuseColor.r-diffuseColor.b)/max(diffuseColor.r,.01));
+diffuseColor.rgb*=.86+.16*gn(p*.45)+.12*gn(p*2.3)+near*.5*(gh(floor(p*42.))-.5);
+vec2 c=floor(p*9.);float l=gh(c+7.),r=length(fract(p*9.)-.5+.25*(vec2(gh(c),gh(c+3.))-.5));
+float leaf=step(mix(.975,.55,brown),l)*step(r,.42)*(1.-smoothstep(12.,45.,d));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.23,.12,.05),vec3(.36,.22,.07),gh(c+5.)),leaf*.75);}`)
+  });gravel.set(m,n);return n
+ }
  function* open(c){
   const g=c.group=new T.Group();g.name='Wissahickon';W.city.add(g);
   const k=key(c.i,c.j),x0=c.i*128,z0=c.j*128,own=(x,z)=>x>=x0&&x<x0+128&&z>=z0&&z<z0+128;
   c.trails=segs.trail.get(k)||[];c.streams=segs.stream.get(k)||[];c.points=D.points.filter(p=>own(p[1],p[2]));c.rails=[];c.solid=[];c.shore=new Map();c.cols=[];
-  for(const [kind,p] of D.rails)for(let q=resample(p,/wall/.test(kind)?3:2.6),i=1;i<q.length;i++)if(own(...q[i-1])&&!near((q[i-1][0]+q[i][0])/2,(q[i-1][1]+q[i][1])/2,null,1.5)&&!near(...q[i],null,1.1)&&!near(...q[i-1],null,1.1))c.rails.push({k:kind,q:[q[i-1],q[i]]});
+  for(const [kind,p] of D.rails)for(let q=resample(p,/wall/.test(kind)?3:2.6),i=1;i<q.length;i++)if(own(...q[i-1])&&!near((q[i-1][0]+q[i][0])/2,(q[i-1][1]+q[i][1])/2,null,1.5)&&!near(...q[i],null,1.1)&&!near(...q[i-1],null,1.1)&&!WildPlaces.over(...q[i],2.5)&&!WildPlaces.over(...q[i-1],2.5))c.rails.push({k:kind,q:[q[i-1],q[i]]});
   const lap=r=>{let a=1e9,b=1e9,u=-1e9,v=-1e9;for(const [x,z] of r){a=Math.min(a,x);b=Math.min(b,z);u=Math.max(u,x);v=Math.max(v,z)}return u>x0&&a<x0+128&&v>z0&&b<z0+128};
   yield;
   // the drive and paved paths lie on the ground like the streets do
@@ -207,10 +237,10 @@ const Wild=(()=>{
   const paths=reach(segs.trail,c.i,c.j);
   for(const s of paths)if(s.k===0||s.k===4){const n=s.k===0?s.w:s.w;for(const [i,e] of [[s.i-1,0],[s.i,1]]);
    const a=s.p[s.i-1],b=s.p[s.i],m=normal(s.p,s.i-1),q=normal(s.p,s.i),h=n/2,E=(p,o,t)=>[p[0]+o[0]*t,p[1]+o[1]*t];
-   if(s.k===0){road.pass=0;road.convex([E(a,m,-h-.5),E(a,m,h+.5),E(b,q,h+.5),E(b,q,-h-.5)],'#7f765f')}
+   if(s.k===0){road.pass=0;road.convex([E(a,m,-h-.9),E(a,m,h+.9),E(b,q,h+.9),E(b,q,-h-.9)],LITTER)}
    road.pass=1;road.convex([E(a,m,-h),E(a,m,h),E(b,q,h),E(b,q,-h)],s.k===0?GRAVEL:PAVED);
-   if(s.k===0&&rnd(s.i,a[0]|0)<.8){road.pass=2;const o=(rnd(s.i,5)-.5)*.5;for(const t of [-1.1,1.1])road.convex([E(a,m,t+o-.35),E(a,m,t+o+.35),E(b,q,t+o+.35),E(b,q,t+o-.35)],'#b3a68d')}}
-  yield;road.build(g,'Forbidden Drive');yield;
+   if(s.k===0){road.pass=2;for(const t of [-1,1])road.convex([E(a,m,t-.45),E(a,m,t+.45),E(b,q,t+.45),E(b,q,t-.45)],'#9a9080')}}
+  yield;{const n=g.children.length;road.build(g,'Forbidden Drive');for(const m of g.children.slice(n))m.material=stony(m.material)}yield;
   // water
   const wet=new RoadSurface.Drape(x0,z0,(x,z)=>level(x,z)),still=new RoadSurface.Drape(x0,z0,()=>c.pool);
   for(const poly of D.creek)if(lap(poly[0])){
@@ -228,7 +258,7 @@ const Wild=(()=>{
   const small=new Mason.Builder();things(c,small);yield;rocks(c,small);yield;
   if(far.p.length)g.add(yield* far.slowMesh('Trails'));
   if(small.p.length){c.near=yield* small.slowMesh('Trailside');g.add(c.near)}
-  for(const s of c.solid)c.cols.push(Parks.solid(...s));
+  for(const s of c.solid){const o=Parks.solid(...s);if(s[6]!==undefined){o.y0=s[6]-.4;o.y1=s[6]+s[5]}c.cols.push(o)}
   c.ready=true
  }
  function close(k,c){W.city.remove(c.group);c.group?.traverse(o=>o.geometry?.dispose());for(const o of c.cols||[])rmCol(o);chunks.delete(k)}
@@ -236,16 +266,17 @@ const Wild=(()=>{
  /* ---------- trees ---------- */
  const SPECIES=[['tulip',.27,23,31],['oak',.31,17,26],['maple',.2,14,22],['hemlock',.12,13,21],['maple',.1,6,9]];
  function grow(i,j){
-  const m=D.tiles[key(i,j)],trees=[],cols=[];
+  const X=i*128,Z=j*128,m=D.tiles[key(i,j)],trees=[],cols=[],bad=typeof SuburbTrees!=='undefined'?SuburbTrees.blocked(i,j,true):()=>false;
   for(let b=0;b<16;b++)for(let a=0;a<16;a++){
-   const x0=i*128+a*8,z0=j*128+b*8,x=x0+.6+6.8*rnd(x0,z0,1),z=z0+.6+6.8*rnd(x0,z0,2),bit=(x,z)=>m[0][Math.floor((z-j*128)/4)]>>>Math.floor((x-i*128)/4)&1;
-   if(rnd(x0,z0,3)<.97&&bit(x,z)){
+   const x0=i*128+a*8,z0=j*128+b*8,[x,z]=aside(x0+.6+6.8*rnd(x0,z0,1),z0+.6+6.8*rnd(x0,z0,2)),bit=(x,z)=>m[0][Math.floor((z-j*128)/4)]>>>Math.floor((x-i*128)/4)&1;
+   if(rnd(x0,z0,3)<.97&&x>=X&&x<X+128&&z>=Z&&z<Z+128&&bit(x,z)&&!bad(x,z)&&!WildPlaces.over(x,z,1.3)){
     const wet=m[2][Math.floor(b/4)*4+Math.floor(a/4)];let r=rnd(x0,z0,4),s=SPECIES[0];
     if(wet<22&&r<.4)s=['plane',0,19,28];else{if(wet<22)r=(r-.4)/.6;for(s of SPECIES){if(r<s[1])break;r-=s[1]}}
-    const H=s[2]+(s[3]-s[2])*rnd(x0,z0,5),k=H/Parks.kinds[s[0]].h,t=Parks.plant(s[0],x,ground(x,z)-.1,z,k*(.86+.2*rnd(x0,z0,6)),rnd(x0,z0,7)*6.28,1.08,.24);
+    const seen=parseInt(m[3][b*17+a],36)*1.5;if(seen<11&&s[0]!=='hemlock')s=SPECIES[4];
+    const H=Math.max(4,seen*(.8+.28*rnd(x0,z0,5))),k=H/Parks.kinds[s[0]].h,t=Parks.plant(s[0],x,ground(x,z)-.1,z,k*(.86+.2*rnd(x0,z0,6)),rnd(x0,z0,7)*6.28,1.08,.24);
     t.wild=1;trees.push(t);const o=Parks.solid(x,z,.13+H*.011,.13+H*.011,0,6);cols.push(o)
    }
-   for(let n=0;n<2;n++){const u=x0+8*rnd(x0,z0,20+n),v=z0+8*rnd(x0,z0,30+n);if(rnd(x0,z0,40+n)<.5&&bit(Math.min(u,i*128+127.9),Math.min(v,j*128+127.9))){const t=Parks.plant('bush',u,ground(u,v)-.06,v,.5+.7*rnd(x0,z0,50+n),rnd(x0,z0,60+n)*6.28,.8,.4);t.low=1;trees.push(t)}}
+   for(let n=0;n<4;n++){const u=x0+8*rnd(x0,z0,20+n),v=z0+8*rnd(x0,z0,30+n);if(rnd(x0,z0,40+n)<.55&&bit(Math.min(u,i*128+127.9),Math.min(v,j*128+127.9))){const t=Parks.plant('bush',u,ground(u,v)-.06,v,.5+.7*rnd(x0,z0,50+n),rnd(x0,z0,60+n)*6.28,.8,.4);t.low=1;trees.push(t)}}
   }
   return {x:i*128+64,z:j*128+64,trees,cols}
  }
@@ -258,14 +289,20 @@ const Wild=(()=>{
   const inner=(a,b)=>{for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)if(!roof(i,j,a+u,b+v))return false;return true};
   function vert(a,b,low){
    const k=a+b*20+(low?1000:0);if(id.has(k))return id.get(k);
-   const x=i*128+a*8,z=j*128+b*8,y0=ground(x,z),n=lump(x,z,34,70)*9+rnd(x,z,71)*5,y=low?y0+1:y0+(inner(a,b)?14+n:8+n*.5);
+   const x=i*128+a*8,z=j*128+b*8,y0=ground(x,z),n=lump(x,z,34,70)*9+rnd(x,z,71)*5,t=a>=0&&b>=0&&a<17&&b<17?parseInt(D.tiles[key(i,j)][3][b*17+a],36)*1.5:20,y=low?y0+1:y0+t*(inner(a,b)?.72:.5)+n*.45;
    c.set(['#55803a','#4b7636','#648a3c','#3f6c35'][rnd(x,z,72)*4|0]).multiplyScalar(low?.35:.78+.25*rnd(x,z,73));
    id.set(k,pos.length/3);pos.push(x+(low?0:(rnd(x,z,74)-.5)*3*(a%16&&b%16?1:0)),y,z+(low?0:(rnd(x,z,75)-.5)*3*(a%16&&b%16?1:0)));colr.push(c.r,c.g,c.b);return id.get(k)
+  }
+  // the wood's edge swells out half way down, as a row of crowns does, and is dark beneath
+  function belly(a,b,da,db){
+   const k=a+b*20+2000+(da+1)*1000+(db+1)*4000;if(id.has(k))return id.get(k);
+   const t=vert(a,b)*3,m=vert(a,b,1)*3,x=i*128+a*8,z=j*128+b*8,o=1.2+3.2*rnd(x,z,76),f=.42+.25*rnd(x,z,77);id.set(k,pos.length/3);
+   pos.push(pos[t]+da*o,lerp(pos[m+1],pos[t+1],f),pos[t+2]+db*o);const l=.62+.25*rnd(x,z,78);colr.push(colr[t]*l,colr[t+1]*l,colr[t+2]*l);return id.get(k)
   }
   const full=(a,b)=>roof(i,j,a,b)&&roof(i,j,a+1,b)&&roof(i,j,a,b+1)&&roof(i,j,a+1,b+1);
   for(let b=0;b<16;b++)for(let a=0;a<16;a++){
    if(!full(a,b))continue;const p=vert(a,b),q=vert(a+1,b),r=vert(a,b+1),s=vert(a+1,b+1);idx.push(p,r,q,q,r,s);
-   for(const [da,db,A,B] of [[-1,0,[a,b],[a,b+1]],[1,0,[a+1,b+1],[a+1,b]],[0,-1,[a+1,b],[a,b]],[0,1,[a,b+1],[a+1,b+1]]])if(!full(a+da,b+db)){const u=vert(...A),v=vert(...B),m=vert(...A,1),n=vert(...B,1);idx.push(u,m,v,v,m,n)}
+   for(const [da,db,A,B] of [[-1,0,[a,b],[a,b+1]],[1,0,[a+1,b+1],[a+1,b]],[0,-1,[a+1,b],[a,b]],[0,1,[a,b+1],[a+1,b+1]]])if(!full(a+da,b+db)){const u=vert(...A),v=vert(...B),e=belly(...A,da,db),f=belly(...B,da,db),m=vert(...A,1),n=vert(...B,1);idx.push(u,e,v,v,e,f,e,m,f,f,m,n)}
   }
   if(!idx.length)return null;
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(colr,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
@@ -278,7 +315,7 @@ const Wild=(()=>{
   const t=performance.now();let todo=null,score=1e9;left=0;
   const want=(s,f)=>{left++;if(s<score){score=s;todo=f}};
   for(let i=Math.max(a,pi-5);i<Math.min(c,pi+6);i++)for(let j=Math.max(b,pj-5);j<Math.min(d,pj+6);j++){
-   const e=gap(i,j),k=key(i,j);if(!Survey.at(i*128+1,j*128+1)||!Survey.at(i*128-9,j*128+1)||!Survey.at(i*128+1,j*128-9)||!Survey.at(i*128+137,j*128+137))continue;
+   const e=gap(i,j),k=key(i,j);if(!mine(i,j)||!Survey.at(i*128+1,j*128+1)||!Survey.at(i*128-9,j*128+1)||!Survey.at(i*128+1,j*128-9)||!Survey.at(i*128+137,j*128+137))continue;
    if(e<Parks.MID+6&&D.tiles[k]&&!Parks.woods.has(k))want(e,()=>{Parks.woods.set(k,grow(i,j));Parks.touch()});
    if(e<Parks.FAR&&!roofs.has(k))want(e+30,()=>{const m=canopy(i,j);roofs.set(k,m);if(m)park.group.add(m)});
    if(e<CHUNK&&!chunks.has(k))want(e+15,()=>{const q={i,j};chunks.set(k,q);job={k,q,it:open(q)}})

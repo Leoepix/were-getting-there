@@ -115,7 +115,7 @@ What you play today is a map you can walk, fly over and ride trains in. Quests, 
 - Tunnels, stations and stairs down from the street. Underground depths are estimates, because no published depths were found.
 
 **Parks**
-- Rittenhouse Square in full detail, and a trial stretch of the Wissahickon from Valley Green to Devil's Pool.
+- Rittenhouse Square in full detail, and the whole Wissahickon: Forbidden Drive, trails, bridges, creek and woods.
 
 **Tools in the game**
 - Freecam that drops you where you flew, a zoomable map with a transit overlay, and an issue reporter.
@@ -135,7 +135,7 @@ The full list, with coordinates, files, checks to rerun and traps, is in [docs/h
 - A walker still gets stuck on Roosevelt Blvd near (-559, -7303).
 - I-76 by Manayunk: a hillside covers a corner at (-6797, -9207), and there is a 1.3 m hump at (-5215, -7893).
 - Bridges at (2279, -12139) sit too low over a street.
-- Two Wissahickon side trails stop you, at (-4628, -11295) and (-4097, -10403).
+- A few Wissahickon trail spots stop you; they are listed in `docs/parks.md`.
 - 30th Street: the El and trolleys share one level under the railroad. The depths are estimates.
 - The owner flagged a "highway floating" west of the river at 39.96036, -75.18189. Check whether later road work fixed it.
 - Drawing Aramingo Ave at I-95 got slower with the new underpasses, from 6.3 to 10.3 ms a frame. It still held 60 fps on the owner's Mac. The cause hasn't been found.
@@ -154,7 +154,7 @@ The numbers are the owner's phase order.
    - More variety in store names, "when we add vendors especially".
    - Industry models: factories, ports and similar.
 4. **Trees and parks.**
-   - The rest of Forbidden Drive, then the Wissahickon side trails and landmarks.
+   - The Wissahickon's landmarks. Forbidden Drive, the side trails and the bridges are in.
    - A fountain and basic paths in the other parks.
    - Citywide street trees: in, see "Trees everywhere else" in `docs/parks.md`. Not checked in Safari.
    - Walkable piers.
@@ -176,7 +176,7 @@ The numbers are the owner's phase order.
 - Unfinished route tracing is saved in the repo: `raw/rebuild/busmatch.py`, `buslanes.py`, `busshape.py`.
 - SEPTA changes its bus network on February 21, 2027. Routes 1, 30, 92, 150, 201, 204 and 206 end and others move, so decide which network to build.
 
-### Wissahickon plan (approved; the trial stretch is built)
+### Wissahickon plan (approved; the drive, trails and bridges are built)
 
 1. Play the Valley Green to Devil's Pool trial in Safari, measure the speed, and adjust tree distances.
 2. Finish Forbidden Drive in both directions.
