@@ -4,6 +4,9 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Explore 2,776 more local street, alley, service and walking segments across Center City, South Philadelphia and North Philadelphia. The zoom map distinguishes narrow paths, and the minimap shows nearby connections.
+- New street-facing buildings follow city footprint and height data. Look for painted doors, stone and brick fronts, lit shops, cornices and rooftop setbacks. Dev mode highlights new streets and loaded buildings on the map.
+
 Fixed: the story could not go past Level 4 under City Hall. The Waiting Room has its missing door back, so you can reach Dot and the way down. You can no longer drop past a locked gate from the stairs, and the presses on Level 5 stay below their ceiling.
 
 Fixed: streets beside and over the sunken highways. North Broad at Vine, Reed Street and a dozen highway exits were shut by walls nobody could see, and Vine Street, Front Street and Columbus Boulevard looked solid but dropped you into the trench. They carry on now, with pavement, walls and railings, and traffic uses them. The exit from Plymouth Road at the Turnpike stays level with the road instead of diving under it.
