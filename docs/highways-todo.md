@@ -23,6 +23,11 @@ Still to bring over or look at, by size of the pit: (-2548, -6036), (-2396, -465
 
 **A barrier across the road where a ramp leaves.** Walking City Ave stops at (-3801, -6371), (-3772, -6444) and (-4003, -6251): the ramp's edge runs on across the street's lanes.
 
+**Heights that were plain wrong.** `raw/rebuild/resurvey.py SCRATCH` lists roads that sag away from the height the survey saw at the same spot, and with `--write x,z,r` corrects them. Done: Girard at Belmont (Belmont now has its deck over the Main Line), I-676 from 5th to 7th, the I-95 ramp at Broad. Not done, because the half past the city line has to rise with them:
+- Ben Franklin Bridge, x 2495 to 2561: the road lies on the river, and so does the New Jersey half.
+- I-76 across from Manayunk, (-5250, -7920) to (-4929, -7680): stands on a viaduct at 18 to 29 m, drawn at 10 to 15 m.
+- I-95 by the airport, (-8536, 8440): 0.7 m, should be 11 m. Left to whoever builds the airport.
+
 ## 2. Other city spots from the scan
 
 `cd raw/rebuild && python3 clips.py OUT.json` (about 95 s; needs numpy, scipy, shapely). Run on 2026-12-30 before the changes above. Numbers are metres. It lists places; look at a picture before changing one.
