@@ -1,0 +1,300 @@
+# Philly 1:1 rebuild: handoff README
+
+This file is for a Claude (or any coding agent) picking up this project with no earlier context. It covers the goal, how the owner wants things done, what exists, what is broken, what comes next, and where everything lives.
+
+- **Repository:** https://github.com/Leoepix/were-getting-there (public)
+- **State described here:** December 30, 2026, about 12:30 PM Eastern. Work was still moving that day, so fetch the branches and read the newest commits before trusting any status below.
+- **Quotes** are the owner's own words.
+
+## Start here
+
+The newest playable build is on `claude/project-thread-pspl4e`, **not** on `main` and **not yet** on `dox-branch-map-rebuild`.
+
+```sh
+git clone --depth 1 -b claude/project-thread-pspl4e https://github.com/Leoepix/were-getting-there.git
+cd were-getting-there
+python3 play.py
+```
+
+The download is about 1 GB on disk. Then open http://127.0.0.1:8172/. You only need Git, Python 3 and a browser. The city data is already in the repo. Leave out `--depth 1` if you want the full history or need to merge branches.
+
+The new account can read and clone the repo freely, but needs to be given write access to the GitHub repo before it can push.
+
+**Message to paste into the new Claude, along with this file:**
+
+> Read this README fully. Clone the repo, check out `claude/project-thread-pspl4e`, and fetch every branch in the branch table to see what is newer than this file. Then read `README.md`, `docs/roads.md`, `docs/highway-phase.md` and `docs/rail.md` in the repo. Tell me in a few lines what is newer than this file and what you would do next, then start on the first open item.
+
+## The goal
+
+The original game, "We're Getting There", is a first-person open-world Philadelphia in the browser: real streets and SEPTA routes, 30 stamps to collect, jobs, quests, and a boss under City Hall. It runs on three.js with plain scripts and no build step. Its map was squeezed to 0.3 of real size.
+
+The rebuild makes the city again at true 1:1, where one unit is one real meter. Once the map is right, the old gameplay goes back on top.
+
+> "im rebuilding the entire game from the ground up"
+
+> "we're making the 1;1 build remember from the ground up, where we'll paste the game on top"
+
+What you play today is a map you can walk, fly over and ride trains in. Quests, driving, traffic, pedestrians and saves are switched off.
+
+## How the owner wants it done
+
+### The rules that matter most
+
+- **Realism first.** "the most important part of this process is striving for realism, basing all of our decisions off of a realistic version of philly, using real data from whatever sources are available to solve issues."
+- **Road clipping is the oldest problem.** "major road clipping still has persisted over numberous generations." Fix the pattern across the whole city, not only the reported spot.
+- **Underpass rule.** "we should just make as a general rule, if a road runs under the highway or interstate, just add a underpass to it to avoid clipping."
+- **Buses wait for the roads.** "i think we need to hold back on the bus update until we can make sure every road is working fine without clipping".
+- **It has to run well.** "we need this to run properly you know".
+- **Follow the numbered phase order** in the to-do list below. "always consult to the numbered deploy order".
+- Earlier notes also say small shifts in position or height are fine where exact data looks wrong, as long as they are done carefully.
+
+### Buildings
+
+- Keep the original game's look. "this keeps the goofy vibe of the original game too."
+- The original houses were liked, but "they were too small for spacing and would leave huge gaps in the blocks." The old build also "lacked building variety, and skyscrapers didnt look good."
+- "philly has its fair share of unique and notable buildings, which will require their own unique model."
+- Free models are fine as help, but "not for every building though, we need to do it tastefully and realistically". Philly has a "very distinct look".
+- The current home types and landmarks are approved ("looks amazing"), and so are the houses on the streets. Don't restyle them.
+
+### Parks and trees
+
+- "i love parks and they should be realistic in game."
+- Rittenhouse Square is approved: "looks perfect, dont go further."
+- Parks outside Center City: "we can roughly just add a fountain and some basic paths to each."
+- The Wissahickon is the exception: "that needs real planning since its so large". The approved plan is further down.
+- Trees use the original game's style. The city lists about 151,000; that many aren't needed, "we can just roughly estimate". More in busy areas, and don't load them all at once.
+
+### Transit
+
+- "we intend to fully port every piece of transit to philly by the way"
+- "every station needs to be perfect, excruciating detail" and "every route perfect also." Compare each station with photos of the real one before building it.
+- PATCO is limited: "we're not adding all of new jersey patco, just a little into camden and slightly beyond".
+- Station stairs may move from their mapped spot, but must sit parallel to the road and off the roadway.
+- Of the old transit code, only the models were expected to be useful. The new system replaces the rest.
+
+### Working together
+
+- Test in Safari by default. Most automated tests so far ran in Chromium, so say plainly when Safari hasn't been checked.
+- "Launch in Safari" means start the build and open it for them. A direct link to the spot is the best way to show a change.
+- Screenshots and short plain answers work well. Technical detail can stay in the docs.
+- When a batch of fixes is finished, it goes to `dox-branch-map-rebuild`, "so chatgpt can intake the new changes and start helping us bring old changes back in".
+- Keep the rebuild off `main`, with no pull requests, until the owner says so.
+
+## Branches
+
+| Branch | Commit | What it holds |
+| --- | --- | --- |
+| `claude/project-thread-pspl4e` | `21d3f0e` | **The live build.** Roads, underpasses, painted ground, buildings, parks, trains, zoomable map |
+| `claude/project-thread-q1tafz` | `dd65416` | Live build plus the station rebuild: 42 underground stations restyled after photos, moved stairs, rail fixes, saved bus route tracing. **Not merged into the live build yet** |
+| `claude/project-thread-4dty1t` | `0eaed33` | **Newest road fixes**, on top of the live build and most of the station rebuild. Not fully tested, **not merged into the live build yet** |
+| `dox-branch-map-rebuild` | `fae4b1e` | The owner's own branch, still at the **first** version of the map. It can fast-forward to the live build |
+| `claude/project-thread-4whlu3`, `-muz8ar`, `-o1x45h` | | Buildings, parks and trees, and the 18th & Walnut street details. All already inside the live build |
+| `main` | `6e96d9f` | The original 0.3-scale game, with all its gameplay |
+| `philly-architecture` (PR 56) | `febeedc` | An older 1:2 attempt. The owner chose the 1:1 rebuild instead. Useful only for borrowing models |
+
+**Not on GitHub:** the in-game issue reports. The pictures and notes are only on the owner's computer, in a folder called `issue-reports` beside the game folder. Ask for that folder if you need the pictures. The open ones are described below.
+
+## What is built
+
+**City and terrain**
+- All of Philadelphia inside the city line at real size, with real hills and 546,000 real building outlines, loaded in pieces as you move.
+- Simple scenery past the city line. Players stop at the limit.
+
+**Roads**
+- Streets are real 3D surfaces, not paint on the ground. Highways and bridges sit at heights measured by a 2022 laser survey.
+- Underpasses opened citywide, about 860 streets by the road work's own count. I-95 stands on viaducts and has drive-through tunnels near Penn's Landing.
+- About 35,000 crosswalks fitted from curb to curb, plus stop lines, lane lines and bike lanes.
+
+**Ground**
+- Asphalt, sidewalks, parking lots, yards, lawns, woods and riverbanks, painted from city surveys.
+
+**Buildings**
+- Every outline has a designed model. The city's property and zoning records give 99% of them a real use, so shops and offices are where they really are.
+- Detailed landmarks: City Hall, One and Two Liberty, Art Museum, both Comcast towers, BNY Mellon, PSFS, Independence Hall, Christ Church and Cira Centre.
+- Shop names are invented, and you can't go inside buildings.
+
+**Trains and trolleys**
+- Rideable trains on a timetable on their real tracks: the El, the Broad Street lines (B1 to B3), 13 Regional Rail lines, trolleys T1 to T5 and G1, and PATCO to just past Camden.
+- Tunnels, stations and stairs down from the street. Underground depths are estimates, because no published depths were found.
+
+**Parks**
+- Rittenhouse Square in full detail, and a trial stretch of the Wissahickon from Valley Green to Devil's Pool.
+
+**Tools in the game**
+- Freecam that drops you where you flew, a zoomable map with a transit overlay, and an issue reporter.
+- A street detail demo at 18th & Walnut: signals, signs, streetlights, bins, shelters.
+
+## In progress and still broken
+
+### 1. Newest road fixes: test, then merge
+
+Commit `0eaed33` on `claude/project-thread-4dty1t` has these fixes. About 20 places were looked at in Chromium, none in Safari, and no walking or road test had finished when this was written. Check that each one looks right:
+
+| Fixed there | Where to look (add to `http://127.0.0.1:8172/`) |
+| --- | --- |
+| JFK Blvd over N 21st St is one full-width bridge (report 33) | `?cam=-940.23,22.99,-294.31,2.361,-0.473` |
+| MLK Drive: no old street left in the river (report 34) | `?cam=-1699.61,15.24,-1313.63,-0.778,-0.425` |
+| Street bridges are as wide as their street, with nothing left below | citywide, 385 bridges |
+| I-95 by the Ben Franklin Bridge stands on columns (report 23) | `?cam=1939.57,18.34,-125.16,2.175,-0.295` |
+| B St bridge: no dark tunnel box (reports 12, 13) | `?cam=3153.63,19.24,-4384.39,1.212,-0.194` |
+| N 5th St is closed over the PATCO tunnel (report 20) | `?cam=1348.4,40.72,-321.06,2.888,-0.887` |
+| No loose slab at Arch St (report 29) | `?cam=-1420.48,24.14,-462.15,1.456,-0.807` |
+| 30th Street: straight yard walls, parked SEPTA trains, a tunnel mouth under JFK (reports 7 to 10) | `?cam=-1696.01,31.29,-426.51,-2.548,-0.664` |
+| Water again under the Betsy Ross Bridge. Other river bridges weren't checked by picture | around x 8035, z -3753 |
+
+Still open on that commit:
+
+- The parking under I-95 (report 23) isn't painted. It belongs around x 1860 to 1985, z -335 to 95.
+- Small dips where the JFK bridge over 21st St meets the street.
+- A torn patch of ground beside I-95 near (1747, 1529).
+- Pale gaps in the ground beside the El tracks near (1900, -150).
+- `metro.cjs` fails at 15th St/City Hall. The stations branch reports a fix for a stair there in `dd65416`, which this commit doesn't include.
+
+### 2. Stations waiting to be merged
+
+- `dd65416` needs a clash check, then merging. Git reports no conflicts between it and `0eaed33`, but the combination hasn't been played or tested. If the merge changes `map/rails.bin`, `under.py` and `bridges.py` should be rerun.
+- The full train clearance check (`raw/rig/railclip.cjs`) had not finished on that commit. Run it before calling it clean.
+- The 52 outdoor stations still have to be compared with photos and rebuilt. Freely licensed photos were being collected.
+
+### 3. Other known problems
+
+- A walker still gets stuck on Roosevelt Blvd near (-559, -7303).
+- I-76 by Manayunk: a hillside covers a corner at (-6797, -9207), and there is a 1.3 m hump at (-5215, -7893).
+- Bridges at (2279, -12139) sit too low over a street.
+- Two Wissahickon side trails stop you, at (-4628, -11295) and (-4097, -10403).
+- 30th Street: the El and trolleys share one level under the railroad. The depths are estimates.
+- The owner flagged a "highway floating" west of the river at 39.96036, -75.18189. Check whether later road work fixed it.
+- Drawing Aramingo Ave at I-95 got slower with the new underpasses, from 6.3 to 10.3 ms a frame. It still held 60 fps on the owner's Mac. The cause hasn't been found.
+- Most of the recent work has not been checked by automated tests in Safari.
+
+## To-do list, in order
+
+The numbers are the owner's phase order.
+
+1. **Terrain and city streaming.** Done.
+2. **Roads, highways, railways, freecam.** Done as a base.
+   - **2.1 Infrastructure fixes. This is the current work:** test and merge the road fixes, merge the stations, then do the outdoor stations.
+   - When a combined build is clean, push it to `dox-branch-map-rebuild`.
+   - "a looot of the roads wont be drivable on in their current state." Smooth rough or steep roads gradually before driving goes in.
+3. **Buildings.** Mostly done. Left to do:
+   - More landmarks at real size, such as 30th Street Station, the Franklin Institute, Reading Terminal and the stadiums.
+   - More variety in store names, "when we add vendors especially".
+   - Industry models: factories, ports and similar.
+4. **Trees and parks.**
+   - The rest of Forbidden Drive, then the Wissahickon side trails and landmarks.
+   - A fountain and basic paths in the other parks.
+   - Citywide street trees, as a rough estimate.
+   - Walkable piers.
+5. **Street details.** Take the 18th & Walnut demo citywide: signals, lights, and a name sign for each road.
+6. **Vehicles, people and transit.**
+   - Buses, **on hold until the roads are free of clipping** (spec below).
+   - Traffic and pedestrians.
+   - Time skipping. "lets get a working 1 to 1 build with real times, but eventually we will need to speed everything up to like much faster intervals."
+7. **Bring back the original gameplay,** quests and interiors.
+   - First extend the map past the city line. 23 of the 71 original landmarks are out there, and "large parts of gameplay relied on these outer regions too." D1, D2 and M1 also need it.
+8. **Citywide inspection.** Includes an optimization update and a graphics update.
+
+### Bus spec, for when the hold ends
+
+- Every stop modeled after the real one, with signs.
+- Every route has a rideable bus at normal intervals, driving its real route on the road.
+- Accurate route numbers and rotating destination signs on the buses.
+- Riders sometimes get on and off at stops. "just look at the original game and how bus's worked there and use those features."
+- Unfinished route tracing is saved on the stations branch: `raw/rebuild/busmatch.py`, `buslanes.py`, `busshape.py`.
+- SEPTA changes its bus network on February 21, 2027. Routes 1, 30, 92, 150, 201, 204 and 206 end and others move, so decide which network to build.
+
+### Wissahickon plan (approved; the trial stretch is built)
+
+1. Play the Valley Green to Devil's Pool trial in Safari, measure the speed, and adjust tree distances.
+2. Finish Forbidden Drive in both directions.
+3. Add side trails and upper woods by rule. The forest grows from a formula as you move and is never stored tree by tree.
+4. Add the remaining landmarks one at a time: Thomas Mill Covered Bridge, the Teedyuscung and Toleration statues, Mom Rinker's Rock, Gorgas Cave, Rittenhouse Town and the Environmental Center.
+
+Detail follows where people walk: full models at landmarks, rich detail along Forbidden Drive, simple dirt paths elsewhere, and generated trees between them.
+
+## Playing and testing
+
+**Controls**
+
+| Key | Action |
+| --- | --- |
+| WASD, Shift, mouse | Walk, sprint, look. Click to capture the mouse, Esc to free it |
+| F | Freecam on or off. E and Q go up and down |
+| G | City map: scroll to zoom, drag to move, click a street or station to go there |
+| M | Aerial view |
+| R | Report a problem: click the spot, add a note, press Enter |
+
+**Useful links**
+- `?start=cityhall`, `rittenhousesq`, `hazel`, `clarion`, `devilspool`, `bsl` (a Broad Street Line platform), `yard` (30th Street lower level), `18th`. The repo's `README.md` lists more.
+- `?station=Susquehanna-Dauphin` stands you on a subway platform. Add `&line=R` for Regional Rail or `&line=T` for trolleys.
+- `?cam=x,y,z,yaw,pitch` opens an exact freecam view.
+
+**Issue reports** save to `issue-reports` beside the game folder, but only when the game runs through `play.py`. With any other server they go to Downloads.
+
+**Automated tests** need Node, Playwright and Chrome, with the game running on port 8172:
+
+| Command | Checks |
+| --- | --- |
+| `node raw/rig/under.cjs` | Walking through underpasses and tunnels |
+| `node raw/rig/ramps.cjs` | Ramps and bridge approaches |
+| `node raw/rig/corridor.cjs`, `station-link.cjs` | Vine Street, and I-76 by 30th Street |
+| `node raw/rig/rails.cjs` | Every platform can be walked to the street. `PART=0/3` splits it up |
+| `node raw/rig/railclip.cjs` | Nothing stands in a train's way. `PART=0/4` splits it up |
+| `node raw/rig/metro.cjs` | The El |
+| `node raw/rig/parks.cjs`, `buildings.cjs`, `freecam.cjs`, `citymap.cjs`, `report.cjs` | One feature each |
+
+Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East, `regions.cjs` times out in cloud browsers, and `districts.cjs` fails at the map overlay, probably because the map page was replaced.
+
+**Passing tests don't prove a road looks right.** Earlier versions passed while visible breaks remained, so always look at screenshots of the spots you changed.
+
+## Technical guide
+
+**Coordinates.** x is meters east, z is meters south, y is height, and City Hall is close to the origin.
+
+**Which docs to trust.** `CLAUDE.md` and `TODO.md` mostly describe the **original** game. For the rebuild, use the docs below. The roadmap in the repo's `README.md` and parts of `docs/rebuild.md` are older than this file.
+
+| Topic | Doc | Main code |
+| --- | --- | --- |
+| Overall build | `docs/rebuild.md` | `js/rebuild.js`, `js/geography.js` |
+| Streets, markings, bike lanes | `docs/roads.md` | `js/road-surface.js`, `js/roads.js` |
+| Highways, bridges, heights | `docs/highway-phase.md` | `js/highway-phase.js`, `js/interchange.js` |
+| Ground surfaces | `docs/ground.md` | `js/ground-cover.js`, `js/surface-detail.js` |
+| Buildings | `docs/buildings.md` | `js/model-stream.js`, `js/block-types.js`, `js/home-types.js`, `js/landmarks-real.js` |
+| Trains, trolleys, stations | `docs/rail.md` | `js/rails.js`, `js/stations.js`, `js/trains.js` |
+| The El | `docs/metro.md` | `js/metro.js` |
+| Parks | `docs/parks.md` | `js/parks.js`, `js/wild.js` |
+| Street details | `docs/street-details.md` | `js/street-details.js` |
+
+Generated map data is in `map/`, and the Python scripts that make it are in `raw/rebuild/`. On the road side, `under.py` opens underpasses (writes `map/under/`) and `markings.py` makes the crosswalks and lane lines (writes `map/markings/`).
+
+**Traps already hit**
+
+- **Don't merge `map/*.bin` files with git.** They are compressed and rewritten by several scripts. Take one side whole, or rerun the scripts in order. For rail, take `map/rails.bin` and `map/metro.bin` from the stations branch.
+- **Run the road scripts in this order:** `grade.py`, `markings.py`, `under.py`, `bridges.py` (on the newest roads branch). Rerun the last two whenever `map/rails.bin` changes. `under.py` and `markings.py` need survey and city downloads that aren't in the repo, so fetch those again first. Playing the game doesn't need them.
+- **`under.py` only lowers ground.** It leaves the area around station stairs alone. Stairs have fixed heights, so don't change the ground beside them.
+- **The old road generator stays off.** Mixing old roads with survey data caused the original clipping.
+- **The terrain was measured from the air.** It has solid banks under bridges and counts park covers over sunken highways as ground.
+- **Script order matters** in `index.html`, because later files extend earlier ones.
+- **Put anything new that lies on a street through `RoadSurface.Drape`,** or it will flicker or leave gaps where map tiles meet.
+- **At 30th Street, the parking deck is real** and the railyard runs underneath it. The spot beside I-76 is a fenced work yard, not a parking lot.
+- **A line that crosses itself** must only be matched to track heading the same way, or trains run on the wrong side.
+
+## Data sources
+
+Full links, dates and credits are in `SOURCES.md` in the repo.
+
+| Data | Source |
+| --- | --- |
+| Building outlines, streets, curbs, bike lanes, zoning, property use, poles, signals | City of Philadelphia, `services.arcgis.com/fLeGjb7u4uXqeF9q` |
+| Ground surfaces, land cover, tree list, 2025 aerial photos | City of Philadelphia, through PASDA |
+| Terrain, bridge and track heights | NOAA 2022 Philadelphia laser survey |
+| Rail tracks, tunnels, station entrances, trails | OpenStreetMap |
+| Park details, platforms, street furniture | Overture Maps (OpenStreetMap data) |
+| Routes, stops and schedules | SEPTA's December 2026 feed, in `raw/gtfs8.json` (stored at 0.3 scale; divide by 0.3) |
+| Land outside the city | USGS elevation, ESA WorldCover, OpenStreetMap |
+
+**License points**
+- OpenStreetMap and Overture data must be credited in the game.
+- SEPTA's license allows use of its feed but can be revoked, and it bars commercial use of its trademarks. That matters if the game is ever sold.
+- The repo's rules forbid building from Google Street View or Google Earth.
+- The repo is public. Don't commit reference photos, photos of people, saves, logs or anything personal.
