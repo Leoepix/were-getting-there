@@ -24,3 +24,15 @@ test('trail clearance reaches across tile boundaries without clearing distant tr
   paths.clear(tile);
   assert.deepEqual(Array.from(tile.trees),[[118,65]]);
 });
+
+test('contraflow follows the street direction even when its game road runs backwards',()=>{
+  const r={c:3,ang:()=>Math.PI};
+  const context=vm.createContext({ROADS:[r],parkTrails:[],roadAt:()=>({r,s:5}),
+    bikeNetwork:[['47TH','On-Street Separated Bike Lane','one-way, one side','Left','Contra',[[0,0],[0,3]]]]});
+  const code=fs.readFileSync(require('node:path').join(__dirname,'../../js/greenways.js'),'utf8');
+  const paths=vm.runInContext(code+'\nGreenways',context);
+  paths.init();
+  assert.equal(paths.lane(r,5,1).heading,1);
+  assert.equal(paths.lane(r,5,1).contra,true);
+  assert.equal(paths.lane(r,5,-1),undefined);
+});

@@ -74,3 +74,23 @@ test('a bus shelter stands with its whole roof off every roadway, or not at all'
   const cross=kerb({side:8}),b=cross.spot();assert(b);assert(roof(cross,b).every(q=>!q),'beside a cross street: '+b);assert(b[1]<0,'it moved to the other side of the pole');
   assert.equal(kerb({ledge:5.6}).spot(),null,'no room beside a drop');
 });
+
+test('a departure behind the route origin gets a reachable pole without moving the shared stop',()=>{
+  const k=corner(2);
+  k.run(section('places','function terminalPole','function initEnts'));
+  k.run(`
+    const inTheWay=()=>false,isWater=()=>false,overCut=()=>false,onRoadway=()=>false;
+    const stopPos=(st,d)=>({x:st.s,z:-4*d});
+    const origin=LN[0].st[0], common=LN[1].st[1];
+    LN[0].y=()=>0;
+    common.co=[LN[1],LN[0]];
+    origin.twin=common;
+    origin.sp=common.sp.slice();
+    common.sp[0].x=-12;
+    terminalPole(origin);
+  `);
+  assert.equal(k.run('common.sp[0].x'),-12);
+  assert.equal(k.run('common.co.length'),1);
+  assert.equal(k.run('origin.twin'),null);
+  assert(k.run('Math.abs(Hail.dock(origin,1)+6.25-origin.sp[0].x)<.5'));
+});

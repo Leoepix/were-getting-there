@@ -155,8 +155,11 @@ function terminalPole(st) {
 }
 function initEnts() {
   for (const st of STOPS) if (!st.curb && !st.closed) entFor(st);
-  for (const st of STOPS) if (st.curb) curbFor(st);
-  for (const st of STOPS) if (st.curb) terminalPole(st);
+  // Resolve each pole before later routes copy its coordinates in Bus8.
+  for (const st of STOPS) if (st.curb) {
+    curbFor(st);
+    terminalPole(st);
+  }
   const near = (a, x, z, r) => a.some(q => Math.hypot(q.x - x, q.z - z) < r); const dock = (x, z) => { if (near(DOCKS, x, z, 60)) return; const q = roadAt(x, z, 50); if (!q || !q.r.c) return; const r = q.r, base = q.s, sd0 = q.sd; for (let k = 2; k < 12; k++) for (const u of [-1, 1]) { const s = base + u * k * 3.2; if (s < 5 || s > r.len - 5) continue; const p = r.pos(s, sd0 * (r.w + .75)), o = roadAt(p.x, p.z, 10, r.i); if (o && o.d < o.r.w + 3 || isWater(p.x, p.z) || near(ENTS, p.x, p.z, 5)) continue; DOCKS.push({ x: p.x, z: p.z, ry: r.ang(s) + Math.PI / 2, a: r.ang(s) }); return; } };
   for (const h of HUBS) if (h.pos) dock(h.pos.x, h.pos.z); for (const e of ENTS) if (/^(L|B|P|M|NOR|PAO)$/.test(e.st.line.id)) dock(e.x, e.z);
   for (const [la, lo] of [[39.9605, -75.2570], [39.9470, -75.1690], [39.9330, -75.1560], [39.9690, -75.1360], [40.0100, -75.1500], [39.9490, -75.2050], [40.0250, -75.2235], [39.9660, -75.1760], [39.9200, -75.1700], [40.0230, -75.0790], [39.9795, -75.3040], [39.9800, -75.3550], [40.0215, -75.3150], [39.9430, -75.1210], [39.9000, -75.0360], [40.1130, -75.3430], [39.9900, -75.2490]]) { const [x, z] = geoXZ(la, lo), q = roadAt(x, z, 80); if (!q || !q.r.c) continue; const p = q.r.pos(q.s, q.sd * (q.r.w - 1.05)); SHARES.push({ x: p.x, z: p.z, h: q.r.ang(q.s) + (q.sd > 0 ? 0 : Math.PI) }); CARKEEP.push(p); }
