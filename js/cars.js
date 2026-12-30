@@ -233,8 +233,10 @@ const Heat = {
     let close=Infinity;
     for(const c of [...this.cops]) {
       const d=Dispatch.distance(c,P);
-      if(c.bye) c.ft=(c.ft||0)+dt;
-      if(c.bye ? Posse.away(c,d) : d>220) {
+      // Its crew is still on the way back: it doesn't drive off without them.
+      const waits=c.bye && !c.dead && Law.a.some(o=>o.patrol===c);
+      if(c.bye && !waits) c.ft=(c.ft||0)+dt;
+      if(c.bye ? !waits && Posse.away(c,d) || d>260 : d>220) {
         disposeTree(c.m); this.cops.splice(this.cops.indexOf(c),1); continue;
       }
       if(!c.bye) close=Math.min(close,d);
@@ -247,7 +249,7 @@ const Heat = {
       const pursuit=c.eye && v && spv>6;
       let go=c.bye?11:Math.min(pursuit?Math.min(23,spv+2):9+this.n*.5,
         Math.max(0,(remaining-(c.eye&&!pursuit?13:4))*1.3));
-      if((c.men && !c.bye) || c.dead) {go=0;c.rev=0;}
+      if((c.men && !c.bye) || c.dead || waits) {go=0;c.rev=0;}
       let held=false;
       // Queue behind a stopped unit instead of pushing the lead SUV into the player.
       if(!c.bye && go>0) for(const o of this.cops) {

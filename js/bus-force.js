@@ -1,10 +1,10 @@
 /* bus-force.js: buses that get through.
-   Drivers leave a turning bus the room its body sweeps, a bus that has been stuck behind one car for 35 seconds to a minute
+   Drivers leave a turning bus the room its body sweeps, a bus that cars have held up for a minute
    burns it off the road, whoever is on the roadway in front of a moving bus is hit, and a street takeover that has blocked
    the crossing for a minute gets driven through. What is left of the crowd walks off along real routes. */
 'use strict';
 const BusForce = {
-  runs: [], shots: [], WAIT: 30, TAKEOVER: 60, GONE: 30,
+  runs: [], shots: [], WAIT: 60, TAKEOVER: 60, GONE: 30,
   /* where a bus is and which way its front points */
   body(T) { const r = T.car.root, p = r.position, a = r.rotation.y + Math.PI; return { x: p.x, z: p.z, y: p.y - dim(T.line).fl, a, fx: Math.sin(a), fz: Math.cos(a), L: dim(T.line).L / 2 }; },
   street: T => !!T && (T.line.kind === 'bus' || T.line.kind === 'tless'),
@@ -110,7 +110,7 @@ const BusForce = {
     return c;
   },
   /* A ticker: every moment a car keeps the bus standing counts, and neither a metre forward nor another car in front sets it back.
-     At thirty seconds whoever is in the way right now goes, and it starts again. */
+     After a minute whoever is in the way right now goes, and it starts again. */
   patience(T, dt) {
     const p = T.car.root.position, m = T.mark, still = !m || Math.hypot(p.x - m.x, p.z - m.z) < .4 * dt; T.mark = { x: p.x, z: p.z }; if (!still) return;
     const c = this.blocker(T); if (!c || c.doom) return; if (c !== T.who) { T.who = c; T.same = 0; }

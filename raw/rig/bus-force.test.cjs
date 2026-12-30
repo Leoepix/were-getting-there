@@ -12,12 +12,12 @@ function setup(){
     const car=(x,z,a,o)=>({r:{},x,y:0,z,a,v:0,L6:0,...o});`,c);
   return q=>vm.runInContext(q,c);
 }
-test('the laser ticker runs to 30 seconds, and neither a metre forward nor another car sets it back',()=>{
+test('the laser ticker runs to a minute, and neither a metre forward nor another car sets it back',()=>{
   const run=setup();
   run('const T=bus(0,0,0),A=car(0,10,0),B=car(0,11,0);T.by={car:A};let shot=null,t=0;BusForce.fire=(T,c)=>{shot=shot||{t,c}};const wait=n=>{for(const e=t+n;t<e&&!shot;t+=.1)BusForce.patience(T,.1)}');
-  run('wait(14);T.car.root.position.z+=2;A.z+=2;wait(8);T.by.car=B;wait(20)');
-  assert(run('shot.t')>=29&&run('shot.t')<=32,'fired at '+run('shot.t'));assert.equal(run('shot.c===B'),true,'at whoever is in the way by then');
-  run('shot=null;t=0;wait(29)');assert.equal(run('shot'),null,'then it starts again');run('wait(3)');assert(run('shot'));
+  run('wait(28);T.car.root.position.z+=2;A.z+=2;wait(16);T.by.car=B;wait(20)');
+  assert(run('shot.t')>=59&&run('shot.t')<=62,'fired at '+run('shot.t'));assert.equal(run('shot.c===B'),true,'at whoever is in the way by then');
+  run('shot=null;t=0;wait(59)');assert.equal(run('shot'),null,'then it starts again');run('wait(3)');assert(run('shot'));
   run('red=true;shot=null;t=0;const Q=bus(0,0,0);Q.by={car:car(0,10,0,{atRed:true})};for(;t<400;t+=.1)BusForce.patience(Q,.1)');
   assert.equal(run('shot'),null,'a queue at its own red light is left alone');
   run('red=false;const C=bus(0,0,0);C.by={car:car(0,10,0)};for(t=0;t<400;t+=.5){C.car.root.position.z+=1;C.by.car.z+=1;BusForce.patience(C,.5)}');

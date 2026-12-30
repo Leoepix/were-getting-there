@@ -4,15 +4,20 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Pickpockets. Now and then somebody near you takes 1 to 20% of your cash. You have a minute to find them: black backpack, orange arrow over their head, orange dot on the map. Grab them with E or hit them and you get all of it back.
+- Two buses stuck on each other no longer make one of them vanish. One backs up, the other goes through, and then it drives on.
+- Police find their way: officers run around buildings, parked cars and station entrances, and patrol cars plan their route over the streets. When it is over, officers walk back to their car and it waits for them, also after a chase with you.
+- A knife spree can be anything from 1 to 100 people. Somebody who comes after you also gets whoever stands in between. The cheats in dev mode work as often as you like, several at once, with a new one for 50 to 100 people and one that stops them all.
+- People run from a knife or a gun from 1.3 times as far, and keep running 1.3 times as far.
 - The game comes back after your computer slept. A laptop that goes to sleep can switch the graphics off, which left the picture frozen. The ride is now saved and paused when that happens, and carries on once the graphics are back. If they stay away, a Reload button appears. One error no longer freezes the picture either.
-- Nobody blocks a street for good. Buses now stop for you on foot. Stand or park in front of a car or bus for 22 seconds and the driver warns you, at 30 they drive into you and you go up in a fireball. The same happens to other people who block a car. Not in multiplayer.
+- Nobody blocks a street for good. Buses now stop for you on foot. Stand or park in front of a car or bus for 22 seconds and the driver warns you, at 30 they drive into you and you go up in a fireball. Buses take a minute, with the warning at 52 seconds. The same happens to other people who block a car. Not in multiplayer.
 - People on foot find their way round whatever stands in their way: station entrances, planters, stopped cars. Before, one in five around City Hall was stuck walking on the spot. They no longer step off the curb while a car or bus stands across the way over, and somebody who is already crossing waits for whatever drives by in front of them.
 - Hurt somebody with a knife and everyone close by runs, with a gun from three times as far. Whoever stands next to somebody who runs does too, and they don't stop until they are well away. Buses don't stop where people are running from you, and police make you out from further off after you fire a gun.
 - People who run from a stabbing keep running until they are out of sight instead of vanishing on the street. Everybody who runs has a proper run, and nobody runs sitting down any more.
 - A knife spree can pass ten victims. When it does, the police shoot, and arrest the attacker once they are down. Police hold their guns right, running or aiming. Police cars that are done drive away until nobody can see them.
 - The map shows a red dot for somebody stabbing people and blue dots for police.
 - Nobody sits in cars. The driver appears when you take one, and shooting at the windows only damages the car.
-- Bus lasers run on a 30-second ticker that nothing sets back. The car is thrown off the bus's way and is gone 30 seconds later. Cars no longer back up and drive back in over and over.
+- Bus lasers run on a one-minute ticker that nothing sets back. The car is thrown off the bus's way and is gone 30 seconds later. Cars no longer back up and drive back in over and over.
 - Railroad crossings: 31 places where a street crosses Regional Rail at street level now have lamps, a bell and gates, and trains run past while you are on the street. Cars, buses, police and people on foot wait. One driver in seven rolls onto the track behind a queue, and a car the train catches there blows up, yours too. You can drive through a gate arm.
 - Driving a bus pays $1 to $10 more at every stop, on top of the fares.
 - One person in a hundred who comes to a curb while the cars have green walks out anyway. Drivers don't see them, and it ends badly.

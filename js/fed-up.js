@@ -1,9 +1,9 @@
 /* fed-up.js: nobody holds up a street for good. FedUp counts how long somebody has stood in front of a car or bus, on foot or in a vehicle. After
-   WAIT seconds the driver puts their foot down and whoever is still there goes up in a fireball. Cars ask from updateCars (life.js), buses from
+   WAIT seconds (a minute for a bus) the driver puts their foot down and whoever is still there goes up in a fireball. Cars ask from updateCars (life.js), buses from
    RightOfWay.bus. Only on your own: in a room the others see the same cars. Run node --test raw/rig/fed-up.test.cjs. */
 'use strict';
 const FedUp = {
-  WAIT: 30, WARN: 22, NEAR: 6.5, told: 0,
+  WAIT: 30, BUS: 60, NEAR: 6.5, told: 0,
   solo: () => !(typeof Net !== 'undefined' && Net.id),
   /* how far beyond the nose, or nothing when it isn't in front */
   gap(b, o, w, y = 2) { const dx = o.x - b.x, dz = o.z - b.z, u = dx * b.fx + dz * b.fz - b.L; return u > -1.2 && u < this.NEAR && Math.abs(dx * b.fz - dz * b.fx) < w && Math.abs((o.y || 0) - b.y) < y ? u : null; },
@@ -18,13 +18,14 @@ const FedUp = {
     return best;
   },
   /* One tick of somebody's patience. True while they are driving at whoever it is. */
-  count(o, h, held, dt) {
+  count(o, h, held, dt, wait = this.WAIT) {
+    const warn = wait - 8;
     if (o.rage > 0) { o.rage -= dt; if (!h && o.rage < 2.4) o.rage = 0; return o.rage > 0; }
     if (!h || !held) { o.fed = Math.max(0, (o.fed || 0) - dt * .5); return false; }
     const was = o.fed || 0; o.fed = was + dt;
-    if (was < this.WARN && o.fed >= this.WARN || o.fed > this.WARN && Math.floor(o.fed / 2.5) !== Math.floor(was / 2.5)) BusForce.sound(h.o, 'honk');
-    if (h.me && was < this.WARN && o.fed >= this.WARN && U.time.value > this.told) { this.told = U.time.value + 20; UI.toast('They’re done waiting', 'Get out of the road!', 4); }
-    if (o.fed < this.WAIT) return false;
+    if (was < warn && o.fed >= warn || o.fed > warn && Math.floor(o.fed / 2.5) !== Math.floor(was / 2.5)) BusForce.sound(h.o, 'honk');
+    if (h.me && was < warn && o.fed >= warn && U.time.value > this.told) { this.told = U.time.value + 20; UI.toast('They’re done waiting', 'Get out of the road!', 4); }
+    if (o.fed < wait) return false;
     o.fed = 0; o.rage = 3; return true;
   },
   hit(b, h, v) {
@@ -51,7 +52,7 @@ const FedUp = {
   stops(T, b) { if (T.rage > 0 || !this.solo() || !BusForce.street(T)) return Infinity; const P = Game.P; if (Game.mode !== 'street' || Game.veh || Under() || Sand.dead > 0) return Infinity; const u = this.gap(b, P, 1.45, 2.6); return u === null ? Infinity : u; },
   bus(T, dt) {
     const b = BusForce.body(T), h = this.holder(b, false, 1.45), red = StreetLights.room(T) < 1.5;
-    if (!this.count(T, h, T.v < .5 && !red, dt)) return;
+    if (!this.count(T, h, T.v < .5 && !red, dt, this.BUS)) return;
     if (h && h.u < 1.05 && (T.v > 3 || T.rage < 1.5)) { this.hit(b, h, Math.max(T.v, 5)); T.rage = 0; return; }
     T.held = 0; T.v = Math.min(10, Math.max(T.v, 2) + 9 * dt); if (!T.by?.car && !T.by?.bus) busAdvance(T, T.dir * T.v * dt);
   }
