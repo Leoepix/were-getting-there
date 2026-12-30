@@ -275,7 +275,7 @@ const StreetsPhase=(()=>{
  function level(D,x,z,dx,dz){
   if(D.spanTest===undefined)D.spanTest=RoadSurface.bridges(D.ride);
   const b=D.spanTest?.(x,z,[dx,dz]),h=Rebuild.sample(x,z);
-  return b?.inside&&Math.abs(b.dx*dx+b.dz*dz)>.94?b.y(x,z)+.075:h
+  return b?.inside&&(b.slab||Math.abs(b.dx*dx+b.dz*dz)>.94)?b.y(x,z)+.075:h
  }
  function furniture(t,D,g,at){
   for(const [kind,width,path,id,side=0,travel=1,station=0,over] of bikeRows(D)){

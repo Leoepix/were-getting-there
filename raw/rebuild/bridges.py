@@ -10,11 +10,15 @@ those stop at its ends, just before and after it, and adds to map/under/:
        street passes below. bare: 2 for a two-way street without lane lines,
        1 for a one-way street.
 
+ lift, flat, and more ride records: how each deck meets its street, from
+       approach.py.
+
 Run after under.py:  python3 raw/rebuild/bridges.py
 """
 import json,math,zlib
 from collections import defaultdict
 from pathlib import Path
+from approach import Ends
 import numpy as np,shapely as sh
 root=Path(__file__).resolve().parents[2]
 def unpack(p):return json.loads(zlib.decompress(p.read_bytes(),-15))
@@ -88,19 +92,26 @@ def main():
  L=[q[2] for p in (root/'map/markings').glob('*.bin') for t in unpack(p).values() for q in t.get('line',[]) if len(q[2])>1];lt=sh.STRtree([sh.LineString(q) for q in L]);way={r[0]:r[4] for r in unpack(root/'map/network.bin')['street']};bare={}
  for i in use:
   far=sh.LineString([M[i]-N[i]*lo[i],M[i]+N[i]*hi[i]]);bare[i]=0 if len(lt.query(far,predicate='intersects')) else 2 if way[net[street[i][1]][0]]=='B' else 1
- mt=sh.STRtree(sh.points(M[use]));rows=defaultdict(list);wide=0
+ def put(rec):
+  X=rec[0],rec[3];Z=rec[1],rec[4]
+  for u in range(math.floor((min(X)-16)/128),math.floor((max(X)+16)/128)+1):
+   for v in range(math.floor((min(Z)-16)/128),math.floor((max(Z)+16)/128)+1):rows[u,v].append(rec)
+ mt=sh.STRtree(sh.points(M[use]));rows=defaultdict(list);wide=0;size={}
  for i in use:
   a,b=lo[i],hi[i];sl=sr=2.4;pl=pr=1;y0=(S[i][0][1]+S[i][1][1])/2
-  for q in mt.query(sh.Point(M[i]).buffer(26),predicate='intersects'):
+  # The nearest pieces first: twin decks may end some metres apart.
+  for q in sorted(mt.query(sh.Point(M[i]).buffer(26),predicate='intersects'),key=lambda q:abs((M[use[q]]-M[i])@D[i])):
    j=use[q];v=M[j]-M[i];along=abs(v@D[i]);o=v@N[i]
-   if j==i or group[j]==group[i] or along>3.2 or abs(D[i]@D[j])<.97 or abs((S[j][0][1]+S[j][1][1])/2-y0)>1.2 or abs(o)<2:continue
+   if j==i or group[j]==group[i] or along>9 or abs(D[i]@D[j])<.97 or abs((S[j][0][1]+S[j][1][1])/2-y0)>1.2 or abs(o)<2:continue
    same=D[i]@D[j]>0
    if o<0:
+    if pl==0:continue
     other=(hi if same else lo)[j];gap=-o-a-other
-    if gap<5:a=min(a,-o/2) if gap<0 else a;sl=max(0,gap/2);pl=0
+    if gap<5:a=max(1.2,a+gap/2) if gap<0 else a;sl=max(0,gap/2);pl=0
    else:
+    if pr==0:continue
     other=(lo if same else hi)[j];gap=o-b-other
-    if gap<5:b=min(b,o/2) if gap<0 else b;sr=max(0,gap/2);pr=0
+    if gap<5:b=max(1.2,b+gap/2) if gap<0 else b;sr=max(0,gap/2);pr=0
   # Where another street meets this one on the deck, or on the ground at its
   # height, no sidewalk or parapet goes across the junction: -1.
   for q,(w,sw) in enumerate(((-a,-sl),(b,sr))):
@@ -116,36 +127,32 @@ def main():
    if g is not None and abs(g-y0)<.8 and all(road(np.array([e+N[i]*np.sign(w)*d])).all() for d in(0,3)):
     if q:pr=-1
     else:pl=-1
-  wide+=a+b>S[i][2]+1
+  wide+=a+b>S[i][2]+1;size[i]=a,b,sl,sr
   rec=[*(round(float(v),2) for v in(*A[i],S[i][0][1],*B[i],S[i][1][1],a,b,sl,sr)),pl,pr,cross[i],bare[i]]
-  X=[A[i][0],B[i][0]];Z=[A[i][1],B[i][1]]
-  for u in range(math.floor((min(X)-16)/128),math.floor((max(X)+16)/128)+1):
-   for v in range(math.floor((min(Z)-16)/128),math.floor((max(Z)+16)/128)+1):rows[u,v].append(rec)
- # The ground a bridge starts from stays as the survey has it, 8 m back.
- raw={}
- for p in (root/'map').glob('*_*.bin'):
-  for k,t in unpack(p).items():raw[int(k)]=t['h']
- kept=set()
+  put(rec)
+ # Each end that no other piece continues gets its approach.
+ E=Ends(ground,road,[sh.LineString(p) for _,p in net],[(A[i],B[i],S[i][0][1],S[i][1][1],size[i][0]+size[i][2],size[i][1]+size[i][3]) for i in use],opened);n=0
  for i in use:
+  a,b,sl,sr=size[i];L=math.hypot(*(B[i]-A[i])) or 1;g=(S[i][1][1]-S[i][0][1])/L
   for p,sg,h in((A[i],-1,S[i][0][1]),(B[i],1,S[i][1][1])):
    if len(node[tuple(np.round(p,1))])>1:continue
-   r=max(lo[i],hi[i])+4;c=p+D[i]*sg*4
-   for u in range(math.ceil((c[0]-r-5)/4),math.floor((c[0]+r+5)/4)+1):
-    for v in range(math.ceil((c[1]-r-5)/4),math.floor((c[1]+r+5)/4)+1):
-     q=np.array([u*4.,v*4.])-p;f=q@D[i]*sg;o=q@N[i]
-     if -.6<=f<=9 and -lo[i]-3.6<=o<=hi[i]+3.6:
-      t=raw.get(u//32*4096+v//32)
-      if t is not None and abs(t[u%32+33*(v%32)]/100-h)<1.3:kept.add((u,v))
+   n+=1;E.end(p,D[i]*sg,h,g*sg,*((a,b,sl,sr) if sg>0 else (b,a,sr,sl)),st.geometries[street[i][1]])
+ for r in E.slabs:put(r)
+ print('ends',n,'with an approach',len(E.slabs),'left alone',dict(E.skip))
  for n,pages in under.items():
-  for k,t in pages.items():
-   t.pop('ride',None);h=t.get('h')
-   if not h:continue
-   i=round(int(k)/4096);j=int(k)-i*4096;new=[]
-   for a in range(0,len(h),2):
-    if (i*32+h[a]%33,j*32+h[a]//33) not in kept:new+=h[a:a+2]
-   t['h']=new
- print('points kept at bridge ends',len(kept))
- for (i,j),r in rows.items():under.setdefault(f'{i//8}_{j//8}',{}).setdefault(str(i*4096+j),{})['ride']=r
+  for t in pages.values():
+   for k in('ride','lift','flat'):t.pop(k,None)
+ lift=E.ground();print('ground points set',len(lift))
+ page=lambda i,j:under.setdefault(f'{i//8}_{j//8}',{}).setdefault(str(i*4096+j),{})
+ for (u,v),h in sorted(lift.items()):
+  # Points on a tile's edge belong to both tiles.
+  for i,a in((u//32,u%32),(u//32-1,32)) if u%32==0 else((u//32,u%32),):
+   for j,b in((v//32,v%32),(v//32-1,32)) if v%32==0 else((v//32,v%32),):
+    if i*4096+j in ground:page(i,j).setdefault('lift',[]).extend((a+33*b,h))
+ for w in {id(w):w for w in E.flat}.values():
+  for i,j in {(math.floor(w[0][0]/128)+a,math.floor(w[0][2]/128)+b) for a in(-1,0,1) for b in(-1,0,1)}:
+   if abs((w[0][0]+w[1][0])/2-i*128-64)<72 and abs((w[0][2]+w[1][2])/2-j*128-64)<72 and i*4096+j in ground:page(i,j).setdefault('flat',[]).append([w[0][0],w[0][2],w[1][0],w[1][2]])
+ for (i,j),r in rows.items():page(i,j)['ride']=r
  for n,v in under.items():
   c=zlib.compressobj(9,zlib.DEFLATED,-15);(root/f'map/under/{n}.bin').write_bytes(c.compress(json.dumps(v,separators=(',',':')).encode())+c.flush())
  (root/'map/under/index.json').write_text(json.dumps(sorted(under)))
