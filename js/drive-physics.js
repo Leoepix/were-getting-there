@@ -153,7 +153,7 @@ const RoadDrive = (() => {
   // the open city is faster than the figures in the showroom
   const tune=p=>({...p,torque:p.torque*1.2,max:p.max*1.25});
   function gripAt(P){
-    const q=roadAt(P.x,P.z,16), paved=q&&q.d<q.r.w+.5;
+    const q=roadAt(P.x,P.z,16), paved=q&&q.d<q.r.w+.5 || typeof District!=="undefined" && District.near(P.x,P.z,.35,true);
     return {paved:!!paved,mu:(paved?1:.61)*(W.weather==='snow'?.44:W.weather==='rain'?.72:1)};
   }
   function sync(v){

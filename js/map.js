@@ -5,11 +5,11 @@ const MapV = {
   /* roads, parks and water as paths in world units, cut into squares so only what is on screen gets drawn */
   build() {
     const Q = this.Q = 1400, S = this.S = new Map(), at = (i, j) => { const k = i * 64 + j; let q = S.get(k); if (!q) S.set(k, q = { i, j, names: [], r: [0, 1, 2, 3, 4, 5].map(() => null) }); return q; };
-    for (const r of ROADS) { if (r.gone) continue; let last = -1, path = null; for (let i = 0; i < r.p.length; i++) { const p = r.p[i], a = Math.floor((p[0] - MK.x0) / Q), b = Math.floor((p[1] - MK.z0) / Q), key = a * 64 + b; if (key !== last) { if (path) path.lineTo(p[0], p[1]); const q = at(a, b), c = Math.min(5, r.c); path = q.r[c] || (q.r[c] = new Path2D()); path.moveTo(...(i ? r.p[i - 1] : p)); last = key; } path.lineTo(p[0], p[1]); } }
+    for (const r of ROADS.concat(District.roads)) { if (r.gone) continue; let last = -1, path = null; for (let i = 0; i < r.p.length; i++) { const p = r.p[i], a = Math.floor((p[0] - MK.x0) / Q), b = Math.floor((p[1] - MK.z0) / Q), key = a * 64 + b; if (key !== last) { if (path) path.lineTo(p[0], p[1]); const q = at(a, b), c = r.kind ? r.kind==="walk"?7:r.kind==="alley"?8:6 : Math.min(5, r.c); path = q.r[c] || (q.r[c] = new Path2D()); path.moveTo(...(i ? r.p[i - 1] : p)); last = key; } path.lineTo(p[0], p[1]); } }
     const poly = L => { const h = new Path2D(); for (const p of L) { h.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) h.lineTo(p[i], p[i + 1]); h.closePath(); } return h; }; this.parks = poly(PHL.parks); this.water = PHL.water.map(p => { const h = poly([p]); return h; });
     this.paths();
     /* street names: the longest straight run of each road, and more of them on long roads */
-    this.N = []; for (const r of ROADS) { if (!r.n || r.gone || r.len < 60) continue; const n = Math.max(1, Math.round(r.len / 700)); for (let i = 0; i < n; i++) { const s = r.len * (i + .5) / n, p = r.pos(s), a = r.pos(Math.max(0, s - 30)), b = r.pos(Math.min(r.len, s + 30)); let t = Math.atan2(b.z - a.z, b.x - a.x); if (t > Math.PI / 2) t -= Math.PI; if (t < -Math.PI / 2) t += Math.PI; this.N.push([r.n, p.x, p.z, t, r.c, r.len]); } } this.N.sort((a, b) => a[4] - b[4] || b[5] - a[5]);
+    this.N = []; for (const r of ROADS.concat(District.roads)) { if (!r.n || r.gone || r.len < (r.kind ? 19 : 60)) continue; const n = Math.max(1, Math.round(r.len / 700)); for (let i = 0; i < n; i++) { const s = r.len * (i + .5) / n, p = r.pos(s), a = r.pos(Math.max(0, s - 30)), b = r.pos(Math.min(r.len, s + 30)); let t = Math.atan2(b.z - a.z, b.x - a.x); if (t > Math.PI / 2) t -= Math.PI; if (t < -Math.PI / 2) t += Math.PI; this.N.push([r.n, p.x, p.z, t, r.c, r.len]); } } this.N.sort((a, b) => a[4] - b[4] || b[5] - a[5]);
     this.N.forEach((label, rank) => {
       const i = Math.floor((label[1] - MK.x0) / Q), j = Math.floor((label[2] - MK.z0) / Q);
       at(i, j).names.push(rank);
@@ -86,7 +86,7 @@ const MapV = {
     else if (p.t === 'hub') { const hb = p.o, got = Game.save.stamps[hb.id], L = hb.st.line; h = `<h3>${esc(hb.name)}</h3><p style="--c:${L.color};--ci:${L.ink}"><span class="bul">${hb.l === 'P' ? 'PATCO' : hb.l}</span> ${esc(hb.st.name)}</p><p>${esc(hb.blurb)}</p>${hb.perk ? `<p><b>${esc(PERK[hb.perk][0])}</b></p>` : ''}<p class="dim">${got ? 'Stamped.' : hb.kind === 'food' ? `Eat “${esc(hb.sig)}” for the stamp.` : `Win “${esc(MGS[hb.mini].title)}” for the stamp.`}</p><button class="big" id="mg">Guide me there</button>`; go = () => { Game.save.target = hb.id; Game.save.wp = null; Game.save.track = null; Game.reguide(); Snd.play('sel'); UI.closePass(); UI.toast('Destination set', hb.name); }; }
     else if (p.t === 'pin') { h = `<h3>Your pin</h3><p>${esc(p.n)}</p><button id="mg">Take the pin away</button>`; go = () => { Game.save.wp = null; this.pick = null; Game.reguide(); this.info(); this.ask(); }; }
     else { const o = p.o, T = { stop: () => [o.name, `<p style="--c:${o.line.color};--ci:${o.line.ink}"><span class="bul">${bul(o.line)}</span> ${esc(o.line.name)}</p>${transfersAt(o).length ? `<p>Change here for ${transfersAt(o).map(t => esc(t.line.id === 'P' ? 'PATCO' : t.line.id)).join(', ')}.</p>` : ''}${o.closed ? '<p>Closed for now.</p>' : ''}`], store: () => [o.name, '<p>A store.</p>'], city: () => [o.name, `<p>${esc(o.d)}</p>`], jam: () => [o.n, '<p>Nothing here has moved in days. Clear out whoever is holding it.</p>'], lot: () => [o.n || o.name || 'Tow Crew lot', '<p>Tow Crew lot. They have guns, and so will you.</p>'], friend: () => [o.name, `<p>${esc(o.tag || '')}</p>`], sight: () => [o.name, `<p>${esc(o.hint || '')}</p>`] }[p.t](); h = `<h3>${esc(T[0])}</h3>${T[1]}<button class="big" id="mg">Guide me there</button>`; go = guide(p.x, p.z, T[0]); }
-    el.innerHTML = h + (Dev.on && p ? '<button id="mgo2">Go there now</button>' : '') + '<p class="dim">Streets, tracks, rivers and parks: © OpenStreetMap contributors.</p>'; if (go) $('mg').onclick = go; if ($('mgo2')) $('mgo2').onclick = () => { UI.closePass(); Dev.mark(); Dev.go(p.x, p.z); };
+    el.innerHTML = h + (Dev.on && p ? '<button id="mgo2">Go there now</button>' : '') + '<p class="dim">© OpenStreetMap contributors · City of Philadelphia GIS · Neighborhoods © Robert Cheetham, CC BY 4.0.</p>'; if (go) $('mg').onclick = go; if ($('mgo2')) $('mgo2').onclick = () => { UI.closePass(); Dev.mark(); Dev.go(p.x, p.z); };
   },
   draw() {
     this.q = null;
@@ -95,6 +95,19 @@ const MapV = {
     /* wide roads always; side streets fade in as they get wide enough to read */
     const show = [0, 0, .045, .075, .13, .17], col = ['#c98a3a', '#a9b3c2', '#8a95a6', '#6f7b8d', '#55606f', '#485363'], min = [2, 1.7, 1.5, 1.2, 1, .9], ql = [...this.S.values()].filter(q => MK.x0 + q.i * this.Q < x1 + 60 && MK.x0 + (q.i + 1) * this.Q > x0 - 60 && MK.z0 + q.j * this.Q < z1 + 60 && MK.z0 + (q.j + 1) * this.Q > z0 - 60);
     for (const pass of K > .8 ? [0, 1] : [1]) for (let n = 5; n >= 0; n--) { if (K < show[n]) continue; g.globalAlpha = pass ? clamp((K - show[n]) / .04 + .35) : 1; g.strokeStyle = pass ? col[n] : '#0b1119'; g.lineWidth = Math.max(min[n] * d / k, RW[n] * 2 * .92 + (pass ? 0 : 2.4)); for (const q of ql) if (q.r[n]) g.stroke(q.r[n]); } g.globalAlpha = 1;
+    // Local streets, walks and alleys keep separate widths and inspection colours.
+    if (K>.19) for (let i=6;i<=8;i++) {
+      g.strokeStyle=(Dev.on?['#33d8c6','#fee76f','#fb9279']:['#56616e','#988970','#696570'])[i-6];
+      g.lineWidth=Math.max(.85*d/k,[3.1,1.4,1.9][i-6]);
+      for (const q of ql) if(q.r[i]) g.stroke(q.r[i]);
+    }
+    if (Dev.on && K>.6) {
+      g.fillStyle='rgba(105,195,255,.48)';
+      for (const t of Tiles.values()) for (const l of t.lots) if (l.k==='infill') {
+        g.save(); g.translate(l.x,l.z); g.rotate(-l.ry);
+        g.fillRect(-l.w/2,-l.d/2,l.w,l.d); g.restore();
+      }
+    }
     const pad = Math.max(2, 2 / K);
     for (const { l, h: p, minX, minZ, maxX, maxZ } of this.L) {
       if (maxX < x0 - pad || maxZ < z0 - pad || minX > x1 + pad || minZ > z1 + pad) continue;

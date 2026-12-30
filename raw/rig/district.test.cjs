@@ -1,0 +1,60 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const js = name => fs.readFileSync(require.resolve('../../js/'+name+'.js'),'utf8');
+const load = search => {
+  const ctx = vm.createContext({
+    location: {search}, clamp:(x,a=0,b=1)=>Math.max(a,Math.min(x,b)),
+    V3:()=>({}), tkey:(i,j)=>i*4096+j, TILE:128,
+    fkey:(x,z)=>Math.floor(x/32)*8192+Math.floor(z/32)
+  });
+  const city=js('city');
+  return vm.runInContext(city.slice(0,city.indexOf('const RS ='))+js('district-data')+
+    js('district')+';({data:DISTRICTS,city:District})',ctx);
+};
+
+test('all restored street segments are indexed, with walks excluded from tyre grip',()=>{
+  const {city}=load('');
+  assert.ok(city.roads.length>2000);
+  const totals=new Set();
+  let length=0;
+  for(const road of city.roads) {
+    totals.add(road.kind);
+    assert.ok(road.len>0 && road.i<0);
+    length+=road.len;
+    for(const s of [0,road.len*.5,road.len]){
+      const {x,z}=road.pos(s);
+      assert.ok(city.near(x,z).d<.001);
+      assert.notEqual(city.near(x,z,0,true)?.r.kind,'walk');
+    }
+  }
+  assert.equal(totals.size,6);
+  let rendered=0;
+  for(const runs of city.runs.values()) for(const [,a,b] of runs) rendered+=b-a;
+  assert.ok(Math.abs(rendered-length)<1e-5);
+});
+
+test('site dimensions and ownership are independent of streamed detail',()=>{
+  const {data}=load('');
+  const centers=new Set();
+  for(const [key,rows] of Object.entries(data.tiles)) for(const [x,z,w,d,a,fl,i] of rows) {
+    assert.equal(Math.floor(x/128)*4096+Math.floor(z/128),+key);
+    assert.ok(w>0 && d>0 && Number.isFinite(a) && fl>=2 && data.names[i]);
+    assert.ok(!centers.has(x+','+z));
+    centers.add(x+','+z);
+  }
+  assert.ok(centers.size>20000);
+  for(const n of ['FISHTOWN','WEST_KENSINGTON','UNIVERSITY_CITY','NORTHERN_LIBERTIES'])
+    assert.ok(!data.names.includes(n));
+});
+
+test('original map and bake modes omit district additions',()=>{
+  for(const query of ['?originalCity','?bake=1','?nojoin=1','?noramp=1']){
+    const {city}=load(query);
+    assert.equal(city.roads.length,0);
+    const tile={};
+    city.plan(tile);
+    assert.deepEqual(tile,{});
+  }
+});
