@@ -336,7 +336,7 @@ const BusForce = {
     const solo = !(typeof Net !== 'undefined' && Net.id), list = this.driven(); this.turning = [];
     for (const T of list) {
       if ((T.look = (T.look || 0) - dt) < 0) { T.look = .3; T.sweeps = this.sweep(T); } if (T.sweeps) this.turning.push(T);
-      this.run(T, T.v); this.makeWay(T, dt); if (solo) this.patience(T, dt);
+      this.run(T, T.v); this.makeWay(T, dt); if (solo) { this.patience(T, dt); if (typeof FedUp !== 'undefined') FedUp.bus(T, dt); }
     }
     for (const R of this.runs) if (!R.dead) this.drive(R, dt); this.runs = this.runs.filter(R => !R.dead); this.shoot(dt); this.scream(dt);
   },

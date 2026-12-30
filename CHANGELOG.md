@@ -4,6 +4,8 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- The game comes back after your computer slept. A laptop that goes to sleep can switch the graphics off, which left the picture frozen. The ride is now saved and paused when that happens, and carries on once the graphics are back. If they stay away, a Reload button appears. One error no longer freezes the picture either.
+- Nobody blocks a street for good. Buses now stop for you on foot. Stand or park in front of a car or bus for 22 seconds and the driver warns you, at 30 they drive into you and you go up in a fireball. The same happens to other people who block a car. Not in multiplayer.
 - People on foot find their way round whatever stands in their way: station entrances, planters, stopped cars. Before, one in five around City Hall was stuck walking on the spot. They no longer step off the curb while a car or bus stands across the way over, and somebody who is already crossing waits for whatever drives by in front of them.
 - Hurt somebody with a knife and everyone close by runs, with a gun from three times as far. Whoever stands next to somebody who runs does too, and they don't stop until they are well away. Buses don't stop where people are running from you, and police make you out from further off after you fire a gun.
 - People who run from a stabbing keep running until they are out of sight instead of vanishing on the street. Everybody who runs has a proper run, and nobody runs sitting down any more.

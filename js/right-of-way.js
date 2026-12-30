@@ -339,6 +339,7 @@ const RightOfWay = {
     const now = U.time.value;
     if (foot > 1.5) T.footAt = 0; else T.footAt ||= now;
     if (!T.footAt || now - T.footAt < 2) gap = Math.min(gap, foot);
+    if (typeof FedUp !== 'undefined') gap = Math.min(gap, FedUp.stops(T, { x: p.x, y: p.y - dim(T.line).fl, z: p.z, fx, fz, L }) - 1.5); // and for the player, until they've had enough
     if (gap === Infinity) return false;
     T.v = Math.min(T.v, Math.sqrt(Math.max(0, 7 * gap)));
     return gap <= .2;

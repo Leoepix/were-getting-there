@@ -105,7 +105,7 @@ const Game = {
 
   /* ---------- main loop ---------- */
   frame(now) {
-    requestAnimationFrame(t => this.frame(t)); const dt = Math.min(.05, (now - (this.last || now)) / 1000); this.last = now; if (document.hidden || this.hold) return; this.step(dt); this.draw(dt);
+    requestAnimationFrame(t => this.frame(t)); const dt = Math.min(.05, (now - (this.last || now)) / 1000), up = Wake.frame(now, this.last); this.last = now; if (!up || document.hidden || this.hold) return; Wake.run(() => this.step(dt)); this.draw(dt);
     // A fully covered city does not provide a useful sample of 3D frame time.
     if (this.covered()) return;
     // adaptive quality
@@ -195,7 +195,7 @@ function showRides() {
 async function boot() {
   const bar = $('bar'), msg = $('lmsg'), tick = (v, t) => { bar.style.width = v * 100 + '%'; msg.textContent = t; return new Promise(r => setTimeout(r, 20)); };
   try {
-    await tick(.1, 'Laying real track'); await Promise.all([loadGround(), loadGrades(), loadKit(), LandUse.load(), Fill.load()]); buildWorld($('gl')); await tick(.35, 'Waking up the regulars'); await loadArt(); await tick(.4, 'Paving 4,651 real streets'); bindHubs(); Inp.init($('gl')); sizeMini(); addEventListener('resize', sizeMini); Game.buildHand(); Game.hand.visible = false; Game.bootExtra();
+    await tick(.1, 'Laying real track'); await Promise.all([loadGround(), loadGrades(), loadKit(), LandUse.load(), Fill.load()]); buildWorld($('gl')); Wake.init($('gl')); await tick(.35, 'Waking up the regulars'); await loadArt(); await tick(.4, 'Paving 4,651 real streets'); bindHubs(); Inp.init($('gl')); sizeMini(); addEventListener('resize', sizeMini); Game.buildHand(); Game.hand.visible = false; Game.bootExtra();
     readRide(); await tick(.6, 'Hanging murals'); Game.titleInit(); streamWorld(LN.L, 420, LN.L.pos(420), true); await tick(.85, 'Salting pretzels'); W.scene.updateMatrixWorld(true); Game.titleCam(.016); updateShadow(W.cam.position); W.r.compile(W.scene, W.cam); renderFrame(); await tick(1, 'Doors are open');
     showRides(); requestAnimationFrame(t => Game.frame(t));
   } catch (e) { console.error(e); msg.textContent = 'This game needs WebGL 2. Try a recent desktop browser. (' + e.message + ')'; }
