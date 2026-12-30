@@ -77,8 +77,32 @@ test('the density setting: High is the default and the measure, and unknown or o
   const c=vm.createContext({Game:{},Gfx:{lv:'high'}});vm.runInContext(s.slice(i,j)+'};',c);
   const at=(d,lv='high')=>{c.Game.save={density:d};c.Gfx.lv=lv;return vm.runInContext('Traffic.scale()',c);};
   assert.match(src('more8'),/density: 'high'/);
-  assert.deepEqual(['vlow','low','med','high','vhigh'].map(d=>at(d)),[.25,.5,.75,1,1.5]);
+  assert.deepEqual(['vlow','low','med','high','vhigh','mega'].map(d=>at(d)),[.25,.5,.75,1,1.5,1.5]);
   assert.equal(at(undefined),1);assert.equal(at('high','low'),.6);
+});
+test('Mega adds the most people, in proportion, where it is quiet',()=>{
+  const s=src('life'),i=s.indexOf('const DENSITY = '),j=s.indexOf('  inBox(',i),c=vm.createContext({Game:{},Gfx:{lv:'high'},Math});
+  vm.runInContext(s.slice(i,j)+'};',c);const mega=n=>vm.runInContext('Traffic.mega('+n+')',c);
+  assert.equal(Math.round(mega(10)),25);assert(Math.abs(mega(300)-550)<2);assert.equal(mega(0),0);
+  for(let n=2;n<400;n++)assert(mega(n)>n*1.5&&mega(n)/n<mega(n-1)/(n-1),'more than Very high, and less so the busier it is');
+});
+test('a car takes a corner on one smooth curve that ends in its new lane',()=>{
+  const road=(i,len,at,ang)=>({i,len,w:5,c:4,pos:(s,o=0)=>{const p=at(s);return{x:p[0]+Math.cos(ang)*o,z:p[1]-Math.sin(ang)*o};},ang:()=>ang});
+  const c=vm.createContext({clamp,lerp:(a,b,t)=>a+(b-a)*t,Math,TAU:Math.PI*2,angDiff:(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),laneOf:()=>-1.6,oneWay:()=>0,shutEnd:()=>0,carPace:()=>8,RightOfWay:{plan:c=>c.plan,turned(c){const p=c.plan;c.r=p.r;c.s=p.s;c.d=p.d;c.plan=null;return true;}}});
+  vm.runInContext(src('corner')+';globalThis.Corner=Corner',c);const K=c.Corner;
+  for(const d of [1,-1]){
+    const A=road(1,60,s=>[0,s-60],0),B=road(2,120,s=>[s-60,0],Math.PI/2);
+    const car={r:A,s:30,d:1,i:0,v:6,a:0,x:A.pos(30,-1.6).x,z:-30,plan:{go:1,from:A,way:1,r:B,s:60,d}};
+    let turnMax=0,slide=0,bent=0;
+    for(let i=0;i<400&&!(car.r===B&&!car.bend&&bent);i++){
+      K.tick(car);car.v=Math.min(6,K.speed(car,6));const o={x:car.x,z:car.z,a:car.a};
+      if(car.bend){bent=1;const p=K.move(car,1/30);car.x=p.x;car.z=p.z;car.a=p.a;}else{car.s+=car.d*car.v/30;const p=K.follow(car.r,car.s,car.d*-1.6,car.d);K.ease(car,p,1/30);}
+      turnMax=Math.max(turnMax,Math.abs(c.angDiff(o.a,car.a)));slide=Math.max(slide,Math.abs(c.angDiff(Math.atan2(car.x-o.x,car.z-o.z),car.a)));
+      assert(Math.hypot(car.x-o.x,car.z-o.z)<.25,'no jump');
+    }
+    assert(bent&&car.r===B,'it turned');assert(turnMax<1.6/30*1.6,'turned gently: '+turnMax*30);assert(slide<.15,'nose first: '+slide);
+    const w=K.lane(B,car.s,d,0);assert(Math.hypot(w.x-car.x,w.z-car.z)<.3,'in its lane');assert(Math.abs(c.angDiff(w.a,car.a))<.1);
+  }
 });
 test('every person a room uses has a number the server accepts',()=>{
   const limit=+src('../server/room').match(/cars \? 40 : (\d+)/)[1],v=+src('life').match(/const Peds = \{ v: (\d+)/)[1];

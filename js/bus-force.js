@@ -1,10 +1,10 @@
 /* bus-force.js: buses that get through.
-   Drivers leave a turning bus the room its body sweeps, a bus that has been stuck behind one car for one to three minutes
+   Drivers leave a turning bus the room its body sweeps, a bus that has been stuck behind one car for 35 seconds to a minute
    burns it off the road, whoever is on the roadway in front of a moving bus is hit, and a street takeover that has blocked
    the crossing for a minute gets driven through. What is left of the crowd walks off along real routes. */
 'use strict';
 const BusForce = {
-  runs: [], shots: [], WAIT: [60, 180], TAKEOVER: 60,
+  runs: [], shots: [], WAIT: [35, 60], TAKEOVER: 60,
   /* where a bus is and which way its front points */
   body(T) { const r = T.car.root, p = r.position, a = r.rotation.y + Math.PI; return { x: p.x, z: p.z, y: p.y - dim(T.line).fl, a, fx: Math.sin(a), fz: Math.cos(a), L: dim(T.line).L / 2 }; },
   street: T => !!T && (T.line.kind === 'bus' || T.line.kind === 'tless'),

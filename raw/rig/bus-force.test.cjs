@@ -12,10 +12,10 @@ function setup(){
     const car=(x,z,a,o)=>({r:{},x,y:0,z,a,v:0,L6:0,...o});`,c);
   return q=>vm.runInContext(q,c);
 }
-test('a stuck bus waits one to three minutes, and a red light does not count',()=>{
+test('a stuck bus waits 35 seconds to a minute, and a red light does not count',()=>{
   const run=setup();
   run('const T=bus(0,0,0);T.by={car:car(0,10,0)};let shot=0,t=0;BusForce.fire=()=>{shot=shot||t};for(;t<200&&!shot;t+=.1)BusForce.patience(T,.1)');
-  assert(run('shot')>=60&&run('shot')<=181,'fired at '+run('shot'));
+  assert(run('shot')>=35&&run('shot')<=61,'fired at '+run('shot'));
   run('red=true;const Q=bus(0,0,0);Q.by={car:car(0,10,0,{atRed:true})};shot=0;for(t=0;t<400;t+=.1)BusForce.patience(Q,.1)');
   assert.equal(run('shot'),0,'a queue at its own red light is left alone');
   run('red=false;for(t=0;t<400;t+=.5){Q.car.root.position.z+=1;Q.by.car.z+=1;BusForce.patience(Q,.5)}');
