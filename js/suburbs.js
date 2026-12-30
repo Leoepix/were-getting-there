@@ -87,6 +87,8 @@ const Suburbs=(()=>{
    const i=Math.max(u*8,Math.min(u*8+7,Math.floor(X/rings[0].length/128))),j=Math.max(v*8,Math.min(v*8+7,Math.floor(Z/rings[0].length/128)));
    tile(i,j).b.push([h,rings,f,id])
   }
+  // 8 m squares under tree canopy, outside the city
+  const tree=page.tree=new Uint8Array(128*128);for(let i=0,on=0;i<tree.length&&r.i<r.b.length;on^=1){const n=r.get();if(on)tree.fill(1,i,i+n);i+=n}
   return page
  }
  function box(o){
@@ -216,11 +218,17 @@ const Suburbs=(()=>{
    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const u=(x+.5)/2-a,v=(y+.5)/2-b,t=Math.max(0,Math.min(1,(u*e+v*f)/L));if((u-t*e)**2+(v-t*f)**2<r*r)q[y*256+x]=c}
   }
  }
+ /* For js/suburb-trees.js: ground classes, canopy squares, and which squares are the city's. */
+ function look(i,j){
+  const p=pageAt(i,j);if(!p||!p.tiles[tkey(i,j)])return null;const own=p.tiles[tkey(i,j)].add,tree=new Uint8Array(256),a=(i&7)*16,b=(j&7)*16;
+  for(let v=0;v<16;v++)for(let u=0;u<16;u++)tree[v*16+u]=p.tree[(b+v)*128+a+u];
+  return {q:own?raster(p,i,j):ground(i,j),tree,town:()=>own}
+ }
  const inside=(rings,x,z)=>{let hit=false;for(const r of rings)for(let n=0,m=r.length-1;n<r.length;m=n++){const [a,b]=r[n],[c,d]=r[m];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)hit=!hit}return hit};
  /* Rivers and lakes keep a walker out. Creeks can be waded. */
  function wet(x,z){
   const p=pageAt(Math.floor(x/128),Math.floor(z/128));if(!p)return false;
   return p.areas.some(o=>o.big&&o.box[0]<x&&o.box[2]>x&&o.box[1]<z&&o.box[3]>z&&inside(o.rings,x,z))
  }
- return {load,page,merge,drop,ground,beyond,open,wet,has:n=>has.has(n),covers:(i,j)=>has.has((i>>3)+'_'+(j>>3)),name:id=>names[+id.slice(1)]||'',resident,get index(){return index},get names(){return names}}
+ return {load,page,merge,drop,ground,look,beyond,open,wet,has:n=>has.has(n),covers:(i,j)=>has.has((i>>3)+'_'+(j>>3)),name:id=>names[+id.slice(1)]||'',resident,get index(){return index},get names(){return names}}
 })();

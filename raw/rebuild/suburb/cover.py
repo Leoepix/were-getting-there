@@ -49,5 +49,6 @@ def main():
  for q,c,s in zip(shapes('segment',t),t['class'].to_pylist(),t['subclass'].to_pylist()):lines.append((q,C['drive' if s=='driveway' else 'yard' if c=='cycleway' else 'earth' if c in('path','track','bridleway') else 'walk'],3 if s=='driveway' or c=='track' else 2.6 if c=='cycleway' else 1.6))
  # big water first, small sharp things last
  out.sort(key=lambda o:(0 if o[1]==C['water'] else 1 if o[1] in(C['lot'],C['plaza']) else 2,-o[0].area))
- pickle.dump(dict(grid=grid,areas=out,lines=lines),open(WORK/'cover.pkl','wb'));print(len(out),'outlines',len(lines),'lines',np.bincount(grid.ravel()))
+ tree&=rasterize([(sh.make_valid(county()),1)],(nz,nx),transform=T,fill=0,dtype='uint8')==0
+ pickle.dump(dict(tree=tree,grid=grid,areas=out,lines=lines),open(WORK/'cover.pkl','wb'));print(len(out),'outlines',len(lines),'lines',np.bincount(grid.ravel()))
 if __name__=='__main__':main()

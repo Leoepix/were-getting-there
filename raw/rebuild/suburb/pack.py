@@ -130,6 +130,8 @@ def write(k):
   g,h,use,f=d['build'][i];rings=[sh.get_coordinates(q)[:-1] for q in(g.exterior,*g.interiors)];w.put(round(h*10),use,len(rings))
   for q in rings:w.path(q,.1,ox,oz)
   w.put(*f)
+ # canopy: runs of squares without and with trees
+ c=np.r_[0,d['cover']['tree'][a:a+128,b:b+128].ravel().astype(int),0];e=np.nonzero(np.diff(c))[0];w.put(*np.diff(np.r_[0,e,16384] if len(e)%2==0 and (not len(e) or e[-1]<16384) else np.r_[0,e]))
  raw=w.pack();(dest/f'{u}_{v}.bin').write_bytes(raw);return len(raw),len(B)
 def load():
  global G

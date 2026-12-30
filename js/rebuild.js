@@ -133,7 +133,7 @@ const Rebuild=(()=>{
    HighwayPhase.drop(t);Survey.drop(t);disposeTree(t.group);t.colO.forEach(rmCol);tiles.delete(k)
   }
   Outer.stream(focus,all);Survey.update(focus);if(typeof Models!=='undefined')Models.update(tiles,focus,all);Rails.stream(focus,all);Stations.stream(focus,all);if(all)Metro.stream(focus,true);
-  if(typeof Parks!=='undefined')Parks.update(focus,all)
+  if(typeof Parks!=='undefined')Parks.update(focus,all);if(typeof SuburbTrees!=='undefined')SuburbTrees.update(tiles,focus,all)
  }
  const starts=[
   ['21st & Winter',-883.1,-733.8,0,-.166],
