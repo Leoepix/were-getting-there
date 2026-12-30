@@ -10,6 +10,9 @@ const Loadout = {
     cannon:'M3 8H32V19H3ZM34 5V22M10 20V25H16V20',
     pistol:'M4 6H36V13H21V18H14L11 25H5L9 13H4ZM14 13H21',
     revolver:'M5 9H14V6H21V9H38V12H21V16H13L9 24H4L9 13Z',
+    nailer:'M7 6H25V10H34V14H25L12 21H8L11 14H7ZM14 14H23L13 19Z',
+    twin:'M2 18L12 11H38V15H14L4 22ZM12 11V8H38V11M15 15V19H20V15',
+    bow:'M4 14H38M20 3Q38 14 20 25L8 14ZM34 11L38 14L34 17',
     shotgun:'M2 14L13 10H39M2 19L14 13H30M2 14V19M20 15H29',
     smg:'M5 9H32V15H24V25H20V15H14L11 22H7L9 15H5ZM33 11H38',
     rifle:'M2 18L12 12H28L38 12M2 14L12 11M15 14L13 20M21 14V20H24V14M17 8H24',
@@ -48,11 +51,13 @@ const Loadout = {
   open() {
     if (!Game.playing() || UI.fading || Game.cam || Game.veh) return;
     const list = Game.arms(), count = list.length;
+    // Keep adjacent buttons apart even with every weapon unlocked.
+    const diameter = Math.min(16, 76 * Math.sin(Math.PI / count));
     let cursor = Game.wpn;
     UI.card(`<div id="wheel" role="group" aria-label="Weapons">
       ${list.map((w,i) => {
         const a = i * 2 * Math.PI / count;
-        return `<button aria-label="${this.name(w)}" style="left:${50+39*Math.sin(a)}%;top:${50-39*Math.cos(a)}%">${this.icon(w)}${i<10 ? '<small>'+(i+1)%10+'</small>' : ''}</button>`;
+        return `<button aria-label="${this.name(w)}" style="width:${diameter}%;left:${50+39*Math.sin(a)}%;top:${50-39*Math.cos(a)}%">${this.icon(w)}${i<10 ? '<small>'+(i+1)%10+'</small>' : ''}</button>`;
       }).join('')}
       <div id="choice"></div></div><button id="stow">Cancel${Inp.touch ? '' : ' · Esc'}</button>`);
     const wheel = $('wheel'), buttons = [...wheel.querySelectorAll('button')];
