@@ -20,6 +20,38 @@ Press **R** to report something that looks wrong. The game freezes a picture of 
 | [Old City](http://127.0.0.1:8172/?start=third) | Historic brick, warehouse bays and storefronts |
 | [Center City](http://127.0.0.1:8172/?start=offices) | Office lobbies, masonry buildings and towers |
 | [West Philly](http://127.0.0.1:8172/?start=walnut) | Porch fronts, apartments and commercial corridors |
+| [Clarion Street](http://127.0.0.1:8172/?start=clarion) | South Philly rowhomes with marble steps |
+| [Hazel Avenue](http://127.0.0.1:8172/?start=hazel) | West Philly porch twins |
+| [Washington Square](http://127.0.0.1:8172/?start=colonial) | Colonial homes with shutters and dormers |
+| [Rittenhouse](http://127.0.0.1:8172/?start=brownstone) | Brownstones with tall stoops |
+| [North Philly](http://127.0.0.1:8172/?start=northphilly) | Italianate rows and new infill |
+| [Fishtown](http://127.0.0.1:8172/?start=fishtown) | Workers' rows beside new builds |
+| [Northern Liberties](http://127.0.0.1:8172/?start=infill) | New townhouses |
+| [Cobbs Creek](http://127.0.0.1:8172/?start=porches) | Two-story porch rows |
+| [Northeast](http://127.0.0.1:8172/?start=northeasthomes) | Airlite rows and capes |
+| [Fairmount](http://127.0.0.1:8172/?start=fairmount) | Three-story rows |
+| [City Hall](http://127.0.0.1:8172/?start=cityhall) | Walkable archways and courtyard |
+| [One Liberty Place](http://127.0.0.1:8172/?start=liberty) | Gabled crown and spire |
+| [Two Liberty Place](http://127.0.0.1:8172/?start=twoliberty) | Its shorter sibling |
+| [Art Museum](http://127.0.0.1:8172/?start=artmuseum) | Temple fronts and the steps |
+| [Comcast Center](http://127.0.0.1:8172/?start=comcast) | Notched glass tower and winter garden |
+| [Comcast Technology Center](http://127.0.0.1:8172/?start=comcasttech) | Stepped tower and lantern |
+| [BNY Mellon Center](http://127.0.0.1:8172/?start=mellon) | Lattice pyramid |
+| [PSFS Building](http://127.0.0.1:8172/?start=psfs) | Rooftop sign, red at night |
+| [Independence Hall](http://127.0.0.1:8172/?start=independence) | Steeple, arcades and wings |
+| [Christ Church](http://127.0.0.1:8172/?start=christchurch) | Brick church and steeple |
+| [Cira Centre](http://127.0.0.1:8172/?start=cira) | Cut-corner glass tower |
+| [Office towers](http://127.0.0.1:8172/?start=towers) | Center City from above, looking north |
+| [Shops](http://127.0.0.1:8172/?start=shops) | Storefronts with signs and awnings |
+| [Strip mall](http://127.0.0.1:8172/?start=stripmall) | One-story shops in the Northeast |
+| [Old mill](http://127.0.0.1:8172/?start=mill) | Brick factory with steel windows |
+| [Apartment block](http://127.0.0.1:8172/?start=apartments) | Brick mid-rise |
+| [Italian Market](http://127.0.0.1:8172/?start=italianmarket) | Shops along 9th Street |
+| [South Street](http://127.0.0.1:8172/?start=southst) | Shops near Front to 8th |
+| [52nd Street](http://127.0.0.1:8172/?start=fiftysecond) | West Philly shopping street |
+| [East Passyunk](http://127.0.0.1:8172/?start=passyunk) | South Philly shopping street |
+| [Chestnut Hill](http://127.0.0.1:8172/?start=chestnuthill) | Shops along the trolley tracks |
+| [Kensington Avenue](http://127.0.0.1:8172/?start=kensington) | Shops under the El |
 
 ## Design decisions
 

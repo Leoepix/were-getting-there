@@ -132,7 +132,7 @@ const Rebuild=(()=>{
   for(const [k,t] of tiles)if(Math.hypot(t.i-x,t.j-z)>5.3){
    HighwayPhase.drop(t);Survey.drop(t);disposeTree(t.group);t.colO.forEach(rmCol);tiles.delete(k)
   }
-  Outer.stream(focus,all);Survey.update(focus)
+  Outer.stream(focus,all);Survey.update(focus);if(typeof Models!=='undefined')Models.update(tiles,focus,all)
  }
  const starts=[
   ['21st & Winter',-883.1,-733.8,0,-.166],
@@ -152,7 +152,39 @@ const Rebuild=(()=>{
   ['Italian Market',487.66,1506.32,0,-.16],
   ['Market offices',-345.84,-54.01,0,1.41],
   ['Old City · 3rd',1595.93,-150.45,0,-.16],
-  ['West · Walnut',-4313.92,-350.08,0,1.41]
+  ['West · Walnut',-4313.92,-350.08,0,1.41],
+  ['Homes · Clarion St',-253.2,2327,0,Math.PI-.16],
+  ['Homes · Hazel Ave',-5050,181.3,0,1.41],
+  ['City Hall',-14,-124,0,Math.PI-.12,,.42],
+  ['One Liberty',-460,-86,0,-2.3,,.8],
+  ['Art Museum',-1330,-1320,0,0.81,,0.1],
+  ['Comcast Center',-411,-168,0,0.26,,0.75],
+  ['Comcast Technology Center',-679,-352,0,-2.09,,0.75],
+  ['BNY Mellon Center',-460,-248,0,2.75,,0.6],
+  ['Two Liberty Place',-259,53,0,1.97,,0.8],
+  ['PSFS Building',336,52,0,2.36,,0.75],
+  ['Independence Hall',1173,348,0,2.80,,0.3],
+  ['Christ Church',1695,226,0,0.12,,0.45],
+  ['Cira Centre',-1540,-520,0,1.17,,0.35],
+  ['Homes · Washington Square',1202.5,812.8,0,1.87,,0.02],
+  ['Homes · Rittenhouse',-1163.0,488.0,0,1.88,,0.02],
+  ['Homes · North Philly',-1517.6,-2978.2,0,0.30,,0.02],
+  ['Homes · Fishtown',3030.5,-2594.5,0,0.86,,0.02],
+  ['Homes · Northern Liberties',1703.2,-1671.6,0,0.31,,0.02],
+  ['Homes · Cobbs Creek',-6556.3,-580.3,0,1.87,,0.02],
+  ['Homes · Northeast',9262.1,-9336.3,0,-1.75,,0.02],
+  ['Homes · Fairmount',-928.3,-1534.9,0,1.87,,0.02],
+  ['Shops',733.9,1579.8,0,.1,,.05],
+  ['Strip mall',15419.4,-16823.7,0,-2.07,,.03],
+  ['Old mill',872.1,-1142.7,0,-2.77,,.16],
+  ['Apartment block',4463.9,-4458.8,0,-2.14,,.05],
+  ['Office towers',-560,300,0,0,170,-.22],
+  ['Shops · Italian Market',406.9,1960.2,0,-0.37,,.05],
+  ['Shops · South Street',878.0,1140.2,0,1.2,,.05],
+  ['Shops · 52nd Street',-5315.9,-327.2,0,2.77,,.05],
+  ['Shops · East Passyunk',-242.8,2777.6,0,-0.95,,.05],
+  ['Shops · Chestnut Hill',-3620.1,-13696.5,0,0.71,,.05],
+  ['Shops · Kensington Avenue',4027.9,-4708.8,0,-1.16,,.05]
  ];
  let journey=0,loading=false,flight=null,sprint=false,flyButton,runButton,hint;
  function controls(){
@@ -182,7 +214,7 @@ const Rebuild=(()=>{
   const [name,x,z,l,yaw]=place;
   await Geography.near(x,z);if(current!==journey)return;
   const y=place[5]??sample(x,z,l);if(y===null)throw Error('Start outside surface');
-  flight=null;controls();home=name;level=l;Game.setSpace({parent:W.scene},[x,y,z],yaw,-.055);stream(true);Game.mode='street'
+  flight=null;controls();home=name;level=l;Game.setSpace({parent:W.scene},[x,y,z],yaw,place[6]??-.055);stream(true);Game.mode='street'
   }finally{if(current===journey)loading=false}
  }
  function move(dx,dz){
@@ -260,7 +292,7 @@ const Rebuild=(()=>{
   canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
   canvas.onpointermove=e=>{if(e.buttons){const v=flight||P;v.yaw-=e.movementX*.004;v.pitch=clamp(v.pitch-e.movementY*.004,-1.56,1.56)}};
   const params=new URLSearchParams(location.search);
-  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut'].indexOf(params.get('start'))));
+  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington'].indexOf(params.get('start'))));
   // Reopen each reported camera angle without relocating the player's feet.
   const views={
    parkway:[-693,65,-754,-768,-737],winter:[-927,110,-809,-930,-770],
@@ -284,5 +316,5 @@ const Rebuild=(()=>{
   Report.init();
   $('menu').style.display='none';$('fade').style.display='none';frame(performance.now())
  }
- return {boot,mode:()=>flight?'freecam':overview?'aerial view':'on foot',surface,sample,move,start,tiles,get vine(){return vine}}
+ return {boot,mode:()=>flight?'freecam':overview?'aerial view':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),get vine(){return vine}}
 })();
