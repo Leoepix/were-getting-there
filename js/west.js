@@ -6,19 +6,14 @@ const West=(()=>{
  const inside=(x,z)=>Math.abs(axis(x,z))<51&&z>-555&&z<-178;
  const byTile=new Map(),ends=new Map(),beds=new Map(),counts={upper:0,lower:0,links:0};
  const islands=[-1603.5,-1588,-1572.6,-1557.9,-1538.45];
- const deck=17.8,bed=4.45,concourse=11.25;
+ const deck=16.62,bed=4.56,concourse=11.25;
  // Only replace the station footprint and its small attached enclosure.
  // The adjoining office tower and post office keep their surveyed shells.
  const omit=(x,z)=>Math.hypot(x+1563.15,z+389.95)<3||Math.hypot(x+1589.1,z+501.5)<2;
- const upperPlatforms=[-466.75,-451.7,-435.2];
  function floor(x,z,cur){
   const road=StationRoads.floor(x,z,cur);if(road!==null)return road;
-  // Leave outdoor walks on the measured upper DEM. Rail platforms remain
-  // accessible from the corresponding level only, never by snapping up.
-  if(cur>=16&&cur<21&&Math.abs(x+1625)<102){
-   const a=z-.165*(x+1500);
-   if(upperPlatforms.some(h=>Math.abs(h-a)<3))return deck+.915
-  }
+  // The railroad's own level has no station of ours: Amtrak's platforms stand
+  // here. SEPTA's upper platforms belong to Stations.
   if(!inside(x,z)||!(cur>2&&cur<8))return null;
   const local=x+.17*(z+350);
   return z>=-517&&z<=-217&&islands.some(a=>Math.abs(local-a)<1.65)?5.325:bed-.14
@@ -118,36 +113,26 @@ const West=(()=>{
  function draw(t,G){
   StationRoads.draw(t,G);
   if(t.i===-13&&t.j===-3)station(t,G);
-  const segs=byTile.get(tkey(t.i,t.j));
-  if(!segs)return;
-  const g=new GB();
-  for(const [A,B,level] of segs){
-   const span=RailPhase.yardSpan(A,B,byTile);if(!span)continue;
-   const [p,q]=span;
-   const dx=q[0]-p[0],dz=q[2]-p[2],len=Math.hypot(dx,dz);
-   if(len<.01)continue;
+  if(t.i===-11&&t.j===-4)riverRail(G);
+  amtrak(t,G)
+ }
+ /** Track of the lower level that no service of ours runs on. */
+ function amtrak(t,G){
+  const g=new GB(),taken=p=>{const q=Rails.seek(p[0],p[2],p[1]);return q&&Math.abs(q.a[1]-p[1])<2.5};
+  for(const [A,B,level] of byTile.get(tkey(t.i,t.j))||[]){
+   if(level||taken(A)||taken(B)||Math.abs(axis(A[0],A[2]))>75||A[2]< -760||A[2]>-60)continue;
+   const [p,q]=[A,B],dx=q[0]-p[0],dz=q[2]-p[2],len=Math.hypot(dx,dz);if(len<.01)continue;
    const point=(a,o,h)=>[a[0]-dz*o/len,a[1]+h,a[2]+dx*o/len];
    const strip=(u,v,h,col)=>g.quad(point(p,u,h),point(p,v,h),point(q,v,h),point(q,u,h),col);
    strip(-1.78,1.78,-.13,'#615c57');
-   // Sleepers and contact wire share the segment's longitudinal slope.
-   if(inside(p[0],p[2])||level===1&&Math.abs(p[0]+1600)<230){
-    const at=(t,o,h)=>point([lerp(p[0],q[0],t),lerp(p[1],q[1],t),lerp(p[2],q[2],t)],o,h);
-    const n=Math.max(1,Math.round(len/.65));
-    for(let j=0;j<n;j++){
-     const a=j/n,b=(j+.36)/n;
-     g.quad(at(a,-1.24,-.08),at(a,1.24,-.08),at(b,1.24,-.08),at(b,-1.24,-.08),'#423939')
-    }
-    strip(-.025,.025,5.08,'#29292c')
+   {
+    const at=(t,o,h)=>point([lerp(p[0],q[0],t),lerp(p[1],q[1],t),lerp(p[2],q[2],t)],o,h),n=Math.max(1,Math.round(len/.65));
+    for(let j=0;j<n;j++){const a=j/n,b=(j+.36)/n;g.quad(at(a,-1.24,-.08),at(a,1.24,-.08),at(b,1.24,-.08),at(b,-1.24,-.08),'#423939')}
+    if(inside(p[0],p[2]))strip(-.025,.025,5.08,'#29292c')
    }
-   if(level)for(const o of [-1.78,1.78])g.quad(point(p,o,-.14),point(q,o,-.14),point(q,o,-.88),point(p,o,-.88),'#555b60');
-   for(const o of [-.7175,.7175])strip(o-.055,o+.055,.02,'#ddd9cf');
-   if(level&&len>4&&Math.floor(Math.abs(p[0]+p[2]))%7===0&&!(p[0]>-1510&&p[0]<-1225&&p[2]>-485&&p[2]<-338)){
-    const h=Rebuild.surface(p[0],p[2]);
-    if(p[1]>h+4&&!inside(p[0],p[2])&&h<7&&Math.abs(axis(p[0],p[2]))>65)g.bx(p[0],h,p[2],.68,p[1]-h-.18,.68,'#75716c')
-   }
+   for(const o of [-.7175,.7175])strip(o-.055,o+.055,.02,'#ddd9cf')
   }
-  const mesh=g.mesh(MAT.vc,false);mesh.name='Surveyed yard track';G.add(mesh)
-  if(t.i===-11&&t.j===-4)riverRail(G)
+  if(g.p.length){const m=g.mesh(MAT.vc,false);m.name='Surveyed yard track';G.add(m)}
  }
  // Six surveyed upper tracks converge on four approaches over the river.
  // Support the whole fan on one slab following the two outer alignments.
@@ -164,30 +149,33 @@ const West=(()=>{
     }
    }
    if(hits.length<2)return null;
-   return [x,Math.min(...hits)-2.32,Math.max(...hits)+2.32]
+   // The slab goes down with the tracks on it towards Suburban Station.
+   const ys=[];for(let z=Math.min(...hits)-1;z<Math.max(...hits)+1;z++)for(const y of[deck,deck-2.5,deck-5]){const q=Rails.seek(x,z,y);if(q){ys.push(Math.min(q.a[1],q.b[1]));break}}
+   const y=ys.length?Math.min(deck,Math.min(...ys)-.02):deck;
+   return [x,Math.min(...hits)-2.32,Math.max(...hits)+2.32,y]
   };
   const stone='#a49d90',metal='#455560';
   let prev=null;
   for(let x=-1510;x<=-1226;x+=2){
    const next=envelope(x);if(!next){prev=null;continue}
-   const [,lo,hi]=next;
+   const [,lo,hi,dy]=next;
    if(prev){
-    const p=(r,j,h)=>[r[0],deck+h,r[j]];
+    const p=(r,j,h)=>[r[0],r[3]+h,r[j]];
     for(const h of [-.23,-1.02])g.quad(p(prev,1,h),p(prev,2,h),p(next,2,h),p(next,1,h),'#6e706d');
     for(const j of [1,2]){
      const segment=(a,b,c)=>g.quad(p(prev,j,a),p(prev,j,b),p(next,j,b),p(next,j,a),c);
      segment(-1.02,-.23,metal);segment(-.23,.18,stone);
      segment(.46,.53,'#525455');segment(.84,.91,metal);
-     if(x%4===0)g.box(x,deck+.4,next[j],.11,1.06,.11,metal)
+     if(x%4===0)g.box(x,dy+.4,next[j],.11,1.06,.11,metal)
     }
    }
    if([-1426,-1380,-1334].includes(x)){
     const mid=(lo+hi)/2,w=hi-lo-2;
-    g.box(x,deck-1.38,mid,3.1,.84,w,stone);
+    g.box(x,dy-1.38,mid,3.1,.84,w,stone);
     for(const side of [-1,1]){
      const z=mid+side*w*.36;
-     g.bx(x,-1.2,z,2.5,deck-.52,3.2,stone);
-     g.box(x,deck-2.05,z,2.88,.65,3.82,'#c2bdad');
+     g.bx(x,-1.2,z,2.5,dy-.52,3.2,stone);
+     g.box(x,dy-2.05,z,2.88,.65,3.82,'#c2bdad');
      g.box(x,.78,z,3.65,1.28,4.3,'#807d78')
     }
    }
@@ -251,15 +239,7 @@ const West=(()=>{
    box(x,6.5,z,.48,.19,.48,'#b44d3c')
   }
   G.add(signs);
-  // Three island platforms between the six surveyed upper tracks.
-  for(let Z of upperPlatforms){
-   const z=Z-.165*125;
-   box(-1625,deck+.24,z,209,1.35,6.1,'#b3ada3',-.163);
-   for(const side of [-1,1])box(-1625,deck+.93,z+side*2.88,209,.04,.23,'#f0bf49',-.163);
-   box(-1625,deck+5.3,z,198,.34,7.2,'#55626a',-.163);
-   for(let i=-90;i<=90;i+=15)box(-1625+i,deck+3,z+.165*i,.25,4.3,.25,steel)
-  }
   const m=g.mesh(MAT.vc,false);m.name='30th Street • concourse & train shed';G.add(m)
  }
- return {prepare,grade,draw,omit,floor,counts}
+ return {prepare,grade,draw,omit,floor,counts,byTile}
 })();

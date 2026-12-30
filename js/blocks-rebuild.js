@@ -100,7 +100,7 @@ const Survey=(()=>{
   const walls=[],uv=[],colors=[],roofs=[],bays=[];
   t.surveyCount=0;
   for(const [h,rings,fronts,fid] of D.b){
-   const points=rings.flat(),xs=points.map(p=>p[0]),zs=points.map(p=>p[1]),ys=points.map(p=>height(...p)),base=Math.max(...ys),top=base+h,bottom=Math.min(...ys)-1;
+   const points=rings.flat(),xs=points.map(p=>p[0]),zs=points.map(p=>p[1]),ys=points.map(p=>height(...p)),base=Math.max(...ys),top=base+h,bottom=Math.max(Math.min(...ys)-1,Rails.lid(rings[0],Math.min(...ys)-1,base+2));
    const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
    
    if(West.omit(cx,cz))continue;

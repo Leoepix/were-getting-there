@@ -1,0 +1,33 @@
+# Trains and trolleys in the 1:1 city
+
+Every line inside the city, on its mapped track: B1, B2, B3, thirteen Regional Rail lines (paired as they run through Center City), T1 to T5, G1, and PATCO to just past Camden. The El has its own pages (metro.md). D1, D2 and M1 lie outside the city line and wait for the outer map.
+
+## Files
+- `js/rails.js` `Rails`: track, tunnels, cuts, bridges and wires; digs the land down beside open track (`grade`), opens the land inside tunnels (`sinks`), and stops cellars at a tunnel roof (`lid`).
+- `js/stations.js` `Stations`: platforms, halls, stairs, street entrances, walking heights. `js/stationhouse.js`: the station houses.
+- `js/railcars.js` the vehicles, `js/rail-plan.js` where a train is at a given time, `js/trains.js` `Trains` runs them.
+- `map/rails.bin` and `map/phases.json` are generated. Never edit them by hand.
+
+## Rebuild
+From `raw/rebuild`, with a scratch folder outside the repository: `services.py` (routes over the track graph), `railnet.py` (heights), `railpack.py` (geometry, stations, clearances), then `node phases.cjs` (departures that never meet). `platform_survey.py` remeasures platforms in the laser scan. `stationfacts.py` holds what is known about each station.
+
+Rules that were learned the hard way:
+- A line that crosses itself must only be matched to the part of its path that heads the same way.
+- Two tracks beside each other: trains keep right. PATCO's two bridge tracks run 35 m apart, one on each side of the roadway.
+- Any wall goes through `Station.clear`, which leaves room for trains. Heights of open-air exits come from `World.ground`, the land as the game digs it.
+
+## Checks (serve the repository on 8172)
+- `raw/rig/rails.cjs` walks every platform to the street (`PART=0/3`, `ONLY=name`, `DOORS=1`).
+- `raw/rig/railclip.cjs` looks for anything inside a train's space along all routes (`PART=0/4`).
+- `raw/rig/metro.cjs` checks the El.
+
+## Known
+- The clip scan reports 49 of 50,682 places: low road bridges over trolley streets, small humps of street or land, and a few station edges.
+- A few second exits of stations end a step too high for the walking test.
+- 30th Street: the El and the trolleys share one level under the railroad's lower tracks. All depths there are estimates that keep them clear of each other.
+
+## 30th Street, lower level
+
+No SEPTA service uses Amtrak's tracks, so `map/rails.bin` leaves them out. `amtrak()` in js/west.js draws them from the city's rail lines between z -760 and -60, only where js/rails.js has no track of its own, and `station()` adds the five island platforms. `?start=yard` stands there.
+
+Six second exits that ended in a bank, against a raised platform end or in a cut-off landing are listed in `SHUT` in raw/rebuild/railpack.py and left out. Every platform still has another way to the street.
