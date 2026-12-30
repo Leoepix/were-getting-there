@@ -186,3 +186,16 @@ City of Philadelphia layers on services.arcgis.com (org fLeGjb7u4uXqeF9q): Bike_
 - Looks of the open-air Regional Rail stations (canopies, station houses, shelters, lamps, fences, colors): photographs on [nycsubway.org's SEPTA Regional Rail pages](https://www.nycsubway.org/wiki/SEPTA_Regional_Rail) and in the categories that [Wikimedia Commons](https://commons.wikimedia.org/) keeps for single stations, looked at only. No photograph or part of one is in the game or in this repository. Sizes are estimates from the photos; positions are from the rail data above.
 - Places of platforms, canopies, walkways and station houses in `map/station-fix.json`: worked out by looking at [Philadelphia Imagery 2025](https://imagery.pasda.psu.edu/arcgis/rest/services/pasda/PhiladelphiaImagery2025/MapServer), City of Philadelphia, served by PASDA, with the City's building outlines. No part of the pictures is in the game.
 - Not shown: SEPTA's logo.
+
+## The land past the city line (`map/suburb/`)
+
+| Data | Used for | Source and license |
+|---|---|---|
+| Overture Maps 2026-12-16.0 | streets, bridges, building outlines and heights, tracks, platforms, parks, water, places, town and county lines | [overturemaps.org](https://overturemaps.org/). Transportation, buildings and base: ODbL 1.0, © OpenStreetMap contributors and others named there. Places, addresses and divisions: licenses listed by Overture for each source |
+| USGS 3D Elevation Program, 1/3 arc-second | ground height | US Geological Survey, public domain |
+| National Structure Inventory | home type, storeys and census-block-group age of each building | US Army Corps of Engineers, public |
+| DVRPC 2023 land use | what each lot is used for | Delaware Valley Regional Planning Commission |
+| ESA WorldCover 2021 v200 | woods and open ground | © ESA WorldCover project, contains modified Copernicus Sentinel data (2021), CC BY 4.0 |
+| SEPTA December 2026 schedule feed | routes and stop order | SEPTA |
+
+What was estimated rather than taken from a record is listed in `docs/suburb-homes.md`, `docs/suburb-rail.md` and `docs/suburb-atlas.md`.
