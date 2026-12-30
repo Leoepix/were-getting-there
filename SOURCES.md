@@ -141,3 +141,5 @@ The map pages use City of Philadelphia public GIS records. See the [city open da
 ```sql
 select distinct round(st_x(the_geom)::numeric,6) x,round(st_y(the_geom)::numeric,6) y,building_code_description b,category_code_description c,zoning z from opa_properties_public where the_geom && ST_MakeEnvelope(-75.235,39.89,-75.135,39.968,4326)
 ```
+- Station entrances (raw/rebuild/streetdoors.json): © OpenStreetMap contributors, ODbL, read from the main API in December 2026.
+- Station looks (js/tilework.js, js/entrances.js): drawn by hand while looking at photos on [nycsubway.org](https://www.nycsubway.org/wiki/SEPTA_Broad_Street_Subway) and [SubwayNut](https://subwaynut.com/). No photo or part of one is in this repository.

@@ -59,13 +59,31 @@ def main(scratch):
    if e=='t':kind[k]=SHELL;continue
    gs=[v for o in(-1.7,0,1.7) if (v:=terrain(x+nn[k,0]*o,z+nn[k,1]*o)) is not None];top=max(gs) if gs else None
    if top is None:kind[k]=BRIDGE if e=='b' else GROUND;continue
-   if e=='b' and min(gs)<y-1.2:kind[k]=BRIDGE
+   # The land grid counts a viaduct's wide deck as ground in places, so a mapped bridge stays one unless land rises over it.
+   if e=='b' and (min(gs)<y-1.2 or top<y+.6):kind[k]=BRIDGE
    elif m=='T' and top>y+3:kind[k]=STREET if street.paved(x,z) else GROUND
    elif m!='T' and top>y+(5.0 if m=='R' else 4.6):kind[k]=SHELL   # trolleys have no tunnel but the mapped one
    elif m!='T' and abs((terrain(x,z) or 99)-y)<.45 and street.paved(x,z):kind[k]=STREET   # level crossing
    elif top>y+(.3 if m!='T' or not street.paved(x,z) else .6):kind[k]=CUT
    elif min(gs)<y-2.2:kind[k]=BRIDGE
    elif m=='T' and street.paved(x,z):kind[k]=STREET
+  # No tunnel shell where its roof would stand out of the ground on both sides: that is an open cut.
+  for k in np.flatnonzero(kind==SHELL):
+   x,y,z=mid[k];gs=[v for o in(-7,-4,0,4,7) if (v:=terrain(x+nn[k,0]*o,z+nn[k,1]*o)) is not None]
+   if gs and max(gs)<y+stations.CEIL[m]+.1:kind[k]=CUT
+  # A road bridge over open track reads as land above it. The track under it is no tunnel.
+  sky=np.flatnonzero(kind!=SHELL);open_=cKDTree(mid[sky][:,[0,2]]);tubes=np.array([g.e[i][2]=='t' for i in E])
+  for k in np.flatnonzero((kind==SHELL)&~tubes):
+   way=[j for j in open_.query_ball_point(mid[k][[0,2]],26)];o=np.array([(mid[sky[j]][[0,2]]-mid[k][[0,2]]) for j in way]).reshape(-1,2)
+   al=o@t[k];sl=np.abs(o@np.array([-t[k][1],t[k][0]]))<3
+   if (sl&(al>0)).any() and (sl&(al<0)).any():kind[k]=5
+  kind[kind==5]=CUT
+  for k in np.flatnonzero(np.hypot(mid[:,0]-3148,mid[:,2]+4390)<9):print('B St',m,kind[k],tubes[k],mid[k].round(1))
+  # The survey has no curbs where a highway was being rebuilt (Girard Avenue at I-95): track that keeps
+  # to the middle of a mapped street is in its pavement all the same.
+  if m=='T':
+   for k in np.flatnonzero((kind==GROUND)|(kind==BRIDGE)|(kind==CUT)):
+    if terrain(*mid[k][[0,2]]) is not None and w.on_street(mid[k][[0,2]],t[k]):kind[k]=STREET
   # Single odd pieces between two of the same kind follow their neighbours.
   touch=defaultdict(list)
   for k in range(len(E)):touch[A[k]].append(k);touch[B[k]].append(k)

@@ -74,7 +74,7 @@ const Stations=(()=>{
  function wallAt(x,z,y,m){
   for(const st of list){
    if(!st.u||st.m!==m||Math.abs(st.y-y)>2.5||Math.hypot(st.c[0]-x,st.c[1]-z)>170)continue;
-   for(const p of st.P)for(let i=1;i<p.c.length;i++){const a=p.c[i-1],b=p.c[i],dx=b[0]-a[0],dz=b[1]-a[1],t=((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz);if(t<-.02||t>1.02)continue;const d=Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);if(d<p.w[i]/2+EDGES[m]+4.4){const f=st.fact,tile=col(f.tile||(m==='S'?'cream':'white'));return {st,tile,band:col(f.band||'#b4602e'),upper:f.upper?col(f.upper):tile,stripe:f.stripe&&col(f.stripe)}}}
+   for(const p of st.P)for(let i=1;i<p.c.length;i++){const a=p.c[i-1],b=p.c[i],dx=b[0]-a[0],dz=b[1]-a[1],t=((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz);if(t<-.02||t>1.02)continue;const d=Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);if(d<p.w[i]/2+EDGES[m]+4.4){const L=Tilework.of(st);if(L){const c=L.wall.kind==='paint'?'#cfcabb':'#d6d3c8';return {st,tile:c,band:c,upper:c,skin:L.wall.kind==='autumn'?L:null}}const f=st.fact,tile=col(f.tile||(m==='S'?'cream':'white'));return {st,tile,band:col(f.band||'#b4602e'),upper:f.upper?col(f.upper):tile,stripe:f.stripe&&col(f.stripe)}}}
   }
   return null
  }
@@ -132,11 +132,14 @@ const Stations=(()=>{
  function build(st){
   const c={grp:new T.Group(),col:[]},g=new GB(),up=new GB(),f=st.fact,U=!!st.u,k=U?.88:1,tile=col(f.tile||(st.m==='R'?'white':st.m==='T'?'white':'cream')),band=col(f.band||'#b4602e'),lookup=look(st);
   c.grp.name='Station · '+st.n;
+  const L=Tilework.of(st),skin=new Tilework.Skin(),axis=near(st,st.c[0],st.c[1])?.ry??0;
   const floorC=f.floor?col(f.floor):U?'#b0aa9c':'#aaa79d',H=Rails.CEIL[st.m];
   for(const [kind,t] of st.tri){
+   if(kind==='p'&&L){Tilework.ground(skin,L.floor,t,axis,k);continue}
+   if(kind==='m'&&L){Tilework.ground(skin,L.mezzFloor||['#a8a294'],t,axis,k*.98);continue}
    if(kind==='p'){face(g,t,0,floorC,k);if(!U)face(g,t,-.34,'#6d6b66',1)}
    if(kind==='m')face(g,t,0,f.mezzFloor||'#a39d90',k*.98);
-   if(kind==='c')face(g,t,0,f.ceiling||'#cbc6b9',.66)
+   if(kind==='c')face(g,t,0,(t[0][0][1]>st.y+H+.3?L?.mezzCeiling:L?.ceiling)||f.ceiling||'#cbc6b9',.66)
   }
   // Platform edges: a face to the track bed, a warning strip and a nosing.
   for(const e of st.E)for(let i=1;i<e.length;i++){
@@ -147,7 +150,8 @@ const Stations=(()=>{
    g.quad([a[0],a[1]+.009,a[2]],[b[0],b[1]+.009,b[2]],[b[0]+m[0]*.07,b[1]+.009,b[2]+m[1]*.07],[a[0]+m[0]*.07,a[1]+.009,a[2]+m[1]*.07],'#d7d4ca');if(k!==1)shade(g,k)
   }
   let sinceName=0;
-  for(const [kind,h,pts] of st.W)for(let i=1;i<pts.length;i++){
+  for(const [kind,h,pts] of st.W)if(kind==='t'&&L)Tilework.run(skin,L,L.name||nameOf(st),pts,h,h<=3,(a,b)=>inward(st,a,b),k);
+  else for(let i=1;i<pts.length;i++){
    const a=pts[i-1],b=pts[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l<.02)continue;
    if(kind==='t'){
     // Tile, a colour band, tile, and a dark base.
@@ -165,13 +169,14 @@ const Stations=(()=>{
    else if(kind==='r')railing(g,a,b,h,'#55706f');
    else if(kind==='f')fence(g,a,b,f)
   }
-  for(const [x,y,z,h,isl] of st.C)if(U)column(g,st,x,y,z,h,isl,band,k);
-  for(const q of st.st)stair(c,g,up,st,q,k,tile);
+  for(const [x,y,z,h,isl] of st.C)if(U)column(g,st,x,y,z,h,isl,band,k,L,skin);
+  for(const q of st.st)stair(c,g,up,st,q,k,tile,skin,L);
   if(U)below(c,g,st,k,lookup);else above(c,g,st,lookup);
+  skin.add(c.grp);
   const mat=U?Rails.lit:MAT.vc;
   if(g.p.length){const m=new T.Mesh(g.geo(),mat);if(!U)m.castShadow=m.receiveShadow=true;m.name='Station';c.grp.add(m)}
   c.top=new T.Group();if(up.p.length){const m=up.mesh(MAT.vc);m.name='Station entrance';c.top.add(m)}
-  for(const m of c.signs||[])c.top.add(m);
+  for(const m of c.signs||[])c.top.add(m);c.out?.add(c.top);
   c.grp.add(c.top);return c
  }
  function fence(g,a,b,f){
@@ -180,8 +185,13 @@ const Stations=(()=>{
   railing(g,a,b,1.1,c,Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[2]-a[2])/1.8)));
   const l=Math.hypot(b[0]-a[0],b[2]-a[2]);for(let s=.15;s<l;s+=.3){const t=s/l;g.bx(lerp(a[0],b[0],t),lerp(a[1],b[1],t)+.18,lerp(a[2],b[2],t),.014,.9,.014,c)}
  }
- function column(g,st,x,y,z,h,isl,band,k){
-  const q=near(st,x,z),ry=q?.ry??0,f=st.fact,c=col(f.columnColor||(st.m==='T'?'#7a8b7c':band)),lo=f.columnLow&&col(f.columnLow),top=f.columnTop&&col(f.columnTop);
+ function column(g,st,x,y,z,h,isl,band,k,L,skin){
+  const q=near(st,x,z),ry=q?.ry??0,f=st.fact;
+  if(L&&(L.post||L.stripes)){const w=Math.min(L.wide||.44,(q?.w||3)*.2);Tilework.column(skin,L,x,y,z,h,w,ry,k);return}
+  if(L?.steel){const w=L.wide?.5:.42;g.bx(x,y,z,w,h,w,'#a3a9ab',{ry});shade24(g,k);g.bx(x,y,z,w+.05,.14,w+.05,'#3f4042',{ry});return}
+  if(L?.alt){g.bx(x,y,z,.36,h,.36,L.alt[Math.abs(Math.round(x*.7+z*.9))%2],{ry});shade24(g,k);return}
+  if(L?.drum){g.cyl(x,y,z,.36,h-.75,'#a8998c',{hi:1});for(let i=0;i<4;i++)g.cyl(x,y+h-.75+i*.16,z,.4+i*.17,.17,L.drum,{hi:1});return}
+  const c=col(f.columnColor||(st.m==='T'?'#7a8b7c':band)),lo=f.columnLow&&col(f.columnLow),top=f.columnTop&&col(f.columnTop);
   if(f.column==='round'){g.cyl(x,y,z,.27,h,c,{hi:1});g.cyl(x,y,z,.32,.14,'#3f4042',{hi:1});g.cyl(x,y+h-.22,z,.34,.22,'#a39f95',{hi:1})}
   else if(f.column==='beam'){
    // A riveted steel I-beam: web, two flanges, base plate.
@@ -250,8 +260,8 @@ const Stations=(()=>{
    else{g.cyl(a[0],yh-.1,a[2],.07,3.0,c);g.sph(a[0],yh+3.02,a[2],.17,'#f6f3e6',{})}
   }
  }
- function stair(c,g,up,st,q,k,tile){
-  const p=steps(g,q,q.kind==='s'?.85:k,{color:st.u?'#a19d92':'#a8a59b'}),slope=(q.y1-q.y0)/q.l;
+ function stair(c,g,up,st,q,k,tile,skin,L){
+  const p=steps(g,q,q.kind==='s'?.85:k,{color:q.kind==='s'&&st.n==='Suburban Station'?'#6d5148':q.kind==='i'&&L?.stairs||(st.u?'#a19d92':'#a8a59b')}),slope=(q.y1-q.y0)/q.l;
   if(q.kind==='i'){for(const v of[-q.hw+.06,q.hw-.06])g.rod(V3(...p(0,v,q.y0+.95)),V3(...p(q.l,v,q.y1+.95)),.028,'#d5d9da');
    for(const v of[-q.hw,q.hw])g.quad(p(0,v,q.y0-.3),p(0,v,q.y0+.08),p(q.l,v,q.y1+.08),p(q.l,v,q.y1-.3),'#5f6d70');
    // A closed soffit, so the flight reads as solid from the platform.
@@ -270,29 +280,31 @@ const Stations=(()=>{
    return
   }
   // A street entrance: tiled shaft, kerb, rails on three sides, a sign on posts.
-  const ground=s=>{const [x,,z]=p(s,0,0);return Rebuild.dem?.(x,z)??Rebuild.surface(x,z)??q.y1},n=6,kind=st.fact.entry||'panel',green=st.fact.entryColor||{ornate:'#24432f',deco:'#46565c',panel:'#3f5a4a',shed:'#24432f',kiosk:'#4a3a2c',glass:'#7c868b'}[kind],stone=kind==='ornate'||kind==='deco'?'#aaa39a':'#b9b6ab';
+  const own=Entrances.of(st),ground=s=>{const [x,,z]=p(s,0,0);return Rebuild.dem?.(x,z)??Rebuild.surface(x,z)??q.y1},n=6,kind=st.fact.entry||'panel',green=st.fact.entryColor||{ornate:'#24432f',deco:'#46565c',panel:'#3f5a4a',shed:'#24432f',kiosk:'#4a3a2c',glass:'#7c868b'}[kind],stone=kind==='ornate'||kind==='deco'?'#aaa39a':'#b9b6ab';
   for(const v of[-q.hw,q.hw]){
    const e=Math.sign(v);
    for(let i=0;i<n;i++){
     const s=q.l*i/n,t=q.l*(i+1)/n,a=lerp(q.y0,q.y1,i/n),b=lerp(q.y0,q.y1,(i+1)/n),A=ground(s),B=ground(t);
-    g.quad(p(s,v,a-.25),p(t,v,b-.25),p(t,v,B+.02),p(s,v,A+.02),tile);shade(g,lerp(.62,.95,i/n));
+    if(!Entrances.shafted(own)){g.quad(p(s,v,a-.25),p(t,v,b-.25),p(t,v,B+.02),p(s,v,A+.02),tile);shade(g,lerp(.62,.95,i/n))}
+    if(Entrances.shafted(own))continue;
     const w=v+e*.2;up.quad(p(s,v,A-.4),p(s,v,A+.17),p(t,v,B+.17),p(t,v,B-.4),stone);up.quad(p(s,w,A-.4),p(s,w,A+.17),p(t,w,B+.17),p(t,w,B-.4),stone);up.quad(p(s,v,A+.17),p(s,w,A+.17),p(t,w,B+.17),p(t,v,B+.17),'#cbc8bd');
-    guard(up,p(s,v+e*.1,A+.17),p(t,v+e*.1,B+.17),kind,green)
+    if(!own)guard(up,p(s,v+e*.1,A+.17),p(t,v+e*.1,B+.17),kind,green)
    }
    g.rod(V3(...p(0,v-e*.08,q.y0+.92)),V3(...p(q.l,v-e*.08,q.y1+.92)),.028,'#d5d9da');
    solid(c,p(0,v+e*.1,0),p(q.l,v+e*.1,0),.1,Math.min(ground(0),ground(q.l))-.3,Math.max(ground(0),ground(q.l))+1.2,'station rail')
   }
   const top=ground(0),lid=q.y0+(st.mezz!==null?2.6:2.7);
   g.quad(p(0,-q.hw,lid),p(0,q.hw,lid),p(0,q.hw,top+.02),p(0,-q.hw,top+.02),tile);shade(g,.7);
-  guard(up,p(-.1,-q.hw-.1,top+.17),p(-.1,q.hw+.1,top+.17),kind,green);up.quad(p(0,-q.hw-.2,top-.3),p(0,q.hw+.2,top-.3),p(0,q.hw+.2,top+.17),p(0,-q.hw-.2,top+.17),'#b9b6ab');up.quad(p(0,-q.hw-.2,top+.17),p(0,q.hw+.2,top+.17),p(-.2,q.hw+.2,top+.17),p(-.2,-q.hw-.2,top+.17),'#cbc8bd');
+  if(!own)guard(up,p(-.1,-q.hw-.1,top+.17),p(-.1,q.hw+.1,top+.17),kind,green);up.quad(p(0,-q.hw-.2,top-.3),p(0,q.hw+.2,top-.3),p(0,q.hw+.2,top+.17),p(0,-q.hw-.2,top+.17),'#b9b6ab');up.quad(p(0,-q.hw-.2,top+.17),p(0,q.hw+.2,top+.17),p(-.2,q.hw+.2,top+.17),p(-.2,-q.hw-.2,top+.17),'#cbc8bd');
   solid(c,p(-.1,-q.hw-.1,0),p(-.1,q.hw+.1,0),.1,top-.3,top+1.2,'station rail');
   const yh=q.y1,ry=Math.atan2(q.tx,q.tz);
+  if(own){c.out??=new Tilework.Skin();Entrances.draw(own,{st,q,p,ground,up,g,skin:c.out,ry:Math.atan2(-q.tz,q.tx),name:nameOf(st)});return}
   mouth(up,st,q,p,ground,kind,green,ry);
   const s=sign(nameOf(st),look(st)),a=p(q.l-.1,0,0),G=new T.Group();hang(G,s,a[0],yh+2.62,a[2],ry,2.05,false);(c.signs??=[]).push(G)
  }
  function below(c,g,st,k,lookup){
   // Lights, hanging names, benches and litter bins along every platform.
-  const H=Rails.CEIL[st.m];
+  const H=Rails.CEIL[st.m],L=Tilework.of(st);
   st.P.forEach((p,pi)=>{
    let s=0;
    for(let i=1;i<p.c.length-1;i++){
@@ -300,12 +312,14 @@ const Stations=(()=>{
     const nx=Math.sin(ry),nz=Math.cos(ry),w=p.w[i];
     const ok=(x,z,m)=>st.st.every(q=>{const u=x-q.x0,v=z-q.z0,t=u*q.tx+v*q.tz,o=u*q.nx+v*q.nz;return t<-m||t>q.l+m||Math.abs(o)>q.hw+m});
     for(const o of p.isl&&w>5?[-w/4,w/4]:[0]){const x=a[0]+nx*o,z=a[1]+nz*o;if(ok(x,z,.4)){g.box(x,y+H-.07,z,2.6,.1,.18,st.fact.light||'#fffbe8',{ry});g.box(x,y+H-.03,z,2.7,.05,.3,'#8b8d8c',{ry})}}
-    if(w>1.6){const f=st.fact,x0=(a[0]+b[0])/2,z0=(a[1]+b[1])/2;if(f.slats&&ok(x0,z0,.6))for(let o=-w/2+.35;o<w/2-.2;o+=.42)if(Math.abs(Math.abs(o)-(p.isl&&w>5?w/4:0))>.24){g.box(x0+nx*o,y+H-.13,z0+nz*o,l,.03,.3,f.slats,{ry});shade24(g,.8)}
+    if(w>1.6){const f={slats:L?.slats||st.fact.slats,strips:L?.strips||st.fact.strips},x0=(a[0]+b[0])/2,z0=(a[1]+b[1])/2;if(f.slats&&ok(x0,z0,.6))for(let o=-w/2+.35;o<w/2-.2;o+=.42)if(Math.abs(Math.abs(o)-(p.isl&&w>5?w/4:0))>.24){g.box(x0+nx*o,y+H-.13,z0+nz*o,l,.03,.3,f.slats,{ry});shade24(g,.8)}
      if(f.strips)for(const o of[-w/2+.12,w/2-.12])if(ok(x0+nx*o,z0+nz*o,.3)){g.box(x0+nx*o,y+H-.2,z0+nz*o,l,.26,.1,f.strips,{ry});shade24(g,.9)}}
     if(i%4===2&&ok(a[0],a[1],1.6))hang(c.grp,sign(nameOf(st),lookup),a[0],y+p.up+2.42,a[1],ry+Math.PI/2,Math.min(2.7,w-.6),true);
     if(i%6===4&&ok(a[0],a[1],1.5)){
-     const back=p.isl?0:p.g*(w/2-.42),x=a[0]+nx*back,z=a[1]+nz*back,Y=y+p.up;
-     g.box(x,Y+.44,z,1.9,.07,.42,'#7d5b3d',{ry});for(const e of[-.8,.8])g.bx(x+Math.cos(ry)*e,Y,z-Math.sin(ry)*e,.07,.42,.36,'#3c3f41',{ry});
+     const back=p.isl?0:p.g*(w/2-.42);let x=a[0]+nx*back,z=a[1]+nz*back;const Y=y+p.up,tx=Math.cos(ry),tz=-Math.sin(ry);
+     // Slide along the platform until no column stands in the bench or the bin beside it.
+     const slot=[0,.8,-.8,1.6,-1.6,2.4,-2.4].find(s=>st.C.every(q=>{const u=q[0]-x-tx*s,v=q[2]-z-tz*s,o=u*tx+v*tz;return o<-1.35||o>2.55||Math.abs(u*nx+v*nz)>.62}));if(slot===undefined)continue;x+=tx*slot;z+=tz*slot;
+     g.box(x,Y+.44,z,1.9,.07,.42,L?.bench||'#7d5b3d',{ry});if(L?.bench&&!p.isl)g.box(x+nx*p.g*.2,Y+.74,z+nz*p.g*.2,1.9,.5,.05,L.bench,{ry});for(const e of[-.8,.8])g.bx(x+Math.cos(ry)*e,Y,z-Math.sin(ry)*e,.07,.42,.36,'#3c3f41',{ry});
      g.bx(x+Math.cos(ry)*1.9,Y,z-Math.sin(ry)*1.9,.46,.86,.46,'#4c5b57',{ry});block(c,x,z,1,.25,ry,Y)
     }
    }
@@ -402,5 +416,7 @@ const Stations=(()=>{
   const st=list.find(s=>s.n.startsWith(name)&&s.P.length&&(!mode||s.m===mode)),p=st.P[pi%st.P.length],i=clamp(Math.round((p.c.length-1)/2+o/6),0,p.c.length-1),q=p.c[i],r=p.c[Math.min(p.c.length-1,i+1)],a=p.c[Math.max(0,i-1)];
   const ry=Math.atan2(-(r[1]-a[1]),r[0]-a[0]),v=p.isl?p.w[i]/2-.9:p.g*-.5;return {x:q[0]+Math.sin(ry)*v,y:q[2]+p.up,z:q[1]+Math.cos(ry)*v,yaw:ry-Math.PI/2,st}
  }
- return {load,init,holes,wallAt,plate,floor,move,stream,reset,spot,get list(){return list},get on(){return on},set on(v){on=v},get root(){return root},built}
+ /** The ceiling of an underground hall or platform at a spot, for cellars that would hang into it. */
+ const roof=(x,z)=>{let y=-1e3;for(const v of cells.get(bin(x,z))||[])if(v.st.u){const Y=v.f[0][1],t=Y+(Math.abs(Y-v.st.mezz)<.1?2.6:Rails.CEIL[v.st.m]);if(t>y&&floorAt(v.st,x,z,Y))y=t}return y};
+ return {roof,load,init,holes,wallAt,plate,floor,move,stream,reset,spot,get list(){return list},get on(){return on},set on(v){on=v},get root(){return root},built}
 })();
