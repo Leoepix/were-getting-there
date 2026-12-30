@@ -6,7 +6,9 @@ This is version 8.5. See [CHANGELOG.md](CHANGELOG.md) for what each version adde
 
 ## Play it
 
-You need a desktop browser with WebGL 2. There is nothing to install or build.
+**On a phone, right now:** open **[We're Getting There on your phone](https://claude.ai/artifact/1rkf6ZobUXmnbi4eTbPztZ)**. Nothing to download. It's updated by hand, so it can be a little behind `main`, and it's for playing on your own.
+
+On a computer, you need a desktop browser with WebGL 2. There is nothing to install or build.
 
 **Windows:** download the repository (Code > Download ZIP), unzip it, and double-click `PLAY.bat`. Leave the black window open while you play.
 
@@ -79,6 +81,8 @@ Take the L to Frankford Transit Center and cross to **Last Load Laundromat** on 
 You have 100 seconds to get three bags into the van. Hold **E** at the marked washer, return to the striped bay and stay there after the third bag. **Q** rings a bell across the room to distract the Attendant. Freeze during **SPIN** until **GO**. Your first catch costs a spare life and drops any bag you're carrying.
 
 ## Play on a phone, or with friends
+
+**On your own:** open the [phone link](https://claude.ai/artifact/1rkf6ZobUXmnbi4eTbPztZ) in the phone's browser. Your progress is saved on that phone.
 
 **On your Wi-Fi:** one computer runs the game and everyone else joins it.
 

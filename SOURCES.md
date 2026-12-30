@@ -88,6 +88,10 @@ Still not checked against a photograph, because none could be had (the Library h
 The opening film is made of the game's own city and characters. Dolores and everything she says is invented.
 The recorded voices in audio/voice were made with ElevenLabs (elevenlabs.io) from the game's own lines, with stock voices from its library, on a free plan. None imitates a real person. ElevenLabs asks for credit and allows only non-commercial use of what is made on a free plan, so selling the game would need a paid plan and new takes. The film's song is Same Old Route from the game's radio.
 
+## Gun and rocket sounds
+
+The recordings in audio/sfx (AK, rocket, headshot and hit marker) were added by a contributor. The project team says they are free to use. Where each one came from is not recorded here yet.
+
 ## Chamounix Woods
 
 The [Fairmount Park Conservancy](https://myphillypark.org/chamounixwoods/) identifies the woodland between Chamounix Drive, Greenland Drive and Ford Road in West Fairmount Park. The clearing is placed using the game's existing street and park data. The event and its characters are fictional.
