@@ -21,7 +21,7 @@ const SpaKit = {
         const p = take(Int16Array, nv * 3), ix = take(Uint16Array, ni), n = take(Int8Array, nv * 3), c = take(Uint8Array, nv * 3), w = take(Uint8Array, nv);
         const P = new Float32Array(nv * 3), C2 = new Float32Array(nv * 3), G = new Float32Array(nv); for (let i = 0; i < nv * 3; i++) { P[i] = p[i] / 32000 * sc; C2[i] = lin[c[i]]; } for (let i = 0; i < nv; i++) G[i] = w[i] / 40;
         g.setAttribute('position', new T3.BufferAttribute(P, 3)); g.setAttribute('normal', new T3.BufferAttribute(n.slice(), 3, true)); g.setAttribute('color', new T3.BufferAttribute(C2, 3)); g.setAttribute('glow', new T3.BufferAttribute(G, 1)); g.setIndex(new T3.BufferAttribute(ix.slice(), 1));
-        if (skin) { g.setAttribute('skinIndex', new T3.BufferAttribute(take(Uint8Array, nv * 4).slice(), 4)); g.setAttribute('skinWeight', new T3.BufferAttribute(take(Uint8Array, nv * 4).slice(), 4, true)); }
+        if (skin) { g.setAttribute('skinIndex', new T3.BufferAttribute(take(Uint8Array, nv * 4).slice(), 4)); const q = Float32Array.from(take(Uint8Array, nv * 4)); /* bytes rarely add up to exactly one, and a point that is a hair short sinks: a ragged face */ for (let i = 0; i < q.length; i += 4) { const t = q[i] + q[i + 1] + q[i + 2] + q[i + 3] || 1; for (let j = 0; j < 4; j++) q[i + j] /= t; } g.setAttribute('skinWeight', new T3.BufferAttribute(q, 4)); }
         g.computeBoundingSphere(); g.computeBoundingBox(); g.userData.shared = 1; M[k] = { g, joints };
       }
       D.bin = null; this.mat = Gfx.dress(makeVC({ side: T3.FrontSide, roughness: .5 }), 'vc'); this.skin = Gfx.dress(makeVC({ side: T3.FrontSide, roughness: .42 }), 'body'); this.bones = D.bones; this.m = M;
@@ -30,9 +30,9 @@ const SpaKit = {
   prop(k) { const m = new T3.Mesh(this.m[k].g, this.mat); m.castShadow = m.receiveShadow = true; return m; },
   UP: { root: null, chest: 'root', head: 'chest', jaw: 'head', lips: 'head', cheek: 'head', armL: 'chest', foreL: 'armL', handL: 'foreL', armR: 'chest', foreR: 'armR', handR: 'foreR', legL: 'root', shinL: 'legL', footL: 'shinL', legR: 'root', shinR: 'legR', footR: 'shinR', padL: 'root', padR: 'root' },
   person(k) {
-    const { g, joints } = this.m[k], B = {}, L = this.bones.map((n, i) => { const b = new T3.Bone(); b.name = n; b.userData.at = joints[i]; B[n] = b; return b; });
+    const { g, joints } = this.m[k], mat = k === 'shukun' ? this.soft || (this.soft = makeVC({ side: T3.FrontSide, roughness: .74 })) : this.skin, B = {}, L = this.bones.map((n, i) => { const b = new T3.Bone(); b.name = n; b.userData.at = joints[i]; B[n] = b; return b; });
     for (const n of this.bones) { const u = this.UP[n], a = B[n].userData.at, p = u ? B[u].userData.at : [0, 0, 0]; B[n].position.set(a[0] - p[0], a[1] - p[1], a[2] - p[2]); if (u) B[u].add(B[n]); }
-    const m = new T3.SkinnedMesh(g, this.skin), G = new T3.Group(); m.add(B.root); m.bind(new T3.Skeleton(L)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; G.add(m); G.userData.B = B; G.userData.y0 = B.root.position.y; return G;
+    const m = new T3.SkinnedMesh(g, mat), G = new T3.Group(); m.add(B.root); m.bind(new T3.Skeleton(L)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; G.add(m); G.userData.B = B; G.userData.y0 = B.root.position.y; return G;
   }
 };
 /* one pose function for both: st 0 to 1 walking, run 0 to 1, reach the needle arm going up, lean, slump, all blended by the caller */
@@ -43,10 +43,11 @@ function spaPose(G, t, o = {}) {
   const sw = (.45 + .25 * r) * w; set('legL', s * sw - .08 * r, 0, 0); set('legR', -s * sw - .08 * r, 0, 0); set('shinL', Math.max(0, -c) * (.6 + .5 * r) * w + sl * .5, 0, 0); set('shinR', Math.max(0, c) * (.6 + .5 * r) * w + sl * .5, 0, 0); set('footL', -s * .2 * w - sl * .3, 0, 0); set('footR', s * .2 * w - sl * .3, 0, 0);
   set('armL', -s * .5 * w * (1 - r) - r * 1.25 + br - (o.wave || 0) * .2, 0, -base * (1 - r * .7) + (o.wave || 0) * 1.55); set('foreL', -.25 - r * .35, 0, (o.wave || 0) * (1.35 + Math.sin(t * 7) * .32)); set('handL', -.1 - r * .3, 0, 0);
   set('armR', s * .4 * w * (1 - re) - r * .55 - re * 2.2 - br, 0, base * (1 - re * .6)); set('foreR', -.45 - r * .5 + re * .7, 0, 0); set('handR', -.15 - re * .5, 0, 0);
+  if (o.prim && !o.wave) { const k = o.prim, m = Math.sin(t * 1.1) * .05; for (const [e, s] of [['L', 1], ['R', -1]]) { set('arm' + e, -.3 * k + br, -s * .75 * k, -s * (base - .1 * k)); set('fore' + e, -.25 - (1.95 + m * s) * k, 0, -s * .1 * k); set('hand' + e, -.1 - .25 * k, 0, 0); } } /* both hands up by the shoulders, in the hair */
   for (const e of ['padL', 'padR']) B[e].position.y = B[e].userData.at[1] - B.root.userData.at[1] + (e === 'padL' ? s : -s) * .016 * w; /* they lag behind the walk */
 }
 /* Shukun, ready to stand anywhere. The model drops in when it has arrived */
-function shukunMesh() { const G = new T3.Group(), go = () => { const p = SpaKit.person('shukun'); G.add(p); G.userData.p = p; spaPose(p, 0, { base: .2 }); }; if (SpaKit.m) go(); else SpaKit.load().then(go).catch(() => { }); return G; }
+function shukunMesh(lift = 0) { const G = new T3.Group(), go = () => { const p = SpaKit.person('shukun'); G.add(p); G.userData.p = p; p.position.y = lift; spaPose(p, 0, { base: .2 }); }; if (SpaKit.m) go(); else SpaKit.load().then(go).catch(() => { }); return G; }
 
 /* ---------------- sound ---------------- */
 const SpaSnd = {
@@ -223,7 +224,7 @@ Spa.free = function () {
   Talk.run('shukun', L, () => { const S = spaS(); S.free = 1; this.cell85 = 0; Snd.play('win'); Inn.leave(() => { this.place(); Game.earn(300, 'Freed Shukun', 1); UI.toast('Shukun is free', 'He’s in the city for good now, outside the spa on Fairmount Avenue.', 6); Game.store(); }); });
 };
 Spa.spot = function () { const d = INN.spa; if (!d.P) return null; const p = L2W(d.P, 3.4, 1.5); return { x: p.x, z: p.z, ry: d.P.ry }; };
-Spa.place = function () { Cast.rm('shukun'); const p = this.spot(); if (!p || !spaS().free) return; Cast.put('shukun', p.x, p.z, p.ry, { talk: () => this.talk(), mesh: shukunMesh, upd: (A, dt, d) => { A.m.rotation.y += angDiff(A.m.rotation.y, d < 8 ? Math.atan2(Game.P.x - A.x, Game.P.z - A.z) : A.ry) * Math.min(1, dt * 4); const q = A.m.userData.p; if (q) { A.hi = d < 9 ? Math.min(3, (A.hi || 0) + dt) : 0; spaPose(q, U.time.value, { base: .2, wave: A.hi > 0 && A.hi < 2.4 ? Math.sin(Math.min(1, A.hi / 2.4) * Math.PI) : 0 }); } } }); };
+Spa.place = function () { Cast.rm('shukun'); const p = this.spot(); if (!p || !spaS().free) return; Cast.put('shukun', p.x, p.z, p.ry, { talk: () => this.talk(), mesh: () => shukunMesh(.045) /* the pavement is drawn a little above the ground it stands on */, upd: (A, dt, d) => { A.m.rotation.y += angDiff(A.m.rotation.y, d < 8 ? Math.atan2(Game.P.x - A.x, Game.P.z - A.z) : A.ry) * Math.min(1, dt * 4); const q = A.m.userData.p; if (q) { A.hi = d < 9 ? Math.min(3, (A.hi || 0) + dt) : 0; const w = A.hi > 0 && A.hi < 2.4; A.pr = damp(A.pr === undefined ? 1 : A.pr, w ? 0 : 1, 4, dt); spaPose(q, U.time.value, { base: .2, prim: A.pr > .01 ? A.pr : 0, wave: w ? Math.sin(A.hi / 2.4 * Math.PI) : 0 }); } } }); };
 Spa.talk = function () {
   const S = Game.save, L = pick([['There you are! Look at this face. Nobody has touched this face. It’s a miracle.'], ['They finally cut the power in there. Sign’s still on, though. I don’t want to talk about how.'], ['I started a group chat for people who got out. It’s just me. You want in?'], ['You know what I want? Soup. Soup never asked me to sign a waiver.'], ['These boots survived eight days in there. The boots! Buy the good boots, that’s my advice.'], [S.items.steakpass ? 'Wait, you found the cheesesteak pass? In THAT office? …Are you hungry right now? I’m hungry right now.' : 'There was a yellow card on the desk in the office. Free cheesesteaks. I’m not joking. Go back and look.']]), daily = once85('shukun');
   Talk.run('shukun', daily ? [...L, 'Here, I got two waters. Drink one, you look like you’ve been running.'] : L, () => { }, [['See you around, Shukun', () => { if (daily) { Game.heal(40); Snd.play('good'); } }], ['Tell me that story again (replay the spa)', () => { this.re = 1; Inn.enter('spa'); }]]);
