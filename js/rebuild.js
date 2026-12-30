@@ -433,6 +433,11 @@ const Rebuild=(()=>{
   addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
   const params=new URLSearchParams(location.search);
   overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington','rittenhousesq','valleygreen','forbidden','devilspool','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
+  // Stand on a station platform by name: ?station=Susquehanna-Dauphin&line=S (S subway, R Regional Rail, T trolley).
+  const stop=params.get('station'),line=params.get('line')||'S';
+  if(stop&&Stations.list.some(s=>s.n.startsWith(stop)&&s.P.length&&s.m===line)){
+   const q=Stations.spot(stop,12,0,line);await start(0,[stop,q.x,q.z,0,q.yaw,q.y])
+  }
   // Reopen each reported camera angle without relocating the player's feet.
   const views={
    parkway:[-693,65,-754,-768,-737],winter:[-927,110,-809,-930,-770],
