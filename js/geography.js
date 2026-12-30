@@ -29,7 +29,7 @@ const Geography=(()=>{
   if(resident.has(name))return;
   // Past the city line a page has no city files. On the line it has both.
   if(!available.has(name)){
-   if(!pending.has(name))pending.set(name,Suburbs.page(name).then(p=>{Suburbs.merge(p,Survey.data.tiles,Survey.data.uses);resident.set(name,Object.keys(p.tiles))}).finally(()=>pending.delete(name)));
+   if(!pending.has(name))pending.set(name,Suburbs.page(name).then(p=>{Suburbs.merge(p,Survey.data.tiles,Survey.data.uses);resident.set(name,Object.keys(p.tiles));Suburbs.meet(p.tiles)}).finally(()=>pending.delete(name)));
    return pending.get(name)
   }
   if(!pending.has(name))pending.set(name,Promise.all([read(name),transit.has(name)?read('transit/'+name):{},banks.has(name)?read('banks/'+name):{},marks.has(name)?read('markings/'+name):{},under.has(name)?read('under/'+name):{},GroundCover.page(name),Suburbs.page(name)]).then(([page,extra,shore,paint,below,,past])=>{
@@ -44,7 +44,7 @@ const Geography=(()=>{
    }
    for(const [id,t] of Object.entries(page)){t.river=water['+'+id]||[];t.water=(water[id]||[]).concat(t.river);if(typeof Parks!=='undefined')Parks.claim(id,t)}
    if(past)Suburbs.merge(past,page,Survey.data.uses,extra);
-   Object.assign(Survey.data.tiles,page);resident.set(name,Object.keys(page))
+   Object.assign(Survey.data.tiles,page);resident.set(name,Object.keys(page));Suburbs.meet(page)
   }).finally(()=>pending.delete(name)));
   await pending.get(name)
  }
