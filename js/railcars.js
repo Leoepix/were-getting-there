@@ -13,7 +13,12 @@ const RailCars=(()=>{
   T:{L:15.24,W:2.59,floor:.98,doors:[-6.35,.75],dw:1.25,sides:'R',truck:4,sill:.82,head:1.86,y1:2.12,top:2.44,skirt:-.52,shell:'#eceee9',roof:'#c9ccc8',nose:.75,taper:.22,rake:.22,rear:.75,front:'#eceee9',
    bands:[[.44,.13,'#c8202f'],[.3,.1,'#1f4f9e']],wall:'#e9e8e0',seat:'#355f9a',floorC:'#4a4c50',under:'#2f3234',seats:'trolley',pole:1,low:1},
   G:{L:14.17,W:2.54,floor:.95,doors:[-5.95,.55],dw:1.2,sides:'R',truck:3.5,sill:.84,head:1.76,y1:2.08,top:2.42,skirt:-.55,shell:'#2c5a41',upper:'#ece2bf',roof:'#8b9190',nose:1.0,taper:.5,rake:.3,rear:1.15,front:'#2c5a41',
-   bands:[[.7,.13,'#7c2a2a']],wall:'#ddd6bd',seat:'#2d6a4b',floorC:'#4b4038',under:'#26292a',seats:'trolley',pole:1,low:1,round:1}
+   bands:[[.7,.13,'#7c2a2a']],wall:'#ddd6bd',seat:'#2d6a4b',floorC:'#4b4038',under:'#26292a',seats:'trolley',pole:1,low:1,round:1},
+  // Norristown High Speed Line N-5, and the double-ended Kawasaki of the Media and Sharon Hill lines.
+  N:{L:19.96,W:3.0,floor:1.19,doors:[-6.6,6.6],dw:1.2,sides:'LR',truck:6.6,sill:.88,head:1.94,y1:2.24,top:2.62,skirt:-.44,shell:'#c9ced1',roof:'#a6abad',nose:.4,taper:.12,rake:.12,rear:.4,front:'#23262a',
+   bands:[[.6,.1,'#84329b'],[.46,.06,'#c8202f']],wall:'#e6e3da',seat:'#5a3f78',floorC:'#53565c',under:'#3a3d40',seats:'pair',low:0},
+  K:{L:16.15,W:2.72,floor:.98,doors:[-5.6,5.6],dw:1.25,sides:'LR',truck:4.4,sill:.82,head:1.86,y1:2.12,top:2.44,skirt:-.52,shell:'#eceee9',roof:'#c9ccc8',nose:.7,taper:.2,rake:.22,rear:.7,front:'#eceee9',
+   bands:[[.44,.13,'#c8202f'],[.3,.1,'#1f4f9e']],wall:'#e9e8e0',seat:'#355f9a',floorC:'#4a4c50',under:'#2f3234',seats:'pair',panto:1,pz:3.4,low:1}
  };
  function body(k,cab){
   const s=SPEC[k],g=new GB(),gl=new GB(),hw=s.W/2,hl=s.L/2,n0=cab?s.nose:.0,n1=s.rear||0,zA=-hl+n0,zB=hl-n1,y0=s.sill,y1=s.head,yt=s.y1,yb=s.skirt,up=s.upper||s.shell,dark='#2b2f33';
@@ -49,7 +54,7 @@ const RailCars=(()=>{
    seats(g,k,s,sd,E,zA,zB,cab)
   }
   end(g,gl,k,s,-1,cab,zA,n0,arc,ring,loft);end(g,gl,k,s,1,!!s.rear,zB,n1,arc,ring,loft);
-  under(g,s,k);if(k!=='P')top(g,s,k);return [g,gl]
+  under(g,s,k);if(k!=='P'&&k!=='N')top(g,s,k);return [g,gl]
  }
  function end(g,gl,k,s,e,cab,z0,n,arc,ring,loft){
   const hw=s.W/2,y0=s.sill,y1=s.head,yt=s.y1,yb=s.skirt,w=cab?hw-s.taper:hw,z=z0+e*n,r=y=>cab&&y>y0?s.rake*(y-y0)/(yt-y0)*e:0,q=(x,y,o=0)=>[x,y,z-r(y)+e*o],up=s.upper||s.front;
@@ -128,7 +133,7 @@ const RailCars=(()=>{
  function arm(grp,s){
   const g=new GB(),y=s.top+.12,q=new T.Group(),r=(a,b,w=.03)=>g.rod(V3(...a),V3(...b),w,'#4a4f52');
   for(const x of[-.55,.55]){r([x,0,-.75],[x,.5,0]);r([x,0,.75],[x,.5,0]);r([x,.5,0],[x*.8,1,-.3]);}r([-.55,.5,0],[.55,.5,0]);r([-.85,1,-.3],[.85,1,-.3],.035);r([-.85,1,-.3],[-1.0,.93,-.3],.03);r([.85,1,-.3],[1.0,.93,-.3],.03);
-  const m=new T.Mesh(g.geo(),MAT.vc);q.add(m);q.position.set(0,y,7.9);grp.add(q);return h=>{q.scale.y=Math.max(.15,h-s.floor-y)}
+  const m=new T.Mesh(g.geo(),MAT.vc);q.add(m);q.position.set(0,y,s.pz??7.9);grp.add(q);return h=>{q.scale.y=Math.max(.15,h-s.floor-y)}
  }
  function pole(grp,s){
   const q=new T.Group(),g=new GB(),l=5.4;g.rod(V3(0,0,0),V3(0,0,l),.03,'#3c4043');g.box(0,.05,l,.07,.14,.16,'#8a5a34');q.add(new T.Mesh(g.geo(),MAT.vc));q.position.set(0,s.top+.32,1.4);grp.add(q);

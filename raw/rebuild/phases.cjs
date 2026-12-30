@@ -1,9 +1,15 @@
 /* Pick departure times and waits at the ends of each line so that no two
    trains want the same piece of track at once. Writes map/phases.json:
    {service:[phase, wait at the far end, wait at the start]} in seconds.
-     node raw/rebuild/phases.cjs                                            */
+     node raw/rebuild/phases.cjs
+   With SUBURB=1 the lines past the city line are joined on first, the lines
+   they do not touch keep the times they have, and the answer goes to
+   map/suburb/rail-phases.json instead.                                     */
 const fs=require('fs'),path=require('path'),z=require('zlib'),root=path.join(__dirname,'../..');
-const R=require(path.join(root,'js/rail-plan.js')),D=JSON.parse(z.inflateRawSync(fs.readFileSync(path.join(root,'map/rails.bin'))));
+const R=require(path.join(root,'js/rail-plan.js')),read=f=>JSON.parse(z.inflateRawSync(fs.readFileSync(path.join(root,f)))),D=read('map/rails.bin'),SUB=!!process.env.SUBURB;
+const KEEP=SUB?JSON.parse(fs.readFileSync(path.join(root,'map/phases.json'))):{},was=SUB?Object.fromEntries(D.services.map(s=>[s.id,JSON.stringify(s)])):{};
+if(SUB)require(path.join(root,'js/suburb-rail.js')).join(D,read('map/suburb/rails.bin'));
+const fixed=sv=>SUB&&was[sv.id]===JSON.stringify(sv)&&KEEP[sv.id];
 const G=16;                      // spacing of the sampled track, m
 // When does the middle of the train reach s on run r (first and last time there)?
 function times(q){
@@ -27,12 +33,13 @@ function forbid(A,B,h,same){const bad=new Uint16Array(h);
  return bad}
 const Q=[],pads={};
 for(const sv of D.services){
- let best=null;const two=sv.runs.length>1;
+ let best=null;const two=sv.runs.length>1,old=fixed(sv);
+ if(old){const q=R.plan(sv,old.slice(1)),S=samples(q);Q.push({c:0,pad:old.slice(1),q,S,H:hash(S),old:old[0]});continue}
  const base=R.plan(sv).cycle,trains=Math.ceil((base-18)/sv.head),room=trains*sv.head-base;
  // Shared single track in both directions: the wait at the far end decides where trains meet.
- for(let extra=0;extra<2&&!(best&&best.c===0);extra++)for(let f=0;f<=Math.max(0,room+extra*sv.head);f+=two?15:1e9){
+ for(let extra=0;extra<(SUB?3:2)&&!(best&&best.c===0);extra++)for(let f=0;f<=Math.max(0,room+extra*sv.head);f+=two?SUB?5:15:1e9){
   const pad=[Math.min(f,room+extra*sv.head),0];pad[1]=room+extra*sv.head-pad[0];if(!two){pad[1]=pad[0]+pad[1];pad[0]=0}
-  const q=R.plan(sv,pad),S=samples(q),c=two||sv.id==='B3'?forbid(S,hash(S),sv.head,Math.round(q.cycle))[0]:0;
+  const q=R.plan(sv,pad),S=samples(q),c=two||sv.id==='B3'||SUB&&sv.ends[0]!=='ring'?forbid(S,hash(S),sv.head,Math.round(q.cycle))[0]:0;
   if(!best||c<best.c)best={c,pad,q,S};if(c===0)break
  }
  console.log(sv.id,'trains',best.q.cycle/sv.head,'waits',best.pad.map(Math.round).join('/'),'meets itself',best.c);pads[sv.id]=best.pad;best.H=hash(best.S);Q.push(best)
@@ -43,9 +50,9 @@ for(const [i,j,h,f] of F)console.log(Q[i].q.id,Q[j].q.id,'free',f.reduce((a,v)=>
 const step=5,ph=new Array(n).fill(0),cost=(i,p,P=ph)=>{let c=0;for(const [a,b,h,f] of F)if(a===i)c+=Math.min(200,f[(((P[b]-p)%h)+h)%h]);else if(b===i)c+=Math.min(200,f[(((p-P[a])%h)+h)%h]);return c};
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;let win=null;
 for(let go=0;go<260&&!(win&&win.c===0);go++){
- for(let i=0;i<n;i++)ph[i]=Math.floor(rnd()*Q[i].q.head/step)*step;
- for(let it=0;it<14;it++){let moved=false;const order=[...ph.keys()].sort(()=>rnd()-.5);for(const i of order){let b=cost(i,ph[i]);if(!b)continue;const o=Math.floor(rnd()*1e3);for(let k=0;k<Q[i].q.head/step;k++){const p=((k+o)*step)%Q[i].q.head,c=cost(i,p);if(c<b){b=c;ph[i]=p;moved=true}}}if(!moved)break}
+ for(let i=0;i<n;i++)ph[i]=Q[i].old??Math.floor(rnd()*Q[i].q.head/step)*step;
+ for(let it=0;it<14;it++){let moved=false;const order=[...ph.keys()].sort(()=>rnd()-.5);for(const i of order){if(Q[i].old!==undefined)continue;let b=cost(i,ph[i]);if(!b)continue;const o=Math.floor(rnd()*1e3);for(let k=0;k<Q[i].q.head/step;k++){const p=((k+o)*step)%Q[i].q.head,c=cost(i,p);if(c<b){b=c;ph[i]=p;moved=true}}}if(!moved)break}
  const c=ph.reduce((a,p,i)=>a+cost(i,p),0)/2;if(!win||c<win.c){win={c,ph:[...ph]};console.log('try',go,'clashes',c)}
 }
 for(const [a,b,h,f] of F){const v=f[(((win.ph[b]-win.ph[a])%h)+h)%h];if(v)console.log('CLASH',Q[a].q.id,Q[b].q.id,v,'track pieces')}
-fs.writeFileSync(path.join(root,'map/phases.json'),JSON.stringify(Object.fromEntries(Q.map((q,i)=>[q.q.id,[win.ph[i],...q.pad.map(v=>Math.round(v*1e3)/1e3)]]))));
+fs.writeFileSync(path.join(root,SUB?'map/suburb/rail-phases.json':'map/phases.json'),JSON.stringify(Object.fromEntries(Q.filter(q=>q.old===undefined).map((q,i)=>[q.q.id,[win.ph[i],...q.pad.map(v=>Math.round(v*1e3)/1e3)]]))));

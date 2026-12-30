@@ -101,11 +101,11 @@ const Stations=(()=>{
   plane??=(()=>{const p=new T.PlaneGeometry(1,1);p.userData.shared=true;return p})();
   for(const k of both?[0,Math.PI]:[0]){const m=new T.Mesh(plane,s[lit?0:1]);m.position.set(x,y,z);m.scale.set(w,w/s[2],1);m.rotation.y=ry+k;m.translateZ(.045);grp.add(m)}
  }
- const LINE={B1:['B','#f26a1b'],B2:['B','#f26a1b'],B3:['B','#f26a1b'],PATCO:['PATCO','#c8202f']};
+ const LINE={B1:['B','#f26a1b'],B2:['B','#f26a1b'],B3:['B','#f26a1b'],PATCO:['PATCO','#c8202f'],M1:['M','#84329b']};
  const look=st=>{
   const f=st.fact,m=st.m;
   if(m==='R')return {bg:'#1c3f7c',line:'#c8202f',ink:'#fff'};
-  if(m==='T')return {badge:'T',color:'#5a960a',bg:'#14161a'};
+  if(m==='T')return st.l[0]?.[0]==='D'?{badge:'D',color:'#dc2e6b',bg:'#14161a'}:{badge:'T',color:'#5a960a',bg:'#14161a'};
   const l=LINE[st.l[0]]||LINE.B1;return l[0]==='PATCO'?{bg:'#22262c',line:'#c8202f'}:{badge:l[0],color:l[1],bg:'#14161a'}
  };
  const nameOf=st=>st.fact.label||st.n.replace(' Transportation Center',' T.C.').replace('Gray 30th St Station','Gray 30th Street');
