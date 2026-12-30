@@ -128,7 +128,9 @@ def main(scratch):
   # The rail yard and expressway beside the river lie at about 4 m.
   if -1700<C[i][0]<=-1500:U[i-a]=min(U[i-a],-2.6)
   # The outbound trolley track crosses above the El west of 32nd Street.
-  if -2200<C[i][0]<-2125:U[i-a]=min(U[i-a],4.1)
+  if -2200<C[i][0]<-2125:U[i-a]=min(U[i-a],4.1 if C[i][0]<-2160 else 1.9)
+  # The railroad's own tunnel to West Chester passes above, its rails at 7.2 m.
+  if -2125<=C[i][0]<-1970:U[i-a]=min(U[i-a],1.6)
  for q in st:
   if q['under']:
    i=q['i']-a;w=slice(max(0,i-22),i+23);q['cover']=float(np.nanmin(cover[w]));U[w]=np.minimum(U[w],q['cover']-8.3)

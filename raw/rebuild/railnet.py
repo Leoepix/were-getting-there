@@ -136,7 +136,14 @@ def main(scratch):
      if m=='T' and N['lev'][u]==-1:over.append((u,ETY[b]+PASS))
      elif m=='R':print('R at the El',p[u])
      else:U[u]=min(U[u],ETY[b]-PASS)
+    elif m=='T' and c<17 and any(abs(3*np.flatnonzero(dark)[e]-s)<78 and isl and -1900<p[u][0]<-1600 for s,isl in elst):U[u]=min(U[u],ecy[e])   # 30th Street: one level, the El in the middle
     elif m=='T' and c<9.8 and any(abs(3*np.flatnonzero(dark)[e]-s)<58 and not isl for s,isl in elst):U[u]=min(U[u],ecy[e]-4.4)
+  if m=='T':
+   # The railroad's shallow tunnels keep their surveyed height: the trolleys go beneath.
+   R,gr=net['R'],G['R'];e=np.array([i for i in range(gr.n) if gr.e[i][2]=='t']);e=e[R['use'][gr.a[e]]&R['use'][gr.b[e]]];A,B=gr.a[e],gr.b[e]
+   rq=np.vstack([R['p'][A]+(R['p'][B]-R['p'][A])*f for f in(0,.33,.67,1)]);ry=np.concatenate([R['final'][A]+(R['final'][B]-R['final'][A])*f for f in(0,.33,.67,1)])
+   for u,hs in zip(idx,cKDTree(rq).query_ball_point(p[idx],3.6)):
+    if hs and ry[hs].min()>(terrain(*p[u]) or 0)-9.5:U[u]=min(U[u],ry[hs].min()-5.2)
   for q2,p2,y2 in done:
    for u,hs in zip(idx,cKDTree(p2).query_ball_point(p[idx],3.3 if m=='D' and q2=='B' else 4.3)):
     if hs:U[u]=min(U[u],min(y2[hs])-PASS)

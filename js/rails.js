@@ -245,11 +245,11 @@ const Rails=(()=>{
   const out=[];
   for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const q of shallow(t.i+i,t.j+j)){
    const l=(Math.abs(q.L)||1.7)+.03,r=(Math.abs(q.R)||1.7)+.03,e=.15/q.l;
-   out.push(quadHole([[-e,-l],[1+e,-l],[1+e,r],[-e,r]].map(([f,o])=>{const p=at(q,f,o,0);return [p[0],p[2]]}),Math.min(q.a[1],q.b[1])-.4,Math.max(q.a[1],q.b[1])+CEIL[q.m]-.1))
+   out.push(quadHole([[-e,-l],[1+e,-l],[1+e,r],[-e,r]].map(([f,o])=>{const p=at(q,f,o,0);return [p[0],p[2]]}),Math.min(q.a[1],q.b[1])-.4,Math.max(q.a[1],q.b[1])+CEIL[q.m]-.1));out.at(-1).all=true
   }
   return out
  }
- const LAND=/^(Street|Street surface|Curbs|Beyond|30th Street)/;
+ const LAND=/^(Street|Street surface|Curbs|Beyond|Road bridges|30th Street)/;
  function clip(t,cells){
   if(!ready)return;
   const S=cells?cells.flatMap(([i,j])=>sinks({i,j})):sinks(t);

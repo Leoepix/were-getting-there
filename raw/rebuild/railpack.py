@@ -41,9 +41,10 @@ def main(scratch):
    a,b=g.a[i],g.b[i]
    if not(use[a] and use[b]) or g.len[i]<.02:continue
    if m=='T' and g.e[i][5]=='light_rail' and False:continue
-   if g.e[i][2]=='t' and not(tun[a] or n['mouth'][a]) :continue
-   if g.e[i][2]=='t' and not(tun[b] or n['mouth'][b]):continue
+   if g.e[i][2]=='t' and i not in live[m] and not(tun[a] or n['mouth'][a]) :continue
+   if g.e[i][2]=='t' and i not in live[m] and not(tun[b] or n['mouth'][b]):continue
    if m=='T' and i and g.e[i][5]=='light_rail' and not(tun[a] or tun[b]) and X[a,0]<-7000:pass
+   if m=='S' and i not in live[m] and not g.e[i][4] and eltree.query((X[a]+X[b])[[0,2]]/2)[0]<14:continue   # the El's own crossovers
    if m=='S':
     d,j=eltree.query((X[a]+X[b])[[0,2]]/2)
     if g.e[i][5]=='light_rail' or d<el[j][3]+3.4 and abs(X[a,1]-el[j][1])<2.2 or g.e[i][4]=='Market-Frankford Line' and d<30:continue

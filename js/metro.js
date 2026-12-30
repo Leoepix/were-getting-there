@@ -50,7 +50,8 @@ const Metro=(()=>{
   const edge=st.edge=island?st.half-EDGE:st.half+EDGE,outer=st.outer=edge+WIDE;
   const live=doors.filter(d=>d[2]!==null);
   if(under){
-   const mezz=st.mezz=Math.min(...live.map(d=>Math.min(d[4],d[5])))-3.75;st.box=Math.max(island?st.half+2:outer,7.5);
+   const mezz=st.mezz=Math.min(...live.map(d=>Math.min(d[4],d[5])))-3.75;st.box=Math.max(island?st.half+2:outer,/30th/.test(st.name)?6.9:7.5);   // trolleys run right outside the walls at 30th Street
+
    st.low=y+4.35;
    // Stairs between mezzanine and platform, going down toward the middle.
    const run=(mezz-y-PLAT)/.62;
@@ -474,7 +475,7 @@ const Metro=(()=>{
        }
        if(out.length>2)keep.push(out);poly=inn
       }
-      if(poly.length>2&&size(poly)>1e-5){cutAny=true;next.push(...keep)}else next.push(...(keep.length&&poly.length<3?keep:keep.concat(poly.length>2?[poly]:[])))
+      if(poly.length>2&&(size(poly)>1e-5||h.all&&poly.some(q=>Math.abs(q.x-poly[0].x)+Math.abs(q.z-poly[0].z)>.05))){cutAny=true;next.push(...keep)}else next.push(...(keep.length&&poly.length<3?keep:keep.concat(poly.length>2?[poly]:[])))
      }
      polys=next
     }

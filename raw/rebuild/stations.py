@@ -22,13 +22,15 @@ HIGH=dict(S=1.17,R=1.2,T=.3);LOW=.24
 r2=lambda v:round(float(v),2)
 class World:
  """What stands and runs near a point."""
- def __init__(s,X,use,G):
+ def __init__(s,X,use,G,under):
   s.street=Street();s.P=np.vstack([X[m][use[m]][:,[0,2]] for m in X]);s.Y=np.concatenate([X[m][use[m]][:,1] for m in X]);s.M=np.concatenate([[m]*use[m].sum() for m in X])
   el=unpack(root/'map/metro.bin');L=np.array([p[:5] for p in el['line']]);s.el=el
   T=np.gradient(L[:,[0,2]],axis=0);T/=np.hypot(*T.T)[:,None];N=np.column_stack([-T[:,1],T[:,0]]);s.elN=N;s.elL=L
   e=np.vstack([L[:,[0,2]]+N*L[:,3:4]*g for g in(-1,1)]);s.P=np.vstack([s.P,e]);s.Y=np.r_[s.Y,L[:,1],L[:,1]];s.M=np.r_[s.M,['L']*len(e)]
+  s.low={}
   # Nodes stand up to 10 m apart: fill in, or a wall slips between two of them.
   for m,g in G.items():
+   if m!='S':s.dig(X[m],g,use[m]&~under[m],m)
    ok=use[m][g.a]&use[m][g.b];A,B=X[m][g.a[ok]],X[m][g.b[ok]];n=np.ceil(np.hypot(*(B-A)[:,[0,2]].T)/2.4).astype(int)
    q=np.vstack([A[n==k]+(B-A)[n==k]*(j/k) for k in np.unique(n) if k>1 for j in range(1,k)]);s.P=np.vstack([s.P,q[:,[0,2]]]);s.Y=np.r_[s.Y,q[:,1]];s.M=np.r_[s.M,[m]*len(q)]
   s.tree=cKDTree(s.P)
@@ -39,6 +41,25 @@ class World:
     s.box.append((sh.LineString([at(q+o,0) for o in range(-57,58,3)]).buffer(9,cap_style='flat'),y-.3,y+9))
     for d,g,a,*r in doors:
      if a is not None and r:s.taken.append(sh.LineString([at(a+d*o,g*r[0]) for o in range(-3,13,3)]).buffer(1.3,cap_style='flat'))
+ def dig(s,X,g,use,m):
+  """Corners of the 4 m land grid that js/rails.js grade() takes down to an open track."""
+  i=np.arange(g.n);i=i[use[g.a[i]]&use[g.b[i]]];A,B=X[g.a[i]],X[g.b[i]];t=(B-A)[:,[0,2]];l=np.maximum(np.hypot(*t.T),1e-6);nn=np.column_stack([-t[:,1],t[:,0]])/l[:,None]
+  for f in np.linspace(0,1,6):
+   for o in(-1.95,0,1.95):
+    P=A+(B-A)*f;q=np.floor((P[:,[0,2]]+nn*o)/4).astype(int)
+    for (u,v),y in zip(q.tolist(),P[:,1]-.07):
+     for k in((u,v),(u+1,v),(u,v+1),(u+1,v+1)):
+      if y<s.low.get(k,1e9):s.low[k]=y
+ def ground(s,x,z):
+  """The land as drawn, dug down beside open track."""
+  h=terrain(x,z)
+  if h is None:return None
+  u,v=math.floor(x/4),math.floor(z/4);a,b=x/4-u,z/4-v
+  def c(i,j):
+   y=s.low.get((u+i,v+j))
+   t=terrain((u+i)*4+1e-4,(v+j)*4+1e-4) or h
+   return y if y is not None and y<t<y+9 else t
+  return c(0,0)*(1-a-b)+c(1,0)*a+c(0,1)*b if a+b<=1 else c(1,1)*(a+b-1)+c(1,0)*(1-b)+c(0,1)*(1-a)
  @lru_cache(maxsize=None)
  def page(s,a,b):
   f=root/f'map/{a}_{b}.bin';out=[]
@@ -362,11 +383,11 @@ def open_air(st):
     for bias,a,t,k in C:
      t=t/np.hypot(*t);y=h(*a);nn=np.array([-t[1],t[0]])
      for slope in((.12,.3,RISE) if up>.6 else(.3,RISE)):
-      g0=terrain(*(a+t*3))
+      g0=w.ground(*(a+t*3))
       if g0 is None:break
       ok=True
       for _ in range(4):
-       run=max(1.2,abs(y-g0)/slope);gg=terrain(*(a+t*run))
+       run=max(1.2,abs(y-g0)/slope);gg=w.ground(*(a+t*run))
        if gg is None:ok=False;break
        g0=gg
       if not ok or run>70:continue
@@ -390,10 +411,10 @@ def open_air(st):
     mid=(p['a']+p['b'])/2;o=g*float((np.median(p['far'])+e)/2)
     for q0 in(mid-20,mid+20,mid-40,mid+40,mid):
      for d in(-1,1):
-      a=L.at(q0,o);y=h(*a);g0=terrain(*a)
+      a=L.at(q0,o);y=h(*a);g0=w.ground(*a)
       if g0 is None or y-g0<3.4:continue
       for _ in range(3):
-       end=L.at(q0+d*(y-g0)/RISE,o);gg=terrain(*end);g0=gg if gg is not None else g0
+       end=L.at(q0+d*(y-g0)/RISE,o);gg=w.ground(*end);g0=gg if gg is not None else g0
       if any(w.near(sh.Point(a+(end-a)*f),.5) for f in(.6,.8,1)):continue
       if not way:way.append((0,a,end,y,g0,('down',q0,d),RISE))
   whole=poly;op=[]
@@ -412,7 +433,7 @@ def open_air(st):
    for q0,q1 in zip(*(lambda k:(k[:-1],k[1:]))(np.array(l.segmentize(8).coords))):
     d=q1-q0;d=np.array([-d[1],d[0]])/np.hypot(*d);d=-d if poly.contains(sh.Point((q0+q1)/2+d*.5)) else d
     if any(w.tree.query(q+d*3.4)[0]<2.7 for q in(q0,q1,(q0+q1)/2)):continue
-    out=[(q+d*3.4,max(h(*q)-.35,min(h(*q)+.35,(terrain(*(q+d*3.4)) or h(*q))+.02))) for q in(q0,q1)]
+    out=[(q+d*3.4,max(h(*q)-.35,min(h(*q)+.35,(w.ground(*(q+d*3.4)) or h(*q))+.02))) for q in(q0,q1)]
     st.F.append(['p',[[[r2(q[0]),r2(y),r2(q[1])] for q,y in(lambda k:k if sh.Polygon([v[0] for v in k]).exterior.is_ccw==sh.Polygon(b).exterior.is_ccw else k[::-1])([(q0,h(*q0)),(q1,h(*q1)),out[1],out[0]])]]])
   rest=b.difference(sides)
   if cutout is not None:rest=rest.difference(cutout.buffer(.06))
@@ -460,7 +481,7 @@ def house(st):
   for t in polys(sh.constrained_delaunay_triangles(sh.set_precision(a if b is None else a.difference(b),.01))):roof.append([[r2(x),r2(y0+wall+z(x,y)),r2(y)] for x,y in t.exterior.coords[:3]])
  st.house=dict(id=fid,look=look,y=r2(y0),h=r2(wall),top=r2(y0+wall+rise),ring=[[r2(x),r2(y)] for x,y in sh.geometry.polygon.orient(body).exterior.coords[:-1]],roof=roof)
 def build(G,N,services,log=print):
- X={m:N[m]['xyz'] for m in N};w=World(X,{m:N[m]['use'] for m in N},G);ST=[];halts={}
+ X={m:N[m]['xyz'] for m in N};w=World(X,{m:N[m]['use'] for m in N},G,{m:N[m]['under'] for m in N});ST=[];halts={}
  trees={m:cKDTree(X[m][:,[0,2]]) for m in X}
  def near(m):
   def f(p,r):
