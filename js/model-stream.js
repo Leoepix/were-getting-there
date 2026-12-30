@@ -15,6 +15,8 @@ const Models=(()=>{
  function claim(b){
   if(!on)return null;
   if(typeof Landmarks!=='undefined'&&Landmarks.BY_ID[b.fid])return {special:Landmarks.BY_ID[b.fid]};
+  /* homes past the city line: any size and height, the look is in the record */
+  if(typeof b.fid==='string'&&b.fid[0]==='s'&&b.zone[0]==='~')return {home:1,party:Math.min(2,b.fronts.reduce((n,f,i)=>{const p=b.ring[i],q=b.ring[(i+1)%b.ring.length];return n+(!f&&Math.hypot(q[0]-p[0],q[1]-p[1])>3.5)},0))};
   const Z=ZONES.find(Z=>{const [a,c]=local(Z,b.cx,b.cz);return Math.abs(a)<Z.along&&Math.abs(c)<Z.across});
   if(Z)return {zone:Z,party:2};
   /* the city's records decide first; homes and unrecorded outlines go on by size */

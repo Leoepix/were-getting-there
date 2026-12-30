@@ -208,6 +208,8 @@ const HomeTypes=(()=>{
   return kind
  }
  function draw(g,b,ctx,kind=pick(b)){
+  /* past the city line the record names the look: '~ranch' (raw/rebuild/suburb/buildings.py) */
+  if(b.zone?.[0]==='~'){kind=b.zone.slice(1);if(SuburbHomes.STYLE[kind])return SuburbHomes.draw(g,b,ctx,kind)}
   if(b.claim.walkup)kind='walkup';
   if(b.h<4.5)return Rowhomes.shed(g,b,Rowhomes.edges(b.rings[0],b.fronts,ctx.streets));
   return kind==='south'||kind==='west'?Rowhomes[kind](g,b,ctx):build(g,b,ctx,kind)
