@@ -69,7 +69,7 @@ test('a failed verification or a local edit leaves the bundled game active',asyn
 });
 
 function ride({full=false,title=false,host='localhost'}={}) {
-  const classes=new Set(); let timers=0;
+  const delays=[], classes=new Set(); let timers=0;
   const vm=require('node:vm');
   const controls={}, events={}, session=new Map();
   let stored=null, posts=0, reloads=0;
@@ -77,7 +77,7 @@ function ride({full=false,title=false,host='localhost'}={}) {
   const Game={mode:title?'title':'train',hold:false,space:{},save:{v:1,bosses:['L'],cash:32,loc:['B',2]},
     store(){if(!full) stored=this.lastStoredRide=JSON.stringify(this.save);}};
   const context=vm.createContext({$,Game,Dev:{on:false},UI:{},Inp:{unlock(){},k:new Set(),flush(){},stick:{},mini:{}},
-    document:{addEventListener(){},body:{classList:classes}},addEventListener:(key,fn)=>events[key]=fn,setInterval(){timers++;},setTimeout(){},
+    document:{addEventListener(){},body:{classList:classes}},addEventListener:(key,fn)=>events[key]=fn,setInterval(){timers++;},setTimeout(fn,ms){delays.push({fn,ms})},
     localStorage:{getItem:()=>stored},sessionStorage:{setItem:(k,v)=>session.set(k,v),getItem:k=>session.get(k),removeItem:k=>session.delete(k)},
     location:{hostname:host,reload:()=>reloads++},fetch:async(url,opts)=>{
       const post=opts.method==='POST';if(post)posts++;
@@ -85,7 +85,7 @@ function ride({full=false,title=false,host='localhost'}={}) {
     }});
   const updater=vm.runInContext(fs.readFileSync(path.join(__dirname,'../../js/updates.js'),'utf8')+'\nRideUpdates',context);
   updater.start();
-  return {Game,$,updater,session,classes,timers:()=>timers,stats:()=>({stored,posts,reloads})};
+  return {delays,Game,$,updater,session,classes,timers:()=>timers,stats:()=>({stored,posts,reloads})};
 }
 test('automatic offers hold the game, Later resumes it and skips only the offered revision',async()=>{
   const r=ride();
@@ -121,4 +121,24 @@ test('a hosted copy hides the update button and never checks',()=>{
   assert(r.classes.has('no-updates'));assert.equal(r.timers(),0);
   const local=ride();
   assert(!local.classes.has('no-updates'));assert.equal(local.timers(),1);
+});
+test('restore works after a restart and switches back to the original files',async t=>{
+  const f=fixture(t);
+  f.remote['js/game.js']='updated';
+  await f.call();
+  assert.equal((await f.call('POST')).installed,f.rev);
+  const restarted=f.open();
+  assert.equal((await f.call('GET',f.rev,restarted)).rollback,'bundled');
+  assert.equal((await f.call('POST','rollback',restarted)).installed,'rollback');
+  assert.equal(fs.readFileSync(f.open().file('/js/game.js'),'utf8'),'old');
+  assert.equal((await f.call('POST','rollback',restarted)).status,409);
+});
+test('automatic offers expire after five seconds and leave a manual check',async()=>{
+  const r=ride();
+  await r.updater.check();
+  assert.equal(r.delays.at(-1).ms,5000);
+  r.delays.at(-1).fn();
+  assert.equal(r.Game.hold,false);
+  assert.equal(r.$('update-reminder').hidden,false);
+  assert.equal(r.stats().posts,0);
 });

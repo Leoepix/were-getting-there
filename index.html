@@ -80,11 +80,12 @@
     <small>Unofficial fan game. Not affiliated with SEPTA, PATCO, NJ Transit or any business shown. Musicians appear as fictional cameos; they aren’t affiliated with this game and haven’t endorsed it. Streets, routes and building data © OpenStreetMap contributors and Overture Maps Foundation. Terrain: USGS 3D Elevation Program.</small>
   </div>
 </div>
+<button id="update-reminder" data-update hidden>Check for updates</button>
 <dialog id="release" aria-labelledby="release-title" aria-describedby="release-note">
   <small>WE’RE GETTING THERE</small>
   <h2 id="release-title"></h2>
   <p id="release-note" role="status"></p>
-  <div><button id="release-later">Later</button><button class="big" id="release-install">Update &amp; reload</button></div>
+  <div><button id="release-back" hidden>Restore previous build</button><button id="release-later">Later</button><button class="big" id="release-install">Update &amp; reload</button></div>
 </dialog>
 <div id="fade"></div>
 
@@ -132,6 +133,8 @@
 <script src="js/under9.js"></script>
 <script src="js/flow-data.js"></script>
 <script src="js/flow.js"></script>
+<script src="js/signals.js"></script>
+<script src="js/street-service.js"></script>
 <script src="js/life.js"></script>
 <script src="js/burb.js"></script>
 <script src="js/town85.js"></script>

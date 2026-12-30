@@ -66,7 +66,7 @@ function carryOn(c, minLen, ok, foot=false) {
   }
   const K = c.r.lk && c.r.lk[c.d > 0 ? 1 : 0]; if (K) { c.r = K[0]; c.s = K[1] ? c.r.len - .1 : .1; c.d = K[2]; return true; } const e = c.d > 0 ? c.r.len : 0, p = c.r.pos(e), a = c.r.ang(e) + (c.d < 0 ? Math.PI : 0), q = roadAt(p.x + Math.sin(a) * 2, p.z + Math.cos(a) * 2, 13, c.r.i); if (!q || q.r.len < minLen || Math.abs(q.r.hs(q.s) - c.r.hs(e)) > 1.2 || ok && !ok(q.r)) return false; const b = q.r.ang(q.s), f = Math.cos(b - a); let d = Math.abs(f) > .3 ? Math.sign(f) : Math.random() < .5 ? 1 : -1; if (q.s < 6) d = 1; if (q.s > q.r.len - 6) d = -1; const ow = oneWay(q.r); if (ow) { if (ow > 0 ? q.s > q.r.len - 14 : q.s < 14) return false; d = ow; } c.r = q.r; c.s = q.s; c.d = d; return true; }
 const carPace = r => r.kind ? rnd(3.8,6) : r.ramp ? rnd(8, 10) : r.c === 0 ? rnd(11, 17) : rnd(5, 9);
-const Cars = { n: 60, a: [], k: {}, jam: 0 };
+const Cars = { n: 96, a: [], k: {}, jam: 0 };
 function initTraffic() {
   const cnt = {}; for (let i = 0; i < Cars.n; i++) { const t6 = TRAFN.find(q => q[0] === i), k = t6 ? t6[1] : i === 13 ? 'coupe' : i === 27 ? 'lux' : i === 34 ? 'classic' : CARK[i % CARK.length]; Cars.a.push({ L6: carLong[k] || 0, r: null, s: 0, d: 1, v: 0, x: 1e6, z: 0, k, j: cnt[k] = (cnt[k] === undefined ? -1 : cnt[k]) + 1, i, f: 0 }); }
   const mat = Cars.mat = paintMat({ roughness: .32, metalness: .35 }), g0 = mat.onBeforeCompile; mat.onBeforeCompile = s => { g0(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFd;varying float vFade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade=aFd;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFade;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + DITHER); };
@@ -82,7 +82,11 @@ function trafficBodyBlocked(c,x,z,a,y){
   const fx=Math.sin(a),fz=Math.cos(a),N=Math.max(1,Math.ceil(2*(L-w)/1.5));
   for(let i=0;i<=N;i++){
     const t=lerp(-L+w,L-w,i/N),X=x+fx*t,Z=z+fz*t;
-    if(collide({x:X,z:Z,y:y+.65},w))return true;
+    if(streetBusAt(X,Z,y,w+.45) || collide({x:X,z:Z,y:y+.65},w))return true;
+    if(TrafficKernel){
+      if(TrafficKernel.blocked(Cars.a.length,c.bodyIndex,X,Z,y,w,.3))return true;
+      continue;
+    }
     for(const o of Cars.a)if(o!==c&&o.r&&o.f>.3&&Math.abs(y-o.y)<2.1){
       const k=typeof Coachwork!=='undefined'&&Coachwork.shapes.get(o.k),dx=X-o.x,dz=Z-o.z;
       if(Math.abs(dx*Math.cos(o.a)-dz*Math.sin(o.a))<(k?.w||.9)+w&&Math.abs(dx*Math.sin(o.a)+dz*Math.cos(o.a))<(k?.L||2.2)+w)return true;
@@ -91,15 +95,22 @@ function trafficBodyBlocked(c,x,z,a,y){
   return false;
 }
 function updateCars(dt, P, py) {
-  Parked.update(dt, P);  eyeSync(); const night = U.night.value, want = (Dev.traffic === false ? 0 : 1) * (Miss.on && Miss.on.race ? Miss.on.clear ? 0 : .35 : 1) * Math.min(Cars.n, Net.id ? 40 : 40 + 20 * Flow.density(P).drive) * lerp(1, .55, night) * ({ sub: .55, line: .55, ne: .75, stone: .7, twin: .75 }[hoodAt(P.x, P.z).k] || 1), near = P;
+  Parked.update(dt, P); eyeSync(); StreetLights.draw(P,dt); const demand=Flow.density(P); const night = U.night.value, want = (Dev.traffic === false ? 0 : 1) * (Miss.on && Miss.on.race ? Miss.on.clear ? 0 : .35 : 1) * Math.min(Cars.n, Net.id ? 40 : 14 + 82 * clamp(demand.drive*1.65 + demand.walk*.52)) * lerp(1, .55, night) * ({ sub: .55, line: .55, ne: .75, stone: .7, twin: .75 }[hoodAt(P.x, P.z).k] || 1), near = P;
+  if(TrafficKernel)Cars.a.forEach(TrafficKernel.put);
   Cars.a.forEach((c, i) => {
+    try {
     let d = Math.hypot(c.x - near.x, c.z - near.z); const far = d > 235; if (c.r && (far || i >= want && (!inView(c.x, c.z) || d > 150 || Miss.on && Miss.on.clear))) c.out = 1; if (c.out && c.r) { c.f -= dt * 1.4; if (c.f <= 0 || !inView(c.x, c.z)) { c.r = null; c.out = 0; } }
-    if (!c.r) { c.f = 0; c.x = 1e6; if (i < want) for (let k = 0; k < 5 && !c.r; k++) { const a = Math.random() * TAU, q = rnd(45, 215), x = near.x + Math.cos(a) * q, z = near.z + Math.sin(a) * q, f = k<2 ? LocalRouting.nearest(x,z,26) : roadAt(x,z,26); if (!f || f.r.busLink || !f.r.kind && f.r.c > 4 + (k > 3 ? 1 : 0) || f.r.len < (f.r.kind?12:60) || !f.r.c && !f.r.ramp && (f.s < 60 && hwDead(f.r, 0) || f.s > f.r.len - 60 && hwDead(f.r, 1)) || f.r.bfb && Math.random() < .5 || !trafOK(c.k, x, z, f.r)) continue; const p = f.r.pos(f.s); if (inView(p.x, p.z) && Math.hypot(p.x - near.x, p.z - near.z) < 165 || Math.hypot(p.x - near.x, p.z - near.z) < 26 || Cars.a.some(o => o.r && Math.abs(o.x - p.x) < 9 && Math.abs(o.z - p.z) < 9)) continue; c.r = f.r; c.roomSerial = c.heldBy = 0; c.s = f.s; c.d = oneWay(c.r) || (Math.random() < .5 ? 1 : -1); c.vm = carPace(c.r); c.v = c.vm; c.x = 1e6; c.nw = 1; } if (!c.r) { if (!c.hid) { c.hid = 1; for (const m of Cars.k[c.k]) { m.setMatrixAt(c.j, NOCAR); m.instanceMatrix.needsUpdate = true; } } return; } }
+    if (!c.r) { c.f = 0; c.x = 1e6; if (i < want) for (let k = 0; k < 5 && !c.r; k++) { const a = Math.random() * TAU, q = rnd(30, k<3 ? 112 : 206), x = near.x + Math.cos(a) * q, z = near.z + Math.sin(a) * q, f = k<2 ? LocalRouting.nearest(x,z,26) : roadAt(x,z,26); if (!f || f.r.busLink || !f.r.kind && f.r.c > 4 + (k > 3 ? 1 : 0) || f.r.len < (f.r.kind?12:60) || !f.r.c && !f.r.ramp && (f.s < 60 && hwDead(f.r, 0) || f.s > f.r.len - 60 && hwDead(f.r, 1)) || f.r.bfb && Math.random() < .5 || !trafOK(c.k, x, z, f.r)) continue; const p = f.r.pos(f.s); if (inView(p.x, p.z) && Math.hypot(p.x - near.x, p.z - near.z) < 75 || Math.hypot(p.x - near.x, p.z - near.z) < 26 || Cars.a.some(o => o.r && Math.abs(o.x - p.x) < 9 && Math.abs(o.z - p.z) < 9)) continue; c.r = f.r; c.roomSerial = c.heldBy = 0; c.s = f.s; c.d = oneWay(c.r) || (Math.random() < .5 ? 1 : -1); c.vm = carPace(c.r); c.v = c.vm; c.x = 1e6; c.nw = 1; } if (!c.r) { if (!c.hid) { c.hid = 1; for (const m of Cars.k[c.k]) { m.setMatrixAt(c.j, NOCAR); m.instanceMatrix.needsUpdate = true; } } return; } }
     c.hid = 0; if (c.r.c === 0 && !c.r.ramp && (c.d > 0 ? c.r.len - c.s : c.s) < 48 && hwDead(c.r, c.d > 0 ? 1 : 0)) c.out = 1; /* nobody drives into the barrier where the map stops */ if (c.s < 2 + shutEnd(c.r, 0) && c.d < 0 || c.s > c.r.len - 2 - shutEnd(c.r, 1) && c.d > 0) { if (!carryOn(c, 24, r => r.c < 6)) { if (c.r.w < 5 || c.r.c === 0) { c.s = clamp(c.s, 0, c.r.len); c.out = 1; c.vm = 0; } else { c.d *= -1; c.s = clamp(c.s, 3 + shutEnd(c.r, 0), c.r.len - 3 - shutEnd(c.r, 1)); c.turn = 1.2; } } if (!c.out) c.vm = carPace(c.r); }
     if (c.r.exits && i % 3 === 2 && c.f > .5) for (const X of c.r.exits) if (X.d === c.d && (X.s - c.s) * c.d > 0 && (X.s - c.s) * c.d < c.v * dt * 1.5 + .1 && hash2(i, X.s | 0) > .45) { c.r = X.r; c.d = X.r.ow; c.s = c.d > 0 ? 0 : X.r.len; c.vm = 9; break; }
     if (c.r.c === 0 && !c.r.ramp && (c.mt = (c.mt || 0) - dt) < 0) { c.mt = .7; const t = nearTrack(c.x, c.z, 11); c.md = t && t.d < 9 && Math.abs(LN[t.id].y(t.s) - (c.y || 0)) < 3 ? 1 : 0; } const lane = c.md ? 5.45 + (i % 2) * 1.2 : laneOf(c.r, i), side = oneWay(c.r) ? lane : c.d * lane; let go = c.vm;
     const an = c.a === undefined || c.nw ? c.r.ang(c.s) + (c.d < 0 ? Math.PI : 0) : c.a, fx = Math.sin(an), fz = Math.cos(an), ah = (x, z, w) => { const u = (x - c.x) * fx + (z - c.z) * fz, v = Math.abs((x - c.x) * fz - (z - c.z) * fx); return u > 0 && u < 14 && v < w ? u : 99; };
     if (Math.abs(py - (c.y || 0)) < 3) { const u = ah(P.x, P.z, 1.7); if (u < 99) { go = Math.max(0, (u - 3.8 - c.L6) * 1.6); if (u < 5 + c.L6 && c.v > 1 && Math.random() < dt * 1.6) Snd.play('honk'); } } if (!Game.veh && c.v < 3 && Math.abs(P.x - c.x) < 5 && Math.abs(P.z - c.z) < 5 && Math.abs(py - (c.y || 0)) < 3 && Math.hypot(P.x - c.x, P.z - c.z) < 4.2) { c.wt = (c.wt || 0) + dt; if (c.wt < 7) go = 0; } else if (c.wt) c.wt = Math.max(0, c.wt - dt * .5); /* a driver who stopped for you waits a moment */ for (const o of Cars.a) if (o !== c && o.r && Math.abs((o.y || 0) - (c.y || 0)) < 2.5) { const u = ah(o.x, o.z, 1.5); if (u < 10 + o.L6 + c.L6 && (Math.cos((o.a || 0) - an) > .2 || u < 5 && o.i < c.i)) go = Math.min(go, Math.max(0, (u - 5 - o.L6 - c.L6) * 1.8)); }
+    const light=StreetLights.ahead(c.x,c.z,c.y,an,2.3+c.L6);
+    if(light<20)go=Math.min(go,Math.max(0,(light-3.5)*1.25));
+    for(let reach=3;reach<17;reach+=2)if(streetBusAt(c.x+fx*reach,c.z+fz*reach,c.y,1)){
+      go=Math.min(go,Math.max(0,reach-4.6-c.L6));break;
+    }
     for (const h of Hail.a) if (h.T) for (const q of h.T.cars) { const o = q.root.position; if (Math.abs(o.y - (c.y || 0)) > 3) continue; const L = dim(h.l).L / 2, u = Math.min(ah(o.x, o.z, 2.1), ah(o.x - Math.sin(q.root.rotation.y) * L * .9, o.z - Math.cos(q.root.rotation.y) * L * .9, 2.1), ah(o.x + Math.sin(q.root.rotation.y) * L * .9, o.z + Math.cos(q.root.rotation.y) * L * .9, 2.1)); if (u < 10) go = Math.min(go, Math.max(0, (u - 4.6) * 1.6)); }
     for (const p of Peds.a) if (p.r && p.xg && Math.abs((p.y || 0) - (c.y || 0)) < 2) { const u = ah(p.x, p.z, 1.6); if (u < 10) go = Math.min(go, Math.max(0, (u - 3.4) * 1.6)); }
     if (c.r.c && Math.sin(U.time.value * .35 + c.r.i) > .55) { const p = c.r.pos(clamp(c.s + c.d * 7, 0, c.r.len)), q = roadAt(p.x, p.z, 7, c.r.i); if (q && q.r.c <= 3 && q.r.c && q.d < q.r.w + 1.5 && q.d > q.r.w - 1.5) go = 0; }
@@ -118,13 +129,14 @@ function updateCars(dt, P, py) {
       }
     }else c.blocked=0;
     if (!c.out) c.f = Math.min(1, c.f + dt * 1.1); c.pitch = Math.atan2(ya - yb, 2.7); drawTrafficCar(c);
+    } finally { TrafficKernel?.put(c,i); }
   });
 }
 
 /* ---------------- people on foot ---------------- */
 /* how many people you would really meet on foot: by neighbourhood, time of day and weather */
 const CROWD = { cc: 18, campus: 13, old: 11, fish: 9, south: 9, yunk: 7, west: 6, north: 6, twin: 4, stone: 3, ne: 2, ind: 1, sub: 1, line: 1 };
-const Peds = { v: 12, k: 4, a: [], m: [], say: 0, want: 0, t: 0 };
+const Peds = { v: 12, k: 10, a: [], m: [], say: 0, want: 0, t: 0 };
 function initPeds() {
   MAT.ped = limbMat(); const g1 = new Set(); for (let i = 0; i < Peds.v; i++) { const w = whois({ seed: i * 37 + 11, body: ['m','f','h','f','m','f','m','f','h','f','m','m'][i], skin: SKIN[i * 5 % 7] });
     w.top=['beanie','bun','capb','braids','fro','bob','crop','pony','side','long','short','beanie'][i];
@@ -134,31 +146,33 @@ function initPeds() {
 }
 const YO = ['Yo!', 'Ay, watch it!', 'I’m WALKIN’ here!', 'Yo, my hoagie!', 'What’s ya problem?', 'Real nice.', 'Go Birds!', 'You good?', 'Jawn almost hit me!'];
 /* the number wanted right here, right now */
-function crowdAt(P) { const h = hoodAt(P.x, P.z).k, t = W.day, tm = t > .3 && t < .78 ? 1 : t >= .78 && t < .9 ? .65 : t >= .9 || t < .22 ? .18 : .5; let n = CROWD[h] === undefined ? 5 : CROWD[h]; if (isPark(P.x, P.z)) n = Math.min(n, 4); const q = roadAt(P.x, P.z, 40); if (q && q.r.shop && n > 2) n *= 1.25; if (!q || q.r.c === 0) n = Math.min(n, 1); if (ENTS.some(e => Math.abs(e.x - P.x) < 70 && Math.abs(e.z - P.z) < 70)) n += n < 3 ? 1.5 : 3; if (PLACES.some(p => p.h && p.dist < 70)) n += 2; return Math.min(Peds.a.length, Math.round(n * (1+1.05*Flow.density(P).walk) * tm * (1 - .45 * (W.wetT || 0)))); }
+function crowdAt(P) { const h = hoodAt(P.x, P.z).k, t = W.day, tm = t > .3 && t < .78 ? 1 : t >= .78 && t < .9 ? .65 : t >= .9 || t < .22 ? .18 : .5; let n = CROWD[h] === undefined ? 5 : CROWD[h]; if (isPark(P.x, P.z)) n = Math.min(n, 4); const q = roadAt(P.x, P.z, 40); if (q && q.r.shop && n > 2) n *= 1.25; if (!q || q.r.c === 0) n = Math.min(n, 1); if (ENTS.some(e => Math.abs(e.x - P.x) < 70 && Math.abs(e.z - P.z) < 70)) n += n < 3 ? 1.5 : 3; if (PLACES.some(p => p.h && p.dist < 70)) n += 2; return Math.min(Peds.a.length, Math.round((n + (isPark(P.x,P.z)?12:94)*Math.pow(Flow.density(P).walk,1.4)) * tm * (1 - .45 * (W.wetT || 0)))); }
 function updatePeds(dt, P, vehV) {
   if ((Peds.t -= dt) < 0) { Peds.t = 1; Peds.want = crowdAt(P); } let live = 0; for (const p of Peds.a) if (p.r && !p.out) live++; let births = 0;
   for (const p of Peds.a) {
     if (p.rag) continue; /* knocked over: the body in sandbox.js has them */
+    if (p.trip && p.r && Transfers.move(p,dt)) continue;
     if (!p.r) {
-      if (live >= Peds.want || births > 1) continue; births++; for (let k = 0; k < 4 && !p.r; k++) { const a = Math.random() * TAU, q = rnd(p.x > 9e5 && !Peds.seen ? 10 : 24, 78), f = LocalRouting.nearest(P.x + Math.cos(a) * q, P.z + Math.sin(a) * q, 20,true); if (!f || !f.r.c || f.r.bfb || f.r.xt || f.r.len < 16) continue; const sd = Math.random() < .5 ? 1 : -1, o = f.r.kind?.32:rnd(.7, 1.9), c = f.r.pos(f.s, sd * (f.r.kind==="walk"?.26:f.r.w + o)), d = Math.hypot(c.x - P.x, c.z - P.z); const road=f.r, station=f.s;
+      if (live >= Peds.want || births > 3) continue; births++; for (let k = 0; k < 4 && !p.r; k++) { const a = Math.random() * TAU, q = rnd(p.x > 9e5 && !Peds.seen ? 10 : 24, 78), f = LocalRouting.nearest(P.x + Math.cos(a) * q, P.z + Math.sin(a) * q, 20,true); if (!f || !f.r.c || f.r.bfb || f.r.xt || f.r.len < 16) continue; const sd = Math.random() < .5 ? 1 : -1, o = f.r.kind?.32:rnd(.7, 1.9), c = f.r.pos(f.s, sd * (f.r.kind==="walk"?.26:f.r.w + o)), d = Math.hypot(c.x - P.x, c.z - P.z); const road=f.r, station=f.s;
       const cross=walkRoad(c.x,c.z,road.i);
-      if (cross && cross.d<cross.r.w+.35 || isWater(c.x, c.z) || inView(c.x, c.z) && d < 62 || d < 9 || solidAt(c.x, c.z, .3) || cutAt(c.x, c.z, .4)) continue; const h = hoodAt(c.x, c.z).k; if (CROWD[h] < 2 && Math.random() < .6) continue; Object.assign(p, { spawnId: (p.spawnId || 0) + 1, hp:undefined, bl:0, joining:false, r: road, s: station, sd, o, d: Math.random() < .5 ? 1 : -1, sp: rnd(1.05, 1.65), st: Math.random() < .14 ? 9e9 : 0, fl: 0, x: c.x, z: c.z, y: roadY(c.x, c.z, road, station), f: 0, out: 0, a: 0, ck: 0, xg: 0, age: 0 }); p.a = p.r.ang(p.s) + (p.d < 0 ? Math.PI : 0); live++; } if (!p.r) continue;
+      if (cross && cross.d<cross.r.w+.35 || isWater(c.x, c.z) || inView(c.x, c.z) && d < 34 || d < 9 || walkerBlocked(c.x,c.z,terr(c.x,c.z)) || solidAt(c.x, c.z, .3) || cutAt(c.x, c.z, .4)) continue; const h = hoodAt(c.x, c.z).k; if (CROWD[h] < 2 && Math.random() < .6) continue; Object.assign(p, { spawnId: (p.spawnId || 0) + 1, hp:undefined, bl:0, joining:false, r: road, s: station, sd, o, d: Math.random() < .5 ? 1 : -1, sp: rnd(1.05, 1.65), st: Math.random() < .14 ? 9e9 : 0, fl: 0, x: c.x, z: c.z, y: roadY(c.x, c.z, road, station), f: 0, out: 0, a: 0, ck: 0, xg: 0, age: 0 }); p.a = p.r.ang(p.s) + (p.d < 0 ? Math.PI : 0); live++; } if (!p.r) continue;
     }
-    const d = Math.hypot(p.x - P.x, p.z - P.z); p.age += dt; if (d > 88 || live > Peds.want + 1 && (d > 60 || !inView(p.x, p.z) && d > 16)) { if (!p.out) { p.out = 1; live--; } } if (p.out) { p.f -= dt * 1.1; if (p.f <= 0 || !inView(p.x, p.z) && d > 14) { hidePed(p); continue; } } else p.f = Math.min(1, p.f + dt * .9);
+    const d = Math.hypot(p.x - P.x, p.z - P.z); p.age += dt; if (d > 88 || !p.alighted && live > Peds.want + 1 && (d > 60 || !inView(p.x, p.z) && d > 16)) { if (!p.out) { p.out = 1; live--; } } if (p.out) { p.f -= dt * 1.1; if (p.f <= 0 || !inView(p.x, p.z) && d > 14) { hidePed(p); continue; } } else p.f = Math.min(1, p.f + dt * .9);
     let sp = p.st ? 0 : p.sp; if (d < 2.4 && vehV > 3 && !p.fl) { p.fl = 1.6; Peds.say = Math.random() < .6 ? pick(YO) : 0; } if (p.fl > 0) { p.fl -= dt; sp = 4; p.o = damp(p.o, 2.2, 4, dt); }
     if (!p.joining) {
       p.s += p.d * sp * dt;
       if (p.s < .8 && p.d < 0 || p.s > p.r.len-.8 && p.d > 0) walkTurn(p);
     }
-    const q=walkTarget(p);
-    if (p.joining && Math.hypot(q.x-p.x,q.z-p.z)<.15) p.joining=false;
-    if ((p.ck -= dt) < 0) { p.ck = .4; const o = cutAt(q.x, q.z, .3), t = o || p.r.K ? null : nearTrack(q.x, q.z, 5), a = o ? Math.atan2(o.ex, o.ez) : t ? t.a : 0; if (isWater(q.x, q.z) && !p.r.lifted(clamp(p.s, 0, p.r.len)) || (o && o.r !== p.r || t && t.y < 3 && t.d < 4.4) && (tight(p.r, o) /* the pavement stops here */ || Math.abs(Math.cos(p.r.ang(clamp(p.s, 0, p.r.len)) - a)) > .6)) { if (p.age < .5) { hidePed(p); continue; } p.d *= -1; p.s = clamp(p.s + p.d * 3, 0, p.r.len); if (p.bl) p.out = 1; p.bl = 1; } else p.bl = 0; const x = walkRoad(p.x,p.z); p.xg = x && x.d < x.r.w - .3; }
-    { const dx = q.x - P.x, dz = q.z - P.z, e = Math.hypot(dx, dz); if (e < 1.15 && vehV < 1) { const k = (1.15 - e) / (e || 1); const x=q.x+dx*k,z=q.z+dz*k, curb=walkRoad(x,z);
+    const target=walkTarget(p), q=clearWalk(p,target,dt*sp*1.5);
+    if(q!==target && !p.joining)p.s=clamp(p.s-p.d*sp*dt,0,p.r.len);
+    if (q===target && p.joining && Math.hypot(q.x-p.x,q.z-p.z)<.15) p.joining=false;
+    if ((p.ck -= dt) < 0) { p.ck = .4; const o = cutAt(q.x, q.z, .3), t = o || p.r.K ? null : nearTrack(q.x, q.z, 5), a = o ? Math.atan2(o.ex, o.ez) : t ? t.a : 0; if (isWater(q.x, q.z) && !p.r.lifted(clamp(p.s, 0, p.r.len)) || (o && o.r !== p.r || t && t.y < 3 && t.d < 4.4) && (tight(p.r, o) /* the pavement stops here */ || Math.abs(Math.cos(p.r.ang(clamp(p.s, 0, p.r.len)) - a)) > .6)) { if (p.age < .5) { hidePed(p); continue; } p.d *= -1; p.s = clamp(p.s + p.d * 3, 0, p.r.len); if (p.bl && !p.alighted) p.out = 1; p.bl = 1; } else p.bl = 0; const x = walkRoad(p.x,p.z); p.xg = x && x.d < x.r.w - .3; }
+    { const dx = q.x - P.x, dz = q.z - P.z, e = Math.hypot(dx, dz); if (e < 1.15 && vehV < 1 && q!==p) { const k = (1.15 - e) / (e || 1); const x=q.x+dx*k,z=q.z+dz*k, curb=walkRoad(x,z);
       if ((!curb || curb.d>curb.r.w+.22) && !solidAt(x,z,.3)) {q.x=x; q.z=z;}
       if (!p.st) p.o = clamp(p.o + (p.o > 1.2 ? 1 : -1) * dt * 2, .5, 2.1); } }
-    if(p.r.kind && solidAt(q.x,q.z,.23)) {
+    if(q!==p && p.r.kind && solidAt(q.x,q.z,.23)) {
       p.joining=false; p.d*=-1; p.s=clamp(p.s+p.d*.65,0,p.r.len);
-      if(p.bl) p.out=1;
+      if(p.bl && !p.alighted) p.out=1;
       p.bl=1;
       continue;
     }
@@ -176,5 +190,5 @@ function showStreetPools() {
 }
 /* a pool with nobody in it, or only people and cars behind you and too far off to throw a shadow into view, should not be drawn at all */
 const anyLive = m => { const a = m.instanceMatrix.array; for (let i = 5; i < a.length; i += 16) if (a[i] && inView(a[i + 7], a[i + 9], 38)) return true; return false; };
-function hidePed(p) { p.r = null; p.x = 1e6; p.out = 0; p.f = 0; p.h = -1; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } }
+function hidePed(p) { p.trip=null; p.alighted=false; p.r = null; p.x = 1e6; p.out = 0; p.f = 0; p.h = -1; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } }
 

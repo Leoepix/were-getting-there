@@ -117,7 +117,7 @@ const Hail = {
      a driver who waits for the bus that waits for them drives off, a blocked vehicle retries from the queue,
      and past something that never moves it squeezes by. Where a jam has shut the street it turns back after a while and the next line gets its turn. */
   go(h, by, dt) {
-    const T = h.T; if (busAdvance(T, by)) { T.held = 0; return; } const q = T.by; T.held = (T.held || 0) + dt; if (T.held < 1.5) return;
+    const T = h.T; if (typeof StreetLights!=='undefined' && Math.abs(by)>0 && StreetLights.stop(T,by)) { T.v=0; return; } if (busAdvance(T, by)) { T.held = 0; return; } const q = T.by; if(q.player)return; T.held = (T.held || 0) + dt; if (T.held < 1.5) return;
     if (h.ph === 'in' && !q.bus && !q.car && Math.abs(h.s - T.s) < 3) { h.s = T.s; return; } if (T.held < 3) return;
     if (q.car) { if (q.car.v < .3 && !q.car.heldBy && !q.car.hold) q.car.out = 1; } else if (!q.bus) T.sure = 1; else if (q.bus.held > 3 && q.bus.by?.bus === T) {
       // Only one service yields. Never grant permission to drive through a bus.
@@ -131,13 +131,13 @@ const Hail = {
   update(dt) {
     const P = Game.P, key = Game.save.items.key ? .5 : 1; this.t -= dt;
     if (this.t < 0) {
-      this.t = .4; const by = q => Math.abs(q.x - P.x) <= 30 && Math.abs(q.z - P.z) <= 30;
+      this.t = .4; const by = q => Math.abs(q.x - P.x) <= 47 && Math.abs(q.z - P.z) <= 47;
       for (const s of nearbyStops(P.x, P.z, 90, 'curb')) for (const d of [1, -1]) if (s.line.st[s.i + d] && (by(s) || by(this.pole(s, d))) && !this.a.some(h => h.st === s && h.d === d)) this.a.push(this.entry(s, d, { t: rnd(2.5, 7) * (d > 0 ? 1 : 1.5) * key }));
-      this.a = this.a.filter(h => { const far = this.far(h.st, h.d) > (h.T ? 120 : 48); if (far && h.T) Game.kill(h.T); return !far; }); this.board();
+      this.a = this.a.filter(h => { const far = this.far(h.st, h.d) > (h.T ? 140 : 72); if (far && h.T) Game.kill(h.T); return !far; }); this.board();
     }
     let nx = null, nv = -1e9; for (const h of this.a) { h.t -= dt; if (h.ph !== 'wait') continue; if (h.eta > 0) h.eta -= dt; if (h.t > 0) continue; h.w += dt; if (h.rest > 0) { h.rest -= dt; continue; } const berth = this.berth(h); if (berth === null) continue; h.s = berth; const v = this.turn(h); if (v > nv) { nv = v; nx = h; } }
     if (nx && this.busy() < (this.led(nx) ? 4 : 3)) {
-      const h = nx, l = h.l, from = [95, 110, 80, 125, 65, 50].map(u => clamp(h.s - h.d * u, 0, l.len)), free = from.filter(u => busClear(l, u, h.d, null)), sure = (h.no || 0) > 2;
+      const h = nx, l = h.l, from = [95, 110, 80, 125, 65, 50, 36, 22, 12, 5, 0].map(u => clamp(h.s - h.d * u, 0, l.len)), free = from.filter(u => busClear(l, u, h.d, null)), sure = (h.no || 0) > 2;
       /* it sets off where nothing fixed stands between it and the stop, if there is such a place */ const open = u => { for (let s = u; (h.s - s) * h.d > 14; s += h.d * 3) { const b = busBlock(l, s, h.d, null); if (b && !b.car && !b.bus) return false; } return true; }, start = sure ? from.find(u => busClear(l,u,h.d,{sure:true})) : free.find(open) ?? free[0];
       if (start === undefined) { h.rest = 2; h.no = (h.no || 0) + 1; }
       else { const T = makeTrain(l, h.d, true); T.side = 1; T.sure = sure; T.s = railLeadS(l,h.d,start); T.v = 11; h.T = T; h.ph = 'in'; h.w = h.no = 0; h.n++; if (typeof Flow === 'undefined' || !Flow.exchange(T,h.st,true)) fillRiders(T,5); ledText(T.car.parts, `${l.id} ${h.d > 0 ? l.ends[1] : l.ends[0]}`); setDoors(T, 0); placeTrain(T); const p = panel(signTex(`${l.id}  ${h.d > 0 ? l.ends[1] : l.ends[0]}`, { bg: '#0d0906', ink: '#ff9a2e', w: 512, h: 72 }), 2.3, .33, 1.3); p.position.set(0, 2.16, -dim(l).L / 2 - .06); p.rotation.y = Math.PI; T.car.root.add(p); }

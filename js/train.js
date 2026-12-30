@@ -141,6 +141,8 @@ function busBlock(l,s,dir,self){
   for(let i=0;i<=N;i++){const t=-L+1+i*(2*L-2)/N;
     const x=p.x+sn*t,z=p.z+cs*t;
     for(const y of [fy+.85,fy+2.25])if(self&&self.sure?busParked(x,z,y):collide({x,z,y},1.3))return {};
+    if(typeof Game!=='undefined' && Game.veh && Game.veh.T!==self &&
+       other(x,z,fy,Game.P.x,Game.P.z,Game.P.y,Game.veh.h,Game.veh.T?1.42:.96,Game.veh.L))return {player:true};
     for(const c of Cars.a)if(c.r&&c.f>.2&&other(x,z,fy,c.x,c.z,c.y,c.a,.95,2.35+(c.L6||0)))return {car:c};
   }
   return null;
