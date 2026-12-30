@@ -18,6 +18,12 @@ python3 -m http.server 8123
 
 Progress is saved in your browser, so it doesn't move with the folder.
 
+## Losing the police
+
+Check the minimap or open the passport map. Triangles mark patrol SUVs and dots mark officers. Gold cones show where they’re looking. Red means they see you. Break sight around a corner or behind a parked car. Police search your last reported position while the heat timer counts down. A new sighting or crime resets the timer.
+
+Officers warn you before attempting a Taser. Move sideways when you hear the warning. A hit slows you briefly. Staying stopped within reach of an officer for three seconds can lead to arrest. At two or more stars, a Taser attempt and a final warning can lead to gunfire.
+
 ## New controls and activities
 
 | Action | How to use it |
