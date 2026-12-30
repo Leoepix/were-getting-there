@@ -10,7 +10,7 @@ Two parks are in: Rittenhouse Square in full, and a trial stretch of the Wissahi
 | map/parks/rittenhouse.bin | From raw/blender/park_pack.py |
 | map/parks/wissahickon.bin | From raw/parks/wissahickon.py |
 | map/parks/trees.bin, leaves.png | From raw/blender/tree_pack.py |
-| raw/rig/parks.cjs | Walks both parks, checks solids, build time and clean-up |
+| raw/rig/parks.cjs | Walks both parks, checks solids, bare ground at the seams of Forbidden Drive, build time and clean-up |
 
 ## Hooks in shared files
 
@@ -34,6 +34,6 @@ Keep these when merging:
 ## Known
 
 - Only the park pieces listed above are drawn. Ground colour under the trees comes from the ground work.
-- Seven spots in 2.8 km of tested side trails stop the player, for example (-4740,-11716) and (-4097,-10403).
+- Two spots in 2.5 km of tested side trails stop the player: (-4628,-11295) and (-4097,-10403). Not every trail was walked.
 - The creek can be walked on. Horses, people and leaves on the ground are not in.
 - Speed was measured on a software renderer only.

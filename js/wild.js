@@ -185,6 +185,16 @@ const Wild=(()=>{
  }
 
  /* ---------- building and dropping a tile ---------- */
+ /* Every piece that reaches into a tile, its neighbours' included. Flat surfaces
+    are cut at the tile's edge, so each tile draws its own side of a crossing. */
+ function reach(map,i,j,m=4){
+  const out=[],x=i*128,z=j*128;
+  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const s of map.get(key(i+a,j+b))||[]){
+   const p=s.p[s.i-1],q=s.p[s.i];
+   if(Math.max(p[0],q[0])>x-m&&Math.min(p[0],q[0])<x+128+m&&Math.max(p[1],q[1])>z-m&&Math.min(p[1],q[1])<z+128+m)out.push(s)
+  }
+  return out
+ }
  function* open(c){
   const g=c.group=new T.Group();g.name='Wissahickon';W.city.add(g);
   const k=key(c.i,c.j),x0=c.i*128,z0=c.j*128,own=(x,z)=>x>=x0&&x<x0+128&&z>=z0&&z<z0+128;
@@ -194,7 +204,8 @@ const Wild=(()=>{
   yield;
   // the drive and paved paths lie on the ground like the streets do
   const road=new RoadSurface.Drape(x0,z0,ground),done=new Set();
-  for(const s of c.trails)if(s.k===0||s.k===4){const n=s.k===0?s.w:s.w;for(const [i,e] of [[s.i-1,0],[s.i,1]]);
+  const paths=reach(segs.trail,c.i,c.j);
+  for(const s of paths)if(s.k===0||s.k===4){const n=s.k===0?s.w:s.w;for(const [i,e] of [[s.i-1,0],[s.i,1]]);
    const a=s.p[s.i-1],b=s.p[s.i],m=normal(s.p,s.i-1),q=normal(s.p,s.i),h=n/2,E=(p,o,t)=>[p[0]+o[0]*t,p[1]+o[1]*t];
    if(s.k===0){road.pass=0;road.convex([E(a,m,-h-.5),E(a,m,h+.5),E(b,q,h+.5),E(b,q,-h-.5)],'#7f765f')}
    road.pass=1;road.convex([E(a,m,-h),E(a,m,h),E(b,q,h),E(b,q,-h)],s.k===0?GRAVEL:PAVED);
@@ -208,11 +219,11 @@ const Wild=(()=>{
   }
   for(const poly of D.pool)if(lap(poly[0])){c.pool=1e9;for(const [x,z] of poly[0])c.pool=Math.min(c.pool,ground(x,z));c.pool+=.35;still.polygon(poly.map(r=>{const m=r.reduce((a,p)=>[a[0]+p[0]/r.length,a[1]+p[1]/r.length],[0,0]);return r.map(p=>[m[0]+(p[0]-m[0])*1.35,m[1]+(p[1]-m[1])*1.35])}),'#33584d')}
   const brook=new RoadSurface.Drape(x0,z0,(x,z)=>level(x,z,1.6));
-  for(const s of c.streams){const a=s.p[s.i-1],b=s.p[s.i],m=normal(s.p,s.i-1),q=normal(s.p,s.i),h=.8;brook.convex([[a[0]-m[0]*h,a[1]-m[1]*h],[a[0]+m[0]*h,a[1]+m[1]*h],[b[0]+q[0]*h,b[1]+q[1]*h],[b[0]-q[0]*h,b[1]-q[1]*h]],'#4d6f62')}
+  for(const s of reach(segs.stream,c.i,c.j)){const a=s.p[s.i-1],b=s.p[s.i],m=normal(s.p,s.i-1),q=normal(s.p,s.i),h=.8;brook.convex([[a[0]-m[0]*h,a[1]-m[1]*h],[a[0]+m[0]*h,a[1]+m[1]*h],[b[0]+q[0]*h,b[1]+q[1]*h],[b[0]-q[0]*h,b[1]-q[1]*h]],'#4d6f62')}
   for(const [d,name] of [[wet,'Wissahickon Creek'],[still,"Devil's Pool"],[brook,'Stream']]){const n=g.children.length;d.build(g,name);for(const m of g.children.slice(n)){m.material=Parks.mats.water;m.renderOrder=.2}}
   yield;
   // trails, rocks and what stands beside them
-  c.grid=new Map();for(const s of c.trails)if(s.k!==0&&s.k!==4){const [x,z]=s.p[s.i];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const q=(Math.floor(x/6)+a)*4096+Math.floor(z/6)+b;let l=c.grid.get(q);if(!l)c.grid.set(q,l=[]);l.push(s)}}
+  c.grid=new Map();for(const s of paths)if(s.k!==0&&s.k!==4){const [x,z]=s.p[s.i];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const q=(Math.floor(x/6)+a)*4096+Math.floor(z/6)+b;let l=c.grid.get(q);if(!l)c.grid.set(q,l=[]);l.push(s)}}
   const far=new Mason.Builder();trails(c,far);yield;places(c,far);yield;
   const small=new Mason.Builder();things(c,small);yield;rocks(c,small);yield;
   if(far.p.length)g.add(yield* far.slowMesh('Trails'));

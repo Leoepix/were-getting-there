@@ -27,6 +27,15 @@ const ways=park.lines.filter(d=>['footway','path'].includes(d.k)).map(d=>d.p);
    const T=Wild.data.trails,D=T.filter(t=>t[1]===0).map(t=>t[2]);
    out.drive={metres:0,stuck:0};
    for(const l of D){await come(...l[0]);for(let i=0;i<l.length;i++){if(i%12===0){await Geography.near(P.x,P.z);for(let k=0;k<60;k++)Parks.update(P,true);Rebuild.streamTest(P)}const w=walk([l[i]]);out.drive.metres+=w.metres;out.drive.stuck+=w.stuck}}
+   // bare ground on the drive: look straight down at three points across it
+   out.gaps={looked:0,bare:0,at:[]};
+   { const ray=new T3.Raycaster(),down=new T3.Vector3(0,-1,0),step=(a,b)=>{const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.8));return Array.from({length:n},(_,k)=>[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,-(b[1]-a[1]),b[0]-a[0]])};
+    for(const l of D){let here='';for(let i=1;i<l.length;i++)for(const [x,z,u,v] of step(l[i-1],l[i])){
+     const edge=Math.min(...[x,z].map(q=>{const m=((q%128)+128)%128;return Math.min(m,128-m)}));if(edge>4||x<-5375||x>-3713||z<-12031||z>-10241)continue; // the seams between tiles
+     const k=Math.round(x/128)+'_'+Math.round(z/128);if(k!==here){here=k;await come(x,z)}
+     const road=[];W.scene.traverse(o=>{if(o.isMesh&&o.name.startsWith('Forbidden Drive'))road.push(o)});const h=Math.hypot(u,v)||1;
+     for(const o of [-1,0,1]){const a=x+u/h*o,b=z+v/h*o;ray.set(new T3.Vector3(a,Rebuild.surface(a,b)+3,b),down);out.gaps.looked++;if(!ray.intersectObjects(road,false).length){out.gaps.bare++;if(out.gaps.at.length<8)out.gaps.at.push([+a.toFixed(1),+b.toFixed(1)])}}
+    }}}
    out.trails={metres:0,stuck:0,at:[]};let n=0;
    for(const t of T){if(t[1]!==1||t[2].length<6||n++%5)continue;const l=t[2];await come(...l[0]);for(const q of l){const w=walk([q]);out.trails.metres+=w.metres;out.trails.stuck+=w.stuck;if(w.stuck&&out.trails.at.length<12)out.trails.at.push(q)}if(out.trails.metres>2500)break}
    out.pool=await come(-4316,-10950);out.pool.cost=cost(-.15);
@@ -34,6 +43,6 @@ const ways=park.lines.filter(d=>['footway','path'].includes(d.k)).map(d=>d.p);
    const cols=()=>new Set([...COL.values()].flat().filter(o=>o.tag==='park')).size;out.colliders=cols();await come(1000,300);for(let k=0;k<50;k++)Parks.update(P,false);out.after={colliders:cols(),woods:Parks.woods.size,chunks:Wild.chunks.size};
    return out},ways);
   console.log(JSON.stringify(r,null,1),errors);
-  assert.equal(errors.length,0);assert(r.tree<-.3,'a tree must be solid');assert.equal(r.rittenhouse.walk.stuck,0);assert(r.drive.stuck<=2,'the drive is blocked');assert(r.trails.stuck/r.trails.metres<.01,'trails are blocked');assert.equal(r.after.colliders,0);assert(r.worst<40,'a slice took too long')
+  assert.equal(errors.length,0);assert(r.tree<-.3,'a tree must be solid');assert.equal(r.rittenhouse.walk.stuck,0);assert(r.drive.stuck<=2,'the drive is blocked');assert(r.gaps.looked>50);assert.equal(r.gaps.bare,0,'ground shows through the drive');assert(r.trails.stuck/r.trails.metres<.01,'trails are blocked');assert.equal(r.after.colliders,0);assert(r.worst<40,'a slice took too long')
  }finally{await b.close()}
 })().catch(e=>{console.error(e.message);process.exitCode=1});
