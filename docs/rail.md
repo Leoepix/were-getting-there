@@ -25,3 +25,9 @@ Rules that were learned the hard way:
 - The clip scan reports 49 of 50,682 places: low road bridges over trolley streets, small humps of street or land, and a few station edges.
 - A few second exits of stations end a step too high for the walking test.
 - 30th Street: the El and the trolleys share one level under the railroad's lower tracks. All depths there are estimates that keep them clear of each other.
+
+## 30th Street, lower level
+
+No SEPTA service uses Amtrak's tracks, so `map/rails.bin` leaves them out. `amtrak()` in js/west.js draws them from the city's rail lines between z -760 and -60, only where js/rails.js has no track of its own, and `station()` adds the five island platforms. `?start=yard` stands there.
+
+Six second exits that ended in a bank, against a raised platform end or in a cut-off landing are listed in `SHUT` in raw/rebuild/railpack.py and left out. Every platform still has another way to the street.

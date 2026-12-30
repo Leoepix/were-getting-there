@@ -5,15 +5,18 @@ const West=(()=>{
  const across=(x,z)=>z+450-.165*(x+1500);
  const inside=(x,z)=>Math.abs(axis(x,z))<51&&z>-555&&z<-178;
  const byTile=new Map(),ends=new Map(),beds=new Map(),counts={upper:0,lower:0,links:0};
+ const islands=[-1603.5,-1588,-1572.6,-1557.9,-1538.45];
  const deck=16.62,bed=4.56,concourse=11.25;
  // Only replace the station footprint and its small attached enclosure.
  // The adjoining office tower and post office keep their surveyed shells.
  const omit=(x,z)=>Math.hypot(x+1563.15,z+389.95)<3||Math.hypot(x+1589.1,z+501.5)<2;
  function floor(x,z,cur){
   const road=StationRoads.floor(x,z,cur);if(road!==null)return road;
-  // Platforms belong to Stations: this is only the track floor of the lower level.
+  // The railroad's own level has no station of ours: Amtrak's platforms stand
+  // here. SEPTA's upper platforms belong to Stations.
   if(!inside(x,z)||!(cur>2&&cur<8))return null;
-  return bed-.14
+  const local=x+.17*(z+350);
+  return z>=-517&&z<=-217&&islands.some(a=>Math.abs(local-a)<1.65)?5.325:bed-.14
  }
  function prepare(){
   StationRoads.prepare();
@@ -110,7 +113,26 @@ const West=(()=>{
  function draw(t,G){
   StationRoads.draw(t,G);
   if(t.i===-13&&t.j===-3)station(t,G);
-  if(t.i===-11&&t.j===-4)riverRail(G)
+  if(t.i===-11&&t.j===-4)riverRail(G);
+  amtrak(t,G)
+ }
+ /** Track of the lower level that no service of ours runs on. */
+ function amtrak(t,G){
+  const g=new GB(),taken=p=>{const q=Rails.seek(p[0],p[2],p[1]);return q&&Math.abs(q.a[1]-p[1])<2.5};
+  for(const [A,B,level] of byTile.get(tkey(t.i,t.j))||[]){
+   if(level||taken(A)||taken(B)||Math.abs(axis(A[0],A[2]))>75||A[2]< -760||A[2]>-60)continue;
+   const [p,q]=[A,B],dx=q[0]-p[0],dz=q[2]-p[2],len=Math.hypot(dx,dz);if(len<.01)continue;
+   const point=(a,o,h)=>[a[0]-dz*o/len,a[1]+h,a[2]+dx*o/len];
+   const strip=(u,v,h,col)=>g.quad(point(p,u,h),point(p,v,h),point(q,v,h),point(q,u,h),col);
+   strip(-1.78,1.78,-.13,'#615c57');
+   {
+    const at=(t,o,h)=>point([lerp(p[0],q[0],t),lerp(p[1],q[1],t),lerp(p[2],q[2],t)],o,h),n=Math.max(1,Math.round(len/.65));
+    for(let j=0;j<n;j++){const a=j/n,b=(j+.36)/n;g.quad(at(a,-1.24,-.08),at(a,1.24,-.08),at(b,1.24,-.08),at(b,-1.24,-.08),'#423939')}
+    if(inside(p[0],p[2]))strip(-.025,.025,5.08,'#29292c')
+   }
+   for(const o of [-.7175,.7175])strip(o-.055,o+.055,.02,'#ddd9cf')
+  }
+  if(g.p.length){const m=g.mesh(MAT.vc,false);m.name='Surveyed yard track';G.add(m)}
  }
  // Six surveyed upper tracks converge on four approaches over the river.
  // Support the whole fan on one slab following the two outer alignments.
@@ -190,6 +212,33 @@ const West=(()=>{
     solid(x+side*50,z,1,20.4,4,10.5)
    }
   }
+  // Platform axes derived from the five paired NEC tracks at z=-350.
+  for(let x of islands){
+   for(let j=0;j<12;j++){
+    const z=-505+j*25,u=x-.17*(z+350);
+    box(u,4.8,z,3.35,1.05,25.5,'#aea89e');
+    for(let side of [-1,1])box(u+side*1.5,5.34,z,.21,.03,25.5,'#efb63a');
+    solid(u,z,.46,.46,5.25,10.5);box(u,7.84,z,.46,5.1,.46,steel);box(u,9.94,z,.23,.12,14,lamp,-.168,1.6)
+   }
+  }
+  // Signal cabinets, track numbers and extinguisher bands on the columns.
+  const signs=new T3.Group();
+  for(let i=0;i<islands.length;i++)for(let j=0;j<5;j++){
+   const z=-492+j*58,x=islands[i]-.17*(z+350);
+   box(x,9.04,z,1.86,.63,.18,'#17304b');
+   box(x,8.7,z,1.86,.07,.18,'#e69e39');
+   const tex=canvasTex(256,80,c=>{
+    c.fillStyle='#15324e';c.fillRect(0,0,256,80);c.fillStyle='#ffffff';
+    c.font='bold 48px sans-serif';c.textAlign='center';c.fillText((10-i*2)+'   |   '+(9-i*2),128,57)
+   });
+   const material=new T3.MeshBasicMaterial({map:tex});material.userData.own=true;
+   for(const dir of [-1,1]){
+    const m=new T3.Mesh(new T3.PlaneGeometry(1.82,.58),material);
+    m.position.set(x+.018*dir,9.04,z+.11*dir);m.rotation.y=-.168+(dir===1?0:Math.PI);signs.add(m)
+   }
+   box(x,6.5,z,.48,.19,.48,'#b44d3c')
+  }
+  G.add(signs);
   const m=g.mesh(MAT.vc,false);m.name='30th Street • concourse & train shed';G.add(m)
  }
  return {prepare,grade,draw,omit,floor,counts,byTile}
