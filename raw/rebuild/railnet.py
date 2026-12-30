@@ -171,8 +171,8 @@ def main(scratch):
     elif m=='T' and c<17 and any(abs(3*np.flatnonzero(dark)[e]-s)<78 and isl and -1900<p[u][0]<-1600 for s,isl in elst):U[u]=min(U[u],ecy[e])   # 30th Street: one level, the El in the middle
     elif m=='T' and c<9.8 and any(abs(3*np.flatnonzero(dark)[e]-s)<58 and not isl for s,isl in elst):U[u]=min(U[u],ecy[e]-4.4)
   if q=='S':
-   # Where the railroad lies in an open cut the street above says nothing: the subway passes under the tracks.
-   R=net['R'];w=np.flatnonzero(R['use']&~R['under']);t=cKDTree(R['p'][w]);c=0
+   # Where the railroad lies in a cut or a short underpass the street above says nothing: the subway passes under the tracks.
+   R=net['R'];w=np.flatnonzero(R['use']&~R['k']);t=cKDTree(R['p'][w]);c=0
    for u,hs in zip(idx,t.query_ball_point(p[idx],6)):
     if hs and (h:=R['final'][w[hs]].min()-PASS)<U[u]:U[u]=h;c+=1
    print(m,'under open railroad',c)
