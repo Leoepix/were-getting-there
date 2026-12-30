@@ -28,4 +28,4 @@ While the player is deep in the tunnel the city above is not drawn.
     python -m http.server 8172 --bind 127.0.0.1
     node raw/rig/metro.cjs
 
-metro.cjs walks every street stair to its platform and back, checks a full timetable for jumps and close trains, then rides from 8th to 2nd Street. PART=0/3, 1/3 and 2/3 run it in three parallel parts. `?start=el15`, `el46` and `el5` open on a platform.
+metro.cjs walks every street stair to its platform and back, checks a full timetable for jumps and close trains, then rides from 8th to 2nd Street. PART=0/3, 1/3 and 2/3 run it in three parallel parts. `?start=el15`, `el46`, `el5` and `el63` open on a platform.

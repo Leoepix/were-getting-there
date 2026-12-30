@@ -260,7 +260,7 @@ const Rebuild=(()=>{
  async function boot(){
   $('lmsg').textContent='Loading Philadelphia';
   await Promise.all([Survey.load(),Metro.load()]);Survey.enable();
-  for(const [label,o,yaw] of [['El · 15th St',20,1.41],['El · 46th St',-20,1.41],['El · 5th St',20,1.41]]){
+  for(const [label,o,yaw] of [['El · 15th St',20,1.41],['El · 46th St',-20,1.41],['El · 5th St',20,1.41],['El · 63rd St',-20,-1.96]]){
    const at=Metro.spot(Metro.stations.findIndex(s=>s.name.startsWith(label.slice(5))),null,o);starts.push([label,at[0],at[2],0,yaw,at[1]])
   }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
@@ -291,7 +291,7 @@ const Rebuild=(()=>{
   canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
   canvas.onpointermove=e=>{if(e.buttons){const v=flight||P;v.yaw-=e.movementX*.004;v.pitch=clamp(v.pitch-e.movementY*.004,-1.56,1.56)}};
   const params=new URLSearchParams(location.search);
-  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','el15','el46','el5'].indexOf(params.get('start'))));
+  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','el15','el46','el5','el63'].indexOf(params.get('start'))));
   // Reopen each reported camera angle without relocating the player's feet.
   const views={
    parkway:[-693,65,-754,-768,-737],winter:[-927,110,-809,-930,-770],
