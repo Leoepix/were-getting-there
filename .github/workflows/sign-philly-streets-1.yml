@@ -1,0 +1,40 @@
+name: Sign existing Philly Streets 1 downloads
+on:
+  push:
+    branches: [release/sign-philly-streets-1]
+permissions:
+  contents: write
+jobs:
+  sign:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check pinned hashes, sign, verify and attach detached signatures
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=philly-streets-1
+          test "$(gh release view "$tag" --json targetCommitish --jq .targetCommitish)" = 5be5c0d5c6847d290616b95168132fc199c83085
+          files=(game.exe game.AppImage game-mac-arm64.zip game-mac-x64.zip SHA256SUMS.txt)
+          for file in "${files[@]}"; do
+            gh release download "$tag" --pattern "$file"
+          done
+          echo "b6b8a82c78c480a520e34c285ba1cbdf2ec39bd528b11c8816fdb351bcca7e28  SHA256SUMS.txt" | sha256sum -c -
+          sha256sum -c --strict SHA256SUMS.txt
+
+          # One release only. The ephemeral runner discards the signing key.
+          export GNUPGHOME
+          GNUPGHOME=$(mktemp -d)
+          gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key   "Game release $tag" ed25519 sign 0
+          fingerprint=$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1=="fpr" {print $10;exit}')
+          test -n "$fingerprint"
+          echo "Release signing fingerprint $fingerprint" | tee -a "$GITHUB_STEP_SUMMARY"
+          gpg --batch --armor --export "$fingerprint" > release-key.asc
+          gpg --batch --export "$fingerprint" > check.gpg
+          for file in "${files[@]}"; do
+            gpg --batch --armor --detach-sign --local-user "$fingerprint" "$file"
+            gpg --batch --no-default-keyring --keyring "$PWD/check.gpg" --verify "$file.asc" "$file"
+          done
+          gh release upload "$tag" release-key.asc "${files[@]/%/.asc}"
