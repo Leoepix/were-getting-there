@@ -14,7 +14,7 @@ function setup(rows,solidAt=()=>false){
   return vm.runInContext(city.slice(0,city.indexOf('const RS ='))+
     'const _rv=V3();'+highway.split('\n').find(l=>l.startsWith('const oneWay ='))+
     source('district')+source('local-routing')+source('flow')+
-    ';({roads:District.roads,Knit,oneWay,walkRoad,walkTurn,walkTarget,...LocalRouting})',ctx);
+    ';({roads:District.roads,Knit,oneWay,walkRoad,walkTurn,walkTarget,kerbAhead,...LocalRouting})',ctx);
 }
 const network=[
   ['A','small','FT',[[0,0],[0,18]],1.5],
@@ -99,4 +99,16 @@ test('crossing checks see local traffic but exclude the spawn street and walk-on
   assert.equal(g.walkRoad(0,10,g.roads[0].i),null);
   assert.equal(g.walkRoad(15,38).r,g.roads[3]);
   assert.equal(setup([network[2]]).walkRoad(15,38),null);
+});
+
+test('someone walking straight on stops at the kerb of a side street and reads that street\'s light',()=>{
+  // One street east, crossed by another. The walker is on the pavement of the first.
+  const g=setup([['Main','small','',[[0,0],[60,0]],2],['Side','small','',[[30,-20],[30,20]],2]]);
+  const r=g.roads[0],at=s=>{const q=r.pos(s,r.w+.8);return {r,s,sd:1,d:1,o:.8,x:q.x,z:q.z,y:0};};
+  assert.equal(g.kerbAhead(at(15),.1),null,'nothing to cross yet');
+  const k=g.kerbAhead(at(27.4),.1);
+  assert(k&&k!=='turn');
+  assert(Math.abs(Math.cos(k.a))>.99,'the heading of the side street, not of their own');
+  assert(k.len>3&&k.len<6,'its width: '+k.len);
+  assert.equal(g.kerbAhead(at(30),.1),null,'already on the road: keep going');
 });

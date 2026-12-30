@@ -112,12 +112,12 @@ function walkTurn(p) {
     if(seen.has(r) || r===p.r || !r.c || r.bfb || r.ramp || r.xt || r.gone || r.len<(r.kind?5:14) || Math.abs(r.hs(s)-p.y)>1.3) return;
     seen.add(r);
     for(const sd of [-1,1]) for(const dir of [-1,1]){
-      const u=clamp(s+dir*(p.r.w+1),.7,r.len-.7);
+     for(const more of [1,3.5]){
+      const u=clamp(s+dir*(p.r.w+more),.7,r.len-.7);
       if((dir>0?r.len-u:u)<3) continue;
       const o=r.kind?.28:p.r.kind?1:p.o;
       const to=r.pos(u,sd*(r.kind==='walk'?.26:r.w+o)), dx=to.x-p.x,dz=to.z-p.z,dist=Math.hypot(dx,dz);
-      if(dist>17 || solidAt(to.x,to.z,.33)) continue;
-      let wet=0,ax=0,az=0,road=null; // the carriageway on the way over
+      if(dist>22 || solidAt(to.x,to.z,.33)) continue;
       let cost=dist+1-Math.cos(r.ang(u)+(dir<0?Math.PI:0)-incoming);
       if(cost>=score) continue;
       for(let i=1;i<=Math.ceil(dist);i++){
@@ -128,10 +128,10 @@ function walkTurn(p) {
         // Only cross the carriageway, never take a shortcut along it.
         const a=q.r.ang(q.s);
         if(!q.r.c || Math.abs(dx*Math.sin(a)+dz*Math.cos(a))>.65*dist || i===Math.ceil(dist)){cost=Infinity;break;}
-        cost+=3;wet++;ax+=x;az+=z;road||=q;
+        cost+=3;
       }
-      if(cost<score){score=cost;best={r,s:u,sd,o,d:dir,joining:true,cross:road?
-        {x:ax/wet,z:az/wet,a:road.r.ang(road.s),w:Math.max(road.r.w,wet*dist/Math.ceil(dist)/2),t:0,ck:0}:null};}
+      if(cost<score){score=cost;best={r,s:u,sd,o,d:dir,joining:true,cross:null};}
+     }
     }
   };
   Knit.near(-1,pivot.x,pivot.z,12,consider);
@@ -139,11 +139,49 @@ function walkTurn(p) {
   if(best) Object.assign(p,best);
   else {p.d*=-1;p.s=clamp(p.s,1,p.r.len-1);}
 }
+// Is there a kerb right ahead that this walker is about to step off? Returns the
+// crossing, 'turn' where their own street ends on the roadway, or nothing.
+function kerbAhead(p,step) {
+  const on=(x,z)=>{const q=walkRoad(x,z);return q&&q.r.c&&q.r.kind!=='walk'&&q.d<q.r.w-.1?q:null;};
+  if(on(p.x,p.z)) return null; // on the road already: keep going
+  let at,room;
+  if(p.joining){
+    const q=walkTarget(p),dx=q.x-p.x,dz=q.z-p.z;
+    room=Math.hypot(dx,dz);
+    if(room<.3) return null;
+    at=u=>({x:p.x+dx/room*u,z:p.z+dz/room*u});
+  }else{
+    const off=p.r.kind==='walk'?.26:p.r.w+Math.min(p.o,1);
+    room=p.d>0?p.r.len-p.s:p.s;
+    at=u=>p.r.pos(p.s+p.d*u,p.sd*off);
+  }
+  const near=.75+step;
+  let first=null,q;
+  for(const u of [near*.5,near]) if(u<room&&(q=at(u),first=on(q.x,q.z))) break;
+  if(!first) return null;
+  // Near a corner the closest roadway can be the one they walk along. The
+  // light that matters is that of the street running across their way.
+  const b=at(0),e=at(Math.min(room,2)),ways=Math.atan2(e.x-b.x,e.z-b.z);
+  const across=r=>Math.abs(Math.cos(r.r.ang(r.s)-ways));
+  // Keep the heading, not the road: roadAt reuses its answer.
+  let far=0,gap=0,best,least=.93;
+  for(let u=near;u<34;u+=.6){
+    if(u>=room){if(!p.joining&&gap===0) return 'turn'; break;}
+    q=at(u);
+    const r=on(q.x,q.z),c=r&&(p.joining||r.r!==p.r)?across(r):1;
+    if(c<.93){far=u;gap=0;if(c<least-.05){least=c;best=r.r.ang(r.s);}}
+    else if((gap+=.6)>1.6) break; // a strip too narrow to wait on does not count
+  }
+  if(best===undefined) return null;
+  const mid=at(far/2);
+  return {x:mid.x,z:mid.z,a:best,w:far/2,len:far+.6,t:0,ck:0};
+}
 function walkTarget(p) {
   const s=clamp(p.s,0,p.r.len);
   if(p.r.kind==="walk")return p.r.pos(s,p.sd*.26);
   // Move around trees, poles and shop furniture within the sidewalk first.
-  for (const offset of [p.o,1.15,.5,1.95]) {
+  // On a crossing they keep to the inside, clear of the cars at the line.
+  for (const offset of [p.go>0||p.cross?Math.min(p.o,1):p.o,1.15,.5,1.95]) {
     const q=p.r.pos(s,p.sd*(p.r.w+offset));
     if (!solidAt(q.x,q.z,.3)) return q;
   }

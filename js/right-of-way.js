@@ -336,13 +336,15 @@ const RightOfWay = {
     return gap <= .2;
   },
   /* May someone step off the kerb to cross a road w wide whose traffic runs along qa? */
-  walk(x, z, y, qa, w, waited) {
-    const J = StreetLights.at(x, z, 13), need = 2 * w / 1.5 + 1;
+  walk(x, z, y, qa, w, waited, need = 2 * w / 1.5 + 1) {
+    const J = StreetLights.at(x, z, 13);
     if (J) {
-      if (StreetLights.state(qa, U.time.value, J) !== 2 || StreetLights.left(qa, U.time.value, J) < Math.min(need, 11)) return false;
+      if (StreetLights.state(qa, U.time.value, J) !== 2 || StreetLights.left(qa, U.time.value, J) < Math.min(need, 14)) return false;
     }
-    const fx = Math.sin(qa), fz = Math.cos(qa), reach = J ? 7 : 15;
+    const fx = Math.sin(qa), fz = Math.cos(qa), reach = 15;
     const coming = (p, a, v, L) => {
+      // A car still behind the line of this red light is going to stop.
+      if (J && p.nx && p.nx.n.J === J && p.line > -.4 && !p.box) return false;
       if (Math.abs(p.y - y) > 2.6) return false;
       const dx = x - p.x, dz = z - p.z;
       if (Math.abs(dx * fz - dz * fx) > w + 1.5 || Math.abs(Math.cos(a - qa)) < .5) return false;

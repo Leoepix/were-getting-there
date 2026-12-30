@@ -216,7 +216,7 @@ function walkingPartner(p){
   const friend=Peds.a.find(f=>!f.r&&!f.rag&&f.v!==p.v);
   if(!friend)return false;
   Object.assign(friend,{spawnId:(friend.spawnId||0)+1,r:p.r,s:p.s,d:p.d,sd:p.sd,o,
-    a:p.a,sp:p.sp,x:q.x,z:q.z,y:p.y,st:0,hp:undefined,joining:false,cross:null,bl:0,fl:0,
+    a:p.a,sp:p.sp,x:q.x,z:q.z,y:p.y,st:0,hp:undefined,joining:false,cross:null,go:0,bl:0,fl:0,
     f:0,out:0,ck:0,xg:0,age:0,gv:0,trip:null,alighted:false});
   return true;
 }
@@ -234,19 +234,26 @@ function updatePeds(step, P, vehV) {
     if (!p.r) {
       if (live >= Peds.want || births > 7) continue; births++; for (let k = 0; k < 4 && !p.r; k++) { const a = Math.random() * TAU, q = rnd(p.x > 9e5 && !Peds.seen ? 10 : 24, 78), f = LocalRouting.nearest(P.x + Math.cos(a) * q, P.z + Math.sin(a) * q, 20,true); if (!f || !f.r.c || f.r.bfb || f.r.xt || f.r.len < 16) continue; const sd = Math.random() < .5 ? 1 : -1, o = f.r.kind?.32:rnd(.7, 1.9), c = f.r.pos(f.s, sd * (f.r.kind==="walk"?.26:f.r.w + o)), d = Math.hypot(c.x - P.x, c.z - P.z); const road=f.r, station=f.s;
       const cross=walkRoad(c.x,c.z,road.i);
-      if (cross && cross.d<cross.r.w+.35 || isWater(c.x, c.z) || inView(c.x, c.z) && d < 34 || d < 9 || walkerBlocked(c.x,c.z,terr(c.x,c.z)) || solidAt(c.x, c.z, .3) || cutAt(c.x, c.z, .4)) continue; const h = hoodAt(c.x, c.z).k; if (CROWD[h] < 2 && Math.random() < .6) continue; Object.assign(p, { spawnId: (p.spawnId || 0) + 1, hp:undefined, cross:null, bl:0, joining:false, r: road, s: station, sd, o, d: Math.random() < .5 ? 1 : -1, sp: rnd(1.05, 1.65), st: Math.random() < .14 ? 9e9 : 0, fl: 0, x: c.x, z: c.z, y: roadY(c.x, c.z, road, station), f: 0, out: 0, a: 0, ck: 0, xg: 0, age: 0 }); p.a = p.r.ang(p.s) + (p.d < 0 ? Math.PI : 0); live++;
+      if (cross && cross.d<cross.r.w+.35 || isWater(c.x, c.z) || inView(c.x, c.z) && d < 34 || d < 9 || walkerBlocked(c.x,c.z,terr(c.x,c.z)) || solidAt(c.x, c.z, .3) || cutAt(c.x, c.z, .4)) continue; const h = hoodAt(c.x, c.z).k; if (CROWD[h] < 2 && Math.random() < .6) continue; Object.assign(p, { spawnId: (p.spawnId || 0) + 1, hp:undefined, cross:null, go:0, bl:0, joining:false, r: road, s: station, sd, o, d: Math.random() < .5 ? 1 : -1, sp: rnd(1.05, 1.65), st: Math.random() < .14 ? 9e9 : 0, fl: 0, x: c.x, z: c.z, y: roadY(c.x, c.z, road, station), f: 0, out: 0, a: 0, ck: 0, xg: 0, age: 0 }); p.a = p.r.ang(p.s) + (p.d < 0 ? Math.PI : 0); live++;
       if(live<Peds.want && births<8 && walkingPartner(p)){live++;births++;}
     } if (!p.r) continue;
     }
     const d = Math.hypot(p.x - P.x, p.z - P.z); p.age += dt; if (d > 88 || !p.alighted && live > Peds.want + 1 && (d > 60 || !inView(p.x, p.z) && d > 16)) { if (!p.out) { p.out = 1; live--; } } if (p.out) { p.f -= dt * 1.1; if (p.f <= 0 || !inView(p.x, p.z) && d > 14) { hidePed(p); continue; } } else p.f = Math.min(1, p.f + dt * .9);
     let sp = p.st ? 0 : p.sp; if (d < 2.4 && vehV > 3 && !p.fl) { p.fl = 1.6; Peds.say = Math.random() < .6 ? pick(YO) : 0; } if (p.fl > 0) { p.fl -= dt; sp = 4; p.o = damp(p.o, 2.2, 4, dt); }
     /* wait at the kerb for the light, or for a gap where there is none */
-    if (p.joining && p.cross) {
+    if (p.go > 0) p.go -= dt; // let across
+    else if (!p.cross && !p.st && !(p.fl > 0) && (p.look = (p.look || 0) - dt) < 0) {
+      p.look = .1 + Math.random() * .06;
+      const k = kerbAhead(p, sp * (dt + .16) * 1.2);
+      if (k === 'turn') walkTurn(p); else p.cross = k;
+    }
+    if (p.cross) {
       const c = p.cross; c.t += dt;
-      if (p.fl > 0 || p.xg) p.cross = null; // already on the road: off it first
-      else if ((c.ck -= dt) < 0) { c.ck = .25 + Math.random() * .2; if (RightOfWay.walk(c.x, c.z, p.y, c.a, c.w, c.t)) p.cross = null; }
+      if (p.fl > 0) p.cross = null;
+      else if ((c.ck -= dt) < 0) { c.ck = .25 + Math.random() * .2; /* a wide street needs a brisk step to be over before the light changes */ const pace = clamp(c.len / 12, p.sp, 1.9); if (RightOfWay.walk(c.x, c.z, p.y, c.a, c.w, c.t, c.len / pace)) { p.cross = null; p.go = c.len / pace + .5; p.pace = pace; } }
       if (p.cross) { if (d > 88 || p.out) { p.out = 1; } p.gv = damp(p.gv || 0, 0, 10, dt); p.a += clamp(angDiff(p.a, Math.atan2(c.x - p.x, c.z - p.z)), -4 * dt, 4 * dt); drawStreetPed(p); continue; }
     }
+    if (p.go > 0 && !(p.fl > 0)) sp = Math.max(sp, p.pace);
     if (!p.joining) {
       p.s += p.d * sp * dt;
       if (p.s < .8 && p.d < 0 || p.s > p.r.len-.8 && p.d > 0) walkTurn(p);
