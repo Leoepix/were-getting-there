@@ -19,26 +19,42 @@ const RoadSurface=(()=>{
   }
   return out
  }
+ // Asphalt height on an approach slab, f of the way from the deck to the
+ // street and o to the right of its line. It ends a hair above the ground.
+ const slabHeight=(r,f,o)=>r.ay+(r.by-r.ay)*f+r.tilt*f*o+.075-.04*f;
  // The street bridge at a place, from the records of raw/rebuild/bridges.py.
  function bridges(list){
   if(!list?.length)return null;
-  const R=list.map(([ax,az,ay,bx,bz,by,lo,hi,sl,sr,,,cross])=>{
-   const L=Math.hypot(bx-ax,bz-az)||1;return {ax,az,ay,by,dx:(bx-ax)/L,dz:(bz-az)/L,L,lo:lo+sl,hi:hi+sr,cross}
+  const R=list.map(([ax,az,ay,bx,bz,by,lo,hi,sl,sr,,,cross,,lo2,hi2,tilt])=>{
+   const L=Math.hypot(bx-ax,bz-az)||1,r={ax,az,ay,by,dx:(bx-ax)/L,dz:(bz-az)/L,L,lo:lo+sl,hi:hi+sr,cross};
+   if(lo2!==undefined)Object.assign(r,{slab:true,lo2:lo2+sl,hi2:hi2+sr,tilt});
+   return r
   });
-  for(const r of R)r.y=(x,z)=>r.ay+(r.by-r.ay)*Math.max(-.2,Math.min(1.2,((x-r.ax)*r.dx+(z-r.az)*r.dz)/r.L));
+  for(const r of R)r.y=r.slab?(x,z)=>{
+   const u=x-r.ax,v=z-r.az,f=Math.max(0,Math.min(1,(u*r.dx+v*r.dz)/r.L));return slabHeight(r,f,v*r.dx-u*r.dz)-.075
+  }:(x,z)=>r.ay+(r.by-r.ay)*Math.max(-.2,Math.min(1.2,((x-r.ax)*r.dx+(z-r.az)*r.dz)/r.L));
+  // The four edges of each approach slab, for cutting pavement along them.
+  const slabs=R.filter(r=>r.slab).map(r=>{
+   const at=(s,o)=>[r.ax+r.dx*s-r.dz*o,r.az+r.dz*s+r.dx*o],q=[at(0,-r.lo),at(0,r.hi),at(r.L,r.hi2),at(r.L,-r.lo2)];
+   const e=q.map((p,i)=>{const n=q[(i+1)%4],a=p[1]-n[1],b=n[0]-p[0],l=Math.hypot(a,b)||1;return [a/l,b/l,(a*p[0]+b*p[1])/l]});
+   const m=[(q[0][0]+q[2][0])/2,(q[0][1]+q[2][1])/2];
+   for(const v of e)if(v[0]*m[0]+v[1]*m[1]<v[2])v.forEach((n,i)=>v[i]=-n);
+   return {e,x:m[0],z:m[1],r:Math.max(...q.map(p=>Math.hypot(p[0]-m[0],p[1]-m[1])))+6}
+  });
   // Where two bridges cross, the one that runs the way the paint does.
-  return (x,z,d)=>{
+  return Object.assign((x,z,d)=>{
    let near=null,best=null,run=-1;
    for(const r of R){
     const u=x-r.ax,v=z-r.az,s=u*r.dx+v*r.dz,o=v*r.dx-u*r.dz;
-    if(s< -.05||s>r.L+.05||o< -r.lo-4||o>r.hi+4)continue;
-    const inside=o>=-r.lo-.1&&o<=r.hi+.1;
+    const f=r.slab?s/r.L:0,lo=r.slab?r.lo+(r.lo2-r.lo)*f:r.lo,hi=r.slab?r.hi+(r.hi2-r.hi)*f:r.hi;
+    if(s< -.05||s>r.L+(r.slab?-.001:.05)||o< -lo-4||o>hi+4)continue;
+    const inside=r.slab?o>=-lo&&o<=hi:o>=-lo-.1&&o<=hi+.1;
     if(inside){const k=d?Math.abs(d[0]*r.dx+d[1]*r.dz):1;if(k>run){run=k;best=r}continue}
     near??=r
    }
    if(best){best.inside=true;return best}
    if(near)return {...near,inside:false};return null
-  }
+  },{slabs})
  }
  class Drape{
   constructor(x,z,height){
@@ -107,8 +123,21 @@ const RoadSurface=(()=>{
     }
    }
   }
-  emit(L,poly,col,n){
+  emit(L,poly,col,n,from=0){
    if(poly.length<3)return;
+   // Cut along the edges of an approach slab, so nothing is left out or doubled.
+   const slabs=this.bridge?.slabs;
+   if(slabs)for(let k=from;k<slabs.length;k++){
+    const {e,x,z,r}=slabs[k];if(Math.abs(poly[0][0]-x)>r||Math.abs(poly[0][1]-z)>r)continue;
+    let rest=poly;const out=[];
+    for(const [a,b,c] of e){
+     const s=rest.map(p=>a*p[0]+b*p[1]-c);
+     if(!s.some(v=>v< -1e-4))continue;
+     if(!s.some(v=>v>1e-4)){rest=null;break}
+     out.push(half(rest,-a,-b,-c));rest=half(rest,a,b,c)
+    }
+    if(rest&&out.length){for(const q of [rest,...out])this.emit(L,q,col,n,k+1);return}
+   }
    // Look up heights a hair inside the piece: a ledge belongs to one side.
    let u=0,v=0;for(const p of poly){u+=p[0];v+=p[1]}u/=poly.length;v/=poly.length;
    // A street on its own bridge: its paint goes up onto the deck, which has
@@ -118,9 +147,11 @@ const RoadSurface=(()=>{
     const d=this.dir,with_=d&&Math.abs(d[0]*on.dx+d[1]*on.dz)>.94,low=on.y(u,v)-(this.height(u,v)??-9)>.9;
     if(!d||with_){
      const base=col.base;
-     if(on.inside&&with_&&!base)lift=on;
+     if(on.slab&&on.inside){if(base)return;lift=on}
+     else if(on.inside&&!base&&(with_||!low&&!on.cross))lift=on;
      else if(on.inside?!(on.cross&&!d&&low):low)return
-    }else if(low&&!on.cross)return
+    }else if(on.slab&&on.inside){if(col.base)return;lift=on}
+    else if(low&&!on.cross)return
    }
    const y=lift?poly.map(p=>lift.y(p[0],p[1])+.075):poly.map(p=>this.height(p[0]+(u-p[0])*1e-4,p[1]+(v-p[1])*1e-4));
    if(y.some(h=>h===null||h===undefined))return;
@@ -189,5 +220,5 @@ const RoadSurface=(()=>{
    })
   }
  }
- return {Drape,bridges}
+ return {Drape,bridges,slabHeight}
 })();

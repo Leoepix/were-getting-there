@@ -265,7 +265,8 @@ const HighwayPhase=(()=>{
  function build(t,D){
   const local=(i,j,source=tile(i,j)?.transit?.way||Outer.ways(i,j))=>typeof Interchange==='undefined'?source:Interchange.ways(i,j,source);
   const ways=local(t.i,t.j,D.transit?.way||[]);
-  if(!ways?.length&&!D.transit?.mouth&&!D.bore)return;
+  const slabs=(D.ride||[]).filter(r=>r.length>14&&Math.floor((r[0]+r[3])/256)===t.i&&Math.floor((r[1]+r[4])/256)===t.j);
+  if(!ways?.length&&!D.transit?.mouth&&!D.bore&&!slabs.length)return;
   const nodes=new Map(),g=new GB(),nearby=[];
   for(let i=t.i-1;i<=t.i+1;i++)for(let j=t.j-1;j<=t.j+1;j++){
    const rows=local(i,j);
@@ -393,9 +394,45 @@ const HighwayPhase=(()=>{
    // The road inside is bored() below. Walls of the head, for whoever walks.
    for(const o of [-half-.5,half+.5]){const p=at(5,o),c=addCol(p[0],p[1],5,.5,ry,'parapet');c.y0=y-1;c.y1=y+top;t.colO.push(c)}
   }
+  for(const r of slabs)approachSlab(t,g,r);
   if(D.bore)bored(t,g,D.bore);
   if(g.p.length){const m=g.mesh();m.name='Road bridges';t.group.add(m)}
   if(D.bore||[-1,0,1].some(i=>[-1,0,1].some(j=>Survey.data.tiles[tkey(t.i+i,t.j+j)]?.bore)))open(t)
+ }
+ // From the end of a street bridge to the street (raw/rebuild/approach.py):
+ // asphalt, curbs and sidewalks that run down to the ground's, and walls to
+ // the land beside them. RoadSurface lays the street's paint on it.
+ function approachSlab(t,g,[ax,az,ay,bx,bz,by,lo,hi,sl,sr,wl,wr,,,lo2,hi2,tilt]){
+  const L=Math.hypot(bx-ax,bz-az),dx=(bx-ax)/L,dz=(bz-az)/L,n=wl.length,R={ay,by,tilt};
+  const pt=(f,o,h)=>[ax+dx*L*f-dz*o,RoadSurface.slabHeight(R,f,o)+h,az+dz*L*f+dx*o];
+  const left=f=>-lerp(lo,lo2,f),right=f=>lerp(hi,hi2,f);
+  let deep=0;
+  for(let j=0;j<n;j++){
+   const f=j/n,k=(j+1)/n,A=left(f)-sl,B=right(f)+sr,C=left(k)-sl,E=right(k)+sr;
+   for(let i=0;i<4;i++)g.quad(pt(f,lerp(A,B,i/4),0),pt(f,lerp(A,B,i/4+.25),0),pt(k,lerp(C,E,i/4+.25),0),pt(k,lerp(C,E,i/4),0),asphalt);
+   register(t,[pt(f,A,0),pt(f,B,0),pt(k,E,0),pt(k,C,0)]);
+   for(const [q,sw,edge,walk] of [[-1,sl,left,wl],[1,sr,right,wr]]){
+    const p=edge(f),e=edge(k),P=p+q*sw,Q=e+q*sw;
+    if(sw>.3&&walk[j]==='1'){
+     // Its top comes down to the ground, its curb to the height of the street's.
+     const h=u=>lerp(.125,.105,u),H=u=>lerp(.125,.02,u),w=q*Math.min(.19,sw);
+     const strip=(a,b,ha,hb,col)=>g.quad(...(q>0?[pt(f,p+a,ha(f)),pt(f,p+b,hb(f)),pt(k,e+b,hb(k)),pt(k,e+a,ha(k))]:[pt(f,p+b,hb(f)),pt(f,p+a,ha(f)),pt(k,e+a,ha(k)),pt(k,e+b,hb(k))]),col);
+     strip(0,w,h,h,'#d8d2c3');strip(w,q*sw,h,H,'#c8bfb0');
+     g.quad(pt(f,p,-.05),pt(f,p,h(f)),pt(k,e,h(k)),pt(k,e,-.05),'#b5ada0');
+     for(const [u,j2] of [[f,j-1],[k,j+1]])if(walk[j2]==='0'){const o=edge(u);g.quad(pt(u,o,-.05),pt(u,o,h(u)),pt(u,o+q*sw,H(u)),pt(u,o+q*sw,-.05),'#b5ada0')}
+    }
+    // The wall beside it, down into the land.
+    const top=sw>.3&&walk[j]==='1'?u=>lerp(.125,.02,u):()=>0,foot=(u,o)=>{const v=pt(u,o,0),y=Rebuild.surface(v[0],v[2]);deep=Math.max(deep,v[1]-y);v[1]=Math.min(v[1],y)-.35;return v};
+    g.quad(foot(f,P),pt(f,P,top(f)),pt(k,Q,top(k)),foot(k,Q),'#a5a299')
+   }
+  }
+  // The abutment under the deck's end, between those walls.
+  if(deep>.5)for(let i=0;i<4;i++){
+   const w=u=>lerp(left(0)-sl,right(0)+sr,u),foot=o=>{const v=pt(0,o,0);v[1]=Math.min(v[1],Rebuild.surface(v[0],v[2]))-.35;return v},o=w(i/4),q=w(i/4+.25);
+   g.quad(foot(o),foot(q),pt(0,q,-.03),pt(0,o,-.03),'#aeaba2')
+  }
+  // Seen from below only where the land falls away under it.
+  if(deep>1.2){const s=(f,o)=>pt(f,o,-.585);g.quad(s(0,left(0)-sl),s(0,right(0)+sr),s(1,right(1)+sr),s(1,left(1)-sl),'#797a76')}
  }
  // The inside of a covered highway: road, walls, ceiling and lamps.
  const CLEAR=5.4;

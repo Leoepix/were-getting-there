@@ -50,10 +50,14 @@ const Geography=(()=>{
  }
  // Room under elevated roads (raw/rebuild/under.py): lower ground, and
  // pieces of embankment that are really a bridge.
- function lower(t,extra,{h=[],open=[],bore,ride,join,mouth=[],under=[]}){
+ function lower(t,extra,{h=[],lift=[],flat,open=[],bore,ride,join,mouth=[],under=[]}){
   if(t)Object.assign(t,{bore,ride,join});
   if(extra){extra.mouth=(extra.mouth||[]).concat(mouth);extra.under=(extra.under||[]).concat(under)}
   if(t)for(let i=0;i<h.length;i+=2)t.h[h[i]]=h[i+1];
+  // The road's own grade off a street bridge (raw/rebuild/approach.py), and
+  // the ribbons that ground replaces.
+  if(t)for(let i=0;i<lift.length;i+=2)t.h[lift[i]]=lift[i+1];
+  if(flat&&extra?.way){const gone=new Set(flat.map(p=>p.join()));extra.way=extra.way.filter(w=>w[7]!=='fill'||!gone.has([w[0][0],w[0][2],w[1][0],w[1][2]].join()))}
   if(!open.length||!extra?.way)return widen(extra,ride);
   const set=new Set(open.map(p=>p.join()));
   for(const w of extra.way)if(set.has([w[0][0],w[0][2],w[1][0],w[1][2]].join()))w[7]='';
