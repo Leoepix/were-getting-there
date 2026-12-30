@@ -549,17 +549,20 @@ const Metro=(()=>{
    for(let i=0;i<N;i++){const dt=2*ds/(v[i]+v[i+1]);line.push({t,dt,s:from+dir*i*ds,v:v[i],a:(v[i+1]-v[i])/dt,dir});t+=dt}
   }
   const stop=(i,dir,dt)=>{line.push({t,dt,s:stations[i].s,v:0,a:0,dir,stop:i});t+=dt};
+  // ?trains=fast, for testing: a train a minute. Every other one turns back before Frankford, where one takes most of two minutes.
+  const fast=new URLSearchParams(location.search).get('trains')==='fast',D=fast?14:24;
   leg(56,stations[0].s,1,20,0);
-  for(let i=0;i<last;i++){stop(i,1,24);leg(stations[i].s,stations[i+1].s,1,0,0)}
-  stop(last,1,60);stop(last,-1,60);
-  for(let i=last;i>0;i--){leg(stations[i].s,stations[i-1].s,-1,0,0);stop(i-1,-1,24)}
+  let f0=0;for(let i=0;i<last;i++){stop(i,1,D);if(i===last-1)f0=line.length;leg(stations[i].s,stations[i+1].s,1,0,0)}
+  stop(last,1,fast?14:60);stop(last,-1,fast?14:60);
+  for(let i=last;i>0;i--){leg(stations[i].s,stations[i-1].s,-1,0,0);if(fast&&i===last)for(const q of line.slice(f0))q.odd=true;stop(i-1,-1,D)}
   leg(stations[0].s,56,-1,0,20);
-  trains=Math.round((t+40)/330);cycle=Math.max(t+40,trains*300);line.end=t;clock=Date.now()/1000%cycle
+  trains=fast?2*Math.ceil((t+5)/120):Math.round((t+40)/330);cycle=fast?trains*60:Math.max(t+40,trains*300);line.end=t;clock=Date.now()/1000%cycle
  }
  function state(k){
   const t=((clock+k*cycle/trains)%cycle+cycle)%cycle;if(t>=line.end)return null;
   let a=0,b=line.length-1;while(a<b){const m=(a+b+1)>>1;if(line[m].t<=t)a=m;else b=m-1}
-  const q=line[a],u=t-q.t,p={k,s:q.s+q.dir*(q.v*u+q.a*u*u/2),v:q.v+q.a*u,dir:q.dir,stop:q.stop,open:0,q:a};
+  const q=line[a],u=t-q.t;if(q.odd&&k%2)return null;
+  const p={k,s:q.s+q.dir*(q.v*u+q.a*u*u/2),v:q.v+q.a*u,dir:q.dir,stop:q.stop,open:0,q:a};
   if(q.stop!==undefined){
    const last=stations.length-1,left=q.stop===last&&q.dir>0?1e3:q.dt-u,into=q.stop===last&&q.dir<0?1e3:u;
    p.open=clamp((into-1.2)/1.6)*clamp((left-1.2)/1.6);p.left=left
@@ -737,6 +740,7 @@ const Metro=(()=>{
   if(id===stations.length-1&&dir>0||id===0&&dir<0)return 'ends here';
   let best=Infinity;
   for(let k=0;k<trains;k++){
+   if(q.odd&&k%2)continue;
    const t=((clock+k*cycle/trains)%cycle+cycle)%cycle;let d=q.t-t;if(d<-q.dt+3)d+=cycle;if(d<=0)return 'boarding';best=Math.min(best,d)
   }
   return best<60?'under 1 min':Math.round(best/60)+' min'
