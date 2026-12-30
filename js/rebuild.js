@@ -61,7 +61,7 @@ const Rebuild=(()=>{
  }
  function inRiver(x,z){
   const v=Survey.at(x,z)?.banks?.[2];
-  if(!v)return false;
+  if(!v)return Suburbs.wet(x,z);
   const side=(a,b)=>(v[b]-v[a])*(z-v[a+1])-(v[b+1]-v[a+1])*(x-v[a]);
   for(let i=0;i<v.length;i+=6){
    const a=side(i,i+2),b=side(i+2,i+4),c=side(i+4,i);

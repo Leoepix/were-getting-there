@@ -17,7 +17,7 @@ const Geography=(()=>{
   return out
  }
  async function init(){
-  const [pages,rails,network,uses]=await Promise.all([fetch('map/index.json').then(r=>r.json()),read('station'),read('network'),read('uses'),read('outer').then(Outer.load),read('decks').then(d=>edges=d),GroundCover.load()]);
+  const [pages,rails,network,uses]=await Promise.all([fetch('map/index.json').then(r=>r.json()),read('station'),read('network'),read('uses'),read('outer').then(Outer.load),read('decks').then(d=>edges=d),GroundCover.load(),Suburbs.load()]);
   for(const id of await fetch('map/transit/index.json').then(r=>r.json()))transit.add(id);
   for(const id of await fetch('map/banks/index.json').then(r=>r.json()))banks.add(id);
   for(const id of await fetch('map/markings/index.json').then(r=>r.json()))marks.add(id);
@@ -27,7 +27,12 @@ const Geography=(()=>{
  }
  async function load(name){
   if(resident.has(name))return;
-  if(!pending.has(name))pending.set(name,Promise.all([read(name),transit.has(name)?read('transit/'+name):{},banks.has(name)?read('banks/'+name):{},marks.has(name)?read('markings/'+name):{},under.has(name)?read('under/'+name):{},GroundCover.page(name)]).then(([page,extra,shore,paint,below])=>{
+  // Past the city line a page has no city files. On the line it has both.
+  if(!available.has(name)){
+   if(!pending.has(name))pending.set(name,Suburbs.page(name).then(p=>{Suburbs.merge(p,Survey.data.tiles,Survey.data.uses);resident.set(name,Object.keys(p.tiles))}).finally(()=>pending.delete(name)));
+   return pending.get(name)
+  }
+  if(!pending.has(name))pending.set(name,Promise.all([read(name),transit.has(name)?read('transit/'+name):{},banks.has(name)?read('banks/'+name):{},marks.has(name)?read('markings/'+name):{},under.has(name)?read('under/'+name):{},GroundCover.page(name),Suburbs.page(name)]).then(([page,extra,shore,paint,below,,past])=>{
    for(const [id,u] of Object.entries(below))lower(page[id],extra[id],u);
    for(const [id,t] of Object.entries(page))t.banks=shore[id];
    for(const [id,t] of Object.entries(page)){
@@ -38,6 +43,7 @@ const Geography=(()=>{
     else if(t.marks.bike)t.transit={bike:t.marks.bike,way:[],track:[],main:[],buried:[]}
    }
    for(const [id,t] of Object.entries(page)){t.river=water['+'+id]||[];t.water=(water[id]||[]).concat(t.river);if(typeof Parks!=='undefined')Parks.claim(id,t)}
+   if(past)Suburbs.merge(past,page,Survey.data.uses);
    Object.assign(Survey.data.tiles,page);resident.set(name,Object.keys(page))
   }).finally(()=>pending.delete(name)));
   await pending.get(name)
@@ -72,12 +78,12 @@ const Geography=(()=>{
   if(origin===stamp)return;
   origin=stamp;const keep=new Set();
   for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){
-   const id=i+'_'+j;if(available.has(id))keep.add(id)
+   const id=i+'_'+j;if(available.has(id)||Suburbs.has(id))keep.add(id)
   }
   try{await Promise.all([...keep].map(load))}catch(e){origin='';throw e}
   if(stamp!==origin)return;
   for(const [id,keys] of resident)if(!keep.has(id)){
-   for(const k of keys)delete Survey.data.tiles[k];resident.delete(id);GroundCover.drop(id)
+   for(const k of keys)delete Survey.data.tiles[k];resident.delete(id);GroundCover.drop(id);Suburbs.drop(id,Survey.data.uses)
   }
  }
  function find(query){

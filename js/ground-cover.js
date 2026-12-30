@@ -94,6 +94,7 @@ const GroundCover=(()=>{
  }
  function tile(i,j){
   const k=tkey(i,j);if(cells.has(k))return cells.get(k);
+  const past=Suburbs.ground(i,j);if(past)return past;
   const p=pages.get((i>>3)+'_'+(j>>3));if(!p)return null;
   const head=new DataView(p),n=(i&7)*8+(j&7),a=head.getUint32(n*4,true),b=head.getUint32(n*4+4,true);
   if(a===b)return null;
