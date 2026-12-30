@@ -162,8 +162,10 @@ const RightOfWay = {
   brake: d => Math.sqrt(Math.max(0, 9 * d)),
   /* something is in the box, going another way */
   occupied(n, an, y, self) {
-    if (n.own && n.own !== self && n.own.r && U.time.value < n.until && this.crosses(n.oa, an)) return true;
-    if (Around.visit(n.x, n.z, n.r + 2, o => o !== self && o.f > .3 && Math.abs(o.y - y) < 2 && o.box === n && this.crosses(o.a, an) && this.inWay(self, an, o.x, o.z, o.a, 2.3 + o.L6, o.v, n))) return true;
+    /* With a bus stuck behind it, a car goes round one that only stands in the crossing. */
+    const urged = self?.urge > U.time.value, idle = o => urged && o.v < .3 && !this.inWay(self, an, o.x, o.z, o.a, 2.3 + o.L6, 0, { J: { spread: 9 } });
+    if (n.own && n.own !== self && n.own.r && !idle(n.own) && U.time.value < n.until && this.crosses(n.oa, an)) return true;
+    if (Around.visit(n.x, n.z, n.r + 2, o => o !== self && o.f > .3 && Math.abs(o.y - y) < 2 && o.box === n && this.crosses(o.a, an) && !idle(o) && this.inWay(self, an, o.x, o.z, o.a, 2.3 + o.L6, o.v, n))) return true;
     if (!Around.busWithin(n.x, n.z, n.r + 9)) return false;
     return Around.buses.some(T => {
       const mine = T === Game.veh?.T, p = mine ? Game.P : T.car.root.position, a = (mine ? Game.veh.h : T.car.root.rotation.y) + Math.PI;
@@ -300,7 +302,8 @@ const RightOfWay = {
         go = Math.min(go, Math.sqrt(2 * c.easy * Math.max(0, line - .2)) + .15);
       } else c.easy = 0;
     }
-    if (!wait && g && line < 14) for (const g of c.run) if (g.n.J) {
+    const urged = c.urge > U.time.value;
+    if (!wait && g && line < 14 && !urged) for (const g of c.run) if (g.n.J) {
       const way = Math.max(0, d > 0 ? g.a - nose : nose - g.b), start = c.v < 4 ? 1 : 0;
       if ((c.reds || 0) < 20) for (const t of [way / 9, way / 4.5 + 1]) if (StreetLights.state(an, U.time.value + start + t, g.n.J) === 2) wait = true;
     }
@@ -308,7 +311,7 @@ const RightOfWay = {
     if (!wait && line < Math.max(5, c.v * c.v / 8)) {
       const full = gap > line - 1 && gap < far + 2 * L + 1;
       if (full || this.occupied(n, an, c.y, c)) wait = true;
-      else if (!n.J && (c.held || 0) < 6 && this.approached(n, c, an)) wait = true;
+      else if (!n.J && (c.held || 0) < (urged ? 1.5 : 6) && this.approached(n, c, an)) wait = true;
       if (wait) c.held = (c.held || 0) + dt;
       else if (line < 2) { n.own = c; n.oa = an; n.until = U.time.value + 1.2; }
     }
