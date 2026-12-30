@@ -72,7 +72,7 @@ const Survey=(()=>{
     g.fill('evenodd')
    }
   }
-  if(!ground)fill('park','#869967');if(!D.banks)fill('water','#56818e');fill('river','#407c90');
+  if(!ground)fill('park','#869967');if(!D.banks&&!D.wild)fill('water','#56818e');if(!D.wild)fill('river','#407c90');
   // The survey knows the sidewalk better than a halo round each centreline.
   const lay=(p,w,c)=>ground&&c==='#c8bfb0'||road.line(p,w,c);
   StreetsPhase.pavement(t,D,road,lay);road.pass++;

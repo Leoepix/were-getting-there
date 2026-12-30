@@ -1,0 +1,40 @@
+# Parks in the 1:1 map
+
+Two parks are in: Rittenhouse Square in full, and a trial stretch of the Wissahickon from Valley Green to Devil's Pool (1.7 by 1.8 km). Starts: `?start=rittenhousesq`, `valleygreen`, `forbidden`, `devilspool`. `?noparks` turns everything off, for comparing speed.
+
+| File | What it does |
+| --- | --- |
+| js/parks.js | Loads map/parks, builds a park in slices of 3.5 ms a frame, tree pools, materials |
+| js/wild.js | The Wissahickon by rule: woods, level trails, creek, rocks, dams, the arch; Valley Green Inn |
+| map/parks/index.json | Which parks exist, where, and the line of Forbidden Drive |
+| map/parks/rittenhouse.bin | From raw/blender/park_pack.py |
+| map/parks/wissahickon.bin | From raw/parks/wissahickon.py |
+| map/parks/trees.bin, leaves.png | From raw/blender/tree_pack.py |
+| raw/rig/parks.cjs | Walks both parks, checks solids, bare ground at the seams of Forbidden Drive, build time and clean-up |
+
+## Hooks in shared files
+
+Keep these when merging:
+
+- index.html: `js/parks.js` and `js/wild.js`, after model-stream.js, before report.js.
+- rebuild.js `boot`: `Parks.init()` before `Survey.load()`, `Parks.load()` after `buildWeather()`.
+- rebuild.js `stream`: `Parks.update(focus,all)` last.
+- rebuild.js `move`: `Parks.floor(x,z,y)` as the last choice for `deck`.
+- rebuild.js `starts` and the `?start=` list: four entries at the end of each, in the same order.
+- geography.js `load`: `Parks.claim(id,t)` for each tile. Inside the Wissahickon box it removes trails that the city lists as streets, and Forbidden Drive's asphalt, and sets `t.wild`.
+- blocks-rebuild.js: where `D.wild` is set, creeks are not painted on the ground, because wild.js draws level water.
+- ground-cover.js `tile`: where `t.wild` is set, surveyed water becomes woodland, and surveyed road within 10 m of Forbidden Drive (`t.drive`) becomes earth.
+
+## Rules
+
+- No heights are stored. Everything reads `Rebuild.surface`, so terrain can be regraded without packing parks again. Flat pieces are cut along the 4 m terrain triangles.
+- Trees: full models to 46 m, light ones to 150 m, then one treetop surface over a wood. A square's trees stay light to 620 m. A tree's place, kind and size come from its position, so a wood always grows back the same.
+- Trails are level across, raised at most 0.3 m above their middle. `Wild.floor` holds the player up and eases off 0.7 m beyond the edge.
+- After changing streets or buildings near the park, run wissahickon.py again: trees keep clear of what was there when it ran.
+
+## Known
+
+- Only the park pieces listed above are drawn. Ground colour under the trees comes from the ground work.
+- Two spots in 2.5 km of tested side trails stop the player: (-4628,-11295) and (-4097,-10403). Not every trail was walked.
+- The creek can be walked on. Horses, people and leaves on the ground are not in.
+- Speed was measured on a software renderer only.

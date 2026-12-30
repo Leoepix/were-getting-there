@@ -28,7 +28,7 @@ const Geography=(()=>{
   if(!pending.has(name))pending.set(name,Promise.all([read(name),transit.has(name)?read('transit/'+name):{},banks.has(name)?read('banks/'+name):{},GroundCover.page(name)]).then(([page,extra,shore])=>{
    for(const [id,t] of Object.entries(page))t.banks=shore[id];
    for(const [id,t] of Object.entries(page))t.transit=StreetsPhase.filterTransit(extra[id]);
-   for(const [id,t] of Object.entries(page)){t.river=water['+'+id]||[];t.water=(water[id]||[]).concat(t.river)}
+   for(const [id,t] of Object.entries(page)){t.river=water['+'+id]||[];t.water=(water[id]||[]).concat(t.river);if(typeof Parks!=='undefined')Parks.claim(id,t)}
    Object.assign(Survey.data.tiles,page);resident.set(name,Object.keys(page))
   }).finally(()=>pending.delete(name)));
   await pending.get(name)

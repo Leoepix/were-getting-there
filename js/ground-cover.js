@@ -73,6 +73,13 @@ const GroundCover=(()=>{
   if(a===b)return null;
   const q=new Uint8Array(W0*W0),body=264+head.getUint32(260,true)*8;
   decode(new Uint8Array(p,body+a,b-a),0,q);
+  // wild.js draws the creek and Forbidden Drive itself. Under them the ground
+  // is woodland and bare earth, so no blue or asphalt shows past their edges.
+  const own=Survey.data.tiles[k];
+  if(own?.wild)for(let n=0;n<q.length;n++){
+   if(q[n]===16)q[n]=14;
+   else if(q[n]===ROAD&&own.drive(i*128+((n&255)+.5)/2,j*128+((n>>8)+.5)/2,10))q[n]=10
+  }
   cells.set(k,q);if(cells.size>180)cells.delete(cells.keys().next().value);
   return q
  }

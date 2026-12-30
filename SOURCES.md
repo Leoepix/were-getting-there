@@ -164,3 +164,10 @@ How they are combined is in [docs/ground.md](docs/ground.md). Read 30 December 2
 - Bus shelters, bins, bike racks, hydrants and Indego stations: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), through Overture Maps release 2026-12-16.0. `map/street/` is derived from it and stays under the ODbL.
 - Signal colours, post heights, mounting heights and sign placement: Philadelphia Streets Department [traffic engineering standards](https://www.phila.gov/media/20220210142438/Streets-traffic-engineering-standards.pdf). Sidewalk light height: [CNU](https://cnu.org/node/1955). Hydrant colour: [Inquirer](https://inquirer.com/philly/news/think-you-cant-park-there-take-a-closer-look-at-that-fire-hydrant-20170824.html).
 - Bus routes at the stops: SEPTA GTFS already in raw/gtfs8.json.
+
+### Parks at real size
+
+- Paths, lawns, beds, walls, benches, trails, creeks and dams: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), through [Overture Maps](https://overturemaps.org/) release 2026-12-16.0. Anything that ships this data must show that credit. Park outlines and Rittenhouse's tree records: City of Philadelphia, through [PASDA](https://mapservices.pasda.psu.edu/server/rest/services/pasda/CityPhillyParks/MapServer).
+- Trees are the project's own models. In the Wissahickon their species, size and position come from a rule, not a survey.
+- Devil's Pool and the 1892 stone arch about 65 ft above it: [Friends of the Wissahickon](https://fow.org/virtual-valley/trails-to-the-past/devils-pool/). The arch follows the mapped pipeline; its span and thickness are estimates.
+- Valley Green Inn: the City outline and [its 1850 date](https://fow.org/the-valley-green-inn-is-the-heart-of-the-wissahickon/). Walls, shutters, porch, dormers and roof heights are a judgment, not checked against a photograph. So are the dams' heights, the Fingerspan's frame, benches, lamps, signs and every rock.
