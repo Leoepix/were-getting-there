@@ -1,13 +1,15 @@
 // Walks from bridges down their approaches, both ways, through the game's own
 // movement code, and reports decks that end in the air. Serve on 8172 first:
 //   node raw/rig/ramps.cjs [step=40]     (every step-th bridge joint)
+//   NEAR='x,z,r ...' keeps to the joints within r metres of a place.
 const {chromium}=require('playwright'),zlib=require('zlib'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'../..'),read=f=>JSON.parse(zlib.inflateRawSync(fs.readFileSync(path.join(root,'map',f+'.bin'))));
 const nodes=new Map(),key=p=>p[0]+','+p[2];
 for(const n of JSON.parse(fs.readFileSync(path.join(root,'map/transit/index.json'))))for(const t of Object.values(read('transit/'+n)))for(const s of t.way)if(s[3])
  for(const i of [0,1]){const k=key(s[i]);if(!nodes.has(k))nodes.set(k,[]);nodes.get(k).push([s,i])}
 const held=p=>p[0]>-1760&&p[0]<896&&p[2]>-1290&&p[2]<(p[0]<-1000?200:-420); // fitted by hand, see corridor.cjs and station-link.cjs
-const starts=[...nodes.values()].filter(v=>v.length===2&&v.some(([s])=>s[7]==='fill')&&v.some(([s])=>!s[7])&&!held(v[0][0][v[0][1]]));
+const near=(process.env.NEAR||'').split(' ').filter(Boolean).map(q=>q.split(',').map(Number));
+const starts=[...nodes.values()].filter(v=>v.length===2&&v.some(([s])=>s[7]==='fill')&&v.some(([s])=>!s[7])&&!held(v[0][0][v[0][1]])&&(!near.length||near.some(q=>Math.hypot(v[0][0][v[0][1]][0]-q[0],v[0][0][v[0][1]][2]-q[1])<q[2])));
 const step=+process.argv[2]||40,walks=[];
 for(let i=0;i<starts.length;i+=step){
  // 60 m of road each way from the joint.
