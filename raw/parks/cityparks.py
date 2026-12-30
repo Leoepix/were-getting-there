@@ -74,6 +74,7 @@ for f in os.listdir(os.path.join(MAP, 'transit')):
         for t in json.loads(zlib.decompress(open(os.path.join(MAP, 'transit', f), 'rb').read(), -15)).values():
             for k in ('way', 'main'): ways += [(sh.LineString([(q[0][0], q[0][2]), (q[1][0], q[1][2])]), q[2] / 2) for q in t.get(k) or []]
 waytree = sh.STRtree([q for q, _ in ways]); wayw = np.array([w for _, w in ways])
+wet = sh.STRtree([sh.make_valid(sh.Polygon(q[0], [r for r in q[1:] if len(r) > 3])) for l in json.loads(zlib.decompress(open(os.path.join(MAP, 'water.bin'), 'rb').read(), -15)).values() for q in l if len(q[0]) > 3])
 class Around:
     """streets and buildings near a box"""
     def __init__(s, box):
@@ -143,7 +144,7 @@ for p in parks:
     for q in sh.get_parts(sh.union_all(rings)) if rings else []:
         if q.geom_type == 'Polygon' and q.area > 1: p['real'].append(q)
     for d in p['points']:
-        if d['k'] == 'fountain' and not any(q.distance(sh.Point(d['p'])) < 6 for q in p['real']): p['real'].append(sh.Point(d['p']).buffer(2.2))
+        if d['k'] == 'fountain' and not any(q.distance(sh.Point(d['p'])) < 6 for q in p['real']): p['real'].append(sh.Point(d['p']).buffer(18.9 if 'Swann' in (d.get('name') or '') else 2.2, quad_segs=10))   # Swann's basin is 124 feet across
     for q in p['real']: fountains.append([q, 0])
     if p['use'] in PLAIN and g.area < 15e4:
         woods = [q for d in p['areas'] if d['k'] in ('wood', 'scrub', 'wetland') for q in [poly(d['p'][0])] if q.area > 15000 or d['k'] == 'wetland']   # a grove in a square stands on grass
@@ -219,6 +220,8 @@ things += [[0, *b] for b in benches] + [[1, *b] for b in lamps]
 decks = []; why = C.Counter()
 for g, w, line, a, b in bridges:
     m = sh.line_interpolate_point(g, g.length / 2)
+    # by hand: a road's barrier crosses the first, the others are steps on the Schuylkill Banks and by the Water Works
+    if any(math.hypot(m.x - x, m.y - z) < 9 for x, z in ((5672, -7061), (-1475, 95), (-1474, 90), (-1827, 523))): why['by hand'] += 1; continue
     if not land.dwithin(m, 6) if hasattr(land, 'dwithin') else land.distance(m) > 6: why['outside'] += 1; continue
     xy = sh.get_coordinates(sh.line_interpolate_point(g, np.arange(0, g.length, .5))); q = cls(xy[:, 0], xy[:, 1]); A = Around(g.bounds)
     if len(railtree.query(g, predicate='dwithin', distance=4)): why['over a track'] += 1; continue
@@ -237,16 +240,16 @@ clear = sh.STRtree([g for _, g in decks] + [g for _, g in steps]); lines = sh.ST
 def aside(t):
     # off the path it was mapped on, or gone
     k, x, z, a = t
-    for d in (0, .8, 1.5, -.8, -1.5):
+    for d in (0, .8, 1.5, 2, -.8, -1.5, -2):
         q = sh.Point(x - math.sin(a) * d, z - math.cos(a) * d)
-        if not len(lines.query(q, predicate='dwithin', distance=1.45)): return [k, q.x, q.y, a]
+        if not len(lines.query(q, predicate='dwithin', distance=1.9 if k in (0, 5) else 1.45)): return [k, q.x, q.y, a]
 things = [q for t in things if not len(clear.query(sh.Point(t[1:3]), predicate='dwithin', distance=2.4)) for q in [aside(t)] if q]
 gaps = lambda g: sh.union_all(list(sh.buffer(lines.geometries[lines.query(g, predicate='dwithin', distance=1.3)], 1.3))) if len(lines.query(g, predicate='dwithin', distance=1.3)) else sh.Polygon()
 walls = [[k, h] for k, g in walls for h in sh.get_parts(g.difference(gaps(g))) if h.geom_type == 'LineString' and h.length > .8]
 print('footbridges', dict(why), len(things), 'things', len(walls), 'walls and hedges', flush=True)
 
 # ---------- trees ----------
-allpaths = sh.STRtree(pathlines); wide = 1.6; plan = json.load(open(os.path.join(HERE, '..', 'trees', 'plan.json'))); basins = sh.union_all([q for q, _ in fountains]); stood = sh.STRtree(sh.points([t[1:3] for t in things])); deckt = sh.STRtree([g for _, g in decks]); wallt = sh.STRtree([g for _, g in walls]); stept = sh.STRtree([g for _, g in steps])
+allpaths = sh.STRtree(pathlines); wide = 2; plan = json.load(open(os.path.join(HERE, '..', 'trees', 'plan.json'))); basins = sh.union_all([q for q, _ in fountains]); stood = sh.STRtree(sh.points([t[1:3] for t in things])); deckt = sh.STRtree([g for _, g in decks]); wallt = sh.STRtree([g for _, g in walls]); stept = sh.STRtree([g for _, g in steps])
 DEEP = [('oak', .3), ('tulip', .24), ('maple', .24), ('plane', .1), ('linden', .07), ('hemlock', .05)]
 def pick(mix, r):
     n = np.array([KINDS.index(k) for k, _ in mix]); w = np.cumsum([v for _, v in mix]); return n[np.searchsorted(w / w[-1], r).clip(0, len(n) - 1)]
@@ -254,6 +257,11 @@ os.makedirs(os.path.join(MAP, 'trees', 'park'), exist_ok=True); os.makedirs(os.p
 def deflate(b): z = zlib.compressobj(9, zlib.DEFLATED, -15); return z.compress(b) + z.flush()
 total = C.Counter(); lost = C.Counter(); names = []; tnames = []
 paintt = sh.STRtree([g for *_, g in paint])
+f = os.path.join(SURVEY, 'inventory.json'); INV = None   # optional, from raw/trees/inventory.py
+if os.path.exists(f):
+    from scipy.spatial import cKDTree
+    src = open(os.path.join(HERE, '..', 'trees', 'street.py')).read(); GENUS = eval(src[src.index('{', src.index('GENUS =')):src.index('}', src.index('GENUS =')) + 1])
+    INV = np.array([[x, z, KINDS.index(GENUS.get(((n or '').split() or [''])[0].upper(), 'maple'))] for x, z, n, t in json.load(open(f))]); INVT = cKDTree(INV[:, :2]); INV = INV.astype(int)
 def trees(u, v):
     f = f'{SURVEY}/tops/{u}_{v}.npy'
     if not os.path.exists(f): lost['pages without survey'] += 1; return
@@ -266,7 +274,8 @@ def trees(u, v):
         i = np.flatnonzero(~done)
         if not len(i): break
         px, pz = x[i] + d * np.cos(a * .785), z[i] + d * np.sin(a * .785); pts = sh.points(px, pz); q = cls(px, pz); ok = ~NOTREE[q] & (q != WALK) & (q != PLAZA)
-        ok &= A.clear(pts, 1.2, 2.2); 
+        for a2, b2 in ((.8, 0), (-.8, 0), (0, .8), (0, -.8)): ok &= cls(px + a2, pz + b2) != WALK   # room for a thick trunk
+        ok &= A.clear(pts, 1.2, 2.2); ok[wet.query(pts, predicate='dwithin', distance=.6)[0]] = False
         for tree, gap in ((allpaths, wide), (paintt, 1.9), (stood, 1.1), (deckt, 2.4), (wallt, .8), (stept, 1.9)): 
             if len(tree.geometries): ok[tree.query(pts, predicate='dwithin', distance=gap)[0]] = False
         ok &= sh.distance(pts, basins) > 3.2
@@ -280,7 +289,11 @@ def trees(u, v):
     lost['on roads, water, paths, buildings'] += int((~done).sum()); X, Z, h, r, w = X[done], Z[done], h[done], r[done], w[done]
     mix = list((plan.get(f'{u}_{v}') or {}).get('mix', {'maple': .5, 'oak': .3, 'linden': .2}).items()); s = rnd(X, Z)
     k = np.where(w > 0, pick(DEEP, s), pick(mix, s)); K = {n: i for i, n in enumerate(KINDS)}
-    k[(k == K['cherry']) & (h > 11)] = K['maple']; k[(k == K['pear']) & (h > 14)] = K['linden']; k[(h > 27) & np.isin(k, [K['maple'], K['linden'], K['honeylocust'], K['zelkova'], K['ginkgo'], K['spruce']])] = K['tulip']; k[(h < 9) & (w > 0) & (k == K['tulip'])] = K['maple']
+    if INV is not None:   # the City's own list of park trees: its kind goes to the treetop beside it, and to unlisted neighbours in the open
+        P2 = np.column_stack([X, Z]); d, n = INVT.query(P2, distance_upper_bound=6); real = d < 6; d2, n2 = INVT.query(P2, k=4, distance_upper_bound=60); n2 = n2[np.arange(len(X)), (rnd(X, Z, 7) * 4).astype(int).clip(0, 3)]
+        near = ~real & (w == 0) & (n2 < len(INV)) & (rnd(X, Z, 8) < .75); k[near] = INV[n2[near], 2]; k[real] = INV[n[real], 2]; lost['kind from the City list'] += int(real.sum())
+    else: real = np.zeros(len(X), bool)
+    k[~real & (k == K['cherry']) & (h > 11)] = K['maple']; k[(k == K['pear']) & (h > 14)] = K['linden']; k[(h > 27) & np.isin(k, [K['maple'], K['linden'], K['honeylocust'], K['zelkova'], K['ginkgo'], K['spruce']])] = K['tulip']; k[(h < 9) & (w > 0) & (k == K['tulip'])] = K['maple']
     i, j = np.floor(X / 128).astype(int), np.floor(Z / 128).astype(int); slot = (j & 7) * 8 + (i & 7); o = np.argsort(slot, kind='stable'); n = np.bincount(slot, minlength=64)
     if not len(X): return
     rec = np.column_stack([np.floor((X - i * 128) * 2).clip(0, 255), np.floor((Z - j * 128) * 2).clip(0, 255), (h * 4).round().clip(1, 255), (r * 10).round().clip(5, 255), k]).astype('u1')[o]
