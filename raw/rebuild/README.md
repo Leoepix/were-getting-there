@@ -142,7 +142,17 @@ The latest renderer also groups continuous low-rise fronts beyond three tile wid
 
 ### Lite timing
 
-[Renderer trials](evidence/stages.json) compare five fixed views at 960×540 in Chrome SwiftShader, four warm-up frames and ten timed frames per stop including readback. The merged build averaged 887.23 ms. The trial using diffuse lighting was discarded. Lite now applies contrast-sensitive edge smoothing in the final pass instead of two-sample MSAA. Thin edges may look different. The [initial tuning run](evidence/tuning.json) averaged 345.35 ms with reconstruction and 334.18 ms with the original city on the tuned renderer. Software rendering results cannot predict hardware frame rates.
+[Renderer trials](evidence/stages.json) compare five fixed views at 960×540 in Chrome SwiftShader, four warm-up frames and ten timed frames per stop including readback. The merged build averaged 887.23 ms. The trial using diffuse lighting was discarded. Lite now applies contrast-sensitive edge smoothing in the final pass instead of two-sample MSAA. Thin edges may look different. The [initial tuning run](evidence/tuning.json) averaged 345.35 ms with reconstruction and 334.18 ms with the original city on the tuned renderer. The final Lite run averaged 348.11 ms per frame versus 887.23 ms at the PR #44 merge, a 60.8% reduction. The original city on the same tuned renderer averaged 314.98 ms, so reconstruction still cost 10.5% on average. Five matched views in Chrome SwiftShader at 960×540 included readback. These short runs do not measure hardware FPS.
+
+| View | Merge (ms) | Tuned original (ms) | Tuned reconstruction (ms) |
+|---|---:|---:|---:|
+| Center | 977.35 | 333.94 | 356.30 |
+| South | 628.13 | 285.30 | 324.41 |
+| North | 789.46 | 274.90 | 335.90 |
+| Old City | 1366.09 | 381.96 | 428.00 |
+| West control | 675.12 | 298.80 | 295.94 |
+
+See [per-frame measurements](evidence/lite.json). North has the largest remaining difference. Profile it on a hardware GPU before further quality tradeoffs.
 
 ### Earlier simulation timings
 
