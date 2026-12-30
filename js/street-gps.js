@@ -2,14 +2,18 @@
    Indexed transit, stations and mission guidance keep their own planner. */
 'use strict';
 const StreetGPS=(()=>{
-  let graph,route,miss;
+  let graph,route=null,miss,pending;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
   const usable=(r,drive)=>r && !r.gone && !r.xt && !r.bfb &&
     (!drive || !r.kind || (r.kind!=='walk' && r.kind!=='alley' && r.w>=1.2));
-  function build(){
+  function* build(){
+    let work=0;
     const key=(n,p,q,len)=>JSON.stringify([n,...p,...q,Math.round(len*100)]);
     const index=new Map();
-    for(const r of ROADS) if(r.c && !r.gone) index.set(key(r.n,r.p[0],r.p.at(-1),r.len),r);
+    for(const r of ROADS) if(r.c && !r.gone){
+      if(++work%128===0)yield;
+      index.set(key(r.n,r.p[0],r.p.at(-1),r.len),r);
+    }
     const roads=District.roads.concat(JUNCTIONS.keys.map(([n,x,z,a,b,l])=>index.get(key(n,[x,z],[a,b],l))));
     const cuts=new Map();
     function node(r,s){
@@ -22,8 +26,9 @@ const StreetGPS=(()=>{
       }
       return bag.get(s);
     }
-    for(const r of roads)if(usable(r,false)){node(r,0);node(r,r.len)}
+    for(const r of roads)if(usable(r,false)){if(++work%128===0)yield;node(r,0);node(r,r.len)}
     for(const [i,s,j,t] of JUNCTIONS.links){
+      if(++work%128===0)yield;
       const a=roads[i],b=roads[j];
       if(!usable(a,false)||!usable(b,false)||!District.surface(a,s)||!District.surface(b,t)||Math.abs(a.hs(s)-b.hs(t))>.6)continue;
       const x=node(a,s),y=node(b,t),cost=distance(x.p,y.p);
@@ -31,6 +36,7 @@ const StreetGPS=(()=>{
       x.edges.push([y,cost]);y.edges.push([x,cost]);
     }
     for(const [r,m] of cuts){
+      if(++work%64===0)yield;
       const list=[...m.values()].sort((a,b)=>a.s-b.s);
       cuts.set(r,list);
       for(let i=1;i<list.length;i++){
@@ -51,9 +57,10 @@ const StreetGPS=(()=>{
     return hit;
   }
   const permits=(a,b,drive)=>!drive || a.r!==b.r || !oneWay(a.r) || (b.s-a.s)*oneWay(a.r)>=0;
-  function plan(from,to,drive=false){
+  function* search(from,to,drive=false){
+    let work=0;
     if(!District.roads.length || District.roads.length!==JUNCTIONS.local)return null;
-    if(!graph)graph=build();
+    if(!graph)graph=yield* build();
     const start=snap(from,drive),goal=snap(to,drive);
     if(!start||!goal)return null;
     // Virtual endpoints are never inserted into the cached graph.
@@ -89,6 +96,7 @@ const StreetGPS=(()=>{
     const k=list.findIndex(v=>v.s>=start.s);
     for(const v of [list[k-1],list[k]])if(v)offer(start,v,Math.abs(start.s-v.s));
     while(heap.length){
+      if(++work%64===0)yield;
       const {v,d}=pop();
       if(d!==dist.get(v))continue;
       if(v===goal)break;
@@ -100,6 +108,7 @@ const StreetGPS=(()=>{
       if(!drive)return null;
       let best=Infinity;
       for(const [v,cost] of dist){
+        if(++work%128===0)yield;
         const gap=distance(v.p,to);
         if(gap>22 || cost+gap*4>=best || !District.surface(v.r,v.s))continue;
         destination=v;walk=gap;best=cost+gap*4;
@@ -132,12 +141,41 @@ const StreetGPS=(()=>{
     }
     return {from:{x:from.x,z:from.z},to:{x:to.x,z:to.z},drive,points,length:dist.get(destination),turn,walk};
   }
+  // Offline checks may exhaust a search synchronously. The HUD uses sliced
+  // work and keeps the previous instruction while recalculating a route.
+  function plan(from,to,drive=false){
+    const job=search(from,to,drive);
+    let result;
+    do result=job.next();while(!result.done);
+    return result.value;
+  }
+  function resume(job){
+    if(job!==pending)return;
+    const until=performance.now()+2;
+    do{
+      const step=job.iterator.next();
+      if(step.done){
+        pending=null;
+        route=step.value;
+        miss=route?null:{from:job.from,to:job.to,drive:job.drive};
+        return;
+      }
+    }while(performance.now()<until);
+    setTimeout(()=>resume(job),0);
+  }
   function update(p,wp,drive){
-    if(!wp || wp.job || wp.transit){route=null;return null}
+    if(!wp || wp.job || wp.transit){route=miss=pending=null;return null}
+    if(route && (route.drive!==drive || distance(route.to,wp)>.1))route=null;
+    if(pending){
+      if(pending.drive===drive && distance(pending.to,wp)<=.1)return route;
+      pending=null;
+    }
     if(!route && miss && miss.drive===drive && distance(miss.to,wp)<.1 && distance(miss.from,p)<4)return null;
-    if(!route || route.drive!==drive || distance(route.to,wp)>.1 || distance(route.from,p)>(drive?6:2))
-      route=plan(p,wp,drive);
-    miss=route?null:{from:{x:p.x,z:p.z},to:{x:wp.x,z:wp.z},drive};
+    if(!route || distance(route.from,p)>(drive?6:2)){
+      const from={x:p.x,z:p.z},to={x:wp.x,z:wp.z};
+      pending={from,to,drive,iterator:search(from,to,drive)};
+      resume(pending);
+    }
     return route;
   }
   function draw(g,k){

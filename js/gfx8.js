@@ -28,7 +28,7 @@ const Gfx = {
   /* ss: soft sun shadows, see SOFT8. nz: procedural grain, 1 grain and broad patches, 2 also hides the repeat of the texture stack */
   /* vf: steps taken through the fog looking for shafts of light. */
   /* phone: a smaller grid around you, fewer pixels, and shadows redrawn every third frame at a quarter of the size */
-  L: { lite: { n: 'Phone, fastest', d: 0, env: 0, ao: 0, mb: 0, mir: 0, fx: .2, gr: 0, px: 5.5e5, aa: 2, sh: 1024, sf: 3, grid: { r: 2.5, g1: 1.4, k1: 1.9, g2: .95, k2: 1.35 } },
+  L: { lite: { n: 'Phone, fastest', d: 0, env: 0, ao: 0, mb: 0, mir: 0, fx: .2, gr: 0, px: 5.5e5, aa: 0, sh: 1024, sf: 3, grid: { r: 2.5, g1: 1.4, k1: 1.9, g2: .95, k2: 1.35 } },
     phone: { n: 'Phone', nz: 1, d: 1, env: 0, ao: .5, mb: 0, mir: 0, fx: .3, gr: 0, px: 5.5e5, aa: 2, sh: 1024, sf: 3, grid: { r: 3, g1: 1.6, k1: 2.1, g2: .95, k2: 1.35 } },
     low: { n: 'Low', d: 0, env: 0, ao: 0, mb: 0, mir: 0, fx: .35, gr: 0 }, med: { n: 'Medium', nz: 1, ss: 2, d: 1, env: 1, ao: .5, mb: 0, mir: 0, fx: .6, gr: 1 }, high: { n: 'High', nz: 2, ss: 2, d: 2, env: 1, ao: 1, mb: 1, mir: .3, fx: 1, gr: 1, vf: 8 }, ultra: { n: 'Ultra', nz: 2, ss: 3, d: 2, env: 1, ao: 2, mb: 1, mir: .5, fx: 1.5, gr: 1, vf: 16 } },
   lv: 'high', q: null, mirror: null, u: {
@@ -204,10 +204,27 @@ gl_FragColor=vec4(c,1.);}`,
     const S = (fs, un) => new T3.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: vs, fragmentShader: fs, uniforms: Object.assign({ dep: { value: D }, pj: { value: new T3.Vector4() } }, un) }); const O = { type: T3.UnsignedByteType, depthBuffer: false }; Post.ao = new T3.WebGLRenderTarget(4, 4, O); Post.ao2 = new T3.WebGLRenderTarget(4, 4, O);
     Post.aoM = S(`varying vec2 u;${LIN}uniform vec2 px;uniform float ns;void main(){float z=lz(u);if(z>150.){gl_FragColor=vec4(1.);return;}vec3 p=vp(u),r=vp(u+vec2(px.x,0.)),l=vp(u-vec2(px.x,0.)),t=vp(u+vec2(0.,px.y)),b=vp(u-vec2(0.,px.y));vec3 dx=abs(r.z-p.z)<abs(l.z-p.z)?r-p:p-l,dy=abs(t.z-p.z)<abs(b.z-p.z)?t-p:p-b;vec3 n=normalize(cross(dx,dy));float R=mix(.55,1.6,clamp(z/40.,0.,1.));float a0=6.283*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec2 dir=vec2(cos(a0),sin(a0));float s=0.;for(float i=0.;i<ns;i++){/* two in three samples look for creases, the third reaches out for the shade under cars, awnings and eaves */float wd=step(1.5,mod(i,3.)),R2=R*mix(1.,2.8,wd),f=(i+.5)/ns;vec2 rs=min(vec2(R2/z)/(pj.zw*2.),vec2(.16));vec3 q=vp(u+dir*rs*f)-p;dir=mat2(-0.736717884,0.676200236,-0.676200236,-0.736717884)*dir;float d=length(q);s+=max(dot(q,n)/max(d,.001)-.09,0.)*(1.-smoothstep(R2*.6,R2*1.6,d));}float ao=clamp(1.-s/ns*2.6,0.,1.);gl_FragColor=vec4(mix(ao,1.,smoothstep(70.,150.,z)),0.,0.,1.);}`, { px: { value: new T3.Vector2() }, ns: { value: 8 } });
     Post.aoB = S(`varying vec2 u;uniform sampler2D t;${LIN}uniform vec2 px;void main(){float z=lz(u),s=0.,w=0.;for(int i=-1;i<=2;i++)for(int j=-1;j<=2;j++){vec2 q=u+(vec2(i,j)-.5)*px;float k=max(0.,1.-abs(lz(q)-z)/(.12*z+.05))+.001;s+=texture2D(t,q).r*k;w+=k;}gl_FragColor=vec4(s/w,0.,0.,1.);}`, { t: { value: null }, px: { value: new T3.Vector2() } });
-    const f = Post.fin; Object.assign(f.uniforms, { ao: { value: Post.ao2.texture }, aoK: { value: 0 }, fI: { value: new T3.Matrix4() }, fS: { value: new T3.Matrix4() }, fC: { value: new T3.Vector3() }, fD: U.sun, fSun: { value: new T3.Color() }, fSky: { value: new T3.Color() }, fP: { value: new T3.Vector4(0, 0, 30, 0) }, shm: { value: null }, dep: { value: D }, pj: { value: new T3.Vector4() }, ivp: { value: new T3.Matrix4() }, pvp: { value: new T3.Matrix4() }, mb: { value: 0 }, px: { value: new T3.Vector2() }, gl: { value: 0 } });
+    const f = Post.fin; Object.assign(f.uniforms, { edgeAA:{value:0}, ao: { value: Post.ao2.texture }, aoK: { value: 0 }, fI: { value: new T3.Matrix4() }, fS: { value: new T3.Matrix4() }, fC: { value: new T3.Vector3() }, fD: U.sun, fSun: { value: new T3.Color() }, fSky: { value: new T3.Color() }, fP: { value: new T3.Vector4(0, 0, 30, 0) }, shm: { value: null }, dep: { value: D }, pj: { value: new T3.Vector4() }, ivp: { value: new T3.Matrix4() }, pvp: { value: new T3.Matrix4() }, mb: { value: 0 }, px: { value: new T3.Vector2() }, gl: { value: 0 } });
     f.fragmentShader = f.fragmentShader.replace('void main(){vec3 c=texture2D(t,u).rgb;', `#include <packing>
 uniform sampler2D ao,shm;uniform mat4 fI,fS;uniform vec3 fC,fD,fSun,fSky;uniform vec4 fP;/* density, ground height, fall-off, steps */uniform float aoK,mb,gl;uniform mat4 ivp,pvp;uniform vec2 px;${LIN}
-    void main(){vec2 u0=u;vec3 c=texture2D(t,u).rgb;float z0=lz(u);if(gl>.01){float b=floor(u.y*36.+floor(time*14.)*7.);float g=fract(sin(b*91.7)*4375.5);if(g>1.-gl*.35){float o=(g-.7)*.06*gl;c=vec3(texture2D(t,u+vec2(o,0.)).r,texture2D(t,u+vec2(o*.4,0.)).g,texture2D(t,u-vec2(o,0.)).b);}}
+    // Resolve contrast edges in the existing final pass. This avoids a
+    // multisampled HDR target on Lite without lowering the pixel budget.
+    uniform float edgeAA;
+    float lum8(vec3 c){return dot(c,vec3(.299,.587,.114));}
+    vec3 edge8(vec3 c){
+      vec2 d=1./vec2(textureSize(t,0));
+      float a=lum8(texture2D(t,u-d).rgb), b=lum8(texture2D(t,u+vec2(d.x,-d.y)).rgb);
+      float e=lum8(texture2D(t,u+vec2(-d.x,d.y)).rgb), f=lum8(texture2D(t,u+d).rgb);
+      float lo=min(min(a,b),min(e,f)),hi=max(max(a,b),max(e,f));
+      if(hi-lo<max(.018,hi*.14))return c;
+      vec2 axis=vec2(a+b-e-f,b+f-a-e);
+      axis=clamp(axis/(min(abs(axis.x),abs(axis.y))+.04*(a+b+e+f)+.005),-5.,5.)*d;
+      vec3 core=.5*(texture2D(t,u-axis*.167).rgb+texture2D(t,u+axis*.167).rgb);
+      vec3 wide=.5*core+.25*(texture2D(t,u-axis*.5).rgb+texture2D(t,u+axis*.5).rgb);
+      float l=lum8(wide);
+      return mix(c,l<lo||l>hi?core:wide,.82);
+    }
+    void main(){vec2 u0=u;vec3 c=texture2D(t,u).rgb;if(edgeAA>.5)c=edge8(c);float z0=lz(u);if(gl>.01){float b=floor(u.y*36.+floor(time*14.)*7.);float g=fract(sin(b*91.7)*4375.5);if(g>1.-gl*.35){float o=(g-.7)*.06*gl;c=vec3(texture2D(t,u+vec2(o,0.)).r,texture2D(t,u+vec2(o*.4,0.)).g,texture2D(t,u-vec2(o,0.)).b);}}
     if(mb>.001&&z0>1.9){float z=texture2D(dep,u).r;vec4 w=ivp*vec4(vec3(u,z)*2.-1.,1.);w/=w.w;vec4 q=pvp*w;vec2 v=(u-(q.xy/q.w*.5+.5))*mb;float l=length(v);v*=min(1.,.045/max(l,1e-5));if(l>.0012){float k=1.;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;for(int i=1;i<7;i++){vec2 q2=u-v*((float(i)+j)/6.-.5);if(lz(q2)>1.9){c+=texture2D(t,q2).rgb;k+=1.;}}c/=k;}}
     if(aoK>.01){float a=texture2D(ao,u).r;c*=mix(vec3(1.),mix(vec3(.05,.045,.07),vec3(1.),a),aoK);}
     if(fP.x>0.){float zd=texture2D(dep,u).r;vec4 w=fI*vec4(vec3(u,zd)*2.-1.,1.);vec3 r=w.xyz/w.w-fC;float L=length(r);r/=L;bool sk=zd>.99999;L=min(L,sk?6000.:4000.);float k=r.y/fP.z,e=abs(k*L)<1e-3?L:(1.-exp(-clamp(k*L,-6.,60.)))/k;float a=1.-exp(-fP.x*exp(-max(fC.y-fP.y,0.)/fP.z)*e);a=min(a,sk?.6:.9);
@@ -216,7 +233,7 @@ uniform sampler2D ao,shm;uniform mat4 fI,fS;uniform vec3 fC,fD,fSun,fSky;uniform
     c=mix(c,fg,a);}`).replace(/vec3 aces\(vec3 x\)\{[^}]*\}/, `/* the fitted ACES curve: bright colours run to white the way film does, instead of clipping */vec3 aces(vec3 x){x=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*(x*1.9);x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.432951)+.238081);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*x,0.,1.);}`); f.fragmentShader = f.fragmentShader.replace('c=mix(vec3(l),c,1.07);', 'c=mix(vec3(l),c,1.);c*=mix(vec3(.97,.99,1.05),vec3(1.03,1.,.95),smoothstep(.15,.7,l));'); f.needsUpdate = true;
   },
   aoPass() {
-    const f = Post.fin.uniforms, c = W.cam, t = Math.tan(c.fov * Math.PI / 360), q = this.q, on = q.ao && W.quality > .45; f.pj.value.set(c.near, c.far, t * c.aspect, t); f.aoK.value = on ? .85 : 0; if (!on) return; const w = Math.max(2, Post.main.width >> 1), h = Math.max(2, Post.main.height >> 1); for (const T of [Post.ao, Post.ao2]) if (T.width !== w || T.height !== h) T.setSize(w, h);
+    const f = Post.fin.uniforms, c = W.cam, t = Math.tan(c.fov * Math.PI / 360), q = this.q, on = q.ao && W.quality > .45; f.edgeAA.value=q.aa===0?1:0; f.pj.value.set(c.near, c.far, t * c.aspect, t); f.aoK.value = on ? .85 : 0; if (!on) return; const w = Math.max(2, Post.main.width >> 1), h = Math.max(2, Post.main.height >> 1); for (const T of [Post.ao, Post.ao2]) if (T.width !== w || T.height !== h) T.setSize(w, h);
     const p = (m, to) => { m.uniforms.pj.value.copy(f.pj.value); m.uniforms.px.value.set(1 / w, 1 / h); Post.q.material = m; W.r.setRenderTarget(to); W.r.render(Post.sc, Post.cam); }; Post.aoM.uniforms.ns.value = q.ao > 1 ? 18 : q.ao < 1 ? 6 : 11; p(Post.aoM, Post.ao); Post.aoB.uniforms.t.value = Post.ao.texture; p(Post.aoB, Post.ao2);
   },
   /* fog lies in the low ground, thicker early, late and in the wet; sunk or indoors there is none */
