@@ -196,6 +196,15 @@ City of Philadelphia layers on services.arcgis.com (org fLeGjb7u4uXqeF9q): Bike_
 - Tanks, piers, chimneys, cranes, water towers and substations: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), from its API and through [Overture Maps](https://overturemaps.org/) release 2026-12-16.0. `map/industry.json` is partly derived from it and stays under the ODbL.
 - The models are the project's own. Colors, ships' upper works and substation gear are a judgment, not checked against photographs.
 
+### Philadelphia International Airport (`map/airport/`)
+
+- Outlines, runways, taxiways, stands, gates, jet bridges and lights: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), downloaded 2026-12-30. `map/airport/` is derived from it and stays under the ODbL.
+- Roof shapes and heights, pavement edges and parked aircraft: NOAA 2022 Philadelphia laser survey (dataset 9848), public domain.
+- Written descriptions: green-tinted entry glass and composite stone at [Terminals D and E](https://aviationindustry-news.com/phl-upgrades-entryways-at-terminals-d-and-e/); clear and blue glass and metal panels at [Terminal F](https://build-construct.com/transportation/philadelphia-airport-terminal-f-architectural-glass-leed-gold-airport-expansion-design/); aluminum and metal-panel walls at [Terminal A-West and the ramp tower](https://www.turnerconstruction.com/projects/philadelphia-international-airport-terminal-a-west-and-ramp-control-tower). The patterns are estimates.
+- Photographs, looked at for color and shape and not copied into the game: Philadelphia International Airport's [media album](https://www.flickr.com/photos/phlairport/albums/72177720312325293/), offered for media and general public use with credit (the views from the ramp tower and the FAA tower over the hangars were used most); an [aerial by formulanone](https://www.flickr.com/photos/formulanone/32906478202), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+- The original terminal's brick and the A-West roof: [SAH Archipedia](https://sah-archipedia.org/buildings/PA-02-PH202).
+- Curbside fronts, canopies and sign wording are estimates, not checked against a photograph. Aircraft colors are invented; no airline name or logo is shown.
+
 ## The land past the city line (`map/suburb/`)
 
 | Data | Used for | Source and license |
