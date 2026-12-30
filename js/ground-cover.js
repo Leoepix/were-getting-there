@@ -27,7 +27,11 @@ const GroundCover=(()=>{
   // The parking deck over the tracks: x, z, heading, side and count of each row
   {edge:[[-1569,-607],[-1476,-592],[-1489,-507],[-1573,-519]],rows:[
    [-1563.4,-604.1,14,1,30],[-1536.1,-585.9,142,-1,21],[-1517.9,-581.1,142,1,19],[-1517.9,-581.1,142,-1,19],
-   [-1498.8,-580,142,1,19],[-1498.8,-580,142,-1,19],[-1479.6,-581.9,142,1,24],[-1541.1,-517.6,14,-1,17]]}];
+   [-1498.8,-580,142,1,19],[-1498.8,-580,142,-1,19],[-1479.6,-581.9,142,1,24],[-1541.1,-517.6,14,-1,17]]},
+  // The Autopark under the Ben Franklin Bridge. The survey only saw the deck
+  // above, so every cell changes. No picture shows its stalls: these are a guess.
+  {to:LOT,all:1,edge:[[1779.9,-208.9],[1785.3,-239.7],[1841.3,-228.3],[1860.8,-223.7],[1853.1,-192.9]],rows:[
+   [1786.7,-239,17,1,26],[1784.6,-226.5,17,1,26],[1781.5,-209.2,17,-1,26]]}];
  for(const h of byHand){const x=h.edge.map(p=>p[0]),z=h.edge.map(p=>p[1]);h.box=[Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z)]}
  const within=(h,x,z)=>{
   if(x<h.box[0]||x>h.box[2]||z<h.box[1]||z>h.box[3])return false;
@@ -103,7 +107,7 @@ const GroundCover=(()=>{
    else if(q[n]===ROAD&&own.drive(i*128+((n&255)+.5)/2,j*128+((n>>8)+.5)/2,10))q[n]=10
   }
   for(const h of touching(i*128,j*128))if(h.to)for(let n=0;n<q.length;n++)
-   if(q[n]===LOT&&within(h,i*128+((n&255)+.5)/2,j*128+((n>>8)+.5)/2))q[n]=h.to;
+   if((h.all||q[n]===LOT)&&within(h,i*128+((n&255)+.5)/2,j*128+((n>>8)+.5)/2))q[n]=h.to;
   cells.set(k,q);if(cells.size>180)cells.delete(cells.keys().next().value);
   return q
  }
