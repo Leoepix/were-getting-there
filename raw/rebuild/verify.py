@@ -29,6 +29,10 @@ def run(page,mode):
         from room import exercise
         exercise(page,run)
         return
+    if mode in ('connect','detours'):
+        import connect
+        connect.run(page,mode=='detours')
+        return
     if mode=='network':
         for probe in ('district-connectivity.js','district-transit.js','audit','district-live.js'):
             verify(page,probe)
@@ -48,6 +52,14 @@ def verify(page,mode):
         return
     if mode.endswith('.js'):
         code=Path('../rig',mode).read_text(encoding='utf8')
+        if mode=='district-links.js':
+            links=json.loads(Path('evidence/extensions.json').read_bytes())
+            result=page.evaluate('async extensions=>{'+code+'\n}',links)
+            Path('evidence/link-checks.json').write_text(json.dumps(result,indent=2)+'\n')
+            issues=[r for r in result if not r['junction'] or r['obstacles']]
+            print(mode,len(result),sum(r['samples'] for r in result),issues,flush=True)
+            if issues: raise RuntimeError('Approach verification failed')
+            return
         if mode=='district-connectivity.js':
             graphs=page.evaluate('async()=>{'+code+'\n}')
             Path('evidence/connectivity.json').write_text(json.dumps(graphs,indent=2)+'\n')

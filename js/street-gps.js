@@ -25,7 +25,7 @@ const StreetGPS=(()=>{
     for(const r of roads)if(usable(r,false)){node(r,0);node(r,r.len)}
     for(const [i,s,j,t] of JUNCTIONS.links){
       const a=roads[i],b=roads[j];
-      if(!usable(a,false)||!usable(b,false)||a.lifted(s)||b.lifted(t)||Math.abs(a.hs(s)-b.hs(t))>.6)continue;
+      if(!usable(a,false)||!usable(b,false)||!District.surface(a,s)||!District.surface(b,t)||Math.abs(a.hs(s)-b.hs(t))>.6)continue;
       const x=node(a,s),y=node(b,t),cost=distance(x.p,y.p);
       if(cost>2.3)continue;
       x.edges.push([y,cost]);y.edges.push([x,cost]);
@@ -43,7 +43,7 @@ const StreetGPS=(()=>{
   function snap(p,drive){
     let best=16,hit;
     function visit(r,d,s){
-      if(d>best||!usable(r,drive)||!graph.cuts.has(r)||r.lifted(s))return;
+      if(d>best||!usable(r,drive)||!graph.cuts.has(r)||!District.surface(r,s))return;
       best=d;hit={r,s,p:r.pos(s)};
     }
     District.neighbors(p.x,p.z,7,visit);
@@ -101,7 +101,7 @@ const StreetGPS=(()=>{
       let best=Infinity;
       for(const [v,cost] of dist){
         const gap=distance(v.p,to);
-        if(gap>22 || cost+gap*4>=best || v.r.lifted(v.s))continue;
+        if(gap>22 || cost+gap*4>=best || !District.surface(v.r,v.s))continue;
         destination=v;walk=gap;best=cost+gap*4;
       }
       if(destination===goal)return null;

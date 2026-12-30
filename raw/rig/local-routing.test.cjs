@@ -6,7 +6,7 @@ function setup(rows,solidAt=()=>false){
   const city=source('city'), highway=source('highway');
   const ctx=vm.createContext({
     DISTRICTS:{roads:rows,tiles:{},dress:{},remove:[],names:[]},
-    location:{search:''},V3:()=>({}),TILE:128,FC:32,terr:()=>0,solidAt,
+    location:{search:''},V3:()=>({}),TILE:128,RS:4,FC:32,terr:()=>0,solidAt,
     isWater:()=>false,overCut:()=>false,roadAt:()=>null,Knit:{near(){}},
     clamp:(x,a=0,b=1)=>Math.max(a,Math.min(x,b)),tkey:(i,j)=>i*4096+j,
     fkey:(x,z)=>Math.floor(x/32)*8192+Math.floor(z/32)
@@ -41,6 +41,24 @@ test('rejects turns onto a different deck and connections across a gap',()=>{
   g.roads[1].hs=()=>9;
   assert.equal(g.turn({r:g.roads[0],d:1}),false);
   assert.equal(g.nearest(99,0,26),null);
+});
+
+test('turns accept flush fill but reject high fill, cuts and bridge transitions',()=>{
+  const g=setup([network[0]]);
+  const exit={i:71,c:4,w:3,len:30,hs:()=>.2,lifted:()=>true,
+    pos:s=>({x:s,z:18}),ang:()=>Math.PI/2};
+  g.Knit.near=(_,x,z,r,visit)=>visit(exit,0,0);
+  const turn=foot=>g.turn({r:g.roads[0],d:1,s:18},foot);
+  for(const k of [[0,4],[4,4],[4,0]]){
+    exit.K=k;
+    assert.ok(turn(false));assert.ok(turn(true));
+  }
+  for(const k of [[1,4],[0,2],[4,3],[3,0]]){
+    exit.K=k;
+    assert.equal(turn(false),false);assert.equal(turn(true),false);
+  }
+  exit.K=[4,4];exit.hs=()=>.5;
+  assert.equal(turn(false),false);
 });
 
 test('a route out of the district wins over a straight dead end',()=>{

@@ -39,9 +39,9 @@ small,p{color:#b3c6db}input{accent-color:currentColor}output{display:block;margi
 <script>
 'use strict';
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
-const colors={present:'#51d49a',added:'#50a5ff',unresolved:'#ff606c',terrain:'#ff606c',excluded:'#87909e',issue:'#ffda54',lots:'#ae96cb'};
-const enabled=new Set(),labels={present:'Existing match',added:'New match',unresolved:'Missing',terrain:'Terrain conflict',excluded:'Excluded',issue:'Isolated group',lots:'New building sites'};
-let survey=[],groups=[],rows=[],issues=[],x=0,y=0,k=.12,w=1,h=1,drag;
+const colors={present:'#51d49a',added:'#50a5ff',unresolved:'#ff606c',terrain:'#ff606c',excluded:'#87909e',restored:'#ef87fa',issue:'#ffda54',lots:'#ae96cb'};
+const enabled=new Set(),labels={present:'Existing match',added:'New match',unresolved:'Missing',terrain:'Terrain conflict',excluded:'Excluded',restored:'Reconnected since a92bcb8',issue:'Isolated group',lots:'New building sites'};
+let survey=[],groups=[],rows=[],issues=[],restored=[],x=0,y=0,k=.12,w=1,h=1,drag;
 const palette={parcels:'#7eb4a8',footprints:'#e7c486',retained:'#86b8f8',removed:'#e28e71',protected:'#ff96d2'};
 const cache=new Map();
 let index;
@@ -106,11 +106,11 @@ function draw(){
     }
     ctx.stroke();
   }
-  for(const key of ['excluded','present','added','terrain','unresolved','issue']){
+  for(const key of ['excluded','present','added','terrain','unresolved','restored','issue']){
     if(!enabled.has(key))continue;
     ctx.lineWidth=(['present','added','excluded'].includes(key)?1.3:3.5)/k;
     ctx.strokeStyle=colors[key];ctx.beginPath();
-    for(const [,,,state,p] of key==='issue'?issues:rows){
+    for(const [,,,state,p] of key==='issue'?issues:key==='restored'?restored:rows){
       if(state!==key)continue;
       ctx.moveTo(...p[0]);for(let i=1;i<p.length;i++)ctx.lineTo(...p[i]);
     }
@@ -127,13 +127,18 @@ function fit(){
     const [n,t,,p]=DISTRICTS.roads[-id-1];
     return [hood.get(id),t,n,'issue',p];
   }).filter(filter);
+  const graph=groups[$('mode').value];
+  restored=(graph.recovered||[]).map(id=>{
+    const [n,t,,p]=DISTRICTS.roads[-id-1];
+    return [graph.restoredDistricts[id],t,n,'restored',p];
+  }).filter(filter);
   let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;
-  for(const r of [...rows,...issues])for(const [u,v] of r[4]){
+  for(const r of [...rows,...restored,...issues])for(const [u,v] of r[4]){
     a=Math.min(a,u);b=Math.min(b,v);c=Math.max(c,u);d=Math.max(d,v);
   }
   if(isFinite(a)){x=(a+c)/2;y=(b+d)/2;k=.9*Math.min(w/Math.max(1,c-a),h/Math.max(1,d-b))}
   const eligible=rows.filter(r=>r[3]!=='excluded');
-  $('status').textContent=eligible.filter(r=>['present','added'].includes(r[3])).length+' / '+eligible.length+' matched · '+issues.length+' isolated pieces';
+  $('status').textContent=eligible.filter(r=>['present','added'].includes(r[3])).length+' / '+eligible.length+' matched · '+issues.length+' isolated pieces · '+restored.length+' reconnected';
   $('street').textContent='';draw();
 }
 const hood=new Map();
@@ -170,7 +175,7 @@ async function start(){
   canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
   canvas.onclick=e=>{
     const a=x+(e.offsetX-w/2)/k,b=y+(e.offsetY-h/2)/k;let best=9/k,description='';
-    for(const [zone,type,n,state,p] of [...rows,...issues])if(enabled.has(state))for(let i=1;i<p.length;i++){
+    for(const [zone,type,n,state,p] of [...rows,...restored,...issues])if(enabled.has(state))for(let i=1;i<p.length;i++){
       const [u,v]=p[i-1],dx=p[i][0]-u,dy=p[i][1]-v,t=Math.max(0,Math.min(1,((a-u)*dx+(b-v)*dy)/(dx*dx+dy*dy||1)));
       const d=Math.hypot(a-u-t*dx,b-v-t*dy);
       if(d<=best){best=d;description=[n||'Unnamed',type,zone,labels[state]].join(' · ')}

@@ -77,7 +77,20 @@ graph_file=evidence/'connectivity.json'
 if graph_file.exists():
     graphs=json.loads(graph_file.read_bytes())
     assert graphs['walk']['pieces']==len(lines), 'Run verify.py network before reporting'
-    for graph in graphs.values():
+    # Baseline isolated IDs and first vertices from a92bcb8. Omit
+    # comparisons if a future rebake has reordered the source streets.
+    baseline=json.loads(Path('access-baseline.json').read_bytes())
+    for mode,graph in graphs.items():
+        current={r[0] for group in graph['isolated'] for r in group}
+        if all(0<=-1-i<len(data) and data[-1-i][0]==name and [x,z] in data[-1-i][3]
+               for i,name,x,z in baseline[mode]):
+            old={r[0] for r in baseline[mode]}
+            graph['recovered']=sorted(old-current)
+            print(mode,len(old-current),'reconnected,',len(current-old),'newly isolated')
+        else:
+            graph['recovered']=[]
+        graph['restoredDistricts']={i:district(lines[-1-i].interpolate(.5,normalized=True))
+                                    for i in graph['recovered']}
         graph['districts']={row[0]:district(lines[-1-row[0]].interpolate(.5,normalized=True))
                             for group in graph['isolated'] for row in group}
     graph_file.write_text(json.dumps(graphs,indent=2)+'\n')

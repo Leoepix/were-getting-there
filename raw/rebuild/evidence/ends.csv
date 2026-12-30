@@ -68,7 +68,6 @@ Admiral Peary Way,small,-232.08,2166.63
 Admiral Peary Way,small,-237.91,2165.2
 Admiral Peary Way,small,-115.41,2165.42
 Admiral Peary Way,small,-137.31,2167.47
-Biddle Rd,small,-61.29,2104.4
 Admiral Peary Way,small,269.61,2131.23
 Admiral Peary Way,small,252.68,2132.74
 Broughton Rd,small,375.56,2091.95
@@ -91,7 +90,6 @@ Kater St,small,-75.97,302.94
 S Rosewood St,small,-65.0,303.49
 Kenilworth St,small,-83.41,325.58
 Senate St,small,-70.97,339.6
-Senate St,small,-77.06,338.51
 Senate St,small,-78.74,338.21
 S Mole St,small,-129.47,345.53
 S Mole St,small,-130.87,353.76
@@ -145,7 +143,6 @@ Graduate Sq,small,-562.78,390.67
 S Patton St,small,-839.29,516.5
 S Clifton St,local,93.4,328.65
 Catharine St,small,475.52,500.43
-Catharine St,small,470.65,499.31
 S 10Th St,local,122.98,331.8
 S 10Th St,local,121.02,342.94
 Addison St,small,125.16,273.8
@@ -214,8 +211,6 @@ Mc Clellan St,small,-95.41,832.25
 Sigel St,small,-25.68,856.5
 Mercy St,small,253.2,984.35
 Mercy St,small,240.24,982.14
-Mercy St,small,236.46,981.49
-Mercy St,small,234.72,981.19
 S Percy St,small,49.05,940.14
 S Mildred St,small,133.97,704.83
 S American St,small,388.11,601.08
@@ -229,7 +224,6 @@ S Iseminger St,small,-30.34,596.05
 S Philip St,small,382.22,754.08
 S Franklin St,small,181.41,578.04
 Kenilworth St,small,266.08,383.94
-Kenilworth St,small,250.73,381.52
 S Sheridan St,small,244.08,427.3
 Alter St,small,-20.22,512.07
 Mountain St,small,419.42,856.7
@@ -259,7 +253,6 @@ Mountain St,small,159.52,805.82
 Addison St,small,2.07,255.06
 Fulton St,small,373.51,460.34
 Hanson Sq,small,370.89,458.38
-Hanson Sq,small,370.61,455.23
 Fulton St,small,369.22,461.69
 Fulton St,small,367.8,463.55
 Fulton St,small,364.3,462.69
@@ -286,8 +279,6 @@ Sansom St,avenue,-119.32,57.8
 Sansom St,avenue,-130.46,56.06
 Moravian St,small,-85.5,76.32
 Moravian St,small,-91.83,75.36
-Moravian St,small,-26.32,88.52
-Moravian St,small,-40.89,85.72
 Moravian St,small,-44.17,85.09
 Moravian St,small,-50.67,83.84
 Saint James St,small,-109.9,110.91
@@ -300,8 +291,6 @@ Chancellor St,small,-153.97,99.64
 Chancellor St,small,-157.74,99.11
 Chancellor St,small,-174.94,96.73
 Chancellor St,small,-178.71,96.21
-Chancellor St,small,-109.99,106.19
-Chancellor St,small,-115.17,105.51
 Chancellor St,small,-121.51,104.69
 Chancellor St,small,-131.58,103.39
 Moravian St,small,-166.1,62.45
@@ -316,15 +305,12 @@ S Bonsall St,small,-397.75,61.14
 Sansom St,avenue,-312.52,27.72
 S Van Pelt St,small,-321.44,-17.98
 S Van Pelt St,small,-323.12,-7.68
-Ludlow St,small,-272.25,-20.25
-Ludlow St,small,-279.2,-21.45
 Ludlow St,small,-282.55,-22.03
 Ludlow St,small,-290.06,-23.32
 Moravian St,small,-224.43,51.64
 Moravian St,small,-238.09,49.89
 Ranstead St,small,-181.53,4.14
 Ranstead St,small,-189.48,2.92
-Ranstead St,small,-197.61,1.66
 Ludlow St,small,-214.59,-10.31
 Ludlow St,small,-240.94,-14.86
 Ludlow St,small,-185.05,-5.54
@@ -361,15 +347,10 @@ Ionic St,small,-69.17,57.78
 Ionic St,small,-74.63,57.04
 Ranstead St,small,-267.68,-12.15
 Ranstead St,small,-272.12,-12.86
-Ranstead St,small,-273.9,-13.15
-Ranstead St,small,-276.93,-13.64
 Carlton St,small,14.26,-230.22
 W Harper St,small,-585.46,-734.13
 Cambridge St,small,-582.16,-719.48
 N 24Th St,avenue,-381.22,-261.12
-Benjamin Franklin Pkwy,avenue,-198.92,-186.23
-Benjamin Franklin Pkwy,avenue,-199.51,-191.2
-Benjamin Franklin Pkwy,avenue,-202.54,-202.65
 N Croskey St,small,-331.25,-168.82
 Rittenhouse Sq,small,-276.81,121.31
 Rittenhouse Sq,small,-289.64,119.26
@@ -416,7 +397,6 @@ Buttonwood St,small,-126.71,-337.73
 Martin Luther King Dr,avenue,-468.34,-385.51
 Wallace Pl,small,-322.52,-468.16
 Alexander Ct,small,-68.41,-225.64
-Alexander Ct,small,-69.69,-214.46
 Alexander Ct,small,-70.15,-210.49
 Wood St,small,-71.47,-233.85
 Wood St,small,-53.57,-227.74
@@ -430,7 +410,6 @@ Fairmount Ave,local,106.02,-479.97
 Fairmount Ave,local,90.3,-484.79
 Mount Vernon St,small,115.13,-377.74
 Mount Vernon St,small,96.56,-380.69
-Mount Vernon St,small,83.2,-382.82
 N Clarion St,small,65.46,-133.16
 N Clarion St,small,66.2,-137.67
 N Clarion St,small,66.81,-141.42
@@ -464,8 +443,6 @@ Saint James St,small,97.87,142.67
 Quince St,small,93.0,153.06
 S Jessup St,small,95.18,188.59
 S Alder St,small,137.25,196.55
-Hamilton St,small,126.31,-269.88
-Hamilton St,small,122.07,-270.6
 Hamilton St,small,116.46,-271.56
 Hamilton St,small,107.85,-273.04
 Nectarine St,small,128.39,-300.86
@@ -481,7 +458,6 @@ N Lawrence St,small,426.92,-109.84
 New St,small,479.4,-97.26
 New St,small,469.53,-98.88
 Bread St,small,499.45,-14.28
-N 7Th St,avenue,315.15,-89.62
 N 7Th St,avenue,313.9,-92.96
 N 7Th St,avenue,308.31,-109.41
 Appletree St,small,174.78,-62.7
@@ -505,7 +481,6 @@ Ranstead St,small,219.76,67.99
 Ranstead St,small,216.02,67.35
 N Watts St,small,47.82,-168.49
 N 5Th St,avenue,402.4,-119.4
-Quarry St,small,552.16,-25.36
 Pearl St,small,142.52,-187.86
 Pearl St,small,137.17,-188.73
 N Clarion St,small,70.16,-164.81
@@ -567,7 +542,6 @@ N Carlisle St,small,170.08,-1156.02
 N Mole St,small,138.14,-1267.15
 Sharswood St,small,-347.32,-837.69
 Harlan St,small,-349.09,-826.3
-N 17Th St,local,117.79,-1546.18
 N 17Th St,local,122.77,-1549.53
 N 17Th St,local,134.95,-1559.91
 N Garnet St,small,38.5,-1553.94
@@ -665,7 +639,6 @@ Saint James Walk,walk,372.9,182.89
 Spring Avenue,service,-570.75,-1589.1
 Spring Avenue,service,-574.25,-1595.14
 Locust Street,walk,-458.53,62.94
-Locust Street,walk,-447.34,72.04
 ,alley,-878.54,721.59
 ,alley,-371.95,59.67
 ,alley,-378.42,58.62
@@ -678,7 +651,6 @@ Beasley's Walk,service,177.47,-941.38
 Beasley's Walk,service,178.9,-949.93
 Beasley's Walk,service,179.49,-953.46
 Parrish Street,service,400.85,-452.31
-North Jefferson Lane,walk,286.88,-763.03
 North Jefferson Lane,walk,292.0,-793.65
 North Warnock Street,walk,284.56,-746.92
 ,alley,79.16,1285.27
@@ -724,7 +696,6 @@ Pollet Walk,walk,291.24,-954.6
 ,alley,246.45,-2043.49
 ,alley,147.97,116.84
 ,alley,155.13,118.04
-,alley,164.91,141.46
 ,alley,180.9,143.97
 ,alley,-2.51,-1536.42
 ,alley,-30.1,-1560.96
@@ -751,7 +722,6 @@ Manning Street,alley,38.41,180.21
 ,alley,754.98,-2315.89
 Schuylkill River Connector Trail,walk,-483.43,121.19
 Schuylkill River Connector Trail,walk,-480.78,120.38
-,walk,-861.32,1629.52
 ,walk,-847.13,1621.35
 ,alley,49.53,101.18
 ,alley,287.2,393.87

@@ -4,7 +4,8 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
-- Explore 4,632 more local street, alley, service and walking segments across Center City, South Philadelphia and North Philadelphia. The zoom map distinguishes narrow paths, and the minimap shows nearby connections.
+- Explore 4,635 more local street, alley, service and walking segments across Center City, South Philadelphia and North Philadelphia. The zoom map distinguishes narrow paths, and the minimap shows nearby connections.
+- More side streets now connect to the main network, including a Navy Yard route via Biddle Road. GPS and traffic can use level junctions on raised road foundations.
 - Drop a pin to see street directions and the next turn on foot or in a vehicle. Switch back to transit in the map panel.
 - Look for painted crossings, rear yards and narrower back extensions, rooftop crowns, illuminated storefronts and neighborhood-specific awnings.
 - Traffic and pedestrians look ahead for routes out of side streets to avoid dead ends. Police can route around blocked sightlines on foot and in cars.

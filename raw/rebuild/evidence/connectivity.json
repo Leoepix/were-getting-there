@@ -1,21 +1,13 @@
 {
   "walk": {
-    "pieces": 4632,
-    "components": 1485,
-    "connected": 4502,
-    "direct": 3734,
-    "states": 9264,
-    "turns": 8390,
-    "escape": 8237,
+    "pieces": 4635,
+    "components": 1469,
+    "connected": 4584,
+    "direct": 3815,
+    "states": 9270,
+    "turns": 8502,
+    "escape": 8403,
     "isolated": [
-      [
-        [
-          -171,
-          "Constitution Ave",
-          -401.12,
-          2028.71
-        ]
-      ],
       [
         [
           -301,
@@ -30,50 +22,6 @@
           "Admiral Peary Way",
           -209.75,
           2172.15
-        ]
-      ],
-      [
-        [
-          -352,
-          "Crosby Rd",
-          22.66,
-          2089.55
-        ],
-        [
-          -353,
-          "Biddle Rd",
-          22.66,
-          2089.55
-        ],
-        [
-          -363,
-          "Rogers Rd",
-          25.78,
-          2123.48
-        ],
-        [
-          -371,
-          "Rogers Rd",
-          25.78,
-          2123.48
-        ],
-        [
-          -355,
-          "Admiral Peary Way",
-          252.68,
-          2132.74
-        ],
-        [
-          -372,
-          "Admiral Peary Way",
-          139.78,
-          2140.46
-        ],
-        [
-          -373,
-          "Admiral Peary Way",
-          -5.73,
-          2155.31
         ]
       ],
       [
@@ -122,14 +70,6 @@
       ],
       [
         [
-          -480,
-          "Senate St",
-          -77.06,
-          338.51
-        ]
-      ],
-      [
-        [
           -658,
           "S Rosewood St",
           -177.44,
@@ -162,20 +102,6 @@
       ],
       [
         [
-          -1157,
-          "Catharine St",
-          479.42,
-          501.32
-        ],
-        [
-          -1893,
-          "S Front St",
-          479.42,
-          501.32
-        ]
-      ],
-      [
-        [
           -1303,
           "S Sartain St",
           46.23,
@@ -200,42 +126,10 @@
       ],
       [
         [
-          -1674,
-          "Mercy St",
-          240.24,
-          982.14
-        ]
-      ],
-      [
-        [
-          -1873,
-          "Kenilworth St",
-          266.08,
-          383.94
-        ]
-      ],
-      [
-        [
-          -1974,
-          "Hanson Sq",
-          370.89,
-          458.38
-        ]
-      ],
-      [
-        [
           -1975,
           "Fulton St",
           369.22,
           461.69
-        ]
-      ],
-      [
-        [
-          -2051,
-          "Wallace St",
-          -221.96,
-          -472.45
         ]
       ],
       [
@@ -248,48 +142,6 @@
       ],
       [
         [
-          -2085,
-          "Benjamin Franklin Pkwy",
-          -309.86,
-          -322.19
-        ]
-      ],
-      [
-        [
-          -2087,
-          "Benjamin Franklin Pkwy",
-          -296.62,
-          -283.39
-        ],
-        [
-          -2091,
-          "Benjamin Franklin Pkwy",
-          -259.8,
-          -250.39
-        ],
-        [
-          -2407,
-          "Benjamin Franklin Pkwy",
-          -317.2,
-          -314.74
-        ],
-        [
-          -2396,
-          "Benjamin Franklin Pkwy",
-          -247.51,
-          -240.06
-        ]
-      ],
-      [
-        [
-          -2089,
-          "Carlton St",
-          -126.57,
-          -251.19
-        ]
-      ],
-      [
-        [
           -2093,
           "Carlton St",
           -64.19,
@@ -298,54 +150,10 @@
       ],
       [
         [
-          -2095,
-          "Wood St",
-          -128.21,
-          -241.17
-        ],
-        [
-          -2443,
-          "Wood St",
-          -168.35,
-          -247.4
-        ]
-      ],
-      [
-        [
-          -2105,
-          "Benjamin Franklin Pkwy",
-          -159.52,
-          -190.43
-        ],
-        [
-          -2419,
-          "Vine St",
-          -148.68,
-          -200.33
-        ]
-      ],
-      [
-        [
-          -2133,
-          "Moravian St",
-          -40.89,
-          85.72
-        ]
-      ],
-      [
-        [
           -2144,
           "Chancellor St",
           -157.74,
           99.11
-        ]
-      ],
-      [
-        [
-          -2147,
-          "Chancellor St",
-          -115.17,
-          105.51
         ]
       ],
       [
@@ -372,80 +180,10 @@
       ],
       [
         [
-          -2189,
-          "Ludlow St",
-          -279.2,
-          -21.45
-        ]
-      ],
-      [
-        [
-          -2199,
-          "Ranstead St",
-          -189.48,
-          2.92
-        ]
-      ],
-      [
-        [
           -2232,
           "Walden St",
           -294.07,
           -103.94
-        ]
-      ],
-      [
-        [
-          -2233,
-          "Walden St",
-          -303.55,
-          -105.54
-        ]
-      ],
-      [
-        [
-          -2268,
-          "Harmer St",
-          54.25,
-          -588.56
-        ],
-        [
-          -2425,
-          "Lex St",
-          13.9,
-          -595.28
-        ]
-      ],
-      [
-        [
-          -2311,
-          "N Newkirk St",
-          -501.26,
-          -611.33
-        ]
-      ],
-      [
-        [
-          -2333,
-          "Meredith St",
-          -379.73,
-          -532.69
-        ]
-      ],
-      [
-        [
-          -2334,
-          "Meredith St",
-          -337.65,
-          -533.82
-        ]
-      ],
-      [
-        [
-          -2347,
-          "Brandywine St",
-          -314.27,
-          -425.1
         ]
       ],
       [
@@ -474,52 +212,6 @@
       ],
       [
         [
-          -2368,
-          "Ranstead St",
-          -272.12,
-          -12.86
-        ]
-      ],
-      [
-        [
-          -2382,
-          "Benjamin Franklin Pkwy",
-          -198.92,
-          -186.23
-        ]
-      ],
-      [
-        [
-          -2383,
-          "Benjamin Franklin Pkwy",
-          -202.54,
-          -202.65
-        ],
-        [
-          -2452,
-          "Benjamin Franklin Pkwy",
-          -208.53,
-          -207.85
-        ]
-      ],
-      [
-        [
-          -2394,
-          "Perot St",
-          -339.26,
-          -523.53
-        ]
-      ],
-      [
-        [
-          -2395,
-          "Olive St",
-          -340.9,
-          -513.17
-        ]
-      ],
-      [
-        [
           -2406,
           "Benjamin Franklin Pkwy",
           -294.18,
@@ -534,20 +226,6 @@
       ],
       [
         [
-          -2408,
-          "Benjamin Franklin Pkwy",
-          -258.34,
-          -258.42
-        ],
-        [
-          -2410,
-          "Benjamin Franklin Pkwy",
-          -237.83,
-          -238.49
-        ]
-      ],
-      [
-        [
           -2436,
           "Mozart Pl",
           -174.47,
@@ -556,42 +234,10 @@
       ],
       [
         [
-          -2437,
-          "Cuthbert St",
-          -326.18,
-          -102.82
-        ]
-      ],
-      [
-        [
-          -2438,
-          "Commerce St",
-          -298.35,
-          -68.43
-        ]
-      ],
-      [
-        [
-          -2480,
-          "Alexander Ct",
-          -69.69,
-          -214.46
-        ]
-      ],
-      [
-        [
           -2484,
           "Wood St",
           -57.32,
           -228.34
-        ]
-      ],
-      [
-        [
-          -2525,
-          "Mount Vernon St",
-          96.56,
-          -380.69
         ]
       ],
       [
@@ -612,26 +258,10 @@
       ],
       [
         [
-          -2657,
-          "Hamilton St",
-          122.07,
-          -270.6
-        ]
-      ],
-      [
-        [
           -2710,
           "New St",
           479.4,
           -97.26
-        ]
-      ],
-      [
-        [
-          -2717,
-          "N 7Th St",
-          317.38,
-          -81.44
         ]
       ],
       [
@@ -648,14 +278,6 @@
           "Ranstead St",
           231.84,
           70.03
-        ]
-      ],
-      [
-        [
-          -2780,
-          "Quarry St",
-          561.05,
-          -23.93
         ]
       ],
       [
@@ -682,48 +304,6 @@
       ],
       [
         [
-          -2822,
-          "N Juniper St",
-          38.9,
-          -55.65
-        ]
-      ],
-      [
-        [
-          -2839,
-          "N Percy St",
-          279.28,
-          -418.44
-        ],
-        [
-          -2890,
-          "N Percy St",
-          289.36,
-          -449.08
-        ],
-        [
-          -2889,
-          "Reno Pl",
-          295.94,
-          -468.32
-        ],
-        [
-          -2906,
-          "Reno Pl",
-          278.3,
-          -470.92
-        ]
-      ],
-      [
-        [
-          -2871,
-          "N Watts St",
-          113.21,
-          -546
-        ]
-      ],
-      [
-        [
           -2875,
           "S Camac St",
           77.49,
@@ -744,26 +324,6 @@
           "Appletree Ct",
           553.12,
           0.58
-        ]
-      ],
-      [
-        [
-          -2905,
-          "S Hancock St",
-          511.35,
-          166.72
-        ],
-        [
-          -4309,
-          "Sansom Walk",
-          511.45,
-          166.97
-        ],
-        [
-          -4246,
-          "",
-          509.79,
-          176.18
         ]
       ],
       [
@@ -798,42 +358,10 @@
       ],
       [
         [
-          -3252,
-          "N 17Th St",
-          117.79,
-          -1546.18
-        ]
-      ],
-      [
-        [
-          -3925,
-          "Crowell St",
-          -125.19,
-          -1861.57
-        ]
-      ],
-      [
-        [
           -4003,
           "Mc Michael St",
           -438.45,
           -1971.79
-        ]
-      ],
-      [
-        [
-          -4269,
-          "Carlton Street",
-          -197.5,
-          -262.6
-        ]
-      ],
-      [
-        [
-          -4276,
-          "Ranstead Street",
-          -42.77,
-          31.02
         ]
       ],
       [
@@ -854,84 +382,10 @@
       ],
       [
         [
-          -4313,
-          "Central Avenue",
-          -567.17,
-          -1539.68
-        ],
-        [
-          -4605,
-          "Main Avenue",
-          -602.54,
-          -1539.7
-        ],
-        [
-          -4317,
-          "Main Avenue",
-          -607.87,
-          -1532.66
-        ],
-        [
-          -4606,
-          "Spring Avenue",
-          -517.29,
-          -1559.28
-        ],
-        [
-          -4314,
-          "Spring Avenue",
-          -557.42,
-          -1575.87
-        ],
-        [
-          -4315,
-          "Spring Avenue",
-          -574.25,
-          -1595.14
-        ],
-        [
-          -4316,
-          "Mausoleum Avenue",
-          -524.19,
-          -1565.84
-        ],
-        [
-          -4592,
-          "Main Avenue",
-          -610.97,
-          -1524.93
-        ]
-      ],
-      [
-        [
-          -4318,
-          "Locust Street",
-          -458.53,
-          62.94
-        ]
-      ],
-      [
-        [
-          -4347,
-          "Beasley's Walk",
-          174.66,
-          -922.98
-        ]
-      ],
-      [
-        [
           -4348,
           "Beasley's Walk",
           177.47,
           -941.38
-        ]
-      ],
-      [
-        [
-          -4359,
-          "North Jefferson Lane",
-          286.88,
-          -763.03
         ]
       ],
       [
@@ -944,195 +398,238 @@
       ],
       [
         [
-          -4493,
-          "Edwin Street",
-          -40.12,
-          -613.91
-        ]
-      ],
-      [
-        [
-          -4496,
-          "",
-          -472.4,
-          -644.33
-        ]
-      ],
-      [
-        [
-          -4550,
-          "",
-          164.91,
-          141.46
-        ]
-      ],
-      [
-        [
           -4612,
           "Schuylkill River Connector Trail",
           -483.43,
           121.19
         ]
-      ],
-      [
-        [
-          -4613,
-          "",
-          -861.32,
-          1629.52
-        ]
       ]
     ],
+    "recovered": [
+      -4613,
+      -4606,
+      -4605,
+      -4592,
+      -4550,
+      -4496,
+      -4493,
+      -4359,
+      -4347,
+      -4318,
+      -4317,
+      -4316,
+      -4315,
+      -4314,
+      -4313,
+      -4309,
+      -4276,
+      -4269,
+      -4246,
+      -3925,
+      -3252,
+      -2906,
+      -2905,
+      -2890,
+      -2889,
+      -2871,
+      -2839,
+      -2822,
+      -2780,
+      -2717,
+      -2657,
+      -2525,
+      -2480,
+      -2452,
+      -2443,
+      -2438,
+      -2437,
+      -2425,
+      -2419,
+      -2410,
+      -2408,
+      -2407,
+      -2396,
+      -2395,
+      -2394,
+      -2383,
+      -2382,
+      -2368,
+      -2347,
+      -2334,
+      -2333,
+      -2311,
+      -2268,
+      -2233,
+      -2199,
+      -2189,
+      -2147,
+      -2133,
+      -2105,
+      -2095,
+      -2091,
+      -2089,
+      -2087,
+      -2085,
+      -2051,
+      -1974,
+      -1893,
+      -1873,
+      -1674,
+      -1157,
+      -480,
+      -373,
+      -372,
+      -371,
+      -363,
+      -355,
+      -353,
+      -352,
+      -171
+    ],
+    "restoredDistricts": {
+      "-4613": "INDUSTRIAL",
+      "-4606": "ALLEGHENY_WEST",
+      "-4605": "ALLEGHENY_WEST",
+      "-4592": "ALLEGHENY_WEST",
+      "-4550": "WASHINGTON_SQUARE",
+      "-4496": "FAIRMOUNT",
+      "-4493": "FRANCISVILLE",
+      "-4359": "YORKTOWN",
+      "-4347": "HARTRANFT",
+      "-4318": "RITTENHOUSE",
+      "-4317": "ALLEGHENY_WEST",
+      "-4316": "ALLEGHENY_WEST",
+      "-4315": "ALLEGHENY_WEST",
+      "-4314": "ALLEGHENY_WEST",
+      "-4313": "ALLEGHENY_WEST",
+      "-4309": "OLD_CITY",
+      "-4276": "RITTENHOUSE",
+      "-4269": "LOGAN_SQUARE",
+      "-4246": "OLD_CITY",
+      "-3925": "TIOGA",
+      "-3252": "GLENWOOD",
+      "-2906": "WEST_POPLAR",
+      "-2905": "OLD_CITY",
+      "-2890": "WEST_POPLAR",
+      "-2889": "WEST_POPLAR",
+      "-2871": "WEST_POPLAR",
+      "-2839": "WEST_POPLAR",
+      "-2822": "CENTER_CITY",
+      "-2780": "OLD_CITY",
+      "-2717": "OLD_CITY",
+      "-2657": "CALLOWHILL",
+      "-2525": "WEST_POPLAR",
+      "-2480": "LOGAN_SQUARE",
+      "-2452": "LOGAN_SQUARE",
+      "-2443": "LOGAN_SQUARE",
+      "-2438": "LOGAN_SQUARE",
+      "-2437": "LOGAN_SQUARE",
+      "-2425": "FRANCISVILLE",
+      "-2419": "LOGAN_SQUARE",
+      "-2410": "LOGAN_SQUARE",
+      "-2408": "LOGAN_SQUARE",
+      "-2407": "LOGAN_SQUARE",
+      "-2396": "LOGAN_SQUARE",
+      "-2395": "FAIRMOUNT",
+      "-2394": "FAIRMOUNT",
+      "-2383": "LOGAN_SQUARE",
+      "-2382": "LOGAN_SQUARE",
+      "-2368": "RITTENHOUSE",
+      "-2347": "SPRING_GARDEN",
+      "-2334": "FAIRMOUNT",
+      "-2333": "FAIRMOUNT",
+      "-2311": "FAIRMOUNT",
+      "-2268": "FRANCISVILLE",
+      "-2233": "LOGAN_SQUARE",
+      "-2199": "RITTENHOUSE",
+      "-2189": "RITTENHOUSE",
+      "-2147": "RITTENHOUSE",
+      "-2133": "RITTENHOUSE",
+      "-2105": "LOGAN_SQUARE",
+      "-2095": "LOGAN_SQUARE",
+      "-2091": "LOGAN_SQUARE",
+      "-2089": "LOGAN_SQUARE",
+      "-2087": "LOGAN_SQUARE",
+      "-2085": "LOGAN_SQUARE",
+      "-2051": "SPRING_GARDEN",
+      "-1974": "QUEEN_VILLAGE",
+      "-1893": "QUEEN_VILLAGE",
+      "-1873": "BELLA_VISTA",
+      "-1674": "GREENWICH",
+      "-1157": "QUEEN_VILLAGE",
+      "-480": "GRADUATE_HOSPITAL",
+      "-373": "NAVY_YARD",
+      "-372": "NAVY_YARD",
+      "-371": "NAVY_YARD",
+      "-363": "NAVY_YARD",
+      "-355": "NAVY_YARD",
+      "-353": "NAVY_YARD",
+      "-352": "NAVY_YARD",
+      "-171": "NAVY_YARD"
+    },
     "districts": {
-      "-171": "NAVY_YARD",
       "-301": "LOWER_MOYAMENSING",
       "-347": "NAVY_YARD",
-      "-352": "NAVY_YARD",
-      "-353": "NAVY_YARD",
-      "-363": "NAVY_YARD",
-      "-371": "NAVY_YARD",
-      "-355": "NAVY_YARD",
-      "-372": "NAVY_YARD",
-      "-373": "NAVY_YARD",
       "-364": "STADIUM_DISTRICT",
       "-365": "STADIUM_DISTRICT",
       "-366": "STADIUM_DISTRICT",
       "-367": "STADIUM_DISTRICT",
       "-377": "STADIUM_DISTRICT",
       "-474": "GRADUATE_HOSPITAL",
-      "-480": "GRADUATE_HOSPITAL",
       "-658": "NEWBOLD",
       "-992": "GRAYS_FERRY",
       "-1094": "GRAYS_FERRY",
       "-1112": "GRAYS_FERRY",
-      "-1157": "QUEEN_VILLAGE",
-      "-1893": "QUEEN_VILLAGE",
       "-1303": "HAWTHORNE",
       "-1481": "PASSYUNK_SQUARE",
       "-1619": "EAST_PASSYUNK",
-      "-1674": "GREENWICH",
-      "-1873": "BELLA_VISTA",
-      "-1974": "QUEEN_VILLAGE",
       "-1975": "QUEEN_VILLAGE",
-      "-2051": "SPRING_GARDEN",
       "-2084": "LOGAN_SQUARE",
-      "-2085": "LOGAN_SQUARE",
-      "-2087": "LOGAN_SQUARE",
-      "-2091": "LOGAN_SQUARE",
-      "-2407": "LOGAN_SQUARE",
-      "-2396": "LOGAN_SQUARE",
-      "-2089": "LOGAN_SQUARE",
       "-2093": "LOGAN_SQUARE",
-      "-2095": "LOGAN_SQUARE",
-      "-2443": "LOGAN_SQUARE",
-      "-2105": "LOGAN_SQUARE",
-      "-2419": "LOGAN_SQUARE",
-      "-2133": "RITTENHOUSE",
       "-2144": "RITTENHOUSE",
-      "-2147": "RITTENHOUSE",
       "-2152": "RITTENHOUSE",
       "-2162": "RITTENHOUSE",
       "-2163": "RITTENHOUSE",
-      "-2189": "RITTENHOUSE",
-      "-2199": "RITTENHOUSE",
       "-2232": "LOGAN_SQUARE",
-      "-2233": "LOGAN_SQUARE",
-      "-2268": "FRANCISVILLE",
-      "-2425": "FRANCISVILLE",
-      "-2311": "FAIRMOUNT",
-      "-2333": "FAIRMOUNT",
-      "-2334": "FAIRMOUNT",
-      "-2347": "SPRING_GARDEN",
       "-2355": "RITTENHOUSE",
       "-2358": "RITTENHOUSE",
       "-2366": "RITTENHOUSE",
-      "-2368": "RITTENHOUSE",
-      "-2382": "LOGAN_SQUARE",
-      "-2383": "LOGAN_SQUARE",
-      "-2452": "LOGAN_SQUARE",
-      "-2394": "FAIRMOUNT",
-      "-2395": "FAIRMOUNT",
       "-2406": "LOGAN_SQUARE",
       "-2409": "LOGAN_SQUARE",
-      "-2408": "LOGAN_SQUARE",
-      "-2410": "LOGAN_SQUARE",
       "-2436": "RITTENHOUSE",
-      "-2437": "LOGAN_SQUARE",
-      "-2438": "LOGAN_SQUARE",
-      "-2480": "LOGAN_SQUARE",
       "-2484": "LOGAN_SQUARE",
-      "-2525": "WEST_POPLAR",
       "-2543": "CENTER_CITY",
       "-2592": "OLD_CITY",
-      "-2657": "CALLOWHILL",
       "-2710": "OLD_CITY",
-      "-2717": "OLD_CITY",
       "-2744": "CALLOWHILL",
       "-2768": "WASHINGTON_SQUARE",
-      "-2780": "OLD_CITY",
       "-2796": "WASHINGTON_SQUARE",
       "-4292": "WASHINGTON_SQUARE",
       "-2809": "WASHINGTON_SQUARE",
-      "-2822": "CENTER_CITY",
-      "-2839": "WEST_POPLAR",
-      "-2890": "WEST_POPLAR",
-      "-2889": "WEST_POPLAR",
-      "-2906": "WEST_POPLAR",
-      "-2871": "WEST_POPLAR",
       "-2875": "WASHINGTON_SQUARE",
       "-2876": "WASHINGTON_SQUARE",
       "-2895": "OLD_CITY",
-      "-2905": "OLD_CITY",
-      "-4309": "OLD_CITY",
-      "-4246": "OLD_CITY",
       "-2911": "SOCIETY_HILL",
       "-2913": "CALLOWHILL",
       "-2927": "OLD_CITY",
       "-2928": "OLD_CITY",
-      "-3252": "GLENWOOD",
-      "-3925": "TIOGA",
       "-4003": "ALLEGHENY_WEST",
-      "-4269": "LOGAN_SQUARE",
-      "-4276": "RITTENHOUSE",
       "-4289": "ALLEGHENY_WEST",
       "-4311": "SOCIETY_HILL",
-      "-4313": "ALLEGHENY_WEST",
-      "-4605": "ALLEGHENY_WEST",
-      "-4317": "ALLEGHENY_WEST",
-      "-4606": "ALLEGHENY_WEST",
-      "-4314": "ALLEGHENY_WEST",
-      "-4315": "ALLEGHENY_WEST",
-      "-4316": "ALLEGHENY_WEST",
-      "-4592": "ALLEGHENY_WEST",
-      "-4318": "RITTENHOUSE",
-      "-4347": "HARTRANFT",
       "-4348": "HARTRANFT",
-      "-4359": "YORKTOWN",
       "-4437": "RITTENHOUSE",
-      "-4493": "FRANCISVILLE",
-      "-4496": "FAIRMOUNT",
-      "-4550": "WASHINGTON_SQUARE",
-      "-4612": "FITLER_SQUARE",
-      "-4613": "INDUSTRIAL"
+      "-4612": "FITLER_SQUARE"
     }
   },
   "drive": {
     "pieces": 4275,
-    "components": 1416,
-    "connected": 4157,
-    "direct": 3491,
+    "components": 1403,
+    "connected": 4225,
+    "direct": 3564,
     "states": 5517,
-    "turns": 4784,
-    "escape": 4641,
+    "turns": 4848,
+    "escape": 4756,
     "isolated": [
-      [
-        [
-          -171,
-          "Constitution Ave",
-          -401.12,
-          2028.71
-        ]
-      ],
       [
         [
           -301,
@@ -1147,50 +644,6 @@
           "Admiral Peary Way",
           -209.75,
           2172.15
-        ]
-      ],
-      [
-        [
-          -352,
-          "Crosby Rd",
-          22.66,
-          2089.55
-        ],
-        [
-          -353,
-          "Biddle Rd",
-          22.66,
-          2089.55
-        ],
-        [
-          -363,
-          "Rogers Rd",
-          25.78,
-          2123.48
-        ],
-        [
-          -371,
-          "Rogers Rd",
-          25.78,
-          2123.48
-        ],
-        [
-          -355,
-          "Admiral Peary Way",
-          252.68,
-          2132.74
-        ],
-        [
-          -372,
-          "Admiral Peary Way",
-          139.78,
-          2140.46
-        ],
-        [
-          -373,
-          "Admiral Peary Way",
-          -5.73,
-          2155.31
         ]
       ],
       [
@@ -1239,14 +692,6 @@
       ],
       [
         [
-          -480,
-          "Senate St",
-          -77.06,
-          338.51
-        ]
-      ],
-      [
-        [
           -658,
           "S Rosewood St",
           -177.44,
@@ -1279,20 +724,6 @@
       ],
       [
         [
-          -1157,
-          "Catharine St",
-          479.42,
-          501.32
-        ],
-        [
-          -1893,
-          "S Front St",
-          479.42,
-          501.32
-        ]
-      ],
-      [
-        [
           -1303,
           "S Sartain St",
           46.23,
@@ -1317,42 +748,10 @@
       ],
       [
         [
-          -1674,
-          "Mercy St",
-          240.24,
-          982.14
-        ]
-      ],
-      [
-        [
-          -1873,
-          "Kenilworth St",
-          266.08,
-          383.94
-        ]
-      ],
-      [
-        [
-          -1974,
-          "Hanson Sq",
-          370.89,
-          458.38
-        ]
-      ],
-      [
-        [
           -1975,
           "Fulton St",
           369.22,
           461.69
-        ]
-      ],
-      [
-        [
-          -2051,
-          "Wallace St",
-          -221.96,
-          -472.45
         ]
       ],
       [
@@ -1365,80 +764,10 @@
       ],
       [
         [
-          -2085,
-          "Benjamin Franklin Pkwy",
-          -309.86,
-          -322.19
-        ]
-      ],
-      [
-        [
-          -2087,
-          "Benjamin Franklin Pkwy",
-          -296.62,
-          -283.39
-        ],
-        [
-          -2091,
-          "Benjamin Franklin Pkwy",
-          -259.8,
-          -250.39
-        ],
-        [
-          -2407,
-          "Benjamin Franklin Pkwy",
-          -317.2,
-          -314.74
-        ],
-        [
-          -2396,
-          "Benjamin Franklin Pkwy",
-          -247.51,
-          -240.06
-        ]
-      ],
-      [
-        [
-          -2089,
-          "Carlton St",
-          -126.57,
-          -251.19
-        ]
-      ],
-      [
-        [
           -2093,
           "Carlton St",
           -64.19,
           -244.44
-        ]
-      ],
-      [
-        [
-          -2095,
-          "Wood St",
-          -128.21,
-          -241.17
-        ],
-        [
-          -2443,
-          "Wood St",
-          -168.35,
-          -247.4
-        ]
-      ],
-      [
-        [
-          -2105,
-          "Benjamin Franklin Pkwy",
-          -159.52,
-          -190.43
-        ],
-        [
-          -2419,
-          "Vine St",
-          -148.68,
-          -200.33
         ]
       ],
       [
@@ -1455,14 +784,6 @@
           "Chancellor St",
           -157.74,
           99.11
-        ]
-      ],
-      [
-        [
-          -2147,
-          "Chancellor St",
-          -115.17,
-          105.51
         ]
       ],
       [
@@ -1497,72 +818,10 @@
       ],
       [
         [
-          -2199,
-          "Ranstead St",
-          -189.48,
-          2.92
-        ]
-      ],
-      [
-        [
           -2232,
           "Walden St",
           -294.07,
           -103.94
-        ]
-      ],
-      [
-        [
-          -2233,
-          "Walden St",
-          -303.55,
-          -105.54
-        ]
-      ],
-      [
-        [
-          -2268,
-          "Harmer St",
-          54.25,
-          -588.56
-        ],
-        [
-          -2425,
-          "Lex St",
-          13.9,
-          -595.28
-        ]
-      ],
-      [
-        [
-          -2311,
-          "N Newkirk St",
-          -501.26,
-          -611.33
-        ]
-      ],
-      [
-        [
-          -2333,
-          "Meredith St",
-          -379.73,
-          -532.69
-        ]
-      ],
-      [
-        [
-          -2334,
-          "Meredith St",
-          -337.65,
-          -533.82
-        ]
-      ],
-      [
-        [
-          -2347,
-          "Brandywine St",
-          -314.27,
-          -425.1
         ]
       ],
       [
@@ -1591,52 +850,6 @@
       ],
       [
         [
-          -2368,
-          "Ranstead St",
-          -272.12,
-          -12.86
-        ]
-      ],
-      [
-        [
-          -2382,
-          "Benjamin Franklin Pkwy",
-          -198.92,
-          -186.23
-        ]
-      ],
-      [
-        [
-          -2383,
-          "Benjamin Franklin Pkwy",
-          -202.54,
-          -202.65
-        ],
-        [
-          -2452,
-          "Benjamin Franklin Pkwy",
-          -208.53,
-          -207.85
-        ]
-      ],
-      [
-        [
-          -2394,
-          "Perot St",
-          -339.26,
-          -523.53
-        ]
-      ],
-      [
-        [
-          -2395,
-          "Olive St",
-          -340.9,
-          -513.17
-        ]
-      ],
-      [
-        [
           -2406,
           "Benjamin Franklin Pkwy",
           -294.18,
@@ -1651,40 +864,10 @@
       ],
       [
         [
-          -2408,
-          "Benjamin Franklin Pkwy",
-          -258.34,
-          -258.42
-        ],
-        [
-          -2410,
-          "Benjamin Franklin Pkwy",
-          -237.83,
-          -238.49
-        ]
-      ],
-      [
-        [
           -2436,
           "Mozart Pl",
           -174.47,
           127.04
-        ]
-      ],
-      [
-        [
-          -2437,
-          "Cuthbert St",
-          -326.18,
-          -102.82
-        ]
-      ],
-      [
-        [
-          -2438,
-          "Commerce St",
-          -298.35,
-          -68.43
         ]
       ],
       [
@@ -1705,14 +888,6 @@
       ],
       [
         [
-          -2525,
-          "Mount Vernon St",
-          96.56,
-          -380.69
-        ]
-      ],
-      [
-        [
           -2543,
           "N Clarion St",
           65.46,
@@ -1729,26 +904,10 @@
       ],
       [
         [
-          -2657,
-          "Hamilton St",
-          122.07,
-          -270.6
-        ]
-      ],
-      [
-        [
           -2710,
           "New St",
           479.4,
           -97.26
-        ]
-      ],
-      [
-        [
-          -2717,
-          "N 7Th St",
-          317.38,
-          -81.44
         ]
       ],
       [
@@ -1765,14 +924,6 @@
           "Ranstead St",
           231.84,
           70.03
-        ]
-      ],
-      [
-        [
-          -2780,
-          "Quarry St",
-          561.05,
-          -23.93
         ]
       ],
       [
@@ -1799,48 +950,6 @@
       ],
       [
         [
-          -2822,
-          "N Juniper St",
-          38.9,
-          -55.65
-        ]
-      ],
-      [
-        [
-          -2839,
-          "N Percy St",
-          279.28,
-          -418.44
-        ],
-        [
-          -2890,
-          "N Percy St",
-          289.36,
-          -449.08
-        ],
-        [
-          -2889,
-          "Reno Pl",
-          295.94,
-          -468.32
-        ],
-        [
-          -2906,
-          "Reno Pl",
-          278.3,
-          -470.92
-        ]
-      ],
-      [
-        [
-          -2871,
-          "N Watts St",
-          113.21,
-          -546
-        ]
-      ],
-      [
-        [
           -2875,
           "S Camac St",
           77.49,
@@ -1857,26 +966,10 @@
       ],
       [
         [
-          -2885,
-          "New St",
-          498.42,
-          -97.95
-        ]
-      ],
-      [
-        [
           -2895,
           "Appletree Ct",
           553.12,
           0.58
-        ]
-      ],
-      [
-        [
-          -2905,
-          "S Hancock St",
-          511.35,
-          166.72
         ]
       ],
       [
@@ -1911,92 +1004,10 @@
       ],
       [
         [
-          -3252,
-          "N 17Th St",
-          117.79,
-          -1546.18
-        ]
-      ],
-      [
-        [
-          -3925,
-          "Crowell St",
-          -125.19,
-          -1861.57
-        ]
-      ],
-      [
-        [
           -4003,
           "Mc Michael St",
           -438.45,
           -1971.79
-        ]
-      ],
-      [
-        [
-          -4269,
-          "Carlton Street",
-          -197.5,
-          -262.6
-        ]
-      ],
-      [
-        [
-          -4313,
-          "Central Avenue",
-          -567.17,
-          -1539.68
-        ],
-        [
-          -4605,
-          "Main Avenue",
-          -602.54,
-          -1539.7
-        ],
-        [
-          -4317,
-          "Main Avenue",
-          -607.87,
-          -1532.66
-        ],
-        [
-          -4606,
-          "Spring Avenue",
-          -517.29,
-          -1559.28
-        ],
-        [
-          -4314,
-          "Spring Avenue",
-          -557.42,
-          -1575.87
-        ],
-        [
-          -4315,
-          "Spring Avenue",
-          -574.25,
-          -1595.14
-        ],
-        [
-          -4316,
-          "Mausoleum Avenue",
-          -524.19,
-          -1565.84
-        ],
-        [
-          -4592,
-          "Main Avenue",
-          -610.97,
-          -1524.93
-        ]
-      ],
-      [
-        [
-          -4347,
-          "Beasley's Walk",
-          174.66,
-          -922.98
         ]
       ],
       [
@@ -2008,124 +1019,196 @@
         ]
       ]
     ],
+    "recovered": [
+      -4606,
+      -4605,
+      -4592,
+      -4347,
+      -4317,
+      -4316,
+      -4315,
+      -4314,
+      -4313,
+      -4269,
+      -3925,
+      -3252,
+      -2906,
+      -2905,
+      -2890,
+      -2889,
+      -2885,
+      -2871,
+      -2839,
+      -2822,
+      -2780,
+      -2717,
+      -2657,
+      -2525,
+      -2452,
+      -2443,
+      -2438,
+      -2437,
+      -2425,
+      -2419,
+      -2410,
+      -2408,
+      -2407,
+      -2396,
+      -2395,
+      -2394,
+      -2383,
+      -2382,
+      -2368,
+      -2347,
+      -2334,
+      -2333,
+      -2311,
+      -2268,
+      -2233,
+      -2199,
+      -2147,
+      -2105,
+      -2095,
+      -2091,
+      -2089,
+      -2087,
+      -2085,
+      -2051,
+      -1974,
+      -1893,
+      -1873,
+      -1674,
+      -1157,
+      -480,
+      -373,
+      -372,
+      -371,
+      -363,
+      -355,
+      -353,
+      -352,
+      -171
+    ],
+    "restoredDistricts": {
+      "-4606": "ALLEGHENY_WEST",
+      "-4605": "ALLEGHENY_WEST",
+      "-4592": "ALLEGHENY_WEST",
+      "-4347": "HARTRANFT",
+      "-4317": "ALLEGHENY_WEST",
+      "-4316": "ALLEGHENY_WEST",
+      "-4315": "ALLEGHENY_WEST",
+      "-4314": "ALLEGHENY_WEST",
+      "-4313": "ALLEGHENY_WEST",
+      "-4269": "LOGAN_SQUARE",
+      "-3925": "TIOGA",
+      "-3252": "GLENWOOD",
+      "-2906": "WEST_POPLAR",
+      "-2905": "OLD_CITY",
+      "-2890": "WEST_POPLAR",
+      "-2889": "WEST_POPLAR",
+      "-2885": "OLD_CITY",
+      "-2871": "WEST_POPLAR",
+      "-2839": "WEST_POPLAR",
+      "-2822": "CENTER_CITY",
+      "-2780": "OLD_CITY",
+      "-2717": "OLD_CITY",
+      "-2657": "CALLOWHILL",
+      "-2525": "WEST_POPLAR",
+      "-2452": "LOGAN_SQUARE",
+      "-2443": "LOGAN_SQUARE",
+      "-2438": "LOGAN_SQUARE",
+      "-2437": "LOGAN_SQUARE",
+      "-2425": "FRANCISVILLE",
+      "-2419": "LOGAN_SQUARE",
+      "-2410": "LOGAN_SQUARE",
+      "-2408": "LOGAN_SQUARE",
+      "-2407": "LOGAN_SQUARE",
+      "-2396": "LOGAN_SQUARE",
+      "-2395": "FAIRMOUNT",
+      "-2394": "FAIRMOUNT",
+      "-2383": "LOGAN_SQUARE",
+      "-2382": "LOGAN_SQUARE",
+      "-2368": "RITTENHOUSE",
+      "-2347": "SPRING_GARDEN",
+      "-2334": "FAIRMOUNT",
+      "-2333": "FAIRMOUNT",
+      "-2311": "FAIRMOUNT",
+      "-2268": "FRANCISVILLE",
+      "-2233": "LOGAN_SQUARE",
+      "-2199": "RITTENHOUSE",
+      "-2147": "RITTENHOUSE",
+      "-2105": "LOGAN_SQUARE",
+      "-2095": "LOGAN_SQUARE",
+      "-2091": "LOGAN_SQUARE",
+      "-2089": "LOGAN_SQUARE",
+      "-2087": "LOGAN_SQUARE",
+      "-2085": "LOGAN_SQUARE",
+      "-2051": "SPRING_GARDEN",
+      "-1974": "QUEEN_VILLAGE",
+      "-1893": "QUEEN_VILLAGE",
+      "-1873": "BELLA_VISTA",
+      "-1674": "GREENWICH",
+      "-1157": "QUEEN_VILLAGE",
+      "-480": "GRADUATE_HOSPITAL",
+      "-373": "NAVY_YARD",
+      "-372": "NAVY_YARD",
+      "-371": "NAVY_YARD",
+      "-363": "NAVY_YARD",
+      "-355": "NAVY_YARD",
+      "-353": "NAVY_YARD",
+      "-352": "NAVY_YARD",
+      "-171": "NAVY_YARD"
+    },
     "districts": {
-      "-171": "NAVY_YARD",
       "-301": "LOWER_MOYAMENSING",
       "-347": "NAVY_YARD",
-      "-352": "NAVY_YARD",
-      "-353": "NAVY_YARD",
-      "-363": "NAVY_YARD",
-      "-371": "NAVY_YARD",
-      "-355": "NAVY_YARD",
-      "-372": "NAVY_YARD",
-      "-373": "NAVY_YARD",
       "-364": "STADIUM_DISTRICT",
       "-365": "STADIUM_DISTRICT",
       "-366": "STADIUM_DISTRICT",
       "-367": "STADIUM_DISTRICT",
       "-377": "STADIUM_DISTRICT",
       "-474": "GRADUATE_HOSPITAL",
-      "-480": "GRADUATE_HOSPITAL",
       "-658": "NEWBOLD",
       "-992": "GRAYS_FERRY",
       "-1094": "GRAYS_FERRY",
       "-1112": "GRAYS_FERRY",
-      "-1157": "QUEEN_VILLAGE",
-      "-1893": "QUEEN_VILLAGE",
       "-1303": "HAWTHORNE",
       "-1481": "PASSYUNK_SQUARE",
       "-1619": "EAST_PASSYUNK",
-      "-1674": "GREENWICH",
-      "-1873": "BELLA_VISTA",
-      "-1974": "QUEEN_VILLAGE",
       "-1975": "QUEEN_VILLAGE",
-      "-2051": "SPRING_GARDEN",
       "-2084": "LOGAN_SQUARE",
-      "-2085": "LOGAN_SQUARE",
-      "-2087": "LOGAN_SQUARE",
-      "-2091": "LOGAN_SQUARE",
-      "-2407": "LOGAN_SQUARE",
-      "-2396": "LOGAN_SQUARE",
-      "-2089": "LOGAN_SQUARE",
       "-2093": "LOGAN_SQUARE",
-      "-2095": "LOGAN_SQUARE",
-      "-2443": "LOGAN_SQUARE",
-      "-2105": "LOGAN_SQUARE",
-      "-2419": "LOGAN_SQUARE",
       "-2133": "RITTENHOUSE",
       "-2144": "RITTENHOUSE",
-      "-2147": "RITTENHOUSE",
       "-2152": "RITTENHOUSE",
       "-2162": "RITTENHOUSE",
       "-2163": "RITTENHOUSE",
       "-2189": "RITTENHOUSE",
-      "-2199": "RITTENHOUSE",
       "-2232": "LOGAN_SQUARE",
-      "-2233": "LOGAN_SQUARE",
-      "-2268": "FRANCISVILLE",
-      "-2425": "FRANCISVILLE",
-      "-2311": "FAIRMOUNT",
-      "-2333": "FAIRMOUNT",
-      "-2334": "FAIRMOUNT",
-      "-2347": "SPRING_GARDEN",
       "-2355": "RITTENHOUSE",
       "-2358": "RITTENHOUSE",
       "-2366": "RITTENHOUSE",
-      "-2368": "RITTENHOUSE",
-      "-2382": "LOGAN_SQUARE",
-      "-2383": "LOGAN_SQUARE",
-      "-2452": "LOGAN_SQUARE",
-      "-2394": "FAIRMOUNT",
-      "-2395": "FAIRMOUNT",
       "-2406": "LOGAN_SQUARE",
       "-2409": "LOGAN_SQUARE",
-      "-2408": "LOGAN_SQUARE",
-      "-2410": "LOGAN_SQUARE",
       "-2436": "RITTENHOUSE",
-      "-2437": "LOGAN_SQUARE",
-      "-2438": "LOGAN_SQUARE",
       "-2480": "LOGAN_SQUARE",
       "-2484": "LOGAN_SQUARE",
-      "-2525": "WEST_POPLAR",
       "-2543": "CENTER_CITY",
       "-2592": "OLD_CITY",
-      "-2657": "CALLOWHILL",
       "-2710": "OLD_CITY",
-      "-2717": "OLD_CITY",
       "-2744": "CALLOWHILL",
       "-2768": "WASHINGTON_SQUARE",
-      "-2780": "OLD_CITY",
       "-2796": "WASHINGTON_SQUARE",
       "-4292": "WASHINGTON_SQUARE",
       "-2809": "WASHINGTON_SQUARE",
-      "-2822": "CENTER_CITY",
-      "-2839": "WEST_POPLAR",
-      "-2890": "WEST_POPLAR",
-      "-2889": "WEST_POPLAR",
-      "-2906": "WEST_POPLAR",
-      "-2871": "WEST_POPLAR",
       "-2875": "WASHINGTON_SQUARE",
       "-2876": "WASHINGTON_SQUARE",
-      "-2885": "OLD_CITY",
       "-2895": "OLD_CITY",
-      "-2905": "OLD_CITY",
       "-2911": "SOCIETY_HILL",
       "-2913": "CALLOWHILL",
       "-2927": "OLD_CITY",
       "-2928": "OLD_CITY",
-      "-3252": "GLENWOOD",
-      "-3925": "TIOGA",
       "-4003": "ALLEGHENY_WEST",
-      "-4269": "LOGAN_SQUARE",
-      "-4313": "ALLEGHENY_WEST",
-      "-4605": "ALLEGHENY_WEST",
-      "-4317": "ALLEGHENY_WEST",
-      "-4606": "ALLEGHENY_WEST",
-      "-4314": "ALLEGHENY_WEST",
-      "-4315": "ALLEGHENY_WEST",
-      "-4316": "ALLEGHENY_WEST",
-      "-4592": "ALLEGHENY_WEST",
-      "-4347": "HARTRANFT",
       "-4348": "HARTRANFT"
     }
   }

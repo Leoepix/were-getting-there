@@ -8,7 +8,7 @@ function audit(foot) {
   let turns=0,states=0;
   for(const r of roads) {
     const near=(next,d,s)=>{
-      if(next===r || !next.c || next.gone || next.xt || next.bfb || next.lifted(s) || !allowed(next)) return;
+      if(next===r || !next.c || next.gone || next.xt || next.bfb || !District.surface(next,s) || !allowed(next)) return;
       if(d>Math.min(1.5,r.w+next.w-.45) || Math.abs(next.hs(s)-height)>.6) return;
       if(next.kind) { links.get(r).add(next); links.get(next).add(r); }
       else exits.add(r);

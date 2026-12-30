@@ -7,18 +7,18 @@ const LocalRouting = (() => {
     const q=District.near(x,z,3.8,!foot);
     const old=roadAt(x,z,limit);
     if (!q || q.d>=limit || !allowed(q.r,foot) || q.r.len<(foot?5:10) ||
-        old && (old.d<=q.d || old.r.lifted(old.s))) return old;
+        old && (old.d<=q.d || !District.surface(old.r,old.s))) return old;
     return q;
   }
   // At a junction prefer continuing along the same street. Re-evaluate
   // heights and direction before selecting a turn onto a through road.
   function options(c,foot) {
     const r=c.r,end=c.d>0?r.len:0,p=r.pos(end);
-    if(!r.kind && (!r.c || r.lifted(end) || r.xt || r.bfb)) return [];
+    if(!r.kind && (!r.c || !District.surface(r,end) || r.xt || r.bfb)) return [];
     const incoming=r.ang(end)+(c.d<0?Math.PI:0);
     const choices=[];
     const consider=(next,distance,s)=>{
-      if(next===r || next.gone || !next.c || next.xt || next.bfb || next.lifted(s) ||
+      if(next===r || next.gone || !next.c || next.xt || next.bfb || !District.surface(next,s) ||
          distance>Math.min(2.3,next.w+.3) || !allowed(next,foot) ||
          Math.abs(next.hs(s)-r.hs(end))>.6) return;
       const one=foot?0:oneWay(next);
@@ -110,7 +110,7 @@ const LocalRouting = (() => {
         const local=District.near(x,z,foot?.45:-.18,!foot);
         if(!local || !allowed(local.r,foot)) {
           const old=roadAt(x,z,9);
-          if(!old || !old.r.c || old.r.lifted(old.s) || old.d>old.r.w+(foot?1.35:-.3)) { blocked.add(key); continue; }
+          if(!old || !old.r.c || !District.surface(old.r,old.s) || old.d>old.r.w+(foot?1.35:-.3)) { blocked.add(key); continue; }
         } else if(!foot && oneWay(local.r)) {
           const angle=local.r.ang(local.s);
           if((a*Math.sin(angle)+b*Math.cos(angle))*oneWay(local.r)<-.5) continue;

@@ -50,6 +50,16 @@ const District = (() => {
     }
     for(const [r,q] of seen) visit(r,q.d,q.s);
   }
+  // Knit also marks small terrain corrections as fill (4). Only accept
+  // ground/fill spans flush with the terrain, never cuts or bridge ramps.
+  function surface(r,s){
+    if(!r.lifted(s))return true;
+    if(!r.K || r.K.length<2)return false;
+    const i=clamp(Math.floor(s/RS),0,r.K.length-2);
+    if((r.K[i] && r.K[i]!==4) || (r.K[i+1] && r.K[i+1]!==4))return false;
+    const p=r.pos(s);
+    return Math.abs(r.hs(s)-terr(p.x,p.z))<=.35;
+  }
   function near(x,z,pad=0,drive=false) {
     const bucket=cells.get(fkey(x,z));
     if (!bucket) return null;
@@ -149,7 +159,7 @@ const District = (() => {
     const p=r.pos(end);
     let setback=0;
     const check=(other,d,s)=>{
-      if(other===r || other.gone || !other.c || other.lifted(s) ||
+      if(other===r || other.gone || !other.c || !surface(other,s) ||
           Math.abs(other.hs(s)-r.hs(end))>.4 || d>1.5 ||
           Math.abs(Math.sin(r.ang(end)-other.ang(s)))<.52)return;
       if(other.kind && other.w<=r.w)return;
@@ -343,5 +353,5 @@ const District = (() => {
     }
     return {infill,restyled,segments};
   }
-  return {roads,runs,near,neighbors,plan,pave,detail,signs,blocks,lod,audit};
+  return {roads,runs,surface,near,neighbors,plan,pave,detail,signs,blocks,lod,audit};
 })();

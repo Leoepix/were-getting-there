@@ -13,12 +13,13 @@ python verify.py screen
 python blocks.py
 python overlays.py
 python footprints.py
+python verify.py connect detours
 python junctions.py
 python density.py
 python validate.py
 python verify.py network
 python report.py
-python verify.py street-gps.js district-movement.js district-damage.js room
+python verify.py district-links.js street-gps.js district-movement.js district-damage.js room
 python verify.py district-rides.js ride-before ride-after innwalk.js
 python verify.py district-endurance.js latest-after latest-before
 python verify.py retention-before retention-after
@@ -55,10 +56,10 @@ The baseline export had 673 original road objects intersecting the mask, spannin
 | Local | 4,995 | 4,665 | 327 | 25.6 | 3 |
 | Avenue | 2,663 | 2,390 | 258 | 27.5 | 15 |
 | Alley | 454 | 2 | 450 | 45.4 | 2 |
-| Service | 104 | 6 | 96 | 10.8 | 2 |
+| Service | 104 | 6 | 97 | 10.8 | 1 |
 | Walk | 79 | 6 | 70 | 6.6 | 3 |
 
-Municipal classes 2–5 rose from 7,606 to 11,699 of 11,744 segments (64.8% to 99.62%). The last three rows are separate. The game adds 4,632 pieces totaling 462.9 km. [Coverage by neighborhood](evidence/coverage.csv) separates terrain rejections and other [unresolved segments](evidence/review.csv). Connectivity is a separate question. [765 endpoints](evidence/ends.csv) have no other centerline within 1.5 units, including dead ends and clipped streets.
+Municipal classes 2–5 rose from 7,606 to 11,699 of 11,744 segments (64.8% to 99.62%). The last three rows are separate. The game adds 4,635 pieces totaling 463.7 km. [Coverage by neighborhood](evidence/coverage.csv) separates terrain rejections and other [unresolved segments](evidence/review.csv). Connectivity is a separate question. [735 endpoints](evidence/ends.csv) have no other centerline within 1.5 units, including dead ends and clipped streets.
 
 Of 144,404 footprints, 142,828 had a parcel link. 32,461 sites yielded 31,593 active infill lots. Starting with 18,662 lots and displacing 8,793 gives an estimated 41,462 total (2.22×). Another 4,334 existing fronts qualified for styling. See [neighborhood estimates](evidence/density.csv). Rounded geometry checks found zero outside additions, cross-tile or same-tile overlaps, intersections with retained lots or fixed obstacles, or building-road collisions.
 
@@ -74,14 +75,20 @@ The optional geometry layers in the viewer share the footprint tiles used by foo
 
 Serve the repository root with `python -m http.server 8000 --bind 127.0.0.1` and open [the street audit](http://127.0.0.1:8000/raw/rebuild/audit-map.html). Select a neighborhood, class and travel mode. Green and blue show existing and newly matched source segments. Red marks missing lines, gray marks exclusions and yellow marks actual isolated game pieces. Choose Block estimates to compare original and proposed frontage or coverage. Select a block to see both estimates and lot counts. These estimates use the neighborhood filter and remain independent of street class and travel mode. The optional lot overlay draws candidate footprints. For optional surveyed footprints, parcel outlines, retained and displaced lots and protected obstacles, run overlays.py after the bake, expand Local GIS overlays and zoom into a block. These 469 optional tiles stay in the local cache. The game loads none of this review data. Run `python -c "import publish; publish.standalone('audit.html')"` here to create a portable viewer without the optional GIS tiles.
 
-For obstructed corridors, streets.py tries offsets up to 1.95 units and tests up to six units of forward extension at an open end. It keeps the polygon and protected-site checks. The terrain screen retries narrower approaches and retains short safe pieces. This reduced isolated endpoints from 926 to 765. Of the 45 remaining unmatched municipal streets, 26 failed terrain screening and 19 lack enough unobstructed geometry.
+For obstructed corridors, streets.py tries offsets up to 1.95 units and tests up to six units of forward extension at an open end. It keeps the polygon and protected-site checks. The terrain screen retries narrower approaches and retains short safe pieces. This reduced isolated endpoints from 926 to 765 before the final connectivity passes brought the count to 735. Of the 45 remaining unmatched municipal streets, 26 failed terrain screening and 19 lack enough unobstructed geometry.
+
+After the initial building bake, connect.py runs the live graph twice. The first pass extends isolated approaches toward connected streets. The second tries paths around obstacle corners and separate pedestrian exits. Run the two passes in order on a fresh bake. Road IDs and existing vertices stay fixed. The search checks the district boundary, fixed obstacles, retained and new lots, rail headroom, water, cuts and slope. A vehicle approach can narrow to 2.44 units. Separate pedestrian exits do not carry cars. [Extension records](evidence/extensions.json) list mode, zero-based index, name, endpoint, old position, added vertices, target and half-width. Negative targets encode numbered roads as −1 minus the index. The [live checks](evidence/link-checks.json) stream each site, sample collision clearance and verify the matching junction.
+
+The GPS, AI and audit share a road surface check. Some numbered roads use fill for small adjustments to the terrain. A fill can join only where its height differs from the terrain by at most 0.35 units and neither adjacent profile sample is a cut, tunnel or elevated deck. The existing 0.6 limit between roads still applies.
 
 The [network audit](evidence/connectivity.json) probes the road index at most one unit apart, checks nearby centerlines within 1.5 units, rejects grade differences greater than 0.6 and floods local components from numbered surface roads. The driving pass omits alleys, walks and links less than 2.4 units wide. This measures geometric access to the numbered network. It cannot establish universal traversability.
 
 | Mode | Pieces reaching base | Isolated groups | Legal starting directions | Have a turn | Reach base by following turns |
 |---|---:|---:|---:|---:|---:|
-| Walk | 4,502 / 4,632 | 97 | 9,264 | 8,390 | 8,237 |
-| Drive | 4,157 / 4,275 | 87 | 5,517 | 4,784 | 4,641 |
+| Walk | 4,584 / 4,635 | 45 | 9,270 | 8,502 | 8,403 |
+| Drive | 4,225 / 4,275 | 44 | 5,517 | 4,848 | 4,756 |
+
+The [baseline](access-baseline.json) stores the isolated IDs, names and first vertices from commit a92bcb8. The [new audit](evidence/connectivity.json) found 79 previously isolated walking pieces and 68 driving pieces now connected. No previously connected pieces became isolated. The map highlights these recoveries in pink and the remaining isolated pieces in yellow. All original road IDs and vertices remain. The bake extended 27 approaches and added three pedestrian paths. The browser checked 1,085 positions across all 30 approaches with streamed collision and verified each GPS junction. These short connections approximate local access. They have not been surveyed in person.
 
 The last column traces actual endpoint decisions backward from exits, including direction flags and the colliders loaded at audit time. With straight-ahead priority alone, 7,569 walking and 4,254 driving directions reached an exit. The new search considers up to 32 turn candidates when alternatives exist. Some cul-de-sacs, interior crossings and clipped segments have no endpoint turn.
 
@@ -89,7 +96,7 @@ The last column traces actual endpoint decisions backward from exits, including 
 
 Drop a pin or select a place on the map. On the street, the HUD shows the next street and distance along the route. The full and mini maps use teal for walking and gold for vehicles. The map panel offers transit directions for the current pin. Original transit and job routing remain available. Pins outside the graph or without a usable connection fall back to the existing guide.
 
-junctions.py exports 19,213 candidates from intersecting lines and near endpoints. The lazy graph matches numbered streets by name, endpoints and length. It checks actual road elevations before creating links. StreetGPS splits at interior crossings and uses A* over legal directions. It can end a drive within 22 units of the destination and mark the remaining distance on foot. It does not model temporary obstructions or predict closures. [Eight live routes](evidence/street-gps.json) exercised four pairs on foot and in cars. One vehicle trip ended six units from the destination. Rows contain driving mode, route length in units, planning milliseconds, first turn and final walk in units. Cold graph construction and fallback searches can still stall a frame.
+junctions.py exports 19,258 candidates from intersecting lines and near endpoints. The lazy graph matches numbered streets by name, endpoints and length. It checks actual road elevations before creating links. StreetGPS splits at interior crossings and uses A* over legal directions. It can end a drive within 22 units of the destination and mark the remaining distance on foot. It does not model temporary obstructions or predict closures. [Eight live routes](evidence/street-gps.json) exercised four pairs on foot and in cars. One vehicle trip ended six units from the destination. Rows contain driving mode, route length in units, planning milliseconds, first turn and final walk in units. Cold graph construction and fallback searches can still stall a frame.
 
 ## Performance and visual comparisons
 
@@ -129,7 +136,7 @@ The CPU-only gameplay-perf.js rig ran 600 simulation frames per stop after 90 wa
 
 ## Regression checks
 
-All 192 Node tests passed. gameplay-check.js passed legacy save recovery, 281 rail locations, same-size resize, 2D and 3D mini games and train return. The browser audit found zero missing infill colliders or same-tile overlaps. Sampling both directions of 170 transit lines every 1.2 game units in the test envelope plus interactions produced 562,163 clearance checks. One Chestnut Hill West conflict prompted a wider rail margin. The repeat found zero conflicts.
+All 193 Node tests passed. gameplay-check.js passed legacy save recovery, 281 rail locations, same-size resize, 2D and 3D mini games and train return. The browser audit found zero missing infill colliders or same-tile overlaps. Sampling both directions of 170 transit lines every 1.2 game units in the test envelope plus interactions produced 562,163 clearance checks. One Chestnut Hill West conflict prompted a wider rail margin. The repeat found zero conflicts.
 
 drive-boost, room-traffic, room-parking, room-play, philly and street-physics passed with TT.start. After integrating the patrol update, dispatch.js passed delayed arrival, occlusion, pursuit, cover, warning and escape checks. patrol.js passed with four meshes and 1,168 triangles. Local detours use only the last reported target and yield to dispatch cover and retirement. The dashboard fixture now inspects the active cabin, and the wage fixture isolates unrelated goal rewards. district-live exercises twelve visits across six presets, traffic and pedestrian updates, directional restrictions, turns and police waypoints. The post-merge run sampled 40 walkers and 51 cars on local roads, returned 12 police waypoints and found 9 valid turns in 12 probes. Counts are observations across visits. The stream held 20–102 tiles.
 
