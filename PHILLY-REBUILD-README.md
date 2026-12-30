@@ -3,26 +3,25 @@
 This file is for a Claude (or any coding agent) picking up this project with no earlier context. It covers the goal, how the owner wants things done, what exists, what is broken, what comes next, and where everything lives.
 
 - **Repository:** https://github.com/Leoepix/were-getting-there (public)
-- **State described here:** December 30, 2026, about 12:30 PM Eastern. Work was still moving that day, so fetch the branches and read the newest commits before trusting any status below.
+- **State described here:** December 30, 2026, about 5 PM Eastern. Fetch the branch and read the newest commits before trusting any status below.
+- **What is left to fix, with coordinates:** [docs/handover.md](docs/handover.md)
 - **Quotes** are the owner's own words.
 
 ## Start here
 
-The newest playable build is on `claude/project-thread-pspl4e`, **not** on `main` and **not yet** on `dox-branch-map-rebuild`.
+The newest build is on `dox-branch-map-rebuild`. Work there, **not** on `main`.
 
 ```sh
-git clone --depth 1 -b claude/project-thread-pspl4e https://github.com/Leoepix/were-getting-there.git
+git clone --depth 1 -b dox-branch-map-rebuild https://github.com/Leoepix/were-getting-there.git
 cd were-getting-there
 python3 play.py
 ```
 
-The download is about 1 GB on disk. Then open http://127.0.0.1:8172/. You only need Git, Python 3 and a browser. The city data is already in the repo. Leave out `--depth 1` if you want the full history or need to merge branches.
-
-The new account can read and clone the repo freely, but needs to be given write access to the GitHub repo before it can push.
+The download is about 1 GB on disk. Then open http://127.0.0.1:8172/. You only need Git, Python 3 and a browser. On Windows, `py play.py` does the same, and double-clicking `PLAY.bat` should too: its server was fixed and tested, but not on Windows. The map data is already in the repo. Leave out `--depth 1` if you want the full history.
 
 **Message to paste into the new Claude, along with this file:**
 
-> Read this README fully. Clone the repo, check out `claude/project-thread-pspl4e`, and fetch every branch in the branch table to see what is newer than this file. Then read `README.md`, `docs/roads.md`, `docs/highway-phase.md` and `docs/rail.md` in the repo. Tell me in a few lines what is newer than this file and what you would do next, then start on the first open item.
+> Read this README fully. Clone the repo, check out `dox-branch-map-rebuild`, and read `docs/handover.md` and `docs/highways-todo.md`. Then read `docs/roads.md`, `docs/highway-phase.md` and `docs/rail.md`. Tell me in a few lines what is newer than these files and what you would do next, then start on the first open item.
 
 ## The goal
 
@@ -82,15 +81,13 @@ What you play today is a map you can walk, fly over and ride trains in. Quests, 
 
 ## Branches
 
-| Branch | Commit | What it holds |
-| --- | --- | --- |
-| `claude/project-thread-pspl4e` | `21d3f0e` | **The live build.** Roads, underpasses, painted ground, buildings, parks, trains, zoomable map |
-| `claude/project-thread-q1tafz` | `dd65416` | Live build plus the station rebuild: 42 underground stations restyled after photos, moved stairs, rail fixes, saved bus route tracing. **Not merged into the live build yet** |
-| `claude/project-thread-4dty1t` | `0eaed33` | **Newest road fixes**, on top of the live build and most of the station rebuild. Not fully tested, **not merged into the live build yet** |
-| `dox-branch-map-rebuild` | `fae4b1e` | The owner's own branch, still at the **first** version of the map. It can fast-forward to the live build |
-| `claude/project-thread-4whlu3`, `-muz8ar`, `-o1x45h` | | Buildings, parks and trees, and the 18th & Walnut street details. All already inside the live build |
-| `main` | `6e96d9f` | The original 0.3-scale game, with all its gameplay |
-| `philly-architecture` (PR 56) | `febeedc` | An older 1:2 attempt. The owner chose the 1:1 rebuild instead. Useful only for borrowing models |
+| Branch | What it holds |
+| --- | --- |
+| `dox-branch-map-rebuild` | **The live build.** Everything below is merged here |
+| `claude/project-thread-pspl4e`, `-q1tafz`, `-4dty1t` | The earlier live build, station rebuild and road fixes. All merged, nothing left to take |
+| `claude/project-thread-4whlu3`, `-muz8ar`, `-o1x45h` | Buildings, parks and trees, and the 18th & Walnut street details. All merged |
+| `main` | The original 0.3-scale game, with all its gameplay. Leave it alone until the owner says otherwise |
+| `philly-architecture` (PR 56) | An older 1:2 attempt. The owner chose the 1:1 rebuild instead. Useful only for borrowing models |
 
 **Not on GitHub:** the in-game issue reports. The pictures and notes are only on the owner's computer, in a folder called `issue-reports` beside the game folder. Ask for that folder if you need the pictures. The open ones are described below.
 
@@ -98,7 +95,7 @@ What you play today is a map you can walk, fly over and ride trains in. Quests, 
 
 **City and terrain**
 - All of Philadelphia inside the city line at real size, with real hills and 546,000 real building outlines, loaded in pieces as you move.
-- Simple scenery past the city line. Players stop at the limit.
+- Past the city line: the Main Line, Delco, Norristown and King of Prussia, with roads, railways and homes from real data. See `docs/suburbs.md`.
 
 **Roads**
 - Streets are real 3D surfaces, not paint on the ground. Highways and bridges sit at heights measured by a 2022 laser survey.
@@ -126,37 +123,14 @@ What you play today is a map you can walk, fly over and ride trains in. Quests, 
 
 ## In progress and still broken
 
-### 1. Newest road fixes: test, then merge
+The full list, with coordinates, files, checks to rerun and traps, is in [docs/handover.md](docs/handover.md). In short:
 
-Commit `0eaed33` on `claude/project-thread-4dty1t` has these fixes. About 20 places were looked at in Chromium, none in Safari, and no walking or road test had finished when this was written. Check that each one looks right:
+- **Seven places** where scenery blocks a train, and loose walls at North Philadelphia.
+- **Bridge ends** that still look wrong, and uneven ground beside I-95.
+- **Highways and interchanges:** [docs/highways-todo.md](docs/highways-todo.md).
+- **Checks owed:** the citywide train clearance scan, underpasses and ramps, and everything in Safari.
 
-| Fixed there | Where to look (add to `http://127.0.0.1:8172/`) |
-| --- | --- |
-| JFK Blvd over N 21st St is one full-width bridge (report 33) | `?cam=-940.23,22.99,-294.31,2.361,-0.473` |
-| MLK Drive: no old street left in the river (report 34) | `?cam=-1699.61,15.24,-1313.63,-0.778,-0.425` |
-| Street bridges are as wide as their street, with nothing left below | citywide, 385 bridges |
-| I-95 by the Ben Franklin Bridge stands on columns (report 23) | `?cam=1939.57,18.34,-125.16,2.175,-0.295` |
-| B St bridge: no dark tunnel box (reports 12, 13) | `?cam=3153.63,19.24,-4384.39,1.212,-0.194` |
-| N 5th St is closed over the PATCO tunnel (report 20) | `?cam=1348.4,40.72,-321.06,2.888,-0.887` |
-| No loose slab at Arch St (report 29) | `?cam=-1420.48,24.14,-462.15,1.456,-0.807` |
-| 30th Street: straight yard walls, parked SEPTA trains, a tunnel mouth under JFK (reports 7 to 10) | `?cam=-1696.01,31.29,-426.51,-2.548,-0.664` |
-| Water again under the Betsy Ross Bridge. Other river bridges weren't checked by picture | around x 8035, z -3753 |
-
-Still open on that commit:
-
-- The parking under I-95 (report 23) isn't painted. It belongs around x 1860 to 1985, z -335 to 95.
-- Small dips where the JFK bridge over 21st St meets the street.
-- A torn patch of ground beside I-95 near (1747, 1529).
-- Pale gaps in the ground beside the El tracks near (1900, -150).
-- `metro.cjs` fails at 15th St/City Hall. The stations branch reports a fix for a stair there in `dd65416`, which this commit doesn't include.
-
-### 2. Stations waiting to be merged
-
-- `dd65416` needs a clash check, then merging. Git reports no conflicts between it and `0eaed33`, but the combination hasn't been played or tested. If the merge changes `map/rails.bin`, `under.py` and `bridges.py` should be rerun.
-- The full train clearance check (`raw/rig/railclip.cjs`) had not finished on that commit. Run it before calling it clean.
-- The 52 outdoor stations still have to be compared with photos and rebuilt. Freely licensed photos were being collected.
-
-### 3. Other known problems
+### Older known problems
 
 - A walker still gets stuck on Roosevelt Blvd near (-559, -7303).
 - I-76 by Manayunk: a hillside covers a corner at (-6797, -9207), and there is a 1.3 m hump at (-5215, -7893).
@@ -173,8 +147,7 @@ The numbers are the owner's phase order.
 
 1. **Terrain and city streaming.** Done.
 2. **Roads, highways, railways, freecam.** Done as a base.
-   - **2.1 Infrastructure fixes. This is the current work:** test and merge the road fixes, merge the stations, then do the outdoor stations.
-   - When a combined build is clean, push it to `dox-branch-map-rebuild`.
+   - **2.1 Infrastructure fixes. This is the current work:** the road fixes, stations and outdoor stations are merged. Finish what `docs/handover.md` and `docs/highways-todo.md` list.
    - "a looot of the roads wont be drivable on in their current state." Smooth rough or steep roads gradually before driving goes in.
 3. **Buildings.** Mostly done. Left to do:
    - More landmarks at real size, such as 30th Street Station, the Franklin Institute, Reading Terminal and the stadiums.
@@ -191,7 +164,7 @@ The numbers are the owner's phase order.
    - Traffic and pedestrians.
    - Time skipping. "lets get a working 1 to 1 build with real times, but eventually we will need to speed everything up to like much faster intervals."
 7. **Bring back the original gameplay,** quests and interiors.
-   - First extend the map past the city line. 23 of the 71 original landmarks are out there, and "large parts of gameplay relied on these outer regions too." D1, D2 and M1 also need it.
+   - The map past the city line is in place now. 23 of the 71 original landmarks are out there, and "large parts of gameplay relied on these outer regions too." D1, D2 and M1 also need it.
 8. **Citywide inspection.** Includes an optimization update and a graphics update.
 
 ### Bus spec, for when the hold ends
@@ -200,7 +173,7 @@ The numbers are the owner's phase order.
 - Every route has a rideable bus at normal intervals, driving its real route on the road.
 - Accurate route numbers and rotating destination signs on the buses.
 - Riders sometimes get on and off at stops. "just look at the original game and how bus's worked there and use those features."
-- Unfinished route tracing is saved on the stations branch: `raw/rebuild/busmatch.py`, `buslanes.py`, `busshape.py`.
+- Unfinished route tracing is saved in the repo: `raw/rebuild/busmatch.py`, `buslanes.py`, `busshape.py`.
 - SEPTA changes its bus network on February 21, 2027. Routes 1, 30, 92, 150, 201, 204 and 206 end and others move, so decide which network to build.
 
 ### Wissahickon plan (approved; the trial stretch is built)
@@ -269,8 +242,8 @@ Generated map data is in `map/`, and the Python scripts that make it are in `raw
 
 **Traps already hit**
 
-- **Don't merge `map/*.bin` files with git.** They are compressed and rewritten by several scripts. Take one side whole, or rerun the scripts in order. For rail, take `map/rails.bin` and `map/metro.bin` from the stations branch.
-- **Run the road scripts in this order:** `grade.py`, `markings.py`, `under.py`, `bridges.py` (on the newest roads branch). Rerun the last two whenever `map/rails.bin` changes. `under.py` and `markings.py` need survey and city downloads that aren't in the repo, so fetch those again first. Playing the game doesn't need them.
+- **Don't merge `map/*.bin` files with git.** They are compressed and rewritten by several scripts. Take one side whole, or rerun the scripts in order. For rail, follow the script order in `docs/handover.md`.
+- **Run the road scripts in this order:** `grade.py`, `markings.py`, `under.py`, `bridges.py`. Rerun the last two whenever `map/rails.bin` changes. `under.py` and `markings.py` need survey and city downloads that aren't in the repo, so fetch those again first. Playing the game doesn't need them.
 - **`under.py` only lowers ground.** It leaves the area around station stairs alone. Stairs have fixed heights, so don't change the ground beside them.
 - **The old road generator stays off.** Mixing old roads with survey data caused the original clipping.
 - **The terrain was measured from the air.** It has solid banks under bridges and counts park covers over sunken highways as ground.

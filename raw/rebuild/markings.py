@@ -297,6 +297,14 @@ def clip(P,pad,rec,name):
    if part.geom_type=='LineString' and part.length>.05:
     c=sh.get_coordinates(part);out[k][name].append(rec(rd(c),round(line.project(sh.Point(c[0])),2)))
 for kind,_,p in lines:clip(p,3,lambda c,s:[kind,s,c],'line')
+# N 5th Street passes under the Ben Franklin Bridge plaza in a tunnel the map does not draw:
+# its lanes are not painted across the plaza on top.
+PLAZA=sh.box(1335,-372,1385,-292)
+for l in [l for l in lanes+links if sh.LineString(l['p']).intersects(PLAZA)]:
+ parts=[dict(l,p=sh.get_coordinates(g)) for g in sh.get_parts(sh.LineString(l['p'])-PLAZA) if g.length>1]
+ for L in (lanes,links):
+  for i,o in enumerate(L):
+   if o is l:L[i:i+1]=parts;break
 for l in lanes+links:clip(l['p'],3,lambda c,s:[l['kind'],l['w'],c,l['id'],l['side'],1,s]+([1] if l.get('link') else []),'bike')
 for r in isle:
  for k in tiles(r,8):out[k]['isle'].append(r)

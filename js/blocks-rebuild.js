@@ -66,7 +66,7 @@ const Survey=(()=>{
   // Under a bridge deck at 30th Street it is the street that runs on the deck.
   // One on its own bridge has its paint lifted onto the deck (map/under/).
   road.bridge=RoadSurface.bridges(D.ride);
-  road.steep=(ny,x,z)=>StationRoads.above(x,z)||ny<.3||ny<.91&&HighwayPhase.near(t,x,z,16);
+  road.steep=(ny,x,z)=>StationRoads.above(x,z)||Cuts.under(x,z)||ny<.3||ny<.91&&HighwayPhase.near(t,x,z,16);
   function fill(layer,color){
    g.fillStyle=color;
    for(const polygon of D[layer]||[]){
