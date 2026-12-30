@@ -42,6 +42,22 @@ class Land:
   if h is not None and y<h-.02:s.new[a,b]=y;return True
 VINE=vine()
 hand=lambda x,z:-1790<x<-1000 and -1240<z<200
+# Ramps that only the City's centerlines have: feature, and the stretches along
+# it (z from, z to) that run under the park covers beside I-95.
+RAMPS=[(14548,1011,791),(14548,590,470)]
+def ramp_tunnels(L):
+ net={r[0]:r[6] for r in unpack(root/'map/network.bin')['street']};out=[];mouths=[];under=[]
+ for f,z0,z1 in RAMPS:
+  l=sh.LineString(net[f]);q=sh.get_coordinates(l.segmentize(2));q=q[(q[:,1]<=z0)&(q[:,1]>=z1)];q=q[np.argsort(-q[:,1])];n=len(q)
+  y=[L.y(*(q[0]+(q[0]-q[2])*3)),L.y(*(q[-1]+(q[-1]-q[-3])*3))];s=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))];h=y[0]+(y[1]-y[0])*s/s[-1]
+  t=np.gradient(q,axis=0);t/=np.hypot(*t.T)[:,None];w=5.
+  for k,sg in((0,1),(-1,-1)):
+   top=np.median([L.y(*(q[k]+t[k]*sg*d)) for d in(9,12,16)])
+   c=(math.floor(q[k][0]/128),math.floor(q[k][1]/128));mouths.append((c,[round(float(v),2) for v in(q[k][0],h[k],q[k][1],*(t[k]*sg),w,top-h[k])]))
+  for i in range(n-1):
+   m=(q[i]+q[i+1])/2;c=(math.floor(m[0]/128),math.floor(m[1]/128))
+   out.append((c,[*[[round(float(v),3) for v in(q[k][0],h[k],q[k][1],-t[k][1],t[k][0])] for k in(i,i+1)],w,round(float(s[i]),2),'motorway_link']));under.append((c,[round(float(v),1) for v in(*q[i],*q[i+1])]))
+ return out,mouths,under
 def tunnel_pieces():
  """The inside of each covered stretch of highway, from mouth to mouth:
  [centre, height, unit normal to the right] at both ends of 4 m pieces."""
@@ -70,10 +86,28 @@ def main(scratch):
  # ---- 1. under the decks
  net=unpack(root/'map/network.bin')['street'];busy=set()
  lines=[(r[0],np.array(r[6])) for r in net if r[5] not in('EXPY','RAMP') and len(r[6])>1]
+ rides=defaultdict(list);dt=sh.STRtree(quad[deck]);di=np.flatnonzero(deck)
+ for q,(f,p) in enumerate(lines):
+  P=sh.get_coordinates(sh.LineString(p).segmentize(6))
+  for a,b in zip(P,P[1:]):
+   m=(a+b)/2;d=b-a;l=math.hypot(*d)
+   if l<.1:continue
+   for k in dt.query(sh.Point(m).buffer(3),predicate='intersects'):
+    i=di[k];e=B[i]-A[i]
+    if R[i][5] in('motorway','motorway_link') or abs(d@e)<.97*l*math.hypot(*e):continue
+    y=L.y(*m)
+    if y is None or level(i,m)-y>1.1:rides[q].append((a,b,max(R[i][2]/2,7.2)+3.4))
+    break
  for _,p in lines:
-  for x,z in sh.get_coordinates(sh.LineString(p).segmentize(3)):busy|={(math.floor(x/4)+u,math.floor(z/4)+v) for u in(0,1) for v in(0,1)}
+  for m in sh.get_coordinates(sh.LineString(p).segmentize(3)):
+   x,z=m;up=[level(di[k],m) for k in dt.query(sh.Point(m),predicate='intersects') if R[di[k]][5] not in('motorway','motorway_link')]
+   # Its own bridge stands over the ground here, so this is not the street.
+   if up and min(up)-(L.y(x,z) or 99)>1.3:continue
+   busy|={(math.floor(x/4)+u,math.floor(z/4)+v) for u in(0,1) for v in(0,1)}
  cover=defaultdict(lambda:1e9);solid=set()
  for i in range(n):
+  # Where a deck lies on the ground there is nothing to open.
+  if deck[i] and (y:=L.y(*((A[i]+B[i])/2))) is not None and (ya[i]+yb[i])/2-y<1:continue
   q=quad[i].buffer(5.5 if deck[i] else 1);x,z,X,Z=q.bounds;pts=[(a,b) for a in range(math.ceil(x/4),math.floor(X/4)+1) for b in range(math.ceil(z/4),math.floor(Z/4)+1)]
   if not pts:continue
   P=np.array(pts)*4.;ok=sh.contains_xy(q,P[:,0],P[:,1])
@@ -193,7 +227,7 @@ def main(scratch):
    for v in range(math.ceil(z/4),math.floor(Z/4)+1):
     if sh.contains_xy(q,u*4.,v*4.):n3+=bool(L.lower(u,v,float(level(i,np.array([u*4.,v*4.])))-.08))
  print('ground lowered on roads below roads:',n3,'pieces opened in all:',len(openset),flush=True)
- bores=tunnel_pieces();print('tunnel pieces',len(bores))
+ bores=tunnel_pieces();more,mouths,hide=ramp_tunnels(L);bores+=more;print('tunnel pieces',len(bores))
  # Close single pieces left standing between two openings.
  node=defaultdict(list)
  for i in range(n):
@@ -205,7 +239,7 @@ def main(scratch):
    if all(any(k!=i and (deck[k] or k in openset) for k in node[tuple(np.round(p[i],1))]) for p in(A,B)):add.add(i)
   openset|=add
  # ---- pages
- out=defaultdict(lambda:dict(h=[],open=[],bore=[]))
+ out=defaultdict(lambda:dict(h=[],open=[],bore=[],mouth=[],under=[],ride=[],join=[]))
  for (a,b),y in L.new.items():
   for i in {(a-1)//32,a//32}:
    for j in {(b-1)//32,b//32}:
@@ -213,6 +247,27 @@ def main(scratch):
  for i in openset:
   m=mid[i];out[math.floor(m[0]/128),math.floor(m[1]/128)]['open'].append([float(v) for v in(*A[i],*B[i])])
  for c,p in bores:out[c]['bore'].append(p)
+ for c,p in mouths:out[c]['mouth'].append(p)
+ for c,p in hide:out[c]['under'].append(p)
+ # A street's own bridge carries its paving. Nothing of it is laid below.
+ for q,parts in rides.items():
+  for a,b,w in parts:
+   for c in {(math.floor((v[0]+u)/128),math.floor((v[1]+o)/128)) for v in(a,b) for u in(-w,w) for o in(-w,w)}:out[c]['ride'].append([round(float(v),1) for v in(*a,*b,w)])
+ # A ramp that stops just short of the street it leaves is carried to it.
+ street=sh.STRtree([sh.LineString(p) for _,p in lines]);joins=0
+ for i in range(n):
+  if deck[i] or not R[i][5].endswith('_link') or own[i]:continue
+  for p,o in((A[i],B[i]),(B[i],A[i])):
+   if len(node[tuple(np.round(p,1))])>1:continue
+   d=(p-o)/(math.dist(p,o) or 1);ray=sh.LineString([p-d,p+d*18]);hit=[sh.intersection(ray,street.geometries[k]) for k in street.query(ray,predicate='intersects')]
+   hit=[h for h in hit if h.geom_type=='Point']
+   if 1700<p[0]<1850 and 1190<p[1]<1210:print('stub',p,o,len(hit),[(h.x,h.y) for h in hit])
+   if not hit:continue
+   e=min(hit,key=lambda h:h.distance(sh.Point(p)));g=np.array([e.x,e.y])
+   if math.dist(g,p)<1 or abs((L.y(*g) or 99)-level(i,p))>1.5:continue
+   joins+=1;rec=[round(float(v),2) for v in(*(p-d),*g,R[i][2])]
+   for c in {(math.floor(v[0]/128),math.floor(v[1]/128)) for v in(p,g)}:out[c]['join'].append(rec)
+ print('ramps joined to a street',joins)
  book=defaultdict(dict);size=0;dest=root/'map/under';dest.mkdir(exist_ok=True)
  for f in dest.glob('*'):f.unlink()
  for (i,j),v in out.items():book[i//8,j//8][str(i*4096+j)]={k:x for k,x in v.items() if x}

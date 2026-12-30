@@ -220,6 +220,17 @@ const HighwayPhase=(()=>{
   }
   return false
  }
+ // Is a road for the other direction right beside this edge?
+ function opposed(seg,pt,offset,nearby){
+  const [P,Q]=[pt(0,0,0),pt(1,0,0)],ux=Q[0]-P[0],uz=Q[2]-P[2],[x,y,z]=pt(.5,offset,0);
+  return nearby.some(other=>{
+   if(other===seg)return false;
+   const [a,b,w]=body(other),dx=b[0]-a[0],dz=b[2]-a[2];
+   if(dx*ux+dz*uz>=0||Math.abs(a[0]-x)>w+8||Math.abs(a[2]-z)>w+8)return false;
+   const k=((x-a[0])*dx+(z-a[2])*dz)/(dx*dx+dz*dz||1);
+   return k>=0&&k<=1&&Math.abs(lerp(a[1],b[1],k)-y)<1&&Math.hypot(x-a[0]-k*dx,z-a[2]-k*dz)<w/2+2
+  })
+ }
  // Bare-earth pixels can drop into the cut several metres before the
  // mapped abutment. Continue the actual deck tangent only where a matching
  // motorway segment leaves the same endpoint and the bank is within reach.
@@ -321,12 +332,22 @@ const HighwayPhase=(()=>{
     if(p[1]-Math.min(l[1],r[1])>.6){const u=pt(f,-edge,.075),v=pt(f,edge,.075);if(f)g.quad(l,r,v,u,'#aeaba2');else g.quad(r,l,u,v,'#aeaba2')}
    }
    const clearance=Math.min(a[1]-Rebuild.surface(a[0],a[2]),b[1]-Rebuild.surface(b[0],b[2]));
+   // A concrete divider on the left of every highway, on the ground too. A
+   // road with junctions gets one only where the other direction is right there.
+   const median=(mode==='motorway'||mode==='trunk'&&opposed(seg,pt,-edge,nearby))&&!beside(seg,pt,-edge,nearby);
+   if(median){
+    const l=-edge-.04,r=-edge+.5,m=(l+r)/2,h=.075,H=.9;
+    const side=(o,O,u,U)=>g.quad(pt(0,o,u),pt(0,O,U),pt(1,O,U),pt(1,o,u),'#b9b6aa');
+    side(m-.09,l,H,h);side(r,m+.09,h,H);strip(m-.09,m+.09,H,'#cfcbbf');
+    const p=pt(0,m,0),q=pt(1,m,0),wall=addCol((p[0]+q[0])/2,(p[2]+q[2])/2,Math.hypot(q[0]-p[0],q[2]-p[2])/2,.2,Math.atan2(p[2]-q[2],q[0]-p[0]),'barrier');
+    wall.y0=Math.min(a[1],b[1]);wall.y1=Math.max(a[1],b[1])+.9;t.colO.push(wall)
+   }
    if(clearance<.15)continue;
    if(!fill)strip(-edge,edge,-.51,'#797a76');
    for(const side of [-1,1]){
     const o=side*edge;
     if(!fill)face(o,-.51,.075,'#969790');
-    if(clearance<2.5||(edges?beside(seg,pt,o,nearby):crossesLane(seg,pt,o,nearby)))continue;
+    if(side<0&&median||clearance<(fill?1.2:.5)||(edges?beside(seg,pt,o,nearby):crossesLane(seg,pt,o,nearby)))continue;
     const inward=o-side*.25;
     face(o,.075,.91,'#aaa99f');face(inward,.075,.91,'#b6b4a8');
     strip(o,inward,.91,'#cac7bb');

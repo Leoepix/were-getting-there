@@ -173,6 +173,7 @@ const StreetsPhase=(()=>{
     }
    }
   }
+  for(const [a,b,c,d,w] of D.join||[])fills.push([a,b,c,d,w/2,true,false]);
   for(const [a,b,c,d,r,flatA,flatB] of fills){
    if(flatA||flatB){g.save();g.lineCap='butt'}
    line([[a,b],[c,d]],2*r+3.4,'#c8bfb0');line([[a,b],[c,d]],2*r,asphalt);
