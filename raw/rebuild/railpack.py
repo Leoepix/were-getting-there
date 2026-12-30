@@ -78,7 +78,6 @@ def main(scratch):
    al=o@t[k];sl=np.abs(o@np.array([-t[k][1],t[k][0]]))<3
    if (sl&(al>0)).any() and (sl&(al<0)).any():kind[k]=5
   kind[kind==5]=CUT
-  for k in np.flatnonzero(np.hypot(mid[:,0]-3148,mid[:,2]+4390)<9):print('B St',m,kind[k],tubes[k],mid[k].round(1))
   # The survey has no curbs where a highway was being rebuilt (Girard Avenue at I-95): track that keeps
   # to the middle of a mapped street is in its pavement all the same.
   if m=='T':
@@ -137,6 +136,9 @@ def main(scratch):
  for m,g in G.items():
   for r in(r for s in S if s['mode']==m for r in s['runs']):
    n=np.r_[g.a[r['e'][0]],g.b[r['e']]];X=N[m]['xyz'][n];sky=~N[m]['under'][n]
+   # A tunnel whose roof is not yet under the ground takes its room from a house as open track does: 40th Street's portal.
+   for q in np.flatnonzero(~sky):
+    gr=terrain(X[q,0],X[q,2]);sky[q]=gr is not None and X[q,1]+stations.CEIL[m]>gr+.3
    for part in np.split(np.arange(len(n)),np.flatnonzero(np.diff(sky.astype(int)))+1):
     if sky[part[0]] and len(part)>1:
      L=X[part][:,[0,2]]

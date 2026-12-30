@@ -62,9 +62,11 @@ const Metro=(()=>{
    const far=st.far=Math.max(run+7.5,...live.map(d=>Math.abs(d[2]-s)));
    split(-HALF,HALF,island?-edge:null,(a,b,v0,v1)=>add(a,b,v0,v1,floor));
    // Mezzanine floor around the wells.
-   const xs=[-far,far,...st.stairs.flatMap(q=>[q.a-s,q.b-s])].sort((a,b)=>a-b);
+   // A street stair that rises inside the hall takes its strip of floor too, or feet stay on the floor beneath it.
+   const within=live.filter(d=>d[3]-STAIR<st.box-.05).map(([d,g,a,r])=>({a,b:a+d*9,v0:Math.min(g*(r-STAIR),g*(r+STAIR)),v1:Math.max(g*(r-STAIR),g*(r+STAIR))})),wells=[...st.stairs,...within];
+   const xs=[-far,far,...wells.flatMap(q=>[clamp(q.a-s,-far,far),clamp(q.b-s,-far,far)])].sort((a,b)=>a-b);
    for(let i=1;i<xs.length;i++){
-    const m=s+(xs[i]+xs[i-1])/2,cut=st.stairs.filter(q=>m>Math.min(q.a,q.b)&&m<Math.max(q.a,q.b)).sort((a,b)=>a.v0-b.v0);
+    const m=s+(xs[i]+xs[i-1])/2,cut=wells.filter(q=>m>Math.min(q.a,q.b)&&m<Math.max(q.a,q.b)).sort((a,b)=>a.v0-b.v0);
     let v=-st.box;
     for(const q of cut){if(q.v0>v)add(s+xs[i-1],s+xs[i],v,q.v0,()=>mezz,{mezz:1});v=q.v1}
     if(v<st.box)add(s+xs[i-1],s+xs[i],v,st.box,()=>mezz,{mezz:1})

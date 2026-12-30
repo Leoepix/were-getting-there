@@ -379,11 +379,11 @@ def subway(st):
    for more in(0,9,18,27,36,45):
     q=mid+(d*(4+more) if long<150 else k*long/9+d*more)
     if not p['a']+1<q<p['b']-1:break
-    a=L.at(q,cen);b=L.at(q+d*run,cen);h0=st.height(p,*a)+p['up'];ok=True
+    a=L.at(q,cen);h0=st.height(p,*a)+p['up'];b=L.at(q+d*(mezz-h0)/RISE,cen);ok=True
     for f in np.linspace(0,1.15,14):
      y=h0+(mezz-h0)*min(1,f);x=a+(b-a)*f
      over=mezz+1.1 if y+2.6>top else y+2.3   # past the platform's ceiling the shaft is open up to the hall
-     if any(st.w.Y[j]-.3<over and st.w.Y[j]+4.5>y and abs(st.w.Y[j]-st.y)>2 for j in w.tree.query_ball_point(x,2.9)) or any(lo<y+2.3 and hi>y and bx.distance(sh.Point(x))<1 for bx,lo,hi in w.box):ok=False
+     if any(st.w.Y[j]-.3<over and st.w.Y[j]+4.5>y and abs(st.w.Y[j]-h0+1.1)>2 for j in w.tree.query_ball_point(x,2.9)) or any(lo<y+2.3 and hi>y and bx.distance(sh.Point(x))<1 for bx,lo,hi in w.box):ok=False
     if ok:flights.append((p,a,b,h0));break
  if not flights:st.note.append('no flight');[finish(st,p,p['poly'],[],None,top) for p in P];return
  heads=np.array([b for _,_,b,_ in flights]);hs,hv=fr.inv(heads);a0,a1=hs.min()-3.4,hs.max()+3.4;mids=(a0+a1)/2

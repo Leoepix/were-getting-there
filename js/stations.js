@@ -150,7 +150,7 @@ const Stations=(()=>{
    g.quad([a[0],a[1]+.009,a[2]],[b[0],b[1]+.009,b[2]],[b[0]+m[0]*.07,b[1]+.009,b[2]+m[1]*.07],[a[0]+m[0]*.07,a[1]+.009,a[2]+m[1]*.07],'#d7d4ca');if(k!==1)shade(g,k)
   }
   let sinceName=0;
-  for(const [kind,h,pts] of st.W)if(kind==='t'&&L)Tilework.run(skin,L,L.name||nameOf(st),pts,h,h<=3,(a,b)=>inward(st,a,b),k);
+  for(const [kind,h,pts] of st.W)if(kind==='t'&&L)Tilework.run(skin,L,L.name||nameOf(st),clear(st,pts),h,h<=3,(a,b)=>inward(st,a,b),k);
   else for(let i=1;i<pts.length;i++){
    const a=pts[i-1],b=pts[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l<.02)continue;
    if(kind==='t'){
@@ -217,6 +217,14 @@ const Stations=(()=>{
   return best
  }
  const inside=(st,x,z)=>{for(const [k,t] of st.tri)if(flat.has(k))for(const [a,b,c] of t){const s=(p,q)=>(q[0]-p[0])*(z-p[2])-(q[2]-p[2])*(x-p[0]),u=s(a,b),v=s(b,c),w=s(c,a);if(Math.min(u,v,w)>=-1e-6||Math.max(u,v,w)<=1e-6)return true}return false};
+ // A platform's end wall stops a hand short of the edge, or a passing car's corner goes through it.
+ function clear(st,pts){
+  if(pts.length!==2)return pts;
+  const at=[...pts].map(p=>[...p]),[a,b]=at,l=Math.hypot(b[0]-a[0],b[2]-a[2]),d=[(b[0]-a[0])/l,(b[2]-a[2])/l];if(l<1)return pts;
+  const edge=p=>st.E.some(e=>e.some((q,i)=>{if(!i)return false;const r=e[i-1],x=q[0]-r[0],z=q[2]-r[2],n=Math.hypot(x,z);if(n<.05||Math.abs(p[1]-q[1])>.6||Math.abs(x*d[0]+z*d[1])/n>.5)return false;const t=clamp(((p[0]-r[0])*x+(p[2]-r[2])*z)/n/n,0,1);return Math.hypot(r[0]+x*t-p[0],r[2]+z*t-p[2])<.12}));
+  if(edge(a)){a[0]+=d[0]*.15;a[2]+=d[1]*.15}if(edge(b)){b[0]-=d[0]*.15;b[2]-=d[1]*.15}
+  return at
+ }
  function inward(st,a,b){
   const l=Math.hypot(b[0]-a[0],b[2]-a[2])||1,nx=-(b[2]-a[2])/l,nz=(b[0]-a[0])/l,x=(a[0]+b[0])/2,z=(a[2]+b[2])/2;
   return inside(st,x+nx*.3,z+nz*.3)?[nx,nz]:[-nx,-nz]

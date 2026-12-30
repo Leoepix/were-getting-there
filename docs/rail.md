@@ -42,4 +42,7 @@ Six second exits that ended in a bank, against a raised platform end or in a cut
 - Cellar walls of buildings stop above station halls (`Stations.roof`, asked by `Rails.lid`).
 - Trolley rails in a street are street rails on a paved bed, drawn a little over the road so they stay visible from far off. A mapped bridge keeps its track as a bridge unless the land rises over it.
 - PATCO stays under North 5th Street and climbs at five percent to the bridge from there (`railnet.py`). `railpack.py` draws no tunnel where the roof would stand above the ground beside it, and none under a road bridge over open track.
+- PATCO's height at N 5th Street is the survey's: it sees the open track from x 1367 on, at 9.4 m. The street above it has to give way, not the rail.
+- An El stair that rises inside its hall takes its strip of hall floor with it (`wells` in js/metro.js), or you can't walk back up.
+- Tile end walls stop 15 cm before a platform edge (`clear` in js/stations.js), so passing cars don't touch them. A tunnel whose roof is still above the ground takes its room from buildings, as open track does.
 - `Metro.near` looks 145 m along the line, because real stairs stand up to 130 m from the middle of a platform.
