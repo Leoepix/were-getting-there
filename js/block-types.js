@@ -72,7 +72,7 @@ const BlockTypes=(()=>{
  function outline(b,ctx){
   const E=Rowhomes.edges(b.rings[0],b.fronts,ctx.streets),holes=b.rings.slice(1).map(r=>Rowhomes.edges(r,r.map(()=>1),[]).map(e=>({...e,n:[-e.n[0],-e.n[1]],yard:1,street:0})));
   let sum=0;for(const e of E)sum+=ctx.y(...e.a);
-  const streets=E.filter(e=>e.street&&e.w>2.2).sort((a,c)=>c.w-a.w),out=E.filter(e=>e.f).sort((a,c)=>c.w-a.w);
+  const streets=E.filter(e=>e.street&&e.w>2.2).sort((a,c)=>c.w-a.w),out=E.filter(e=>e.f&&e.f!==3).sort((a,c)=>c.w-a.w);
   return {E,holes,all:[...E,...holes.flat()],streets,main:streets[0]||out[0]||[...E].sort((a,c)=>c.w-a.w)[0],low:sum/E.length}
  }
  function cap(g,O,y,col){

@@ -2,6 +2,7 @@
 
     python overture.py; python services.py SCRATCH; python rail_survey.py SCRATCH
     node yard.cjs SCRATCH/yard.json; python railnet.py SCRATCH; python railpack.py SCRATCH
+    python railtrims.py write
 
 Metres in, centimetres out. js/rails.js draws the tracks and tunnels,
 js/stations.js the stations, js/trains.js runs the services.

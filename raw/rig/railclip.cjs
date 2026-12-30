@@ -12,12 +12,15 @@ const {chromium}=require('playwright');
   const n=await p.evaluate(()=>{
    // Unique places along all plans, 8 m apart, in blocks of 256 m.
    const cells=new Map(),seen=new Set();
-   for(const q of Trains.plans){const o={r:0,s:0};for(let r=0;r<q.runs.length;r++){const L=q.runs[r].L;for(let s=20;s<L-20;s+=8){const c=Trains.pose(q,{r,s},0),k=[c.x,c.y,c.z].map(v=>Math.round(v/5)).join();if(seen.has(k))continue;seen.add(k);const j=Math.floor(c.x/256)+','+Math.floor(c.z/256);if(!cells.has(j))cells.set(j,[]);cells.get(j).push({x:c.x,y:c.y,z:c.z,yaw:c.yaw,id:q.id,w:q.spec.W/2,h:2.55})}}}
+   // A train turning back stops half a metre short of the end of its track.
+   for(const q of Trains.plans){const e=(q.cars-1)/2*q.pitch,stop=q.pitch/2+.5-e;for(let r=0;r<q.runs.length;r++){const L=q.runs[r].L,near=q.sv.ends[q.two&&!r?1:0],far=q.sv.ends[q.two&&r?1:0],lo=near==='turn'?stop:20,hi=far==='turn'?L-stop-2*e:L-20;for(let s=20-8*Math.floor((20-lo)/8);s<hi;s+=8){const c=Trains.pose(q,{r,s},0),k=[c.x,c.y,c.z].map(v=>Math.round(v/5)).join();if(seen.has(k))continue;seen.add(k);const j=Math.floor(c.x/256)+','+Math.floor(c.z/256);if(!cells.has(j))cells.set(j,[]);cells.get(j).push({x:c.x,y:c.y,z:c.z,q,o:{r,s},id:q.id,w:q.spec.W/2,h:2.55})}}}
    window.__cells=[...cells.values()];return __cells.length});
   let hits=0,pts=0;
   for(let i=part;i<n;i+=of){
    const r=await p.evaluate(async i=>{
     const C=__cells[i],m=C[C.length>>1];await Rebuild.eye([m.x,m.y+30,m.z],[m.x+1,m.y,m.z+1]);Stations.stream(m,true);Rails.stream?.(m,true);
+    // Where the car stands now that street and bridges are drawn: trolleys ride on the street.
+    for(const c of C)Object.assign(c,Trains.pose(c.q,c.o,0));
     const T=T3,ray=new T.Raycaster(),list=[],out=[];
     W.scene.updateMatrixWorld();W.scene.traverseVisible(o=>{if(!o.isMesh||!o.geometry.attributes.position||o.material?.depthWrite===false)return;for(let q=o;q;q=q.parent)if(/^(Railway|Trains?|Train car|Sky)/.test(q.name||''))return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();list.push(o)});
     for(const c of C){

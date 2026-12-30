@@ -11,9 +11,12 @@ const Rowhomes=(()=>{
    go=false;
    for(let i=0;i<e.length&&e.length>4;i++){
     const a=e[(i+e.length-1)%e.length],b=e[i],c=e[(i+1)%e.length];
-    if(!a.f!==!b.f)continue;
+    if(!a.f!==!b.f||(a.f===3)!==(b.f===3))continue;
     const dx=c.p[0]-a.p[0],dz=c.p[1]-a.p[1],l=Math.hypot(dx,dz)||1;
     if(Math.abs((b.p[0]-a.p[0])*dz-(b.p[1]-a.p[1])*dx)/l<.16&&dot([b.p[0]-a.p[0],b.p[1]-a.p[1]],[dx,dz])>0){
+     /* 3: a wall cut to clear a railway (js/rails.js). Along a curve the corners
+        dropped earlier count too, or it creeps into the trains */
+     if(a.f===3){const gone=[...a.gone||[],b.p,...b.gone||[]];if(gone.some(p=>Math.abs((p[0]-a.p[0])*dz-(p[1]-a.p[1])*dx)/l>.12))continue;a.gone=gone}
      if(Math.abs(b.f)>Math.abs(a.f))a.f=b.f;
      e.splice(i,1);go=true;break
     }
@@ -28,7 +31,7 @@ const Rowhomes=(()=>{
   return e.map((v,i)=>{
    const a=v.p,b=e[(i+1)%e.length].p,w=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/w,(b[1]-a[1])/w],n=[u[1]*turn,-u[0]*turn],m=mix(a,b,.5);
    let street=0;
-   if(v.f&&w>.4)for(const [,pts] of streets)for(let j=1;j<pts.length&&!street;j++){
+   if(v.f&&v.f!==3&&w>.4)for(const [,pts] of streets)for(let j=1;j<pts.length&&!street;j++){
     const p=pts[j-1],q=pts[j],r=[q[0]-p[0],q[1]-p[1]],det=n[0]*r[1]-n[1]*r[0];
     if(Math.abs(det)/Math.hypot(...r)<.75)continue;
     const d=[p[0]-m[0],p[1]-m[1]],t=(d[0]*r[1]-d[1]*r[0])/det,s=(d[0]*n[1]-d[1]*n[0])/det;
