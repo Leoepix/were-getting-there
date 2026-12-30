@@ -38,3 +38,15 @@ Keep these when merging:
 - Two spots in 2.5 km of tested side trails stop the player: (-4628,-11295) and (-4097,-10403). Not every trail was walked.
 - The creek can be walked on. Horses, people and leaves on the ground are not in.
 - Speed was measured on a software renderer only.
+
+## Trees everywhere else
+
+`js/city-trees.js` holds the city's trees outside js/parks.js, and `js/suburb-trees.js` draws them together with its own: full models to 46 m, light ones to 150 m, plain crowns to the end of the drawn tiles. `?nocitytrees` turns them off.
+
+- `map/trees/street`: 757,548 trees, 3.4 MB in 409 pages. 258,906 stand within 5 m of a curb, the rest in yards, lots and cemeteries. From `raw/trees/street.py`, one minute.
+- `map/trees/park`: the same format, for land inside the outlines in raw/parks/parks.json.gz. A missing page or folder is fine.
+- Place, height and crown width are the 2022 laser survey's (`raw/trees/lidar.py`). A tree at a street is moved to 0.9 m behind the curb. Which kind it is, is drawn by lot from the page's mix in the City's list (`raw/trees/plan.json`), so a single tree's kind can be wrong.
+- Left out: parks, buildings, water, decks, tracks, crosswalks, and industrial, airport and port land (`raw/trees/landuse.py`).
+- When roads or buildings move, run `street.py` again. Until then the game leaves out, as a tile loads, any tree on a roadway, bike lane, raised road, track or station stair (`blocked`), and narrows crowns beside trains, the El and raised roads (`room`).
+- Soil squares are drawn where the sidewalk is paved.
+- Check: `node raw/rig/city-trees.cjs` looks under and over every trunk at nine places. Known: about 0.5% stand under an awning or cornice wider than the building's outline.
