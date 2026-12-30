@@ -40,25 +40,26 @@ const Models=(()=>{
   const c=context(t,b,extra),Z=b.claim.zone;
   Z?Rowhomes[Z.make](g,b,c):HomeTypes.draw(g,b,c)
  }
- function draw(t,group,list){
-  t.streets=streetsNear(t);
-  const started=performance.now(),g=new Mason.Builder(2),signs=[],cells=[0,1,2,3].map(i=>({t,list:[],level:2,x:t.i*128+32+64*(i%2),z:t.j*128+32+64*(i>>1),y0:1e9,y1:-1e9}));
+ /* A new tile arrives in the fog, so it is built a few homes a frame. */
+ function draw(t,group,list){t.pending={group,list}}
+ function* raise(t){
+  const {group,list}=t.pending;t.streets=streetsNear(t);yield;
+  const g=new Mason.Builder(2),signs=[],cells=[0,1,2,3].map(i=>({t,list:[],level:2,x:t.i*128+32+64*(i%2),z:t.j*128+32+64*(i>>1),y0:1e9,y1:-1e9}));
   const solid=(p,e,w,d,y0,y1)=>{const o=addCol(p[0],p[1],w,d,Math.atan2(-e.u[1],e.u[0]),'tower');o.y0=y0-1;o.y1=y1;t.colO.push(o)};
   const sign=(p,e,y,w,s)=>signs.push([p,e,y,w,s]);
-  t.specials=[];
+  const specials=[];
   for(const b of list){
    if(b.claim.special){
     const S={t,b,name:b.claim.special,level:1,x0:Math.min(...b.rings[0].map(p=>p[0])),x1:Math.max(...b.rings[0].map(p=>p[0])),z0:Math.min(...b.rings[0].map(p=>p[1])),z1:Math.max(...b.rings[0].map(p=>p[1])),y0:b.base,y1:b.top};
-    const L=new Mason.Builder(1);for(const _ of Landmarks[S.name](L,b,t));S.far=L.mesh(S.name);group.add(S.far);t.specials.push(S);continue
+    const L=new Mason.Builder(1);yield* Landmarks[S.name](L,b,t);S.far=L.mesh(S.name);group.add(S.far);specials.push(S);continue
    }
    const c=cells[(b.cx>=t.i*128+64?1:0)+(b.cz>=t.j*128+64?2:0)];c.list.push(b);c.y0=Math.min(c.y0,b.base);c.y1=Math.max(c.y1,b.top)
   }
-  for(const c of cells){c.from=g.i.length;for(const b of c.list)home(g,t,b,{block:solid,sign});c.to=g.i.length}
-  t.cells=cells.filter(c=>c.list.length);stats.homes+=list.length;
-  if(g.p.length){t.farIndex=new Uint32Array(g.i);t.far=g.mesh('Homes far');group.add(t.far)}
+  for(const c of cells){c.from=g.i.length;for(const b of c.list){home(g,t,b,{block:solid,sign});yield}c.to=g.i.length}
+  t.specials=specials;t.cells=cells.filter(c=>c.list.length);stats.homes+=list.length;t.pending=null;
+  if(g.p.length){t.farIndex=new Uint32Array(g.i);t.far=yield* g.slowMesh('Homes far');group.add(t.far)}
   if(signs.length){const Q=new Quads();for(const [p,e,y,w,s] of signs)Q.add(p[0],y,p[1],Math.atan2(e.n[0],e.n[1]),w,w/8,s%14);group.add(Q.mesh())}
   for(const Z of ZONES)if(Z.make==='south'&&Math.floor(Z.x/128)===t.i&&Math.floor(Z.z/128)===t.j){const s=new Mason.Builder();street(s,Z);group.add(s.mesh('Street props'))}
-  stats.tile=Math.max(stats.tile||0,performance.now()-started)
  }
  /* leave out of the far mesh whatever a nearer version already draws */
  function hide(t){
@@ -66,25 +67,28 @@ const Models=(()=>{
   for(const c of keep){I.array.set(t.farIndex.subarray(c.from,c.to),k);k+=c.to-c.from}
   t.far.geometry.setDrawRange(0,n);t.far.visible=n>0;I.needsUpdate=true
  }
+ const ghost=new T3.MeshBasicMaterial({colorWrite:false,depthWrite:false});
  let job=null;
  function* build(c,level){
   const g=new Mason.Builder(level);
   for(const b of c.list){home(g,c.t,b);yield}
-  return g.mesh(level?'Homes middle':'Homes close')
+  return yield* g.slowMesh(level?'Homes middle':'Homes close')
  }
- function* detail(S){const g=new Mason.Builder(0);yield* Landmarks[S.name](g,S.b,null);return g.mesh(S.name)}
+ function* detail(S){const g=new Mason.Builder(0);yield* Landmarks[S.name](g,S.b,null);return yield* g.slowMesh(S.name)}
  const drop=m=>{if(m){m.parent?.remove(m);m.geometry.dispose()}};
  const away=(o,p,x0,x1,z0,z1)=>Math.hypot(Math.max(x0-p.x,0,p.x-x1),Math.max(z0-p.z,0,p.z-z1),Math.max(0,(p.y??0)-o.y1));
  function swap(o,mesh,level){
-  if(o.far){o.far.visible=level===1;drop(o.mesh);o.mesh=mesh}
+  if(o.far){ /* close up, the simple version only casts the shadow */
+   o.far.material=level?Mason.material():ghost;drop(o.mesh);o.mesh=mesh;if(mesh)mesh.castShadow=false}
   else{drop(o.mesh);o.mesh=mesh;}
   o.level=level;if(mesh)o.t.group.add(mesh);if(o.list)hide(o.t)
  }
  function update(tiles,p,all){
-  const alive=o=>tiles.get(tkey(o.t.i,o.t.j))===o.t;
+  const alive=o=>{const t=o.t||o;return tiles.get(tkey(t.i,t.j))===t};
   const wanted=()=>{
    let best=null,score=1e9;
    for(const t of tiles.values()){
+    if(t.pending){const d=Math.hypot(t.i*128+64-p.x,t.j*128+64-p.z)-90,v=Math.max(0,d)*.25;if(v<score){score=v;best={o:t,tile:1,d}}continue}
     if(t.cells)for(const c of t.cells){
      const d=away(c,p,c.x-32,c.x+32,c.z-32,c.z+32),s=k=>c.level<=k?SLACK:0;
      const want=d<CLOSE+s(0)?0:d<MIDDLE+s(1)?1:2;c.want=want;
@@ -104,10 +108,10 @@ const Models=(()=>{
   const start=performance.now();
   for(;;){
    if(job&&!alive(job.o))job=null;
-   if(!job){const w=wanted();if(!w)break;job={...w,it:w.o.far?detail(w.o):build(w.o,w.level)}}
-   const now=all&&job.d<CLOSE;
-   let r;do r=job.it.next();while(!r.done&&(now||performance.now()-start<BUDGET));
-   if(r.done){swap(job.o,r.value,job.level);stats.built++;job=null;if(!all&&performance.now()-start>BUDGET*.6)break}
+   if(!job){const w=wanted();if(!w)break;job={...w,it:w.tile?raise(w.o):w.o.b?detail(w.o):build(w.o,w.level)}}
+   const now=all&&(job.tile||job.d<CLOSE);
+   let r;do r=job.it.next();while(!r.done&&(now||performance.now()-start<(job.tile?BUDGET*1.6:BUDGET)));
+   if(r.done){if(!job.tile)swap(job.o,r.value,job.level);stats.built++;job=null;if(!all&&performance.now()-start>BUDGET*.6)break}
    else break
   }
   const ms=performance.now()-start;stats.ms=ms;if(!all)stats.worst=Math.max(stats.worst,ms)

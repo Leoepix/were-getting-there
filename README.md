@@ -18,10 +18,27 @@ Use **WASD** to move, **Shift** to sprint, and drag to look. Press **F** for fre
 | [Old City](http://127.0.0.1:8172/?start=third) | Historic brick, warehouse bays and storefronts |
 | [Center City](http://127.0.0.1:8172/?start=offices) | Office lobbies, masonry buildings and towers |
 | [West Philly](http://127.0.0.1:8172/?start=walnut) | Porch fronts, apartments and commercial corridors |
-| [Trial: Clarion Street](http://127.0.0.1:8172/?start=clarion) | South Philly rowhomes modeled on their real outlines |
-| [Trial: Hazel Avenue](http://127.0.0.1:8172/?start=hazel) | West Philly porch twins modeled on their real outlines |
-| [Trial: City Hall](http://127.0.0.1:8172/?start=cityhall) | Full-size City Hall with walkable archways and courtyard |
-| [Trial: One Liberty Place](http://127.0.0.1:8172/?start=liberty) | Full-size tower, crown and spire |
+| [Clarion Street](http://127.0.0.1:8172/?start=clarion) | South Philly rowhomes with marble steps |
+| [Hazel Avenue](http://127.0.0.1:8172/?start=hazel) | West Philly porch twins |
+| [Washington Square](http://127.0.0.1:8172/?start=colonial) | Colonial homes with shutters and dormers |
+| [Rittenhouse](http://127.0.0.1:8172/?start=brownstone) | Brownstones with tall stoops |
+| [North Philly](http://127.0.0.1:8172/?start=northphilly) | Italianate rows and new infill |
+| [Fishtown](http://127.0.0.1:8172/?start=fishtown) | Workers' rows beside new builds |
+| [Northern Liberties](http://127.0.0.1:8172/?start=infill) | New townhouses |
+| [Cobbs Creek](http://127.0.0.1:8172/?start=porches) | Two-story porch rows |
+| [Northeast](http://127.0.0.1:8172/?start=northeasthomes) | Airlite rows and capes |
+| [Fairmount](http://127.0.0.1:8172/?start=fairmount) | Three-story rows |
+| [City Hall](http://127.0.0.1:8172/?start=cityhall) | Walkable archways and courtyard |
+| [One Liberty Place](http://127.0.0.1:8172/?start=liberty) | Gabled crown and spire |
+| [Two Liberty Place](http://127.0.0.1:8172/?start=twoliberty) | Its shorter sibling |
+| [Art Museum](http://127.0.0.1:8172/?start=artmuseum) | Temple fronts and the steps |
+| [Comcast Center](http://127.0.0.1:8172/?start=comcast) | Notched glass tower and winter garden |
+| [Comcast Technology Center](http://127.0.0.1:8172/?start=comcasttech) | Stepped tower and lantern |
+| [BNY Mellon Center](http://127.0.0.1:8172/?start=mellon) | Lattice pyramid |
+| [PSFS Building](http://127.0.0.1:8172/?start=psfs) | Rooftop sign, red at night |
+| [Independence Hall](http://127.0.0.1:8172/?start=independence) | Steeple, arcades and wings |
+| [Christ Church](http://127.0.0.1:8172/?start=christchurch) | Brick church and steeple |
+| [Cira Centre](http://127.0.0.1:8172/?start=cira) | Cut-corner glass tower |
 
 ## Design decisions
 

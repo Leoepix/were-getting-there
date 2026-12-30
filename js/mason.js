@@ -150,6 +150,16 @@ totalEmissiveRadiance+=uSky*mSky*(.16+.75*fr)*(1.-.88*uNight)+mix(vec3(1.,.5,.2)
    const g=new T.BufferGeometry(),a=(k,v)=>g.setAttribute(k,new T.Float32BufferAttribute(v,3));
    a('position',this.p);a('normal',this.n);a('color',this.c);a('skin',this.s);g.setIndex(this.i);return g
   }
+  /* same as mesh(), spread over several frames for big buildings */
+  *slowMesh(name){
+   const g=new T.BufferGeometry();
+   for(const [k,v] of [['position',this.p],['normal',this.n],['color',this.c],['skin',this.s]]){
+    const n=v.length,out=new Float32Array(n);for(let i=0;i<n;i+=60000){for(let j=i,e=Math.min(n,i+60000);j<e;j++)out[j]=v[j];if(n>60000)yield}
+    g.setAttribute(k,new T.BufferAttribute(out,3))
+   }
+   g.setIndex(new T.BufferAttribute(Uint32Array.from(this.i),1));yield;g.computeBoundingSphere();
+   const m=new T.Mesh(g,material());m.name=name;m.castShadow=m.receiveShadow=true;return m
+  }
   mesh(name){const m=new T.Mesh(this.geometry(),material());m.name=name;m.castShadow=m.receiveShadow=true;return m}
  }
  return {Builder,material};
