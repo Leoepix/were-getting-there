@@ -2,7 +2,7 @@
    at the approaches and include portions of the depressed ramps. Never
    carry their disconnected pavement onto the lip of the upper walk. */
 const Winter=(()=>{
- const asphalt='#43444a',sidewalk='#c8bfb0',white='#f1eee0';
+ const asphalt=ROAD,sidewalk='#c8bfb0',white='#f1eee0';
  let cache;
  function init(){
   const ids=[10986,12236,12356];
