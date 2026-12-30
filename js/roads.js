@@ -128,18 +128,7 @@ const StreetsPhase=(()=>{
   }
   g.restore()
  }
- // The source pairs bikeside=Both with grouping="one-way, one side"
- // on these one-way service drives. Use only the travel-right line.
- const parkwayBikes=new Set([1683,1687,2037,2059,2071,2170]);
- function bikeRows(D){
-  return (D.transit?.bike||[]).filter(row=>row[4]!==-1||!parkwayBikes.has(row[3])).map(row=>{
-   // Join the two offset service-drive paths around the corner at 20th.
-   if(row[3]!==2170||row[6]!==0)return row;
-   const copy=row.slice();
-   copy[2]=[[-725.34,-707.6],[-723.3,-706.63],[-721.12,-705.85],...row[2].slice(1)];
-   return copy
-  })
- }
+ const bikeRows=D=>D.transit?.bike||[];
  function pavement(t,D,g,line){
   const fills=[],asphalt=ROAD;
   const rings=[];
@@ -150,6 +139,8 @@ const StreetsPhase=(()=>{
   // Fill unsupported longitudinal spans only. The municipal polygons
   // intentionally break at bridges, so surface streets must span the gap.
   // Nor does one that runs under a park show on the grass.
+  // A gap over a traffic island is a gap: traffic goes round it.
+  const isles=D.marks?.isle||[];
   const under=(a,b)=>D.transit?.under?.some(([x,z,X,Z])=>HighwayPhase.tooClose(a,b,[[x,z],[X,Z]],15));
   for(const [cls,points,id,kind] of D.s){
    if(id===13644||parkwayLinks.has(id))continue;
@@ -165,7 +156,7 @@ const StreetsPhase=(()=>{
     for(let k=0;k<=steps;k++){
      const f=(k+.5)/steps,a=x+u*f,b=z+v*f;
      const covered=owned(a,b);
-     const missing=k<steps&&!covered&&!paved(a,b)&&!(paved(a+nx*r,b+nz*r)&&paved(a-nx*r,b-nz*r));
+     const missing=k<steps&&!covered&&!paved(a,b)&&!(isles.length&&isles.some(r=>inPolygon([r],a,b)))&&!(paved(a+nx*r,b+nz*r)&&paved(a-nx*r,b-nz*r));
      if(missing&&start===-1)start=k;
      if(!missing&&start!==-1){
       const p=start/steps,q=k/steps;
@@ -188,74 +179,51 @@ const StreetsPhase=(()=>{
    if(flatA||flatB)g.restore()
   }
  }
- function majorPaint(g,D,line){
-  if(!D.s?.length)return;
-  const records=network();
-  // Match the real endpoints of each feature, not the edges of its tile clip.
-  // Use position as well as node ID. Some IDs occur at distant intersections.
-  const junctions=new Map(),paths=[];
-  for(const [cls,path,fid,kind] of D.s){
-   const row=records.get(fid);
-   if(!row||parkwayLinks.has(fid)||kind==='EXPY'||kind==='RAMP'||cls<2||cls>5||path.length<2)continue;
-   const full=row[6],ends=[];
-   for(const e of [0,1]){
-    const [x,z]=path[e?path.length-1:0],ref=full[e?full.length-1:0];
-    if(Math.hypot(x-ref[0],z-ref[1])>.03){ends.push(null);continue}
-    const key=row[2+e]+'@'+x.toFixed(1)+','+z.toFixed(1);
-    if(!junctions.has(key))junctions.set(key,new Set());
-    junctions.get(key).add(row[1]);ends.push(junctions.get(key))
-   }
-   if((cls===2||cls===3)&&row[4]==='B')paths.push([path,ends,fid])
-  }
+ // Everything here was measured against the curbs beforehand
+ // (raw/rebuild/markings.py): positions, widths and where each line stops.
+ function streetPaint(g,D,line){
+  const M=D.marks;if(!M)return;
   g.save();g.lineCap='butt';
-  for(const [path,ends,fid] of paths){
-   let total=0;
-   for(let i=1;i<path.length;i++)total+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);
-   if(total<.1)continue;
-   // Preserve a clear intersection box, including the crosswalk band.
-   const start=fid===10995&&ends[0]?37:ends[0]?.size>1?11:0,stop=total-(ends[1]?.size>1?11:0);
-   let s=0;
-   for(let i=1;i<path.length;i++){
-    const [x,z]=path[i-1],[u,v]=path[i],a=u-x,b=v-z,L=Math.hypot(a,b);
-    if(L<.001)continue;
-    const pt=(d,o)=>[x+(a*(d-s)-b*o)/L,z+(b*(d-s)+a*o)/L];
-    const p=Math.max(s,start),q=Math.min(s+L,stop);
-    if(q>p)for(const o of [-.16,.16])line([pt(p,o),pt(q,o)],.135,paint);
-    if(total>24)for(const d of [start?8.5:-1,stop<total?total-8.5:-1]){
-     if(d<s||d>=s+L)continue;
-     const [X,Z]=pt(d,0);
-     // The south service drive overlaps Winter at this corner. Avoid a
-     // second crosswalk on top of its cycle strip.
-     if(X>-743&&X<-708&&Z>-725&&Z<-691)continue;
-     for(let k=-3;k<=3;k++)line([pt(d-1.15,k),pt(d+1.15,k)],.48,white)
-    }
-    s+=L
+  for(const [kind,station,path] of M.line||[])if(kind){
+   // Two-way: a double yellow line, both stripes parallel to the path.
+   for(const o of [-.16,.16])line(shift(path,o),.12,paint)
+  }else{g.save();g.lineDashOffset=-station;g.setLineDash([3.05,9.15]);line(path,.12,white);g.restore()}
+  for(const [a,b,c,d] of M.stop||[])line([[a,b],[c,d]],.45,white);
+  // Bars from curb to curb. An even gap is left over at both curbs.
+  for(const [x,z,dx,dz,l,r] of M.walk||[]){
+   const w=l+r-.5,n=Math.max(2,Math.round((w+.6)/1.2)),step=(w+.6)/n,bar=step/2;
+   for(let i=0;i<n;i++){
+    const o=-l+.25+step*i+bar/2,X=x-dz*o,Z=z+dx*o;
+    line([[X-dx*1.35,Z-dz*1.35],[X+dx*1.35,Z+dz*1.35]],bar,white)
    }
   }
   g.restore()
  }
+ function shift(p,o){
+  return p.map((q,i)=>{
+   const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+   return [q[0]-(b[1]-a[1])/l*o,q[1]+(b[0]-a[0])/l*o]
+  })
+ }
  function bikePaint(g,D,line){
   const mask=masks.get(D);
   if(mask){g.save();g.clip((x,z)=>onRoad(D,x,z))}
-  majorPaint(g,D,line);
+  streetPaint(g,D,line);
   if(mask?.parkway)parkwayLines(g,line);
-  for(const [kind,width,path,,,,station=0] of bikeRows(D)){
+  for(const [kind,width,path,,side,,station=0,over] of bikeRows(D)){
    if(kind==='Sharrow'||kind==='Bus/Bike Lane'||kind==='Shared Use Sidepath')continue;
-   const separated=kind.includes('Separated');
    g.save();g.lineCap='butt';g.lineDashOffset=-station;
+   if(over){
+    // Green blocks carry the lane over a junction, where cars cross it.
+    g.setLineDash([1.2,1.2]);line(path,width-.2,'#2f8a6b');g.restore();continue
+   }
    if(kind.includes('Advisory'))g.setLineDash([2,2]);
-   line(path,width+(separated?.72:.36),white);
-   g.setLineDash([]);g.pass++;
-   line(path,width,separated?'#277866':'#41655d');
-   if(width>2.5){g.pass++;g.setLineDash([2,3]);line(path,.16,paint);g.pass--}
-   g.pass--;g.restore()
-  }
-  if(mask?.parkway){
-   // Carry the cycle turn through the 20th Street intersection inside
-   // its paved footprint. Leave dashed gaps at the crossing.
-   const turn=[[-713,-742.29],[-711.6,-744.2],[-710.7,-747],[-706.7,-762],[-706.5,-765],[-707.51,-767.66]];
-   g.save();g.lineCap='butt';g.setLineDash([2.2,1.3]);
-   line(turn,1.95,white);g.pass++;line(turn,1.59,'#41655d');g.pass--;g.restore()
+   // White lines on the street's own asphalt. A separated lane has a
+   // second line for the buffer that its posts stand in.
+   for(const o of [-1,1])line(shift(path,o*width/2),.13,white);
+   if(kind.includes('Separated'))line(shift(path,-side*(width/2+.5)),.13,white);
+   if(width>2.5){g.setLineDash([2,3]);line(path,.12,paint)}
+   g.restore()
   }
   if(mask)g.restore();
   // A recorded off-street sidepath is outside the carriageway by design.
@@ -303,7 +271,8 @@ const StreetsPhase=(()=>{
   return false
  }
  function furniture(t,D,g,at){
-  for(const [kind,width,path,id,side=0,travel=1,station=0] of bikeRows(D)){
+  for(const [kind,width,path,id,side=0,travel=1,station=0,over] of bikeRows(D)){
+   if(over)continue;
    const protect=kind==='On-Street Separated Bike Lane'&&Math.abs(side)===1;
    const shared=kind==='Sharrow'||kind==='Bus/Bike Lane';
    let s=station;
@@ -319,7 +288,7 @@ const StreetsPhase=(()=>{
      if((!mark&&!protect)||replacement(a,b)||nearCrossing(D,a,b,dx,dz))continue;
      if(kind!=='Shared Use Sidepath'&&!onRoad(D,a,b))continue;
      if(protect){
-      const o=side*(width/2+.19),X=a+dz*o,Z=b-dx*o;
+      const o=-side*(width/2+.25),X=a+dz*o,Z=b-dx*o;
       if(at(X,Z)&&!replacement(X,Z)&&onRoad(D,X,Z)){
        const h=Rebuild.sample(X,Z);
        if(h!==null){
