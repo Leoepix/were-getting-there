@@ -102,6 +102,7 @@ Models: `blender --background --factory-startup --python raw/blender/build.py`.
 ## State (2026-12-30, Center City's blocks, roofs, alleys and lawns)
 - Checked by script against the version before it: the clip scan of all fixed things (1,206,845 samples, no new contact), all 147 dev-menu missions, walking access to 4,611 stops (the same seven D1/D2 stops without a mapped street as before) and 29 hubs, 12,010 points a player goes to, the 14 alleys, and two saves made inside what are now buildings.
 - Frame time was measured on the software renderer only, High, before and now in ms: Center City 480 to 547 on the street and 682 to 828 above the roofs, Old City 1368 to 1632, Rittenhouse 1620 to 1864, Belmont 560 to 1243, FDR Park 715 to 1695, Media 910 to 1062, Ardmore 442 to 734, West Philadelphia 1402 to 1529. In the parks it is mostly the trees; the old Wissahickon forest costs 1158. Low and Phone leave out the blades.
+- Checked again after merging the street signals and the bigger crowds: all of the above, and 45 seconds of street life at eight Center City spots (no walker or car inside a building). `StreetLights.curb` moves a signal pole that would stand in a building back to the curb (221 of 19,128 on the whole map). Known and not done: 718 of Center City's 1,528 signal poles stand in the roadway.
 - Not tried: a real graphics card or phone, a full playthrough, SEPTA+, a room with other players. Trees in six of 196 tiles depend on which tile loads first; that comes from the game's own park trees.
 
 ## State (2026-12-28, version 9)

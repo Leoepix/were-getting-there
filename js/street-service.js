@@ -44,6 +44,16 @@ const StreetLights={
       }
     });
   },
+  // Worked out from the crossing alone, a pole can land in a building past the
+  // pavement. It steps back to the curb then, or is left out.
+  curb(x,z){
+    if(solidAt(x,z,.28)?.tag!=='lot')return {x,z};
+    const q=roadAt(x,z,14);
+    if(!q)return null;
+    const c=q.r.pos(q.s),k=(q.r.w+.4)/Math.hypot(x-c.x,z-c.z);
+    x=c.x+(x-c.x)*k;z=c.z+(z-c.z)*k;
+    return solidAt(x,z,.28)?null:{x,z};
+  },
   draw(p,dt){
     if((this.next-=dt)>0)return;
     this.next=.25;
@@ -65,7 +75,9 @@ const StreetLights={
         const a=road.r.ang(road.s),w=road.r.w+.4;
         for(let j=0;j<4;j++){
           const yaw=a+j*Math.PI/2, u=Math.sin(yaw),v=Math.cos(yaw);
-          const x=s.x+u*5-v*w,z=s.z+v*5+u*w,y=terr(x,z),red=this.red(yaw);
+          const at=this.curb(s.x+u*5-v*w,s.z+v*5+u*w);
+          if(!at)continue;
+          const {x,z}=at,y=terr(x,z),red=this.red(yaw);
           this.poles.setMatrixAt(n,m.makeRotationY(yaw).setPosition(x,y,z));
           this.lamps.setMatrixAt(n,m.setPosition(x+u*.19,y+(red?4.35:3.65),z+v*.19));
           this.lamps.setColorAt(n++,color.setHex(red?0xff3020:0x36ff89));

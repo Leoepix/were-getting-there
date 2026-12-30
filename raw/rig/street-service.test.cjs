@@ -30,6 +30,21 @@ test('signals change by approach and only penalize a crossing once per stop',()=
  assert.equal(run('driverFare({},4,false,()=>.99).cents'),0);
  assert.equal(run('U.time.value=1;StreetLights.ahead(0,0,0,0,2)'),Infinity);
 });
+test('a signal pole that would stand in a building steps back to the curb',()=>{
+ const c=vm.createContext({atob,Coachwork:{shapes:new Map()},SIGNALS:[],walls:[],
+   solidAt(x,z,r){return this.walls.find(w=>x+r>w.x0&&x-r<w.x1&&z+r>w.z0&&z-r<w.z1)||null;},
+   roadAt:(x,z)=>({r:{w:4.5,pos:s=>({x:0,z:s})},s:z,d:Math.abs(x)})});
+ vm.runInContext(src('street-service'),c);vm.runInContext('solidAt=solidAt.bind(globalThis)',c);
+ const at=(x,z)=>vm.runInContext(`JSON.stringify(StreetLights.curb(${x},${z}))`,c);
+ assert.equal(at(9,20),'{"x":9,"z":20}');
+ c.walls=[{tag:'lot',x0:7,x1:15,z0:10,z1:30}];
+ assert.equal(at(9,20),'{"x":4.9,"z":20}');
+ assert.equal(at(-9,20),'{"x":-9,"z":20}');
+ c.walls.push({tag:'prop',x0:4.8,x1:5,z0:19,z1:21});
+ assert.equal(at(9,20),'null');
+ c.walls=[{tag:'prop',x0:8.9,x1:9.1,z0:19,z1:21}];
+ assert.equal(at(9,20),'{"x":9,"z":20}');
+});
 test('a walking pair shares its heading and speed while leaving room on the sidewalk',()=>{
   const code=src('life'),ctx=vm.createContext({Peds:{a:[{v:3}]},Math:Object.create(Math),
     walkRoad:()=>null,walkerBlocked:()=>false,solidAt:()=>false,cutAt:()=>false,isWater:()=>false});
