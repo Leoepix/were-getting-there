@@ -8,6 +8,7 @@ metres, a point the front faces. The outline is Overture's. HEIGHT None takes
 Overture's own. Rows with a list give the outline by hand where Overture has
 none, and say why. A model's frame has its middle at the front: u to the right
 of someone looking at it, d out toward them."""
+import pickle
 from common import *
 L=[
  # model, x, z, height, front looks at
@@ -39,8 +40,8 @@ L=[
  ('norristown',-15479,-17870,None,(-15465,-17900)),
  ('rand',3815,1032,None,(3780,1032)),('rand',3815,1056,None,(3780,1056)),('randlow',3743,1035,None,(3780,1035)),
  # King of Prussia: the Court and the Plaza, their department stores and the garage
- ('mall',-19521,-15035,14,(-19560,-14800)),('mall',-19241,-15143,16,(-19200,-14900)),('mall',-18972,-15182,None,(-18900,-15100)),('mall',-19112,-15105,None,(-19080,-15000)),
- ('mall',-19497,-14921,None,(-19480,-14800)),('mall',-19304,-15038,None,(-19200,-15000)),('mall',-19305,-14911,None,(-19280,-14800)),
+ ('mall',-19521,-15035,14,(-19560,-14800)),('mall',-19241,-15143,16,(-19200,-14900)),('mall',-18972,-15182,None,(-18900,-15100),"BLOOMINGDALE'S"),('mall',-19112,-15105,None,(-19080,-15000),"MACY'S"),
+ ('mall',-19497,-14921,None,(-19480,-14800),'NORDSTROM'),('mall',-19304,-15038,None,(-19200,-15000)),('mall',-19305,-14911,None,(-19280,-14800),'NETFLIX HOUSE'),
  ('garage',-19619,-14891,None,(-19600,-14800)),
  # No outline in the source. The site is the theatre's own map point beside 105 West Lancaster Avenue; its size is a guess.
  ('waynetheatre',[(-19197,-10191.5),(-19177,-10190.8),(-19178,-10231),(-19198,-10231.7)],None,10,(-19185,-10170)),
@@ -54,17 +55,26 @@ def local(g,front):
  q=(p-c)@np.array([u,n]).T;return c+u*(q[:,0].min()+q[:,0].max())/2+n*q[:,1].max(),u,n
 def main(show=False):
  t=table('building',['id','geometry','height','names']);G=shapes('building',t);T=sh.STRtree(G);out=[]
+ # streets that pass under a building, as wide as both kerbs and a walk
+ roads=[sh.LineString(r[2]) if len(r[2][0])==2 else sh.LineString([p[:2] for p in r[2]]) for r in pickle.load(open(WORK/'net.pkl','rb'))['rows'] if r[0] in('tertiary','unclassified') and len(r[2])>1];R=sh.STRtree(roads)
  for m,x,z,h,front,*cut in L:
   if isinstance(x,list):g=sh.Polygon(x)
   else:
    I=[i for i in T.query(sh.Point(x,z)) if G[i].covers(sh.Point(x,z))]
    if not I:print('no outline',m,x,z);continue
    i=min(I,key=lambda i:G[i].area);g=G[i];g=max(sh.get_parts(g),key=lambda p:p.area);h=h or t['height'][i].as_py()
-  g=sh.simplify(g,.25);front=front or (g.centroid.x+30,g.centroid.y);o,u,n=local(g,front)
+  g=sh.simplify(g,.25);front=front or (g.centroid.x+30,g.centroid.y);o,u,n=local(g,front);name=cut.pop() if cut and isinstance(cut[-1],str) else ''
   if cut:g=max(sh.get_parts(g.intersection(sh.Polygon([o+u*a+n*c for a,c in((-300,9),(300,9),(300,cut[0]),(-300,cut[0]))]))),key=lambda p:p.area)
-  R=[np.round(sh.get_coordinates(q)[:-1],1).tolist() for q in(g.exterior,*[q for q in g.interiors if sh.Polygon(q).area>20])]
-  q=(np.array(R[0])-o)@np.array([u,n]).T;w=[float(v) for v in(q[:,0].min(),q[:,0].max(),q[:,1].min(),q[:,1].max())]
-  out.append([m,round(h,1),R,[round(float(v),4) for v in(*o,*u)],[round(v,1) for v in w]])
+  parts=[(m,g)]
+  if m=='mall':
+   way=[roads[i] for i in R.query(g) if roads[i].intersection(g).length>3]
+   if way:
+    way=sh.union_all([w.buffer(8,cap_style='flat') for w in way]).buffer(6).buffer(-6);part=lambda q,k:[p for p in sh.get_parts(sh.simplify(q,.25)) if p.geom_type=='Polygon' and p.area>k]
+    parts=[('mall',p) for p in part(g.difference(way),40)]+[('mallbridge',p) for p in part(g.intersection(way),20)]
+  for m,g in parts:
+   rings=[np.round(sh.get_coordinates(q)[:-1],1).tolist() for q in(g.exterior,*[q for q in g.interiors if sh.Polygon(q).area>20])]
+   q=(np.array(rings[0])-o)@np.array([u,n]).T;w=[float(v) for v in(q[:,0].min(),q[:,0].max(),q[:,1].min(),q[:,1].max())]
+   out.append([m,round(h,1),rings,[round(float(v),4) for v in(*o,*u)],[round(v,1) for v in w],name])
   if show:print(m,'area',round(g.area),'h',h,'u',w[0].__round__(1),w[1].__round__(1),'d',w[2].__round__(1),'at',np.round(o),'n',np.round(n,2),'\n   ',' '.join(f'{a:.1f},{b:.1f}' for a,b in q) if len(q)<45 else len(q))
  c=zlib.compressobj(9,zlib.DEFLATED,-15,9);b=c.compress(json.dumps(out,separators=(',',':')).encode())+c.flush();(dest/'landmarks.bin').write_bytes(b);print(len(out),'landmarks',len(b),'bytes')
 if __name__=='__main__':main('--show' in sys.argv)

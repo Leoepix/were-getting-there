@@ -114,7 +114,7 @@ const Survey=(()=>{
     const [a,b]=ring[i],[c,d]=ring[(i+1)%ring.length],w=Math.hypot(c-a,d-b);
     if(w<.05)continue;
     const o=addCol((a+c)/2,(b+d)/2,w/2,.065,Math.atan2(b-d,c-a),'tower');
-    o.y0=bottom;o.y1=top;o.fid=fid;t.colO.push(o)
+    o.y0=typeof OuterLandmarks!=='undefined'&&OuterLandmarks.lift(fid)?base+OuterLandmarks.lift(fid):bottom;o.y1=top;o.fid=fid;t.colO.push(o)
    }
   const vectors=rings.map(r=>r.map(p=>new T.Vector2(...p))),faces=T.ShapeUtils.triangulateShape(vectors[0],vectors.slice(1)),flat=vectors.flat();
   if(faces.length)t.surveyCount++;

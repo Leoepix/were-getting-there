@@ -273,7 +273,8 @@ const Rebuild=(()=>{
  // Walls are thin, so a spot inside a building has to be found from its outline.
  function indoors(x,z,y){
   const i=Math.floor(x/128),j=Math.floor(z/128);
-  for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const [h,rings] of Survey.data.tiles[tkey(a,b)]?.b||[]){
+  for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const [h,rings,,fid] of Survey.data.tiles[tkey(a,b)]?.b||[]){
+   if(typeof OuterLandmarks!=='undefined'&&OuterLandmarks.lift(fid))continue;
    let hit=false;
    for(const ring of rings)for(let n=0,m=ring.length-1;n<ring.length;m=n++){
     const [u,v]=ring[n],[c,d]=ring[m];

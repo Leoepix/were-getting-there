@@ -27,3 +27,9 @@ Rules:
 
 ## Checks
 With the game served on PORT (8172): `raw/rig/crossings.cjs` measures and walks every place where a road meets the city's (list from net.py), `raw/rig/suburb-check.cjs decks|walk|time`, and `raw/rig/suburb-shots.cjs` for pictures.
+
+## Trees
+`js/suburb-trees.js` plants them when a tile arrives. The end of each page says which 8 m squares have canopy (ESA WorldCover 2021, outside the city only, 0.85 MB in all). Kind, height and exact place are estimated by rule and always come out the same; trunks keep clear of streets, sidewalks, tracks, platforms and buildings. Within 150 m they are the parks' models, beyond that plain crowns. `?noparks` turns them off.
+
+## King of Prussia mall
+Mall Boulevard runs under the halls between the Plaza and the Court (Overture marks it as a passage). `landmarks.py` cuts the street out of the mall's outline and gives the part above it as a `mallbridge`, whose walls start 5.2 m up. Store names are placed by Overture's points.

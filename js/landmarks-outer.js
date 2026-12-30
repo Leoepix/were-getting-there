@@ -7,11 +7,13 @@
 const OuterLandmarks=(()=>{
  const S=FINISH,{glass,arch,square,pediment,column,belt}=Landmarks.parts,T=T3;
  const list=[],SPEC={};let ready;
- const load=()=>ready??=fetch('map/suburb/landmarks.bin').then(r=>r.ok?new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json():[]).then(L=>L.forEach(([model,h,rings,f,box],i)=>{
-  const fid='o'+i,X=rings[0].map(p=>p[0]),Z=rings[0].map(p=>p[1]),o={fid,model,h,rings,f,box,x0:Math.min(...X),x1:Math.max(...X),z0:Math.min(...Z),z1:Math.max(...Z)};
+ const load=()=>ready??=fetch('map/suburb/landmarks.bin').then(r=>r.ok?new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json():[]).then(L=>L.forEach(([model,h,rings,f,box,name],i)=>{
+  const fid='o'+i,X=rings[0].map(p=>p[0]),Z=rings[0].map(p=>p[1]),o={fid,model,h,rings,f,box,name,x0:Math.min(...X),x1:Math.max(...X),z0:Math.min(...Z),z1:Math.max(...Z)};
   o.x=(o.x0+o.x1)/2;o.z=(o.z0+o.z1)/2;list.push(o);SPEC[fid]=o;Landmarks.BY_ID[fid]=model
  })).catch(e=>console.warn('No landmarks past the city line',e));
  const inside=(ring,x,z)=>{let hit=false;for(let n=0,m=ring.length-1;n<ring.length;m=n++){const [a,b]=ring[n],[c,d]=ring[m];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)hit=!hit}return hit};
+ /** Height of the way through under a building that spans a street, or 0. */
+ const lift=fid=>SPEC[fid]?.model==='mallbridge'?5.2:0;
  /* Put them into a freshly read page, in place of the ordinary buildings there. */
  async function place(p){
   await load();const X=p.u*1024,Z=p.v*1024;
@@ -275,14 +277,18 @@ const OuterLandmarks=(()=>{
   const n=+b.fid.slice(1),h=o.h,C=STORE[n%5],E=0xeeece4;yield* shell(g,b,{col:C,kind:S.stone,trim:E,rows:[],bands:[4.6,h-3],cornice:.8,roof:0x8d8f90});
   g.world();let k=0;for(const e of Rowhomes.edges(b.rings[0],b.rings[0].map(()=>1),[])){
    if(e.w<9)continue;Rowhomes.put(g,e);const m=Math.round(e.w/9);if(!g.lod)for(let i=0;i<=m;i++){const u=clamp(i*e.w/m,.4,e.w-.4);g.box(u-.35,u+.35,b.bottom,y(h-3),0,.22,E,S.stone,'bu')}
-   if(e.w<24)continue;const c=e.w/2,q=Math.min(9,e.w*.2);g.box(c-q-1,c+q+1,b.bottom,y(Math.min(h+1.4,13.4)),0,1.6,E,S.stone,'bu');glass(g,c-q,c+q,y(.1),y(4.4),1.64,.55);g.face(c-q,c+q,y(5.4),y(Math.min(h-.6,11)),1.64,0xffffff,S.ribbon,[[0,0],[q*1.2,0],[q*1.2,2],[0,2]]);g.box(c-q-1.4,c+q+1.4,y(4.5),y(5),1.6,5.4,0x8d9296,0,'');if(!g.lod)for(const s of [-1,1])g.turn(c+s*(q+.6),4.9,[[.22,b.bottom],[.22,y(4.5)]],8,0x8d9296)
-   if(k++%2===0){g.box(c-q*.6,c+q*.6,y(h-2.4),y(h-.9),0,1.7,0x3a4a56)}
+   if(e.w<24||list.some(l=>l.model==='mallbridge'&&inside(l.rings[0],(e.a[0]+e.b[0])/2+e.n[0]*3,(e.a[1]+e.b[1])/2+e.n[1]*3)))continue;const c=e.w/2,q=Math.min(9,e.w*.2);g.box(c-q-1,c+q+1,b.bottom,y(Math.min(h+1.4,13.4)),0,1.6,E,S.stone,'bu');glass(g,c-q,c+q,y(.1),y(4.4),1.64,.55);g.face(c-q,c+q,y(5.4),y(Math.min(h-.6,11)),1.64,0xffffff,S.ribbon,[[0,0],[q*1.2,0],[q*1.2,2],[0,2]]);g.box(c-q-1.4,c+q+1.4,y(4.5),y(5),1.6,5.4,0x8d9296,0,'');if(!g.lod)for(const s of [-1,1])g.turn(c+s*(q+.6),4.9,[[.22,b.bottom],[.22,y(4.5)]],8,0x8d9296)
+   if(k++%2===0){g.box(c-q*.6,c+q*.6,y(h-2.4),y(h-.9),0,1.7,0x3a4a56);if(e.u[0]*e.n[1]-e.u[1]*e.n[0]<0)g.frame(e.b[0],e.b[1],-e.u[0],-e.u[1],...e.n);sign(t,g,o.name||'KING OF PRUSSIA',e.w/2,y(h-1.65),1.72,q*1.15,1.3,null,'#ffffff');Rowhomes.put(g,e)}
    if(!(k%8))yield
   }
   at(g,o);
   // long skylights over the halls of the two big wings
   if((o.box[1]-o.box[0])>250){const [u0,u1,d0,d1]=o.box,L=[];for(let i=0;i<7;i++){const u=lerp(u0,u1,(i+.5)/7);for(let j=0;j<5;j++){const d=lerp(d0,d1,(j+.5)/5),p=g.at(u,d);if([[-16,-5],[16,-5],[16,5],[-16,5]].every(([a,c])=>inside(b.rings[0],...g.at(u+a,d+c))))L.push([u,d])}}for(const [u,d] of L)gable(g,[u-13,u+13,d-3,d+3],y(h),2.4,'u',0x9fb8c4,0xcfd6da,S.glazed,0,0)}
   const e=Rowhomes.edges(b.rings[0],b.rings[0].map(()=>1),[]).sort((a,b)=>b.w-a.w)[0];if(b.area>9e3){Rowhomes.put(g,e);if(e.u[0]*e.n[1]-e.u[1]*e.n[0]<0)g.frame(e.b[0],e.b[1],-e.u[0],-e.u[1],...e.n);sign(t,g,'KING OF PRUSSIA',e.w/2,y(h-1.4),1.8,16,1.8,'#2c3c5a','#ffffff');at(g,o)}
+ });
+ M('mallbridge',function*(g,b,t,y,o){ /* where Mall Boulevard runs under the halls that join the Plaza and the Court */
+  const E=0xeeece4,h=o.h,z=lift(b.fid);g.world();for(const e of Rowhomes.edges(b.rings[0],b.rings[0].map(()=>1),[])){if(e.w<.5)continue;Rowhomes.put(g,e);g.box(0,e.w,y(z),y(h),-.3,0,0xd6cfc0,S.stone,'blrtu');g.box(0,e.w,y(z),y(z+.5),0,.2,E,0,'blr');g.box(0,e.w,y(h-.8),y(h),0,.5,E,0,'blr');if(e.w>9)g.face(e.w*.12,e.w*.88,y(z+1.6),y(h-2),.03,0xffffff,S.ribbon,[[0,0],[e.w/9,0],[e.w/9,2],[0,2]])}
+  g.world();roof(g,b.rings,y(h),0x8d8f90);const v=b.rings.map(r=>r.map(p=>new T.Vector2(...p))),f=v.flat();for(const q of T.ShapeUtils.triangulateShape(v[0],v.slice(1)))g.poly(q.map(i=>[f[i].x,y(z),f[i].y]),[0,-1,0],0xc9c5ba);at(g,o)
  });
  M('garage',function*(g,b,t,y,o){ /* its parking garage: open decks */
   yield* shell(g,b,{col:0x4a4c4e,kind:0,trim:0xc9c5ba,rows:[],roof:0xa7a59e});g.world();for(const e of Rowhomes.edges(b.rings[0],b.rings[0].map(()=>1),[])){Rowhomes.put(g,e);for(let v=0;v<o.h+1;v+=3.2)g.box(0,e.w,v?y(v-.5):b.bottom,y(v+.9),0,.25,0xc9c5ba,S.stone,g.lod?'blr':'b');const n=Math.round(e.w/8);if(!g.lod)for(let i=0;i<=n;i++)g.box(clamp(i*e.w/n,.3,e.w-.3)-.3,clamp(i*e.w/n,.3,e.w-.3)+.3,b.bottom,y(o.h),0,.3,0xc9c5ba,0,'bu')}at(g,o)
@@ -311,5 +317,5 @@ const OuterLandmarks=(()=>{
   block(g,b,[-19.7,9.1,-71,-26.4],null,12,{col:C,kind:S.stone,trim:W,rows:[[2,5.4,1.6,'flat'],[7,10,1.6,'flat']],bay:4.6,cornice:1});block(g,b,[9,23.3,-59.6,-50.8],null,8,{col:C,kind:S.stone,trim:W,rows:[[2,5,1.5,'flat']],bay:4.4,cornice:.7});block(g,b,[-12,3,-84.7,-70.9],null,14,{col:C,kind:S.stone,trim:W,rows:[],cornice:.7});block(g,b,[-11.6,-4,-27,-18],null,6,{col:H,kind:0,trim:W,rows:[[1,3,1.2]],bay:3});yield;
   block(g,b,F,null,8.4,{col:H,kind:0,trim:W,rows:[[1.1,3.6,1.3,'flat'],[5,7.4,1.3,'flat']],bay:3.5,cornice:.7,roof:null,foot:.6});hip(g,F,y(8.4),3.4,0x4c5258);portico(g,b,-4.4,10,-3.5,0,.7,7,4,.42,W,2);g.box(-5.2,-3.6,y(.7),y(3.6),-3.5,-3.3,0x2c3c5a);for(const u of [-20,2])chimney(g,u,-11,y(9),y(13),1,1.4,0xa5644c);sign(t,g,'SCOTTISH RITE',-4.4,y(7.45),.2,6,.7,null,'#4a4438')
  });
- return {load,place,list,SPEC}
+ return {load,place,list,SPEC,lift}
 })();
