@@ -170,12 +170,15 @@ function busBlock(l,s,dir,self){
     if (![a,a+Math.PI/2,angle,angle+Math.PI/2].some(separated)) return {bus:h.T};
   }
   const N=Math.max(1,Math.ceil((2*L-2)/2));
+  // A car at its tail does not hold a bus that is pulling away from it.
+  const was=self&&self.car&&self.car.root,wp=was&&was.position,ws=was?Math.sin(was.rotation.y):0,wc=was?Math.cos(was.rotation.y):0;
+  const leaving=(c,x,z,t)=>was&&Math.hypot(x-c.x,z-c.z)>Math.hypot(wp.x+ws*t-c.x,wp.z+wc*t-c.z)+1e-3;
   for(let i=0;i<=N;i++){const t=-L+1+i*(2*L-2)/N;
     const x=p.x+sn*t,z=p.z+cs*t;
     for(const y of [fy+.85,fy+2.25])if(self&&self.sure?busParked(x,z,y):collide({x,z,y},1.3))return {};
     if(typeof Game!=='undefined' && Game.veh && Game.veh.T!==self &&
        other(x,z,fy,Game.P.x,Game.P.z,Game.P.y,Game.veh.h,Game.veh.T?1.42:.96,Game.veh.L))return {player:true};
-    for(const c of Cars.a)if(c.r&&c.f>.2&&!(c.ghost>0)&&other(x,z,fy,c.x,c.z,c.y,c.a,.95,2.35+(c.L6||0)))return {car:c};
+    for(const c of Cars.a)if(c.r&&c.f>.2&&!(c.ghost>0)&&other(x,z,fy,c.x,c.z,c.y,c.a,.95,2.35+(c.L6||0))&&!leaving(c,x,z,t))return {car:c};
   }
   return null;
 }

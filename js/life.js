@@ -114,7 +114,8 @@ function trafficBodyBlocked(c,x,z,a,y,solids=true,from=c){
   if(!(c.ghost>0))Around.visit(x,z,8,o=>{if(o!==c&&o.f>.3&&Math.abs(y-o.y)<2.1)around.push(o);});
   for(let i=0;i<=N;i++){
     const t=lerp(-L+w,L-w,i/N),X=x+fx*t,Z=z+fz*t;
-    if(bus&&!(c.ghost>0)&&streetBusAt(X,Z,y,w+.3))return {bus:true};
+    // Already closer to a bus than anyone likes: only the bodies themselves count, or neither could ever leave.
+    if(bus&&!(c.ghost>0)&&streetBusAt(X,Z,y,from!==c&&streetBusAt(from.x+Math.sin(from.a)*t,from.z+Math.cos(from.a)*t,y,w+.3)?w-.25:w+.3))return {bus:true};
     if(solids&&collide({x:X,z:Z,y:y+.65},w))return {wall:true};
     for(const o of around){
       const k=typeof Coachwork!=='undefined'&&Coachwork.shapes.get(o.k),dx=X-o.x,dz=Z-o.z;
@@ -166,6 +167,7 @@ function updateCars(dt, P, py) {
     const an = c.a === undefined || c.nw ? c.r.ang(c.s) + (c.d < 0 ? Math.PI : 0) : c.a, fx = Math.sin(an), fz = Math.cos(an), ah = (x, z, w) => { const u = (x - c.x) * fx + (z - c.z) * fz, v = Math.abs((x - c.x) * fz - (z - c.z) * fx); return u > 0 && u < 14 && v < w ? u : 99; };
     if (Math.abs(py - (c.y || 0)) < 3) { const u = ah(P.x, P.z, 1.7); if (u < 99) { go = Math.max(0, (u - 3.8 - c.L6) * 1.6); if (u < 5 + c.L6 && c.v > 1 && Math.random() < dt * 1.6) Snd.play('honk'); } } if (!Game.veh && c.v < 3 && Math.abs(P.x - c.x) < 5 && Math.abs(P.z - c.z) < 5 && Math.abs(py - (c.y || 0)) < 3 && Math.hypot(P.x - c.x, P.z - c.z) < 4.2) { c.wt = (c.wt || 0) + dt; if (c.wt < 7) go = 0; } else if (c.wt) c.wt = Math.max(0, c.wt - dt * .5); /* a driver who stopped for you waits a moment */
     go = RightOfWay.speed(c, go, an, dt);
+    if (typeof BusForce !== 'undefined') go = BusForce.give(c, go, an); // room for a bus to turn
     if (Around.busWithin(c.x, c.z, 34)) for (let reach = 3; reach < 17; reach += 2) if (streetBusAt(c.x + fx * reach, c.z + fz * reach, c.y, 1)) { go = Math.min(go, RightOfWay.brake(reach - 4.4 - c.L6)); break; }
     let foot = 99; for (const p of Around.crossing) if (Math.abs((p.y || 0) - (c.y || 0)) < 2 && Math.abs(p.x - c.x) < 16 && Math.abs(p.z - c.z) < 16) { /* where they are, and where they will be in a second */ const w = p.r && !p.cross ? 1.1 * (p.gv || 0) : 0; foot = Math.min(foot, ah(p.x, p.z, 1.6), ah(p.x + Math.sin(p.a) * w, p.z + Math.cos(p.a) * w, 1.5)); }
     /* a driver who has waited a while for someone who isn't getting out of the way rolls on at walking pace */
@@ -238,7 +240,7 @@ function updatePeds(step, P, vehV) {
       if(live<Peds.want && births<8 && walkingPartner(p)){live++;births++;}
     } if (!p.r) continue;
     }
-    const d = Math.hypot(p.x - P.x, p.z - P.z); p.age += dt; if (d > 88 || !p.alighted && live > Peds.want + 1 && (d > 60 || !inView(p.x, p.z) && d > 16)) { if (!p.out) { p.out = 1; live--; } } if (p.out) { p.f -= dt * 1.1; if (p.f <= 0 || !inView(p.x, p.z) && d > 14) { hidePed(p); continue; } } else p.f = Math.min(1, p.f + dt * .9);
+    const d = Math.hypot(p.x - P.x, p.z - P.z); p.age += dt; if (d > 88 || !p.alighted && !p.stay && live > Peds.want + 1 && (d > 60 || !inView(p.x, p.z) && d > 16)) { if (!p.out) { p.out = 1; live--; } } if (p.out) { p.f -= dt * 1.1; if (p.f <= 0 || !inView(p.x, p.z) && d > 14) { hidePed(p); continue; } } else p.f = Math.min(1, p.f + dt * .9);
     let sp = p.st ? 0 : p.sp; if (d < 2.4 && vehV > 3 && !p.fl) { p.fl = 1.6; Peds.say = Math.random() < .6 ? pick(YO) : 0; } if (p.fl > 0) { p.fl -= dt; sp = 4; p.o = damp(p.o, 2.2, 4, dt); }
     /* wait at the kerb for the light, or for a gap where there is none */
     if (p.go > 0) p.go -= dt; // let across
@@ -254,6 +256,7 @@ function updatePeds(step, P, vehV) {
       if (p.cross) { if (d > 88 || p.out) { p.out = 1; } p.gv = damp(p.gv || 0, 0, 10, dt); p.a += clamp(angDiff(p.a, Math.atan2(c.x - p.x, c.z - p.z)), -4 * dt, 4 * dt); drawStreetPed(p); continue; }
     }
     if (p.go > 0 && !(p.fl > 0)) sp = Math.max(sp, p.pace);
+    if (p.way) BusForce.follow(p); // on the way home from a takeover
     if (!p.joining) {
       p.s += p.d * sp * dt;
       if (p.s < .8 && p.d < 0 || p.s > p.r.len-.8 && p.d > 0) walkTurn(p);
@@ -285,5 +288,5 @@ function showStreetPools() {
   for (const k in Cars.k) for (const m of Cars.k[k]) packPool(m, m.userData.fd, m.userData.full, 1);
   Peds.close = nearest(Peds.a, 14, 24); Cars.close = nearest(Cars.a, 14, 46);
 }
-function hidePed(p) { p.trip=null; p.alighted=false; p.r = null; p.x = 1e6; p.out = 0; p.f = 0; p.h = -1; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } }
+function hidePed(p) { p.trip=null; p.way=null; p.stay=0; p.alighted=false; p.r = null; p.x = 1e6; p.out = 0; p.f = 0; p.h = -1; for (const m of p.L) { m.setMatrixAt(p.k, NOCAR); m.instanceMatrix.needsUpdate = true; } }
 

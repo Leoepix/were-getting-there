@@ -9,6 +9,9 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 - Traffic obeys its lights. Drivers stop at the line before red, clear the crossing if they are already in it, and don't enter one they can't get out of. Side streets give way where there is no light.
 - About three times as many people and cars in busy places, City Hall most of all. City Hall also draws about a quarter less than before, and loading new blocks no longer takes one long pause.
 - Choose how busy the city is in Pause, under Crowds and traffic: Very low, Low, Medium, High (the default) or Very high.
+- Cars leave a turning bus the room it needs, and back up if they are already in the way. A bus stuck behind the same car for one to three minutes blows it up with lasers from its roof.
+- A bus brakes for people on the road for two seconds, then goes. Whoever is still in front of it is run over.
+- A minute into a street takeover, buses drive straight through it. When it ends, the crowd walks off along different streets.
 - People wait at every curb until the cars they cross have a red light, also when they walk straight on, and drivers stop for anyone on the road. Someone who is run over by traffic falls the same way as when you do it. Walking no longer speeds up into a sprint at corners.
 - Bus riders are real. They wait at the stop before you get there, walk on through the front door and take a seat, and leave by the rear door. Twice as many get on and off, and each fare shows for a second as you earn it.
 - Buses follow SEPTA's timetable at a quarter of the real wait, six minutes at most, and drive in from down the street. In dev mode they come as often as before.

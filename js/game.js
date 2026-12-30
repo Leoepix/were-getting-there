@@ -40,7 +40,7 @@ const Game = {
         // The player ride follows the fixed route, but must yield to traffic.
         T.sure=true;
         if(!busAdvance(T,T.dir*mv)){
-          if(T.by?.car && (T.blockTime=(T.blockTime||0)+h)>5 && T.by.car.v<.4 && !T.by.car.heldBy){T.by.car.ghost=4;T.blockTime=2;}
+          if(Net.id && T.by?.car && (T.blockTime=(T.blockTime||0)+h)>5 && T.by.car.v<.4 && !T.by.car.heldBy){T.by.car.ghost=4;T.blockTime=2;}
           if(T.by?.car||T.by?.bus||T.by?.player)return;
           T.s+=T.dir*mv;
         }else T.blockTime=0;

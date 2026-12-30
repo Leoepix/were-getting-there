@@ -279,6 +279,7 @@ function streetBusAt(x,z,y,pad,exclude){
   };
   if(Game.mode==='train' && test(Game.T))return true;
   for(const h of Hail.a)if(test(h.T))return true;
+  if(typeof BusForce!=='undefined')for(const R of BusForce.runs)if(test(R.T))return true;
   return false;
 }
 function walkerBlocked(x,z,y,exclude){
