@@ -21,11 +21,21 @@ const Industry=(()=>{
   for(const v of data.goliath||[])at(v[0],v[1]).items.push(['goliath',v]);
   for(const v of data.stacks)at(v[0],v[1]).boxes.push(v);
   for(const v of data.cars)at(v[0],v[1]).cars.push(v);
-  data.decks.forEach(d=>decks.push(new Deck(d)));
+  data.decks.forEach(d=>decks.push(new Deck(d)));clearTrees();
   // Where a lower deck touches a higher one it ramps up to it, as a gangway does.
   // A floating dock follows the dock it hangs off, else it gets one gangway.
   const meets=new Map();for(const d of decks)for(const [k,list] of d.edge)for(const o of new Set(cells.get(k).decks))if(o!==d&&(o.Y>d.Y+.05||o.Y>d.Y-.05&&decks.indexOf(o)<decks.indexOf(d)))for(const [a,b,n] of list){const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;if(o.has(x+n[0]*1.2,z+n[1]*1.2))(meets.get(d)||meets.set(d,[]).get(d)).push([x,z,o.Y,null,o.kind==='float'])}
   for(const [d,v] of meets){let m=v;if(d.kind==='float'){m=v.filter(p=>p[4]);if(!m.length){const q=v[v.length>>1];m=v.filter(p=>Math.hypot(p[0]-q[0],p[1]-q[1])<4)}}d.shore.push(...m)}
+ }
+ /* js/city-trees.js reads the same survey, where a lamp mast or a stack can pass
+    for a tree. Its trees also stand on the ground, which is under a pier deck. */
+ function clearTrees(){
+  if(typeof CityTrees==='undefined')return;const list=CityTrees.list,R={tank:v=>v[2]+1,crane:()=>12,mast:()=>3,column:v=>v[3]+2,rack:()=>8,chimney:()=>3,tower:()=>7};
+  CityTrees.list=(i,j)=>{
+   const L=list(i,j),near=[];if(!L.length)return L;
+   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const c=cells.get((i+a)+'_'+(j+b));if(!c)continue;for(const [k,v] of c.items)if(R[k])near.push([v[0],v[1],R[k](v)]);for(const v of c.boxes)near.push([v[0],v[1],7]);for(const v of c.cars)near.push([v[0],v[1],3])}
+   return L.filter(([,x,z])=>!deckAt(x,z)&&!near.some(q=>(q[0]-x)**2+(q[1]-z)**2<q[2]*q[2]))
+  }
  }
  const omit=fid=>gone.has(fid);
 
