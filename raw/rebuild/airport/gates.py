@@ -1,4 +1,3 @@
-import sys;sys.path.insert(0,'/tmp/air')
 from planes import *
 P0=[p for p in json.load(open('planes2.json')) if p[4] or p[5]>.72]
 P0=[p for p in P0 if not(p[4] is None and p[1]<-7100 and p[2]<8560) and not(p[1]<-8600 and p[2]<9000 and p[2]>8700 and p[4] is None)]

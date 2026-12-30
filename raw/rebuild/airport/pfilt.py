@@ -1,4 +1,3 @@
-import sys;sys.path.insert(0,'/tmp/air')
 from planes import *
 from PIL import Image,ImageDraw
 C=np.load('cls.npz');PV=nd.gaussian_filter((C['P']>128).astype(np.float32),8)

@@ -1,6 +1,6 @@
 from bake1 import *
 import zlib,sys
-MAP='/home/user/were-getting-there/map/airport'
+MAP=__file__.rsplit('/',4)[0]+'/map/airport'
 from PIL import Image
 B=[b for b in B if not(b['s']=='rest' and b['top']-b['b']<2.6)]
 streets=[]

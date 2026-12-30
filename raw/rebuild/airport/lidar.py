@@ -1,8 +1,8 @@
 import sys,io,json,math,concurrent.futures as cf,numpy as np,laspy
-sys.path[:0]=['/home/user/were-getting-there/raw/rebuild']
+sys.path[:0]=[__file__.rsplit('/',2)[0]]
 from pathlib import Path
 import survey as S
-cache=Path('/tmp/air/ept');cache.mkdir(exist_ok=True)
+cache=Path('ept');cache.mkdir(exist_ok=True)
 x0,z0,x1,z1,res,DEPTH,out=*map(float,sys.argv[1:7]),sys.argv[7];DEPTH=int(DEPTH)
 from pyproj import Transformer
 back=Transformer.from_crs(26918,4269,always_xy=True)

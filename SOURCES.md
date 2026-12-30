@@ -187,6 +187,12 @@ City of Philadelphia layers on services.arcgis.com (org fLeGjb7u4uXqeF9q): Bike_
 - Places of platforms, canopies, walkways and station houses in `map/station-fix.json`: worked out by looking at [Philadelphia Imagery 2025](https://imagery.pasda.psu.edu/arcgis/rest/services/pasda/PhiladelphiaImagery2025/MapServer), City of Philadelphia, served by PASDA, with the City's building outlines. No part of the pictures is in the game.
 - Not shown: SEPTA's logo.
 
+### Philadelphia International Airport (`map/airport/`)
+
+- Outlines, runways, taxiways, stands, gates, jet bridges and lights: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), downloaded 2026-12-30. `map/airport/` is derived from it and stays under the ODbL.
+- Roof shapes and heights, pavement edges and parked aircraft: NOAA 2022 Philadelphia laser survey (dataset 9848), public domain.
+- Facades, colors, canopies and sign wording are estimates, not checked against a photograph. Aircraft colors are invented; no airline name or logo is shown.
+
 ## The land past the city line (`map/suburb/`)
 
 | Data | Used for | Source and license |

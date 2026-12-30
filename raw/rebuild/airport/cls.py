@@ -1,4 +1,3 @@
-import sys;sys.path.insert(0,'/tmp/air')
 from osm import *
 import numpy as np
 from scipy import ndimage as nd

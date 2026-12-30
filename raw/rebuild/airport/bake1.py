@@ -1,4 +1,3 @@
-import sys;sys.path.insert(0,'/tmp/air')
 from osm import *
 import numpy as np,shapely
 from scipy import ndimage as nd
@@ -78,7 +77,7 @@ STY={ # OSM way: style, name
 251924821:('fedex','FedEx'),251924822:('fedex','FedEx'),251924823:('hangar','Hangar'),403710324:('cargo','Cargo C-6'),788272659:('cargo','Cargo C-5'),403696397:('cargo','Cargo C-3'),403696399:('cargo','Cargo C-4'),403726036:('cargo','Cargo C-2'),
 145580060:('ups','UPS'),145580008:('hangar','Hangar'),145580009:('hangar','Hangar'),101087742:('hangar','Atlantic Aviation'),788279974:('hangar','Hangar'),788279969:('fire','Engine 78'),788343663:('office','FAA')}
 city=[(b[3],Polygon(b[1][0],b[1][1:]).buffer(0),b[0]) for t in M['T'].values() for b in t['b']]
-T9030=unary_union([Polygon(q[0],q[1:]).buffer(0) for q in json.load(open('/home/user/were-getting-there/map/station-fix.json'))['trim']['9030']])
+T9030=unary_union([Polygon(q[0],q[1:]).buffer(0) for q in json.load(open(__file__.rsplit('/',4)[0]+'/map/station-fix.json'))['trim']['9030']])
 def rel(r,role='outer'):
   L=[LineString(pts(m['ref'])) for m in R[r]['members'] if m['type']=='way' and m['ref'] in W];return unary_union(polys(shapely.polygonize(L)) or [Polygon(c.coords) for c in L if c.is_ring])
 P={}
