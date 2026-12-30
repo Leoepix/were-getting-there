@@ -140,14 +140,16 @@ const Hail = {
       const h = nx, l = h.l, from = [95, 110, 80, 125, 65, 50].map(u => clamp(h.s - h.d * u, 0, l.len)), free = from.filter(u => busClear(l, u, h.d, null)), sure = (h.no || 0) > 2;
       /* it sets off where nothing fixed stands between it and the stop, if there is such a place */ const open = u => { for (let s = u; (h.s - s) * h.d > 14; s += h.d * 3) { const b = busBlock(l, s, h.d, null); if (b && !b.car && !b.bus) return false; } return true; }, start = sure ? from.find(u => busClear(l,u,h.d,{sure:true})) : free.find(open) ?? free[0];
       if (start === undefined) { h.rest = 2; h.no = (h.no || 0) + 1; }
-      else { const T = makeTrain(l, h.d, true); T.side = 1; T.sure = sure; T.s = railLeadS(l,h.d,start); T.v = 11; h.T = T; h.ph = 'in'; h.w = h.no = 0; h.n++; fillRiders(T, 5); ledText(T.car.parts, `${l.id} ${h.d > 0 ? l.ends[1] : l.ends[0]}`); setDoors(T, 0); placeTrain(T); const p = panel(signTex(`${l.id}  ${h.d > 0 ? l.ends[1] : l.ends[0]}`, { bg: '#0d0906', ink: '#ff9a2e', w: 512, h: 72 }), 2.3, .33, 1.3); p.position.set(0, 2.16, -dim(l).L / 2 - .06); p.rotation.y = Math.PI; T.car.root.add(p); }
+      else { const T = makeTrain(l, h.d, true); T.side = 1; T.sure = sure; T.s = railLeadS(l,h.d,start); T.v = 11; h.T = T; h.ph = 'in'; h.w = h.no = 0; h.n++; if (typeof Flow === 'undefined' || !Flow.exchange(T,h.st,true)) fillRiders(T,5); ledText(T.car.parts, `${l.id} ${h.d > 0 ? l.ends[1] : l.ends[0]}`); setDoors(T, 0); placeTrain(T); const p = panel(signTex(`${l.id}  ${h.d > 0 ? l.ends[1] : l.ends[0]}`, { bg: '#0d0906', ink: '#ff9a2e', w: 512, h: 72 }), 2.3, .33, 1.3); p.position.set(0, 2.16, -dim(l).L / 2 - .06); p.rotation.y = Math.PI; T.car.root.add(p); }
     }
     for (const h of this.a) {
       const T = h.T, l = h.l; if (!T) continue; const D = (h.s - T.s) * h.d;
-      if (h.ph === 'in') { T.v = Math.min(T.v+2.2*dt,11,Math.sqrt(Math.max(0, 2 * 2.8 * D)) + .12); this.go(h,h.d*Math.min(T.v*dt,Math.max(D,0)),dt); if (!h.T) continue; if (D < .06) { T.v = 0; h.ph = 'dock'; h.t = 15; Snd.play('open'); Snd.play('chime'); } placeTrain(T); }
+      if (h.ph === 'in') { T.v = Math.min(T.v+2.2*dt,11,Math.sqrt(Math.max(0, 2 * 2.8 * D)) + .12); this.go(h,h.d*Math.min(T.v*dt,Math.max(D,0)),dt); if (!h.T) continue; if (D < .06) { T.v = 0; h.ph = 'dock'; h.t = 15; if(typeof Flow !== 'undefined') Flow.exchange(T,h.st); Snd.play('open'); Snd.play('chime'); } placeTrain(T); }
       else if (h.ph === 'dock') { setDoors(T, damp(T.doors, 1, 5, dt)); if (h.t <= 0) { h.ph = 'close'; h.t = 1; Snd.play('close'); } }
       else if (h.ph === 'close') { setDoors(T, damp(T.doors, 0, 6, dt)); if (h.t <= 0) h.ph = 'out'; }
-      else if (h.ph === 'out') { T.v = Math.min(l.vmax, T.v + 2.2 * dt); this.go(h,h.d*T.v*dt,dt); if (!h.T) continue; placeTrain(T); if (Math.abs(T.s - h.s) > 110 || T.s < -45 || T.s > l.len + 45) this.back(h); }
+      else if (h.ph === 'out') {
+        if (T.dir>0 ? T.s>=l.len : T.s<=0) { this.back(h); continue; }
+        T.v = Math.min(l.vmax, T.v + 2.2 * dt); this.go(h,h.d*Math.min(T.v*dt,h.d>0?l.len-T.s:T.s),dt); if (!h.T) continue; placeTrain(T); if (Math.abs(T.s - h.s) > 110) this.back(h); }
       ledTick(T.car.parts, dt);
     }
   },

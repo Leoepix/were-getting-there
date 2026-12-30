@@ -46,7 +46,7 @@ const Greenways = {
         for (let j = 0; j < count; j++) {
           const t = (j + .5) / count;
           const hit = roadAt(x + t*dx, z + t*dz, 8);
-          if (!hit || !hit.r.c || hit.r.ramp) continue;
+          if (!hit || !hit.r.c || hit.r.ramp || hit.r.busLink) continue;
           const {r,s} = hit, angle = r.ang(s);
           const alignment = (Math.sin(angle)*dx + Math.cos(angle)*dz) / length;
           if (Math.abs(alignment) < .8) continue;

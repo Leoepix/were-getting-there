@@ -1,0 +1,123 @@
+'use strict';
+// Survey values are historical daily totals. Smooth locally, with no blanket
+// increase in unsurveyed suburbs. One unit is roughly 3.33 real metres.
+const Flow = {
+  grids: {},
+  sample(k,x,z) {
+    const grid=this.grids[k] ||= new Map(FLOW_DATA[k].map(([i,j,n])=>[i*4096+j,n]));
+    const span=k==='cars'?1.6:3;
+    let sum=0, weights=0;
+    for(let i=Math.floor(x)-2;i<=Math.ceil(x)+2;i++) for(let j=Math.floor(z)-2;j<=Math.ceil(z)+2;j++){
+      const n=grid.get(i*4096+j);
+      if(!n) continue;
+      const w=Math.max(0,1-Math.hypot(i-x,j-z)/span)**2;
+      sum+=w*n; weights+=w;
+    }
+    return sum/Math.max(.25,weights);
+  },
+  density(p) {
+    const x=p.x/100,z=p.z/100;
+    if(this.last && Math.hypot(x-this.last.x,z-this.last.z)<.15) return this.last;
+    const pop=clamp((this.sample('pop',x,z)-2200)/10500);
+    const foot=clamp((this.sample('ped',x,z)-270)/4300);
+    const road=clamp((this.sample('cars',x,z)-6000)/30000);
+    return this.last={x,z,walk:.3*pop+.7*foot,drive:.16*pop+.84*road};
+  },
+  // Daily on/off counts accumulated from the origin. Balance unmatched
+  // endpoints in the compressed schedule before scaling to a single bus.
+  profile(line,dir) {
+    const rows=FLOW_DATA.rides[line.id];
+    if(!rows || rows.length!==line.st.length) return null;
+    const k=dir>0?0:2;
+    const total=rows.reduce((s,r)=>s+r[k],0), exits=rows.reduce((s,r)=>s+r[k+1],0);
+    if(!total || !exits) return null;
+    let aboard=0, peak=0;
+    const stops=[];
+    for(let i=dir>0?0:rows.length-1;rows[i];i+=dir){
+      const on=rows[i][k],off=rows[i][k+1]*total/exits;
+      const before=aboard;
+      aboard=Math.max(0,aboard-off)+on;
+      stops[i]={before,after:aboard,on,off};
+      peak=Math.max(peak,aboard);
+    }
+    return {stops,peak,total};
+  },
+  exchange(T,st,arrival=false) {
+    const line=T.line;
+    if(!['bus','tless'].includes(line.kind)) return false;
+    if (!arrival && T.exchanged===st) return true;
+    if (!arrival) T.exchanged=st;
+    if(!T.demand){
+      const h=W.day*24;
+      const time=h<5||h>=22?.35:h>=7&&h<10||h>=15&&h<19?1.24:.82;
+      const data=this.profile(line,T.dir);
+      const seats=data?5+10*Math.sqrt(clamp(data.total/5700)):7;
+      T.demand={data,scale:rnd(.82,1.16)*time*seats/(data?.peak||1)};
+    }
+    const {data,scale}=T.demand, stop=data?.stops[st.i];
+    const target=Math.max(0,Math.round(scale*(stop?(arrival?stop.before:stop.after):rnd(.52,1))));
+    // A terminating bus empties before it changes ends.
+    if (!arrival && !line.st[st.i+T.dir]) { fillRiders(T,0); return true; }
+    const leaving=arrival?T.riders.length:Math.max(T.riders.length-target,Math.round((stop?.off||0)*scale));
+    fillRiders(T,target,Math.max(0,T.riders.length-leaving));
+    return true;
+  }
+};
+
+// Choose the nearest reachable sidewalk at a street end. Road one-way rules
+// do not constrain people. Prefer staying on this corner over crossing.
+function walkTurn(p) {
+  if(typeof LocalRouting!=='undefined' && (p.r.kind || !p.r.lk)){
+    const c={r:p.r,s:p.s,d:p.d};
+    if(LocalRouting.turn(c,true)){
+      const a=c.r.pos(c.s),b=c.r.pos(c.s,1);
+      const sd=(p.x-a.x)*(b.x-a.x)+(p.z-a.z)*(b.z-a.z)>=0?1:-1;
+      Object.assign(p,c,{sd,joining:true,o:c.r.kind?.28:1});
+      return;
+    }
+    if(p.r.kind){p.d*=-1;p.s=clamp(p.s,0,p.r.len);return;}
+  }
+  const end=p.d>0?p.r.len:0, pivot=p.r.pos(end);
+  const incoming=p.r.ang(end)+(p.d<0?Math.PI:0);
+  let best=null, score=Infinity;
+  const seen=new Set();
+  Knit.near(-1,pivot.x,pivot.z,12,(r,d,s)=>{
+    if(seen.has(r) || r===p.r || !r.c || r.bfb || r.ramp || r.xt || r.gone || r.len<14 || Math.abs(r.hs(s)-p.y)>1.3) return;
+    seen.add(r);
+    for(const sd of [-1,1]) for(const dir of [-1,1]){
+      const u=clamp(s+dir*(p.r.w+1),.7,r.len-.7);
+      if((dir>0?r.len-u:u)<3) continue;
+      const to=r.pos(u,sd*(r.w+p.o)), dx=to.x-p.x,dz=to.z-p.z,dist=Math.hypot(dx,dz);
+      if(dist>17 || solidAt(to.x,to.z,.33)) continue;
+      let cost=dist+1-Math.cos(r.ang(u)+(dir<0?Math.PI:0)-incoming);
+      if(cost>=score) continue;
+      for(let i=1;i<=Math.ceil(dist);i++){
+        const x=p.x+dx*i/Math.ceil(dist),z=p.z+dz*i/Math.ceil(dist);
+        if(isWater(x,z)||solidAt(x,z,.28)){cost=Infinity;break;}
+        const q=roadAt(x,z,10);
+        if(!q||q.d>=q.r.w-.1) continue;
+        // Only cross the carriageway, never take a shortcut along it.
+        const a=q.r.ang(q.s);
+        if(!q.r.c || Math.abs(dx*Math.sin(a)+dz*Math.cos(a))>.65*dist || i===Math.ceil(dist)){cost=Infinity;break;}
+        cost+=3;
+      }
+      if(cost<score){score=cost;best={r,s:u,sd,d:dir,joining:true};}
+    }
+  });
+  if(best) Object.assign(p,best);
+  else {p.d*=-1;p.s=clamp(p.s,1,p.r.len-1);}
+}
+function walkTarget(p) {
+  const s=clamp(p.s,0,p.r.len);
+  if(p.r.kind==="walk")return p.r.pos(s,p.sd*.26);
+  // Move around trees, poles and shop furniture within the sidewalk first.
+  for (const offset of [p.o,1.15,.5,1.95]) {
+    const q=p.r.pos(s,p.sd*(p.r.w+offset));
+    if (!solidAt(q.x,q.z,.3)) return q;
+  }
+  // A missing stretch of pavement may require a short detour at the kerb.
+  const edge=p.r.pos(s,p.sd*(p.r.w-.35));
+  if (!solidAt(edge.x,edge.z,.35)) return edge;
+  p.d*=-1; p.joining=false;
+  return p.r.pos(clamp(s+p.d,0,p.r.len),p.sd*(p.r.w+p.o));
+}
