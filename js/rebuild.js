@@ -191,7 +191,7 @@ const Rebuild=(()=>{
   flyButton.setAttribute('aria-pressed',String(!!flight));
   runButton.setAttribute('aria-pressed',String(sprint));
   const look=mouse.locked()?'Mouse looks · Esc frees the cursor':mouse.refused>2?'Drag to look':'Click the city to look with the mouse';
-  hint.textContent=(flight?'WASD fly · E up · Q down · Shift boost · F return':'WASD walk · Shift sprint · M aerial view')+' · '+look
+  hint.textContent=(flight?'WASD fly · E up · Q down · Shift boost · F land here':'WASD walk · Shift sprint · M aerial view')+' · '+look
  }
  /* The mouse looks around by itself once the browser hands it over, which it
     only does on a click or key press. Esc gives the cursor back, and it then
@@ -237,19 +237,95 @@ const Rebuild=(()=>{
   // Runs every frame, so any dialog gets a cursor however it was opened.
   check(){if(this.locked()&&document.querySelector('dialog[open]'))document.exitPointerLock()}
  };
+ function nearestStreet(x,z){
+  let best=Infinity,place=null;
+  for(const [,name,,,,kind,p] of Geography.graph.street){
+   if(kind==='EXPY'||kind==='RAMP')continue;
+   for(let j=1;j<p.length;j++){
+    const [a,b]=p[j-1],dx=p[j][0]-a,dz=p[j][1]-b,t=clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1));
+    const u=a+t*dx,v=b+t*dz,d=Math.hypot(x-u,z-v);
+    if(d<best){best=d;place=[name||'Philadelphia',u,v]}
+   }
+  }
+  return place
+ }
+ // Walls are thin, so a spot inside a building has to be found from its outline.
+ function indoors(x,z,y){
+  const i=Math.floor(x/128),j=Math.floor(z/128);
+  for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const [h,rings] of Survey.data.tiles[tkey(a,b)]?.b||[]){
+   let hit=false;
+   for(const ring of rings)for(let n=0,m=ring.length-1;n<ring.length;m=n++){
+    const [u,v]=ring[n],[c,d]=ring[m];
+    if((v>z)!==(d>z)&&x<u+(c-u)*(z-v)/(d-v))hit=!hit
+   }
+   if(!hit)continue;
+   const points=rings.flat(),X=points.map(p=>p[0]),Z=points.map(p=>p[1]),ys=points.map(p=>surface(...p));
+   if(West.omit((Math.min(...X)+Math.max(...X))/2,(Math.min(...Z)+Math.max(...Z))/2))continue;
+   if(y>Math.min(...ys)-1&&y<Math.max(...ys)+h)return true
+  }
+  return false
+ }
+ // The highest thing to stand on at or below y: street, bridge, ramp or El
+ // platform. From under everything it is the nearest one above.
+ function footing(x,z,y){
+  if(!Survey.at(x,z))return null;
+  const wet=inRiver(x,z),low=sample(x,z,1);let top=wet?null:sample(x,z);
+  if(top!==null&&Survey.at(x,z).banks)top=quay(x,z,top);
+  const ground=top??low??0,reach=y+.5,q=Metro.locate(x,z);
+  const options=[[top,0],[low,1]].filter(([h])=>h!==null).map(([h,level])=>({x,y:h,z,level}));
+  for(let h=Math.min(reach,ground+70);h>Math.min(reach,ground)-12;h-=.4){
+   const metro=q&&Metro.floor(q.s,q.v,h);
+   if(metro?.r&&metro.f<=reach&&Metro.roomy(q.s,q.v,metro.f)){options.push({x,y:metro.f,z,level:0,metro:true});break}
+   const deck=East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h);
+   if(deck!=null&&deck<=reach){options.push({x,y:deck,z,level:0});break}
+  }
+  const below=options.filter(o=>o.y<=reach);
+  return below.length?below.reduce((a,b)=>b.y>a.y?b:a):options.reduce((a,b)=>!a||b.y<a.y?b:a,null)
+ }
+ /* Where to put the player down when the camera is at x, y, z: right below it,
+    or the closest free spot when that is a building, a wall or the river. */
+ function land(x,y,z){
+  for(let r=0;r<=60;r+=r<12?1:3){
+   const n=r?Math.ceil(2*Math.PI*r/(r<12?1:3)):1;
+   for(let i=0;i<n;i++){
+    const a=i/n*2*Math.PI,spot=footing(x+r*Math.cos(a),z+r*Math.sin(a),y);
+    if(spot&&!collide({x:spot.x,y:spot.y+.5,z:spot.z},.32)&&!indoors(spot.x,spot.z,spot.y))return spot
+   }
+  }
+  return null
+ }
  async function toggleFlight(){
   if(loading)return;
   if(flight){
    const current=++journey;loading=true;
    try{
-    await Geography.near(P.x,P.z);
-    if(current!==journey)return;
+    const {x,y,z,yaw,pitch,from}=flight;
+    // A camera that never left the player just goes back to them.
+    if(from&&Math.hypot(x-from.x,y-from.y,z-from.z)<.01){
+     await Geography.near(P.x,P.z);if(current!==journey)return;
+     if(!from.aerial)Object.assign(P,{yaw,pitch})
+    }else{
+     await Geography.near(x,z);if(current!==journey)return;
+     stream(true,flight);
+     const street=nearestStreet(x,z);
+     let spot=land(x,y-CityScale.eye,z);
+     if(!spot&&street){
+      await Geography.near(street[1],street[2]);if(current!==journey)return;
+      stream(true,{x:street[1],y:0,z:street[2]});spot=land(street[1],1e3,street[2])
+     }
+     if(!spot){await Geography.near(P.x,P.z);if(current!==journey)return}
+     else{
+      Metro.reset();Object.assign(P,{x:spot.x,y:spot.y,z:spot.z,yaw,pitch,vy:0});level=spot.level;
+      if(spot.metro)Metro.move(.001,0);
+      if(street)home=street[0]
+     }
+    }
     flight=null;stream(true)
    }finally{if(current===journey)loading=false}
   }else{
    flight={x:P.x,y:P.y+CityScale.eye,z:P.z,yaw:P.yaw,pitch:P.pitch};
    if(overview)Object.assign(flight,{y:P.y+150,z:P.z+70,yaw:0,pitch:-Math.atan2(150,96)});
-   overview=false
+   flight.from={x:flight.x,y:flight.y,z:flight.z,aerial:overview};overview=false
   }
   controls()
  }
@@ -371,5 +447,5 @@ const Rebuild=(()=>{
   await Geography.near(x,z);overview=false;
   flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(b-y,Math.hypot(a-x,c-z))};stream(true,flight);controls()
  }
- return {boot,eye,mode:()=>flight?'freecam':overview?'aerial view':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),get vine(){return vine}}
+ return {boot,eye,land,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),get vine(){return vine}}
 })();

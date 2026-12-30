@@ -28,7 +28,7 @@ Use a trusted scratch directory outside the repo. Set R to the absolute path of 
 
 Keep map/station.bin and js/west-paths.js paired. These are separate inputs from the earlier city rail survey. Recheck feature IDs and profiles after any source refresh. With the local server running, Chrome and Playwright installed, run `node raw/rig/rebuild.cjs` from this worktree. Screenshots go to the operating system temp directory.
 
-Press F or click Freecam to fly independently. WASD moves along the view, E rises and Q descends. The mouse looks. Press F again to return to the player. Sprint toggles fast movement on foot and in flight. Either Shift key also works while held.
+Press F or click Freecam to fly independently. WASD moves along the view, E rises and Q descends. The mouse looks. Press F again to put the player down below the camera, or at the nearest free spot when that is a building or the river. Sprint toggles fast movement on foot and in flight. Either Shift key also works while held.
 
 ## Transport phase
 
