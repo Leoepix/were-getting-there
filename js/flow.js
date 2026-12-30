@@ -50,18 +50,30 @@ const Flow = {
       const h=W.day*24;
       const time=h<5||h>=22?.35:h>=7&&h<10||h>=15&&h<19?1.24:.82;
       const data=this.profile(line,T.dir);
-      const seats=data?5+10*Math.sqrt(clamp(data.total/5700)):7;
+      const seats=(data?5+10*Math.sqrt(clamp(data.total/5700)):7)*2;
       T.demand={dir:T.dir,data,scale:rnd(.82,1.16)*time*seats/(data?.peak||1)};
     }
     const {data,scale}=T.demand, stop=data?.stops[st.i];
     const before=T.riders.length;
     const end=!arrival && !line.st[st.i+T.dir];
-    const target=end?0:Math.max(0,Math.round(scale*(stop?(arrival?stop.before:stop.after):rnd(.52,1))));
-    const off=stop?Math.round(stop.off*scale*rnd(.8,1.2)):Math.floor(rnd(0,3));
+    let target=end?0:Math.min(this.room,Math.max(0,Math.round(scale*(stop?(arrival?stop.before:stop.after):rnd(.52,1)))));
+    const off=stop?Math.round(stop.off*scale*rnd(.8,1.2)):Math.floor(rnd(0,6));
     const keep=arrival?0:Math.max(0,Math.min(target,before-off));
+    // Whoever is standing at the pole is who gets on.
+    const queue=arrival||end||typeof Transfers==='undefined'?null:Transfers.waitingFor(line,st,T.dir);
+    if(queue!==null)target=Math.min(this.room,keep+queue);
     const plan={st,dir:T.dir,before,target,keep};
     if(!arrival)T.stopPlan=plan;
     return plan;
+  },
+  room:34,
+  // About how many wait for one bus of this line here.
+  boarding(line,st,dir) {
+    if(!line.st[st.i+dir])return 0;
+    const T={line,dir,riders:[]};
+    this.plan(T,st,true);
+    const {data,scale}=T.demand,stop=data?.stops[st.i];
+    return Math.min(12,Math.round(stop?stop.on*scale:rnd(1,5)));
   },
   exchange(T,st,arrival=false) {
     if(!['bus','tless'].includes(T.line.kind))return false;
@@ -69,10 +81,11 @@ const Flow = {
     const {target,keep,before}=this.plan(T,st,arrival);
     T.stopPlan=null;
     if(!arrival){T.exchanged=st;T.exchangedDir=T.dir;}
-    fillRiders(T,target,keep);
+    const old=new Set(T.riders),leaving=[];
+    fillRiders(T,target,keep,!arrival&&typeof Transfers!=='undefined'?leaving:null);
     if(!arrival){
       T.turnover={on:T.riders.length-keep,off:before-keep};
-      if(typeof Transfers!=='undefined')Transfers.bus(T,T.turnover.on,T.turnover.off);
+      if(typeof Transfers!=='undefined')Transfers.bus(T,st,T.riders.filter(r=>!old.has(r)),leaving);
     }
     return true;
   }
@@ -104,6 +117,7 @@ function walkTurn(p) {
       const o=r.kind?.28:p.r.kind?1:p.o;
       const to=r.pos(u,sd*(r.kind==='walk'?.26:r.w+o)), dx=to.x-p.x,dz=to.z-p.z,dist=Math.hypot(dx,dz);
       if(dist>17 || solidAt(to.x,to.z,.33)) continue;
+      let wet=0,ax=0,az=0,road=null; // the carriageway on the way over
       let cost=dist+1-Math.cos(r.ang(u)+(dir<0?Math.PI:0)-incoming);
       if(cost>=score) continue;
       for(let i=1;i<=Math.ceil(dist);i++){
@@ -114,9 +128,10 @@ function walkTurn(p) {
         // Only cross the carriageway, never take a shortcut along it.
         const a=q.r.ang(q.s);
         if(!q.r.c || Math.abs(dx*Math.sin(a)+dz*Math.cos(a))>.65*dist || i===Math.ceil(dist)){cost=Infinity;break;}
-        cost+=3;
+        cost+=3;wet++;ax+=x;az+=z;road||=q;
       }
-      if(cost<score){score=cost;best={r,s:u,sd,o,d:dir,joining:true};}
+      if(cost<score){score=cost;best={r,s:u,sd,o,d:dir,joining:true,cross:road?
+        {x:ax/wet,z:az/wet,a:road.r.ang(road.s),w:Math.max(road.r.w,wet*dist/Math.ceil(dist)/2),t:0,ck:0}:null};}
     }
   };
   Knit.near(-1,pivot.x,pivot.z,12,consider);

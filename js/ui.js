@@ -94,6 +94,7 @@ const UI = {
       c.firstElementChild.prepend(close);
     }
   },
+  fare(c) { const d = document.createElement('div'); d.className = 'fare'; d.textContent = '+$' + (c / 100).toFixed(2); $('fares').append(d); while ($('fares').children.length > 6) $('fares').firstChild.remove(); setTimeout(() => d.remove(), 1000); },
   toast(a, b = '', t = 3) { const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = `<b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}`; $('toasts').append(d); while ($('toasts').children.length > 3) $('toasts').firstChild.remove(); setTimeout(() => d.classList.add('out'), t * 1000); setTimeout(() => d.remove(), t * 1000 + 400); },
   say(who, txt) { const s = $('say'); if (!txt) { s.style.display = 'none'; this.sayT = 0; return; } s.innerHTML = `<b>${esc(who)}</b>${esc(txt)}`; s.style.display = 'block'; this.sayT = Math.max(3.4, txt.length * .065); },
   /* o is how solid it is: it thins out as you walk off, and the words stay up while the last of it fades (the css transition does the rest) */
@@ -229,6 +230,7 @@ const UI = {
       'v-sens': 'sensitivity camera look', 'v-voice': 'audio speech voice train',
       'v-easy': 'difficulty health', 'p-look': 'character outfit appearance avatar skin',
       'v-gfx': 'video quality resolution performance', 'v-gfxa': 'automatic downgrade performance resolution adaptive',
+      'v-density': 'density people pedestrians cars vehicles population busy performance fps lag',
       'v-mb': 'graphics video', 'p-map': 'map gear stamps photos'
     };
     // Read the finished menu, including settings added by later scripts.

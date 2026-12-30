@@ -5,7 +5,7 @@
 const RoomCrowd = {
   leader: 0, followers: false, at: 0, roster: new Map(),
   parts: ['chest','head','leftArm','rightArm','leftLeg','rightLeg','legs'],
-  slot(p) { return p.v * Peds.k + p.k; },
+  slot(p) { return p.v * 12 + p.k; }, // a room uses twelve of each look, however many the game keeps (server/room.js allows 144)
   frame(m) {
     const leader = m.leader || 0;
     if (leader !== this.leader) {
@@ -13,6 +13,7 @@ const RoomCrowd = {
       this.leader = leader;
       if (leader && leader !== Net.id) {
         for (const p of Peds.a) {
+          if (p.k >= 12) { if (p.r && !p.rag) hidePed(p); continue; }
           if (!p.rag) hidePed(p);
           this.roster.set(this.slot(p),p);
         }
@@ -23,7 +24,7 @@ const RoomCrowd = {
     this.at = performance.now()+180;
     const a = [];
     for (const p of Peds.a) {
-      if (!p.r || p.rag || !RoomPlay.near(p.x,p.y,p.z,120)) continue;
+      if (!p.r || p.rag || p.k >= 12 || !RoomPlay.near(p.x,p.y,p.z,120)) continue;
       const r = [this.slot(p),p.spawnId,p.x,p.y,p.z,p.a%TAU,p.sc,Math.min(1.7,p.gv||0),
         p.ph%TAU,clamp(p.f),p.hp ?? 60];
       if (r.every(Number.isFinite)) a.push(r.map(v=>Math.round(v*100)/100));
@@ -35,7 +36,7 @@ const RoomCrowd = {
   receive(m) {
     if (m.t === 'crowdHit') {
       if (!this.followers) return;
-      const p = Peds.a.find(o=>this.slot(o)===m.slot && o.spawnId===m.serial);
+      const p = Peds.a.find(o=>o.k < 12 && this.slot(o)===m.slot && o.spawnId===m.serial);
       if (p?.r && !p.rag) Folk.hurt(p,m.power,V3(...m.d),m.force,this.parts[m.part],m.down,true);
       return;
     }

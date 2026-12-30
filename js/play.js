@@ -29,6 +29,15 @@ function takeShare(i) { const c = SHARES[i], S = Game.save; if (!c.own && !c.lin
 function dropOwn(k) { const i = SHARES.findIndex(c => c.own === k); if (i >= 0) clearShare(i); }
 function parkShare(v, x, z) { if (v.gone || v.test) return; let i = v.src - 1; if (!(i >= 0)) { const own = v.hot ? 'hot' : v.mot || v.type === 'car' ? 'car' : v.own ? 'bike' : 'dock'; i = SHARES.findIndex(c => c.own === own); if (i < 0) i = SHARES.push({ own }) - 1; else clearShare(i); } Object.assign(SHARES[i], { x, z, h: v.h + Math.PI, col: v.col, taken: 0, y: Game.P.y, mot: v.mot, gid: v.gid, hp: v.hp }); }
 /* ---------------- surface transit you hail from the kerb ---------------- */
+/* How long between two buses of a line, from SEPTA's weekday timetable for this hour, played at four times the speed: a bus every ten minutes comes every two and a half.
+   Nobody is made to wait more than six minutes. The next one is a time on a clock that keeps running, so walking away and back doesn't bring it sooner. */
+const Schedule = {
+  clock: 0, most: 360,
+  on() { return typeof TIMETABLE !== 'undefined' && !(typeof Dev !== 'undefined' && Dev.on); },
+  gap(l) { const t = TIMETABLE[l.id]; if (!t) return 150; const n = parseInt(t[Math.floor(W.day * 24) % 24], 36) / 2; return n ? clamp(3600 / n / 4, 20, this.most) : this.most; },
+  /* seconds to the next one here */
+  due(st, d) { const g = this.gap(st.line), o = Math.abs(Math.sin(st.s * 12.9898 + (d > 0 ? 4 : 9) + st.i * 78.233) * 43758.5453) % 1; return g - (this.clock + o * g) % g; }
+};
 const Hail = {
   a: [], t: 0, clear(keep) { this.a.forEach(h => { if (h.T && h.T !== keep) Game.kill(h.T); }); this.a = []; },
   /* the pole a line pulls up at on this side of the street, and where along its route that is: a pole that had to move along the kerb takes the bus with it */
@@ -117,27 +126,36 @@ const Hail = {
      a driver who waits for the bus that waits for them drives off, a blocked vehicle retries from the queue,
      and past something that never moves it squeezes by. Where a jam has shut the street it turns back after a while and the next line gets its turn. */
   go(h, by, dt) {
-    const T = h.T; if (typeof StreetLights!=='undefined' && Math.abs(by)>0 && StreetLights.stop(T,by)) { T.v=0; return; } if (busAdvance(T, by)) { T.held = 0; return; } const q = T.by; if(q.player)return; T.held = (T.held || 0) + dt; if (T.held < 1.5) return;
+    const T = h.T; if (typeof StreetLights!=='undefined' && Math.abs(by)>0 && StreetLights.stop(T,by)) { T.v=0; return; } if (typeof RightOfWay!=='undefined' && RightOfWay.bus(T,by)) { T.held = (T.held || 0) + dt; if (T.held < 12) { T.v = 0; return; } } if (busAdvance(T, by)) { T.held = 0; return; } const q = T.by; if(q.player)return; T.held = (T.held || 0) + dt; if (T.held < 1.5) return;
     if (h.ph === 'in' && !q.bus && !q.car && Math.abs(h.s - T.s) < 3) { h.s = T.s; return; } if (T.held < 3) return;
-    if (q.car) { if (q.car.v < .3 && !q.car.heldBy && !q.car.hold) q.car.out = 1; } else if (!q.bus) T.sure = 1; else if (q.bus.held > 3 && q.bus.by?.bus === T) {
+    if (q.car) {
+      /* A car in the way makes room: one that faces the bus or stands across it backs up, one ahead of it drives on when it can. Only after that does the bus ease past it. */
+      const c = q.car; if (c.v < .4 && !c.heldBy && !c.hold) { const a = (T.car.root.rotation?.y || 0) + Math.PI; if (Math.cos((c.a || 0) - a) < .6 && !(c.back > 0) && !c.backed) { c.back = 1.8; c.backed = 1; } else if (T.held > (Math.cos((c.a || 0) - a) < .6 ? 6 : 16)) { c.ghost = 4; c.backed = 0; } }
+    } else if (!q.bus) T.sure = 1; else if (q.bus.held > 3 && q.bus.by?.bus === T) {
       // Only one service yields. Never grant permission to drive through a bus.
       this.back(h);
       return;
     }
     const p = T.car.root.position; if (T.held > (inView(p.x, p.z) ? 40 : 20)) this.back(h);
   },
+  /* It leaves early enough to arrive on time. The one the route guide sends you to never takes more than a minute. */
+  due(st, d) { const t = Schedule.due(st, d) * (Game.save.items.key ? .5 : 1); return Math.max(1, Math.min(t, this.led({ l: st.line, d }) ? 60 : 1e9) - 24); },
+  /* gone once it is well down the street or out of sight */
+  gone(T) { const p = T.car.root.position, d = Math.hypot(p.x - Game.P.x, p.z - Game.P.z); return d > 190 || d > 105 && !inView(p.x, p.z, 8); },
   /* off the street, and to the end of the queue */
-  back(h) { Game.kill(h.T); h.T = null; h.ph = 'wait'; h.w = 0; h.t = rnd(5, 11) * (Game.save.items.key ? .5 : 1); h.s = this.dock(h.st, h.d); },
+  back(h, served) { Game.kill(h.T); h.T = null; h.ph = 'wait'; h.w = 0; h.t = served && Schedule.on() ? this.due(h.st, h.d) : rnd(5, 11) * (Game.save.items.key ? .5 : 1); h.s = this.dock(h.st, h.d); },
   update(dt) {
-    const P = Game.P, key = Game.save.items.key ? .5 : 1; this.t -= dt;
+    const P = Game.P, key = Game.save.items.key ? .5 : 1, real = Schedule.on(); this.t -= dt; Schedule.clock += dt;
     if (this.t < 0) {
       this.t = .4; const by = q => Math.abs(q.x - P.x) <= 47 && Math.abs(q.z - P.z) <= 47;
-      for (const s of nearbyStops(P.x, P.z, 90, 'curb')) for (const d of [1, -1]) if (s.line.st[s.i + d] && (by(s) || by(this.pole(s, d))) && !this.a.some(h => h.st === s && h.d === d)) this.a.push(this.entry(s, d, { t: rnd(2.5, 7) * (d > 0 ? 1 : 1.5) * key }));
-      this.a = this.a.filter(h => { const far = this.far(h.st, h.d) > (h.T ? 140 : 72); if (far && h.T) Game.kill(h.T); return !far; }); this.board();
+      for (const s of nearbyStops(P.x, P.z, 90, 'curb')) for (const d of [1, -1]) if (s.line.st[s.i + d] && (by(s) || by(this.pole(s, d))) && !this.a.some(h => h.st === s && h.d === d)) this.a.push(this.entry(s, d, { t: real ? this.due(s, d) : rnd(2.5, 7) * (d > 0 ? 1 : 1.5) * key }));
+      this.a = this.a.filter(h => { const far = this.far(h.st, h.d) > (h.T ? 140 : 72) && !(real && h.T && !this.gone(h.T)); if (far && h.T) Game.kill(h.T); return !far; }); this.board();
     }
     let nx = null, nv = -1e9; for (const h of this.a) { h.t -= dt; if (h.ph !== 'wait') continue; if (h.eta > 0) h.eta -= dt; if (h.t > 0) continue; h.w += dt; if (h.rest > 0) { h.rest -= dt; continue; } const berth = this.berth(h); if (berth === null) continue; h.s = berth; const v = this.turn(h); if (v > nv) { nv = v; nx = h; } }
     if (nx && this.busy() < (this.led(nx) ? 4 : 3)) {
-      const h = nx, l = h.l, from = [95, 110, 80, 125, 65, 50, 36, 22, 12, 5, 0].map(u => clamp(h.s - h.d * u, 0, l.len)), free = from.filter(u => busClear(l, u, h.d, null)), sure = (h.no || 0) > 2;
+      const h = nx, l = h.l, near = u => { const p = l.pos(u), d = Math.hypot(p.x - P.x, p.z - P.z); return d < 125 && (d < 45 || inView(p.x, p.z, 8)); }, steps = [95, 110, 80, 125, 65, 50, 36, 22, 12, 5, 0],
+        /* It comes from up the street, not out of the air in front of you. Close by only when the line starts there. */
+        from = (real ? [150, 170, 135, 190, 210, 120, 230, ...steps] : steps).map(u => clamp(h.s - h.d * u, 0, l.len)).filter((u, i, a) => !real || h.no > 4 || !near(u) || a.every(near)), free = from.filter(u => busClear(l, u, h.d, null)), sure = (h.no || 0) > 2;
       /* it sets off where nothing fixed stands between it and the stop, if there is such a place */ const open = u => { for (let s = u; (h.s - s) * h.d > 14; s += h.d * 3) { const b = busBlock(l, s, h.d, null); if (b && !b.car && !b.bus) return false; } return true; }, start = sure ? from.find(u => busClear(l,u,h.d,{sure:true})) : free.find(open) ?? free[0];
       if (start === undefined) { h.rest = 2; h.no = (h.no || 0) + 1; }
       else { const T = makeTrain(l, h.d, true); T.side = 1; T.sure = sure; T.s = railLeadS(l,h.d,start); T.v = 11; h.T = T; h.ph = 'in'; h.w = h.no = 0; h.n++; if (typeof Flow === 'undefined' || !Flow.exchange(T,h.st,true)) fillRiders(T,5); ledText(T.car.parts, `${l.id} ${h.d > 0 ? l.ends[1] : l.ends[0]}`); setDoors(T, 0); placeTrain(T); const p = panel(signTex(`${l.id}  ${h.d > 0 ? l.ends[1] : l.ends[0]}`, { bg: '#0d0906', ink: '#ff9a2e', w: 512, h: 72 }), 2.3, .33, 1.3); p.position.set(0, 2.16, -dim(l).L / 2 - .06); p.rotation.y = Math.PI; T.car.root.add(p); }
@@ -148,8 +166,8 @@ const Hail = {
       else if (h.ph === 'dock') { setDoors(T, damp(T.doors, 1, 5, dt)); if (h.t <= 0) { h.ph = 'close'; h.t = 1; Snd.play('close'); } }
       else if (h.ph === 'close') { setDoors(T, damp(T.doors, 0, 6, dt)); if (h.t <= 0) h.ph = 'out'; }
       else if (h.ph === 'out') {
-        if (T.dir>0 ? T.s>=l.len : T.s<=0) { this.back(h); continue; }
-        T.v = Math.min(l.vmax, T.v + 2.2 * dt); this.go(h,h.d*Math.min(T.v*dt,h.d>0?l.len-T.s:T.s),dt); if (!h.T) continue; placeTrain(T); if (Math.abs(T.s - h.s) > 110) this.back(h); }
+        if (T.dir>0 ? T.s>=l.len : T.s<=0) { this.back(h, 1); continue; }
+        T.v = Math.min(l.vmax, T.v + 2.2 * dt); this.go(h,h.d*Math.min(T.v*dt,h.d>0?l.len-T.s:T.s),dt); if (!h.T) continue; placeTrain(T); if (real ? this.gone(T) && Math.abs(T.s - h.s) > 30 : Math.abs(T.s - h.s) > 110) this.back(h, 1); }
       ledTick(T.car.parts, dt);
     }
   },

@@ -4,6 +4,19 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Traffic lights stand where the real ones do, from Philadelphia Streets Department and PennDOT records: about 1,000 corners gained a light and about 400 that no agency lists lost theirs, many of them stop-sign corners in real life. Big and divided junctions have one set of lights, four at most, that change together.
+- Lights have a clear yellow. Drivers ease off when it comes on and are standing at the line for red. Fewer than 1 car in 1,000 still slips through.
+- Traffic obeys its lights. Drivers stop at the line before red, clear the crossing if they are already in it, and don't enter one they can't get out of. Side streets give way where there is no light.
+- About three times as many people and cars in busy places, City Hall most of all. City Hall also draws about a quarter less than before, and loading new blocks no longer takes one long pause.
+- Choose how busy the city is in Pause, under Crowds and traffic: Very low, Low, Medium, High (the default) or Very high.
+- People wait at the curb until the cars they cross have a red light, and drivers stop for anyone on the road. Someone who is run over by traffic falls the same way as when you do it. Walking no longer speeds up into a sprint at corners.
+- Bus riders are real. They wait at the stop before you get there, walk on through the front door and take a seat, and leave by the rear door. Twice as many get on and off, and each fare shows for a second as you earn it.
+- Buses follow SEPTA's timetable at a quarter of the real wait, six minutes at most, and drive in from down the street. In dev mode they come as often as before.
+- People take the stairs down to the subway and come up again, walk to and from the trains, and go in and out of shops.
+- Cars you don't need any more drive off instead of vanishing.
+- About 80 bus stop poles that stood across a roadway from their bus moved next to it. Routes 4, 64, 126 and the B1 Owl pull up at their poles, and Route 123 stays on the road at the Mid-County Expressway.
+- Checking for updates no longer needs Git or GitHub's command line tool.
+
 - Skyscrapers now stand at their real height next to people, and City Hall rises to its real 548 feet. Thousands of large buildings got the height of the real building on that spot.
 - Tens of thousands of new buildings fill empty street frontage in Philadelphia, the Pennsylvania suburbs, New Jersey and Delaware, placed from mapped buildings. Parks, golf courses, cemeteries and parking lots stay open.
 - The campus apps on your phone now belong to the made-up Broad Street College. Check for updates only shows where the game can update itself.

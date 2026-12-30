@@ -48,6 +48,7 @@ const Bus = {
   },
   update(v, dt) {
     const T = v.T, G = Game, P = G.P; ledTick(T.car.parts, dt); T.riders.forEach((r, i) => { r.m.position.y = Math.sin(U.time.value * 5 + i * 2) * .006 * Math.min(1, Math.abs(v.v) / 8); }); if (!v.run) return;
+    this.fares(dt);
     if (v.dw > 0) { v.v = 0; v.dw -= dt; setDoors(T, damp(T.doors, v.dw > .7 ? 1 : 0, 6, dt)); if (v.dw <= .0) { setDoors(T, 0); const st = v.run.st, S = G.save.stats; S.stops = (S.stops || 0) + 1; this.next(v, st); if (S.stops % 5 === 0) UI.toast(pick(['“Thank you, driver!”', '“Back door!”', '“This is the first one that came on time all year.”']), `${S.stops} stops served.`, 2.4); } return; }
     StreetLights.driver(v,P);
     const dx=v.run.x-P.x,dz=v.run.z-P.z;
@@ -62,11 +63,15 @@ const Bus = {
       S.stats.fareCents=(S.stats.fareCents||0)+cents;
       S.stats.boardings=(S.stats.boardings||0)+on;
       UI.hud(); UI.toast('+$'+(cents/100).toFixed(2),on+' on · '+off+' off · '+paid+' paid'+(v.red?' · red light −25%':''),3);
-      v.red=false; v.dw=Math.max(3.6,2.9+.22*Math.max(on,off));
+      this.till(paid,cents);
+      v.red=false; v.dw=clamp(3.2+.5*Math.max(on,off),4.2,9);
       Snd.play('open'); Snd.play('chime');
     }
   },
-  stop(v) { Marks.clear('bus'); if (Game.save.wp && Game.save.wp.bus) Game.save.wp = null; UI.show('cab', false); UI._cab = ''; }
+  /* one small note for each rider who pays, as they step in */
+  pay: [], till(paid, cents) { const gap = Math.min(.55, 5.5 / Math.max(1, paid)); for (let i = 0; i < paid; i++) this.pay.push({ t: 1.3 + i * gap, c: Math.round(cents * (i + 1) / paid) - Math.round(cents * i / paid) }); },
+  fares(dt) { if (!this.pay.length) return; for (const q of this.pay) if ((q.t -= dt) <= 0) UI.fare(q.c); this.pay = this.pay.filter(q => q.t > 0); },
+  stop(v) { this.pay = []; Marks.clear('bus'); if (Game.save.wp && Game.save.wp.bus) Game.save.wp = null; UI.show('cab', false); UI._cab = ''; }
 };
 /* where buses wait to be driven: the real terminals and loops */
 const LAYOVER = [['69th Street', 39.9617, -75.2585], ['Frankford', 40.0232, -75.0780], ['Olney', 40.0390, -75.1445], ['Wissahickon', 40.0148, -75.2070], ['South Philadelphia', 39.9090, -75.1725], ['Bryn Mawr', 40.0208, -75.3168], ['Norristown', 40.1128, -75.3440], ['Market Street', 39.9528, -75.1660], ['Chestnut Hill', 40.0762, -75.2080], ['University City', 39.9540, -75.1960], ['Girard', 39.9705, -75.1430]];

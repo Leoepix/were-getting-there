@@ -22,7 +22,7 @@ node server/server.js --local
 
 Use **PLAY.bat** or the Node command above from an unzipped game or a clean checkout of `main`. The host checks GitHub’s `main` branch shortly after launch and every five minutes while visible. Choose **Later** to skip that revision until the next launch. **Check for updates** on the right of the title menu installs a new build immediately if available. In Pause → Settings you can check and confirm before installing.
 
-**Private repository** — On the computer running the game, install [GitHub CLI](https://cli.github.com/) and run `gh auth login --hostname github.com` once. Choose browser sign-in with an account that can read this repository. Restart the game after installing the CLI. The local server uses `gh api` for private updates. Sign-in stays with GitHub CLI. Neither Git nor a browser extension is required. Older desktop builds need a one-time download of a version with this server support.
+The repository is public, so updates need no Git, GitHub CLI or account. Older desktop builds that ask for GitHub CLI need one more download from the releases page.
 
 Use the same browser profile, hostname and port to keep your local save. An in-game update verifies the existing `wgt` save before downloading and automatically continues after reload. Street positions and facing are saved. On board, you return to a nearby stop. Active fights and other temporary encounters reset. Completed bosses, money and rewards remain saved. No save data goes to GitHub.
 
