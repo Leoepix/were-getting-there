@@ -81,3 +81,24 @@ test('flush facade panels face outward and preserve the illuminated window',()=>
   detail(tile,g,false);
   assert.equal(panels.length,1);
 });
+
+test('evicting a parent tile releases even parked groups that never updated',()=>{
+  const life=js('life'),util=js('util');
+  class Group {
+    constructor(){this.children=[];this.userData={}}
+    add(o){o.parent=this;this.children.push(o)}
+    traverse(visit){visit(this);for(const child of this.children)child.traverse(visit)}
+  }
+  const {Parked,disposeTree}=vm.runInNewContext(
+    life.slice(life.indexOf('const Parked ='),life.indexOf('const housePaint'))+
+    util.slice(util.indexOf('function disposeTree'),util.indexOf('/* ---------- canvas textures'))+
+    ';({Parked,disposeTree})',{T3:{Group},parkedBatch:()=>new Group()});
+  const tile=new Group(),other=Parked.group([[20,40]]);
+  tile.add(Parked.group([[0,0],[12,4]]));
+  assert.equal(Parked.all.size,2);
+  disposeTree(tile);
+  assert.equal(Parked.all.size,1);
+  assert.ok(Parked.all.has(other));
+  disposeTree(other);
+  assert.equal(Parked.all.size,0);
+});

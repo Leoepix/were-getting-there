@@ -17,7 +17,7 @@ const Town = {
   WALL: { church: ['#8d8170', '#9a8f7c', '#a08f78', '#7f6a58'], firehouse: ['#8f3f2e', '#9c4a36'], school: ['#a56a4c', '#b08a62', '#96543e'], gas: ['#e6e2d6', '#d8dcdc'], strip: ['#d8ccb4', '#b98f70', '#c9c4b6'], deck: ['#b7b1a4', '#a8a59c'], loft: ['#8f4a36', '#7c4030', '#a05c42'] },
   /* what stands on a lot instead of a plain block, if anything. It has to fit between the pavement and the back of the lot, and clear of every street and neighbour */
   pick(L, r) {
-    if (L.k === "infill") return null;
+    if (L.k === "infill" || L.k === "wing") return null;
     const h = hash2(L.x * 1.7 | 0, L.z * 2.3 | 0), h2 = hash2(L.z | 0, L.x | 0);
     if (L.landUse && !L.church) {
       // Verified large lots may use the existing detailed shopping-centre or

@@ -187,6 +187,9 @@ const Wreck = {
   /* drop every triangle that lies wholly inside a box */
   cut(G, n) {
     const R = Math.hypot(n.w, n.d) + n.f + 1; G.traverse(m => {
+      if(n.k==='lot' && m.isGroup && m.full?.isInstancedMesh){
+        m.visible=false; m.damaged=true; m.full.visible=true;
+      }
       /* city blocks are one instanced box each: take that one out */
       if (m.isInstancedMesh) { if (n.k !== 'lot' || !m.geometry.attributes.aDim) return; const M = m.instanceMatrix.array; let ch = 0; for (let i = 0; i < m.count; i++) { const x = M[i * 16 + 12] + m.matrixWorld.elements[12] - n.x, z = M[i * 16 + 14] + m.matrixWorld.elements[14] - n.z; if (Math.abs(x * n.c - z * n.s) < n.w && Math.abs(x * n.s + z * n.c) < n.d) { m.setMatrixAt(i, NOCAR); ch = 1; } } if (ch) m.instanceMatrix.needsUpdate = true; return; }
       if (!m.isMesh || !m.geometry.attributes.position) return; const g = m.geometry, p = g.attributes.position, A = p.array, ix = g.index, I = ix ? ix.array : null, e = m.matrixWorld.elements, ox = e[12], oy = e[13], oz = e[14], N = I ? I.length : p.count, ins = i => { const x = A[i * 3] + ox - n.x, z = A[i * 3 + 2] + oz - n.z; if (x > R || x < -R || z > R || z < -R) return false; const u = x * n.c - z * n.s, v = x * n.s + z * n.c; return Math.abs(u) <= n.w && v >= -n.d && v <= n.d + n.f; }; let ch = 0;

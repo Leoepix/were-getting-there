@@ -368,7 +368,7 @@ function noPark(x, z) {
   if (a) for (const p of a) if (Math.abs(p.x - x) < p.r && Math.abs(p.z - z) < p.r) return true;
   return false;
 }
-function layer0(T,eye) { // seen from afar: buildings and asphalt
+function layer0(T) { // seen from afar: buildings and asphalt
   const G = new T3.Group(), b = new Batch(), g = duo(), br = new GB(); groundTile(T, G); Greenways.draw(G,T);
   // Where a former detached lot has a setback, replace its front lawn with
   // a paved commercial apron; it remains inside the existing parcel frontage.
@@ -383,6 +383,8 @@ function layer0(T,eye) { // seen from afar: buildings and asphalt
   // Submit the opaque walls before street furniture. Within a new batch
   // sort once from its entry point so hidden walls fail early depth tests.
   // Damage looks up matrices by position and can still hide individual lots.
+  const eye=T.entry;
+  const blocks=District.blocks(T,b.b);
   if (eye && b.b.length>1) {
     const distance=q=>(q[0]-eye.x)**2+(q[2]-eye.z)**2;
     b.b.sort((a,b)=>distance(a)-distance(b));
@@ -390,6 +392,10 @@ function layer0(T,eye) { // seen from afar: buildings and asphalt
   b.build(G);
   const shell=G.children.find(m=>m.isInstancedMesh && m.geometry.attributes.aDim);
   if(shell) shell.renderOrder=-1;
+  if(blocks && shell){
+    T.shell=shell;T.blocks=blocks;blocks.full=shell;G.add(blocks);
+    District.lod(T,T.d);
+  }
   for (const [ri, s0, s1] of T.run) { const r = ROADS[ri]; if (r.bfb) continue; roadStrip(g, r, s0 - .3, s1 + .3, -r.w, r.w, .05, r.c === 0 ? '#3d3e42' : r.c === 5 ? '#37373b' : '#323338'); if (r.c && !r.xt) for (const e of [0, 1]) if (e ? s1 >= r.len : s0 <= 0) roadCap(g, r, e, r.w, .05, r.c === 5 ? '#37373b' : '#323338'); if (r.c === 0) hwWorks(br, r, s0, s1); else { if (r.K) roadWorks(br, r, s0, s1); overBridge(br, r, s0, s1); } }
   T.h0 = housesMesh(T.lots, 0); T.t0 = treesMesh(T.trees, 2); for (const m of [T.h0, T.t0]) if (m) G.add(m); flatMesh(G, g, FLAT.b, FLAT.db, 3); if (br.p.length) G.add(br.mesh()); return G;
 }
@@ -491,7 +497,7 @@ function layer2(T) { T.col2 = []; const hyd = new Merge(); // up-close Philadelp
     if(L.nm) Qn.add(x,L.y+3.16,z,L.ry,w,.54,nk++);
     else Qd.add(x,L.y+3.16,z,L.ry,w,.54,L.q%32);
   }
-  for (const L of T.lots) { if (L.k === "infill") continue; const c = Math.cos(L.ry), s = Math.sin(L.ry), f = L.d / 2, at = (u, v, y = 0) => V3(L.x + c * u + s * v, y + L.y, L.z - s * u + c * v), bx = (u, v, y, w, h, d, col, o) => { const p = at(u, v), dn = y ? 0 : .5; g.bx(p.x, p.y + y - dn, p.z, w, h + dn, d, col, { ry: L.ry, ...o }); }, R = new RNG((L.q || L.s * 7) + 3); if (L.k === 'house') { bx(R.r(-2, 2), f + 2, 0, .9, .06, 3, '#a9a498'); continue; } if (L.k === 'civic') continue; if (L.k === 'big') { if(L.landUse && L.st===1) { const n=Math.max(1,Math.floor(L.w/5.4)), ww=L.w/n; for(let j=0;j<n;j++){const u=(j-(n-1)/2)*ww,w=Math.min(4.7,ww-.3),p=at(u,f+.07,3.05); if(j===0&&L.nm) Qn.add(...p.toArray(),L.ry,w,.82,nk++); else Qd.add(...p.toArray(),L.ry,w,.82,(L.shop+j*7)%32); const a=at(u,f+.48,2.63); g.box(a.x,a.y,a.z,w,.12,.9,['#415666','#78634e','#465c51','#743d32'][(L.shop+j)%4],{ry:L.ry});} continue; } if(L.landUse) continue; if (R.chance(.5)) bx(R.r(-6, 6), f + .6, 3.1, 4.6, .14, 1.3, R.pick(['#8d2f28', '#1f4a6e', '#2f5d46', '#33383f'])); for (let i = 0; i < 2; i++) bx(R.r(-9, 9), f + 1.7, 0, .7, .55, .7, '#6d675c'); continue; }
+  for (const L of T.lots) { if (L.k === "infill" || L.k === "wing") continue; const c = Math.cos(L.ry), s = Math.sin(L.ry), f = L.d / 2, at = (u, v, y = 0) => V3(L.x + c * u + s * v, y + L.y, L.z - s * u + c * v), bx = (u, v, y, w, h, d, col, o) => { const p = at(u, v), dn = y ? 0 : .5; g.bx(p.x, p.y + y - dn, p.z, w, h + dn, d, col, { ry: L.ry, ...o }); }, R = new RNG((L.q || L.s * 7) + 3); if (L.k === 'house') { bx(R.r(-2, 2), f + 2, 0, .9, .06, 3, '#a9a498'); continue; } if (L.k === 'civic') continue; if (L.k === 'big') { if(L.landUse && L.st===1) { const n=Math.max(1,Math.floor(L.w/5.4)), ww=L.w/n; for(let j=0;j<n;j++){const u=(j-(n-1)/2)*ww,w=Math.min(4.7,ww-.3),p=at(u,f+.07,3.05); if(j===0&&L.nm) Qn.add(...p.toArray(),L.ry,w,.82,nk++); else Qd.add(...p.toArray(),L.ry,w,.82,(L.shop+j*7)%32); const a=at(u,f+.48,2.63); g.box(a.x,a.y,a.z,w,.12,.9,['#415666','#78634e','#465c51','#743d32'][(L.shop+j)%4],{ry:L.ry});} continue; } if(L.landUse) continue; if (R.chance(.5)) bx(R.r(-6, 6), f + .6, 3.1, 4.6, .14, 1.3, R.pick(['#8d2f28', '#1f4a6e', '#2f5d46', '#33383f'])); for (let i = 0; i < 2; i++) bx(R.r(-9, 9), f + 1.7, 0, .7, .55, .7, '#6d675c'); continue; }
     const du = -1.35; if (L.st === 1) { L.nm ? Qn.add(...at(0, f + .07, 2.95).toArray(), L.ry, 4.7, .82, nk++) : Qd.add(...at(0, f + .07, 2.95).toArray(), L.ry, 4.7, .82, L.shop); if (R.chance(.55)) { const p = at(0, f + .6); g.box(p.x, p.y + 2.5, p.z, 4.8, .08, 1.3, R.pick(['#a3222a', '#1f5b45', '#24508a', '#d6a02a', '#33363c']), { ry: L.ry, rx: .32 }); } if (R.chance(.3)) { bx(1.2, f + .7, 0, 1.6, .7, .8, '#8a6a42'); for (let i = 0; i < 6; i++) { const p = at(.6 + (i % 3) * .55, f + .5 + (i > 2 ? .35 : 0), .8); g.sph(p.x, p.y, p.z, .17, R.pick(['#e0392c', '#f2b632', '#6db04a', '#e88a34'])); } } }
     else if (L.por) { bx(0, f + 1.1, 0, L.w - .2, .5, 2.1, '#8d877c'); bx(0, f + 1.15, 2.95, L.w - .1, .22, 2.4, R.pick(['#5a4a40', '#6b7270', '#7a3b30'])); for (const u of [-L.w / 2 + .3, L.w / 2 - .3]) bx(u, f + 2.05, .5, .2, 2.5, .2, '#ece6d8'); for (let u = -L.w / 2 + .5; u < L.w / 2 - .4; u += .4) if (Math.abs(u - du) > .7) bx(u, f + 2.05, .5, .06, .75, .06, '#ece6d8'); bx(0, f + 2.05, 1.22, L.w - .5, .07, .1, '#ece6d8'); bx(du, f + 2.5, 0, 1.2, .26, .7, '#a59d90'); if (R.chance(.5)) bx(1, f + 1.2, .5, .6, .8, .6, R.pick(['#a5322a', '#2f5d86', '#e8e2d2'])); }
     else { const mar = L.H.k === 'south' || L.H.k === 'old'; for (let i = 0; i < 3; i++) bx(du, f + .25 + (2 - i) * .27, 0, 1.15, .17 * (i + 1), .28 * 1, mar ? '#e9e5dc' : '#a59d90'); for (const e of [-.55, .55]) { const p = at(du + e, f + .95), q = at(du + e, f + .1); if (R.chance(.7)) g.rod(V3(p.x, p.y + .85, p.z), V3(q.x, q.y + 1.35, q.z), .025, '#1d1f22'); } if (L.H.k === 'south' && R.chance(.35)) { const p = at(du, f + .5); g.box(p.x, p.y + 2.5, p.z, 1.5, .07, 1, R.pick(['#e8e4d8', '#2f6b4a', '#a3222a']), { ry: L.ry, rx: .3 }); } }
@@ -531,6 +537,7 @@ function streamTiles(pos, all, budget) {
       if (!T) jobs.push([d, 0, i, j, k]);
       else {
         T.d = d;
+        if(T.blocks)District.lod(T,d);
         if (!T.g1 && d < D.g1) jobs.push([d + .2, 1, T]);
         if (!T.g2 && d < D.g2) jobs.push([d + .4, 2, T]);
       }
@@ -543,7 +550,7 @@ function streamTiles(pos, all, budget) {
     c++;
     if (q[1] === 0) {
       const T = planTile(q[2], q[3]);
-      T.d = q[0]; T.g0 = addTileLayer(layer0(T,pos)); Tiles.set(q[4], T);
+      T.d = q[0]; T.entry=pos; T.g0 = addTileLayer(layer0(T)); T.entry=null; Tiles.set(q[4], T);
       if (all) {
         if (T.d < D.g1) T.g1 = addTileLayer(layer1(T));
         if (T.d < D.g2) T.g2 = addTileLayer(layer2(T));

@@ -4,7 +4,7 @@ let buildings=0,checks=0,lines=0;
 for(const key of Object.keys(DISTRICTS.tiles)) {
   const i=Math.round(+key/4096),j=key-4096*i;
   const t=Tiles.get(+key)||planTile(i,j);
-  for(const l of t.lots) if(l.k==='infill') {
+  for(const l of t.lots) if(l.k==='infill'||l.k==='wing') {
     buildings++;
     const r=Math.hypot(l.w,l.d)/2+1.6;
     const box={...l,c:Math.cos(l.ry),s:Math.sin(l.ry)};

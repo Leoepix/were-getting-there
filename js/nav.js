@@ -32,6 +32,7 @@ const Mini2 = {
     g.save(); g.clearRect(0, 0, S, S); g.beginPath(); g.arc(R, R, R - 3, 0, TAU); g.clip();
     g.translate(R, R); g.rotate(yaw); g.imageSmoothingEnabled = true;
     g.drawImage(this.layer, (bg.x - p.x) * k - bg.half, (bg.z - p.z) * k - bg.half);
+    g.scale(k,k); g.translate(-p.x,-p.z); StreetGPS.draw(g,k);
     g.restore();
     const c = Math.cos(yaw), s = Math.sin(yaw), put = (x, z, f, edge) => {
       let dx = (x - p.x) * k, dz = (z - p.z) * k;

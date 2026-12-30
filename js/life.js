@@ -34,7 +34,11 @@ const Parked = {
   C: 26, IN: 34, OUT: 42, all: new Set(), t: 0,
   group(cars) {
     const G = new T3.Group(), K = new Map(); for (const c of cars) { const k = Math.floor(c[0] / this.C) + ',' + Math.floor(c[1] / this.C); if (!K.has(k)) K.set(k, []); K.get(k).push(c); }
-    G.userData.cells = [...K.values()].map(a => { const m = parkedBatch(a, 'car_', 1); G.add(m); return { a, m, f: null, x: a.reduce((s, c) => s + c[0], 0) / a.length, z: a.reduce((s, c) => s + c[1], 0) / a.length }; }); this.all.add(G); return G;
+    G.userData.cells = [...K.values()].map(a => { const m = parkedBatch(a, 'car_', 1); G.add(m); return { a, m, f: null, x: a.reduce((s, c) => s + c[0], 0) / a.length, z: a.reduce((s, c) => s + c[1], 0) / a.length }; });
+    // Disposing a whole detail layer detaches only the parent. Release
+    // this group during the disposal traversal even if it never ticked.
+    G.releaseParking=()=>this.all.delete(G);
+    this.all.add(G); return G;
   },
   update(dt, P) {
     if ((this.t -= dt) > 0) return; this.t = .15; let built = 0;
