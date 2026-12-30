@@ -9,11 +9,14 @@ Every line inside the city, on its mapped track: B1, B2, B3, thirteen Regional R
 - `map/rails.bin` and `map/phases.json` are generated. Never edit them by hand.
 
 ## Rebuild
-From `raw/rebuild`, with a scratch folder outside the repository: `services.py` (routes over the track graph), `railnet.py` (heights), `railpack.py` (geometry, stations, clearances), then `node phases.cjs` (departures that never meet). `platform_survey.py` remeasures platforms in the laser scan. `stationfacts.py` holds what is known about each station.
+From `raw/rebuild`, with a scratch folder outside the repository: `services.py` (routes over the track graph), `railnet.py` (heights), `railpack.py` (geometry, stations, clearances), `stationfix.py`, then `node phases.cjs` (departures that never meet) and `node fast.cjs` (the test timetable). `platform_survey.py` remeasures platforms in the laser scan. `stationfacts.py` holds what is known about each station.
 
 Rules that were learned the hard way:
 - A line that crosses itself must only be matched to the part of its path that heads the same way.
 - Two tracks beside each other: trains keep right. PATCO's two bridge tracks run 35 m apart, one on each side of the roadway.
+- A track keeps one direction in `services.py` wherever a second track exists. Under Broad Street, trains keep right on all two or four tracks. Franklin Square has a platform for each direction, on two tracks about 75 m apart.
+- Estimates, not surveyed: the subway's height at North Philadelphia (5.5 m or more below the railroad's rails), PATCO's north bridge track (given the south track's height, as the scan saw the ground beside the deck), and passing Regional Rail tracks mapped less than 3.72 m apart, which are moved out to that. The switches at the south end of Walnut-Locust are drawn just past the platforms, not beside them as mapped (`MOVED` in `railgraph.py`). Carpenter keeps 3.46 m between tracks, because its station house stands at the platform's edge. Switches and 30th Street's yard keep the mapped spacing.
+- The Fox Chase end is single track with a short passing place between Lawndale and Cheltenham. Trains can only meet there, so `phases.cjs` lets the train back from Fox Chase wait at 30th Street (the fourth number in `phases.json`). The waits are ours, not SEPTA's.
 - Any wall goes through `Station.clear`, which leaves room for trains. Heights of open-air exits come from `World.ground`, the land as the game digs it.
 
 ## Checks (serve the repository on 8172)

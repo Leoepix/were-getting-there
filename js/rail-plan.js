@@ -17,8 +17,8 @@ const RailPlan=(()=>{
   let i=find(p.S,s);while(i<p.n-2&&p.S[i+1]-p.S[i]<1e-6)i++;const f=(s-p.S[i])/Math.max(1e-6,p.S[i+1]-p.S[i]);
   o[0]=p.X[i]+(p.X[i+1]-p.X[i])*f;o[1]=p.Y[i]+(p.Y[i+1]-p.Y[i])*Math.min(1,Math.max(0,f));o[2]=p.Z[i]+(p.Z[i+1]-p.Z[i])*f;return o
  }
- /** pad: extra seconds waited at the far end and at the start of the round trip. quick: short stops, for the test timetable. */
- function plan(sv,[far=0,near=0]=[0,0],quick=false){
+ /** pad: extra seconds waited at the far end, at the start of the round trip, and at 30th Street on the way back. quick: short stops, for the test timetable. */
+ function plan(sv,[far=0,near=0,mid=0]=[0,0],quick=false){
   const DW=quick?QUICK:DWELL,turn=quick?6:20;
   const art=sv.art,mode=art==='P'?'P':sv.mode,half=sv.cars*PITCH[art]/2,runs=sv.runs.map(r=>path(r.p)),two=runs.length>1,ring=sv.ends[0]==='ring';
   if(ring)runs[0].ring=true;
@@ -54,7 +54,7 @@ const RailPlan=(()=>{
    if(r===0&&(sBeg==='turn'))put(turn+near,r,s,0,0);
    st.forEach((q,i)=>{
     leg(q.s,0);v=0;stops.push(q);q.t=t;
-    q.dt=(q.id<0?DW.T-(/&/.test(q.name)?1.5:0):DW[mode]*(mode==='R'&&/Suburban|Jefferson|30th|Temple/.test(q.name)?1.35:mode==='T'?1.9:1))+(ring&&!i&&r===0?(quick?8:30)+near:0);
+    q.dt=(q.id<0?DW.T-(/&/.test(q.name)?1.5:0):DW[mode]*(mode==='R'&&/Suburban|Jefferson|30th|Temple/.test(q.name)?1.35:mode==='T'?1.9:1))+(ring&&!i&&r===0?(quick?8:30)+near:0)+(r===1&&/30th/.test(q.name)?mid:0);
     put(q.dt,r,s,0,0,stops.length-1)
    });
    leg(hi,sEnd==='off'?V[mode]:0);if(sEnd!=='off')v=0;

@@ -9,7 +9,7 @@ const Trains=(()=>{
  async function load(){
   const r=await fetch('map/phases.json'),ph=r.ok?await r.json():{},f=FAST&&await fetch('map/fast.json'),quick=f&&f.ok?await f.json():null;
   plans=Rails.data.services.map(sv=>{
-   const [p=0,far=0,near=0]=ph[sv.id]||[],t=quick?.lines[sv.id],s=t&&RailPlan.plan(sv,[0,0],true),fast=s&&Math.abs(s.cycle-t[1])<.1&&t[2].every(m=>m.length===s.stops.length+1),q=fast?s:RailPlan.plan(sv,[far,near]);
+   const [p=0,far=0,near=0,mid=0]=ph[sv.id]||[],t=quick?.lines[sv.id],s=t&&RailPlan.plan(sv,[0,0],true),fast=s&&Math.abs(s.cycle-t[1])<.1&&t[2].every(m=>m.length===s.stops.length+1),q=fast?s:RailPlan.plan(sv,[far,near,mid]);
    // map/fast.json was made for other tracks: this line keeps its real timetable.
    if(quick&&!fast)console.warn('No test timetable for',sv.id,'- run raw/rebuild/fast.cjs');
    q.phase=fast?t[0]:p;q.fast=fast?{every:quick.every,period:quick.period,on:t[2],ends:RailPlan.pieces(q)}:null;q.trains=Math.max(1,Math.round(q.cycle/q.head));q.step=q.cycle/q.trains;

@@ -9,7 +9,7 @@ const FAST=process.argv[2]==='fast',ph=read('phases.json'),F=FAST&&read('fast.js
 const CAR={B:[20.6,3.05,7.2],P:[20.68,3.09,7.1],R:[25.9,3.2,9.1],T:[15.24,2.59,4],G:[14.17,2.54,3.5]};
 const Q=D.services.map(sv=>{
  if(FAST){const f=F.lines[sv.id],q=R.plan(sv,[0,0],true);return Object.assign(q,{phase:f[0],on:f[2],ends:R.pieces(q)})}
- const [p=0,far=0,near=0]=ph[sv.id]||[],q=R.plan(sv,[far,near]);q.phase=p;q.trains=Math.max(1,Math.round(q.cycle/q.head));q.step=q.cycle/q.trains;return q});
+ const [p=0,far=0,near=0,mid=0]=ph[sv.id]||[],q=R.plan(sv,[far,near,mid]);q.phase=p;q.trains=Math.max(1,Math.round(q.cycle/q.head));q.step=q.cycle/q.trains;return q});
 function* trains(q,t){
  if(!FAST){for(let k=0;k<q.trains;k++){const o=R.state(q,t-q.phase-k*q.step);if(o)yield[k,o]}return}
  for(let j=0;j<q.on.length;j++)for(let u=(((t-q.phase-j*F.every)%F.period)+F.period)%F.period,g=0;u<q.cycle;u+=F.period,g++){

@@ -1,6 +1,7 @@
 /* Pick departure times and waits at the ends of each line so that no two
    trains want the same piece of track at once. Writes map/phases.json:
-   {service:[phase, wait at the far end, wait at the start]} in seconds.
+   {service:[phase, wait at the far end, wait at the start, wait at 30th Street
+   on the way back]} in seconds.
      node raw/rebuild/phases.cjs                                            */
 const fs=require('fs'),path=require('path'),z=require('zlib'),root=path.join(__dirname,'../..');
 const R=require(path.join(root,'js/rail-plan.js')),D=JSON.parse(z.inflateRawSync(fs.readFileSync(path.join(root,'map/rails.bin'))));
@@ -15,13 +16,15 @@ function times(q){
 }
 function samples(q){
  const when=times(q),out=[];
- q.runs.forEach((p,r)=>{for(let s=G/2;s<p.L;s+=G){const [x,y,w]=R.at(p,s),[u,,v]=R.at(p,s+.5),pad=(q.mode==='T'?8:q.mode==='R'?14:12);
+ q.runs.forEach((p,r)=>{for(let s=G/2;s<p.L;s+=G){const [x,y,w]=R.at(p,s),[u,,v]=R.at(p,s+.5),pad=(q.mode==='T'?8:12);
   const a=when(r,s-q.half-2,true),b=when(r,s+q.half+2,false);out.push({x,y,z:w,a:a-pad,b:b+pad,r,s,tx:(u-x)*2,tz:(v-w)*2})}});return out
 }
 const key=(x,z)=>Math.floor(x/8)*100003+Math.floor(z/8);
 function hash(S){const m=new Map();for(const q of S)for(const [dx,dz] of [[0,0]]){const k=key(q.x+dx,q.z+dz);if(!m.has(k))m.set(k,[]);m.get(k).push(q)}return m}
 function* pairs(A,H){for(const p of A)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const q of H.get(key(p.x+i*8,p.z+j*8))||[]){
- if(Math.abs(p.y-q.y)>2.2)continue;const dx=q.x-p.x,dz=q.z-p.z;if(Math.abs(dx*p.tx+dz*p.tz)<=G/2+.2&&Math.abs(dx*p.tz-dz*p.tx)<1.25)yield[p,q]}}
+ if(Math.abs(p.y-q.y)>2.2)continue;const dx=q.x-p.x,dz=q.z-p.z;const c=Math.abs(p.tx*q.tx+p.tz*q.tz);
+ // On one track, or where two tracks cross.
+ if(c>.97?Math.abs(dx*p.tx+dz*p.tz)<=G/2+.2&&Math.abs(dx*p.tz-dz*p.tx)<1.25:Math.hypot(dx,dz)<7)yield[p,q]}}
 // Forbidden differences phase(B)-phase(A), as time is t = clock - phase.
 function forbid(A,B,h,same){const bad=new Uint16Array(h);
  for(const [p,q] of pairs(A,B)){if(same&&p.r===q.r&&Math.abs(p.s-q.s)<80)continue;const lo=Math.ceil(p.a-q.b),hi=Math.floor(p.b-q.a);if(hi-lo>=h){bad.fill(999);continue}for(let d=lo;d<=hi;d++)if(!same||d%same)bad[((d%h)+h)%h]++}
@@ -29,10 +32,11 @@ function forbid(A,B,h,same){const bad=new Uint16Array(h);
 const Q=[],pads={};
 for(const sv of D.services){
  let best=null;const two=sv.runs.length>1;
- const base=R.plan(sv).cycle,trains=Math.ceil((base-18)/sv.head),room=trains*sv.head-base;
+ const base=R.plan(sv).cycle,trains=Math.ceil((base-18)/sv.head),slack=trains*sv.head-base;
+ // A long wait at one end of the Fox Chase line would hold its single track, so part of it is spent at 30th Street.
  // Shared single track in both directions: the wait at the far end decides where trains meet.
- for(let extra=0;extra<2&&!(best&&best.c===0);extra++)for(let f=0;f<=Math.max(0,room+extra*sv.head);f+=two?15:1e9){
-  const pad=[Math.min(f,room+extra*sv.head),0];pad[1]=room+extra*sv.head-pad[0];if(!two){pad[1]=pad[0]+pad[1];pad[0]=0}
+ for(const mid of sv.id==='CHW-FOX'?[0,120,180]:[0])for(let extra=0;extra<2&&!(best&&best.c===0);extra++)for(const step of two?[15,3]:[1e9])for(let f=0;f<=Math.max(0,slack-mid+extra*sv.head)&&!(best&&best.c===0);f+=step){
+  const pad=[Math.min(f,slack-mid+extra*sv.head),0];pad[1]=slack-mid+extra*sv.head-pad[0];if(mid)pad[2]=mid;if(!two){pad[1]=pad[0]+pad[1];pad[0]=0}
   const q=R.plan(sv,pad),S=samples(q),c=two||sv.id==='B3'?forbid(S,hash(S),sv.head,Math.round(q.cycle))[0]:0;
   if(!best||c<best.c)best={c,pad,q,S};if(c===0)break
  }

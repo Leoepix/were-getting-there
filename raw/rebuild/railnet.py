@@ -33,6 +33,32 @@ def smooth(n,P,obs,w,ell,use):
  A,V,B,l,m=[np.array(c) for c in zip(*P)];ok=use[A]&use[V]&use[B];A,V,B=A[ok],V[ok],B[ok];l=np.maximum(l[ok],.4);m=np.maximum(m[ok],.4);k=ell**2/np.sqrt((l+m)/2)
  r=np.arange(len(A));M=sp.csr_matrix((np.r_[k/l,-k/l-k/m,k/m],(np.r_[r,r,r],np.r_[A,V,B])),(len(A),n))
  D=sp.diags(np.where(use,w,1.));return [spsolve((M.T@M+D).tocsc(),np.where(use,w,1.)*np.nan_to_num(o)) for o in obs]
+def apart(g,p,out,use,least=3.72):
+ """How far to move each node sideways so that trains on tracks side by side clear each other.
+
+ The map draws some pairs closer than any railroad lays them: 12 feet between
+ centers is the least. Tracks that draw together at a switch are left alone."""
+ e=np.array([i for i in range(g.n) if use[g.a[i]] and use[g.b[i]] and g.len[i]>.3]);A,B=p[g.a[e]],p[g.b[e]];M=(A+B)/2;T=(B-A)/np.maximum(np.hypot(*(B-A).T),1e-6)[:,None];tree=cKDTree(M);n=len(p)
+ tan=np.zeros((n,2))
+ for k,i in enumerate(e):
+  for v in(g.a[i],g.b[i]):tan[v]+=T[k]*(1 if tan[v]@T[k]>=0 else -1)
+ tan/=np.maximum(np.hypot(*tan.T),1e-9)[:,None];gap=np.full((n,2),99.)
+ for v in np.unique(np.r_[g.a[e],g.b[e]]):
+  for k in tree.query_ball_point(p[v],8):
+   if abs(T[k]@tan[v])<.97 or v in(g.a[e[k]],g.b[e[k]]):continue
+   o=M[k]-p[v];al=o@tan[v];sd=o@np.array([-tan[v][1],tan[v][0]])
+   if abs(al)<4.6 and abs(sd)>.3:s=int(sd>0);gap[v,s]=min(gap[v,s],abs(sd))
+ # The tightest gap within 45 m along the track: small where a switch is near.
+ tight=gap.min(1);L=np.full(n,least)
+ L[np.hypot(*(p-[-2390,-10936]).T)<90]=3.46 # Carpenter: the station house stands at the platform's edge, so there is no more room.
+ for v in np.flatnonzero(tight<L):
+  seen={v:0.};h=[(0.,v)];w=tight[v]
+  while h:
+   c,u=heapq.heappop(h);w=min(w,tight[u])
+   for j,d in out[u]:
+    if c+d<45 and c+d<seen.get(j,1e9):seen[j]=c+d;heapq.heappush(h,(c+d,j))
+  f=np.clip((w-2.3)/.35,0,1)
+  if f:push=[max(0,L[v]-x)/2 for x in gap[v]];yield v,np.array([-tan[v][1],tan[v][0]])*(push[0]-push[1])*f
 def falls(out,U,rate=GRADE):
  """Lowest cone: no node higher than any neighbour allows at this grade."""
  y=U.copy();h=[(v,i) for i,v in enumerate(y) if np.isfinite(v)];heapq.heapify(h)
@@ -51,6 +77,10 @@ def main(scratch):
  for m,g in G.items():
   d=np.load(scratch/f'rails_{m}.npz');use=sh.contains_xy(C,g.p);under=np.zeros(len(g.p),bool);sky=np.zeros(len(g.p),bool)
   for i in range(g.n):(under if g.e[i][2]=='t' else sky)[[g.a[i],g.b[i]]]=True
+  if m=='S':
+   # Over the Ben Franklin Bridge the scan saw the ground beside the deck on the north track. An estimate: both tracks at the south one's height.
+   n_,s_=[np.unique([v for i in range(g.n) if g.e[i][6]==w and g.e[i][2]!='t' for v in(g.a[i],g.b[i]) if 1395<g.p[v,0]<3640]) for w in(1738,1739)]
+   j=cKDTree(g.p[s_]).query(g.p[n_])[1];d=dict(y=d['y'].copy(),w=d['w'].copy());d['y'][n_]=d['y'][s_][j];d['w'][n_]=d['w'][s_][j];print('PATCO north track takes the deck height at',len(n_),'nodes')
   net[m]=dict(use=use,under=under&~sky,mouth=under&sky,y=d['y'],w=np.minimum(d['w'],1),p=g.p.copy(),lev=np.zeros(len(g.p),int),name=np.zeros(len(g.p),int))
   for i in range(g.n):
    for v in(g.a[i],g.b[i]):
@@ -86,6 +116,11 @@ def main(scratch):
     h=np.array(h);c=np.hypot(*(Q[h][:,[0,2]]-g.p[i]).T);j=h[c.argmin()]
     ox[i]=Q[j,[0,2]];wx[i]*=30
    print('yard',len(k),'service nodes,',miss,'without a yard rail')
+  if m=='R':
+   for turn in range(3):
+    mv=list(apart(g,ox,out,N['use']&~inbox(g.p)));far=0
+    for v,d in mv:ox[v]=ox[v]+d;wx[v]=max(wx[v],3*l[v]);far=max(far,np.hypot(*d))
+    print('tracks set apart',len(mv),'nodes, most',round(float(far),2))
   shown=N['use']&(~N['under'])
   yy,=smooth(n,P,[y],wy,16,shown);xx,zz=smooth(n,P,[ox[:,0],ox[:,1]],wx,3.2,N['use'])
   N['p']=np.where(N['use'][:,None],np.column_stack([xx,zz]),g.p);N['y1']=yy;N['wy']=wy;print(m,'moved in plan p99',np.percentile(np.hypot(*(N['p']-g.p)[N['use']&~(inbox(g.p,60))].T),[50,99,100]).round(2))
@@ -114,7 +149,7 @@ def main(scratch):
    for name,where,_ in at:stations[q,name].append(np.unique(nodes[np.abs(L-where)<(28 if q=='T' else 66 if q=='S' else 100)]))
  done=[];rows=[]
  # PATCO stays under North 5th and 6th Streets and climbs onto the bridge from there, at the five percent it has.
- N=net['S'];x,z=N['p'].T;k=(x>1340)&(x<1425)&(z>-312)&(z<-272);N['y1'][k]=np.minimum(N['y1'][k],8.6+np.maximum(0,x[k]-1352)*.055)
+ N=net['S'];x,z=N['p'].T;k=(x>1340)&(x<1425)&((z>-312)&(z<-272)|(z>-352)&(z<-318));N['y1'][k]=np.minimum(N['y1'][k],8.6+np.maximum(0,x[k]-1352)*.055)
  for m in ORDER:
   q=mode[m];g,N=G[q],net[q];n=len(g.p);p=N['p'];x,z=p.T
   if q=='S':k=own==m
@@ -140,6 +175,12 @@ def main(scratch):
      else:U[u]=min(U[u],ETY[b]-PASS)
     elif m=='T' and c<17 and any(abs(3*np.flatnonzero(dark)[e]-s)<78 and isl and -1900<p[u][0]<-1600 for s,isl in elst):U[u]=min(U[u],ecy[e])   # 30th Street: one level, the El in the middle
     elif m=='T' and c<9.8 and any(abs(3*np.flatnonzero(dark)[e]-s)<58 and not isl for s,isl in elst):U[u]=min(U[u],ecy[e]-4.4)
+  if q=='S':
+   # Where the railroad lies in a cut or a short underpass the street above says nothing: the subway passes under the tracks.
+   R=net['R'];w=np.flatnonzero(R['use']&~R['k']);t=cKDTree(R['p'][w]);c=0
+   for u,hs in zip(idx,t.query_ball_point(p[idx],6)):
+    if hs and (h:=R['final'][w[hs]].min()-PASS)<U[u]:U[u]=h;c+=1
+   print(m,'under open railroad',c)
   if m=='T':
    # The railroad's shallow tunnels keep their surveyed height: the trolleys go beneath.
    R,gr=net['R'],G['R'];e=np.array([i for i in range(gr.n) if gr.e[i][2]=='t']);e=e[R['use'][gr.a[e]]&R['use'][gr.b[e]]];A,B=gr.a[e],gr.b[e]
