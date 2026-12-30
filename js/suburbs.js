@@ -7,7 +7,7 @@
 const Suburbs=(()=>{
  const has=new Set(),resident=new Map(),cache=new Map(),MODES=['motorway','trunk','motorway_link','trunk_link','primary_link','primary','secondary','tertiary','residential','service'];
  const WIDTH=[14,14,12,9,6.8,4.5],WALK=2,WATER=16,LAWN=17;
- let index={pages:[],uses:[]},names=[''];
+ let index={pages:[],uses:[]},names=[''],line;
  const off=typeof location!=='undefined'&&new URLSearchParams(location.search).has('nosuburbs');
  const unzip=async r=>new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
  async function load(){
@@ -43,7 +43,7 @@ const Suburbs=(()=>{
   for(let n=r.get();n--;){const c=r.get(),w=r.get()/10;page.lines.push(box({c,w,p:r.path(.25,ox,oz)}))}
   const tile=(i,j)=>{
    const id=tkey(i,j);
-   return page.tiles[id]??={b:[],s:[],c:[],a:[],rail:[],park:[],water:[],river:[],h:null,missing:0,pave:[],marks:{},transit:{bike:[],way:[],track:[],main:[],buried:[]},suburb:true,add:town.has((i&7)*8+(j&7))}
+   return page.tiles[id]??={b:[],s:[],c:[],a:[],rail:[],park:[],water:[],river:[],h:null,missing:0,pave:[],marks:{get line(){return lanes(page.tiles[id])}},transit:{bike:[],way:[],track:[],main:[],buried:[]},suburb:true,add:town.has((i&7)*8+(j&7))}
   };
   for(let i=0;i<8;i++)for(let j=0;j<8;j++){
    const t=tile(u*8+i,v*8+j);if(t.add)continue;
@@ -87,7 +87,6 @@ const Suburbs=(()=>{
    const i=Math.max(u*8,Math.min(u*8+7,Math.floor(X/rings[0].length/128))),j=Math.max(v*8,Math.min(v*8+7,Math.floor(Z/rings[0].length/128)));
    tile(i,j).b.push([h,rings,f,id])
   }
-  for(const id in page.tiles)lanes(page.tiles[id]);
   return page
  }
  function box(o){
@@ -115,8 +114,8 @@ const Suburbs=(()=>{
   for(const [key,run] of runs){const [i,j]=key.split('_').map(Number);give(i,j,run.p)}
  }
  /* Centre lines on the through streets, broken where another street meets them. */
- function lanes(t){
-  const line=t.marks.line=[];
+ function lanes(t,town=[]){
+  const line=[];Object.defineProperty(t.marks,'line',{value:line,writable:true,configurable:true,enumerable:true});
   for(const s of t.s){
    const [cls,p]=s;if(cls>3)continue;
    let cur=[],at=0;const end=()=>{if(cur.length>1&&Math.hypot(cur[0][0]-cur.at(-1)[0],cur[0][1]-cur.at(-1)[1])>5)line.push([s.one?0:1,at,cur]);cur=[]};let d=0;
@@ -124,10 +123,10 @@ const Suburbs=(()=>{
     const [a,b]=p[k-1],[c,e]=p[k],L=Math.hypot(c-a,e-b),n=Math.max(1,Math.ceil(L/3));
     for(let q=0;q<n;q++){
      const f=(q+.5)/n,x=a+(c-a)*f,z=b+(e-b)*f;let cut=false;
-     for(const o of t.s){
-      if(o===s||o[0]>4||o[1].length<2)continue;
+     for(const o of town.length?t.s.concat(town):t.s){
+      const theirs=town.includes(o);if(o===s||o[0]>4||o[1].length<2)continue;
       const u=o[1];for(let m=1;m<u.length&&!cut;m++){
-       const X=u[m][0]-u[m-1][0],Z=u[m][1]-u[m-1][1],l=X*X+Z*Z||1;if(((c-a)*X+(e-b)*Z)**2>.8*l*L*L)continue;
+       const X=u[m][0]-u[m-1][0],Z=u[m][1]-u[m-1][1],l=X*X+Z*Z||1;if(!theirs&&((c-a)*X+(e-b)*Z)**2>.8*l*L*L)continue;
        const g=Math.max(0,Math.min(1,((x-u[m-1][0])*X+(z-u[m-1][1])*Z)/l));cut=Math.hypot(u[m-1][0]+X*g-x,u[m-1][1]+Z*g-z)<WIDTH[o[0]]/2+2.5
       }
       if(cut)break
@@ -140,6 +139,7 @@ const Suburbs=(()=>{
    }
    end()
   }
+  return line
  }
  /* Tiles for Geography. Outside the city they are whole; on the line, only
     `add` records that merge() puts into the city's own tile. */
@@ -149,12 +149,13 @@ const Suburbs=(()=>{
   if(!r.ok)throw Error('Missing land page '+name);
   const p=decode(await unzip(r),u,v);resident.set(name,p);return p
  }
- function merge(p,own,uses){
+ function merge(p,own,uses,extra={}){
   for(let i=0;i<p.uses.length;i+=2)uses[p.uses[i]]=p.uses[i+1];
   for(const [id,t] of Object.entries(p.tiles)){
-   if(!t.add){own[id]=t;continue}
+   // a city deck can end in a tile the city has nothing else in
+   if(!t.add){if(extra[id]?.way?.length&&!t.lent){t.lent=true;t.transit.way.push(...extra[id].way)}own[id]=t;continue}
    const c=own[id];if(!c)continue;
-   c.b=c.b.concat(t.b);c.s=c.s.concat(t.s);
+   lanes(t,c.s);c.b=c.b.concat(t.b);c.s=c.s.concat(t.s);
    if(t.transit.way.length||t.transit.main.length){c.transit??={bike:[],way:[],track:[],main:[],buried:[]};c.transit.way=c.transit.way.concat(t.transit.way);c.transit.main=c.transit.main.concat(t.transit.main)}
    if(t.marks.line.length)c.marks={...c.marks,line:(c.marks?.line||[]).concat(t.marks.line)}
   }
@@ -169,6 +170,22 @@ const Suburbs=(()=>{
  function ground(i,j){
   const p=pageAt(i,j),k=tkey(i,j);if(!p||!p.tiles[k]||p.tiles[k].add)return null;
   if(cache.has(k))return cache.get(k);
+  const q=raster(p,i,j);cache.set(k,q);if(cache.size>180)cache.delete(cache.keys().next().value);return q
+ }
+ /* A city tile on the line: its survey stops there, so what lies outside comes
+    from here. Streets and sidewalks the survey did see stay. */
+ function beyond(i,j,own){
+  const p=pageAt(i,j);if(!p||!p.tiles[tkey(i,j)]?.add||!index.line)return;
+  const town=new Uint8Array(65536);area(town,{c:1,rings:line??=index.line.map(r=>{const o=[];for(let n=0;n<r.length;n+=2)o.push([r[n]/10,r[n+1]/10]);return o})},i*128,j*128);
+  if(!town.includes(0))return;
+  const q=raster(p,i,j);for(let n=0;n<65536;n++)if(!town[n]&&own[n]!==1&&own[n]!==WALK)own[n]=q[n]
+ }
+ /* Stretches of the city's highways past the line that a road runs under. */
+ function open(id,rows){
+  for(const n of index.open?.[id]||[])if(rows[n][7]!=='span')rows[n][7]='span';
+  return rows
+ }
+ function raster(p,i,j){
   const N=256,q=new Uint8Array(N*N),X=i*128,Z=j*128,ox=(i&7)*16,oz=(j&7)*16,C=p.cover;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
    // a slow wave bends the 8 m cells so no edge shows as stairs
@@ -180,7 +197,7 @@ const Suburbs=(()=>{
   for(const o of p.areas)if(touch(o))area(q,o,X,Z);
   for(const o of p.lines)if(o.c!==WATER&&touch(o))stroke(q,o,X,Z);
   for(const o of p.walks)if(touch(o))stroke(q,{...o,c:WALK},X,Z);
-  cache.set(k,q);if(cache.size>180)cache.delete(cache.keys().next().value);return q
+  return q
  }
  function area(q,{c,rings},X,Z){
   const xs=[];
@@ -205,5 +222,5 @@ const Suburbs=(()=>{
   const p=pageAt(Math.floor(x/128),Math.floor(z/128));if(!p)return false;
   return p.areas.some(o=>o.big&&o.box[0]<x&&o.box[2]>x&&o.box[1]<z&&o.box[3]>z&&inside(o.rings,x,z))
  }
- return {load,page,merge,drop,ground,wet,has:n=>has.has(n),covers:(i,j)=>has.has((i>>3)+'_'+(j>>3)),name:id=>names[+id.slice(1)]||'',resident,get index(){return index},get names(){return names}}
+ return {load,page,merge,drop,ground,beyond,open,wet,has:n=>has.has(n),covers:(i,j)=>has.has((i>>3)+'_'+(j>>3)),name:id=>names[+id.slice(1)]||'',resident,get index(){return index},get names(){return names}}
 })();

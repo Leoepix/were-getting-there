@@ -133,16 +133,18 @@ def write(k):
  raw=w.pack();(dest/f'{u}_{v}.bin').write_bytes(raw);return len(raw),len(B)
 def load():
  global G
- names,S,M,Y,near=prepare();c=pickle.load(open(WORK/'cover.pkl','rb'));P=pages();f=WORK/'buildings.pkl';build,uses=pickle.load(open(f,'rb')) if f.exists() else ([],[]);by=defaultdict(list)
+ names,S,M,Y,near=prepare();c=pickle.load(open(WORK/'cover.pkl','rb'));P=pages();f=WORK/'buildings.pkl';build,uses=pickle.load(open(f,'rb')) if f.exists() and not os.environ.get('NOBUILD') else ([],[]);by=defaultdict(list)
  if build:
   cx=sh.get_coordinates(sh.centroid(np.array([b[0] for b in build],dtype=object)))
   for i,(x,z) in enumerate(cx):by[int(x//1024),int(z//1024)].append(i)
  tree=lambda L:sh.STRtree([sh.LineString(p[:,:2]) for _,p in L]);G=dict(names=names,S=S,M=M,Y=Y,near=near,cover=c,ground=np.load(WORK/'ground.npy'),build=build,bpage=by,sT=tree(S),mT=tree(M),yT=tree(Y),areaT=sh.STRtree([a[0] for a in c['areas']]),lineT=sh.STRtree([a[0] for a in c['lines']]))
+ H=G['ground']
+ for a,b,q,r,w in pickle.load(open(WORK/'net.pkl','rb'))['pits']:H[a:b,q:r]=np.minimum(H[a:b,q:r],w)
  return P,uses
 def main():
  P,uses=load();dest.mkdir(exist_ok=True);city();want=[tuple(map(int,a.split('_'))) for a in sys.argv[1:]] or P
  with mp.get_context('fork').Pool(4) as pool:R=pool.map(write,want,chunksize=8)
- (dest/'index.json').write_text(json.dumps(dict(pages=P,uses=uses),separators=(',',':')))
+ (dest/'index.json').write_text(json.dumps(dict(pages=P,uses=uses,line=[np.rint(sh.get_coordinates(sh.simplify(q,.5))[:-1]*10).astype(int).ravel().tolist() for p in sh.get_parts(county()) for q in(p.exterior,*p.interiors)],open=json.load(open(WORK/'open.json'))),separators=(',',':')))
  c=zlib.compressobj(9,zlib.DEFLATED,-15);(dest/'names.bin').write_bytes(c.compress('\n'.join(G['names']).encode())+c.flush())
  print(len(want),'pages',sum(r[0] for r in R)/1e6,'MB',sum(r[1] for r in R),'buildings, largest',max(r[0] for r in R))
 if __name__=='__main__':main()

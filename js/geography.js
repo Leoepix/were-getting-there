@@ -43,7 +43,7 @@ const Geography=(()=>{
     else if(t.marks.bike)t.transit={bike:t.marks.bike,way:[],track:[],main:[],buried:[]}
    }
    for(const [id,t] of Object.entries(page)){t.river=water['+'+id]||[];t.water=(water[id]||[]).concat(t.river);if(typeof Parks!=='undefined')Parks.claim(id,t)}
-   if(past)Suburbs.merge(past,page,Survey.data.uses);
+   if(past)Suburbs.merge(past,page,Survey.data.uses,extra);
    Object.assign(Survey.data.tiles,page);resident.set(name,Object.keys(page))
   }).finally(()=>pending.delete(name)));
   await pending.get(name)

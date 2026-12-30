@@ -43,7 +43,7 @@ const Outer=(()=>{
   const asphalt=new T.Color('#48494c').toArray();
   for(const [i,j,id] of page.cells){
    // js/suburbs.js has the real land here. Only the city's bridges go on.
-   if(Suburbs.covers(i,j)){if(data.way[id])decks.push([i,j,data.way[id]]);continue}
+   if(Suburbs.covers(i,j)){if(data.way[id])decks.push([i,j,Suburbs.open(id,data.way[id])]);continue}
    const [h,cover]=data.cell[id],n=side(h),s=128/n;
    const p=(a,b)=>[i*128+a*s,h[a+(n+1)*b]/100,j*128+b*s];
    for(let b=0;b<n;b++)for(let a=0;a<n;a++){

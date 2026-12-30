@@ -109,6 +109,7 @@ const GroundCover=(()=>{
   }
   for(const h of touching(i*128,j*128))if(h.to)for(let n=0;n<q.length;n++)
    if((h.all||q[n]===LOT)&&within(h,i*128+((n&255)+.5)/2,j*128+((n>>8)+.5)/2))q[n]=h.to;
+  Suburbs.beyond(i,j,q);
   cells.set(k,q);if(cells.size>180)cells.delete(cells.keys().next().value);
   return q
  }
