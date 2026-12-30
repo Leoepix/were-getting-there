@@ -197,6 +197,16 @@ const Metro=(()=>{
   if(sides)for(let i=0;i<=8;i++){const s=lerp(q.a,q.b,i/8);for(const v of[q.v0,q.v1])post(g,s,v,stairY(q,s)-rail(s),.05,1,.05,steel)}
  }
  const stairY=(q,s)=>q.ya+(q.yb-q.ya)*clamp((s-q.a)/(q.b-q.a));
+ // Where the land lies lower than the bed, a wall carries the bed down to it.
+ // Beside a portal hood it also closes the slit up to land that lies higher.
+ function skirt(c,g,a,b,d,w,hood){
+  const h=q=>{const [x,,z]=at(q,d*(w(q)+.25)),y=Rebuild.sample(x,z);return y===null?0:y-rail(q)},foot=q=>Math.min(-.05,h(q)-.6),low=Math.min(foot(a),foot(b));
+  if(low>-.3&&!hood)return;
+  const top=q=>hood?clamp(h(q)+.08,.02,4.3):0;
+  sweep(g,a,b,q=>d*w(q),foot,q=>d*w(q),top,'#a5a299');
+  if(hood)sweep(g,a,b,q=>d*(w(q)-.24),top,q=>d*w(q),top,'#a5a299');
+  if(low<-1.1)wall(c,a,b,d*w(a),.12,Math.min(rail(a),rail(b))+low,Math.min(rail(a),rail(b))-.1,'el ramp')
+ }
  function buildOpen(c,a,b){
   const g=new GB();
   for(let s=a;s<b;s+=STEP){
@@ -219,6 +229,7 @@ const Metro=(()=>{
     sweep(g,s,e,q=>-w(q),0,w,0,'#6b645b');
     for(const d of[-1,1]){
      const top=q=>{const [x,,z]=at(q,d*(w(q)+.25));return Math.max(0,(Rebuild.surface(x,z)??rail(q))-rail(q))+.02};
+     skirt(c,g,s,e,d,w);
      const tall=top(s)>.7||top(e)>.7,h=tall?q=>top(q)+.95:top;
      sweep(g,s,e,q=>d*w(q),-.05,q=>d*w(q),h,tall?'#aaa69b':'#756e63');
      if(tall){
@@ -246,6 +257,7 @@ const Metro=(()=>{
    // The scan smears the bank into the mouth, so a slab roofs the first metres.
    sweep(g,Math.min(q+d*.35,q-d*LID),Math.max(q+d*.35,q-d*LID),-w-.3,top,w+.3,top,'#b9b5aa');
    for(const e of[-1,1])sweep(g,Math.min(q,q-d*LID),Math.max(q,q-d*LID),e*(w+.3),top-2.2,e*(w+.3),top,'#b5b1a6');
+   for(let o=0;o<LID+30;o+=STEP)for(const e of[-1,1])skirt(c,g,Math.min(q-d*o,q-d*(o+STEP)),Math.max(q-d*o,q-d*(o+STEP)),e,q=>half(q)+2.12,o<LID);
    for(const e of[-1,1])cross(g,q+d*.05,e*(half(q)+1.85),0,e*(w+.3),4.3,'#a29e93');
    const t=at(q,0),o=addCol(t[0],t[2],w,.2,turn(q),'el portal');o.y0=rail(q)+top-1.4;o.y1=rail(q)+top+.1;c.col.push(o)
   }
@@ -440,8 +452,9 @@ const Metro=(()=>{
  const holes=()=>holes.list??=(()=>{
   const out=[],quad=(a,b,v0,v1,y0,y1)=>{const p=[at(a,v0),at(b,v0),at(b,v1),at(a,v1)].map(q=>[q[0],q[2]]);out.push({p,y0,y1,x0:Math.min(...p.map(q=>q[0])),x1:Math.max(...p.map(q=>q[0])),z0:Math.min(...p.map(q=>q[1])),z1:Math.max(...p.map(q=>q[1]))})};
   for(const st of stations)for(const q of st.stairs)if(st.under&&q.street)quad(q.a,q.b,q.v0,q.v1,Math.min(q.g0,q.g1)-.6,Math.max(q.g0,q.g1)+.6);
-  for(let i=0;i<n-1;i+=2)if([i,i+1].some(k=>K[k]===1||poke.has(k))){const e=Math.min(n-1,i+2);let b=e;while(b>i&&!K[b])b--;const w=(HW[i]+HW[e])/2+2.1;quad(i*STEP,Math.max(b,i+1)*STEP,-w,w,Y[i]-6,Y[i]+7.5)}
-  for(const [q,d,LID] of[[portal[0],-1,lids[0]],[portal[1]+STEP,1,lids[1]]]){const w=half(q)+2.1;quad(Math.min(q,q-d*LID),Math.max(q,q-d*LID),-w,w,rail(q)-3,rail(q)+7)}
+  // Only land that stands in the way. Under a deck or a raised bed it stays.
+  for(let i=0;i<n-1;i+=2)if([i,i+1].some(k=>K[k]===1||poke.has(k))){const e=Math.min(n-1,i+2);let b=e;while(b>i&&!K[b])b--;const w=(HW[i]+HW[e])/2+2.1;quad(i*STEP,Math.max(b,i+1)*STEP,-w,w,Math.min(Y[i],Y[e])-(K[i]===2&&K[e]===2?1.5:.06),Y[i]+7.5)}
+  for(const [q,d,LID] of[[portal[0],-1,lids[0]],[portal[1]+STEP,1,lids[1]]])for(let o=0;o<LID;o+=STEP){const a=q-d*o,b=q-d*Math.min(LID,o+STEP),w=half(q)+2.1;quad(Math.min(a,b),Math.max(a,b),-w,w,Math.min(rail(a),rail(b))-.06,rail(q)+7)}
   return out
  })();
  // The city's footprints include the stations themselves, which are drawn here.
