@@ -61,3 +61,27 @@ python3 raw/trees/street.py SCRATCH       # about a minute, needs numpy, scipy, 
 
 **Decisions for the owner:** none open.
 <!-- end street trees -->
+
+<!-- city parks -->
+## The other city parks
+
+How it works and what is invented: [parks.md](parks.md), "The other parks".
+
+**Done and pushed (December 30, 2026).** Every City park but the Wissahickon and Rittenhouse Square: about 158,000 trees where the 2022 survey found them, 148 km of missing paths, 87 small footbridges, steps, walls, hedges, benches, lamps and 344 fountains. Swann Fountain in Logan Square is at its real size.
+
+**Files.** `js/city-parks.js`, `raw/parks/cityparks.py`, `raw/parks/grounds.cjs`, `map/parks/city`, `map/trees/park`.
+
+**Look at:** `?cam=-597,40,-560,0,-0.6` (Logan Square), `?cam=990,54,640,0.1,-0.5` (Washington Square), `?cam=2467,40,-3300,0,-0.45` (Norris Square), `?cam=-1690,4,5770,0.4,0` (FDR Park), `?cam=-7180,82,700,0.2,-0.45` (Cobbs Creek).
+
+**Checked by script.** All 87 footbridges walked end to end. The few that failed were left out by hand (list in `cityparks.py`). 30 paths walked: none blocked for good, but a bench or low wall brushes a few, for example at (6031, -12967) and (-424, -8669). Trunks at Washington Square, Clark Park and Cobbs Creek: 1 of 1,590 stands under a house edge.
+
+**Not checked:** Safari, a real graphics card, most parks by eye.
+
+**Left.**
+- Paths that run into a building outline: (6350, -12725), (-2570, -1973).
+- Creeks near the city line show two blues side by side, for example Cobbs Creek at (-7510, 75). That is the ground's water, older than this work.
+- Statues, playground equipment and fences are mapped but not drawn.
+- All fountains but Swann share one design.
+
+**For the owner to decide:** 315 fountains are invented, following "just add a fountain and some basic paths to each". Many stand in playgrounds and recreation centers. Say so if those should go; it is one line (`PLAIN` in `cityparks.py`).
+<!-- end city parks -->

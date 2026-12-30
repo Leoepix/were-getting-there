@@ -257,6 +257,11 @@ os.makedirs(os.path.join(MAP, 'trees', 'park'), exist_ok=True); os.makedirs(os.p
 def deflate(b): z = zlib.compressobj(9, zlib.DEFLATED, -15); return z.compress(b) + z.flush()
 total = C.Counter(); lost = C.Counter(); names = []; tnames = []
 paintt = sh.STRtree([g for *_, g in paint])
+f = os.path.join(SURVEY, 'inventory.json'); INV = None   # optional, from raw/trees/inventory.py
+if os.path.exists(f):
+    from scipy.spatial import cKDTree
+    src = open(os.path.join(HERE, '..', 'trees', 'street.py')).read(); GENUS = eval(src[src.index('{', src.index('GENUS =')):src.index('}', src.index('GENUS =')) + 1])
+    INV = np.array([[x, z, KINDS.index(GENUS.get(((n or '').split() or [''])[0].upper(), 'maple'))] for x, z, n, t in json.load(open(f))]); INVT = cKDTree(INV[:, :2]); INV = INV.astype(int)
 def trees(u, v):
     f = f'{SURVEY}/tops/{u}_{v}.npy'
     if not os.path.exists(f): lost['pages without survey'] += 1; return
@@ -283,7 +288,11 @@ def trees(u, v):
     lost['on roads, water, paths, buildings'] += int((~done).sum()); X, Z, h, r, w = X[done], Z[done], h[done], r[done], w[done]
     mix = list((plan.get(f'{u}_{v}') or {}).get('mix', {'maple': .5, 'oak': .3, 'linden': .2}).items()); s = rnd(X, Z)
     k = np.where(w > 0, pick(DEEP, s), pick(mix, s)); K = {n: i for i, n in enumerate(KINDS)}
-    k[(k == K['cherry']) & (h > 11)] = K['maple']; k[(k == K['pear']) & (h > 14)] = K['linden']; k[(h > 27) & np.isin(k, [K['maple'], K['linden'], K['honeylocust'], K['zelkova'], K['ginkgo'], K['spruce']])] = K['tulip']; k[(h < 9) & (w > 0) & (k == K['tulip'])] = K['maple']
+    if INV is not None:   # the City's own list of park trees: its kind goes to the treetop beside it, and to unlisted neighbours in the open
+        P2 = np.column_stack([X, Z]); d, n = INVT.query(P2, distance_upper_bound=6); real = d < 6; d2, n2 = INVT.query(P2, k=4, distance_upper_bound=60); n2 = n2[np.arange(len(X)), (rnd(X, Z, 7) * 4).astype(int).clip(0, 3)]
+        near = ~real & (w == 0) & (n2 < len(INV)) & (rnd(X, Z, 8) < .75); k[near] = INV[n2[near], 2]; k[real] = INV[n[real], 2]; lost['kind from the City list'] += int(real.sum())
+    else: real = np.zeros(len(X), bool)
+    k[~real & (k == K['cherry']) & (h > 11)] = K['maple']; k[(k == K['pear']) & (h > 14)] = K['linden']; k[(h > 27) & np.isin(k, [K['maple'], K['linden'], K['honeylocust'], K['zelkova'], K['ginkgo'], K['spruce']])] = K['tulip']; k[(h < 9) & (w > 0) & (k == K['tulip'])] = K['maple']
     i, j = np.floor(X / 128).astype(int), np.floor(Z / 128).astype(int); slot = (j & 7) * 8 + (i & 7); o = np.argsort(slot, kind='stable'); n = np.bincount(slot, minlength=64)
     if not len(X): return
     rec = np.column_stack([np.floor((X - i * 128) * 2).clip(0, 255), np.floor((Z - j * 128) * 2).clip(0, 255), (h * 4).round().clip(1, 255), (r * 10).round().clip(5, 255), k]).astype('u1')[o]
