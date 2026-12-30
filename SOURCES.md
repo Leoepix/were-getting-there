@@ -147,3 +147,10 @@ Building footprints, heights, kinds and land use: Overture Maps Foundation, rele
 ### The med spa
 - Fountain of Youth Med Spa is made up, and so is the Injector. The building, the rooms, both characters and the furniture are original models (raw/blender/spa_people.py, spa_props.py). Shukun is in the game with his agreement, as the game’s owner reports.
 - audio/sfx/spa-*.mp3 were made with ElevenLabs (elevenlabs.io) with the stock voice "Callum", on a free plan. The terms noted above for audio/voice apply to them too: credit, and no commercial use.
+
+## Gun owners
+
+Looked up December 30, 2026, through web search summaries; the pages themselves could not be opened from the build environment.
+- Share of adults who own a gun, 20% urban, 30% suburban, 47% rural: Pew Research Center, survey of June 5 to 11, 2023, pewresearch.org/short-reads/2024/07/24/key-facts-about-americans-and-guns/
+- These are national figures by kind of place. No count by Philadelphia neighborhood, ZIP code or street was found, and OpenDataPhilly's list of data sets has none. Pennsylvania law bars a registry of firearms (18 Pa.C.S. 6111.4, from general knowledge).
+- Which zone counts as city or suburb is our own sorting. The 25% for parts of the city with yards and driveways is a guess half way between the two. How many carry their gun is a game rule, not a statistic.

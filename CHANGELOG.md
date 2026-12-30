@@ -4,6 +4,7 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Some people shoot back. How many own a gun follows survey figures for the kind of place: 20% in the city, 30% in the suburbs, 47% in the country. Few carry it, about 2 in 100 people in the city and 4 or 5 in the suburbs. Attack somebody they can see and they draw, take a second to aim, fire up to seven rounds and leave. Get out of sight and they stop. Dev mode, World tab, shows the figures where you stand. Not in a room.
 - Pickpockets. Now and then somebody near you takes 1 to 20% of your cash. You have a minute to find them: black backpack, orange arrow over their head, orange dot on the map. Grab them with E or hit them and you get all of it back.
 - Two buses stuck on each other no longer make one of them vanish. One backs up, the other goes through, and then it drives on.
 - Police find their way: officers run around buildings, parked cars and station entrances, and patrol cars plan their route over the streets. When it is over, officers walk back to their car and it waits for them, also after a chase with you.
