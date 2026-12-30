@@ -133,7 +133,7 @@ const Rebuild=(()=>{
    HighwayPhase.drop(t);Survey.drop(t);disposeTree(t.group);t.colO.forEach(rmCol);tiles.delete(k)
   }
   Outer.stream(focus,all);Survey.update(focus);if(typeof Models!=='undefined')Models.update(tiles,focus,all);Rails.stream(focus,all);Stations.stream(focus,all);if(all)Metro.stream(focus,true);
-  if(typeof Parks!=='undefined')Parks.update(focus,all);if(typeof SuburbTrees!=='undefined')SuburbTrees.update(tiles,focus,all)
+  if(typeof Parks!=='undefined')Parks.update(focus,all);if(typeof ParkingDecks!=='undefined')ParkingDecks[all?'settle':'update'](tiles,focus);if(typeof Industry!=='undefined'){if(all)Industry.settle(focus);else Industry.update(focus)}if(typeof SuburbTrees!=='undefined')SuburbTrees.update(tiles,focus,all)
  }
  const starts=[
   ['21st & Winter',-883.1,-733.8,0,-.166],
@@ -203,7 +203,16 @@ const Rebuild=(()=>{
   ['Media',-19489,3711,0,-.34,,.12],
   ['Swarthmore',-16213,5310,0,.62,,.1],
   ['Jenkintown',3237.5,-15768,0,-.41,,.06],
-  ['Haddonfield',11384,5953.5,0,.63,,.12]
+  ['Haddonfield',11384,5953.5,0,.63,,.12],
+  // Work: js/industry.js, js/works.js, js/parking-decks.js
+  ['Port · Packer Terminal',2470,5530,0,2.82,,.12],
+  ['Port · Tioga',6905,-3010,0,-2.5,,.12],
+  ['Port · Southport imports',1100,6900,0,.6,,-.02],
+  ['Pier · Race Street',1990,-105,0,-1.5,,-.02],
+  ['Pier · Penn’s Landing',2004,1060,0,.05,,-.02],
+  ['Chemical plant · Bridesburg',7985,-5905,0,.4,,.2],
+  ['Factory · Kensington',3712,-3478,0,.5,,.15],
+  ['Parking deck · 10th Street',984,196,0,-1.4,,.1]
  ];
  let journey=0,loading=false,flight=null,sprint=false,flyButton,runButton,hint;
  function controls(){
@@ -274,7 +283,7 @@ const Rebuild=(()=>{
  function indoors(x,z,y){
   const i=Math.floor(x/128),j=Math.floor(z/128);
   for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const [h,rings,,fid] of Survey.data.tiles[tkey(a,b)]?.b||[]){
-   if(typeof OuterLandmarks!=='undefined'&&OuterLandmarks.lift(fid))continue;
+   if(typeof OuterLandmarks!=='undefined'&&OuterLandmarks.lift(fid)||typeof Industry!=='undefined'&&Industry.omit(fid)||typeof ParkingDecks!=='undefined'&&ParkingDecks.get(fid))continue;
    let hit=false;
    for(const ring of rings)for(let n=0,m=ring.length-1;n<ring.length;m=n++){
     const [u,v]=ring[n],[c,d]=ring[m];
@@ -300,7 +309,7 @@ const Rebuild=(()=>{
    if(metro?.r&&metro.f<=reach&&Metro.roomy(q.s,q.v,metro.f)){options.push({x,y:metro.f,z,level:0,metro:true});break}
    const rail=[[0,0],[.24,0],[-.24,0],[0,.24],[0,-.24]].map(([a,b])=>Stations.floor(x+a,z+b,h));
    if(rail.every(Boolean)&&rail[0].y<=reach){options.push({x,y:rail[0].y,z,level:0,station:rail[0].st});break}
-   const deck=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h);
+   const deck=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null);
    if(deck!=null&&deck<=reach){options.push({x,y:deck,z,level:0});break}
   }
   const below=options.filter(o=>o.y<=reach);
@@ -359,7 +368,7 @@ const Rebuild=(()=>{
   try{
   const [name,x,z,l,yaw]=place;
   await Geography.near(x,z);if(current!==journey)return;
-  const y=place[5]??sample(x,z,l);if(y===null)throw Error('Start outside surface');
+  const ground=sample(x,z,l),y=place[5]??(typeof Industry!=='undefined'&&!l?Industry.floor(x,z):null)??ground;if(y===null)throw Error('Start outside surface');
   flight=null;controls();home=name;level=l;Metro.reset();Stations.reset();Trains.reset();Game.setSpace({parent:W.scene},[x,y,z],yaw,place[6]??-.055);stream(true);Game.mode='street'
   }finally{if(current===journey)loading=false}
  }
@@ -375,7 +384,7 @@ const Rebuild=(()=>{
   const low=level||portal?sample(q.x,q.z,1):null;
   const below=level?low!==null:low!==null&&Math.abs(low-P.y)<=.42;
   if(level&&!below&&!portal)return false;
-  const deck=below?low:Rails.floor(q.x,q.z,P.y)??East.floor(q.x,q.z,P.y)??West.floor(q.x,q.z,P.y)??HighwayPhase.floor(q.x,q.z,P.y)??(typeof Parks!=='undefined'?Parks.floor(q.x,q.z,P.y):null);
+  const deck=below?low:Rails.floor(q.x,q.z,P.y)??East.floor(q.x,q.z,P.y)??West.floor(q.x,q.z,P.y)??HighwayPhase.floor(q.x,q.z,P.y)??(typeof Parks!=='undefined'?Parks.floor(q.x,q.z,P.y):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(q.x,q.z,P.y):null)??(typeof Industry!=='undefined'?Industry.floor(q.x,q.z):null);
   if(deck==null&&inRiver(q.x,q.z))return false;
   const ground=deck??sample(q.x,q.z)??(far?Outer.height(q.x,q.z):null);
   const h=deck==null&&ground!==null&&Survey.at(q.x,q.z)?.banks?quay(q.x,q.z,ground):ground;
@@ -416,7 +425,7 @@ const Rebuild=(()=>{
  }
  async function boot(){
   $('lmsg').textContent='Loading Philadelphia';
-  if(typeof Parks!=='undefined')await Parks.init();await Promise.all([Survey.load(),Metro.load(),Rails.load()]);await Trains.load();Survey.enable();
+  if(typeof Industry!=='undefined')await Industry.init();if(typeof ParkingDecks!=='undefined')await ParkingDecks.init();if(typeof Parks!=='undefined')await Parks.init();await Promise.all([Survey.load(),Metro.load(),Rails.load()]);await Trains.load();Survey.enable();
   for(const [label,o,yaw] of [['El · 15th St',20,1.41],['El · 46th St',-20,1.41],['El · 5th St',20,1.41],['El · 63rd St',-20,-1.96]]){
    const at=Metro.spot(Metro.stations.findIndex(s=>s.name.startsWith(label.slice(5))),null,o);starts.push([label,at[0],at[2],0,yaw,at[1]])
   }
@@ -450,7 +459,7 @@ const Rebuild=(()=>{
   });
   addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
   const params=new URLSearchParams(location.search);
-  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington','rittenhousesq','valleygreen','forbidden','devilspool','69th','lansdowne','ardmore','brynmawr','villanova','wayne','kop','conshohocken','norristown','media','swarthmore','jenkintown','haddonfield','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
+  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington','rittenhousesq','valleygreen','forbidden','devilspool','69th','lansdowne','ardmore','brynmawr','villanova','wayne','kop','conshohocken','norristown','media','swarthmore','jenkintown','haddonfield','packer','tioga','southport','racestreet','pennslanding','chemical','factory','parkingdeck','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
   // Stand on a station platform by name: ?station=Susquehanna-Dauphin&line=S (S subway, R Regional Rail, T trolley).
   const stop=params.get('station'),line=params.get('line')||'S';
   if(stop&&Stations.list.some(s=>s.n.startsWith(stop)&&s.P.length&&s.m===line)){

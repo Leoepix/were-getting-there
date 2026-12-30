@@ -17,6 +17,7 @@ const Survey=(()=>{
   g.scale(resolution,resolution);g.translate(-x,-z);g.lineJoin=g.lineCap='round';
   const ground=!lower&&GroundCover.base(t,D,g);
   if(!ground){g.fillStyle='#b4afa3';g.fillRect(x,z,128,128)}
+  if(!lower&&typeof Industry!=='undefined')Industry.paint(t,g);
   function line(pts,width,col){
    if(!pts.length)return;
    g.beginPath();g.lineWidth=width;g.strokeStyle=col;g.moveTo(...pts[0]);
@@ -110,9 +111,13 @@ const Survey=(()=>{
    const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
    
    if(West.omit(cx,cz))continue;
+   // Pier decks and tanks the city files as buildings: js/industry.js draws them.
+   if(typeof Industry!=='undefined'&&Industry.omit(fid)){t.surveyCount++;continue}
+   const garage=typeof ParkingDecks!=='undefined'&&ParkingDecks.begin(t,fid,rings,top);
    for(const ring of rings)for(let i=0;i<ring.length;i++){
     const [a,b]=ring[i],[c,d]=ring[(i+1)%ring.length],w=Math.hypot(c-a,d-b);
     if(w<.05)continue;
+    if(garage&&ring===rings[0]&&i===garage.L.edge){ParkingDecks.wall(t,garage,ring[i],ring[(i+1)%ring.length],bottom,top);continue}
     const o=addCol((a+c)/2,(b+d)/2,w/2,.065,Math.atan2(b-d,c-a),'tower');
     o.y0=typeof OuterLandmarks!=='undefined'&&OuterLandmarks.lift(fid)?base+OuterLandmarks.lift(fid):bottom;o.y1=top;o.fid=fid;t.colO.push(o)
    }
