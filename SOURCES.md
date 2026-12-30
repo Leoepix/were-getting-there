@@ -131,6 +131,16 @@ The map pages use City of Philadelphia public GIS records. See the [city open da
 - Bridge and approach heights: [NOAA 2022 Philadelphia LiDAR point cloud](https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/entwine/geoid18/9848/ept.json), the survey behind the terrain grid (raw/rebuild/survey.py).
 - Land past the city limit: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), zoom 13, from USGS 3DEP. Water, parks and roads there are © OpenStreetMap contributors, ODbL (raw/rebuild/outer.py).
 
+### Ground surfaces
+
+How they are combined is in [docs/ground.md](docs/ground.md). Read 30 December 2026.
+
+- [Impervious Surfaces 2015](https://opendataphilly.org/datasets/impervious-surfaces/), City of Philadelphia, [download from PASDA](https://www.pasda.psu.edu/download/philacity/data/PhiladelphiaImperviousSurfaces2015.zip). 1,111,561 polygons drawn from 3 inch spring 2015 orthophotos. City terms of use, no access constraints. PASDA's credits also name Pictometry, Intergraph and Sanborn, who made it for the City.
+- [Philadelphia Land Cover Raster 2018](https://opendataphilly.org/datasets/philadelphia-land-cover-raster/), University of Vermont Spatial Analysis Laboratory for the City, [download from PASDA](https://www.pasda.psu.edu/download/philacity/data/PhiladelphiaLandCoverRaster2018.zip). Seven classes at 6 inches, used here at 2 feet. City terms of use.
+- [Land Use](https://opendataphilly.org/datasets/land-use/), City Planning Commission, [2016 edition from PASDA](https://www.pasda.psu.edu/download/philacity/data/PhillyPlanning_Land_Use.zip), and [Airport airside pavement](https://www.pasda.psu.edu/download/philacity/data/PhillyAirport_Airside_Pavement.zip). City terms of use.
+- Sports pitches, tracks, playgrounds, golf, wetland and woodland © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL (raw/rebuild/surface.ql). The ground pages in map/ground are partly derived from it.
+- Outside the city limit: © [ESA WorldCover project 2021](https://esa-worldcover.org/), 10 m, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium. Regrouped into game surfaces.
+
 ### District pilot property data
 
 [Philadelphia OPA Property Assessments](https://data.phila.gov/visualizations/property-assessments/) supplies the building and category descriptions and property zoning codes. The overlays summarize matched footprints, not regulatory district boundaries or verified tenant locations. The local import uses only coordinates, descriptions and zoning. Export CSV from the city's CARTO SQL endpoint using this query, then run `python /path/to/raw/rebuild/uses.py uses.csv` from the footprint snapshot directory.

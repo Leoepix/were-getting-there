@@ -1,0 +1,44 @@
+# Ground surfaces
+
+Every tile's ground is painted from a 50 cm grid of surface classes. The grid says what is there; a shader says what it looks like up close. Heights, collision, road shapes and markings are untouched. `?oldground` shows the earlier flat colours.
+
+## What comes from data
+
+| Surface | Source |
+| --- | --- |
+| Roadway, sidewalk, parking lot, driveway, alley, pool, track ballast, concrete slab, outline and position | City Impervious Surfaces 2015 |
+| Grass, bare ground or paving where that survey says only "vegetated" | City Land Cover 2018 |
+| Ball fields, courts, running tracks, playgrounds, golf, wetland | OpenStreetMap |
+| Runways, taxiways, aprons | Airport airside pavement |
+| Land past the city limit | ESA WorldCover 2021, 10 m |
+
+## What is inferred
+
+- **Under trees.** The land cover sees the canopy. Closed canopy in open space, or over 4,000 m² elsewhere, gets a woodland floor. Other trees stand on the grass around them.
+- **Lawn, yard or rough grass.** By land use: houses get garden grass, parks lawn, vacant and industrial land rough grass.
+- **Concrete slabs** are a patio behind houses, a plaza at offices and institutions, worn yard paving at industry. Driveways and alleys are concrete.
+- **Parking lines.** The lots are surveyed, the lines are not. Stalls of 2.7 by 5.4 m with 6.3 m aisles are fitted to each lot's outline and islands. Lots under 220 m² get none.
+- **Buildings in the 2015 survey but not on our map** become cleared ground.
+- **Riverbanks** get a strip of mud where vegetation meets the water.
+- **Colours, cracks, patches, slab joints, dry spots, court and track colours.** No court lines are drawn.
+- **Paving on slopes too steep to walk** is drawn as a plain concrete wall. The height grid makes such slopes where a real wall stands.
+
+The surveys are from 2015 to 2018, so newer buildings and parks can stand on older ground. The survey layers sit 0.2 m east and 0.88 m south of the map; the generator shifts them. That was measured by matching building outlines in six districts.
+
+## Files
+
+- `js/surface-detail.js`: `SurfaceDetail`, asphalt, concrete and curb detail in world metres for any material. It adds grain, patches, cracks, slabs and joints over the colour and markings already there. It knows nothing about tiles, so a road mesh can use it: `SurfaceDetail.apply(material, {kind:'asphalt', angle})`, or `SurfaceDetail.copy(MAT.vc, {...})` when the material is shared. `kind` is `auto` (by colour), `asphalt`, `concrete` or `curb`. `angle` is the street's direction in radians. `edge` names a vertex attribute holding metres from the curb, for the dirty gutter.
+- `js/ground-cover.js`: `GroundCover` loads and decodes the pages, lays the first coat on each tile's canvas, and builds the tile's material. Half alpha on the canvas marks ground; roads painted over it are opaque. `GroundCover.at(x, z)` names the surface at a spot. Colours are in the `looks` table.
+- `map/ground/U_V.bin`: one 1024 m page. 65 offsets, the stall rows, then 64 tiles of 256 by 256 classes, arithmetic coded with the odds in `odds.bin`. `outer.bin` is the land past the limit. About 16.5 MB together.
+
+## Rebuild
+
+Unpack the downloads listed under "Ground surfaces" in SOURCES.md into `SCRATCH/dl/imp`, `lc`, `lu` and `air`. Save the Overpass answer to `raw/rebuild/surface.ql` as `SCRATCH/dl/osm/osm.json`. Then:
+
+```sh
+python -I raw/rebuild/surface_prep.py SCRATCH
+for i in 0 1 2 3 4 5 6 7; do python raw/rebuild/surface.py SCRATCH $i 8 & done; wait
+python raw/rebuild/surface.py SCRATCH pack
+```
+
+It needs numpy, scipy, shapely 2, rasterio, pyogrio and pyproj, about 3 GB of disk and ten minutes. Finished pages in `SCRATCH/work/grids` are skipped; delete them after changing a rule.
