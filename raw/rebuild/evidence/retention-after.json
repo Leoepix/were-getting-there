@@ -1,0 +1,262 @@
+[
+  {
+    "mean": 3.3664444444576898,
+    "p99": 15.400000095367432,
+    "entries": [
+      {
+        "preset": "lite",
+        "tiles": 19,
+        "colliders": 18233,
+        "parking": 5
+      },
+      {
+        "preset": "phone",
+        "tiles": 31,
+        "colliders": 17371,
+        "parking": 5
+      },
+      {
+        "preset": "low",
+        "tiles": 92,
+        "colliders": 33212,
+        "parking": 9
+      },
+      {
+        "preset": "med",
+        "tiles": 100,
+        "colliders": 32484,
+        "parking": 8
+      },
+      {
+        "preset": "high",
+        "tiles": 95,
+        "colliders": 24387,
+        "parking": 7
+      },
+      {
+        "preset": "ultra",
+        "tiles": 101,
+        "colliders": 32487,
+        "parking": 8
+      }
+    ],
+    "heap": {
+      "usedSize": 193377884,
+      "totalSize": 196251648,
+      "embedderHeapUsedSize": 60626880,
+      "backingStorageSize": 539808377
+    },
+    "renderer": {
+      "geometries": 1544,
+      "textures": 346
+    }
+  },
+  {
+    "mean": 2.720888889034589,
+    "p99": 13.299999952316284,
+    "entries": [
+      {
+        "preset": "lite",
+        "tiles": 26,
+        "colliders": 20268,
+        "parking": 5
+      },
+      {
+        "preset": "phone",
+        "tiles": 31,
+        "colliders": 17371,
+        "parking": 5
+      },
+      {
+        "preset": "low",
+        "tiles": 92,
+        "colliders": 33212,
+        "parking": 9
+      },
+      {
+        "preset": "med",
+        "tiles": 100,
+        "colliders": 32484,
+        "parking": 8
+      },
+      {
+        "preset": "high",
+        "tiles": 95,
+        "colliders": 24387,
+        "parking": 7
+      },
+      {
+        "preset": "ultra",
+        "tiles": 101,
+        "colliders": 32487,
+        "parking": 8
+      }
+    ],
+    "heap": {
+      "usedSize": 194051648,
+      "totalSize": 199135232,
+      "embedderHeapUsedSize": 60593488,
+      "backingStorageSize": 539808440
+    },
+    "renderer": {
+      "geometries": 1544,
+      "textures": 346
+    }
+  },
+  {
+    "mean": 2.247694444590145,
+    "p99": 12,
+    "entries": [
+      {
+        "preset": "lite",
+        "tiles": 26,
+        "colliders": 20268,
+        "parking": 5
+      },
+      {
+        "preset": "phone",
+        "tiles": 31,
+        "colliders": 17371,
+        "parking": 5
+      },
+      {
+        "preset": "low",
+        "tiles": 92,
+        "colliders": 33212,
+        "parking": 9
+      },
+      {
+        "preset": "med",
+        "tiles": 100,
+        "colliders": 32484,
+        "parking": 8
+      },
+      {
+        "preset": "high",
+        "tiles": 95,
+        "colliders": 24387,
+        "parking": 7
+      },
+      {
+        "preset": "ultra",
+        "tiles": 101,
+        "colliders": 32487,
+        "parking": 8
+      }
+    ],
+    "heap": {
+      "usedSize": 194860516,
+      "totalSize": 199921664,
+      "embedderHeapUsedSize": 60650072,
+      "backingStorageSize": 539963718
+    },
+    "renderer": {
+      "geometries": 1546,
+      "textures": 346
+    }
+  },
+  {
+    "mean": 2.7588888886239795,
+    "p99": 14.800000190734863,
+    "entries": [
+      {
+        "preset": "lite",
+        "tiles": 26,
+        "colliders": 20268,
+        "parking": 5
+      },
+      {
+        "preset": "phone",
+        "tiles": 31,
+        "colliders": 17371,
+        "parking": 5
+      },
+      {
+        "preset": "low",
+        "tiles": 92,
+        "colliders": 33212,
+        "parking": 9
+      },
+      {
+        "preset": "med",
+        "tiles": 100,
+        "colliders": 32484,
+        "parking": 8
+      },
+      {
+        "preset": "high",
+        "tiles": 95,
+        "colliders": 24387,
+        "parking": 7
+      },
+      {
+        "preset": "ultra",
+        "tiles": 101,
+        "colliders": 32487,
+        "parking": 8
+      }
+    ],
+    "heap": {
+      "usedSize": 195036540,
+      "totalSize": 199659520,
+      "embedderHeapUsedSize": 60246592,
+      "backingStorageSize": 539963718
+    },
+    "renderer": {
+      "geometries": 1546,
+      "textures": 349
+    }
+  },
+  {
+    "mean": 3.1720000001457,
+    "p99": 23.09999990463257,
+    "entries": [
+      {
+        "preset": "lite",
+        "tiles": 26,
+        "colliders": 20268,
+        "parking": 5
+      },
+      {
+        "preset": "phone",
+        "tiles": 31,
+        "colliders": 17371,
+        "parking": 5
+      },
+      {
+        "preset": "low",
+        "tiles": 92,
+        "colliders": 33212,
+        "parking": 9
+      },
+      {
+        "preset": "med",
+        "tiles": 100,
+        "colliders": 32484,
+        "parking": 8
+      },
+      {
+        "preset": "high",
+        "tiles": 95,
+        "colliders": 24387,
+        "parking": 7
+      },
+      {
+        "preset": "ultra",
+        "tiles": 101,
+        "colliders": 32487,
+        "parking": 8
+      }
+    ],
+    "heap": {
+      "usedSize": 195322540,
+      "totalSize": 200970240,
+      "embedderHeapUsedSize": 60251360,
+      "backingStorageSize": 540076331
+    },
+    "renderer": {
+      "geometries": 1546,
+      "textures": 349
+    }
+  }
+]

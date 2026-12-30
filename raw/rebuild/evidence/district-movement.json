@@ -1,0 +1,47 @@
+{
+  "foot": [
+    "Chancellor Street",
+    3.41,
+    true
+  ],
+  "bike": [
+    "Chancellor Street",
+    4.58,
+    true
+  ],
+  "crf450": [
+    "Chancellor Street",
+    7.61,
+    true
+  ],
+  "bandit": [
+    "S Cleveland St",
+    7.2,
+    true
+  ],
+  "raptor700": [
+    "S Cleveland St",
+    5.51,
+    true
+  ],
+  "horse": [
+    "S Cleveland St",
+    4.32,
+    true
+  ],
+  "commuter": [
+    "S Cleveland St",
+    4.89,
+    true
+  ],
+  "boxtruck": [
+    "S Broad St",
+    4.78,
+    true
+  ],
+  "corvette_c8": [
+    "S Broad St",
+    14.12,
+    true
+  ]
+}

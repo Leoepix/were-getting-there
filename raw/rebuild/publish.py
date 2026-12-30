@@ -76,8 +76,8 @@ def standalone(destination):
     source=source.replace('<script src="../../js/district-data.js"></script>',
         '<script>const DISTRICTS='+inline(data)+'</script>')
     source=source.replace('<details id="sources">','<details hidden id="sources">')
-    source=source.replace("await Promise.all([load('survey'),load('connectivity')])",
-        inline([json.loads((out/(key+'.json')).read_bytes()) for key in ('survey','connectivity')]))
+    source=source.replace("await Promise.all([load('survey'),load('connectivity'),load('blocks')])",
+        inline([json.loads((out/(key+'.json')).read_bytes()) for key in ('survey','connectivity','blocks')]))
     Path(destination).write_text(source,encoding='utf8')
 
 if __name__=='__main__':

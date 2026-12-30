@@ -29,6 +29,7 @@ streets=[l for l,row in zip(existing,base['roads']) if row[3] and area.intersect
 streets.extend(g.LineString(p) for n,k,d,p,w in data['roads'] if k not in ('service','alley','walk'))
 faces=g.get_parts(g.polygonize(g.get_parts(g.union_all(streets,grid_size=.1))))
 rows=[]
+shapes=[]
 def stats(index,p):
     near=index.geometries[index.query(p,predicate='intersects')]
     # Centerlines sit several units back from the nearest facade. Measure
@@ -43,6 +44,8 @@ for p in faces:
     center=p.representative_point()
     district=names[int(zoneIndex.nearest(center))]
     rows.append([district,round(center.x,2),round(center.y,2),round(p.area,1),*stats(before,p),*stats(new,p)])
+    shapes.append([rows[-1],p.__geo_interface__['coordinates']])
+Path('evidence/blocks.json').write_text(json.dumps(shapes,separators=(',',':'))+'\n')
 with Path('evidence/blocks.csv').open('w',newline='') as f:
     writer=csv.writer(f,lineterminator='\n')
     writer.writerow(['district','x','z','area','old_lots','old_coverage_pct','old_frontage_pct','candidate_lots','candidate_coverage_pct','candidate_frontage_pct'])

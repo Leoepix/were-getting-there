@@ -19,6 +19,12 @@ small,p{color:#b3c6db}input{accent-color:currentColor}output{display:block;margi
 <h1>Street coverage</h1>
 <label>Neighborhood<select id="area"><option value="">All neighborhoods</option></select></label>
 <label>Street type<select id="kind"><option value="">All classes</option></select></label>
+<label>Block estimates<select id="density">
+<option value="">Off</option>
+<option value="6">Original frontage</option><option value="9">Proposed frontage</option>
+<option value="5">Original coverage</option><option value="8">Proposed coverage</option>
+</select></label>
+<small id="scale" hidden>0% <span style="display:inline-block;width:120px;height:9px;background:linear-gradient(90deg,#ac593c,#e5b863,#4bc6a4)"></span> 100%<br>Select a block for estimates before runtime exclusions.</small>
 <div id="layers"></div>
 <label>Connectivity<select id="mode"><option value="walk">Walking</option><option value="drive">Driving</option></select></label>
 <button id="fit">Fit selection</button> <button id="plus">+</button> <button id="minus">−</button>
@@ -73,10 +79,20 @@ function overlays(){
       }
     }
 }
+let blocks=[];
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
   const d=devicePixelRatio;
   ctx.setTransform(k*d,0,0,k*d,(w/2-x*k)*d,(h/2-y*k)*d);
+  const field=+$('density').value;
+  $('scale').hidden=!field;
+  if(field)for(const [row,path] of blocks){
+    if($('area').value && row[0]!==$('area').value)continue;
+    const value=Math.min(1,row[field]/100),t=value<.5?value*2:value*2-1;
+    const [a,b]=value<.5?[[172,89,60],[229,184,99]]:[[229,184,99],[75,198,164]];
+    ctx.fillStyle='rgba('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+',.78)';
+    ctx.fill(path,'evenodd');
+  }
   overlays();
   if(enabled.has('lots')){
     ctx.strokeStyle=colors.lots;ctx.lineWidth=.55/k;ctx.beginPath();
@@ -123,7 +139,18 @@ function fit(){
 const hood=new Map();
 async function start(){
   const load=async name=>(await fetch('evidence/'+name+'.json')).json();
-  [survey,groups]=await Promise.all([load('survey'),load('connectivity')]);
+  const [lines,network,faces]=await Promise.all([load('survey'),load('connectivity'),load('blocks')]);
+  survey=lines;groups=network;
+  blocks=faces.map(([row,rings])=>{
+    const path=new Path2D();
+    for(const ring of rings){
+      path.moveTo(...ring[0]);
+      for(let i=1;i<ring.length;i++)path.lineTo(...ring[i]);
+      path.closePath();
+    }
+    return [row,path];
+  });
+  $('density').onchange=()=>{$('street').textContent='';draw()};
   for(const [id,col] of [['area',0],['kind',1]]) {
     for(const v of [...new Set(survey.map(r=>r[col]))].sort())$(id).add(new Option(v.replaceAll('_',' '),v));
     $(id).onchange=fit;
@@ -147,6 +174,14 @@ async function start(){
       const [u,v]=p[i-1],dx=p[i][0]-u,dy=p[i][1]-v,t=Math.max(0,Math.min(1,((a-u)*dx+(b-v)*dy)/(dx*dx+dy*dy||1)));
       const d=Math.hypot(a-u-t*dx,b-v-t*dy);
       if(d<=best){best=d;description=[n||'Unnamed',type,zone,labels[state]].join(' · ')}
+    }
+    if($('density').value){
+      const hit=blocks.find(([row,path])=>(!$('area').value||row[0]===$('area').value) &&
+        ctx.isPointInPath(path,e.offsetX*devicePixelRatio,e.offsetY*devicePixelRatio,'evenodd'));
+      if(hit){
+        const [zone,,,,n,c,f,n2,c2,f2]=hit[0];
+        description=[description,zone.replaceAll('_',' '),n+' → '+n2+' lots',c+'% → '+c2+'% coverage',f+'% → '+f2+'% frontage'].filter(Boolean).join(' · ');
+      }
     }
     $('street').textContent=description;
   };

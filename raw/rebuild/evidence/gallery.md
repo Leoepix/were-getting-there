@@ -1,6 +1,6 @@
 # Matched location review
 
-Chrome SwiftShader, Lite preset, clear weather. Cameras alternate street, chase and elevated views. The last column compares the actual camera transforms and time of day. A shifted camera can reflect an obstruction in one version.
+Chrome SwiftShader, Lite preset, clear weather. Views include street level, chase, elevated, driving and El cameras. The last column compares the actual camera transforms and time of day. A shifted camera can reflect an obstruction in one version.
 
 | Target | Original | Reconstruction | Camera |
 |---|---|---|---|
@@ -52,7 +52,19 @@ Chrome SwiftShader, Lite preset, clear weather. Cameras alternate street, chase 
 | ardmore | ![before](gallery-before/ardmore.jpg) | ![after](gallery-after/ardmore.jpg) | matched |
 | OLD_CITY-small0 | ![before](gallery-before/OLD_CITY-small0.jpg) | ![after](gallery-after/OLD_CITY-small0.jpg) | matched |
 | OLD_CITY-small1 | ![before](gallery-before/OLD_CITY-small1.jpg) | ![after](gallery-after/OLD_CITY-small1.jpg) | matched |
-| OLD_CITY-small2 | ![before](gallery-before/OLD_CITY-small2.jpg) | ![after](gallery-after/OLD_CITY-small2.jpg) | matched |
+| OLD_CITY-small2 | ![before](gallery-before/OLD_CITY-small2.jpg) | ![after](gallery-after/OLD_CITY-small2.jpg) | shifted |
 | HARTRANFT-small0 | ![before](gallery-before/HARTRANFT-small0.jpg) | ![after](gallery-after/HARTRANFT-small0.jpg) | matched |
 | HARTRANFT-small1 | ![before](gallery-before/HARTRANFT-small1.jpg) | ![after](gallery-after/HARTRANFT-small1.jpg) | matched |
 | HARTRANFT-small2 | ![before](gallery-before/HARTRANFT-small2.jpg) | ![after](gallery-after/HARTRANFT-small2.jpg) | matched |
+| south-alley0 | ![before](gallery-before/south-alley0.jpg) | ![after](gallery-after/south-alley0.jpg) | shifted |
+| south-alley1 | ![before](gallery-before/south-alley1.jpg) | ![after](gallery-after/south-alley1.jpg) | shifted |
+| south-alley2 | ![before](gallery-before/south-alley2.jpg) | ![after](gallery-after/south-alley2.jpg) | matched |
+| south-row0 | ![before](gallery-before/south-row0.jpg) | ![after](gallery-after/south-row0.jpg) | shifted |
+| south-row1 | ![before](gallery-before/south-row1.jpg) | ![after](gallery-after/south-row1.jpg) | matched |
+| south-row2 | ![before](gallery-before/south-row2.jpg) | ![after](gallery-after/south-row2.jpg) | matched |
+| north-commercial0 | ![before](gallery-before/north-commercial0.jpg) | ![after](gallery-after/north-commercial0.jpg) | matched |
+| north-commercial1 | ![before](gallery-before/north-commercial1.jpg) | ![after](gallery-after/north-commercial1.jpg) | matched |
+| north-commercial2 | ![before](gallery-before/north-commercial2.jpg) | ![after](gallery-after/north-commercial2.jpg) | matched |
+| driving-broad | ![before](gallery-before/driving-broad.jpg) | ![after](gallery-after/driving-broad.jpg) | matched |
+| driving-center | ![before](gallery-before/driving-center.jpg) | ![after](gallery-after/driving-center.jpg) | matched |
+| el-berks | ![before](gallery-before/el-berks.jpg) | ![after](gallery-after/el-berks.jpg) | matched |

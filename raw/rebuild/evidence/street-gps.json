@@ -1,0 +1,58 @@
+[
+  [
+    false,
+    961,
+    80,
+    "Turn right onto",
+    0
+  ],
+  [
+    false,
+    1302,
+    2,
+    "Turn right onto",
+    0
+  ],
+  [
+    false,
+    1094,
+    3,
+    "Turn left onto",
+    0
+  ],
+  [
+    false,
+    661,
+    2,
+    "Turn left onto",
+    0
+  ],
+  [
+    true,
+    983,
+    3,
+    "Continue onto",
+    0
+  ],
+  [
+    true,
+    1420,
+    5,
+    "Turn right onto",
+    0
+  ],
+  [
+    true,
+    1092,
+    67,
+    "Turn left onto",
+    6
+  ],
+  [
+    true,
+    734,
+    3,
+    "Turn left onto",
+    0
+  ]
+]
