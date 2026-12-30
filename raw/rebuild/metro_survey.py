@@ -15,7 +15,7 @@ import laspy,numpy as np
 from scipy.spatial import cKDTree
 from survey import get,utm
 from graph import root
-STEP=3;R=1.1;DEPTH=8;LOW=-15;BINS=700
+STEP=3;DEPTH=8;LOW=-15;BINS=700
 def chains():
  """[eastbound, westbound], each from Millbourne to Frankford."""
  es=[]
@@ -25,7 +25,6 @@ def chains():
  out=[]
  # Eastbound runs on the south side, and later on the east side.
  for start,end in (((-7517,-1320),1),((-7518,-1324),-1)):
-  here=min((e for e in es),key=lambda e:min(np.hypot(*(e[1][0]-start)),np.hypot(*(e[1][-1]-start))) if e[0]=='' and abs(e[1][0][0]+7420)<130 else 1e9)
   P=[];K=[];used=set();at=np.array(start,float)
   while True:
    best=None
@@ -34,7 +33,7 @@ def chains():
     for q in (p,p[::-1]):
      d=np.hypot(*(q[0]-at))
      head=q[-1]-q[0]
-     if d<1.2 and (best is None or d<best[0]) and (not P or True):
+     if d<1.2 and (best is None or d<best[0]):
       # Never fold back at a crossover.
       if len(P)>1:
        a=P[-1]-P[-2];b=q[1]-q[0]

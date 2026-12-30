@@ -133,7 +133,7 @@ const RailPhase=(()=>{
        Math.min(a[2],b[2])>z0+210||Math.max(a[2],b[2])<z0-82)continue;
     const len=Math.hypot(a[0]-b[0],a[2]-b[2]);if(len<.01)continue;
     // metro.js draws the El from its own survey.
-    if(mode==='subway'&&name==='Market-Frankford Line'&&Metro.owns((a[0]+b[0])/2,(a[2]+b[2])/2)){
+    if(mode==='subway'&&!name?.includes('PATCO')&&Metro.owns((a[0]+b[0])/2,(a[2]+b[2])/2)){
      if(a[0]>=x0-20&&a[0]<x0+148&&a[2]>=z0-20&&a[2]<z0+148)fallback.push([a,b]);
      continue
     }

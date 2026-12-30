@@ -99,7 +99,7 @@ def cleared(at,y,kind,half,ground,st):
     floor=np.nanmedian([parts[j][2] for j in k]);deck=np.median([parts[j][1] for j in k])
     if floor+h<deck-1.3 or lap<.5*g.area:
      # A real building that reaches into the station: keep what is outside.
-     if lap>40:
+     if lap>.3:
       g=max(getattr(q:=g.difference(sh.union_all([parts[j][0] for j in k]).buffer(.4,join_style='mitre')),'geoms',[q]),key=lambda v:v.area)
       trim[str(fid)]=[[[round(x,2),round(z,2)] for x,z in r.coords[:-1]] for r in(g.exterior,*g.interiors)]
      rest.append(g);continue
@@ -144,6 +144,10 @@ def main(scratch):
    y[j]+=gap*(1-m/24)
  print('portal steps',y[a]-y[a-1],y[b+1]-y[b],'steepest',np.abs(np.diff(y)).max()/STEP)
  gone,Street.houses,trim=cleared(at,y,kind,half,ground,st);print(len(gone),'station footprints')
+ # How far each mouth needs a roof slab before the ground is high enough.
+ lid=[next(m for m in range(3,40) if min(cover[e*(j) if e>0 else -1-j]-y[(a+j) if e>0 else (b-j)] for j in(m,m+1,m+2))>4.9)*STEP for e in(1,-1)];print('lids',lid)
+ poke=[int(i) for i in range(n) if kind[i]=='b' and np.isfinite(ground[i]) and max((v for o in(-4,-2,0,2,4) if (v:=terrain(*at(i,o))) is not None),default=-99)>y[i]-.5]
+ print('bank under the deck',len(poke),[p*STEP for p in poke][::8])
  street=Street();sort=np.where(kind=='t',0,np.where(kind=='b',2,1))
  bent=[]
  def reach(i,sign,top=16):
@@ -204,6 +208,6 @@ def main(scratch):
   out.append([q['name'],round(float(s[i]),2),int(q['island']),int(q['under']),round(float(y[i]),2),doors])
   print(q['name'],'rail',round(float(y[i]),2),'ground',round(float(ground[i]),2),'half',round(float(half[i]),2),doors)
  print(Counter(sort.tolist()),'bents',len(bent))
- pack(root/'map/metro.bin',dict(trim=trim,omit=sorted({v[0] for v in gone}),step=STEP,line=[[round(float(v),2) for v in(C[i][0],y[i],C[i][1],half[i],ground[i] if np.isfinite(ground[i]) else y[i])]+[int(sort[i])] for i in range(n)],stations=out,bents=bent))
+ pack(root/'map/metro.bin',dict(lid=lid,poke=poke,trim=trim,omit=sorted({v[0] for v in gone}),step=STEP,line=[[round(float(v),2) for v in(C[i][0],y[i],C[i][1],half[i],ground[i] if np.isfinite(ground[i]) else y[i])]+[int(sort[i])] for i in range(n)],stations=out,bents=bent))
  np.savez(scratch/'el.npz',C=C,y=y,ground=ground,kind=sort)
 if __name__=='__main__':main(Path(sys.argv[1]).resolve())

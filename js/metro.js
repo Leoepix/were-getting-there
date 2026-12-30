@@ -4,7 +4,7 @@
    surveyed track (raw/rebuild/metro.py). Walking surfaces, walls and trains
    are all computed from the same numbers, so what is drawn holds you up. */
 const Metro=(()=>{
- const T=T3,P=Game.P,STEP=3,PLAT=1.17,HALF=54,EDGE=1.52,WIDE=3.8,FLOOR=1.19,CAR=17.4,CARS=6,STAIR=.95,LID=8;
+ const T=T3,P=Game.P,STEP=3,PLAT=1.17,HALF=54,EDGE=1.52,WIDE=3.8,FLOOR=1.19,CAR=17.4,CARS=6,STAIR=.95;
  let L,n,X,Z,Y,HW,GR,K,NX,NZ,stations=[],bents=[],cells=new Map(),root,lit,on=false,ride=null,panel,ready=false,clock=0;
  const chunks=new Map(),CH=64;
  const L_=(a,s)=>{const f=clamp(s/STEP,0,n-1.001),i=Math.floor(f);return lerp(a[i],a[i+1],f-i)};
@@ -14,7 +14,7 @@ const Metro=(()=>{
  async function load(){
   const r=await fetch('map/metro.bin');if(!r.ok)throw Error('El line missing');
   const D=await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json();
-  L=D.line;omit=new Set(D.omit);trim=D.trim;n=L.length;bents=D.bents;
+  L=D.line;omit=new Set(D.omit);trim=D.trim;lids=D.lid;poke=new Set(D.poke);n=L.length;bents=D.bents;
   [X,Y,Z,HW,GR,K]=[0,1,2,3,4,5].map(k=>Float64Array.from(L,p=>p[k]));
   NX=new Float64Array(n);NZ=new Float64Array(n);
   for(let i=0;i<n;i++){
@@ -26,7 +26,7 @@ const Metro=(()=>{
   [portal]=portals();schedule()
  }
  const cell=(x,z)=>Math.floor(x/32)*65536+Math.floor(z/32);
- let portal,omit,trim;
+ let portal,omit,trim,lids,poke;
  function portals(){let a=0;while(K[a])a++;let b=n-1;while(K[b])b--;return[[a*STEP,b*STEP]]}
  /** Line coordinates of a point, or null further than 32 m from the line. */
  function locate(x,z){
@@ -182,7 +182,7 @@ const Metro=(()=>{
  }
  const steel='#4c6a72',deck='#8f918c',pale='#a9a79f';
  function stairs(g,q,k=1,sides=true){
-  const c=Math.ceil(Math.abs(q.yb-q.ya)/.17),m=(q.v0+q.v1)/2;
+  const c=Math.ceil(Math.abs(q.yb-q.ya)/.17);
   for(let i=0;i<c;i++){
    const a=lerp(q.a,q.b,i/c),b=lerp(q.a,q.b,(i+1)/c),y=lerp(q.ya,q.yb,(i+(q.yb>q.ya?1:0))/c),y0=y-Math.abs(q.yb-q.ya)/c;
    sweep(g,a,b,q.v0,abs(y),q.v1,abs(y),'#9c988e',k);
@@ -192,7 +192,6 @@ const Metro=(()=>{
   if(sides)for(const v of[q.v0,q.v1])for(const [h0,h1,col] of[[-.35,.06,steel],[.95,1.03,steel]])
    sweep(g,q.a,q.b,v,s=>stairY(q,s)+h0-rail(s),v,s=>stairY(q,s)+h1-rail(s),col,k);
   if(sides)for(let i=0;i<=8;i++){const s=lerp(q.a,q.b,i/8);for(const v of[q.v0,q.v1])post(g,s,v,stairY(q,s)-rail(s),.05,1,.05,steel)}
-  void m
  }
  const stairY=(q,s)=>q.ya+(q.yb-q.ya)*clamp((s-q.a)/(q.b-q.a));
  function buildOpen(c,a,b){
@@ -238,7 +237,7 @@ const Metro=(()=>{
    }
   }
   // Portal heads.
-  for(const [q,d] of[[portal[0],-1],[portal[1]+STEP,1]])if(q>=a&&q<b){
+  for(const [q,d,LID] of[[portal[0],-1,lids[0]],[portal[1]+STEP,1,lids[1]]])if(q>=a&&q<b){
    const w=half(q)+2.1,[x,,z]=at(q-d*2,0),top=Math.max(4.75,(Rebuild.surface(x,z)??0)-rail(q)+.9);
    cross(g,q+d*.05,-w-.3,4.3,w+.3,top,'#b5b1a6');cross(g,q-d*.35,-w-.3,4.3,w+.3,top,'#b5b1a6');
    // The scan smears the bank into the mouth, so a slab roofs the first metres.
@@ -263,11 +262,10 @@ const Metro=(()=>{
    run(g,r.a,r.b,r.v0,PLAT,r.v1,PLAT,'#a8a59b');run(g,r.a,r.b,r.v0,PLAT-.32,r.v1,PLAT-.32,'#6d6f6a');
    for(const v of[r.v0,r.v1])run(g,r.a,r.b,v,PLAT-.32,v,PLAT,cream)
   }
-  for(const d of island?[-1,1]:[-1,1]){
+  for(const d of[-1,1]){
    const e=d*edge,i=d*(edge+(island?-.6:.6));
    run(g,s-HALF,s+HALF,e,PLAT+.006,i,PLAT+.006,'#e3bd3c');
   }
-  const solid=(a,v)=>st.rects.some(r=>!r.stair&&a>r.a-.01&&a<r.b+.01&&v>r.v0-.01&&v<r.v1+.01);
   if(!island)for(const d of[-1,1]){
    for(let a=s-HALF;a<s+HALF-.1;a+=3){
     const m=a+1.5,q=st.stairs.find(q=>q.g===d&&m>Math.min(q.a,q.b)&&m<Math.max(q.a,q.b)&&Math.abs(d>0?q.v0:q.v1)<outer),v=q?d>0?q.v0:q.v1:d*outer;
@@ -312,7 +310,6 @@ const Metro=(()=>{
    const d=Math.sign(foot-head);
    const t=at(foot+d*.5,q.v1+.3);g.bx(t[0],yf-.1,t[2],.09,3,.09,'#2b3034');hang(c.grp,st,foot+d*.5,q.v1+.3,yf+2.75-rail(foot),turn(foot),2.2)
   }
-  void solid
  }
  function buildUnder(c,a,b){
   const g=new GB(),dim='#807a70';
@@ -335,16 +332,15 @@ const Metro=(()=>{
   if(g.p.length){const m=new T.Mesh(g.geo(),lit);c.grp.add(m)}
  }
  function underStation(c,g,st){
-  const {s,y,island,edge,outer,box,low,mezz,far}=st,A=s-HALF,B=s+HALF,tile=TILE[st.id%4],band=BAND[st.id%5],ceil=mezz+2.55-0;
+  const {s,y,island,edge,outer,box,low,mezz,far}=st,A=s-HALF,B=s+HALF,tile=TILE[st.id%4],band=BAND[st.id%5],ceil=mezz+2.55;
   const k=()=>.86,h=low-y,lowk=()=>.62;
   const ends=(r,q)=>q>Math.min(r.a,r.b)&&q<Math.max(r.a,r.b);
   const inner=st.stairs.filter(q=>q.inner);
   for(const r of st.rects)if(!r.stair){
-   const yy=r.f(r.a)-rail(r.a),mid=(r.a+r.b)/2;
+   const yy=r.f(r.a)-rail(r.a);
    run(g,r.a,r.b,r.v0,yy,r.v1,yy,r.mezz||r.pass?'#a59f92':'#b0aa9c',k);
    if(!r.mezz&&!r.pass)for(const v of[r.v0,r.v1])run(g,r.a,r.b,v,0,v,PLAT,'#77716a',lowk);
    if(r.pass)run(g,r.a,r.b,r.v0,abs(ceil),r.v1,abs(ceil),'#cfcabd',lowk);
-   void mid
   }
   for(const d of[-1,1]){
    run(g,A,B,d*edge,PLAT+.006,d*(edge+(island?-.6:.6)),PLAT+.006,'#e3bd3c',k);
@@ -429,8 +425,8 @@ const Metro=(()=>{
  const holes=()=>holes.list??=(()=>{
   const out=[],quad=(a,b,v0,v1,y0,y1)=>{const p=[at(a,v0),at(b,v0),at(b,v1),at(a,v1)].map(q=>[q[0],q[2]]);out.push({p,y0,y1,x0:Math.min(...p.map(q=>q[0])),x1:Math.max(...p.map(q=>q[0])),z0:Math.min(...p.map(q=>q[1])),z1:Math.max(...p.map(q=>q[1]))})};
   for(const st of stations)for(const q of st.stairs)if(st.under&&q.street)quad(q.a,q.b,q.v0,q.v1,Math.min(q.g0,q.g1)-.6,Math.max(q.g0,q.g1)+.6);
-  for(let i=0;i<n-1;i+=2)if(K[i]===1||K[Math.min(n-1,i+1)]===1){const e=Math.min(n-1,i+2);let b=e;while(b>i&&!K[b])b--;const w=(HW[i]+HW[e])/2+2.1;quad(i*STEP,Math.max(b,i+1)*STEP,-w,w,Y[i]-6,Y[i]+7.5)}
-  for(const [q,d] of[[portal[0],-1],[portal[1]+STEP,1]]){const w=half(q)+2.1;quad(Math.min(q,q-d*LID),Math.max(q,q-d*LID),-w,w,rail(q)-3,rail(q)+7)}
+  for(let i=0;i<n-1;i+=2)if([i,i+1].some(k=>K[k]===1||poke.has(k))){const e=Math.min(n-1,i+2);let b=e;while(b>i&&!K[b])b--;const w=(HW[i]+HW[e])/2+2.1;quad(i*STEP,Math.max(b,i+1)*STEP,-w,w,Y[i]-6,Y[i]+7.5)}
+  for(const [q,d,LID] of[[portal[0],-1,lids[0]],[portal[1]+STEP,1,lids[1]]]){const w=half(q)+2.1;quad(Math.min(q,q-d*LID),Math.max(q,q-d*LID),-w,w,rail(q)-3,rail(q)+7)}
   return out
  })();
  // The city's footprints include the stations themselves, which are drawn here.
@@ -484,7 +480,7 @@ const Metro=(()=>{
     }
     if(!cutAny){index.push(...I);continue}
     touched=true;
-    for(const p of polys)for(let k=2;k<p.length;k++)index.push(id(p[0]),id(p[k-1]),id(p[k]))
+    for(const p of polys)if(size(p)>1e-4)for(let k=2;k<p.length;k++)index.push(id(p[0]),id(p[k-1]),id(p[k]))
    }
    G.push([from,index.length-from,gr.materialIndex])
   }
@@ -565,11 +561,30 @@ const Metro=(()=>{
  function doorSide(p,st){
   const v=Math.sign(side(p,st.s)),toward=st.island?-v:v;return toward*p.dir
  }
+ // The car art has working doorways on one side only. Open the other side too.
+ function doorways(m){
+  const g=m.geometry,P=g.attributes.position.array,U=g.attributes.uv.array,p=[],u=[],ix=[];
+  const put=(q,w)=>{const k=p.length/3;q.forEach(v=>p.push(...v));w.forEach(v=>u.push(...v));ix.push(k,k+1,k+2,k,k+2,k+3)};
+  for(let i=0;i<P.length;i+=12){
+   const q=[0,1,2,3].map(k=>[P[i+k*3],P[i+k*3+1],P[i+k*3+2]]),w=[0,1,2,3].map(k=>[U[i/3*2+k*2],U[i/3*2+k*2+1]]);
+   const y0=q[0][1],y1=q[2][1],z0=q[0][2],z1=q[1][2];
+   if(!(q.every(v=>v[0]>1.4)&&y1-y0>2)){put(q,w);continue}
+   const zs=[z0,...DOORS.flatMap(d=>[d-.675,d+.675]),z1].sort((a,b)=>(a-b)*Math.sign(z1-z0)),ys=[y0,-.02,2.13,y1];
+   const uv=(z,y)=>{const f=(z-z0)/(z1-z0),h=(y-y0)/(y1-y0);return [w[0][0]+(w[1][0]-w[0][0])*f,w[0][1]+(w[3][1]-w[0][1])*h]};
+   for(let a=1;a<zs.length;a++)for(let b=1;b<ys.length;b++){
+    if(b===2&&DOORS.some(d=>Math.abs((zs[a]+zs[a-1])/2-d)<.1))continue;
+    const c=[[zs[a-1],ys[b-1]],[zs[a],ys[b-1]],[zs[a],ys[b]],[zs[a-1],ys[b]]];
+    put(c.map(([z,y])=>[q[0][0],y,z]),c.map(([z,y])=>uv(z,y)))
+   }
+  }
+  const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(p,3));o.setAttribute('uv',new T.Float32BufferAttribute(u,2));o.setIndex(ix);o.computeVertexNormals();m.geometry=o
+ }
  function prototypes(){
   if(protos)return protos;
   ART.L.sides='LR';const l={id:'L',...LMETA.L};
   return protos=[true,false].map(lead=>{
    const full=buildCarMesh(l,lead),far=new T.Group(),by=new Map();
+   full.root.traverse(m=>{if(m.isMesh&&m.material===Fleet.mat('L')&&m.parent===full.root)doorways(m)});
    full.root.updateMatrixWorld(true);
    full.root.traverse(m=>{
     if(!m.isMesh)return;m.geometry.userData.shared=true;m.material.userData.own=false;
@@ -729,7 +744,7 @@ const Metro=(()=>{
  }
  function reset(){on=false;ride=null}
  const spot=(i,v,o=0,up=PLAT)=>{const st=stations[i];return at(st.s+o,v??(st.island?0:st.edge+1),up)};
- return {load,init,footprints,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,rail,wait,
+ return {load,init,footprints,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,rail,half,wait,
   get stations(){return stations},get trains(){return now},get on(){return on},get ride(){return ride},
   get portal(){return portal},get lengths(){return n*STEP},advance:t=>{clock+=t},get root(){return root}}
 })();
