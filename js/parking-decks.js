@@ -25,7 +25,7 @@ const ParkingDecks=(()=>{
  /* ---------- one garage: called as its tile is built, before it is drawn ---------- */
  function begin(t,fid,rings,top){
   const L=data[fid];if(!L)return null;
-  const c=Math.cos(L.a),s=Math.sin(L.a),loc=([x,z])=>[x*c+z*s,z*c-x*s],D={fid,t,L,c,s,in:(u,d)=>within([u,d],D.rings[0])&&!D.rings.slice(1).some(r=>within([u,d],r)),rings:rings.map(r=>r.map(loc)),top,roof:top-1.05,cols:[],solid:false,y:(u,d)=>Rebuild.surface(u*c-d*s,u*s+d*c),world:(u,d)=>[u*c-d*s,u*s+d*c]};
+  const c=Math.cos(L.a),s=Math.sin(L.a),loc=([x,z])=>[x*c+z*s,z*c-x*s],D={fid,t,L,c,s,stalls:L.stalls,in:(u,d)=>within([u,d],D.rings[0])&&!D.rings.slice(1).some(r=>within([u,d],r)),rings:rings.map(r=>r.map(loc)),top,roof:top-1.05,cols:[],solid:false,y:(u,d)=>Rebuild.surface(u*c-d*s,u*s+d*c),world:(u,d)=>[u*c-d*s,u*s+d*c]};
   const R=D.rings[0],U=R.map(p=>p[0]),V=R.map(p=>p[1]);[D.u0,D.u1,D.d0,D.d1]=[Math.min(...U),Math.max(...U),Math.min(...V),Math.max(...V)];
   let hi=-1e9,lo=1e9;const see=(u,d)=>{const y=D.y(u,d);hi=Math.max(hi,y);lo=Math.min(lo,y)};
   R.forEach(p=>see(...p));for(let u=D.u0+3;u<D.u1;u+=6)for(let d=D.d0+3;d<D.d1;d+=6)if(D.in(u,d))see(u,d);
@@ -33,7 +33,35 @@ const ParkingDecks=(()=>{
   const [a,b,p,q]=L.ramp;Object.assign(D,{a,b,p,q,foot:D.y(L.flip>0?a:b,(p+q)/2)});
   D.ramp=(k,u)=>{const f=clamp(L.flip>0?(u-a)/(b-a):(b-u)/(b-a));return k?D.Y(k)+f*D.fh:lerp(D.foot,D.Y(1),f)};
   const [x0,z0,x1,z1]=L.b;D.box=L.b;for(let i=Math.floor(x0/64);i<=Math.floor(x1/64);i++)for(let j=Math.floor(z0/64);j<=Math.floor(z1/64);j++){const k=i+'_'+j;if(!cell.has(k))cell.set(k,new Set());cell.get(k).add(D)}
-  D.door=L.way[0];D.gate=D.y(...D.door);D.booth=booth(D);live.set(fid,D);return D
+  D.door=L.way[0];D.gate=D.y(...D.door);D.booth=booth(D);D.st=stair(D);live.set(fid,D);return D
+ }
+ /* The stair: two flights a storey round a middle wall, with a door on every
+    level at the same end. t runs from the door end, s across. */
+ function stair(D){
+  const L=D.L,r=L.stair;if(!r)return null;const [u0,u1,d0,d1]=r,long=u1-u0>=d1-d0,len=long?u1-u0:d1-d0,wid=long?d1-d0:u1-u0,land=len>5?1.3:1.1;if(wid<2.6||len<4.2)return null;
+  const car=([u,d],b)=>u+1.35>b[0]&&u-1.35<b[1]&&d+2.5>b[2]&&d-2.5<b[3];let best=null;
+  for(const far of [0,1])for(const way of ['end','s0','s1']){
+   const P=(t,s)=>{const v=far?len-t:t;return long?[u0+v,d0+s]:[u0+s,d0+v]},B=(t0,t1,s0,s1)=>{const a=P(t0,s0),b=P(t1,s1);return [Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1])]};
+   const out=way==='end'?B(-1.5,0,wid/2-.6,wid/2+.6):way==='s0'?B(.05,land,-1.5,0):B(.05,land,wid,wid+1.5),bump=(b,m)=>b[1]>out[0]-m&&b[0]<out[1]+m&&b[3]>out[2]-m&&b[2]<out[3]+m;
+   if(![0,1].every(i=>[0,1].every(j=>D.in(out[i],out[2+j])))||bump(L.ramp,.4)||L.cols.some(([u,d])=>bump([u-.3,u+.3,d-.3,d+.3],0))||D.booth&&bump([D.booth[0]-.6,D.booth[0]+.6,D.booth[1]-.9,D.booth[1]+.9],.1))continue;
+   const cost=L.stalls.filter(q=>car(q,out)).length+(way==='end'?.2:0);if(!best||cost<best.cost)best={cost,out,P,B,way,len,wid,land,to:(u,d)=>{const v=long?u-u0:d-d0;return [far?len-v:v,long?d-d0:u-u0]}}
+  }
+  if(!best)return null;
+  D.stalls=L.stalls.filter(q=>!car(q,best.out));const q=best.B(0,land,0,wid);best.base=Math.max(D.y(q[0],q[2]),D.y(q[1],q[2]),D.y(q[0],q[3]),D.y(q[1],q[3]))+.05;best.box=r;
+  // on a slope: no more than a kerb up from the doorway
+  best.base=Math.min(best.base,D.y((best.out[0]+best.out[1])/2,(best.out[2]+best.out[3])/2)+.18);
+  best.Y=k=>k?D.Y(k):best.base;return best
+ }
+ function* treads(D,t,s){ // every height the stair has at one spot
+  const S=D.st,f=clamp((t-S.land)/(S.len-2*S.land)),up=s<S.wid/2;
+  for(let k=0;k<=D.n;k++){const a=S.Y(k),h=k<D.n?(S.Y(k+1)-a)/2:0;if(t<=S.land)yield a;else if(k<D.n)yield up?a+f*h:a+2*h-f*h;}
+ }
+ /* walls with the doorways left out, as [t0,t1,s0,s1]; W is how thick */
+ function shaft(S,W=.12){
+  const m=S.wid/2,g=S.way==='end'?[m-.5,m+.5]:[.14,S.land-.02],w=[[S.len-W,S.len,0,S.wid]];
+  if(S.way==='end')w.push([0,W,0,g[0]],[0,W,g[1],S.wid]);else w.push([0,W,0,S.wid]);
+  for(const [k,a,b] of [['s0',0,W],['s1',S.wid-W,S.wid]])if(S.way===k)w.push([g[1],S.len,a,b]);else w.push([0,S.len,a,b]);
+  return {walls:w,door:S.way==='end'?[0,W,...g]:S.way==='s0'?[...g,0,W]:[...g,S.wid-W,S.wid]}
  }
  function end(D){for(const l of cell.values())l.delete(D);harden(D,false);drop(D,'inner');drop(D,'cars');if(job?.D===D)job=null;live.delete(D.fid)}
  /* the outline wall that has the way in: two pieces and a lintel over the gap */
@@ -48,7 +76,8 @@ const ParkingDecks=(()=>{
   const l=cell.get(Math.floor(x/64)+'_'+Math.floor(z/64));if(!l)return null;
   for(const D of l){
    const u=x*D.c+z*D.s,d=z*D.c-x*D.s;if(!D.in(u,d))continue;
-   let best=null;const put=h=>{if(h<=y+.5&&(best===null||h>best))best=h};
+   let best=null;const put=h=>{if(h<=y+.5&&(best===null||h>best))best=h},S=D.st;
+   if(S&&u>S.box[0]&&u<S.box[1]&&d>S.box[2]&&d<S.box[3]){for(const h of treads(D,...S.to(u,d)))put(h);if(best!==null)return best;continue}
    if(u>D.a&&u<D.b&&d>D.p&&d<D.q)for(let k=0;k<D.n;k++)put(k?D.ramp(k,u):Math.max(D.ramp(0,u),D.y(u,d)+.04));
    else for(let k=1;k<=D.n;k++)put(D.Y(k));
    if(best!==null)return best
@@ -87,7 +116,9 @@ const ParkingDecks=(()=>{
   }
   g.world();if(g.lod>1)cap(g,O,D.roof,0x8f8d87);
   const st=D.L.stair;g.frame(0,0,D.c,D.s,-D.s,D.c);
-  if(st)g.box(st[0],st[1],D.roof,top+2.1,st[2],st[3],face,kind,'u'),g.box(st[0]-.12,st[1]+.12,top+2.1,top+2.25,st[2]-.12,st[3]+.12,con,0,'')
+  if(st&&D.st&&g.lod<2){const S=D.st,{walls,door}=shaft(S),b=(q,y0,y1)=>{const [a,c,e,f]=S.B(...q);g.box(a,c,y0,y1,e,f,face,kind,'')};for(const w of walls)b(w,D.roof,top+2.1);b(door,D.roof+2.1,top+2.1)}
+  else if(st)g.box(st[0],st[1],D.roof,top+2.1,st[2],st[3],face,kind,'u');
+  if(st)g.box(st[0]-.12,st[1]+.12,top+2.1,top+2.25,st[2]-.12,st[3]+.12,con,0,'')
  }
  /* block capitals out of bars, enough for the sign over the door */
  const FONT={P:'0,0,0,4 0,4,2,4 2,4,2,2 2,2,0,2',A:'0,0,0,4 0,4,2,4 2,4,2,0 0,2,2,2',R:'0,0,0,4 0,4,2,4 2,4,2,2 2,2,0,2 1,2,2,0',K:'0,0,0,4 0,2,2,4 0,2,2,0',I:'1,0,1,4',N:'0,0,0,4 0,4,2,0 2,0,2,4',G:'2,4,0,4 0,4,0,0 0,0,2,0 2,0,2,2 2,2,1,2'};
@@ -95,8 +126,8 @@ const ParkingDecks=(()=>{
 
  /* ---------- the inside ---------- */
  function* inside(D){
-  const g=new Mason.Builder(1).frame(0,0,D.c,D.s,-D.s,D.c),{a,b,p,q,L}=D,con=D.con??0xbdb7aa,up=L.flip>0,A=up?a:b,B=up?b:a,V=r=>r.map(v=>new T.Vector2(...v)),hole=[[a,p],[b,p],[b,q],[a,q]];
-  const rings=[V(D.rings[0]),...D.rings.slice(1).map(V)],full=T.ShapeUtils.triangulateShape(rings[0].slice(),[...rings.slice(1),V(hole)]),flat=[...rings,V(hole)].flat();
+  const g=new Mason.Builder(1).frame(0,0,D.c,D.s,-D.s,D.c),{a,b,p,q,L}=D,con=D.con??0xbdb7aa,up=L.flip>0,A=up?a:b,B=up?b:a,V=r=>r.map(v=>new T.Vector2(...v)),hole=[[a,p],[b,p],[b,q],[a,q]],z=D.st?.box,holes=[hole,...z?[[[z[0],z[2]],[z[1],z[2]],[z[1],z[3]],[z[0],z[3]]]]:[]];
+  const rings=[V(D.rings[0]),...D.rings.slice(1).map(V)],full=T.ShapeUtils.triangulateShape(rings[0].slice(),[...rings.slice(1),...holes.map(V)]),flat=[...rings,...holes.map(V)].flat();
   for(let k=1;k<=D.n;k++){
    const Y=D.Y(k),tone=new T.Color(k===D.n?0x9a978e:0xa29e94);
    for(const f of full){const P=f.map(i=>[flat[i].x,Y,flat[i].y]);g.poly(P,[0,1,0],tone);g.poly(P.map(([u,,d])=>[u,Y-SLAB,d]),[0,-1,0],0xf4f0e6)}
@@ -116,12 +147,13 @@ const ParkingDecks=(()=>{
   }
   for(const [u,d] of L.cols){const y=D.y(u,d)-.5;g.box(u-.28,u+.28,y,D.roof,d-.28,d+.28,0xb9b5a9,0,'tu');for(let k=0;k<D.n;k++){const Y=k?D.Y(k):y+.5;g.box(u-.3,u+.3,Y,Y+1.1,d-.3,d+.3,YELLOW,0,'tu')}}
   yield;
-  const st=L.stair;if(st){const [u0,u1,d0,d1]=st;g.box(u0,u1,D.low-1,D.roof,d0,d1,0xaaa59b,0,'tu');
+  if(D.st)yield* steps(g,D);
+  const st=D.st?null:L.stair;if(st){const [u0,u1,d0,d1]=st;g.box(u0,u1,D.low-1,D.roof,d0,d1,0xaaa59b,0,'tu');
    for(let k=0;k<=D.n;k++){const Y=k?D.Y(k):D.y((u0+u1)/2,(d0+d1)/2),m=(u0+u1)/2,e=(d0+d1)/2;for(const s of [-1,1]){const d=s>0?d1+.03:d0-.03,u=s>0?u1+.03:u0-.03;g.poly([[m-.5,Y,d],[m+.5,Y,d],[m+.5,Y+2.1,d],[m-.5,Y+2.1,d]],[0,0,s],0x2a62a8);g.poly([[u,Y,e-.5],[u,Y,e+.5],[u,Y+2.1,e+.5],[u,Y+2.1,e-.5]],[s,0,0],0x2a62a8);g.poly([[m-.3,Y+1.2,d+s*.01],[m+.3,Y+1.2,d+s*.01],[m+.3,Y+1.8,d+s*.01],[m-.3,Y+1.8,d+s*.01]],[0,0,s],WHITE)}}}
   // paint: one pair of lines and a wheel stop a stall
   const line=(u0,u1,d0,d1,y)=>g.poly([[u0,y(u0,d0)+.02,d0],[u1,y(u1,d0)+.02,d0],[u1,y(u1,d1)+.02,d1],[u0,y(u0,d1)+.02,d1]],[0,1,0],PAINT);
   for(let k=0;k<=D.n;k++){const y=k?()=>D.Y(k):(u,d)=>D.y(u,d)+.05;let c=0;
-   for(const [u,d,f,way] of L.stalls){if(!k&&way)continue;for(const s of [-1.35,1.35])line(u+s-.05,u+s+.05,d-2.5,d+2.5,y);if(k){const e=d-f*2.1;g.box(u-.8,u+.8,D.Y(k),D.Y(k)+.12,e-.08,e+.08,0xc9c5b8,0,'u')}if(!(++c%80))yield}
+   for(const [u,d,f,way] of D.stalls){if(!k&&way)continue;for(const s of [-1.35,1.35])line(u+s-.05,u+s+.05,d-2.5,d+2.5,y);if(k){const e=d-f*2.1;g.box(u-.8,u+.8,D.Y(k),D.Y(k)+.12,e-.08,e+.08,0xc9c5b8,0,'u')}if(!(++c%80))yield}
    const l=L.lane,m=(a+b)/2;if(k)for(const s of [-1,1])arrow(g,m+s*7*(up?-1:1)+(up?1.6:-1.6),m+s*7*(up?-1:1)-(up?1.6:-1.6),l,()=>D.Y(k)+.025);
    if(k<D.n)for(let u=D.u0+5;u<D.u1-2;u+=9)for(let d=D.d0+7.6;d<D.d1-2;d+=16.8)if(D.in(u,d)&&!(u>a-1&&u<b+1&&d>p-.5&&d<q+.5)){const h=D.Y(k+1)-SLAB;g.box(u-.7,u+.7,h-.12,h,d-.09,d+.09,0xfff6df,0,'')}
    yield
@@ -129,6 +161,19 @@ const ParkingDecks=(()=>{
   for(let u=D.u0+9;u<D.u1-4;u+=17){const d=(D.d0+D.d1)/2;if(!D.in(u,d)||u>a-1&&u<b+1&&d>p-1&&d<q+1)continue;const h=D.roof;g.bar([u,h,d],[u,h+5,d],.07,0x6d7276);g.box(u-1,u+1,h+4.95,h+5.08,d-.18,d+.18,0x6d7276,0,'')}
   if(D.booth){const [u,d]=D.booth,y=D.y(u,d);g.box(u-.6,u+.6,y-.3,y+1,d-.9,d+.9,0x245a9c,0,'u');g.box(u-.56,u+.56,y+1,y+2.05,d-.86,d+.86,0x2c3a42,S.glass,'u');g.box(u-.72,u+.72,y+2.05,y+2.2,d-1.02,d+1.02,WHITE,0,'')}
   const m=yield* g.slowMesh('Parking deck');m.material=flatMat();stats.triangles+=m.geometry.index.count/3;return m
+ }
+ function* steps(g,D){
+  const S=D.st,{walls,door}=shaft(S),m=S.wid/2,wall=0xc9c4b6,b=(q,y0,y1,c,skip='')=>{const [a,e,f,h]=S.B(...q);g.box(a,e,y0,y1,f,h,c,0,skip)},run=S.len-2*S.land;
+  for(const w of walls)b(w,D.low-1,D.roof,wall);
+  b([S.land,S.len-S.land,m-.05,m+.05],D.low-1,D.roof+1.05,0xb5afa0);
+  for(let k=0;k<=D.n;k++){
+   const y=S.Y(k),next=k<D.n?S.Y(k+1):null;b([.02,S.land,.02,S.wid-.02],k?y-.2:D.low-1,y,0x8b887f);
+   if(next===null){b([S.land-.06,S.land,.1,m],y,y+1.05,YELLOW);break}
+   b(door,y+2.1,next,wall);const [a,e,f,h]=S.B(...door);g.box(a-.03,e+.03,y+2.1,y+2.35,f-.03,h+.03,0x245a9c,0,'');
+   const H=(next-y)/2,n=Math.max(4,Math.round(H/.18));b([S.len-S.land,S.len-.1,.1,S.wid-.1],y+H-.2,y+H,0x8b887f);
+   for(let i=0;i<n;i++){const t=S.land+run*i/n,w=S.land+run*(i+1)/n,h=H*(i+.5)/n;b([t,w,.1,m-.05],y+h-.28,y+h,0x9a978e);b([t,w,m+.05,S.wid-.1],next-h-.28,next-h,0x9a978e)}
+   yield
+  }
  }
  function arrow(g,u0,u1,d,y){const s=Math.sign(u1-u0),t=u1-s*1.1,v=(u,e)=>[u,y(u),d+e];g.poly([v(u0,-.09),v(t,-.09),v(t,.09),v(u0,.09)],[0,1,0],PAINT);g.poly([v(t,-.42),v(t,.42),v(u1,0)],[0,1,0],PAINT)}
  function booth(D){
@@ -148,8 +193,8 @@ const ParkingDecks=(()=>{
   return g.geometry()
  }
  function parked(D){
-  if(D.spots)return D.spots;const out=[],most=Math.min(1,700/(D.L.stalls.length*(D.n+1)*.45));
-  for(let k=0;k<=D.n;k++)for(const [i,[u,d,f,way]] of D.L.stalls.entries()){if(!k&&way||hash2(i*13+k*101&65535,D.fid&65535)>most*lerp(.72,.22,k/D.n))continue;const r=hash2(i*7+k*31&65535,D.fid*3&65535);out.push([u,k?D.Y(k):D.y(u,d)+.05,d,r<.8?f:-f,CAR[r*991%CAR.length|0]])}
+  if(D.spots)return D.spots;const out=[],most=Math.min(1,700/(D.stalls.length*(D.n+1)*.45));
+  for(let k=0;k<=D.n;k++)for(const [i,[u,d,f,way]] of D.stalls.entries()){if(!k&&way||hash2(i*13+k*101&65535,D.fid&65535)>most*lerp(.72,.22,k/D.n))continue;const r=hash2(i*7+k*31&65535,D.fid*3&65535);out.push([u,k?D.Y(k):D.y(u,d)+.05,d,r<.8?f:-f,CAR[r*991%CAR.length|0]])}
   return D.spots=out
  }
  function fleet(D){
@@ -164,7 +209,9 @@ const ParkingDecks=(()=>{
   for(const d of [p,q])add(a,b,d-.06,d+.06,D.low-2,D.roof+1.1);
   add(A-.06,A+.06,p,q,D.roof-.2,D.roof+1.1);add(B-.06,B+.06,p,q,D.low-2,D.Y(1)-.6);
   for(const [u,d] of L.cols)add(u-.28,u+.28,d-.28,d+.28,D.low-2,D.roof+.1);
-  if(L.stair)add(...L.stair,D.low-2,D.top+2);if(D.booth){const [u,d]=D.booth;add(u-.6,u+.6,d-.9,d+.9,D.low-2,D.y(u,d)+2)}
+  if(D.st){const S=D.st,m=S.wid/2;for(const w of shaft(S).walls)add(...S.B(...w),D.low-2,D.top+2);add(...S.B(S.land,S.len-S.land,m-.05,m+.05),D.low-2,D.roof+1.1);
+   add(...S.B(S.land-.08,S.land,m,S.wid),D.low-2,S.base+1.1);add(...S.B(S.land-.08,S.land,0,m),D.roof-.2,D.roof+1.1)}
+  else if(L.stair)add(...L.stair,D.low-2,D.top+2);if(D.booth){const [u,d]=D.booth;add(u-.6,u+.6,d-.9,d+.9,D.low-2,D.y(u,d)+2)}
   // above the street the wall is half a metre deep, so a car can't squeeze anyone through it
   for(const r of D.rings)r.forEach((m,i)=>{const n=r[(i+1)%r.length],l=Math.hypot(n[0]-m[0],n[1]-m[1]);if(l<.05)return;let v=[(n[1]-m[1])/l,(m[0]-n[0])/l];if(D.in((m[0]+n[0])/2+v[0]*.1,(m[1]+n[1])/2+v[1]*.1))v=[-v[0],-v[1]];
    const w=D.world((m[0]+n[0])/2+v[0]*.25,(m[1]+n[1])/2+v[1]*.25),o=addCol(w[0],w[1],l/2+.1,.25,-(L.a+Math.atan2(n[1]-m[1],n[0]-m[0])),'tower');o.y0=D.Y(1)-.1;o.y1=D.top;D.cols.push(o)});

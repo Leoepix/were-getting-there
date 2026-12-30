@@ -43,5 +43,5 @@ To add something, put it in the script that makes its list, or by hand in `raw/i
 ## Look and check
 
 - Start spots: `?start=packer`, `tioga`, `southport`, `racestreet`, `pennslanding`, `chemical`, `parkingdeck`. A factory from above: `?cam=-4330,62,1520,-2.356,-0.328`.
-- `PART=0/4` to `3/4`, `solid` and `speed` with `raw/rig/industry.cjs`; `raw/rig/parking-decks.cjs 0 2` and `1 2`.
+- `PART=0/4` to `3/4`, `solid` and `speed` with `raw/rig/industry.cjs`; `raw/rig/parking-decks.cjs 0 2` and `1 2`; `raw/rig/parking-stairs.cjs` climbs every garage stair.
 - Checked in headless Chromium only, not in Safari.
