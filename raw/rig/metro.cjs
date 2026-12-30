@@ -23,7 +23,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   }));
   const names=await p.evaluate(()=>Metro.stations.map(s=>s.name));
   for(let i=0;i<names.length;i++){
-   if(i%of!==part)continue;
+   if(i%of!==part||process.env.ONLY&&i!==+process.env.ONLY)continue;
    const r=await p.evaluate(async i=>{
     const st=Metro.stations[i],P=Game.P,out=[];
     const go=(s,v)=>{

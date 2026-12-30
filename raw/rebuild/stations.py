@@ -17,7 +17,9 @@ from graph import root,unpack
 from halts import PLAT,run_stops
 from metro import Street
 from stationfacts import HOUSE,facts,platform as scanned
+from streetdoors import doors
 EDGE=dict(S=1.55,R=1.66,T=1.42);CEIL=dict(S=4.35,T=4.35,R=4.9);HALF=.95;RISE=.62
+WHY={};DOORWAY=110
 HIGH=dict(S=1.17,R=1.2,T=.3);LOW=.24
 r2=lambda v:round(float(v),2)
 class World:
@@ -75,6 +77,21 @@ class World:
    t,v=s.page(a,b)
    if v:out+=[v[i] for i in t.query(g,'dwithin',d)]
   return out
+ def on_street(s,p,t):
+  s.along(p);g=sh.Point(p)
+  for i in s.roads.query(g,'dwithin',8):
+   u=s.road[i][1]-s.road[i][0]
+   if abs(u@t)>.9*np.hypot(*u) and s.roads.geometries[i].distance(g)<8:return True
+  return False
+ def along(s,p):
+  """The ways the nearest streets run: a stair on a sidewalk lies beside one of them."""
+  if not hasattr(s,'road'):
+   s.road=[(np.array(a),np.array(b)) for r in unpack(root/'map/network.bin')['street'] for a,b in zip(r[6][:-1],r[6][1:])];s.roads=sh.STRtree([sh.LineString(v) for v in s.road])
+  g=sh.Point(p);out=[]
+  for i in sorted(s.roads.query(g,'dwithin',32),key=lambda i:s.roads.geometries[i].distance(g)):
+   t=s.road[i][1]-s.road[i][0];l=np.hypot(*t)
+   if l>4 and all(abs(t@o)/l<.94 for o in out):out.append(t/l)
+  return out[:2] or [np.array([1.,0])]
  def rail(s,x,z,r,y0,y1,skip=()):
   """A track within r metres whose train or tunnel fills heights y0 to y1."""
   return any(s.Y[i]-.3<y1 and s.Y[i]+4.5>y0 for i in s.tree.query_ball_point((x,z),r) if i not in skip)
@@ -104,7 +121,7 @@ def lines(g):
  return [v for v in getattr(g,'geoms',[g]) if v.geom_type=='LineString' and v.length>.05]
 class Station:
  def __init__(s,w,mode,name,y,under):
-  s.w,s.mode,s.name,s.y,s.under=w,mode,name,y,under;s.lines=set();s.plats=[];s.F=[];s.S=[];s.W=[];s.H=[];s.C=[];s.E=[];s.note=[];s.fact=facts(mode,name)
+  s.w,s.mode,s.name,s.y,s.under=w,mode,name,y,under;s.lines=set();s.plats=[];s.F=[];s.S=[];s.W=[];s.H=[];s.C=[];s.E=[];s.note=[];s.fact=facts(mode,name);s.used=[]
  def platform(s,L,g,a,b,k,near,mv=0):
   """One platform on side g of a track, a to b along it."""
   e=EDGE[s.mode];n=len(L.s);poly=PLAT[k][1] if k is not None else None;wide=poly.area/(b-a) if poly is not None and poly.geom_type=='Polygon' else None
@@ -141,6 +158,10 @@ class Station:
   A=L.p+L.n*(e*g);B=L.p+L.n*(far*g)[:,None];P=band(A,B)
   p=dict(L=L,g=g,isl=isl,A=A,B=B,poly=P,far=far,yb=yy,a=a,b=b,up=0,wells=[],k=k,roof=None,shed=[],pad=[]);c=poly_mid(L,g,e,far)
   p.update(scanned(s.mode,s.name,*c) if not s.under else {});p['up']=(HIGH[s.mode] if p.get('high',1) else LOW) if p.get('up') in(None,0) else p['up'];s.plats.append(p);return p
+ def mine(s,e):
+  """Whether this station is the nearest one below ground to a mapped entrance."""
+  d=lambda v:min(sh.Point(e).distance(p['poly']) for p in v.plats) if v.plats else 1e9
+  me=d(s);return all(v is s or not v.under or d(v)>=me for v in s.others)
  def height(s,p,x,z):
   q,v=p['L'].loc(x,z);v=abs(v);i=lambda a:float(np.interp(q,p['L'].s,a));y0=i(p['L'].y);f=i(p['far'])
   return y0+(i(p['yb'])-y0)*min(1,max(0,v/(f+EDGE[s.mode]))) if p['isl'] else y0
@@ -181,40 +202,58 @@ class Frame:
 def entrances(st,fr,base,yb,mouths,want=4,reach=26,inside=True,ban=None):
  """Street stairs out of a level: [(foot, head, ground)], and the passages to them."""
  w=st.w;S,V=fr.inv(np.array(base.exterior.coords));s0,s1,v0,v1=S.min(),S.max(),V.min(),V.max();out=[]
- def test(a,t,loose):
+ def no(k):WHY[k]=WHY.get(k,0)+1
+ def test(a,t,loose,hw=HALF):
   n=np.array([-t[1],t[0]]);g=terrain(*a)
-  if g is None:return None
+  if g is None:return no('noground')
   for _ in range(3):
    run=(g-yb)/RISE
-   if run<1.5:return None
+   if run<1.5:return no('short')
    h=terrain(*(a+t*run))
-   if h is None:return None
+   if h is None:return no('offmap')
    g=h
   run=(g-yb)/RISE;b=a+t*run
+  for f in np.linspace(-.05,1.06,13):
+   # The opening in the sidewalk is as long as the stair, kerb and rail included.
+   if any(w.street.paved(*(a+t*run*f+n*o)) for o in(-hw-.2,0,hw+.2)):return no('paved')
   for f in np.linspace(-.12,1,8):
    p=a+t*run*f;y=yb+(g-yb)*max(0,f);top=terrain(*p)
-   if top is None:return None
-   if w.rail(*p,3.1,y-.35,y+2.5):return None
+   if top is None:return no('offmap2')
+   if w.rail(*p,hw+2.15,y-.35,y+2.5):return no('rail')
    if top-y<3.2 and y<top+.1:
-    for o in((-1.15,0,1.15) if not loose else(-1,0,1)):
+    for o in(-hw-.2,0,hw+.2) if not loose else(-hw-.05,0,hw+.05):
      q=p+n*o
-     if w.street.paved(*q) and loose<2:return None
-     if w.near(sh.Point(q),.25 if not loose else .1):return None
+     if w.near(sh.Point(q),.25 if not loose else .1):return no('built')
    for bx,lo,hi in w.box:
-    if lo<y+2.4 and hi>y-.2 and bx.distance(sh.Point(p))<1.2:return None
+    if lo<y+2.4 and hi>y-.2 and bx.distance(sh.Point(p))<1.2:return no('box')
   for d in(.6,1.4):
-   if w.near(sh.Point(b+t*d),.4):return None
-  r=foot(a,b,1.35,.6)
-  if any(r.intersects(q) for q in w.taken):return None
+   if w.near(sh.Point(b+t*d),.4):return no('front')
+  r=foot(a,b,hw+.4,.6)
+  if any(r.intersects(q) for q in w.taken):return no('taken')
   return b,g
- def passage(a,t):
-  n=np.array([-t[1],t[0]]);room=sh.Polygon([a+n*HALF,a-n*HALF,a-n*HALF-t*2.6,a+n*HALF-t*2.6]);c=sh.Point(a-t*1.3)
+ def beside(a,t):
+  """A street stair runs parallel to its street, whatever way the platform below lies."""
+  best=max((o*g for o in w.along(a) for g in(1,-1)),key=lambda o:o@t);return best if best@t>.7 else t
+ def passage(a,t,hw=HALF):
+  n=np.array([-t[1],t[0]]);room=sh.Polygon([a+n*hw,a-n*hw,a-n*hw-t*2.6,a+n*hw-t*2.6]);c=sh.Point(a-t*1.3)
   if base.contains(room):return room
   q=np.array(sh.ops.nearest_points(base,c)[0].coords[0]);d=np.array(c.coords[0])-q;l=np.hypot(*d)
   if l>.1:q=q-d/l*.4
-  hall=sh.LineString([q,c.coords[0]]).buffer(1.3,cap_style='flat',join_style='mitre') if l>1.2 else room
-  # Stay on the passage side of the stair's foot.
-  way=hall.union(room).difference(sh.Polygon([a+n*9,a-n*9,a-n*9+t*9,a+n*9+t*9]));return big(way)
+  if l<=1.2:return big(room.difference(sh.Polygon([a+n*9,a-n*9,a-n*9+t*9,a+n*9+t*9])))
+  # Straight to the foot, or round the side of a stair that climbs back over its own passage.
+  foe=foot(a,a+t*9,hw+.12);e=np.array(c.coords[0]);way=None
+  for v in(0,hw+1.6,-hw-1.6):
+   path=[q,e] if not v else [q,e+n*v,e]
+   if v and np.hypot(*(e+n*v-q))<.5:path=[q,e]
+   way=big(sh.LineString(path).buffer(1.3,cap_style='flat',join_style='mitre').union(room).difference(foe))
+   if not way.buffer(.05).contains(room.buffer(-.1)) or way.intersection(base).area<.35:continue
+   # Wide enough all along, past the stair's own shaft.
+   free=big(base.union(way.buffer(.02,join_style='mitre')).difference(foe).buffer(-.42));spot=room.difference(foe).buffer(-.42)
+   if spot.is_empty or free.intersects(spot):return way
+  return sh.Polygon()
+ def whole(a,b,hw):
+  """A shaft through the floor must leave it in one piece."""
+  f=foot(a,b,hw);return big(base.difference(f)).area>=base.area-f.intersection(base).area-1
  def clear(way):
   # It must really join the level it serves, wide enough to walk through.
   if way.is_empty or way.intersection(base).area<.35:return False
@@ -224,8 +263,39 @@ def entrances(st,fr,base,yb,mouths,want=4,reach=26,inside=True,ban=None):
   x,z=way.centroid.coords[0]
   pts=[p for p in way.segmentize(2.5).exterior.coords]
   return not any(w.rail(*p,2.3,yb-.3,yb+2.9) for p in pts) and not any(lo<yb+2.6 and hi>yb-.2 and bx.intersects(way) for bx,lo,hi in w.box)
- tried=0
- for loose in(0,1,2):
+ # Where the real entrances are: the head of the stair within a few metres of the mapped spot.
+ hub=np.array(base.centroid.coords[0]);REAL=[]
+ for x,z,way,name,lift in doors():
+  e=np.array([x,z]);far=base.distance(sh.Point(e))
+  if far<(DOORWAY if ban is None else 45) and st.mine(e) and not any(np.hypot(*(e-o))<4 for o in st.used):REAL.append((far,e,way))
+ for far,e,known in sorted(REAL,key=lambda v:v[0]):
+  if len(out)>=8:break
+  dirs=[]
+  if known:dirs=[(0,-np.array(known))]
+  else:
+   for t0 in w.along(e):
+    for sg in(1,-1):t=t0*sg;dirs.append((0 if (hub-e)@t<0 else 1.6,t))
+  C=[]
+  for pen,t in dirs:
+   n=np.array([-t[1],t[0]])
+   for u in np.arange(-6,6.1,1):
+    for v in np.arange(-3.5,3.6,.5):C.append((pen+math.hypot(u,v*1.3),*(e+t*u+n*v),*t))
+  hit=None;WHY.clear()
+  for loose,hw in((0,st.fact.get('hw',HALF)),(0,HALF),(1,.8),(1,.62)):
+   for c,x,z,tx,tz in sorted(C):
+    t=np.array([tx,tz]);h=np.array([x,z]);g=terrain(x,z)
+    if g is None or w.street.paved(x,z):continue
+    a=h-t*max(1,(g-yb)/RISE);r=test(a,t,loose,hw)
+    if not r:continue
+    way=passage(a,t,hw)
+    if not clear(way) or not whole(a,r[0],hw) or any(way.intersects(foot(o[0],o[1],1.3)) or foot(a,r[0],1.3).intersects(o[3]) for o in out):no('way');continue
+    if any(foot(a,r[0],1.3,.4).intersects(m) or way.intersects(m) for m in mouths):continue
+    hit=(a,*r,way,('real',len(out)),hw);break
+   if hit:break
+  if hit:out.append(hit);st.used.append(e);w.taken.append(foot(a,r[0],1.35,.6))
+  else:st.note.append(f'no way to the entrance at {e[0]:.0f},{e[1]:.0f} {WHY}')
+ if len(out)>=(2 if inside or st.mode!='T' else 1):return out
+ for loose in(0,1):
   for side in(1,-1):
    for d in(1,-1):
     if len(out)>=want or any(o[4]==(side,d) for o in out):continue
@@ -237,12 +307,12 @@ def entrances(st,fr,base,yb,mouths,want=4,reach=26,inside=True,ban=None):
       cost=abs(q-(s1-4 if d>0 else s0+4))*.5+max(0,vv-v1,v0-vv)*1.0+(2 if ins else 0);C.append((cost,q,vv))
     C.sort()
     for cost,q,vv in C[:420 if loose<2 else 160]:
-     a=fr(q,vv);t=fr.t*d;r=test(a,t,loose)
+     a=fr(q,vv);t=beside(a,fr.t*d);r=test(a,t,loose)
      if not r:continue
      way=passage(a,t)
-     if not clear(way) or any(way.intersects(foot(o[0],o[1],1.3)) or foot(a,r[0],1.3).intersects(o[3]) for o in out):continue
+     if not clear(way) or not whole(a,r[0],HALF) or any(way.intersects(foot(o[0],o[1],1.3)) or foot(a,r[0],1.3).intersects(o[3]) for o in out):continue
      if any(foot(a,r[0],1.3,.4).intersects(m) or way.intersects(m) for m in mouths):continue
-     out.append((a,*r,way,(side,d)));w.taken.append(foot(a,r[0],1.35,.6));break
+     out.append((a,*r,way,(side,d),HALF));w.taken.append(foot(a,r[0],1.35,.6));break
   if len(out)>=2:break
  if len(out)<2:
   # Too little along the platform: any direction, any spot nearby.
@@ -253,8 +323,8 @@ def entrances(st,fr,base,yb,mouths,want=4,reach=26,inside=True,ban=None):
   C.sort()
   for c,q,v in C[:900]:
    for k in range(4):
-    an=math.atan2(fr.t[1],fr.t[0])+k*math.pi/2;t=np.array([math.cos(an),math.sin(an)]);a=fr(q,v);r=test(a,t,1)
-    if r and clear(way:=passage(a,t)) and not any(way.intersects(foot(o[0],o[1],1.3)) or foot(a,r[0],1.3).intersects(o[3]) or np.hypot(*(o[0]-a))<14 for o in out) and not any(foot(a,r[0],1.3,.4).intersects(m) or way.intersects(m) for m in mouths):out.append((a,*r,way,(0,k)));w.taken.append(foot(a,r[0],1.35,.6));break
+    an=math.atan2(fr.t[1],fr.t[0])+k*math.pi/2;a=fr(q,v);t=beside(a,np.array([math.cos(an),math.sin(an)]));r=test(a,t,1)
+    if r and clear(way:=passage(a,t)) and not any(way.intersects(foot(o[0],o[1],1.3)) or foot(a,r[0],1.3).intersects(o[3]) or np.hypot(*(o[0]-a))<14 for o in out) and not any(foot(a,r[0],1.3,.4).intersects(m) or way.intersects(m) for m in mouths):out.append((a,*r,way,(0,k),HALF));w.taken.append(foot(a,r[0],1.35,.6));break
    if len(out)>2:break
  return out
 def straight(st,p,want):
@@ -262,24 +332,24 @@ def straight(st,p,want):
  m=st.mode
  q=np.array(p['poly'].exterior.coords);f2=Frame(p['poly'].centroid.coords[0],p['L'].t[len(p['L'].s)//2]);track=sh.LineString(p['L'].p).buffer(EDGE[m]-.02,cap_style='flat')
  got=entrances(st,f2,p['poly'],st.y+p['up'],[],want=want,ban=track,inside=p['isl']);whole=p['poly'];used=[]
- for a,b,g,way,_ in got:
-  f=foot(a,b);new=big(whole.union(way.buffer(.02,join_style='mitre')).difference(f))
-  if not new.buffer(-.3).intersects(way.buffer(-.4)) or new.area<whole.area-f.area-1:continue
-  whole=new;st.stair(a,b,st.y+p['up'],g,'s');p['wells'].append(f);used.append(f)
+ for a,b,g,way,_,hw in got:
+  f=foot(a,b,hw);new=big(whole.union(way.buffer(.02,join_style='mitre')).difference(f))
+  if not new.buffer(-.3).intersects(way.buffer(-.4)) or new.area<whole.area-f.area-1 or new.intersection(whole).area<whole.area-f.intersection(whole).area-1:continue
+  whole=new;st.stair(a,b,st.y+p['up'],g,'s',hw);p['wells'].append(f);used.append(f)
  if not used:st.note.append('no way out')
  finish(st,p,whole,used,st.y+p['up'],None)
 def mezzanine(st,fr,hall,use,mezz,top,want):
  """One fare hall: floor, walls, flights down and street stairs up."""
  wells=[foot(a,b) for _,a,b,_ in use];got=entrances(st,fr,hall,mezz,[q.buffer(.9) for q in wells],want=want)
  whole=hall
- for a,b,g,way,_ in got:whole=whole.union(way.buffer(.02,join_style='mitre'))
- ups=[foot(a,b) for a,b,*_ in got];whole=big(whole.buffer(0));ceil=mezz+2.6
- for a,b,g,way,_ in got:st.stair(a,b,mezz,g,'s')
+ for a,b,g,way,*_ in got:whole=whole.union(way.buffer(.02,join_style='mitre'))
+ ups=[foot(a,b,o[-1]) for a,b,*o in got];whole=big(whole.buffer(0));ceil=mezz+2.6
+ for a,b,g,way,_,hw in got:st.stair(a,b,mezz,g,'s',hw)
  if not got:st.note.append('no way out')
  shell=whole;floor=whole
  for q in wells+ups:floor=floor.difference(q)
  st.flat(floor,mezz,'m');st.flat(shell.difference(sh.union_all(ups)) if ups else shell,ceil,'c')
- mouth=[sh.LineString([a+n,a-n]).buffer(.06) for a,b,*_ in got for t in[(b-a)/np.hypot(*(b-a))] for n in[np.array([-t[1],t[0]])*HALF]]
+ mouth=[sh.LineString([a+n,a-n]).buffer(.06) for a,b,*o in got for t in[(b-a)/np.hypot(*(b-a))] for n in[np.array([-t[1],t[0]])*o[-1]]]
  # Outer walls, open where a street stair leaves; the sides of stairs rising inside.
  edge=big(shell.difference(sh.union_all(ups)) if ups else shell).exterior
  st.wall('t',edge.difference(sh.union_all(mouth)) if mouth else edge,mezz,2.6)
@@ -309,11 +379,11 @@ def subway(st):
    for more in(0,9,18,27,36,45):
     q=mid+(d*(4+more) if long<150 else k*long/9+d*more)
     if not p['a']+1<q<p['b']-1:break
-    a=L.at(q,cen);b=L.at(q+d*run,cen);h0=st.height(p,*a)+p['up'];ok=True
+    a=L.at(q,cen);h0=st.height(p,*a)+p['up'];b=L.at(q+d*(mezz-h0)/RISE,cen);ok=True
     for f in np.linspace(0,1.15,14):
      y=h0+(mezz-h0)*min(1,f);x=a+(b-a)*f
      over=mezz+1.1 if y+2.6>top else y+2.3   # past the platform's ceiling the shaft is open up to the hall
-     if any(st.w.Y[j]-.3<over and st.w.Y[j]+4.5>y and abs(st.w.Y[j]-st.y)>2 for j in w.tree.query_ball_point(x,2.9)) or any(lo<y+2.3 and hi>y and bx.distance(sh.Point(x))<1 for bx,lo,hi in w.box):ok=False
+     if any(st.w.Y[j]-.3<over and st.w.Y[j]+4.5>y and abs(st.w.Y[j]-h0+1.1)>2 for j in w.tree.query_ball_point(x,2.9)) or any(lo<y+2.3 and hi>y and bx.distance(sh.Point(x))<1 for bx,lo,hi in w.box):ok=False
     if ok:flights.append((p,a,b,h0));break
  if not flights:st.note.append('no flight');[finish(st,p,p['poly'],[],None,top) for p in P];return
  heads=np.array([b for _,_,b,_ in flights]);hs,hv=fr.inv(heads);a0,a1=hs.min()-3.4,hs.max()+3.4;mids=(a0+a1)/2
@@ -511,6 +581,7 @@ def build(G,N,services,log=print):
     new=st.platform(W,gs,a,b,k,near(m),abs(p[3]) if p else 0);st.plats.pop();rows[-1][3]=new['g']
     if any(q['poly'].intersection(new['poly']).area>.4*min(q['poly'].area,new['poly'].area) for q in st.plats):continue
     st.plats.append(new)
+ for st in ST:st.others=ST
  for st in ST:
   st.fact=facts(st.mode,st.name,st.lines)
   try:(subway if st.under else open_air)(st)

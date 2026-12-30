@@ -113,6 +113,8 @@ def main(scratch):
    nodes,_,L,at=run_stops(g,r,N['p'])
    for name,where,_ in at:stations[q,name].append(np.unique(nodes[np.abs(L-where)<(28 if q=='T' else 66 if q=='S' else 100)]))
  done=[];rows=[]
+ # PATCO stays under North 5th and 6th Streets and climbs onto the bridge from there, at the five percent it has.
+ N=net['S'];x,z=N['p'].T;k=(x>1340)&(x<1425)&(z>-312)&(z<-272);N['y1'][k]=np.minimum(N['y1'][k],8.6+np.maximum(0,x[k]-1352)*.055)
  for m in ORDER:
   q=mode[m];g,N=G[q],net[q];n=len(g.p);p=N['p'];x,z=p.T
   if q=='S':k=own==m

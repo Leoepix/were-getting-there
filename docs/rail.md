@@ -32,3 +32,17 @@ Rules that were learned the hard way:
 No SEPTA service uses Amtrak's tracks, so `map/rails.bin` leaves them out. `amtrak()` in js/west.js draws them from the city's rail lines between z -760 and -60, only where js/rails.js has no track of its own, and `station()` adds the five island platforms. `?start=yard` stands there.
 
 Six second exits that ended in a bank, against a raised platform end or in a cut-off landing are listed in `SHUT` in raw/rebuild/railpack.py and left out. Every platform still has another way to the street.
+
+## Entrances and looks after the real stations
+
+- Street stairs of underground stations and the El stand at their mapped entrances (`raw/rebuild/streetdoors.py`, 189 of them from OpenStreetMap). A stair never touches the road; where the mapped spot has no room, `stations.py` finds the nearest free stretch of sidewalk and lays the stair parallel to the street (`World.along`). Suburban's directions were read from photos (`SEEN`).
+- `js/tilework.js` holds the walls, floors and columns of 42 stations: Broad Street Line, PATCO, the two Center City rail stations (`S|`, `R|`), the El below Market Street (`L|`, used by js/metro.js) and the trolley tunnel (`T|`), each written while looking at photos of it. `js/entrances.js` draws the street ends: Suburban's granite posts and fans, the iron rails with a lamp, the arch, the teal glass house at Race-Vine, the newer signs at Oregon and NRG, 33rd Street's white arched roofs, 37th Street's trolley car and the green shelter at Juniper Street.
+- Guesses, no photo found: the color of 36th and Sansom's tile pattern, 15th Street's trolley walls, and everything about 13th Street's El halls above the platforms.
+- No room at the mapped spot, so moved: three of NRG's four, City Hall's courtyard, and some at Snyder, Ellsworth-Federal, Lombard-South, Walnut-Locust, Fairmount, North Philadelphia, 15-16th and 12-13th & Locust, 33rd, Drexel, 22nd, 19th, 13th, 37th, 36th and Jefferson.
+- Cellar walls of buildings stop above station halls (`Stations.roof`, asked by `Rails.lid`).
+- Trolley rails in a street are street rails on a paved bed, drawn a little over the road so they stay visible from far off. A mapped bridge keeps its track as a bridge unless the land rises over it.
+- PATCO stays under North 5th Street and climbs at five percent to the bridge from there (`railnet.py`). `railpack.py` draws no tunnel where the roof would stand above the ground beside it, and none under a road bridge over open track.
+- PATCO's height at N 5th Street is the survey's: it sees the open track from x 1367 on, at 9.4 m. The street above it has to give way, not the rail.
+- An El stair that rises inside its hall takes its strip of hall floor with it (`wells` in js/metro.js), or you can't walk back up.
+- Tile end walls stop 15 cm before a platform edge (`clear` in js/stations.js), so passing cars don't touch them. A tunnel whose roof is still above the ground takes its room from buildings, as open track does.
+- `Metro.near` looks 145 m along the line, because real stairs stand up to 130 m from the middle of a platform.

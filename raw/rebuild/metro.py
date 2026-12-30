@@ -17,6 +17,7 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.spatial import cKDTree
 from graph import pack,unpack,root
 from grade import terrain
+from streetdoors import doors as mapped
 from metro_survey import BINS,LOW,STEP
 GRADE=.045
 # name, feed position (x, z), platform form. Lengths of the mapped platforms
@@ -187,13 +188,23 @@ def main(scratch):
    # Stairs through the middle of the platform, down toward the street below.
    for d in(-1,1):
     j=[i+d*4,i+d*8];g=[terrain(*C[k]) for k in j];doors.append([d,0,round(float(s[j[0]]),2),0,round(float(g[0]),2),round(float(g[1]),2)])
+  # The real entrances of this station, from the map: which side and how far along.
+  real=[]
+  for x,z,*_ in mapped():
+   j=int(((C-np.array([x,z]))**2).sum(1).argmin());v=float((np.array([x,z])-C[j])@N[j])
+   if abs(j-i)*STEP<(130 if q['under'] else 85) and 3<abs(v)<34 and all(abs(j-o['i'])>=abs(j-i) for o in st):real.append((1 if j>i else -1,1 if v>0 else -1,abs(j-i)))
   if not(q['island'] and not q['under']):
-   for d in(-1,1):
-    for side in(-1,1):
+   for d,side,last in[(d,g,0) for d in(-1,1) for g in(-1,1)]+[(d,g,1) for g in(-1,1) for d in(-1,1)]:
+    if 1:
+     if last and any(v[1]==side and v[2] is not None for v in doors):continue
      # A clear strip of sidewalk for the stairs, looked for outward from the platform end.
-     best=None
-     for loose,k in [(l,k) for l in(0,1) for k in sorted(range(5 if q['under'] else 2,17+(4*l if q['under'] else 0)),key=lambda k:abs(k-10))]:
-      need=4 if not q['under'] else 3
+     best=None;need=4 if not q['under'] else 3;low=5 if q['under'] else 2
+     here=[k for a,b,k in real if (a,b)==(d,side)]
+     # Above the street each platform needs its own way down, even where only the other side's is mapped.
+     if not last and len(real)>1 and not here and (q['under'] or any(b==side for _,b,_ in real) or d!=max((-1,1),key=[a for a,_,_ in real].count)):doors.append([d,side,None]);continue
+     # The head of the stairs belongs at the mapped spot; without one, a likely place.
+     near=here or [k for a,_,k in real if a==d];aim=max(low,min(near)-need) if near else 10
+     for loose,k in [(l,k) for l in(0,1) for k in sorted(range(low,max(17+(4*l if q['under'] else 0),aim+5)),key=lambda k:abs(k-aim))]:
       js=[i+d*(k+m) for m in range(need+1)]
       if min(js)<0 or max(js)>=n:continue
       rs=[reach(j,side,24) for j in js]
@@ -208,7 +219,8 @@ def main(scratch):
       gs=[terrain(*at(j,side*r)) for j in js]
       if None in gs:continue
       best=[d,side,round(float(s[js[0]]),2),round(r,2),round(float(gs[0]),2),round(float(gs[-1]),2)];break
-     doors.append(best or [d,side,None])
+     if last:doors[[v[:2] for v in doors].index([d,side])]=best or [d,side,None]
+     else:doors.append(best or [d,side,None])
   out.append([q['name'],round(float(s[i]),2),int(q['island']),int(q['under']),round(float(y[i]),2),doors])
   print(q['name'],'rail',round(float(y[i]),2),'ground',round(float(ground[i]),2),'half',round(float(half[i]),2),doors)
  print(Counter(sort.tolist()),'bents',len(bent))
