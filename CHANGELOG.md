@@ -4,6 +4,8 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Traffic lights stand where the real ones do, from Philadelphia Streets Department and PennDOT records: about 1,000 corners gained a light and about 400 that no agency lists lost theirs, many of them stop-sign corners in real life. Big and divided junctions have one set of lights, four at most, that change together.
+- Lights have a clear yellow. Drivers ease off when it comes on and are standing at the line for red. Fewer than 1 car in 1,000 still slips through.
 - Traffic obeys its lights. Drivers stop at the line before red, clear the crossing if they are already in it, and don't enter one they can't get out of. Side streets give way where there is no light.
 - About three times as many people and cars in busy places, City Hall most of all. City Hall also draws about a quarter less than before, and loading new blocks no longer takes one long pause.
 - Choose how busy the city is in Pause, under Crowds and traffic: Very low, Low, Medium, High (the default) or Very high.

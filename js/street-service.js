@@ -2,7 +2,7 @@
 // Local grid keeps the signal query independent of the size of the city.
 // OSM gives locations, not timing plans. Opposing approaches share a phase.
 const StreetLights={
-  grid:new Map(), next:0, green:12, amber:2.3, cycle:30,
+  grid:new Map(), next:0, green:11, amber:3, cycle:30, joined:15,
   // Mapped signals often mark each approach. One junction has one light.
   load(){
     const put=J=>{
@@ -24,12 +24,48 @@ const StreetLights={
         raw.get(k).push(J);
       }
     }
-    for(const J of all){
+    const mid=J=>{
       J.x=J.a.reduce((s,q)=>s+q[0],0)/J.a.length;
       J.z=J.a.reduce((s,q)=>s+q[1],0)/J.a.length;
       J.spread=Math.max(...J.a.map(q=>Math.hypot(q[0]-J.x,q[1]-J.z)));
-      delete J.a;put(J);
-    }
+      return J;
+    };
+    // A divided street, or two streets meeting at a slant, is one place to a
+    // driver. So are two crossings with no room to wait between them. Each such
+    // place has one light: first by distance, then by the width of its roads.
+    const join=(list,reach,most,close)=>{
+      const near=new Map(),pairs=[];
+      list.forEach((J,n)=>{
+        const k=Math.floor(J.x/32)*8192+Math.floor(J.z/32);
+        J.n=n;
+        if(!near.has(k))near.set(k,[]);
+        near.get(k).push(J);
+      });
+      for(const J of list){
+        const i=Math.floor(J.x/32),j=Math.floor(J.z/32);
+        for(let a=i-2;a<=i+2;a++)for(let b=j-2;b<=j+2;b++)for(const K of near.get(a*8192+b)||[]){
+          const d=Math.hypot(J.x-K.x,J.z-K.z);
+          if(K.n>J.n&&d<reach&&close(J,K,d))pairs.push([d,J,K]);
+        }
+      }
+      pairs.sort((a,b)=>a[0]-b[0]);
+      const into=J=>{while(J.up)J=J.up;return J;};
+      for(const [,p,q] of pairs){
+        const J=into(p),K=into(q);
+        if(J===K)continue;
+        const one=mid({a:[...J.a,...K.a]});
+        if(one.spread>most)continue;
+        Object.assign(J,one);K.up=J;
+      }
+      return list.filter(J=>!J.up);
+    };
+    all.forEach(mid);
+    let left=join(all,this.joined,13,()=>true);
+    for(const J of left){J.m=J.a;this.size(J);}
+    left=join(left,46,22,(J,K)=>this.gap(J,K).d<7);
+    for(const J of left){J.m=J.a;delete J.a;this.size(J);put(J);}
+    // Settle the phases now. A light must not change its mind in play.
+    for(const J of left)this.fit(J);
   },
   nearby(x,z,visit,R=32){
     if(!this.grid.size)this.load();
@@ -38,15 +74,24 @@ const StreetLights={
   },
   at(x,z,R){
     let best=null,d=R;
-    this.nearby(x,z,J=>{const e=Math.hypot(J.x-x,J.z-z);if(e<d){d=e;best=J;}},R);
+    this.nearby(x,z,J=>{for(const q of J.m){const e=Math.hypot(q[0]-x,q[1]-z);if(e<d){d=e;best=J;}}},R+14);
+    return best;
+  },
+  // How far ahead the first part of a junction is that a street in this
+  // direction goes through. Behind us counts too: then we are in it already.
+  first(J,x,z,u,v,wide){
+    let best=Infinity;
+    for(const q of J.m){
+      const dx=q[0]-x,dz=q[1]-z;
+      if(Math.abs(dx*v-dz*u)<wide)best=Math.min(best,dx*u+dz*v);
+    }
     return best;
   },
   // The larger street sets which way is "first", so a crooked crossing never
   // shows green to both roads. Half the box is the wider road plus its crosswalk.
-  fit(J){
-    if(J.r)return J;
-    J.ax=0;J.r=5;
-    if(typeof Knit==='undefined')return J;
+  size(J){
+    J.ax=0;J.w=2;J.road=null;
+    if(typeof Knit==='undefined')return;
     let best=null,w=2;
     const see=(r,d,s)=>{
       if(r.gone||!r.c||r.kind==='walk')return;
@@ -56,12 +101,47 @@ const StreetLights={
     };
     Knit.near(-1,J.x,J.z,4+J.spread,see);District.neighbors(J.x,J.z,4+J.spread,see);
     if(best){J.ax=best.a;J.road=best.r;}
-    J.w=w;J.r=J.spread+w+1.9;
+    J.w=w;
+  },
+  // The room between two lights' stop lines, and the way from one to the other.
+  gap(J,K){
+    let d=1e9,a=0;
+    for(const p of J.m)for(const q of K.m){
+      const e=Math.hypot(p[0]-q[0],p[1]-q[1]);
+      if(e<d){d=e;a=Math.atan2(q[0]-p[0],q[1]-p[1]);}
+    }
+    return {d:d-J.w-K.w-3.8,a};
+  },
+  fit(J){
+    if(J.r)return J;
+    if(typeof Knit==='undefined'){J.ax=0;J.r=5;return J;}
+    J.r=J.spread+J.w+1.9;
+    // Corners with less than a car's length between them change together.
+    if(J.road)this.nearby(J.x,J.z,K=>{
+      if(K===J||!K.road)return;
+      const g=this.gap(J,K);
+      if(g.d<9)this.tie(J,K,g.a);
+    },52);
     return J;
   },
   clock(a,t,J){
     const ax=J?this.fit(J).ax:0;
-    return (t+(Math.cos(2*(a-ax))>=0?0:this.cycle/2))%this.cycle;
+    return (t+((Math.cos(2*(a-ax))>=0)===!J?.flip?0:this.cycle/2))%this.cycle;
+  },
+  // Two lights with no room to stop between them, on a street running along a,
+  // turn green together. False: each is already tied to another.
+  tie(J,K,a){
+    const group=q=>{while(q.tied)q=q.tied;return q;};
+    this.fit(J);this.fit(K); // each may tie others, so before the groups are read
+    const p=group(J),q=group(K);
+    if(p!==q){
+      if(this.clock(a,0,J)!==this.clock(a,0,K)){
+        for(const o of q.with||[q])o.flip=!o.flip;
+      }
+      (p.with||=[p]).push(...(q.with||[q]));
+      q.tied=p;
+    }
+    return this.clock(a,0,J)===this.clock(a,0,K);
   },
   // 0 green, 1 amber, 2 red. Every light is red for a moment between phases.
   state(a,t=U.time.value,J){const k=this.clock(a,t,J);return k<this.green?0:k<this.green+this.amber?1:2;},
@@ -72,9 +152,9 @@ const StreetLights={
     const u=Math.sin(a),v=Math.cos(a);
     let best=Infinity;
     this.nearby(x,z,s=>{
-      const dx=s.x-x,dz=s.z-z,d=dx*u+dz*v-length;
-      if(d>0 && d<26 && Math.abs(dx*v-dz*u)<4.4+(s.spread||0) && this.red(a,U.time.value,s))best=Math.min(best,d);
-    });
+      const d=this.first(s,x,z,u,v,4.4+Math.min(4,s.spread))-length;
+      if(d>0 && d<26 && this.red(a,U.time.value,s))best=Math.min(best,d);
+    },40);
     return best;
   },
   // How far a bus may still roll. A nose already over the line carries on, so
@@ -85,8 +165,8 @@ const StreetLights={
     let best=Infinity;
     this.nearby(p.x,p.z,J=>{
       this.fit(J);
-      const dx=J.x-p.x,dz=J.z-p.z,line=dx*u+dz*v-L-J.r;
-      if(line<-.4||line>26||Math.abs(dx*v-dz*u)>4.4+J.spread)return;
+      const line=this.first(J,p.x,p.z,u,v,4.4+Math.min(4,J.spread))-L-J.w-1.9;
+      if(line<-.4||line>26)return;
       const s=this.state(a,U.time.value,J);
       if(s===2||s===1&&line>T.v*T.v/7)best=Math.min(best,line);
     },40);
@@ -105,40 +185,73 @@ const StreetLights={
     v.lastNose={x,z};
     if(!last||v.v<=0||v.red||Math.abs(p.y-terr(x,z))>2.5)return;
     this.nearby(x,z,s=>{
-      if((s.x-last.x)*u+(s.z-last.z)*w>0 && (s.x-x)*u+(s.z-z)*w<=0 &&
-         Math.abs((s.x-x)*w-(s.z-z)*u)<4.4+(s.spread||0) && Math.hypot(x-last.x,z-last.z)<4 && !v.red && this.red(a,U.time.value,s)){
+      const wide=4.4+Math.min(4,s.spread);
+      if(this.first(s,last.x,last.z,u,w,wide)>0 && this.first(s,x,z,u,w,wide)<=0 && Math.hypot(x-last.x,z-last.z)<4 && !v.red && this.red(a,U.time.value,s)){
         v.red=true; UI.toast('Red light','25% off the next stop’s fares.',2);
       }
     });
+  },
+  // One signal for each way traffic arrives, on the far corner and off the
+  // road. A side nobody can drive in from has none.
+  heads(J){
+    if(J.h)return J.h;
+    this.fit(J);
+    J.h=[];
+    const road=J.road;
+    if(!road)return J.h;
+    const arrives=yaw=>{
+      const u=Math.sin(yaw),v=Math.cos(yaw);
+      let found=false;
+      const see=(r,d,s)=>{
+        if(found||r.gone||!r.c||r.kind==='walk'||r.kind==='alley'||d>r.w+1)return;
+        const c=Math.cos(r.ang(s)-yaw),way=oneWay(r);
+        if(Math.abs(c)>.7&&(!way||way*c>0))found=true;
+      };
+      for(const q of J.m)for(const back of [J.w+4,J.w+8]){
+        const x=q[0]-u*back,z=q[1]-v*back;
+        Knit.near(-1,x,z,6,see);
+        if(!found)District.neighbors(x,z,6,see);
+        if(found)return true;
+      }
+      return false;
+    };
+    for(let j=0;j<4;j++){
+      const yaw=J.ax+j*Math.PI/2,u=Math.sin(yaw),v=Math.cos(yaw);
+      if(!arrives(yaw))continue;
+      const far=Math.max(...J.m.map(q=>(q[0]-J.x)*u+(q[1]-J.z)*v))+J.w+1.3;
+      const wide=Math.max(...J.m.map(q=>(q[1]-J.z)*u-(q[0]-J.x)*v))+(j%2?J.w:road.w)+.5;
+      for(let e=0;e<9;e+=.75){
+        const x=J.x+u*far-v*(wide+e),z=J.z+v*far+u*(wide+e),y=terr(x,z);
+        if(onRoadway(x,z,y,.15))continue;
+        J.h.push({x,y,z,yaw});
+        break;
+      }
+    }
+    return J.h;
   },
   draw(p,dt){
     if((this.next-=dt)>0)return;
     this.next=.2;
     if(!this.poles){
       const g=new GB();
-      g.box(0,2,0,.12,4,.12,'#52575b');g.box(0,4,0,.55,1.36,.37,'#202427');
-      this.poles=new T3.InstancedMesh(g.geo(),MAT.vc,160);
-      this.lamps=new T3.InstancedMesh(new T3.SphereGeometry(.185,8,6),new T3.MeshBasicMaterial(),160);
+      g.box(0,2.4,0,.12,4.8,.12,'#52575b');g.box(0,4.9,0,.55,1.36,.37,'#202427'); // clear of the street sign
+      // A hood over each lens, and the two dark ones showing.
+      for(const [y,c] of [[5.25,'#4a1713'],[4.9,'#4a3a10'],[4.55,'#12402a']]){g.box(0,y+.2,-.26,.46,.05,.2,'#202427');g.box(0,y,-.19,.32,.3,.02,c);}
+      this.poles=new T3.InstancedMesh(g.geo(),MAT.vc,200);
+      this.lamps=new T3.InstancedMesh(new T3.SphereGeometry(.2,10,8),new T3.MeshBasicMaterial(),200);
       this.lamps.frustumCulled=this.poles.frustumCulled=false;
       W.city.add(this.poles,this.lamps);
     }
     const m=new T3.Matrix4(),color=new T3.Color();
     let n=0;
     this.nearby(p.x,p.z,J=>{
-      if(n>156 || Math.hypot(J.x-p.x,J.z-p.z)>85)return;
-      this.fit(J);
-      const road=J.road;
-      if(!road)return;
-      for(let j=0;j<4;j++){
-        const yaw=J.ax+j*Math.PI/2, u=Math.sin(yaw),v=Math.cos(yaw);
-        const along=J.r-.6, side=(j%2?J.w:road.w)+.5;
-        const x=J.x+u*along-v*side,z=J.z+v*along+u*side,y=terr(x,z);
-        if(roadAt(x,z,9)?.d<roadAt(x,z,9)?.r.w-.2)continue;
-        const s=this.state(yaw,U.time.value,J);
+      if(n>196 || Math.hypot(J.x-p.x,J.z-p.z)>85)return;
+      for(const h of this.heads(J)){
+        const s=this.state(h.yaw,U.time.value,J);
         // The lamp faces the traffic that has to obey it.
-        this.poles.setMatrixAt(n,m.makeRotationY(yaw).setPosition(x,y,z));
-        this.lamps.setMatrixAt(n,m.setPosition(x-u*.19,y+[3.65,4,4.35][s],z-v*.19));
-        this.lamps.setColorAt(n++,color.setHex([0x36ff89,0xffc020,0xff3020][s]));
+        this.poles.setMatrixAt(n,m.makeRotationY(h.yaw).setPosition(h.x,h.y,h.z));
+        this.lamps.setMatrixAt(n,m.setPosition(h.x-Math.sin(h.yaw)*.19,h.y+[4.55,4.9,5.25][s],h.z-Math.cos(h.yaw)*.19));
+        this.lamps.setColorAt(n++,color.setHex([0x36ff89,0xffd000,0xff2418][s]));
       }
     },85);
     this.poles.count=this.lamps.count=n;

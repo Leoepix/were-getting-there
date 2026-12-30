@@ -11,7 +11,7 @@ function crossroads(light=true){
   const near=(skip,x,z,r,f)=>{for(const q of R){if(q.i===skip)continue;const d=Math.abs(q.i?z:x);if(d<=r)f(q,d,(q.i?x:z)+100,q.ang());}};
   const c=vm.createContext({clamp,Math,V3,Map,Set,Coachwork:{shapes:new Map()},dim:()=>({L:12,fl:.5,doors:[-5,1]}),Net:{},
     Game:{mode:'street',P:V3(900,0,900)},Hail:{a:[]},Cars:{a:[]},Peds:{a:[]},SIGNALS:light?[[2,2],[-2,-2]]:[],U:{time:{value:0}},
-    terr:()=>0,UI:{toast(){}},Knit:{near},District:{neighbors(){}},roadAt:()=>null,ROADS:R});
+    terr:()=>0,UI:{toast(){}},Knit:{near},District:{neighbors(){}},roadAt:()=>null,oneWay:()=>0,onRoadway:()=>false,ROADS:R});
   vm.runInContext(src('street-service')+src('right-of-way')+';globalThis.J=StreetLights.at(0,0,9);',c);
   const run=s=>vm.runInContext(s,c);
   // d>0 drives towards +z on road 0 or +x on road 1
@@ -30,7 +30,7 @@ test('a car stops before the line on red, and goes on through when it is caught 
   const k=crossroads();
   k.c.U.time.value=16;                       // red along z
   const w=k.car(1,0,60);
-  for(let i=0;i<150;i++)k.step(w);
+  for(let i=0;i<240;i++)k.step(w);
   assert(w.v<.05,'stopped');assert(w.line>=-.1&&w.line<1,'at the line: '+w.line);
   const box=k.car(2,0,99,3);
   for(let i=0;i<90;i++)k.step(box);
@@ -85,4 +85,22 @@ test('every person a room uses has a number the server accepts',()=>{
   const slot=vm.runInNewContext('({'+src('room-crowd').match(/slot\(p\) \{[^}]*\}/)[0]+'}).slot',{Peds:{k:+src('life').match(/v: \d+, k: (\d+)/)[1]}});
   const all=new Set();for(let a=0;a<v;a++)for(let k=0;k<12;k++)all.add(slot({v:a,k}));
   assert.equal(all.size,v*12);assert(Math.max(...all)<limit);
+});
+test('a driver starts to slow on yellow and is standing before the line when it turns red',()=>{
+  const k=crossroads();
+  const s=k.car(1,0,70,8);
+  s.line=99;
+  k.c.U.time.value=10.9;                     // the last moment of green
+  const v=[];
+  for(let i=0;i<150;i++){k.c.U.time.value+=1/30;k.step(s);v.push(s.v);}
+  assert.equal(k.run('StreetLights.state(0,11.5,J)'),1);
+  assert(v[35]<7.8&&v[60]<v[35],'slowing while it is yellow');
+  assert(v.at(-1)<.05&&s.line>=-.1,'standing at the line: '+s.line);
+});
+test('two crossings with no room between them share one light, and distant ones do not',()=>{
+  const k=crossroads();
+  k.run('SIGNALS.length=0;SIGNALS.push([0,0],[12,0],[90,0]);StreetLights.grid.clear();StreetLights.load()');
+  assert.equal(k.run('StreetLights.at(0,0,6)===StreetLights.at(12,0,6)'),true);
+  assert.equal(k.run('StreetLights.at(0,0,6)===StreetLights.at(90,0,6)'),false);
+  assert(k.run('StreetLights.heads(StreetLights.at(0,0,6)).length')<=4);
 });
