@@ -80,6 +80,8 @@
 </div>
 <div id="fade"></div>
 
+<script>/* check every map file for a newer copy, so an update never mixes old data with new code */
+{const get=window.fetch;window.fetch=(u,o)=>get(u,{cache:'no-cache',...o})}</script>
 <script src="lib/three.min.js"></script>
 <script src="js/data.js"></script>
 <script src="js/streets.js"></script>
