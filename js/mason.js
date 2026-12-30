@@ -69,7 +69,7 @@ totalEmissiveRadiance+=uSky*mSky*(.16+.75*fr)*(1.-.88*uNight)+mix(vec3(1.,.5,.2)
   return mat;
  }
  class Builder{
-  constructor(){this.p=[];this.n=[];this.c=[];this.s=[];this.i=[];this.world()}
+  constructor(lod=0){this.lod=lod;this.p=[];this.n=[];this.c=[];this.s=[];this.i=[];this.world()}
   world(){return this.frame(0,0,1,0,0,1)}
   /* o = origin, (ux,uz) = direction of u, (nx,nz) = direction of d */
   frame(ox,oz,ux,uz,nx,nz){this.f=[ox,oz,ux,uz,nx,nz];return this}

@@ -132,7 +132,7 @@ const Rebuild=(()=>{
   for(const [k,t] of tiles)if(Math.hypot(t.i-x,t.j-z)>5.3){
    HighwayPhase.drop(t);Survey.drop(t);disposeTree(t.group);t.colO.forEach(rmCol);tiles.delete(k)
   }
-  Survey.update(focus)
+  Survey.update(focus);if(typeof Models!=='undefined')Models.update(tiles,focus,all)
  }
  const starts=[
   ['21st & Winter',-883.1,-733.8,0,-.166],

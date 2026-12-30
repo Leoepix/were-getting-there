@@ -101,9 +101,10 @@ const Survey=(()=>{
    }
   const vectors=rings.map(r=>r.map(p=>new T.Vector2(...p))),faces=T.ShapeUtils.triangulateShape(vectors[0],vectors.slice(1)),flat=vectors.flat();
   if(faces.length)t.surveyCount++;
-  const claim=typeof Trial!=='undefined'&&faces.length&&Trial.claim(cx,cz,fid);
+  const claim=typeof Models!=='undefined'&&faces.length&&Models.claim({cx,cz,fid,h,fronts,ring:rings[0],area:Math.abs(T.ShapeUtils.area(vectors[0])),use:(data.uses[fid]||['unknown'])[0]});
   if(claim){
-   models.push({claim,h,rings,fronts,fid,base,top,bottom,cx,cz,area:Math.abs(T.ShapeUtils.area(vectors[0])),use:(data.uses[fid]||['unknown'])[0],
+   const use=(data.uses[fid]||['unknown'])[0];if(pilotKit(cx,cz))(t.useCounts??={})[use]=(t.useCounts[use]||0)+1;
+   models.push({claim,h,rings,fronts,fid,base,top,bottom,cx,cz,area:Math.abs(T.ShapeUtils.area(vectors[0])),use,party:claim.party,
     seed:Math.abs(Math.imul(Math.round(xs[0]*100),17389)^Math.imul(Math.round(zs[0]*100),3191))%65521});
    continue
   }
@@ -141,7 +142,7 @@ const Survey=(()=>{
    for(let j=0;j<6;j++){colors.push(style.tint.r,style.tint.g,style.tint.b);bays.push(style.k,door,type,seed%251)}
   }
  }
- if(models.length)Trial.draw(t,group,models);
+ if(models.length)Models.draw(t,group,models);
  if(!walls.length)return;
  for(let [vs,mat] of [[walls,wallMat],[roofs,roofMat]]){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vs,3));g.computeVertexNormals();
