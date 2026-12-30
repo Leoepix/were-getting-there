@@ -13,7 +13,7 @@ def gallery():
     after=load('gallery-after/manifest.json')
     assert len(before)==len(after)
     report=['# Matched location review','',
-        'Chrome SwiftShader, Lite preset, clear weather. Views include street level, chase, elevated, driving and El cameras. The last column compares the actual camera transforms and time of day. A shifted camera can reflect an obstruction in one version.','',
+        'Chrome SwiftShader. First 64 views on Lite in clear weather. Last four on Medium, with two rooftop perspectives and two rain scenes. Views include street level, chase, elevated, driving and El cameras. The last column compares the actual camera transforms and time of day. A shifted camera can reflect an obstruction in one version.','',
         '| Target | Original | Reconstruction | Camera |','|---|---|---|---|']
     for a,b in zip(before,after):
         name=a[0]
@@ -76,8 +76,8 @@ def standalone(destination):
     source=source.replace('<script src="../../js/district-data.js"></script>',
         '<script>const DISTRICTS='+inline(data)+'</script>')
     source=source.replace('<details id="sources">','<details hidden id="sources">')
-    source=source.replace("await Promise.all([load('survey'),load('connectivity'),load('blocks')])",
-        inline([json.loads((out/(key+'.json')).read_bytes()) for key in ('survey','connectivity','blocks')]))
+    source=source.replace("await Promise.all([load('survey'),load('connectivity'),load('blocks'),load('frontage')])",
+        inline([json.loads((out/(key+'.json')).read_bytes()) for key in ('survey','connectivity','blocks','frontage')]))
     Path(destination).write_text(source,encoding='utf8')
 
 if __name__=='__main__':

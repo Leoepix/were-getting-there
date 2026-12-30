@@ -15,7 +15,6 @@ LOGAN_SQUARE,avenue,Vine St,terrain,-53.2,-189.36,-94.31,-195.39
 LOGAN_SQUARE,avenue,Vine St,terrain,-13.77,-184.43,-53.2,-189.36
 LOGAN_SQUARE,small,Commerce St Tunl,unresolved,-178.79,-51.11,-200.73,-54.31
 WEST_POPLAR,small,Mount Vernon St,unresolved,119.89,-378.95,83.51,-384.75
-CENTER_CITY,small,Commerce St,unresolved,58.6,-12.42,29.65,-17.18
 OLD_CITY,small,Filbert St,unresolved,498.88,43.69,490.97,42.09
 OLD_CITY,small,N American St,unresolved,495.68,60.27,498.88,43.69
 WASHINGTON_SQUARE,avenue,Sansom St,unresolved,42.16,85.07,16.21,80.85
@@ -23,7 +22,6 @@ WASHINGTON_SQUARE,small,Quince St,unresolved,94.8,142.14,92.19,157.99
 OLD_CITY,small,New St,terrain,487.13,-96.46,446.78,-102.62
 CENTER_CITY,avenue,Vine St,terrain,145.16,-156.43,136.25,-157.93
 WASHINGTON_SQUARE,small,S Watts St,unresolved,-4.48,115.24,-5.79,122.73
-OLD_CITY,avenue,N 5Th St,terrain,402.13,-104.59,409.05,-128.09
 CENTER_CITY,avenue,Vine St,terrain,125.11,-159.79,84.1,-166.35
 CENTER_CITY,avenue,Vine St,terrain,136.25,-157.93,125.11,-159.79
 OLD_CITY,small,Florist St,terrain,483.26,-71.99,443.33,-81.01

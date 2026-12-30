@@ -5,7 +5,7 @@
   },
   "2": {
     "travel": 52.69,
-    "extraStep": 0.13
+    "extraStep": 0
   },
   "3": {
     "travel": 52.73,
@@ -29,15 +29,15 @@
   },
   "8": {
     "travel": 52.76,
-    "extraStep": 0.1
+    "extraStep": 0.01
   },
   "9": {
     "travel": 52.76,
-    "extraStep": 0.09
+    "extraStep": 0
   },
   "12": {
     "travel": 52.76,
-    "extraStep": 0.07
+    "extraStep": 0
   },
   "14": {
     "travel": 52.76,
@@ -61,7 +61,7 @@
   },
   "20": {
     "travel": 52.76,
-    "extraStep": 0.28
+    "extraStep": 0.03
   },
   "21": {
     "travel": 52.76,
@@ -69,7 +69,7 @@
   },
   "22": {
     "travel": 40.47,
-    "extraStep": 0.12
+    "extraStep": 0
   },
   "23": {
     "travel": 52.76,
@@ -101,7 +101,7 @@
   },
   "30": {
     "travel": 52.76,
-    "extraStep": 0.1
+    "extraStep": 0.01
   },
   "31": {
     "travel": 52.76,
@@ -112,12 +112,12 @@
     "extraStep": 0
   },
   "33": {
-    "travel": 50.22,
-    "extraStep": 0.11
+    "travel": 50.19,
+    "extraStep": 0
   },
   "37": {
     "travel": 52.76,
-    "extraStep": 0.22
+    "extraStep": 0
   },
   "38": {
     "travel": 52.76,
@@ -140,7 +140,7 @@
     "extraStep": 0
   },
   "43": {
-    "travel": 50.21,
+    "travel": 50.19,
     "extraStep": 0
   },
   "44": {
@@ -161,11 +161,11 @@
   },
   "48": {
     "travel": 52.76,
-    "extraStep": 0.09
+    "extraStep": 0
   },
   "49": {
-    "travel": 38.52,
-    "extraStep": 0.06
+    "travel": 38.72,
+    "extraStep": 0
   },
   "50": {
     "travel": 52.76,
@@ -173,7 +173,7 @@
   },
   "51": {
     "travel": 49.25,
-    "extraStep": 0.14
+    "extraStep": 0.01
   },
   "52": {
     "travel": 47.31,
@@ -188,8 +188,8 @@
     "extraStep": 0
   },
   "55": {
-    "travel": 34.33,
-    "extraStep": 0.1
+    "travel": 34.37,
+    "extraStep": 0.01
   },
   "56": {
     "travel": 52.76,
@@ -205,19 +205,19 @@
   },
   "59": {
     "travel": 52.76,
-    "extraStep": 0.01
+    "extraStep": 0
   },
   "60": {
     "travel": 52.76,
     "extraStep": 0
   },
   "61": {
-    "travel": 50.54,
+    "travel": 50.5,
     "extraStep": 0
   },
   "63": {
     "travel": 52.71,
-    "extraStep": 0.48
+    "extraStep": 0.03
   },
   "64": {
     "travel": 52.44,
@@ -233,11 +233,11 @@
   },
   "67": {
     "travel": 52.76,
-    "extraStep": 0.03
+    "extraStep": 0
   },
   "68": {
     "travel": 52.76,
-    "extraStep": 0.05
+    "extraStep": 0.01
   },
   "70": {
     "travel": 52.76,
@@ -245,7 +245,7 @@
   },
   "71": {
     "travel": 52.76,
-    "extraStep": 0.23
+    "extraStep": 0
   },
   "72": {
     "travel": 52.76,
@@ -265,7 +265,7 @@
   },
   "77": {
     "travel": 52.09,
-    "extraStep": 0.01
+    "extraStep": 0
   },
   "79": {
     "travel": 52.55,
@@ -277,39 +277,39 @@
   },
   "82": {
     "travel": 52.76,
-    "extraStep": 0.06
+    "extraStep": 0.01
   },
   "84": {
     "travel": 52.76,
-    "extraStep": 0.17
+    "extraStep": 0.03
   },
   "88": {
     "travel": 46.05,
-    "extraStep": 0.15
+    "extraStep": 0.02
   },
   "90": {
     "travel": 52.76,
-    "extraStep": 0.44
+    "extraStep": 0.05
   },
   "92": {
     "travel": 52.76,
-    "extraStep": 0.01
+    "extraStep": 0
   },
   "93": {
-    "travel": 41.29,
+    "travel": 41.26,
     "extraStep": 0
   },
   "94": {
     "travel": 52.76,
-    "extraStep": 0.04
+    "extraStep": 0
   },
   "95": {
     "travel": 52.76,
-    "extraStep": 0.18
+    "extraStep": 0.02
   },
   "96": {
     "travel": 52.76,
-    "extraStep": 0.01
+    "extraStep": 0
   },
   "97": {
     "travel": 31.85,
@@ -321,7 +321,7 @@
   },
   "99": {
     "travel": 52.76,
-    "extraStep": 0.15
+    "extraStep": 0.02
   },
   "103": {
     "travel": 52.76,
@@ -336,7 +336,7 @@
     "extraStep": 0
   },
   "107": {
-    "travel": 52.71,
+    "travel": 52.72,
     "extraStep": 0
   },
   "108": {
@@ -349,7 +349,7 @@
   },
   "110": {
     "travel": 52.45,
-    "extraStep": 0.02
+    "extraStep": 0
   },
   "111": {
     "travel": 52.76,
@@ -361,43 +361,43 @@
   },
   "113": {
     "travel": 52.76,
-    "extraStep": 0.03
+    "extraStep": 0
   },
   "114": {
     "travel": 52.76,
     "extraStep": 0
   },
   "115": {
-    "travel": 43.91,
-    "extraStep": 0.21
+    "travel": 43.88,
+    "extraStep": 0.02
   },
   "117": {
     "travel": 52.76,
-    "extraStep": 0.04
+    "extraStep": 0.01
   },
   "118": {
     "travel": 52.76,
-    "extraStep": 0.08
+    "extraStep": 0.01
   },
   "119": {
     "travel": 52.76,
-    "extraStep": 0.05
+    "extraStep": 0
   },
   "120": {
     "travel": 52.76,
-    "extraStep": 0.06
+    "extraStep": 0
   },
   "123": {
     "travel": 52.76,
-    "extraStep": 0.02
+    "extraStep": 0
   },
   "124": {
     "travel": 52.76,
-    "extraStep": 0.03
+    "extraStep": 0.01
   },
   "125": {
     "travel": 52.76,
-    "extraStep": 0.07
+    "extraStep": 0.01
   },
   "126": {
     "travel": 52.76,
@@ -409,11 +409,11 @@
   },
   "129": {
     "travel": 46.56,
-    "extraStep": 0.01
+    "extraStep": 0
   },
   "130": {
     "travel": 52.76,
-    "extraStep": 0.05
+    "extraStep": 0.01
   },
   "131": {
     "travel": 52.76,
@@ -441,7 +441,7 @@
   },
   "411": {
     "travel": 52.76,
-    "extraStep": 1.43
+    "extraStep": 0.02
   },
   "415": {
     "travel": 52.76,
@@ -461,7 +461,7 @@
   },
   "438": {
     "travel": 52.76,
-    "extraStep": 0.1
+    "extraStep": 0
   },
   "439": {
     "travel": 52.76,
@@ -469,11 +469,11 @@
   },
   "441": {
     "travel": 52.76,
-    "extraStep": 0.17
+    "extraStep": 0.02
   },
   "442": {
     "travel": 52.76,
-    "extraStep": 0.21
+    "extraStep": 0.03
   },
   "445": {
     "travel": 52.76,
@@ -485,15 +485,15 @@
   },
   "447": {
     "travel": 52.76,
-    "extraStep": 0.2
+    "extraStep": 0
   },
   "448": {
     "travel": 52.76,
-    "extraStep": 0.08
+    "extraStep": 0
   },
   "450": {
     "travel": 52.76,
-    "extraStep": 0.03
+    "extraStep": 0.01
   },
   "452": {
     "travel": 52.76,
@@ -509,7 +509,7 @@
   },
   "475": {
     "travel": 52.76,
-    "extraStep": 0.08
+    "extraStep": 0.01
   },
   "476": {
     "travel": 52.76,
@@ -521,7 +521,7 @@
   },
   "478": {
     "travel": 52.76,
-    "extraStep": 0.02
+    "extraStep": 0
   },
   "484": {
     "travel": 52.76,
@@ -537,7 +537,7 @@
   },
   "495": {
     "travel": 52.76,
-    "extraStep": 0.16
+    "extraStep": 0.01
   },
   "L": {
     "travel": 56.16,
@@ -669,14 +669,14 @@
   },
   "LUCYGO": {
     "travel": 52.76,
-    "extraStep": 0.03
+    "extraStep": 0
   },
   "LUCYGR": {
     "travel": 41.15,
-    "extraStep": 0.22
+    "extraStep": 0
   },
   "FOX_BUS": {
     "travel": 52.76,
-    "extraStep": 0.21
+    "extraStep": 0.02
   }
 }

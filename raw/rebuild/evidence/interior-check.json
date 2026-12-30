@@ -1,0 +1,205 @@
+{
+  "cityhall": [
+    "in",
+    0,
+    "sig",
+    [
+      "51.7",
+      true,
+      60,
+      "edge 4.8",
+      false,
+      false
+    ],
+    "out 0.0",
+    "street"
+  ],
+  "market": [
+    "in",
+    0,
+    "sig",
+    4,
+    "out 0.0",
+    "street"
+  ],
+  "station": [
+    "in",
+    0,
+    "sig",
+    null,
+    "out 0.0",
+    "street"
+  ],
+  "wana": [
+    "in",
+    0,
+    "sig",
+    null,
+    "out 0.0",
+    "street"
+  ],
+  "art": [
+    "in",
+    0,
+    "sig",
+    null,
+    "out 0.0",
+    "street"
+  ],
+  "indy": [
+    "in",
+    0,
+    "sig",
+    null,
+    "out 0.0",
+    "street"
+  ],
+  "frank": [
+    "in",
+    0,
+    "sig",
+    null,
+    "out 2.0",
+    "street"
+  ],
+  "cells": [
+    "in",
+    0,
+    "sig",
+    [
+      -21,
+      0,
+      false
+    ],
+    "out 21.8",
+    "street"
+  ],
+  "kop": [
+    "in",
+    0,
+    "sig",
+    23,
+    "out 0.0",
+    "street"
+  ],
+  "ale": [
+    "in",
+    0,
+    "sig",
+    null,
+    "out 0.0",
+    "street"
+  ],
+  "ralphs": [
+    "in",
+    0,
+    "sig",
+    null,
+    "out 0.0",
+    "street"
+  ],
+  "dal": [
+    "in",
+    0,
+    "sig",
+    null,
+    "out 0.0",
+    "street"
+  ],
+  "friendscentral": [
+    "in",
+    0,
+    "untested",
+    "entry/exit only",
+    "out 0.0",
+    "street"
+  ],
+  "manayunk": [
+    "in",
+    0,
+    "untested",
+    "entry/exit only",
+    "out 0.0",
+    "street"
+  ],
+  "velvet": [
+    "in",
+    0,
+    "untested",
+    "entry/exit only",
+    "out 0.0",
+    "street"
+  ],
+  "pulse": [
+    "in",
+    0,
+    "untested",
+    "entry/exit only",
+    "out 0.0",
+    "street"
+  ],
+  "parkwaylibrary": [
+    "in",
+    0,
+    "untested",
+    "entry/exit only",
+    "out 0.6",
+    "street"
+  ],
+  "fishtownlibrary": [
+    "in",
+    0,
+    "untested",
+    "entry/exit only",
+    "out 0.0",
+    "street"
+  ],
+  "headhousebooks": [
+    "in",
+    0,
+    "untested",
+    "entry/exit only",
+    "out 0.0",
+    "street"
+  ],
+  "westphillybooks": [
+    "in",
+    0,
+    "untested",
+    "entry/exit only",
+    "out 2.1",
+    "street"
+  ],
+  "phla": [
+    "in",
+    0,
+    "untested",
+    "entry/exit only",
+    "out 0.1",
+    "street"
+  ],
+  "phlb": [
+    "in",
+    0,
+    "untested",
+    "entry/exit only",
+    "out 0.0",
+    "street"
+  ],
+  "phlcd": [
+    "in",
+    0,
+    "untested",
+    "entry/exit only",
+    "out 0.7",
+    "street"
+  ],
+  "phlef": [
+    "in",
+    0,
+    "untested",
+    "entry/exit only",
+    "out 0.0",
+    "street"
+  ]
+}

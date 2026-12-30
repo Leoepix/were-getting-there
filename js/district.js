@@ -86,7 +86,7 @@ const District = (() => {
     L.district=name;
     L.c=palette[Math.floor(q*palette.length)];
     L.trim=historic?'#eee0c4':stone?'#d1c5ae':loft?'#514e49':q>.5?'#d6ceba':'#4e605a';
-    L.lit=.19+.62*q;
+    L.lit=loft?.13+.38*q:glass?.4+.48*q:historic?.18+.54*q:.19+.62*q;
     if (L.k==='infill') {
       const use=L.landUse;
       L.st=use==='mixed'||use==='retail'?1:glass?4:loft||use==='industrial'?2:stone?8:0;
@@ -136,7 +136,7 @@ const District = (() => {
         L.x+=s*depth/2; L.z+=c*depth/2; L.d-=depth;
         L.rear=shape;L.yard=depth;
         if(shape!=='yard'){
-          const u=(shape==='left'?-1:1)*w*.2,v=-(d-depth)/2;
+          const u=(shape==='left'?-1:shape==='right'?1:0)*w*.2,v=-(d-depth)/2;
           const wing={...L,k:'wing',x:x+c*u+s*v,z:z-s*u+c*v,w:w*.6,d:depth-.025,
             h:Math.min(6.5,L.h-.45),st:0,nm:null,rear:null,yard:0};
           T.lots.push(wing);
@@ -176,6 +176,50 @@ const District = (() => {
     const dir=oneWay(r);
     if(!dir || dir===-sign)paint(setback+1.65,.16,dir||sign>0?-r.w+.12:0,dir||sign<0?r.w-.12:0);
   }
+  // Cache the keep-outs for turn mouths on each road. The projected half
+  // width grows for an oblique crossing. Separate decks never cut the curb.
+  const mouths=new WeakMap();
+  function openings(r){
+    if(mouths.has(r))return mouths.get(r);
+    const ranges=[];
+    const add=(other,d,s,t)=>{
+      if(other===r||other.gone||!other.c||d>1.6||!surface(other,s)||
+          Math.abs(other.hs(s)-r.hs(t))>.55)return;
+      const sine=Math.abs(Math.sin(other.ang(s)-r.ang(t)));
+      if(sine<.36)return;
+      const reach=(other.w+.48+r.w*Math.sqrt(1-sine*sine))/sine;
+      ranges.push([t-reach,t+reach]);
+    };
+    for(const t of stations(r)){
+      const p=r.pos(t),visit=(q,d,s)=>add(q,d,s,t);
+      neighbors(p.x,p.z,1.6,visit);
+      Knit.near(-1,p.x,p.z,1.6,visit);
+    }
+    ranges.sort((a,b)=>a[0]-b[0]);
+    mouths.set(r,ranges);
+    return ranges;
+  }
+  let crossingStations;
+  function stations(r){
+    if(!crossingStations){
+      crossingStations=new Map();
+      for(const [i,a,j,b] of JUNCTIONS.links){
+        if(i<roads.length)push(crossingStations,i,a);
+        if(j<roads.length)push(crossingStations,j,b);
+      }
+    }
+    return new Set([0,r.len,...(crossingStations.get(-1-r.i)||[])]);
+  }
+  function clearSpans(start,end,gaps,draw){
+    for(const [lo,hi] of gaps){
+      if(hi<=start)continue;
+      if(lo>=end)break;
+      if(lo>start+.1)draw(start,lo);
+      start=Math.max(hi,start);
+      if(start>=end)return;
+    }
+    if(end>start+.1)draw(start,end);
+  }
   function pave(T,g,detail) {
     if (!T.local) return;
     for (const [r,start,end] of T.local) {
@@ -186,10 +230,17 @@ const District = (() => {
         if(end>=r.len-.001)entrance(g,r,r.len,-1);
       }
       if (!detail) strip(-w,w,.052,asphalt[r.kind]);
-      else for(const sign of [-1,1]) {
-        const a=sign*w,b=sign*(w+sidewalk);
-        strip(Math.min(a,b),Math.max(a,b),.038,r.kind==='walk'?'#8b6554':'#948f86');
-      }
+      else if(Gfx.q===Gfx.L.lite || r.kind==='walk'){
+        for(const s of [-1,1])strip(Math.min(s*w,s*(w+sidewalk)),Math.max(s*w,s*(w+sidewalk)),.038,r.kind==='walk'?'#8b6554':'#948f86');
+      }else clearSpans(start,end,openings(r),(lo,hi)=>{
+        for(const s of [-1,1]){
+          const a=s*w,b=s*(w+sidewalk);
+          roadStrip(g,r,lo,hi,Math.min(a,b),Math.max(a,b),.038,'#948f86');
+          if(sidewalk>.3)roadStrip(g,r,lo,hi,Math.min(a,a+s*.11),Math.max(a,a+s*.11),.065,'#b4afa5');
+        }
+        if(w>2.2 && !oneWay(r) && hi-lo>5)
+          for(const s of [-1,1])roadStrip(g,r,lo+.45,hi-.45,s*.1-.035,s*.1+.035,.069,'#dbb657');
+      });
     }
   }
   function signs(T,g,list) {
@@ -204,6 +255,122 @@ const District = (() => {
       g.bx(x,y-.1,z,.075,2.98,.075,'#6b7477');
       list.push({x,y:y+2.74,z,ry:r.ang(5)+Math.PI/2,n:r.n});
       seen.add(r.n);
+    }
+  }
+  // Street-facing modules share the tile's material, light mask and damage
+  // pass. Dimensions are in the lot's local coordinates, front at +Z.
+  function frontage(g,L,panel){
+    const {w,d,h,q,trim,district:name}=L,z=d/2;
+    const iron='#323636',sand='#c3ae91',cream='#d5cabb';
+    const loft=L.st===2,shop=L.st===1;
+    const course=(y,c=trim)=>panel(0,y,z+.145,w-.08,.115,c);
+    const post=(x,y,high,depth,c)=>g.bx(x,y,z+depth,.075,high,.075,c);
+    if(loft){
+      // Piered factory bays and clerestories.
+      const bays=Math.max(1,Math.floor(w/3.4));
+      for(let i=0;i<bays;i++){
+        const x=w*((i+.5)/bays-.5);
+        panel(x,h-1.25,z+.11,w/bays*.75,.65,'#526574');
+        panel(x,h-1.25,z+.12,.08,.68,iron);
+      }
+      if(q%4===0)g.bx(w*.27,h,-d*.14,.5,2.25,.5,'#774838');
+      return;
+    }
+    if(shop){
+      // Transom, timber mullions and a kick plate beneath the display.
+      panel(w*.18,.38,z+.19,w*.49,.34,trim);
+      panel(w*.18,2.08,z+.19,w*.49,.065,iron);
+      if(/CHINATOWN/.test(name)){
+        course(3,'#994133');
+        g.box(0,3.22,z+.21,w*.96,.13,.54,'#285c52',{rx:.18});
+        for(const s of [-1,1])g.box(s*w*.42,3.28,z+.24,w*.15,.095,.52,'#285c52',{rz:s*.3});
+      }else if(/PASSYUNK|BELLA_VISTA|PENNSPORT/.test(name)){
+        for(let j=-2;j<=2;j++)panel(j*w*.16,2.54,z+.56,w*.078,.19,cream);
+      }else if(q%3===0){
+        g.box(w*.38,3.35,z+.29,.08,.85,.56,trim);
+        g.box(w*.38,3.85,z+.26,.055,.06,.55,iron);
+      }
+      return;
+    }
+    if(h>21)return;
+    if(/OLD_CITY|SOCIETY_HILL|QUEEN_VILLAGE|WASHINGTON_SQUARE/.test(name)){
+      course(h-.42);
+      for(let i=-2;i<=2;i++)panel(w*.17*i,h-.28,z+.16,.12,.16,cream);
+      for(const side of [-1,1])post(-w*.25+side*.49,.15,2.06,.16,cream);
+      panel(-w*.25,2.35,z+.16,.94,.21,'#64797b');
+    }else if(/RITTENHOUSE|FAIRMOUNT|SPRING_GARDEN|STRAWBERRY_MANSION/.test(name)){
+      // Brownstone stoop and iron balustrades.
+      for(const side of [-1,1]){
+        const x=-w*.25+side*.5;
+        post(x,.15,.77,.38,iron);
+        g.box(x,.96,z+.23,.05,.055,.47,iron,{rx:.32});
+      }
+      panel(-w*.25,2.51,z+.18,1.06,.19,sand);
+    }else if(/NORTH_CENTRAL|YORKTOWN|HARTRANFT|LUDLOW/.test(name) && q%3===0){
+      for(let j=1;j<Math.min(4,L.fl);j++){
+        const y=j*3.05+.15;
+        g.box(0,y,z+.22,w*.8,.1,.46,iron);
+        panel(0,y+.75,z+.465,w*.8,.08,iron);
+        for(const s of [-1,1])post(s*w*.39,y,.8,.42,iron);
+        g.box(0,y+1.51,z+.4,.064,3.14,.075,iron,{rz:j%2?.31:-.31});
+      }
+    }else if(/POINT_BREEZE|NEWBOLD|BREWERYTOWN|FRANCISVILLE/.test(name) && q%4===0){
+      panel(-w*.26,h/2,z+.04,w*.47,h-.14,'#454c51');
+      for(let j=1;j<L.fl;j++)panel(-w*.26,3.05*j+1.48,z+.08,w*.32,1.88,'#8296a1');
+      course(2.85,iron);
+    }else if(q%4===1){
+      g.box(0,2.58,z+.23,w*.94,.125,.56,trim,{rx:.12});
+      for(const s of [-1,1])post(s*w*.43,0,2.55,.43,trim);
+      panel(w*.22,.89,z+.46,w*.44,.1,trim);
+    }
+  }
+  function furnishings(g,L,panel){
+    const {w,d,h,q,yard}=L,f=d/2,shop=L.st===1;
+    const cool=/NAVY_YARD|INDUSTRIAL|NICETOWN/.test(L.district);
+    const lamp=cool?'#b8dfe1':q%4?'#f9c77a':'#fee7bd';
+    if(q%4===0){
+      // Vertical utility conduit, meter and patched base course.
+      const x=w*.415;
+      panel(x,1.75,f+.17,.042,3.5,'#686766');
+      panel(x,1.34,f+.18,.21,.25,'#848781');
+      panel(w*.11,.22,f+.095,w*.36,.24,q%8?'#716863':'#726865');
+    }
+    if(shop && q%5===0){
+      // Open produce boxes stay inside the awning line.
+      const x=w*.225;
+      g.bx(x,.08,f+.28,.77,.59,.42,'#986742');
+      for(let j=0;j<3;j++)panel(x,.2+j*.17,f+.498,.77,.035,'#573e2a');
+      for(let j=-1;j<=1;j++)g.box(x+.235*j,.7,f+.28,.2,.13,.3,
+        ['#c54c2c','#85a44a','#e9a237'][j+1]);
+    }
+    if(yard && L.rear!=='center'){
+      const side=L.rear==='left'?1:-1;
+      const x=w*(L.rear==='yard'?.31:.32)*side;
+      const z=-f-yard*.65;
+      if(q%3===0){
+        g.bx(x,.05,z,.43,.69,.42,q%2?'#33645a':'#305680');
+        g.box(x,.76,z,.47,.08,.46,'#283d40');
+      }else if(q%3===1){
+        g.bx(x,.045,z,.5,.49,.46,'#99988c');
+        g.box(x,.54,z,.36,.024,.33,'#515658');
+      }
+      if(q%2===0){
+        g.bx(side*(w/2-.05),.04,-f-yard*.5,.064,1.24,yard-.08,'#70553f');
+        for(const y of [.27,1.12])g.box(side*(w/2-.1),y,-f-yard*.5,.06,.078,yard-.08,'#483c32');
+      }
+    }
+    if(q%6===1 && !yard){
+      // Faded bands and overpaint on otherwise blank service walls.
+      for(let i=0;i<4;i++)panel((i-1.5)*w*.156,1.26+.16*(i%2),-f-.099,w*.142,.38,
+        ['#957467','#796565','#a48c72','#796565'][i]);
+    }
+    if(!shop && q%3===0){
+      panel(-w*.25,2.36,f+.205,.33,.135,lamp,.82);
+      if(h>7 && q%2)panel(w*.2,4.55,f+.19,.58,.95,lamp,.46);
+    }
+    if(cool || q%7===0){
+      g.box(0,2.86,-f-.14,.65,.13,.22,'#36393a');
+      panel(0,2.8,-f-.26,.49,.07,lamp,.9);
     }
   }
   function detail(T,g,close) {
@@ -227,13 +394,28 @@ const District = (() => {
             const tower=h>24 && w>5,cap=Math.min(4,h*.12);
             g.bx(0,h,0,w*.65,cap,d*.63,L.c);
             if(tower){
-              const crown=q%3;
+              const crown=q%4;
               g.bx(0,h+cap,0,w*.45,1.5+crown,d*.45,trim);
-              if(crown===2)g.bx(0,h+cap+3.5,0,.18,3,.18,'#888d94');
+              const roof=h+cap+1.5+crown;
+              if(crown===2)g.bx(0,roof,0,.18,3,.18,'#888d94');
+              if(!lite){
+                if(crown===3){
+                  g.box(0,roof+.9,0,w*.32,.12,d*.42,trim,{rz:.36});
+                  for(const x of [-1,1])g.bx(x*w*.13,roof,0,.13,x<0?.55:1.28,.13,trim);
+                }else if(crown===1){
+                  for(let j=0;j<3;j++)g.bx(0,roof+j*.65,0,w*(.38-j*.1),.65,d*(.36-j*.09),L.c);
+                }else if(crown===0){
+                  for(const x of [-1,1])g.bx(x*w*.13,roof,0,w*.17,.8,d*.24,'#555e64');
+                }
+                if(crown===2)g.box(0,roof+3,0,.22,.23,.22,'#ff4827',{glow:1.5});
+              }
               g.box(0,h+cap-.18,0,w*.665,.18,d*.65,'#debc81',{glow:.58});
             }
           }
-          else if (!lite && q%3===0) g.bx(-w*.28,h,-d*.27,.4,.78,.51,'#744137');
+          else if(!lite && q%9===2 && L.st!==2 && w>3.1){
+            g.box(0,h+.24,0,w*.83,.08,d*.63,'#796350');
+            for(const s of [-1,1])g.box(0,h+.62,s*d*.3,w*.83,.09,.07,'#474747');
+          }else if (!lite && q%3===0) g.bx(-w*.28,h,-d*.27,.4,.78,.51,'#744137');
         }
         continue;
       }
@@ -245,6 +427,8 @@ const District = (() => {
         ['#2b554d','#78383a','#274765','#bc8334'][q%4];
       panel(-w*.25,1.07,f+.085,.84,2.14,accent);
       if (lite) continue;
+      frontage(g,L,panel);
+      furnishings(g,L,panel);
       panel(-w*.25,2.22,f+.13,1.04,.14,trim);
       panel(w*.19,1.56,f+.11,w*.37,1.28,q%3?'#2e3842':'#edbc78',q%3?0:.54);
       // Keep the rear treatments flush with the shell so that service
@@ -254,7 +438,9 @@ const District = (() => {
         panel(w*.29,1.62,-f-.065,.42,.58,'#484e4f');
         panel(w*.29,1.66,-f-.075,.3,.26,'#80827c');
       }
-      if(L.yard){
+      if(L.rear==='center'){
+        for(const s of [-1,1])g.box(s*w*.4,.015,-f-L.yard/2,w*.2-.045,.04,L.yard-.04,'#656353');
+      }else if(L.yard){
         const span=L.rear==='yard'?w:w*.4;
         const u=L.rear==='yard'?0:(L.rear==='left'?1:-1)*w*.3;
         const back=-f-L.yard;
@@ -353,5 +539,5 @@ const District = (() => {
     }
     return {infill,restyled,segments};
   }
-  return {roads,runs,surface,near,neighbors,plan,pave,detail,signs,blocks,lod,audit};
+  return {roads,runs,clearSpans,surface,near,neighbors,plan,pave,detail,signs,blocks,lod,audit};
 })();

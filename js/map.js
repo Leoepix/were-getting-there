@@ -118,12 +118,12 @@ const MapV = {
     else { const o = p.o, T = { stop: () => [o.name, `<p style="--c:${o.line.color};--ci:${o.line.ink}"><span class="bul">${bul(o.line)}</span> ${esc(o.line.name)}</p>${transfersAt(o).length ? `<p>Change here for ${transfersAt(o).map(t => esc(t.line.id === 'P' ? 'PATCO' : t.line.id)).join(', ')}.</p>` : ''}${o.closed ? '<p>Closed for now.</p>' : ''}`], store: () => [o.name, '<p>A store.</p>'], city: () => [o.name, `<p>${esc(o.d)}</p>`], jam: () => [o.n, '<p>Nothing here has moved in days. Clear out whoever is holding it.</p>'], lot: () => [o.n || o.name || 'Tow Crew lot', '<p>Tow Crew lot. They have guns, and so will you.</p>'], friend: () => [o.name, `<p>${esc(o.tag || '')}</p>`], sight: () => [o.name, `<p>${esc(o.hint || '')}</p>`] }[p.t](); h = `<h3>${esc(T[0])}</h3>${T[1]}<button class="big" id="mg">Guide me there</button>`; go = guide(p.x, p.z, T[0]); }
     if(Game.save.wp && !Game.save.wp.job) h+='<button id="street-mode">'+(Game.save.wp.transit?'Use street directions':'Use transit directions')+'</button>';
     if(Dev.on){
-      const names=['Buildings','Collision','Tile detail','Triangle count','Off'];
+      const names=['Buildings','Collision','Tile detail','Triangle count','Road width and grade','Transit clearance','Camera frustum','Off'];
       h+='<button id="district-view">Map overlay · '+names[this.debugLayer||0]+'</button>';
     }
     el.innerHTML = h + (Dev.on && p ? '<button id="mgo2">Go there now</button>' : '') + '<p class="dim">© OpenStreetMap contributors · City of Philadelphia GIS · Neighborhoods © Robert Cheetham, CC BY 4.0.</p>'; if (go) $('mg').onclick = go;
     if($('district-view')) $('district-view').onclick=()=>{
-      this.debugLayer=((this.debugLayer||0)+1)%5;this.info();this.ask();
+      this.debugLayer=((this.debugLayer||0)+1)%8;this.info();this.ask();
     };
     if($('street-mode')) $('street-mode').onclick=()=>{
       Game.save.wp.transit=!Game.save.wp.transit; Game.reguide(); this.info(); this.ask();
@@ -142,25 +142,64 @@ const MapV = {
       g.lineWidth=Math.max(.85*d/k,[3.1,1.4,1.9][i-6]);
       for (const q of ql) if(q.r[i]) g.stroke(q.r[i]);
     }
-    if (Dev.on && this.debugLayer!==4) {
+    if (Dev.on && this.debugLayer!==7) {
       g.save();
+      const frustum=this.debugLayer===6 ? new T3.Frustum().setFromProjectionMatrix(
+        new T3.Matrix4().multiplyMatrices(W.cam.projectionMatrix,W.cam.matrixWorldInverse)) : null;
+      if(this.debugLayer===4){
+        for(const r of District.roads){
+          const [u,v]=r.p[0];
+          if(u<x0-r.len||u>x1+r.len||v<z0-r.len||v>z1+r.len)continue;
+          g.lineWidth=2*r.w;
+          g.strokeStyle=r.kind==='walk'?'#ffcf76':'#23cad0';
+          g.beginPath();for(const [a,b] of r.p)g.lineTo(a,b);g.stroke();
+          if(K>2){
+            const p=r.pos(r.len*.5);
+            g.font=10/K+'px sans-serif';g.fillStyle='#fff6ca';
+            g.fillText((2*r.w).toFixed(1)+'w / '+r.hs(r.len*.5).toFixed(1)+'y',p.x,p.z);
+          }
+        }
+      }
+      if(this.debugLayer===5){
+        for(const line of Object.values(LN)){
+          g.lineWidth=1/K;g.strokeStyle='#f5c457';g.beginPath();
+          let active=false;
+          for(let s=0;s<line.len;s+=5){
+            const p=line.pos(s);
+            if(p.x<x0-5||p.x>x1+5||p.z<z0-5||p.z>z1+5){active=false;continue}
+            if(active)g.lineTo(p.x,p.z);else g.moveTo(p.x,p.z);
+            active=true;
+          }
+          g.stroke();
+        }
+      }
       for(const t of Tiles.values()){
         const x=t.i*TILE,z=t.j*TILE;
         if(x>x1+16||x+TILE<x0-16||z>z1+16||z+TILE<z0-16)continue;
+        if(this.debugLayer===4)continue;
+        if(this.debugLayer===5){
+          for(const lot of t.lots){
+            const issue=lotOnRail(lot,.85);
+            g.fillStyle=issue?'#f64249':'#7bd9a377';
+            g.fillRect(lot.x-1,lot.z-1,2,2);
+          }
+          continue;
+        }
         if(this.debugLayer>=2){
           const level=t.g2?'close':t.g1?'middle':t.blocks?.visible?'grouped':'base';
           g.strokeStyle='#ffde9a';g.lineWidth=1/K;
           g.strokeRect(x,z,TILE,TILE);
           let text=level;
-          if(this.debugLayer===3){
-            let triangles=0,calls=0;
+          if(this.debugLayer===3 || frustum){
+            let triangles=0,calls=0,culled=0;
             for(const group of [t.g0,t.g1,t.g2])group?.traverseVisible(m=>{
               if(!m.isMesh)return;
+              if(frustum && m.frustumCulled && !frustum.intersectsObject(m)){culled++;return}
               const geo=m.geometry;
               triangles+=(geo.index?.count||geo.attributes.position.count)*(m.isInstancedMesh?m.count:1)/3;
               calls++;
             });
-            text=Math.round(triangles/1000)+'k / '+calls+' meshes';
+            text=frustum?calls+' visible / '+culled+' culled':Math.round(triangles/1000)+'k / '+calls+' meshes';
           }
           if(K>.72){
             g.fillStyle='#ffeda9';g.font=(12/K)+'px sans-serif';

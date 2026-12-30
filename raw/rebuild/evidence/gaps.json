@@ -1,0 +1,587 @@
+[
+  {
+    "name": "Cypress St",
+    "kind": "small",
+    "start": [
+      -3.4560871140854226,
+      197.05164599980338
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "S Watts St",
+    "kind": "small",
+    "start": [
+      -12.723520708762907,
+      195.58657799995348
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "S Alder St",
+    "kind": "small",
+    "start": [
+      112.54043669255122,
+      331.8046049998004
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "Kenilworth St",
+    "kind": "small",
+    "start": [
+      -36.7113253451983,
+      335.4339779998641
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "Catharine St",
+    "kind": "small",
+    "start": [
+      140.2915361864978,
+      418.9761509999782
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "Catharine St",
+    "kind": "small",
+    "start": [
+      169.27146665414736,
+      423.7709189999386
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "S Percy St",
+    "kind": "small",
+    "start": [
+      140.2915361864978,
+      418.9761509999782
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "Poplar St",
+    "kind": "local",
+    "start": [
+      -371.4653631503932,
+      -669.9023430000369
+    ],
+    "reasons": {
+      "rail clearance": 13
+    }
+  },
+  {
+    "name": "N 20Th St",
+    "kind": "avenue",
+    "start": [
+      -240.4412605585729,
+      -74.71846800015236
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 5,
+      "cut": 8
+    }
+  },
+  {
+    "name": "Manning St",
+    "kind": "small",
+    "start": [
+      -191.9536383804776,
+      140.87960699990708
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "Benjamin Franklin Pkwy",
+    "kind": "avenue",
+    "start": [
+      -217.19587463584085,
+      -213.13409700012906
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 1,
+      "cut": 12
+    }
+  },
+  {
+    "name": "Vine St",
+    "kind": "avenue",
+    "start": [
+      -94.31277724625821,
+      -195.38679599998468
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 6,
+      "cut": 7
+    }
+  },
+  {
+    "name": "Vine St",
+    "kind": "avenue",
+    "start": [
+      -53.19814091147238,
+      -189.36003900005906
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 7,
+      "cut": 6
+    }
+  },
+  {
+    "name": "Vine St",
+    "kind": "avenue",
+    "start": [
+      -13.773147165528194,
+      -184.4320830001983
+    ],
+    "reasons": {
+      "cut": 13
+    }
+  },
+  {
+    "name": "Commerce St Tunl",
+    "kind": "small",
+    "start": [
+      -178.79490670180093,
+      -51.110895000135216
+    ],
+    "reasons": {
+      "grade-separated infrastructure": 1
+    }
+  },
+  {
+    "name": "Mount Vernon St",
+    "kind": "small",
+    "start": [
+      119.88782189063586,
+      -378.9531570000029
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "Commerce St",
+    "kind": "small",
+    "start": [
+      58.599877067739314,
+      -12.41978100010946
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 11,
+      "accepted": 1
+    },
+    "id": 4635
+  },
+  {
+    "name": "Filbert St",
+    "kind": "small",
+    "start": [
+      498.8797747560514,
+      43.68566399995497
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "N American St",
+    "kind": "small",
+    "start": [
+      495.6796940949421,
+      60.26756999996601
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "Sansom St",
+    "kind": "avenue",
+    "start": [
+      42.16426279191492,
+      85.07383499979582
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "Quince St",
+    "kind": "small",
+    "start": [
+      94.79918950698548,
+      142.14489300002478
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "New St",
+    "kind": "small",
+    "start": [
+      487.12907856837927,
+      -96.46140900014545
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 3,
+      "cut": 10
+    }
+  },
+  {
+    "name": "Vine St",
+    "kind": "avenue",
+    "start": [
+      145.15565879158777,
+      -156.4293060001583
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 5,
+      "cut": 8
+    }
+  },
+  {
+    "name": "S Watts St",
+    "kind": "small",
+    "start": [
+      -4.480112925625866,
+      115.24091699981304
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "N 5Th St",
+    "kind": "avenue",
+    "start": [
+      402.13493620724824,
+      -104.58587699997983
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 6,
+      "cut": 1,
+      "accepted": 1
+    },
+    "id": 4636
+  },
+  {
+    "name": "Vine St",
+    "kind": "avenue",
+    "start": [
+      125.11035352960126,
+      -159.79230300018475
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 6,
+      "cut": 7
+    }
+  },
+  {
+    "name": "Vine St",
+    "kind": "avenue",
+    "start": [
+      136.2466342307857,
+      -157.92767100016073
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 5,
+      "cut": 8
+    }
+  },
+  {
+    "name": "Florist St",
+    "kind": "small",
+    "start": [
+      483.2633811296049,
+      -71.98811400018474
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 4,
+      "rail clearance": 9
+    }
+  },
+  {
+    "name": "Vine Street Expy Ramp 8061E",
+    "kind": "avenue",
+    "start": [
+      319.88006289208795,
+      -158.09415599997698
+    ],
+    "reasons": {
+      "grade-separated infrastructure": 1
+    }
+  },
+  {
+    "name": "Cuthbert St",
+    "kind": "small",
+    "start": [
+      41.37064278776189,
+      -45.450404999994625
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "N Juniper St",
+    "kind": "small",
+    "start": [
+      34.48406920481589,
+      -28.402340999977575
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "Vine St",
+    "kind": "avenue",
+    "start": [
+      164.4585453395071,
+      -153.09960600004774
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 5,
+      "cut": 8
+    }
+  },
+  {
+    "name": "Vine St",
+    "kind": "avenue",
+    "start": [
+      248.40306124387286,
+      -139.2147570000884
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 6,
+      "cut": 7
+    }
+  },
+  {
+    "name": "Vine St",
+    "kind": "avenue",
+    "start": [
+      205.41957780294385,
+      -146.1405330001101
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 4,
+      "cut": 9
+    }
+  },
+  {
+    "name": "N 5Th St",
+    "kind": "avenue",
+    "start": [
+      404.9510071888935,
+      -95.39590499999652
+    ],
+    "reasons": {
+      "cut": 13
+    }
+  },
+  {
+    "name": "Clover St",
+    "kind": "small",
+    "start": [
+      129.6416677460406,
+      57.83688899995156
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "N 17Th St",
+    "kind": "local",
+    "start": [
+      117.78856897710529,
+      -1546.1794919999975
+    ],
+    "reasons": {
+      "rail clearance": 13
+    }
+  },
+  {
+    "name": "N 13Th St",
+    "kind": "local",
+    "start": [
+      275.4629433149296,
+      -1285.1976060000118
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 6,
+      "cut": 7
+    }
+  },
+  {
+    "name": "W Abbottsford Ave",
+    "kind": "small",
+    "start": [
+      -332.21957392138677,
+      -2092.3834800000445
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 8,
+      "cut": 5
+    }
+  },
+  {
+    "name": "W Abbottsford Ave",
+    "kind": "small",
+    "start": [
+      -452.18419774806097,
+      -1990.727739000001
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 2,
+      "cut": 11
+    }
+  },
+  {
+    "name": "W Abbottsford Ave",
+    "kind": "small",
+    "start": [
+      -220.37035465172536,
+      -2167.734591000019
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 1,
+      "cut": 12
+    }
+  },
+  {
+    "name": "W Abbottsford Ave",
+    "kind": "small",
+    "start": [
+      -371.38856121435487,
+      -2062.6825560000334
+    ],
+    "reasons": {
+      "cut": 13
+    }
+  },
+  {
+    "name": "W Abbottsford Ave",
+    "kind": "small",
+    "start": [
+      -385.9041270935864,
+      -2049.763320000002
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 2,
+      "cut": 11
+    }
+  },
+  {
+    "name": "W Abbottsford Ave",
+    "kind": "small",
+    "start": [
+      -278.1510110700868,
+      -2135.4697980000933
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 8,
+      "cut": 5
+    }
+  },
+  {
+    "name": "W Abbottsford Ave",
+    "kind": "small",
+    "start": [
+      -323.66895839482396,
+      -2100.2748689999944
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 10,
+      "cut": 3
+    }
+  },
+  {
+    "name": "Ben Franklin Bridge Walkway (North)",
+    "kind": "walk",
+    "start": [
+      415.02230104595947,
+      -97.54023179997685
+    ],
+    "reasons": {
+      "grade-separated infrastructure": 1
+    }
+  },
+  {
+    "name": "Ben Franklin Bridge Walkway (South)",
+    "kind": "walk",
+    "start": [
+      413.99827523441905,
+      -89.12275020003054
+    ],
+    "reasons": {
+      "grade-separated infrastructure": 1
+    }
+  },
+  {
+    "name": "North American Street",
+    "kind": "alley",
+    "start": [
+      495.74369570836797,
+      60.22761359997225
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  },
+  {
+    "name": "Ben Franklin Bridge Walkway (North)",
+    "kind": "walk",
+    "start": [
+      441.40376601673876,
+      -91.58672820019751
+    ],
+    "reasons": {
+      "grade-separated infrastructure": 1
+    }
+  },
+  {
+    "name": "Vine Street Ramp",
+    "kind": "service",
+    "start": [
+      148.98039519778408,
+      -155.88989460000602
+    ],
+    "reasons": {
+      "grade-separated infrastructure": 1
+    }
+  },
+  {
+    "name": "South Percy Street",
+    "kind": "alley",
+    "start": [
+      135.8370239060968,
+      444.7480289999725
+    ],
+    "reasons": {
+      "blocked or insufficient frontage": 13
+    }
+  }
+]

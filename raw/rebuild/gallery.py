@@ -39,7 +39,9 @@ def capture(page,mode):
             name && k===kind && p[0][1]>lo && p[0][1]<hi && Math.abs(p[0][0])<500 &&
             Math.hypot(p.at(-1)[0]-p[0][0],p.at(-1)[1]-p[0][1])>10).slice(0,3).map(r=>r[3])''',[kind,lo,hi])
         targets.extend((label+str(i),p,None) for i,p in enumerate(roads))
-    targets.extend([('driving-broad',39.925,-75.166),('driving-center',39.9503,-75.166),('el-berks',39.98,-75.13)])
+    targets.extend([('driving-broad',39.925,-75.166),('driving-center',39.9503,-75.166),('el-berks',39.98,-75.13),
+                    ('rooftop-midtown',39.949,-75.161),('rooftop-temple',39.981,-75.155),
+                    ('rain-market',39.952,-75.159),('rain-south',39.925,-75.166)])
     manifest=[]
     for i,(name,lat,lon) in enumerate(targets):
         shot=page.evaluate("""([i,lat,lon,name])=>{
@@ -47,10 +49,17 @@ def capture(page,mode):
           const [x,z]=local?lat[0]:geoXZ(lat,lon)
           const q=local?{r,s:2}:roadAt(x,z,100)
           const a=q.r.pos(q.s),yaw=q.r.ang(q.s)+Math.PI+.12
-          const night=i%5===2,day=night?.93:.55
+          const rain=name.startsWith('rain-'),night=i%5===2||name==='rain-market',day=night?.93:.55
+          W.weather=rain?'rain':'clear';W.wetT=rain?1:0;
+          if(i===64)Gfx.set('med',true)
           const view=local?0:i%4
           Game.save.chase=view===1
-          if(name==='el-berks'){
+          if(local){
+            const far=r.pos(Math.min(r.len,11))
+            TT.fly(a.x,a.z,1.65,far.x,far.z,1.53,day)
+          }else if(name.startsWith('rooftop-')){
+            TT.fly(x-32,z+23,32,x+14,z-44,9,day)
+          }else if(name==='el-berks'){
             TT.ride('L',LN.L.S('Berks')+40,1,1.54,0,-6,day)
           }else if(name.startsWith('driving-')){
             Game.save.chase=true
