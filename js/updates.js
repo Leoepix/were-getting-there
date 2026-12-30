@@ -86,6 +86,11 @@ const RideUpdates = (() => {
   }
   function start() {
     if ($('load').style.display!=='none') return;
+    document.addEventListener('visibilitychange',()=>{
+      if (document.hidden && active() && !busy && !Game.noSave && !UI.fading) Game.store();
+    });
+    // Only a game served by this computer can update itself.
+    if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) { document.body.classList.add('no-updates'); return; }
     $('check-release').disabled=false;
     later.onclick=dismiss;
     install.onclick=apply;
@@ -100,9 +105,6 @@ const RideUpdates = (() => {
     if (resume && Game.saved) Game.begin(true);
     setTimeout(()=>check(),4000);
     setInterval(()=>check(),minutes);
-    document.addEventListener('visibilitychange',()=>{
-      if (document.hidden && active() && !busy && !Game.noSave && !UI.fading) Game.store();
-    });
   }
   return {start,check};
 })();

@@ -68,7 +68,8 @@ test('a failed verification or a local edit leaves the bundled game active',asyn
   assert.equal(f.downloaded.length,1);
 });
 
-function ride({full=false,title=false}={}) {
+function ride({full=false,title=false,host='localhost'}={}) {
+  const classes=new Set(); let timers=0;
   const vm=require('node:vm');
   const controls={}, events={}, session=new Map();
   let stored=null, posts=0, reloads=0;
@@ -76,15 +77,15 @@ function ride({full=false,title=false}={}) {
   const Game={mode:title?'title':'train',hold:false,space:{},save:{v:1,bosses:['L'],cash:32,loc:['B',2]},
     store(){if(!full) stored=this.lastStoredRide=JSON.stringify(this.save);}};
   const context=vm.createContext({$,Game,Dev:{on:false},UI:{},Inp:{unlock(){},k:new Set(),flush(){},stick:{},mini:{}},
-    document:{addEventListener(){}},addEventListener:(key,fn)=>events[key]=fn,setInterval(){},setTimeout(){},
+    document:{addEventListener(){},body:{classList:classes}},addEventListener:(key,fn)=>events[key]=fn,setInterval(){timers++;},setTimeout(){},
     localStorage:{getItem:()=>stored},sessionStorage:{setItem:(k,v)=>session.set(k,v),getItem:k=>session.get(k),removeItem:k=>session.delete(k)},
-    location:{reload:()=>reloads++},fetch:async(url,opts)=>{
+    location:{hostname:host,reload:()=>reloads++},fetch:async(url,opts)=>{
       const post=opts.method==='POST';if(post)posts++;
       return {ok:true,status:200,json:async()=>post?{installed:opts.headers['X-Version']}:{available:'a'.repeat(40)}};
     }});
   const updater=vm.runInContext(fs.readFileSync(path.join(__dirname,'../../js/updates.js'),'utf8')+'\nRideUpdates',context);
   updater.start();
-  return {Game,$,updater,session,stats:()=>({stored,posts,reloads})};
+  return {Game,$,updater,session,classes,timers:()=>timers,stats:()=>({stored,posts,reloads})};
 }
 test('automatic offers hold the game, Later resumes it and skips only the offered revision',async()=>{
   const r=ride();
@@ -114,4 +115,10 @@ test('the manual title check installs without overwriting an existing ride',asyn
   await r.updater.check(true);
   assert.deepEqual(r.stats(),{stored:null,posts:1,reloads:1});
   assert.equal(r.session.size,0);
+});
+test('a hosted copy hides the update button and never checks',()=>{
+  const r=ride({host:'play.example.com'});
+  assert(r.classes.has('no-updates'));assert.equal(r.timers(),0);
+  const local=ride();
+  assert(!local.classes.has('no-updates'));assert.equal(local.timers(),1);
 });

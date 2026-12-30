@@ -6,6 +6,7 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 - Skyscrapers now stand at their real height next to people, and City Hall rises to its real 548 feet. Thousands of large buildings got the height of the real building on that spot.
 - Tens of thousands of new buildings fill empty street frontage in Philadelphia, the Pennsylvania suburbs, New Jersey and Delaware, placed from mapped buildings. Parks, golf courses, cemeteries and parking lots stay open.
+- The campus apps on your phone now belong to the made-up Broad Street College. Gun and rocket recordings are off until their source is listed; the built-in sounds play. Check for updates only shows where the game can update itself.
 - What you eat matters. Menus show low fiber, some fiber or fiber-rich. Too many cheesesteaks and pretzels in a row and you're backed up: slower on foot, and food heals less.
 - Five Keep It Movin’ Pharmacies (green + on the map) sell glycerin suppositories, a lemon laxative drink, milk of magnesia, laxative tablets, stool softener, fiber powder and prune juice. Some work right away, some take a while, and the tablets work while you sleep.
 - The new Stomach app on your phone shows your fiber, what's in your bag and the way to a pharmacy. New fiber-rich food: fruit salad at the food trucks, bean salad at Jawn Mart, and a snack rack in every pharmacy. Turn it all off in Pause if you'd rather not.
