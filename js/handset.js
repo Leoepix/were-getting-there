@@ -80,23 +80,23 @@ const Handset = (() => {
   Game.awardPrint = function () {
     if (Dev.on || Math.random() >= .3) return;
     this.save.printAllocation = (this.save.printAllocation || 0) + 250;
-    UI.toast('+$2.50 print allocation', 'Phone · Campus ID', 4);
+    UI.toast('+$2.50 print allocation', 'Phone · TUID', 4);
   };
   function campus(portal) {
     const balance = (Game.save.printAllocation || 0) / 100;
     const student = esc(StreetApps.rider());
-    const header = portal ? 'Campus portal' : 'Campus ID';
+    const header = portal ? 'TUportal' : 'TUID';
     const allocation = `<div class="allocation">Print allocation<strong>$${balance.toFixed(2)}</strong></div>`;
     UI.card(`<article id="handset" class="campus">
       <header><button id="apps-back">Apps</button><b>${header}</b><button id="apps-close">Close</button></header>
-      <section><div class="temple">Broad Street College</div>
+      <section><div class="temple">Temple University</div>
       ${portal ? `<h3>Welcome, ${student}</h3>
         <small>Student tools</small>${allocation}
         <p>Complete jobs and delivery missions around Philadelphia for a chance to earn print credit.</p>
         <button id="campus-jobs">Courier missions →</button>` :
-        `<div class="owl"><span>B</span><div><small>Student • Main Campus</small><h3>${student}</h3>Campus card</div></div>
-        ${allocation}<small>Philadelphia • In-game student ID</small>`}
-      <button id="campus-switch">${portal ? 'Show campus ID' : 'Open campus portal'} →</button>
+        `<div class="owl"><span>T</span><div><small>Student • Main Campus</small><h3>${student}</h3>OWLcard</div></div>
+        ${allocation}<small>Philadelphia • Fictional in-game ID</small>`}
+      <button id="campus-switch">${portal ? 'Show TUID' : 'Open TUportal'} →</button>
       </section></article>`);
     $('apps-back').onclick = open;
     $('apps-close').onclick = () => UI.card(null);
@@ -114,7 +114,7 @@ const Handset = (() => {
       ['map','Map',tab('map'),limited], ['bank','Bank',() => Bank.open()], ['music','Music',() => Portable.open(open)], ['social','On Broad',feed],
       ['studio','Studio',StreetApps.studio,limited], ['alias','Rider IDs',StreetApps.identities],
       ['pulse','Hacks',StreetApps.scanner,limited], ['career','Career',() => Career.open(open)], ['courier','Courier',() => Courier.open(open),limited],
-      ['tuid','Campus ID',() => campus(false)], ['tuportal','Campus',() => campus(true)],
+      ['tuid','TUID',() => campus(false)], ['tuportal','TUportal',() => campus(true)],
       ['chat','Chat',() => { if (!Net.id || !Net.modern) pause('friends'); else RoomChat.open(); }],
       ['people','Friends',tab('friends'),limited], ['city','City',tab('city'),limited], ['stamp','Stamps',tab('stamps'),limited],
       ['photo','Photos',tab('photos'),limited], ['gear','Gear',tab('perks'),limited], ['stomach','Stomach',() => Stomach.open(open)],

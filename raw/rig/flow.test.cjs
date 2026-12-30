@@ -44,3 +44,20 @@ test('resampled passenger lists do not double-book seats',()=>{
   assert.equal(vm.runInContext('t.riders.filter(q=>old.includes(q)).length',c),6);
   assert.equal(vm.runInContext("new Set(t.riders.map(q=>q.slot+':'+q.m.position.z)).size",c),12);
 });
+test('advance demand predicts the same passengers at boarding and is paid only once',()=>{
+  const run=setup({W:{day:.35},rnd:(a,b)=>(a+b)/2,
+    fillRiders(t,n){t.calls++;t.riders.length=n;}});
+  run(`FLOW_DATA.rides.q=[[100,0,0,100],[20,20,20,20],[0,100,100,0]];
+    const line={kind:'bus',id:'q',st:[{i:0},{i:1},{i:2}]},T={line,dir:1,calls:0,riders:[]};
+    const stop=line.st[0],plan=Flow.plan(T,stop);`);
+  assert.equal(run('T.calls'),0);
+  assert(run('Flow.plan(T,stop)===plan && plan.target>0'));
+  run('Flow.exchange(T,stop);Flow.exchange(T,stop)');
+  assert.equal(run('T.calls'),1);
+  assert.equal(run('T.turnover.on'),run('plan.target'));
+  run('Flow.exchange(T,line.st[2])');
+  assert.equal(run('T.riders.length'),0);
+  assert.equal(run('T.turnover.off'),run('plan.target'));
+  run('T.dir=-1;Flow.exchange(T,line.st[2])');
+  assert(run('T.turnover.on>0'));
+});
