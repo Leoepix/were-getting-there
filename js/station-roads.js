@@ -66,6 +66,17 @@ const StationRoads=(()=>{
   }
   return best
  }
+ // Is one of these decks well above the ground here?
+ function above(x,z){
+  const y=Rebuild.surface(x,z);
+  for(const [a,b,c] of sheets.get(id(x,z))||[]){
+   const u=b[0]-a[0],v=b[2]-a[2],w=c[0]-a[0],q=c[2]-a[2],det=u*q-v*w;
+   if(Math.abs(det)<.0001)continue;
+   const i=((x-a[0])*q-(z-a[2])*w)/det,j=(u*(z-a[2])-v*(x-a[0]))/det;
+   if(i>=0&&j>=0&&i+j<=1&&a[1]+(b[1]-a[1])*i+(c[1]-a[1])*j-y>2.5)return true
+  }
+  return false
+ }
  function run(points,opt={}){
   let s=0;
   for(let i=1;i<points.length;i++){
@@ -292,5 +303,5 @@ const StationRoads=(()=>{
   }
   const m=g.mesh();m.name='Station district · I-76 and upper streets';G.add(m)
  }
- return {prepare,grade,draw,floor,inside}
+ return {prepare,grade,draw,floor,above,inside}
 })();

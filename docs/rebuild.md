@@ -1,6 +1,6 @@
 # Philadelphia map rebuild
 
-Run from this worktree with `python3 -m http.server 8172 --bind 127.0.0.1`, then open http://127.0.0.1:8172/. The separate entry uses the game renderer, player state, geometry library and collision boxes. It never calls the old world generator or starts quests, traffic, transit simulation or saved rides.
+Run from this worktree with `python3 play.py`, then open http://127.0.0.1:8172/. The separate entry uses the game renderer, player state, geometry library and collision boxes. It never calls the old world generator or starts quests, traffic, transit simulation or saved rides.
 
 Use WASD to walk, Shift to run, drag or arrows to look and M for aerial view. G opens the atlas. Click near a street or enter latitude and longitude. Both methods pick the nearest local street segment within 550 m. Keys 1 through 9 and 0 jump directly. The start query accepts winter, vine, love, south, north, northeast, east, west, yard or bridge. Add &aerial to a start query for a high view.
 
