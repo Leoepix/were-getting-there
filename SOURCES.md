@@ -138,3 +138,9 @@ The map pages use City of Philadelphia public GIS records. See the [city open da
 ```sql
 select distinct round(st_x(the_geom)::numeric,6) x,round(st_y(the_geom)::numeric,6) y,building_code_description b,category_code_description c,zoning z from opa_properties_public where the_geom && ST_MakeEnvelope(-75.235,39.89,-75.135,39.968,4326)
 ```
+
+### Building trial
+
+- Outlines and heights: the City building footprints above. Rowhome colors, trim, props, window counts and room heights are designed, not surveyed. No photographs were used.
+- City Hall: [an illustrated description of the building](https://archive.org/details/illustrateddescr00phil) for storey heights, pavilion and wing heights, the 90 ft tower base, the 18 by 30 ft archways and the clock storey, and [Wikipedia](https://en.wikipedia.org/wiki/Philadelphia_City_Hall) for the 548 ft total, 26 ft clock faces, 37 ft statue and the eagles. The tower's intermediate stages, window spacing, sculpture and roof slopes are estimates.
+- One Liberty Place: [Wikipedia](https://en.wikipedia.org/wiki/Liberty_Place) and [Philadelphia YIMBY](https://phillyyimby.com/2021/01/designing-one-liberty-place-the-tower-that-transformed-the-skyline.html) for 945 ft, 61 floors, recessed corners, four gabled setbacks and the 146 ft spire. Shaft width, setback heights and the podium front are estimates.

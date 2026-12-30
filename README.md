@@ -18,6 +18,10 @@ Use **WASD** to move, **Shift** to sprint, and drag to look. Press **F** for fre
 | [Old City](http://127.0.0.1:8172/?start=third) | Historic brick, warehouse bays and storefronts |
 | [Center City](http://127.0.0.1:8172/?start=offices) | Office lobbies, masonry buildings and towers |
 | [West Philly](http://127.0.0.1:8172/?start=walnut) | Porch fronts, apartments and commercial corridors |
+| [Trial: Clarion Street](http://127.0.0.1:8172/?start=clarion) | South Philly rowhomes modeled on their real outlines |
+| [Trial: Hazel Avenue](http://127.0.0.1:8172/?start=hazel) | West Philly porch twins modeled on their real outlines |
+| [Trial: City Hall](http://127.0.0.1:8172/?start=cityhall) | Full-size City Hall with walkable archways and courtyard |
+| [Trial: One Liberty Place](http://127.0.0.1:8172/?start=liberty) | Full-size tower, crown and spire |
 
 ## Design decisions
 

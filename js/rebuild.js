@@ -152,7 +152,11 @@ const Rebuild=(()=>{
   ['Italian Market',487.66,1506.32,0,-.16],
   ['Market offices',-345.84,-54.01,0,1.41],
   ['Old City · 3rd',1595.93,-150.45,0,-.16],
-  ['West · Walnut',-4313.92,-350.08,0,1.41]
+  ['West · Walnut',-4313.92,-350.08,0,1.41],
+  ['Trial · Clarion St',-253.2,2327,0,Math.PI-.16],
+  ['Trial · Hazel Ave',-5050,181.3,0,1.41],
+  ['Trial · City Hall',-14,-124,0,Math.PI-.12,,.42],
+  ['Trial · One Liberty',-460,-86,0,-2.3,,.8]
  ];
  let journey=0,loading=false,flight=null,sprint=false,flyButton,runButton,hint;
  function controls(){
@@ -182,7 +186,7 @@ const Rebuild=(()=>{
   const [name,x,z,l,yaw]=place;
   await Geography.near(x,z);if(current!==journey)return;
   const y=place[5]??sample(x,z,l);if(y===null)throw Error('Start outside surface');
-  flight=null;controls();home=name;level=l;Game.setSpace({parent:W.scene},[x,y,z],yaw,-.055);stream(true);Game.mode='street'
+  flight=null;controls();home=name;level=l;Game.setSpace({parent:W.scene},[x,y,z],yaw,place[6]??-.055);stream(true);Game.mode='street'
   }finally{if(current===journey)loading=false}
  }
  function move(dx,dz){
@@ -260,7 +264,7 @@ const Rebuild=(()=>{
   canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
   canvas.onpointermove=e=>{if(e.buttons){const v=flight||P;v.yaw-=e.movementX*.004;v.pitch=clamp(v.pitch-e.movementY*.004,-1.56,1.56)}};
   const params=new URLSearchParams(location.search);
-  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut'].indexOf(params.get('start'))));
+  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty'].indexOf(params.get('start'))));
   // Reopen each reported camera angle without relocating the player's feet.
   const views={
    parkway:[-693,65,-754,-768,-737],winter:[-927,110,-809,-930,-770],

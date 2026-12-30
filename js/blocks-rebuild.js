@@ -86,7 +86,7 @@ const Survey=(()=>{
   
   const T=T3,height=Rebuild.surface, district=t.j>9?3:t.j<-11?4:t.i<-18?2:t.i<-8?1:0;
   library.begin(tkey(t.i,t.j));
-  const walls=[],uv=[],colors=[],roofs=[],bays=[];
+  const walls=[],uv=[],colors=[],roofs=[],bays=[],models=[];
   t.surveyCount=0;
   for(const [h,rings,fronts,fid] of D.b){
    const points=rings.flat(),xs=points.map(p=>p[0]),zs=points.map(p=>p[1]),ys=points.map(p=>height(...p)),base=Math.max(...ys),top=base+h,bottom=Math.min(...ys)-1;
@@ -97,10 +97,16 @@ const Survey=(()=>{
     const [a,b]=ring[i],[c,d]=ring[(i+1)%ring.length],w=Math.hypot(c-a,d-b);
     if(w<.05)continue;
     const o=addCol((a+c)/2,(b+d)/2,w/2,.065,Math.atan2(b-d,c-a),'tower');
-    o.y0=bottom;o.y1=top;t.colO.push(o)
+    o.y0=bottom;o.y1=top;o.fid=fid;t.colO.push(o)
    }
   const vectors=rings.map(r=>r.map(p=>new T.Vector2(...p))),faces=T.ShapeUtils.triangulateShape(vectors[0],vectors.slice(1)),flat=vectors.flat();
   if(faces.length)t.surveyCount++;
+  const claim=typeof Trial!=='undefined'&&faces.length&&Trial.claim(cx,cz,fid);
+  if(claim){
+   models.push({claim,h,rings,fronts,fid,base,top,bottom,cx,cz,area:Math.abs(T.ShapeUtils.area(vectors[0])),use:(data.uses[fid]||['unknown'])[0],
+    seed:Math.abs(Math.imul(Math.round(xs[0]*100),17389)^Math.imul(Math.round(zs[0]*100),3191))%65521});
+   continue
+  }
   for(const face of faces){
    let [a,b,c]=face.map(i=>flat[i]);
    for(let p of [c,b,a])roofs.push(p.x,top,p.y)
@@ -135,6 +141,7 @@ const Survey=(()=>{
    for(let j=0;j<6;j++){colors.push(style.tint.r,style.tint.g,style.tint.b);bays.push(style.k,door,type,seed%251)}
   }
  }
+ if(models.length)Trial.draw(t,group,models);
  if(!walls.length)return;
  for(let [vs,mat] of [[walls,wallMat],[roofs,roofMat]]){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vs,3));g.computeVertexNormals();
