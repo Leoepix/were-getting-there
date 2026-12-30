@@ -39,9 +39,9 @@ const BusForce = {
         if (Math.cos(now.a - an) > .7) continue; // going the same way, ahead of the bus
         let out = 0; for (let k = 1.5; k < 9 && !out; k += 1.5) if (!this.touches(o, c, fx, fz, k)) out = k;
         if (out && !c.atRed && (c.v > .5 || c.box)) continue; // nearly through: carry on
-        this.backUp(c, an, 6); return Math.min(go, 0);
+        c.gave = U.time.value + 6; this.backUp(c, an, 6); return Math.min(go, 0);
       }
-      if (c.box) continue;
+      if (c.box && !(c.gave > U.time.value) /* having backed out of the way, it doesn't drive straight back in */) continue;
       const far = 1.5 + c.v * c.v / 8 + c.v * .3;
       for (let k = .75; k <= far + 1; k += .75) { const q = this.touches(o, c, fx, fz, k); if (q) { if (Math.cos(q.a - an) < .7) go = Math.min(go, RightOfWay.brake(Math.max(0, k - 1.5))); break; } }
     }
@@ -58,6 +58,49 @@ const BusForce = {
     });
   },
 
+  /* ---------- making way ---------- */
+  /* the ground the bus needs for its next few metres, bends included */
+  path(T) {
+    const l = T.line, dir = T.dir, o = [];
+    for (let u = 0; u <= dim(l).L / 2 + 7; u += 2) { const s = clamp(T.s + dir * u, 0, l.len), p = l.pos(s, dir * l.off(s)), t = l.tan(s); o.push({ x: p.x, z: p.z, y: l.y(s), a: Math.atan2(t.x * dir, t.z * dir) }); }
+    return o;
+  },
+  /* can this car roll k along its own heading without touching anything? */
+  room(c, an, k) { const f = Math.sin(an), g = Math.cos(an), d = Math.sign(k); for (let u = .5; u <= Math.abs(k) + .1; u += .75) if (trafficBodyBlocked(c, c.x + f * u * d, c.z + g * u * d, an, c.y || 0, true, c)) return false; return true; },
+  /* The shortest way out of the bus's path: forward (above 0), back (below 0), or 0 when both are shut. */
+  out(o, c, T) {
+    const an = c.a || 0, f = Math.sin(an), g = Math.cos(an), ahead = !c.atRed && (c.box || !(c.line < 9)) /* not over a line on red, nor into a crossing it wasn't in */; c.way = T;
+    let on = ahead, off = true, k = 1; this.asking = 1;
+    for (; k <= 11 && (on || off); k++) {
+      on = on && this.room(c, an, k); if (on && !this.touches(o, c, f, g, k)) break;
+      off = off && this.room(c, an, -k); if (off && !this.touches(o, c, f, g, -k)) { k = -k; break; }
+    }
+    this.asking = 0; return on || off ? k > 11 ? 0 : k : 0;
+  },
+  /* Twice a second a bus that can't go on asks whoever holds it up. A car that stands across its path or against its side rolls
+     forward or back, whichever clears the way sooner. A queue in front moves up from its head. Nobody is asked to run a red light. */
+  makeWay(T, dt) {
+    if (T.v > .3) { T.wait = 0; return; } T.wait = (T.wait || 0) + dt; if (T.wait < 1.5 || (T.ask = (T.ask || 0) - dt) > 0) return; T.ask = .5;
+    const c = T.by?.car || T.front; if (!c || !c.r || c.heldBy || c.hold || StreetLights.room(T) < 1.5) return;
+    const b = this.body(T), o = this.path(T), now = U.time.value, list = [c];
+    Around.visit(b.x + b.fx * b.L, b.z + b.fz * b.L, 12, q => { if (q !== c && q.r && q.f > .3 && q.v < .5 && !q.heldBy && !q.hold && this.touches(o, q, Math.sin(q.a), Math.cos(q.a), 0)) list.push(q); });
+    for (const q of list) {
+      if (q.back > 0 || q.push > 0 || q.doom) continue; const an = q.a || 0, front = (q.x - b.x) * b.fx + (q.z - b.z) * b.fz > b.L;
+      if (Math.cos(an - b.a) > .7 && front && !(q.blocked > .5)) { this.moveUp(q, an, 8); continue; }
+      const k = this.out(o, q, T); q.gave = now + 6;
+      if (k > 0) q.push = Math.min(4, k / 2.2 + .5); else if (k < 0) q.back = Math.min(4, -k / 2.2 + .5); else { this.moveUp(q, an, 6); this.backUp(q, an, 6, 1.5); }
+      if (T.wait > 4 && now > (T.honk || 0)) { T.honk = now + 6; this.sound(q, 'honk'); }
+    }
+  },
+  /* a queue moves up: right of way is theirs for a moment (right-of-way.js) */
+  moveUp(c, an, n) {
+    c.urge = U.time.value + 1; if (n <= 0) return; const fx = Math.sin(an), fz = Math.cos(an); let best = null, near = 12;
+    Around.visit(c.x + fx * 6, c.z + fz * 6, 7, o => { if (o === c || !o.r || o.heldBy || o.hold || Math.abs(o.y - c.y) > 2 || Math.cos((o.a || 0) - an) < .7) return; const dx = o.x - c.x, dz = o.z - c.z, u = dx * fx + dz * fz; if (u > 0 && u < near && Math.abs(dx * fz - dz * fx) < 1.6) { near = u; best = o; } });
+    if (best) this.moveUp(best, best.a || 0, n - 1);
+  },
+  /* A car against the side of the bus it makes way for may slide off it, as long as it gets further away. */
+  parting(c, x, z, from) { const T = c.way; if (!T || !(c.push > 0 || c.back > 0 || this.asking)) return false; const p = T.car.root.position; return Math.hypot(x - p.x, z - p.z) > Math.hypot(from.x - p.x, from.z - p.z) + 1e-4; },
+
   /* ---------- lasers ---------- */
   /* The car that holds a bus up. A queue at the bus's own red light is not one: that clears by itself. */
   blocker(T) {
@@ -70,10 +113,7 @@ const BusForce = {
     const p = T.car.root.position;
     if (!T.mark || Math.hypot(p.x - T.mark.x, p.z - T.mark.z) > 1.5) { T.mark = { x: p.x, z: p.z }; T.stuck = 0; T.limit = rnd(...this.WAIT); }
     const c = this.blocker(T); if (!c || c.doom) return;
-    const was = T.stuck; T.stuck += dt;
-    /* every few seconds it asks again: whoever faces it or stands across it backs up, and so do the ones behind them */
-    if (Math.floor(T.stuck / 5) > Math.floor(was / 5) && Math.cos((c.a || 0) - this.body(T).a) < .6) { this.backUp(c, c.a || 0, 6, 2.2); this.sound(c, 'honk'); }
-    if (T.stuck < T.limit) return;
+    T.stuck += dt; if (T.stuck < T.limit) return;
     /* the next one in the same jam goes quickly: it has waited long enough */
     T.limit = T.stuck + 4; this.fire(T, c);
   },
@@ -294,7 +334,7 @@ const BusForce = {
     const solo = !(typeof Net !== 'undefined' && Net.id), list = this.driven(); this.turning = [];
     for (const T of list) {
       if ((T.look = (T.look || 0) - dt) < 0) { T.look = .3; T.sweeps = this.sweep(T); } if (T.sweeps) this.turning.push(T);
-      this.run(T, T.v); if (solo) this.patience(T, dt);
+      this.run(T, T.v); this.makeWay(T, dt); if (solo) this.patience(T, dt);
     }
     for (const R of this.runs) if (!R.dead) this.drive(R, dt); this.runs = this.runs.filter(R => !R.dead); this.shoot(dt); this.scream(dt);
   },

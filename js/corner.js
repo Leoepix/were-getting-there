@@ -94,7 +94,8 @@ const Corner = {
   /* One step towards p, its place in the lane: along the road at once, across it only as fast as steering would. Returns the heading. */
   ease(c, p, dt) {
     const fx = Math.sin(p.a), fz = Math.cos(p.a), X = p.x - c.x, Z = p.z - c.z, v = Math.abs(c.v), u = X * fx + Z * fz, w = X * fz - Z * fx;
-    const m = Math.max(v * 1.35, 1.6) * dt, go = clamp(u, -m, m), q = v * dt * clamp(Math.abs(w) * .45, .04, .3), over = clamp(w, -q, q);
+    /* In reverse it moves back even where its body trails behind its place on the road. Otherwise it would stand still, or creep on. */
+    const m = Math.max(v * 1.35, 1.6) * dt, go = c.v < 0 ? clamp(u, -m, c.v * dt) : clamp(u, -m, m), q = v * dt * clamp(Math.abs(w) * .45, .04, .3), over = clamp(w, -q, q);
     c.x += fx * go + fz * over; c.z += fz * go - fx * over;
     return p.a + (v > .3 ? Math.atan2(over, Math.max(v * dt, 1e-6)) * Math.sign(c.v) : 0);
   },

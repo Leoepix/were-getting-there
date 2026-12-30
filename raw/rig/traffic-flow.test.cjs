@@ -104,6 +104,10 @@ test('a car takes a corner on one smooth curve that ends in its new lane',()=>{
     const w=K.lane(B,car.s,d,0);assert(Math.hypot(w.x-car.x,w.z-car.z)<.3,'in its lane');assert(Math.abs(c.angDiff(w.a,car.a))<.1);
   }
 });
+test('a car in reverse moves back even when its body trails its place on the road',()=>{
+  const c=vm.createContext({clamp,Math});vm.runInContext(src('corner')+';globalThis.Corner=Corner',c);
+  for(const lag of [0,.5,-.5]){const q={x:0,z:0,a:0,v:-2};c.Corner.ease(q,{x:0,z:lag,a:0},1/30);assert(q.z<-.05,'lag '+lag+': '+q.z);}
+});
 test('every person a room uses has a number the server accepts',()=>{
   const limit=+src('../server/room').match(/cars \? 40 : (\d+)/)[1],v=+src('life').match(/const Peds = \{ v: (\d+)/)[1];
   const slot=vm.runInNewContext('({'+src('room-crowd').match(/slot\(p\) \{[^}]*\}/)[0]+'}).slot',{Peds:{k:+src('life').match(/v: \d+, k: (\d+)/)[1]}});

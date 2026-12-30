@@ -9,6 +9,7 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 - Traffic obeys its lights. Drivers stop at the line before red, clear the crossing if they are already in it, and don't enter one they can't get out of. Side streets give way where there is no light.
 - About three times as many people and cars in busy places, City Hall most of all. City Hall also draws about a quarter less than before, and loading new blocks no longer takes one long pause.
 - Choose how busy the city is in Pause, under Crowds and traffic: Very low, Low, Medium, High (the default) or Very high.
+- Cars get out of a stuck bus's way: they roll forward or back, whichever is shorter, and the queue ahead moves up. Cars told to back up no longer stay where they are.
 - Cars follow a smooth curve round corners and slow down for it.
 - Crowds and traffic has a new setting, Mega. Quiet places get about two and a half times as many people as on High, the busiest nearly twice as many.
 - Cars leave a turning bus the room it needs, and back up if they are already in the way. A bus stuck behind the same car for 35 seconds to a minute blows it up with lasers from its roof.

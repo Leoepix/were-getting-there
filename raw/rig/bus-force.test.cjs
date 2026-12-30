@@ -30,6 +30,19 @@ test('drivers stop short of the room a turning bus needs, but not the ones ahead
   run('const c=car(8,3,Math.PI,{atRed:true});BusForce.give(c,0,Math.PI)');assert(run('c.back')>0,'already in the way: backs up');
   assert.equal(run('BusForce.give(car(0,-3,0,{v:4}),6,0)'),6,'same queue as the bus');
 });
+test('a car in the way of a stuck bus rolls out whichever way is shorter and open',()=>{
+  const run=setup();
+  run(`let shut=0;globalThis.trafficBodyBlocked=(c,x,z)=>shut&&Math.sign(x-c.x)===shut?{car:1}:null;
+    const T=bus(0,0,0);Object.assign(T,{s:0,line:{len:99,off:()=>0,pos:s=>({x:0,z:s}),tan:()=>({x:0,z:1}),y:()=>0}});
+    const go=(c)=>{T.by={car:c};T.wait=T.ask=0;for(let t=0;t<2;t+=.1)BusForce.makeWay(T,.1);return c.push>0?1:c.back>0?-1:0};
+    const across=(x,o)=>car(x,9,Math.PI/2,{box:{},...o});`);
+  assert.equal(run('go(across(1.5))'),1,'mostly past: goes on');
+  assert.equal(run('go(across(-1.5))'),-1,'only its nose is in: backs up');
+  assert.equal(run('shut=1;go(across(1.5))'),-1,'something ahead of it: backs up');
+  assert.equal(run('shut=0;go(across(1.5,{atRed:true}))'),-1,'never forward over a red light');
+  run('const Q=car(0,10,0);go(Q)');assert.equal(run('!!(Q.push||Q.back)'),false);assert(run('Q.urge>0'),'the queue ahead moves up');
+  assert.equal(run('T.wait=0;T.by.car=across(1.5);BusForce.makeWay(T,.1);T.by.car.push||0'),0,'not the moment it stops');
+});
 test('a moving bus hits whoever is in front of it on the road, and nobody beside it or when it stands',()=>{
   const run=setup();
   run(`Around.crossing=[{n:'front',r:1,x:0,y:0,z:6},{n:'side',r:1,x:2.4,y:0,z:0},{n:'peer',r:1,x:0,y:0,z:5,remote:1}];const T=bus(0,0,0);BusForce.run(T,0)`);
