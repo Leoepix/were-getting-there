@@ -64,46 +64,49 @@ const Flow = {
   }
 };
 
-// Choose the nearest reachable sidewalk at a street end. Road one-way rules
-// do not constrain people. Prefer staying on this corner over crossing.
+// Compare distance to the curb, since a wider road can have a farther
+// centreline but still contain the walker. Footpaths are never traffic lanes.
+function walkRoad(x,z,skip) {
+  const old=roadAt(x,z,10,skip), local=District.near(x,z,.4,true,skip);
+  return local && (!old || local.d-local.r.w < old.d-old.r.w) ? local : old;
+}
+// Score both street networks together so a local turn cannot bypass
+// sidewalk clearance or make a diagonal shortcut along the carriageway.
 function walkTurn(p) {
-  if(typeof LocalRouting!=='undefined' && (p.r.kind || !p.r.lk)){
-    const c={r:p.r,s:p.s,d:p.d};
-    if(LocalRouting.turn(c,true)){
-      const a=c.r.pos(c.s),b=c.r.pos(c.s,1);
-      const sd=(p.x-a.x)*(b.x-a.x)+(p.z-a.z)*(b.z-a.z)>=0?1:-1;
-      Object.assign(p,c,{sd,joining:true,o:c.r.kind?.28:1});
-      return;
-    }
-    if(p.r.kind){p.d*=-1;p.s=clamp(p.s,0,p.r.len);return;}
-  }
   const end=p.d>0?p.r.len:0, pivot=p.r.pos(end);
   const incoming=p.r.ang(end)+(p.d<0?Math.PI:0);
   let best=null, score=Infinity;
   const seen=new Set();
-  Knit.near(-1,pivot.x,pivot.z,12,(r,d,s)=>{
-    if(seen.has(r) || r===p.r || !r.c || r.bfb || r.ramp || r.xt || r.gone || r.len<14 || Math.abs(r.hs(s)-p.y)>1.3) return;
+  const consider=(r,d,s)=>{
+    if(p.r.kind || r.kind){
+      if(d>Math.min(2.3,r.w+.3) || !District.surface(p.r,end) ||
+         !District.surface(r,s) || Math.abs(r.hs(s)-p.r.hs(end))>.6) return;
+    }
+    if(seen.has(r) || r===p.r || !r.c || r.bfb || r.ramp || r.xt || r.gone || r.len<(r.kind?5:14) || Math.abs(r.hs(s)-p.y)>1.3) return;
     seen.add(r);
     for(const sd of [-1,1]) for(const dir of [-1,1]){
       const u=clamp(s+dir*(p.r.w+1),.7,r.len-.7);
       if((dir>0?r.len-u:u)<3) continue;
-      const to=r.pos(u,sd*(r.w+p.o)), dx=to.x-p.x,dz=to.z-p.z,dist=Math.hypot(dx,dz);
+      const o=r.kind?.28:p.r.kind?1:p.o;
+      const to=r.pos(u,sd*(r.kind==='walk'?.26:r.w+o)), dx=to.x-p.x,dz=to.z-p.z,dist=Math.hypot(dx,dz);
       if(dist>17 || solidAt(to.x,to.z,.33)) continue;
       let cost=dist+1-Math.cos(r.ang(u)+(dir<0?Math.PI:0)-incoming);
       if(cost>=score) continue;
       for(let i=1;i<=Math.ceil(dist);i++){
         const x=p.x+dx*i/Math.ceil(dist),z=p.z+dz*i/Math.ceil(dist);
         if(isWater(x,z)||solidAt(x,z,.28)){cost=Infinity;break;}
-        const q=roadAt(x,z,10);
+        const q=walkRoad(x,z);
         if(!q||q.d>=q.r.w-.1) continue;
         // Only cross the carriageway, never take a shortcut along it.
         const a=q.r.ang(q.s);
         if(!q.r.c || Math.abs(dx*Math.sin(a)+dz*Math.cos(a))>.65*dist || i===Math.ceil(dist)){cost=Infinity;break;}
         cost+=3;
       }
-      if(cost<score){score=cost;best={r,s:u,sd,d:dir,joining:true};}
+      if(cost<score){score=cost;best={r,s:u,sd,o,d:dir,joining:true};}
     }
-  });
+  };
+  Knit.near(-1,pivot.x,pivot.z,12,consider);
+  if(!p.r.lk) District.neighbors(pivot.x,pivot.z,2.3,consider);
   if(best) Object.assign(p,best);
   else {p.d*=-1;p.s=clamp(p.s,1,p.r.len-1);}
 }
