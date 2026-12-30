@@ -6,9 +6,11 @@ This branch rebuilds Philadelphia underneath the game. Our first goal is a city 
 
 ## Run the build
 
-From the repository root, run `python3 -m http.server 8172 --bind 127.0.0.1` and open [Philadelphia](http://127.0.0.1:8172/). The generated map pages are included. No GIS downloads or Blender installation are needed to play.
+From the repository root, run `python3 play.py` and open [Philadelphia](http://127.0.0.1:8172/). The generated map pages are included. No GIS downloads or Blender installation are needed to play.
 
 Use **WASD** to move, **Shift** to sprint, and drag to look. Press **F** for freecam, then **E/Q** to climb or descend. Press **G** to teleport, enter coordinates or toggle overlays. Press **M** for an aerial view while walking.
+
+Press **R** to report something that looks wrong. The game freezes a picture of the view; click the problem to mark it, add a note if you like, and press Enter. `play.py` saves the picture, a `.json` with the position, street, object and version, and a line in `log.md` to the folder `issue-reports` beside this repository (`--reports FOLDER` picks another). Each entry has a link that opens the same view. Reports stay out of Git. A plain file server still runs the game, but then the two files download instead.
 
 | Inspect | What to look for |
 | --- | --- |
@@ -32,7 +34,7 @@ Use **WASD** to move, **Shift** to sprint, and drag to look. Press **F** for fre
 | Phase | Status and next milestone |
 | --- | --- |
 | 1. Geographic foundation | In place. Stream terrain, water, real footprints and the street network across the city. |
-| 2. Transportation | Playable baseline. Continue checking interchanges and bridge seams. Resolve rail and building overlap at 30th Street by modeling the lower station and yard. |
+| 2. Transportation | Playable baseline. Bridges and ramps follow surveyed heights. Continue checking bridge seams, and fit rail bridges to the same survey. Resolve rail and building overlap at 30th Street by modeling the lower station and yard. |
 | 3. Architecture | Four district pilots underway. Compare rendered blocks with source footprints, verify commercial corridors and building ages, add landmark overrides, then expand neighborhood coverage. |
 | 4. Landscape | Add optimized Blender trees and parks. Defer grass until performance is measured. |
 | 5. Street detail | Add signals, signs, lighting, street furniture and pedestrian detail. |
@@ -42,6 +44,6 @@ Use **WASD** to move, **Shift** to sprint, and drag to look. Press **F** for fre
 
 ## Verification and references
 
-With the local server running and Playwright plus Chrome available, run `node raw/rig/station-link.cjs` for the southern I-76 joins, `node raw/rig/corridor.cjs` for the Vine Street crossings and `node raw/rig/districts.cjs` for pilot footprint counts and map controls. Review the screenshots too. Successful walking tests cannot rule out visual gaps.
+With the local server running and Playwright plus Chrome available, run `node raw/rig/station-link.cjs` for the southern I-76 joins, `node raw/rig/corridor.cjs` for the Vine Street crossings, `node raw/rig/ramps.cjs` for ramps and bridge approaches citywide and `node raw/rig/districts.cjs` for pilot footprint counts and map controls. Review the screenshots too. Successful walking tests cannot rule out visual gaps.
 
 See the [map build guide](docs/rebuild.md), [data sources](SOURCES.md) and [original game overview](README-original-game.md). Keep development isolated on this branch until integration is explicitly approved.

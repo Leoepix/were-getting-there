@@ -37,7 +37,7 @@ const Rebuild=(()=>{
   const a=u%1,b=v%1,i=Math.floor(u)+33*Math.floor(v);
   return (a+b<=1?h[i]*(1-a-b)+h[i+1]*a+h[i+33]*b:h[i+34]*(a+b-1)+h[i+1]*(1-b)+h[i+33]*(1-a))/100
  }
- const surface=(x,z)=>sample(x,z)??dem(x,z)??0;
+ const surface=(x,z)=>sample(x,z)??dem(x,z)??Outer.height(x,z)??0;
  // The station quay is a vertical retaining wall. The terrain raster
  // alternates between water, highway, and viaduct elevations at its edge.
  function quay(x,z,y){
@@ -132,7 +132,7 @@ const Rebuild=(()=>{
   for(const [k,t] of tiles)if(Math.hypot(t.i-x,t.j-z)>5.3){
    HighwayPhase.drop(t);Survey.drop(t);disposeTree(t.group);t.colO.forEach(rmCol);tiles.delete(k)
   }
-  Survey.update(focus)
+  Outer.stream(focus,all);Survey.update(focus)
  }
  const starts=[
   ['21st & Winter',-883.1,-733.8,0,-.166],
@@ -187,6 +187,7 @@ const Rebuild=(()=>{
  }
  function move(dx,dz){
   const q={x:P.x+dx,z:P.z+dz,y:P.y+.5};
+  if(!Survey.at(q.x,q.z))return false;
   collide(q,.32);
   const portal=q.x<=-1094||q.x>=822||(Math.abs(q.x+996)<2&&Math.abs(q.z+829)<4);
   const low=level||portal?sample(q.x,q.z,1):null;
@@ -251,7 +252,7 @@ const Rebuild=(()=>{
    if(document.querySelector('dialog[open]'))return;
    keys.add(e.code);if(e.repeat)return;
    if(e.code==='KeyF')toggleFlight();
-   if(e.code==='KeyG')keys.clear();
+   if(e.code==='KeyG'||e.code==='KeyR')keys.clear();
    if(e.code==='KeyM'&&!flight)overview=!overview;
    if(/^Digit[0-9]$/.test(e.code))start((+e.code.slice(-1)||10)-1)
   });
@@ -273,7 +274,15 @@ const Rebuild=(()=>{
    overview=false;flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(5-y,Math.hypot(a-x,c-z))};
    stream(true,flight);controls()
   }
+  // The camera of a saved report: ?cam=x,y,z,yaw,pitch (js/report.js).
+  const cam=(params.get('cam')||'').split(',').map(Number);
+  if(cam.length===5&&cam.every(Number.isFinite)){
+   const [x,y,z,yaw,pitch]=cam;
+   await Geography.near(x,z);
+   overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
+  }
+  Report.init();
   $('menu').style.display='none';$('fade').style.display='none';frame(performance.now())
  }
- return {boot,surface,sample,move,start,tiles,get vine(){return vine}}
+ return {boot,mode:()=>flight?'freecam':overview?'aerial view':'on foot',surface,sample,move,start,tiles,get vine(){return vine}}
 })();

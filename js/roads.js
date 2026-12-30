@@ -75,7 +75,7 @@ const StreetsPhase=(()=>{
   const mask=masks.get(D);
   if(!mask)return true;
   if(paved(x,z))return true;
-  return mask.fills.some(([a,b,c,d,r])=>{
+  return mask.rings.some(r=>inPolygon(r,x,z))||mask.fills.some(([a,b,c,d,r])=>{
    const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1)));
    return (a+t*u-x)**2+(b+t*v-z)**2<=r*r
   })
@@ -141,28 +141,21 @@ const StreetsPhase=(()=>{
   })
  }
  function pavement(t,D,g,line){
-  const path=new Path2D(),fills=[],asphalt='#43444a';
-  masks.set(D,{path,fills,parkway:parkwayTile(t)});
-  // Normalize winding, so a fallback strip overlapping a polygon does not
-  // punch a hole at an intersection when the canvas applies nonzero fill.
-  function addRing(ring,hole=false){
-   if(ring.length<3)return;
-   let area=0;
-   for(let j=0,k=ring.length-1;j<ring.length;k=j++)
-    area+=ring[k][0]*ring[j][1]-ring[j][0]*ring[k][1];
-   if((area<0)!==hole)ring=ring.slice().reverse();
-   path.moveTo(...ring[0]);
-   for(let j=1;j<ring.length;j++)path.lineTo(...ring[j]);path.closePath()
-  }
-  for(const polygon of D.pave||[])polygon.forEach((ring,j)=>addRing(ring,j>0));
-  if(parkwayTile(t))parkwayBase(addRing,fills);
+  const fills=[],asphalt=ROAD;
+  const rings=[];
+  masks.set(D,{fills,rings,parkway:parkwayTile(t)});
+  for(const polygon of D.pave||[])g.polygon(polygon,asphalt);
+  if(parkwayTile(t))parkwayBase(ring=>{rings.push([ring]);g.polygon([ring],asphalt)},fills);
   const upper=!!Rebuild.vine.mesh[tkey(t.i,t.j)];
   // Fill unsupported longitudinal spans only. The municipal polygons
   // intentionally break at bridges, so surface streets must span the gap.
+  // Nor does one that runs under a park show on the grass.
+  const under=(a,b)=>D.transit?.under?.some(([x,z,X,Z])=>HighwayPhase.tooClose(a,b,[[x,z],[X,Z]],15));
   for(const [cls,points,id,kind] of D.s){
    if(id===13644||parkwayLinks.has(id))continue;
    const express=kind==='EXPY'||kind==='RAMP';
-   const owned=(a,b)=>express&&(inCut(a,b)||typeof Interchange!=='undefined'&&Interchange.contains(a,b));
+   // Highways are ribbons of their own (HighwayPhase), a little off this line.
+   const owned=(a,b)=>express&&(inCut(a,b)||under(a,b)||HighwayPhase.near(t,a,b,14)||typeof Interchange!=='undefined'&&Interchange.contains(a,b));
    const r=(widths[cls]||3)/2;
    for(let j=1;j<points.length;j++){
     const [x,z]=points[j-1],[X,Z]=points[j],u=X-x,v=Z-z,L=Math.hypot(u,v);
@@ -191,19 +184,9 @@ const StreetsPhase=(()=>{
   }
   for(const [a,b,c,d,r,flatA,flatB] of fills){
    if(flatA||flatB){g.save();g.lineCap='butt'}
-   line([[a,b],[c,d]],2*r+3.4,'#c8bfb0');
-   if(flatA||flatB)g.restore();
-   const angle=Math.atan2(d-b,c-a);
-   path.moveTo(a+Math.sin(angle)*r,b-Math.cos(angle)*r);
-   if(flatB){
-    path.lineTo(c+Math.sin(angle)*r,d-Math.cos(angle)*r);
-    path.lineTo(c-Math.sin(angle)*r,d+Math.cos(angle)*r)
-   }else path.arc(c,d,r,angle-Math.PI/2,angle+Math.PI/2);
-   if(flatA)path.lineTo(a-Math.sin(angle)*r,b+Math.cos(angle)*r);
-   else path.arc(a,b,r,angle+Math.PI/2,angle+1.5*Math.PI);
-   path.closePath()
+   line([[a,b],[c,d]],2*r+3.4,'#c8bfb0');line([[a,b],[c,d]],2*r,asphalt);
+   if(flatA||flatB)g.restore()
   }
-  g.fillStyle=asphalt;g.fill(path)
  }
  function majorPaint(g,D,line){
   if(!D.s?.length)return;
@@ -253,7 +236,7 @@ const StreetsPhase=(()=>{
  }
  function bikePaint(g,D,line){
   const mask=masks.get(D);
-  if(mask){g.save();g.clip(mask.path)}
+  if(mask){g.save();g.clip((x,z)=>onRoad(D,x,z))}
   majorPaint(g,D,line);
   if(mask?.parkway)parkwayLines(g,line);
   for(const [kind,width,path,,,,station=0] of bikeRows(D)){
@@ -262,17 +245,17 @@ const StreetsPhase=(()=>{
    g.save();g.lineCap='butt';g.lineDashOffset=-station;
    if(kind.includes('Advisory'))g.setLineDash([2,2]);
    line(path,width+(separated?.72:.36),white);
-   g.setLineDash([]);
+   g.setLineDash([]);g.pass++;
    line(path,width,separated?'#277866':'#41655d');
-   if(width>2.5){g.setLineDash([2,3]);line(path,.16,paint)}
-   g.restore()
+   if(width>2.5){g.pass++;g.setLineDash([2,3]);line(path,.16,paint);g.pass--}
+   g.pass--;g.restore()
   }
   if(mask?.parkway){
    // Carry the cycle turn through the 20th Street intersection inside
    // its paved footprint. Leave dashed gaps at the crossing.
    const turn=[[-713,-742.29],[-711.6,-744.2],[-710.7,-747],[-706.7,-762],[-706.5,-765],[-707.51,-767.66]];
    g.save();g.lineCap='butt';g.setLineDash([2.2,1.3]);
-   line(turn,1.95,white);line(turn,1.59,'#41655d');g.restore()
+   line(turn,1.95,white);g.pass++;line(turn,1.59,'#41655d');g.pass--;g.restore()
   }
   if(mask)g.restore();
   // A recorded off-street sidepath is outside the carriageway by design.

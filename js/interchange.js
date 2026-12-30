@@ -5,7 +5,7 @@
    at the river, ramps A/B, and the two Schuylkill flyovers. */
 const Interchange=(()=>{
  const roads=new Map(),owners=new Map(),near=new Map(),clearance=new Map();
- const limit=-650,west=-1096,profiles=new Map();
+ const limit=-650,west=-1096,profiles=new Map(),sizes=new Map();
  const key=(x,z)=>Math.floor(x/32)*65536+Math.floor(z/32);
  function append(map,id,value){
   if(!map.has(id))map.set(id,[]);
@@ -97,14 +97,15 @@ const Interchange=(()=>{
    }
   }
  }
- function road(id,w,pins,reverse=false){
+ function road(id,width,pins,reverse=false){
+  const wide=typeof width==='number'?()=>width:s=>{const i=Math.max(1,width.findIndex(p=>p[0]>=s));const [a,b]=width[i-1],[c,d]=width[i];return lerp(b,d,clamp((s-a)/(c-a)))};
   let path=roads.get(id).map(p=>p.slice());
   path=trim(trim(path,1,limit,-1),1,-1240,1);
   if(id!==12355&&id!==12358)path=trim(path,0,west,-1);
   if(id===12211||id===12176){
-   const z=id===12211?-820.6:-805.0;
-   path=[[-1096,z],[-1123,z-4.45],...path.slice(1)];
-   if(id===12176)path.splice(2,0,[-1170,-811.0]);
+   // The middle of the cut is at -804 here (raw/rebuild/vine.py).
+   const z=id===12211?-811.8:-796.2;
+   path=[[-1096,z],[-1123,z-4.45],...path.slice(1)]
   }
   if(id===12400)path.splice(0,1,[-1434.05839,-650],[-1435.2,-656]);
   if(id===12355)path.splice(1,0,[-1047,-830.2],[-1084,-830.1],[-1098,-831.9]);
@@ -121,13 +122,18 @@ const Interchange=(()=>{
   const length=station.at(-1);
   const controls=[[0,pins[0]],...pins.slice(1,-1),[length,pins.at(-1)]];
   const height=profile(controls);
-  let vertices=points.map(([x,z],i)=>[x,height(station[i])-.075,z]);
-  if(reverse)vertices.reverse();
-  profiles.set(id,vertices);
+  let vertices=points.map(([x,z],i)=>[x,height(station[i])-.075,z]),widths=station.map(wide);
+  if(reverse){vertices.reverse();widths.reverse()}
+  profiles.set(id,vertices);sizes.set(id,widths);
+  // Both edges at every vertex, laid out with the roads they join
+  // (raw/rebuild/lay.py): [left x, z, right x, z, middle x, z].
+  const edges=Geography.edges?.[id];
   let offset=0;
   for(let i=1;i<vertices.length;i++){
-   const a=vertices[i-1],b=vertices[i],s=[a,b,w,true,offset,w>6?'motorway':'motorway_link'];
-   s.cityId=id;offset+=Math.hypot(a[0]-b[0],a[2]-b[2]);
+   const a=vertices[i-1],b=vertices[i],w=(widths[i-1]+widths[i])/2;
+   const s=[a,b,w,true,offset,id<12240||id===12360||id===12354||id>12900&&id<12914||id>13100&&id<13163?'motorway':'motorway_link'];
+   s.cityId=id;s.ends=[widths[i-1],widths[i]];
+   if(edges)s[8]=[edges[i-1],edges[i]];offset+=Math.hypot(a[0]-b[0],a[2]-b[2]);
    const x=(a[0]+b[0])/2,z=(a[2]+b[2])/2;
    append(owners,tkey(Math.floor(x/128),Math.floor(z/128)),s);
    const pad=w/2+20;
@@ -140,9 +146,9 @@ const Interchange=(()=>{
   owners.clear();near.clear();clearance.clear();profiles.clear();roads.clear();
   for(const [id,,,,,,p] of Geography.graph.street)roads.set(id,p);
   // Vine approach and the paired spans over the Schuylkill River.
-  road(12211,11.45,[3.86,6.36]);
-  road(12354,11.45,[6.36,[55,8.5],[101,10.25],[145,11.5],12]);
-  road(12176,11.45,[3.86,[60,6.28],[113,8.35],[150,9.8],[200,11.3],12],true);
+  road(12211,[[0,15.7],[62,11.5]],[3.86,6.36]);
+  road(12354,14.4,[6.36,[55,8.5],[101,10.25],[145,11.5],12]);
+  road(12176,[[0,15.7],[60,12.6],[150,11.5],[246,9.8]],[3.86,[60,6.28],[113,8.35],[150,9.8],[200,11.3],12],true);
   road(12355,4.9,[6.82,[18,6.13],[53,4.85],[83,4.06],[97,4.22],6.36]);
   road(12358,4.9,[6.75,[31,6.21],[77,5.57],4.62],true);
   road(12357,4.9,[4.62,[47,5.1],[93,6.7],[128,8.36],[162,10.3],[193,11.55],12],true);
@@ -157,13 +163,13 @@ const Interchange=(()=>{
   road(13162,10,[6.15,[65,8.03],[98,9.25],[128,10.47],12]);
   // Ramp C loops under both carriageways. The through ramp to its south
   // shares its first section, then separates across the west bank.
-  road(12359,5,[12,[64,11.46],[126,9.55],[191,7.72],[286,5.96],[350,4.72],[385,4.47],4.6]);
-  road(12363,5,[12,[64,11.46],[126,9.55],[190,8.32],[219,8.11],[290,9.48],[353,11.74],[418,13.85],[458,14.25],[520,13.31],11.6]);
+  road(12359,7.2,[12,[64,11.46],[126,9.55],[191,7.72],[286,5.96],[350,4.72],[385,4.47],4.6]);
+  road(12363,7.2,[12,[64,11.46],[126,9.55],[190,8.32],[219,8.11],[290,9.48],[353,11.74],[418,13.85],[458,14.25],[520,13.31],11.6]);
   road(12362,5,[4.6,[42,5.68],[94,8.18],[160,10.48],[207,10.77],10.4],true);
-  road(12914,5,[12,[72,11.65],[126,10.26],[176,8.44],[220,7.95],[250,8.3],[266,8.83],9.23],true);
+  road(12914,7.2,[12,[72,11.65],[126,10.26],[176,8.44],[220,7.95],[250,8.3],[266,8.83],9.23],true);
   road(12352,5,[6.2,[61,5.01],[116,5.81],[158,6.05],[248,5.53],[319,4.9],4.6]);
   road(12400,5,[5.2,[51,5.54],[91,5.46],[122,5.86],[156,6.05],[210,5.69],[308,5.05],4.6],true);
-  road(13163,5,[12,[79,11.4],[119,10.97],10.4],true);
+  road(13163,6.5,[12,[79,11.4],[119,10.97],10.4],true);
   road(13164,5,[10.4,[31,9.63],[47,9.18],8.66],true);
   road(13165,5,[12,[57,9.78],[83,9.08],8.66],true);
   road(13166,5,[10.4,[38,9.36],[66,8.71],6.7],true);
@@ -234,5 +240,7 @@ const Interchange=(()=>{
   }
   return N
  }
- return {prepare,tieBanks,grade,ways,contains,replaces,section,profiles,owns:id=>profiles.has(id)}
+ // For the bake: each road's vertices, and its width at each of them.
+ const dump=()=>[...profiles].map(([id,v])=>[id,v,sizes.get(id)]);
+ return {prepare,dump,tieBanks,grade,ways,contains,replaces,section,profiles,owns:id=>profiles.has(id)}
 })();
