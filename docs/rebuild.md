@@ -2,7 +2,7 @@
 
 Run from this worktree with `python3 play.py`, then open http://127.0.0.1:8172/. The separate entry uses the game renderer, player state, geometry library and collision boxes. It never calls the old world generator or starts quests, traffic, transit simulation or saved rides.
 
-Use WASD to walk, Shift to run, drag or arrows to look and M for aerial view. G opens the atlas. Click near a street or enter latitude and longitude. Both methods pick the nearest local street segment within 550 m. Keys 1 through 9 and 0 jump directly. The start query accepts winter, vine, love, south, north, northeast, east, west, yard or bridge. Add &aerial to a start query for a high view.
+Use WASD to walk, Shift to run, the mouse or arrows to look (Esc frees the cursor, a click on the city takes it back) and M for aerial view. G opens the atlas. Click near a street or enter latitude and longitude. Both methods pick the nearest local street segment within 550 m. Keys 1 through 9 and 0 jump directly. The start query accepts winter, vine, love, south, north, northeast, east, west, yard or bridge. Add &aerial to a start query for a high view.
 
 ## Current scope
 
@@ -28,7 +28,7 @@ Use a trusted scratch directory outside the repo. Set R to the absolute path of 
 
 Keep map/station.bin and js/west-paths.js paired. These are separate inputs from the earlier city rail survey. Recheck feature IDs and profiles after any source refresh. With the local server running, Chrome and Playwright installed, run `node raw/rig/rebuild.cjs` from this worktree. Screenshots go to the operating system temp directory.
 
-Press F or click Freecam to fly independently. WASD moves along the view, E rises and Q descends. Drag to look. Press F again to return to the player. Sprint toggles fast movement on foot and in flight. Either Shift key also works while held.
+Press F or click Freecam to fly independently. WASD moves along the view, E rises and Q descends. The mouse looks. Press F again to return to the player. Sprint toggles fast movement on foot and in flight. Either Shift key also works while held.
 
 ## Transport phase
 

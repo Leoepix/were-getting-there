@@ -190,8 +190,53 @@ const Rebuild=(()=>{
  function controls(){
   flyButton.setAttribute('aria-pressed',String(!!flight));
   runButton.setAttribute('aria-pressed',String(sprint));
-  hint.textContent=flight?'WASD fly · E up · Q down · Shift boost · F return':'WASD walk · Shift sprint · Drag to look · M aerial view'
+  const look=mouse.locked()?'Mouse looks · Esc frees the cursor':mouse.refused>2?'Drag to look':'Click the city to look with the mouse';
+  hint.textContent=(flight?'WASD fly · E up · Q down · Shift boost · F return':'WASD walk · Shift sprint · M aerial view')+' · '+look
  }
+ /* The mouse looks around by itself once the browser hands it over, which it
+    only does on a click or key press. Esc gives the cursor back, and it then
+    stays free until the city is clicked. Dialogs (R, G) free it while open.
+    Dragging still works on touch screens and where the browser refuses. */
+ const mouse={
+  want:true,refused:0,canvas:null,
+  locked(){return !!this.canvas&&document.pointerLockElement===this.canvas},
+  grab(){
+   if(this.locked()||document.querySelector('dialog[open]')||!this.canvas.requestPointerLock)return;
+   try{this.canvas.requestPointerLock()?.catch?.(()=>{})}catch(e){}
+  },
+  turn(e,k){
+   if(overview&&!flight)return;
+   const v=flight||P,c=n=>clamp(n||0,-160,160);
+   v.yaw-=c(e.movementX)*k;v.pitch=clamp(v.pitch-c(e.movementY)*k,-1.56,1.56)
+  },
+  init(canvas){
+   this.canvas=canvas;let held=false,pressed=false;
+   canvas.onpointerdown=e=>{
+    if(this.locked())return;
+    canvas.setPointerCapture(e.pointerId);
+    if(e.pointerType==='mouse'){this.want=true;pressed=true;this.grab()}
+   };
+   canvas.onpointermove=e=>{if(e.buttons&&!this.locked())this.turn(e,.004)};
+   addEventListener('mousemove',e=>{if(this.locked())this.turn(e,.0022)});
+   document.addEventListener('pointerlockchange',()=>{
+    const now=this.locked();
+    if(now)this.refused=0;
+    // Lost without a dialog opening: the player pressed Esc or left the window.
+    else if(held&&!document.querySelector('dialog[open]'))this.want=false;
+    held=now;controls()
+   });
+   document.addEventListener('pointerlockerror',()=>{
+    // A refusal right after Esc is normal; only repeated clicks count.
+    if(pressed)this.refused++;pressed=false;controls()
+   });
+   for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{if(this.want)this.grab()})
+  },
+  key(e){
+   if(this.want&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!['Escape','KeyG','KeyR'].includes(e.code))this.grab()
+  },
+  // Runs every frame, so any dialog gets a cursor however it was opened.
+  check(){if(this.locked()&&document.querySelector('dialog[open]'))document.exitPointerLock()}
+ };
  async function toggleFlight(){
   if(loading)return;
   if(flight){
@@ -237,6 +282,7 @@ const Rebuild=(()=>{
  function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   const on=k=>Number(keys.has(k)),f=on('KeyW')-on('KeyS'),r=on('KeyD')-on('KeyA');
+  mouse.check();
   const view=flight||P,cam=W.cam;
   view.yaw+=dt*1.6*(on('ArrowLeft')-on('ArrowRight'));
   view.pitch=clamp(view.pitch+dt*(on('ArrowUp')-on('ArrowDown')),-1.56,1.56);
@@ -274,7 +320,7 @@ const Rebuild=(()=>{
   W.scene.add(W.city,W.cam);Metro.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
-  panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small>WASD walk · Shift run · Drag to look · M aerial view</small>';
+  panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small></small>';
   document.body.append(panel);readout=panel.querySelector('div');
   mapUpdate=cityPicker(panel,start,starts);
   const section=panel.querySelector('section');
@@ -288,14 +334,13 @@ const Rebuild=(()=>{
   addEventListener('keydown',e=>{
    if(document.querySelector('dialog[open]'))return;
    keys.add(e.code);if(e.repeat)return;
+   mouse.key(e);
    if(e.code==='KeyF')toggleFlight();
    if(e.code==='KeyG'||e.code==='KeyR')keys.clear();
    if(e.code==='KeyM'&&!flight)overview=!overview;
    if(/^Digit[0-9]$/.test(e.code))start((+e.code.slice(-1)||10)-1)
   });
   addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
-  canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
-  canvas.onpointermove=e=>{if(e.buttons){const v=flight||P;v.yaw-=e.movementX*.004;v.pitch=clamp(v.pitch-e.movementY*.004,-1.56,1.56)}};
   const params=new URLSearchParams(location.search);
   overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington','el15','el46','el5','el63'].indexOf(params.get('start'))));
   // Reopen each reported camera angle without relocating the player's feet.
@@ -318,7 +363,7 @@ const Rebuild=(()=>{
    await Geography.near(x,z);
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
-  Report.init();
+  Report.init();mouse.init(canvas);
   $('menu').style.display='none';$('fade').style.display='none';frame(performance.now())
  }
  /** Hold the free camera at one point, looking at another. */

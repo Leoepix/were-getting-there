@@ -19,6 +19,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.waitForFunction(()=>W.cam.position.z< -900);
  await p.keyboard.up('w');
  assert.deepEqual(await pos(),initial);
+ // The keys above gave the mouse to the game; a player presses Esc to reach the buttons.
+ await p.evaluate(()=>document.exitPointerLock());
+ await p.waitForFunction(()=>!document.pointerLockElement);
  await p.getByText('Freecam · F').click();
  await p.waitForFunction(()=>Math.abs(W.cam.position.z-Game.P.z)<.01);
  assert.deepEqual(await pos(),initial);
