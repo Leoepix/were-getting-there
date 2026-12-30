@@ -113,13 +113,21 @@ function busBlock(l,s,dir,self){
     const dx=x-ox,dz=z-oz,c=Math.cos(oa),s=Math.sin(oa);
     return Math.abs(dx*c-dz*s)<w+1.25&&Math.abs(dx*s+dz*c)<len+1.25;
   };
+  // Separating axes of both vehicles, including the corners on turns.
+  for (const h of Hail.a) if (h.T && h.T !== self) for (const car of h.T.cars) {
+    const q = car.root.position, angle = car.root.rotation.y;
+    if (Math.abs(fy - (q.y - dim(h.l).fl)) > 2.7) continue;
+    const dx = q.x-p.x, dz = q.z-p.z, half = dim(h.l).L/2;
+    const separated = axis => {
+      const reach = (yaw,length) => Math.abs(Math.cos(axis-yaw))*length + Math.abs(Math.sin(axis-yaw))*1.36;
+      return Math.abs(dx*Math.sin(axis)+dz*Math.cos(axis)) > reach(a,L)+reach(angle,half)+.35;
+    };
+    if (![a,a+Math.PI/2,angle,angle+Math.PI/2].some(separated)) return {bus:h.T};
+  }
   const N=Math.max(1,Math.ceil((2*L-2)/2));
   for(let i=0;i<=N;i++){const t=-L+1+i*(2*L-2)/N;
     const x=p.x+sn*t,z=p.z+cs*t;
     for(const y of [fy+.85,fy+2.25])if(self&&self.sure?busParked(x,z,y):collide({x,z,y},1.3))return {};
-    for(const h of Hail.a)if(h.T&&h.T!==self&&!(self&&self.past===h.T))for(const c of h.T.cars){
-      const q=c.root.position;if(other(x,z,fy,q.x,q.z,q.y-dim(h.l).fl,c.root.rotation.y,1.4,dim(h.l).L/2))return {bus:h.T};
-    }
     for(const c of Cars.a)if(c.r&&c.f>.2&&other(x,z,fy,c.x,c.z,c.y,c.a,.95,2.35+(c.L6||0)))return {car:c};
   }
   return null;

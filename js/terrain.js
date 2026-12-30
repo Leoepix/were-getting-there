@@ -12,6 +12,16 @@ function gridDecode(u, n) { const N = n * n, o = new Int16Array(N); for (let j =
 async function loadGround() {
   if (typeof GROUND === 'undefined') { TER.h = new Float32Array(TN * TN); TER.w = new Float32Array(WN * WN); return; }
   const [a, b] = await Promise.all([unpack(GROUND.h, Uint8Array), unpack(GROUND.w, Uint8Array)]), q = gridDecode(a, TN), w = gridDecode(b, WN); TER.h = new Float32Array(q.length); for (let i = 0; i < q.length; i++) TER.h[i] = q[i] / 50; TER.w = new Float32Array(w.length); for (let i = 0; i < w.length; i++) TER.w[i] = w[i] / 50; GROUND.h = GROUND.w = null;
+  // Limit one-cell peaks and pits before road grading. A slope has neighbours
+  // on both sides of its height, so it passes through unchanged.
+  const source = TER.h.slice();
+  for (let j=1; j<TN-1; j++) for (let i=1; i<TN-1; i++) {
+    const k = j*TN+i;
+    const a = source[k-1], b = source[k+1], c = source[k-TN], d = source[k+TN];
+    const low = Math.min(a,b,c,d), high = Math.max(a,b,c,d);
+    if (source[k] > high+.24) TER.h[k] = high+.12;
+    if (source[k] < low-.24) TER.h[k] = low-.12;
+  }
 }
 /* height of the ground, exactly as it is drawn: two flat triangles per grid cell */
 function terr(x, z) { if (x < TX0) return Far.h(x, z); let u = (x - TX0) / TG, v = (z - TZ0) / TG; u = u < 0 ? 0 : u > TN - 1.001 ? TN - 1.001 : u; v = v < 0 ? 0 : v > TN - 1.001 ? TN - 1.001 : v; const i = u | 0, j = v | 0, k = j * TN + i, h = TER.h, a = h[k], b = h[k + 1], c = h[k + TN]; u -= i; v -= j; if (u + v < 1) return a + (b - a) * u + (c - a) * v; const d = h[k + TN + 1]; return d + (c - d) * (1 - u) + (b - d) * (1 - v); }

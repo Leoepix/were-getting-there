@@ -7,6 +7,16 @@ const MapV = {
     const Q = this.Q = 1400, S = this.S = new Map(), at = (i, j) => { const k = i * 64 + j; let q = S.get(k); if (!q) S.set(k, q = { i, j, names: [], r: [0, 1, 2, 3, 4, 5].map(() => null) }); return q; };
     for (const r of ROADS.concat(District.roads)) { if (r.gone) continue; let last = -1, path = null; for (let i = 0; i < r.p.length; i++) { const p = r.p[i], a = Math.floor((p[0] - MK.x0) / Q), b = Math.floor((p[1] - MK.z0) / Q), key = a * 64 + b; if (key !== last) { if (path) path.lineTo(p[0], p[1]); const q = at(a, b), c = r.kind ? r.kind==="walk"?7:r.kind==="alley"?8:6 : Math.min(5, r.c); path = q.r[c] || (q.r[c] = new Path2D()); path.moveTo(...(i ? r.p[i - 1] : p)); last = key; } path.lineTo(p[0], p[1]); } }
     const poly = L => { const h = new Path2D(); for (const p of L) { h.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) h.lineTo(p[i], p[i + 1]); h.closePath(); } return h; }; this.parks = poly(PHL.parks); this.water = PHL.water.map(p => { const h = poly([p]); return h; });
+    for (const [surface,,points] of parkTrails) {
+      const key = surface === 'gravel' ? 'forbidden' : 'trails';
+      for (let i=1;i<points.length;i++) {
+        const [x,z] = points[i-1];
+        const cell = at(Math.floor((x-MK.x0)/Q), Math.floor((z-MK.z0)/Q));
+        cell[key] ??= new Path2D();
+        cell[key].moveTo(x,z);
+        cell[key].lineTo(...points[i]);
+      }
+    }
     this.paths();
     /* street names: the longest straight run of each road, and more of them on long roads */
     this.N = []; for (const r of ROADS.concat(District.roads)) { if (!r.n || r.gone || r.len < (r.kind ? 19 : 60)) continue; const n = Math.max(1, Math.round(r.len / 700)); for (let i = 0; i < n; i++) { const s = r.len * (i + .5) / n, p = r.pos(s), a = r.pos(Math.max(0, s - 30)), b = r.pos(Math.min(r.len, s + 30)); let t = Math.atan2(b.z - a.z, b.x - a.x); if (t > Math.PI / 2) t -= Math.PI; if (t < -Math.PI / 2) t += Math.PI; this.N.push([r.n, p.x, p.z, t, r.c, r.len]); } } this.N.sort((a, b) => a[4] - b[4] || b[5] - a[5]);
@@ -61,11 +71,31 @@ const MapV = {
     if (!this.S) this.build(); const c = this.c = $('mapc'), d = this.d = Math.min(2, devicePixelRatio || 1), W0 = c.parentNode; c.width = W0.clientWidth * d; c.height = W0.clientHeight * d; this.min = Math.min(c.width / 14000, c.height / 11500) * 1.05; if (!this.k) this.me(.32); this.k = clamp(this.k, this.min, 9 * d);
     const hb = UI.sel && HUBS.find(h => h.id === UI.sel); if (hb && UI.sel !== this.was) { const p = hb.pos || hb.st.line.pos(hb.st.s); this.x = p.x; this.z = p.z; this.k = Math.max(this.k, .7 * d); this.pick = { t: 'hub', o: hb, x: p.x, z: p.z }; } this.was = UI.sel;
     const bx = document.createElement('div'); bx.id = 'mapb'; bx.innerHTML = '<button data-a="in" aria-label="Zoom in">+</button><button data-a="out" aria-label="Zoom out">−</button><button data-a="me">Me</button><button data-a="all">All</button>'; W0.append(bx); bx.querySelectorAll('button').forEach(b => b.onclick = () => { const a = b.dataset.a; if (a === 'in') this.zoom(1.6); else if (a === 'out') this.zoom(1 / 1.6); else if (a === 'me') this.me(Math.max(1.1, this.k / d)); else this.whole(); });
-    const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.width, (e.clientY - r.top) / r.height * c.height]; }, F = new Map(); let mv = 0, gap = 0;
-    c.addEventListener('wheel', e => { e.preventDefault(); const u = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1; this.zoom(Math.exp(-clamp(e.deltaY * u, -240, 240) * (e.ctrlKey ? .01 : .0022)), ...at(e)); }, { passive: false });
+    const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.width, (e.clientY - r.top) / r.height * c.height]; }, F = new Map(); let mv = 0, gap = 0, lastTap = null;
+    c.addEventListener('wheel', e => { e.preventDefault(); lastTap = null; const u = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1; this.zoom(Math.exp(-clamp(e.deltaY * u, -240, 240) * (e.ctrlKey ? .01 : .0022)), ...at(e)); }, { passive: false });
     c.onpointerdown = e => { try { c.setPointerCapture(e.pointerId); } catch (q) { } F.set(e.pointerId, at(e)); if (F.size === 1) mv = 0; else { mv = 99; const [a, b] = [...F.values()]; gap = Math.hypot(a[0] - b[0], a[1] - b[1]); } };
     c.onpointermove = e => { const o = F.get(e.pointerId); if (!o) return; const p = at(e); mv += Math.hypot(p[0] - o[0], p[1] - o[1]); if (F.size === 1) { if (mv > 5 * d) { this.x -= (p[0] - o[0]) / this.k; this.z -= (p[1] - o[1]) / this.k; c.style.cursor = 'grabbing'; this.keep(); } F.set(e.pointerId, p); } else { const m0 = [...F.values()], a0 = (m0[0][0] + m0[1][0]) / 2, b0 = (m0[0][1] + m0[1][1]) / 2; F.set(e.pointerId, p); const m = [...F.values()], a = (m[0][0] + m[1][0]) / 2, b = (m[0][1] + m[1][1]) / 2, g = Math.hypot(m[0][0] - m[1][0], m[0][1] - m[1][1]); this.x -= (a - a0) / this.k; this.z -= (b - b0) / this.k; if (gap > 4) this.zoom(g / gap, a, b); gap = g; this.keep(); } };
-    const up = e => { const p = F.get(e.pointerId); F.delete(e.pointerId); c.style.cursor = ''; if (p && e.type === 'pointerup' && mv <= 5 * d) this.tap(p[0], p[1]); }; c.onpointerup = up; c.onpointercancel = up; c.ondblclick = e => this.zoom(2, ...at(e));
+    const up = e => {
+      const p = F.get(e.pointerId);
+      F.delete(e.pointerId);
+      c.style.cursor = '';
+      if (!p || e.type !== 'pointerup' || mv > 5*d) { lastTap = null; return; }
+      const now = performance.now();
+      if (!Plus.on && lastTap && now-lastTap.time < 400 && Math.hypot(p[0]-lastTap.x,p[1]-lastTap.y) < 22*d) {
+        lastTap = null;
+        if (this.pick?.t === 'pin') {
+          Game.reguide();
+          UI.closePass();
+          UI.toast('Pin set', this.pick.n);
+        } else $('mg')?.click();
+        return;
+      }
+      this.tap(...p);
+      lastTap = Plus.on ? null : {x:p[0], y:p[1], time:now};
+    };
+    c.onpointerup = up;
+    c.onpointercancel = up;
+    c.ondblclick = e => e.preventDefault();
     this.info(); this.draw();
     // A monitor resize, browser zoom or passport sidebar reflow changes the
     // canvas CSS size; rebuild the backing pixels and picking coordinates too.
@@ -82,7 +112,7 @@ const MapV = {
   /* ---- the panel beside the map ---- */
   info() {
     const el = $('mapinfo'), p = this.pick; let h = '', go = null; const guide = (x, z, n) => () => { Game.save.wp = { x, z, n }; Game.reguide(); Snd.play('sel'); UI.closePass(); UI.toast('Pin set', n); };
-    if (!p) h = `<h3>Where to?</h3><p>Scroll or pinch to zoom, drag to move. Tap anything to see what it is, or tap an empty spot to drop a pin.</p><p><b>G</b> is a game, <b>F</b> is food, green is stamped. <b>$</b> is a store, pink is a friend, orange cones are jams, red <b>T</b> is a Tow Crew lot.</p><p><b>C</b> sells cars, <b>B</b> is a body shop, <b>H</b> is a home for sale (green is yours), <b>$</b> on green is a bank and on orange a job. <b>⌂</b> is a building you can walk into.</p><p><b>?</b> is something you haven’t found yet: get close and it gets a name. A red <b>?</b> is trouble. An orange <b>!</b> is happening right now.</p><p class="dim">${(([n, t]) => `Found ${n} of ${t} hidden places and people.`)(Disc.count())}</p>`;
+    if (!p) h = `<h3>Where to?</h3><p>Scroll or pinch to zoom, drag to move. Tap to inspect or drop a pin. Double-tap to start directions.</p><p><b>G</b> is a game, <b>F</b> is food, green is stamped. <b>$</b> is a store, pink is a friend, orange cones are jams, red <b>T</b> is a Tow Crew lot.</p><p><b>C</b> sells cars, <b>B</b> is a body shop, <b>H</b> is a home for sale (green is yours), <b>$</b> on green is a bank and on orange a job. <b>⌂</b> is a building you can walk into.</p><p><b>?</b> is something you haven’t found yet: get close and it gets a name. A red <b>?</b> is trouble. An orange <b>!</b> is happening right now.</p><p class="dim">${(([n, t]) => `Found ${n} of ${t} hidden places and people.`)(Disc.count())}</p>`;
     else if (p.t === 'hub') { const hb = p.o, got = Game.save.stamps[hb.id], L = hb.st.line; h = `<h3>${esc(hb.name)}</h3><p style="--c:${L.color};--ci:${L.ink}"><span class="bul">${hb.l === 'P' ? 'PATCO' : hb.l}</span> ${esc(hb.st.name)}</p><p>${esc(hb.blurb)}</p>${hb.perk ? `<p><b>${esc(PERK[hb.perk][0])}</b></p>` : ''}<p class="dim">${got ? 'Stamped.' : hb.kind === 'food' ? `Eat “${esc(hb.sig)}” for the stamp.` : `Win “${esc(MGS[hb.mini].title)}” for the stamp.`}</p><button class="big" id="mg">Guide me there</button>`; go = () => { Game.save.target = hb.id; Game.save.wp = null; Game.save.track = null; Game.reguide(); Snd.play('sel'); UI.closePass(); UI.toast('Destination set', hb.name); }; }
     else if (p.t === 'pin') { h = `<h3>Your pin</h3><p>${esc(p.n)}</p><button id="mg">Take the pin away</button>`; go = () => { Game.save.wp = null; this.pick = null; Game.reguide(); this.info(); this.ask(); }; }
     else { const o = p.o, T = { stop: () => [o.name, `<p style="--c:${o.line.color};--ci:${o.line.ink}"><span class="bul">${bul(o.line)}</span> ${esc(o.line.name)}</p>${transfersAt(o).length ? `<p>Change here for ${transfersAt(o).map(t => esc(t.line.id === 'P' ? 'PATCO' : t.line.id)).join(', ')}.</p>` : ''}${o.closed ? '<p>Closed for now.</p>' : ''}`], store: () => [o.name, '<p>A store.</p>'], city: () => [o.name, `<p>${esc(o.d)}</p>`], jam: () => [o.n, '<p>Nothing here has moved in days. Clear out whoever is holding it.</p>'], lot: () => [o.n || o.name || 'Tow Crew lot', '<p>Tow Crew lot. They have guns, and so will you.</p>'], friend: () => [o.name, `<p>${esc(o.tag || '')}</p>`], sight: () => [o.name, `<p>${esc(o.hint || '')}</p>`] }[p.t](); h = `<h3>${esc(T[0])}</h3>${T[1]}<button class="big" id="mg">Guide me there</button>`; go = guide(p.x, p.z, T[0]); }
@@ -109,6 +139,18 @@ const MapV = {
       }
     }
     const pad = Math.max(2, 2 / K);
+    for (const cell of ql) {
+      if (cell.trails && K > .25) {
+        g.strokeStyle = '#bfad82';
+        g.lineWidth = Math.max(1.2,1/K);
+        g.stroke(cell.trails);
+      }
+      if (cell.forbidden && K > .09) {
+        g.strokeStyle = '#f2ce86';
+        g.lineWidth = Math.max(3,1.6/K);
+        g.stroke(cell.forbidden);
+      }
+    }
     for (const { l, h: p, minX, minZ, maxX, maxZ } of this.L) {
       if (maxX < x0 - pad || maxZ < z0 - pad || minX > x1 + pad || minZ > z1 + pad) continue;
       const bus = l.kind === 'bus' || l.kind === 'tless';

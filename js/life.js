@@ -14,8 +14,8 @@ const leafShade = Float64Array.from({ length: 256 }, (_, i) => (i / 255) ** 1.3 
 /* many small models baked into one mesh, so a whole block of trees or cars costs one draw */
 class Merge {
   constructor() { this.a = []; this.nv = 0; this.ni = 0; }
-  /* k: model name; x, y, z; scale sx, sy, sz; ry, rx, rz turns; col: slot -> [colour, glow] */
-  add(k, x, y, z, sx, sy, sz, ry, col, rx = 0, rz = 0) { const m = KIT.m[k]; this.a.push([m, x, y, z, sx, sy, sz, ry, col, rx, rz]); this.nv += m.nv; this.ni += m.i.length; }
+  /* k: model name, or the model itself; x, y, z; scale sx, sy, sz; ry, rx, rz turns; col: slot -> [colour, glow] */
+  add(k, x, y, z, sx, sy, sz, ry, col, rx = 0, rz = 0) { const m = k.p ? k : KIT.m[k]; this.a.push([m, x, y, z, sx, sy, sz, ry, col, rx, rz]); this.nv += m.nv; this.ni += m.i.length; }
   mesh(mat, tree) {
     if (!this.a.length) return null; const P = new Float32Array(this.nv * 3), N = new Float32Array(this.nv * 3), K = new Float32Array(this.nv * 3), G = tree ? null : new Float32Array(this.nv), B = tree ? new Float32Array(this.nv) : null, U2 = tree ? new Float32Array(this.nv * 2) : null, I = this.nv < 65536 ? new Uint16Array(this.ni) : new Uint32Array(this.ni); let v = 0, j = 0;
     for (const [m, x, y, z, sx, sy, sz, ry, col, rx, rz] of this.a) { _e.set(rx, ry, rz, 'YXZ'); _q.setFromEuler(_e); _m.compose(_p.set(x, y, z), _q, _s.set(sx, sy, sz)); const e = _m.elements; _n.getNormalMatrix(_m); const f = _n.elements, p = m.p, n = m.n, sl = m.s, c = tree ? C(col) : {}; for (let i = 0; i < m.nv; i++) { const a = i * 3, b = (v + i) * 3, X = p[a], Y = p[a + 1], Z = p[a + 2]; P[b] = e[0] * X + e[4] * Y + e[8] * Z + e[12]; P[b + 1] = e[1] * X + e[5] * Y + e[9] * Z + e[13]; P[b + 2] = e[2] * X + e[6] * Y + e[10] * Z + e[14]; const q = n[a], r = n[a + 1], s = n[a + 2]; let u = f[0] * q + f[3] * r + f[6] * s, w = f[1] * q + f[4] * r + f[7] * s, t = f[2] * q + f[5] * r + f[8] * s; const l = 1 / (Math.sqrt(u * u + w * w + t * t) || 1); N[b] = u * l; N[b + 1] = w * l; N[b + 2] = t * l; if (tree) { const k = leafShade[sl[i]]; K[b] = c.r * k; K[b + 1] = c.g * k; K[b + 2] = c.b * k; B[v + i] = sl[i] === 0 ? 1 : -Math.max(0, Y - .8) * .022; U2[(v + i) * 2] = m.uv[i * 2]; U2[(v + i) * 2 + 1] = m.uv[i * 2 + 1]; } else { const s2 = sl[i], w2 = c[s2] || (c[s2] = (o => { const h = C(o[0]); return [h.r, h.g, h.b, o[1] || 0]; })(col(s2))); K[b] = w2[0]; K[b + 1] = w2[1]; K[b + 2] = w2[2]; G[v + i] = w2[3]; } } for (let i = 0; i < m.i.length; i++) I[j++] = m.i[i] + v; v += m.nv; }
@@ -27,7 +27,26 @@ const kindOf = (x, z, s) => { const h = hash2(x * 13 | 0, z * 17 | 0); return s 
 const leafOf = (k, x, z) => { const a = LEAFC[k]; return a[hash2(z * 7 | 0, x * 5 | 0) * a.length | 0]; };
 function treesMesh(list, lod) { const M = new Merge(); for (const t of list) { const [x, z, s] = t, k = t.bush ? 'bush' : kindOf(x, z, s), y = t.y === undefined ? t.y = terr(x, z) : t.y, h = .9 + hash2(x * 9 | 0, z * 9 | 0) * .3; M.add(`tree_${k}${lod}`, x, y, z, s * .92, s * h * .92, s * .92, x % 6.28, leafOf(k, x, z)); } const m = M.mesh(MAT.tree, 1); if (m && lod === 2) m.castShadow = false; return m; }
 const carPaint = c => { const p = [CARC[c % 8]]; return s => s === 0 ? p : carCol(s); };
-function parkedMesh(cars, near) { const M = new Merge(); for (const c of cars) { const [x, z, ry, k] = c, t = parkKind(x, z); if (!c.p) { const f = 1.4, sx = Math.sin(ry), sz = Math.cos(ry), ya = terr(x + sx * f, z + sz * f), yb = terr(x - sx * f, z - sz * f); c.p = [(ya + yb) / 2 + .04, Math.atan2(yb - ya, 2 * f), Math.atan2(terr(x + sz, z - sx) - terr(x - sz, z + sx), 2)]; } M.add('car_' + t + (near ? '' : '1'), x, c.p[0], z, 1, 1, 1, ry, carPaint(k), c.p[1], c.p[2]); } return M.mesh(MAT.shiny); }
+function parkedMesh(cars, near) { return near && FINE && cars.length ? Parked.group(cars) : parkedBatch(cars, near ? 'car_' : ''); }
+function parkedBatch(cars, near, mid) { const M = new Merge(); for (const c of cars) { const [x, z, ry, k] = c, t = parkKind(x, z); if (!c.p) { const f = 1.4, sx = Math.sin(ry), sz = Math.cos(ry), ya = terr(x + sx * f, z + sz * f), yb = terr(x - sx * f, z - sz * f); c.p = [(ya + yb) / 2 + .04, Math.atan2(yb - ya, 2 * f), Math.atan2(terr(x + sz, z - sx) - terr(x - sz, z + sx), 2)]; } M.add(mid && KIT.mid['car_' + t] || 'car_' + t + (near ? '' : '1'), x, c.p[0], z, 1, 1, 1, ry, carPaint(k), c.p[1], c.p[2]); } return M.mesh(MAT.shiny); }
+/* parked cars up close: groups of a few, each the plain cars until you are near. The detailed ones are built then, a group at a time, and let go when you have left */
+const Parked = {
+  C: 26, IN: 34, OUT: 42, all: new Set(), t: 0,
+  group(cars) {
+    const G = new T3.Group(), K = new Map(); for (const c of cars) { const k = Math.floor(c[0] / this.C) + ',' + Math.floor(c[1] / this.C); if (!K.has(k)) K.set(k, []); K.get(k).push(c); }
+    G.userData.cells = [...K.values()].map(a => { const m = parkedBatch(a, 'car_', 1); G.add(m); return { a, m, f: null, x: a.reduce((s, c) => s + c[0], 0) / a.length, z: a.reduce((s, c) => s + c[1], 0) / a.length }; }); this.all.add(G); return G;
+  },
+  update(dt, P) {
+    if ((this.t -= dt) > 0) return; this.t = .15; let built = 0;
+    for (const G of this.all) {
+      if (!G.parent) { if (G.userData.in) this.all.delete(G); continue; } G.userData.in = 1;
+      for (const c of G.userData.cells) {
+        const d = Math.hypot(c.x - P.x, c.z - P.z); if (!c.f && d < this.IN && built < 2) { built++; c.f = parkedBatch(c.a, 'car_'); G.add(c.f); c.f.updateMatrixWorld(true); c.m.visible = false; }
+        else if (c.f && d > this.OUT) { c.m.visible = true; disposeTree(c.f); c.f = null; }
+      }
+    }
+  }
+};
 const housePaint = (v, c) => { const f = houseCol(v), w = [c]; return s => s === 0 ? w : f(s); };
 function housesMesh(lots, near) { const M = new Merge(); for (const L of lots) if (L.k === 'house') { const v = houseKind(L.x, L.z); M.add(`house${v}${near ? '' : 'b'}`, L.x, L.y, L.z, L.w, L.h * (HOUSETALL[v] || 1), L.d, L.ry, housePaint(v, L.c)); } return M.mesh(MAT.vc); }
 
@@ -68,7 +87,7 @@ function trafficBodyBlocked(c,x,z,a,y){
   return false;
 }
 function updateCars(dt, P, py) {
-  eyeSync(); const night = U.night.value, want = (Dev.traffic === false ? 0 : 1) * (Miss.on && Miss.on.race ? Miss.on.clear ? 0 : .35 : 1) * Cars.n * lerp(1, .55, night) * ({ sub: .55, line: .55, ne: .75, stone: .7, twin: .75 }[hoodAt(P.x, P.z).k] || 1), near = P;
+  Parked.update(dt, P);  eyeSync(); const night = U.night.value, want = (Dev.traffic === false ? 0 : 1) * (Miss.on && Miss.on.race ? Miss.on.clear ? 0 : .35 : 1) * Cars.n * lerp(1, .55, night) * ({ sub: .55, line: .55, ne: .75, stone: .7, twin: .75 }[hoodAt(P.x, P.z).k] || 1), near = P;
   Cars.a.forEach((c, i) => {
     let d = Math.hypot(c.x - near.x, c.z - near.z); const far = d > 235; if (c.r && (far || i >= want && (!inView(c.x, c.z) || d > 150 || Miss.on && Miss.on.clear))) c.out = 1; if (c.out && c.r) { c.f -= dt * 1.4; if (c.f <= 0 || !inView(c.x, c.z)) { c.r = null; c.out = 0; } }
     if (!c.r) { c.f = 0; c.x = 1e6; if (i < want) for (let k = 0; k < 5 && !c.r; k++) { const a = Math.random() * TAU, q = rnd(45, 215), x = near.x + Math.cos(a) * q, z = near.z + Math.sin(a) * q, f = k<2 ? LocalRouting.nearest(x,z,26) : roadAt(x,z,26); if (!f || !f.r.kind && f.r.c > 4 + (k > 3 ? 1 : 0) || f.r.len < (f.r.kind?12:60) || !f.r.c && !f.r.ramp && (f.s < 60 && hwDead(f.r, 0) || f.s > f.r.len - 60 && hwDead(f.r, 1)) || f.r.bfb && Math.random() < .5 || !trafOK(c.k, x, z, f.r)) continue; const p = f.r.pos(f.s); if (inView(p.x, p.z) && Math.hypot(p.x - near.x, p.z - near.z) < 165 || Math.hypot(p.x - near.x, p.z - near.z) < 26 || Cars.a.some(o => o.r && Math.abs(o.x - p.x) < 9 && Math.abs(o.z - p.z) < 9)) continue; c.r = f.r; c.roomSerial = c.heldBy = 0; c.s = f.s; c.d = oneWay(c.r) || (Math.random() < .5 ? 1 : -1); c.vm = carPace(c.r); c.v = c.vm; c.x = 1e6; c.nw = 1; } if (!c.r) { if (!c.hid) { c.hid = 1; for (const m of Cars.k[c.k]) { m.setMatrixAt(c.j, NOCAR); m.instanceMatrix.needsUpdate = true; } } return; } }

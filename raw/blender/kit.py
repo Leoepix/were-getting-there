@@ -1,9 +1,11 @@
 """kit.py — shared helpers for the Blender model scripts. Models are built with Blender's own mesh tools and modifiers,
 then packed for the game: position, normal, colour slot, limb weights, uv. Blender is z-up and models face -y; the game is y-up and faces +z."""
-import bpy, bmesh, math, struct, zlib, json, base64
+import bpy, bmesh, math, re, struct, zlib, json, base64
 from mathutils import Vector, Matrix
 import numpy as np
-PACK = {}; BLOB = bytearray()
+import hq
+HQ = [0]  # 1 while buildhq.py runs: rounder cylinders and balls, softened edges, finer parts
+PACK = {}; BLOB = bytearray(); LOW = re.compile(r'((car|body|hair)_.*1|taxi1|house\d+b|r_.*b|tree_.*[12])$')
 
 def clear():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -53,6 +55,7 @@ class Mesh:
     def tris(s): return len(s.i) // 3
     def save(s, name, uv=False, limb=False):
         global BLOB
+        if HQ[0] and LOW.match(name): return s  # the far versions stay as they are
         V = np.array(s.v, np.float32); m = float(np.abs(V).max()) or 1; P = np.round(V / m * 32000).astype('<i2'); N = np.round(np.array(s.n) * 127).astype('i1'); S = np.array(s.slot, 'u1'); I = np.array(s.i, '<u2'); assert len(V) < 65536
         parts = [P.tobytes(), I.tobytes(), N.tobytes(), S.tobytes()]
         if uv: parts.append(np.round(np.clip(np.array(s.uv), 0, 1) * 65535).astype('<u2').tobytes())
@@ -68,20 +71,25 @@ def write(path, extra=None, note=''):
     t = f"/* {note} */\n'use strict';\nconst MESHD = " + json.dumps({'dir': PACK, 'bin': base64.b64encode(d).decode(), **(extra or {})}, separators=(',', ':')) + ';\n'
     open(path, 'w', encoding='utf8').write(t); print('wrote', path, len(t), 'raw', len(BLOB))
 
-def cube(bm, x, y, z, sx, sy, sz, rot=None, bevel=0, mat=0):
+def cube(bm, x, y, z, sx, sy, sz, rot=None, bevel=None, mat=0):
+    if not bevel: q = min(sx, sy, sz); bevel = min(.018, q * .16) if HQ[0] == 1 and q >= .035 else 0; seg = 1
+    else: seg = 2 if HQ[0] else 1
     M = Matrix.Translation((x, y, z)) @ (rot or Matrix.Identity(4)) @ Matrix.Diagonal((sx, sy, sz, 1)); r = bmesh.ops.create_cube(bm, size=1, matrix=M); fs = {f for v in r['verts'] for f in v.link_faces}
     for f in fs: f.material_index = mat
     if bevel:
-        es = {e for f in fs for e in f.edges}; q = bmesh.ops.bevel(bm, geom=list(es), offset=bevel, segments=1, affect='EDGES', profile=.7)
-        for f in q['faces']: f.material_index = mat
+        es = {e for f in fs for e in f.edges}; q = bmesh.ops.bevel(bm, geom=list(es), offset=bevel, segments=seg, affect='EDGES', profile=.7 if seg == 1 else .5)
+        for f in q['faces']: f.material_index = mat; f.smooth = seg > 1
     return r['verts']
 
-def cyl(bm, a, b, r0, r1, seg, mat=0, cap=True):
+def cyl(bm, a, b, r0, r1, seg, mat=0, cap=True, hard=False):
+    if HQ[0] and seg > 4 and not hard:
+        seg = min(40, seg * 2 if seg < 24 else seg); M, L = hq.along(a, b); q = min(.02, min(r0, r1) * .14, L * .2); return hq.turn(bm, M, [(r0 - q, 0), (r0, q), (r1, L - q), (r1 - q, L)] if cap and min(r0, r1) > .05 else [(r0, 0), (r1, L)], seg, mat, (cap, cap))
     a, b = Vector(a), Vector(b); d = b - a; M = Matrix.Translation((a + b) / 2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4(); r = bmesh.ops.create_cone(bm, cap_ends=cap, segments=seg, radius1=r0, radius2=r1, depth=d.length, matrix=M)
     for f in {f for v in r['verts'] for f in v.link_faces}: f.material_index = mat; f.smooth = len(f.verts) == 4
     return r['verts']
 
 def ball(bm, x, y, z, rx, ry, rz, u=10, v=7, mat=0, rot=None):
+    if HQ[0]: k = 2 if max(rx, ry, rz) > .03 else 1.5; u, v = min(28, round(u * k)), min(20, round(v * k))
     r = bmesh.ops.create_uvsphere(bm, u_segments=u, v_segments=v, radius=1, matrix=Matrix.Translation((x, y, z)) @ (rot or Matrix.Identity(4)) @ Matrix.Diagonal((rx, ry, rz, 1)))
     for f in {f for v in r['verts'] for f in v.link_faces}: f.material_index = mat; f.smooth = True
     return r['verts']

@@ -44,7 +44,7 @@ def branches(sp, rng, lod):
     P = [(0, 0, -.35, tr * 1.5, tr * 1.5), (0, 0, .12, tr, tr), (.03, .02, th * .6, tr * .82, tr * .82), (0, 0, th, tr * .75, tr * .75), (.02, 0, blobs[0][2] + .1, tr * .4, tr * .4)]; E = [(0, 1), (1, 2), (2, 3), (3, 4)]
     for b in blobs[1:]:
         i = len(P); m = Vector(b[:3]); P += [(m.x * .45, m.y * .45, lerp(th, m.z, .5), tr * .4, tr * .4), (m.x, m.y, m.z, tr * .2, tr * .2)]; E += [(3, i), (i, i + 1)]
-    o = skin('trunk', P, E, 0); return decimate(o, 96)
+    o = skin('trunk', P, E, 1 if HQ[0] else 0); return decimate(o, 420 if HQ[0] else 96)
 lerp = lambda a, b, t: a + (b - a) * t
 
 def cards(sp, rng, lod):
@@ -54,12 +54,12 @@ def cards(sp, rng, lod):
         for l, (a, b) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = (u0 + (a * .98 + .01) * du, .5 + (b * .98 + .01) * .5)
         info.append(shade)
     if sp == 'spruce':
-        T = 12 if lod == 0 else 6
+        T = (15 if HQ[0] else 12) if lod == 0 else 6
         for t in range(T):
             f = t / (T - 1); z = lerp(.62, 3.45, f); R = lerp(1.15, .22, f); k = (8 if f < .6 else 6) if lod == 0 else 5
             for i in range(k): a = (i + t * .5) / k * 6.283 + rng.uniform(-.12, .12); d = Vector((math.cos(a), math.sin(a), -.42)).normalized(); s = Vector((-math.sin(a), math.cos(a), 0)); quad(Vector((0, 0, z)) + d * R * .5, d, s, R * 1.02, R * (1.12 if lod == 0 else 1.6), .72 + .26 * f)
     else:
-        N = n[lod]; w = [b[3] ** 2 for b in blobs]; tot = sum(w); size = cs * (1 if lod == 0 else 1.62)
+        N = round(n[lod] * (1.3 if HQ[0] and not lod else 1)); w = [b[3] ** 2 for b in blobs]; tot = sum(w); size = cs * ((.9 if HQ[0] else 1) if lod == 0 else 1.62)
         for bi, b in enumerate(blobs):
             m = max(2, round(N * w[bi] / tot))
             for i in range(m):

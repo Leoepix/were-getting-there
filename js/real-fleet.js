@@ -303,6 +303,8 @@ const RealFleet = (() => {
   // Older Blender cars arrive as a single mesh. Split just the index buffer on
   // first use, keeping all the parked cars and traffic on the original geometry.
   const splitCars = new WeakMap();
+  // Rings of a wheel in slot 5, as shares of its radius: tread and inset disc, then the shoulders and dish of hq.py's wheel.
+  const TYRE=[1,.74,.95,.7,.6,.1];
   function splitWheels(base, m) {
     // things.py and rides.py put the two edges of each tyre at y=0 in slot 5.
     // The matching top vertices give the actual diameter, including on trucks.
@@ -329,7 +331,7 @@ const RealFleet = (() => {
       for(let i=0;i<m.nv;i++) {
         if(Math.abs(P[i*3]-w.x)>.18) continue;
         const r=Math.hypot(P[i*3+1]-w.y,P[i*3+2]-w.z), slot=m.s[i];
-        if(slot===5 ? Math.abs(r-w.y)<.001 || Math.abs(r-.74*w.y)<.001 : (slot===3 || slot===7) && r<w.y) owner[i]=j+1;
+        if(slot===5 ? TYRE.some(k=>Math.abs(r-k*w.y)<.001) : (slot===3 || slot===7) && r<w.y) owner[i]=j+1;
       }
     });
     for(let i=0;i<m.i.length;i+=3) {

@@ -8,6 +8,8 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 - Traffic and pedestrians can turn onto restored side streets. Police can route around blocked sightlines on foot and in cars.
 - New street-facing buildings follow city parcel, footprint and height data. Look for painted doors, stone and brick fronts, lit shops, cornices and rooftop setbacks. Dev mode highlights new streets and loaded buildings on the map.
 
+Models have more shapes, about three and a half times as many up close. Cars have real wheels, door seams, handles, wipers and grilles; people have fingers, softer faces and locks of hair; houses have tiled roofs, gutters and window bars; street furniture, furniture and landmark pieces are rounder. Phones and the Low setting keep the light ones. Changing the graphics setting to or from those takes effect the next time you start.
+
 Surfaces have more to them up close. Pavement, asphalt, grass and flat roofs have fine relief, worn patches and uneven shine, and the same patch no longer repeats down the street. Shadows from the sun are sharp where they touch and soft further away, and fade out in the distance instead of stopping at a line. Corners, and the ground under cars and awnings, are shaded better, now on Medium too. Low and Phone, fastest look as they did.
 
 Fixed: the story could not go past Level 4 under City Hall. The Waiting Room has its missing door back, so you can reach Dot and the way down. You can no longer drop past a locked gate from the stairs, and the presses on Level 5 stay below their ceiling.

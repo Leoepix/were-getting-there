@@ -24,6 +24,9 @@ const Levels = (() => {
       const had = rec.best[id] || 0;
       if (!Number.isInteger(tier) || tier <= had || tier > 3) return;
       rec.best[id] = tier;
+      if (credit && notify && (id.startsWith('friend:') || id.startsWith('artist:'))) {
+        Game.awardPrint?.();
+      }
       if (credit) rec.xp += value * (tier - had);
     }
 

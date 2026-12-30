@@ -14,6 +14,7 @@ RIDES = {
 }
 
 def wheel(bm, s, y, wr, W, lo):
+    if HQ[0] and not lo: hq.arch(bm, s, y, wr, W); hq.wheel(bm, s, y, wr, W); return
     x = s * W; n = 10 if lo else 16
     cyl(bm, (x + s * .012, y, wr + .02), (x - s * .07, y, wr + .02), wr + .065, wr + .065, n, 5); cyl(bm, (x - s * .22, y, wr), (x + s * .03, y, wr), wr, wr, n, 5)
     if lo: cyl(bm, (x + s * .02, y, wr), (x + s * .045, y, wr), wr * .66, wr * .6, 6, 3); return
@@ -27,12 +28,14 @@ def car(kind, lo=False):
     for y, h, k, f in C['belt']:
         w = W * k; crown = .05 if h > .5 else .02
         rings.append([(-w * .42, y, h + crown), (-w * .82, y, h + crown * .35), (-w * .97, y, h - .06), (-w, y, h - .16 if h > .5 else h - .08), (-w * .965, y, max(f + .12, h * .5)), (-w * .92, y, f), (w * .92, y, f), (w * .965, y, max(f + .12, h * .5)), (w, y, h - .16 if h > .5 else h - .08), (w * .97, y, h - .06), (w * .82, y, h + crown * .35), (w * .42, y, h + crown)])
+    if HQ[0] and not lo: rings = hq.dense(rings, 5)
     loft(bm, rings); cb = C['cab']; h = lambda y: next((a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]) for a, b in zip(C['belt'], C['belt'][1:]) if a[0] <= y <= b[0]), .8)
     if cb:
         V = [[bm.verts.new(p) for p in ((-w, y, z), (-w * .84, y, z + (.035 if i in (1, 2) else .0)), (w * .84, y, z + (.035 if i in (1, 2) else .0)), (w, y, z))] for i, (y, w, z) in enumerate(cb)]; gl = []
         for a, b, g in ((0, 1, 1), (1, 2, 0), (2, 3, 1)):
             A, B = V[a], V[b]
             if g: gl.append((bm.faces.new((A[0], A[3], B[3], B[0])), .05))
+            elif HQ[0] and not lo: hq.roof(bm, cb[1], cb[2])
             else:
                 for i in range(3): bm.faces.new((A[i], A[i + 1], B[i + 1], B[i])).smooth = True
         for s in (0, 3): gl.append((bm.faces.new([V[i][s] for i in ((0, 1, 2, 3) if s else (3, 2, 1, 0))]), .045))
@@ -57,6 +60,7 @@ def car(kind, lo=False):
         cube(bm, 0, .5, .905, 1.62, 2.0, .06, mat=5); cube(bm, 0, -.62, 1.16, 1.5, .03, .46, Matrix.Rotation(-.42, 4, 'X'), mat=1); [cube(bm, s * .77, -.62, 1.16, .04, .05, .5, Matrix.Rotation(-.42, 4, 'X'), mat=7) for s in (-1, 1)]; cube(bm, 0, -.52, 1.39, 1.56, .05, .04, mat=7)
         [cube(bm, x, .34, 1.08, .6, .16, .5, Matrix.Rotation(-.16, 4, 'X'), bevel=.04, mat=4) for x in (-.4, .4)]; cube(bm, 0, 1.32, 1.05, 1.44, .18, .44, Matrix.Rotation(-.16, 4, 'X'), bevel=.04, mat=4); cube(bm, 0, 1.62, .98, 1.56, .46, .16, bevel=.05, mat=3)
     else: cube(bm, 0, 0, C['belt'][0][3] + .02, W * 1.5, L * 1.5, .04, mat=5)
+    if cb and HQ[0] and not lo: hq.carbits(bm, cube, cyl, W, L, C['belt'], cb, C['wb'], wr, 2 if kind in ('lux', 'wagon', 'minivan') else 1)
     if cb: [cube(bm, s * (W + .05), cb[0][0] + .3, cb[0][2] + .1, .17, .1, .1, bevel=.02, mat=0) for s in (-1, 1)]
     cube(bm, 0, yr + .035, .56, .3, .02, .11, mat=4); bm.normal_update(); o = obj_from_bm(bm, kind); o.matrix_world = Matrix.Rotation(math.pi, 4, 'Z'); bpy.context.view_layer.update(); return o
 
@@ -87,7 +91,7 @@ def rr(w, h, z0, r, n=3, flare=0):
 
 def nose(kind):
     """the end of a train, z up, pointing to -y, joined to the car at y = 0. The body between is built in the game around the walkable inside."""
-    bm = bmesh.new(); S = {'bullet': (1.5, 3.3, -.42, 6.6, 16), 'sky': (1.45, 3.1, -.3, 1.5, 6)}[kind]; w, h, z0, L, n = S; rings = []
+    bm = bmesh.new(); S = {'bullet': (1.5, 3.3, -.42, 6.6, 16), 'sky': (1.45, 3.1, -.3, 1.5, 6)}[kind]; w, h, z0, L, n = S; n *= 1 + HQ[0]; rings = []
     for i in range(n + 1):
         t = i / n; e = (1 - t ** (1.55 if kind == 'bullet' else 2.6)) ** (.8 if kind == 'bullet' else .5); kw = max(.1, (1 - t ** 2.6) ** .6 if kind == 'bullet' else e ** .8); kh = max(.09, e); rings.append([(x * kw, -t * L, (z - z0) * kh + z0 + (.12 * t if kind == 'bullet' else .5 * t * t * (1 - kh))) for x, z in rr(w, h, z0, .5 if kind == 'bullet' else .42, 4)])
     out = loft(bm, rings, 0, False); bm.normal_update(); sec = rr(w, h, z0, .5 if kind == 'bullet' else .42, 4); m = len(sec)
@@ -116,7 +120,7 @@ def part(k):
         for f in bm.faces: f.smooth = False
         [cube(bm, s * 1.75, 0, .06, 1.2, .8, .14, mat=3) for s in (-1, 1)]; cube(bm, 0, -.62, -.6, .5, .04, .5, mat=7); cube(bm, 0, .62, -.6, .5, .04, .5, mat=7)
     if k == 'ring':  # the bullet line's launch ring, lit
-        n = 28; R = 3.6; r = [[((R + math.cos(b) * .34) * math.cos(a), math.sin(b) * .5, (R + math.cos(b) * .34) * math.sin(a)) for b in (j / 8 * math.tau for j in range(8))] for a in (i / n * math.tau for i in range(n + 1))]; loft(bm, r, 2, False)
+        n = 56 if HQ[0] else 28; R = 3.6; r = [[((R + math.cos(b) * .34) * math.cos(a), math.sin(b) * .5, (R + math.cos(b) * .34) * math.sin(a)) for b in (j / 8 * math.tau for j in range(8))] for a in (i / n * math.tau for i in range(n + 1))]; loft(bm, r, 2, False)
         for i in range(n): a = (i + .5) / n * math.tau; cube(bm, math.cos(a) * 3.24, 0, math.sin(a) * 3.24, .06, .5, .5, Matrix.Rotation(-a, 4, 'Y'), mat=7 if i % 2 else 0)
         [cube(bm, s * 3.7, 0, -2.6, .7, 1.1, 2.4, bevel=.1, mat=3) for s in (-1, 1)]
     if k == 'canopy':  # one 8 m bay of station roof: two leaf-shaped shells on a Y column, floor at 0
