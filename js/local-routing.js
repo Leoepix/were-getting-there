@@ -12,11 +12,11 @@ const LocalRouting = (() => {
   }
   // At a junction prefer continuing along the same street. Re-evaluate
   // heights and direction before selecting a turn onto a through road.
-  function turn(c,foot=false) {
+  function options(c,foot) {
     const r=c.r,end=c.d>0?r.len:0,p=r.pos(end);
-    if(!r.kind && (!r.c || r.lifted(end) || r.xt || r.bfb)) return false;
+    if(!r.kind && (!r.c || r.lifted(end) || r.xt || r.bfb)) return [];
     const incoming=r.ang(end)+(c.d<0?Math.PI:0);
-    let best,score=-Infinity;
+    const choices=[];
     const consider=(next,distance,s)=>{
       if(next===r || next.gone || !next.c || next.xt || next.bfb || next.lifted(s) ||
          distance>Math.min(2.3,next.w+.3) || !allowed(next,foot) ||
@@ -29,13 +29,36 @@ const LocalRouting = (() => {
         const ahead=next.pos(s+d*2);
         if(solidAt(ahead.x,ahead.z,foot?.28:.88)) continue;
         const weight=dot+(r.n && r.n===next.n ? .45 : 0)-distance*.28;
-        if(weight>score) { score=weight; best={r:next,d,s}; }
+        choices.push({r:next,d,s,weight});
       }
     };
     District.neighbors(p.x,p.z,2.3,consider);
     if(r.kind) Knit.near(-1,p.x,p.z,2.3,consider);
-    if(!best) return false;
-    Object.assign(c,best);
+    return choices.sort((a,b)=>b.weight-a.weight);
+  }
+
+  // Search only when there is a choice. Prefer an exit to an indexed road
+  // over a straight continuation into a dead end or a cycle. A temporary
+  // obstruction can change the result, so do not persist steering decisions.
+  function turn(c,foot=false) {
+    const queue=options(c,foot);
+    if(!queue.length) return false;
+    let best=queue[0];
+    if(queue.length>1) {
+      const key=q=>q.r.i*2+(q.d>0);
+      const seen=new Set([key(c)]);
+      for(let i=0;i<queue.length && i<32;i++) {
+        const q=queue[i];
+        if(!q.r.kind) { best=q.first||q; break; }
+        if(seen.has(key(q))) continue;
+        seen.add(key(q));
+        for(const next of options(q,foot)) {
+          next.first=q.first||q;
+          queue.push(next);
+        }
+      }
+    }
+    c.r=best.r; c.d=best.d; c.s=best.s;
     return true;
   }
 

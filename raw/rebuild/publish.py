@@ -27,14 +27,30 @@ def gallery():
 def perf():
     stats={}
     for label in ['before','after']:
-        for key,(_,times,tiles,lots,render,mem,detail) in load(label+'.json').items():
-            stats.setdefault(key,{})[label]=dict(ms=[round(t,2) for t in times],tiles=tiles,lots=lots,
+        for key,(camera,times,tiles,lots,render,mem,detail) in load(label+'.json').items():
+            if label=='after':
+                assert camera==stats[key]['before']['camera'], 'Camera moved at '+key
+            stats.setdefault(key,{})[label]=dict(camera=camera,fps=round(1000/statistics.mean(times),4),ms=[round(t,2) for t in times],tiles=tiles,lots=lots,
                 calls=render['calls'],triangles=render['triangles'],**mem,detail=detail)
             copy(f'{label}-{key}.jpg')
             print(key,label,round(statistics.mean(times)),round(1000/statistics.mean(times),3),max(times))
     (out/'performance.json').write_text(json.dumps(stats,indent=2)+'\n')
     for img in cache.glob('tour-*.jpg'): copy(img.name)
     copy('map.jpg')
+def north():
+    samples={}
+    for label in ('before','boxes','after','seed-before','seed-after'):
+        file=(label if label.startswith('seed-') else 'probe-'+label)+'.json'
+        if not (cache/file).exists(): continue
+        camera,times,tiles,lots,render,mem,_=load(file)['north']
+        if samples: assert camera==samples['before']['camera']
+        samples[label]=dict(camera=camera,ms=[round(t,2) for t in times],
+            mean=round(statistics.mean(times),2),tiles=tiles,lots=lots,**render,**mem)
+        print(label,samples[label]['mean'],render['triangles'])
+    if 'after' in samples and 'before' in samples:
+        (out/'north.json').write_text(json.dumps(samples,indent=2)+'\n')
+
 if __name__=='__main__':
     gallery()
     perf()
+    north()

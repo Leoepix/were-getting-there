@@ -58,3 +58,26 @@ test('original map and bake modes omit district additions',()=>{
     assert.deepEqual(tile,{});
   }
 });
+
+test('flush facade panels face outward and preserve the illuminated window',()=>{
+  const ctx=vm.createContext({
+    location:{search:''},DISTRICTS:{remove:[],dress:{},tiles:{},roads:[]},
+    Gfx:{q:'high',L:{lite:'lite',phone:'phone'}},
+    T3:{Matrix4:class {makeRotationY(){return this}setPosition(){return this}}}
+  });
+  const detail=vm.runInContext(js('district')+';District.detail',ctx);
+  const panels=[];
+  const g={box(){},bx(){},quad(...args){panels.push(args)}};
+  const tile={lots:[{k:'infill',w:4,h:9,d:6,ry:0,x:0,y:0,z:0,q:3,st:2,district:'INDUSTRIAL'}]};
+  detail(tile,g,true);
+  assert.ok(panels.some(p=>p[5]>.5));
+  assert.ok(panels.some(p=>p[0][2]<0));
+  for(const [a,b,c,d] of panels) {
+    assert.ok((b[0]-a[0])*(d[1]-a[1])*a[2]>0);
+    assert.equal(c[2],a[2]);
+  }
+  assert.equal(g.base,null);
+  panels.length=0;
+  detail(tile,g,false);
+  assert.equal(panels.length,1);
+});

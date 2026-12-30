@@ -14,7 +14,7 @@ function setup(rows,solidAt=()=>false){
   return vm.runInContext(city.slice(0,city.indexOf('const RS ='))+
     'const _rv=V3();'+highway.split('\n').find(l=>l.startsWith('const oneWay ='))+
     source('district')+source('local-routing')+
-    ';({roads:District.roads,oneWay,...LocalRouting})',ctx);
+    ';({roads:District.roads,Knit,oneWay,...LocalRouting})',ctx);
 }
 const network=[
   ['A','small','FT',[[0,0],[0,18]],1.5],
@@ -41,4 +41,20 @@ test('rejects turns onto a different deck and connections across a gap',()=>{
   g.roads[1].hs=()=>9;
   assert.equal(g.turn({r:g.roads[0],d:1}),false);
   assert.equal(g.nearest(99,0,26),null);
+});
+
+test('a route out of the district wins over a straight dead end',()=>{
+  const g=setup([
+    ['Long','small','FT',[[0,0],[0,20]],1.5],
+    ['Long','small','FT',[[0,20],[0,40]],1.5],
+    ['Side','small','FT',[[0,20],[18,20]],1.5]
+  ]);
+  const exit={i:77,c:4,w:3,len:30,hs:()=>0,lifted:()=>false,
+    pos:s=>({x:18+s,z:20}),ang:()=>Math.PI/2};
+  g.Knit.near=(_,x,z,r,visit)=>{if(x===18 && z===20)visit(exit,0,0)};
+  const actor={r:g.roads[0],d:1,s:20};
+  assert.ok(g.turn(actor));
+  assert.equal(actor.r,g.roads[2]);
+  assert.ok(g.turn(actor));
+  assert.equal(actor.r,exit);
 });

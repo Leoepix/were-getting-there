@@ -156,6 +156,13 @@ const District = (() => {
   }
   function detail(T,g,close) {
     const transform=new T3.Matrix4();
+    // Flush details have one exposed face. Keep real volumes for projecting
+    // steps, canopies, bays and rooftop features that affect the silhouette.
+    const panel=(x,y,z,w,h,color,glow=0)=>{
+      const a=x-w/2,b=x+w/2,lo=y-h/2,hi=y+h/2;
+      if(z>0) g.quad([a,lo,z],[b,lo,z],[b,hi,z],[a,hi,z],color,glow);
+      else g.quad([b,lo,z],[a,lo,z],[a,hi,z],[b,hi,z],color,glow);
+    };
     const lite=Gfx.q===Gfx.L.lite || Gfx.q===Gfx.L.phone;
     for(const L of T.lots) {
       if (!L.district || (L.k!=='infill' && (!close || lite))) continue;
@@ -163,31 +170,31 @@ const District = (() => {
       g.base=transform.makeRotationY(L.ry).setPosition(L.x,L.y,L.z);
       if (!close) {
         if (L.k==='infill') {
-          g.box(0,h-.12,f-.09,w,.25,.25,trim);
+          panel(0,h-.12,f+.035,w,.25,trim);
           if (h>15) g.bx(0,h,0,w*.65,Math.min(4,h*.12),d*.63,L.c);
           else if (!lite && q%3===0) g.bx(-w*.28,h,-d*.27,.4,.78,.51,'#744137');
         }
         continue;
       }
       if (L.k!=='infill') {
-        g.box(0,h-.48,f+.05,w*.96,.095,.14,trim);
+        panel(0,h-.48,f+.12,w*.96,.095,trim);
         continue;
       }
       const shop=L.st===1, accent=/CHINATOWN|BELLA_VISTA|PASSYUNK/.test(district)?'#ae392b':
         ['#2b554d','#78383a','#274765','#bc8334'][q%4];
-      g.bx(-w*.25,0,f+.04,.84,2.14,.09,accent);
+      panel(-w*.25,1.07,f+.085,.84,2.14,accent);
       if (lite) continue;
-      g.box(-w*.25,2.22,f+.06,1.04,.14,.14,trim);
-      g.box(w*.19,1.56,f+.05,w*.37,1.28,.12,q%3?'#2e3842':'#edbc78',{glow:q%3?0:.54});
+      panel(-w*.25,2.22,f+.13,1.04,.14,trim);
+      panel(w*.19,1.56,f+.11,w*.37,1.28,q%3?'#2e3842':'#edbc78',q%3?0:.54);
       // Keep the rear treatments flush with the shell so that service
       // vehicles still fit in narrow lanes. Reuse the tile geometry batch.
       if (L.st===2 || (q%5===1 && w>=3)) {
         const bay=Math.min(4,w-.36),top=L.st===2?2.95:2.24;
-        g.bx(0,0,-f-.025,bay,top,.06,'#555956');
+        panel(0,top/2,-f-.055,bay,top,'#555956');
         g.box(0,top,-f-.06,bay+.16,.15,.14,trim);
-        g.box(0,top*.69,-f-.065,bay*.83,.19,.04,'#293436');
+        panel(0,top*.69,-f-.085,bay*.83,.19,'#293436');
       } else if (/OLD_CITY|SOCIETY_HILL|QUEEN_VILLAGE/.test(district)) {
-        for(const side of [-1,1]) g.box(w*(.19+side*.24),1.56,f+.06,w*.09,1.4,.14,accent);
+        for(const side of [-1,1]) panel(w*(.19+side*.24),1.56,f+.13,w*.09,1.4,accent);
         g.box(w*.19,.88,f+.09,w*.43,.11,.2,trim);
       } else if (q%6===2 && !shop && h>6) {
         g.box(w*.18,4.46,f+.085,w*.46,1.51,.22,'#37454b');

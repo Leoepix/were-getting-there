@@ -368,7 +368,7 @@ function noPark(x, z) {
   if (a) for (const p of a) if (Math.abs(p.x - x) < p.r && Math.abs(p.z - z) < p.r) return true;
   return false;
 }
-function layer0(T) { // seen from afar: buildings and asphalt
+function layer0(T,eye) { // seen from afar: buildings and asphalt
   const G = new T3.Group(), b = new Batch(), g = duo(), br = new GB(); groundTile(T, G); Greenways.draw(G,T);
   // Where a former detached lot has a setback, replace its front lawn with
   // a paved commercial apron; it remains inside the existing parcel frontage.
@@ -380,7 +380,17 @@ function layer0(T) { // seen from afar: buildings and asphalt
   }
   for (const L of T.lots) { if (L.k !== 'house' && L.k !== 'civic') b.box(L.x, L.y + .02, L.z, L.w, L.h, L.d, L.ry, L.c, L.st, L.q !== undefined ? L.q % 91 + L.n : L.s % 90, 1, L.lit ?? .55, L.fd); }
   District.pave(T,g,false);
-  b.build(G); for (const [ri, s0, s1] of T.run) { const r = ROADS[ri]; if (r.bfb) continue; roadStrip(g, r, s0 - .3, s1 + .3, -r.w, r.w, .05, r.c === 0 ? '#3d3e42' : r.c === 5 ? '#37373b' : '#323338'); if (r.c && !r.xt) for (const e of [0, 1]) if (e ? s1 >= r.len : s0 <= 0) roadCap(g, r, e, r.w, .05, r.c === 5 ? '#37373b' : '#323338'); if (r.c === 0) hwWorks(br, r, s0, s1); else { if (r.K) roadWorks(br, r, s0, s1); overBridge(br, r, s0, s1); } }
+  // Submit the opaque walls before street furniture. Within a new batch
+  // sort once from its entry point so hidden walls fail early depth tests.
+  // Damage looks up matrices by position and can still hide individual lots.
+  if (eye && b.b.length>1) {
+    const distance=q=>(q[0]-eye.x)**2+(q[2]-eye.z)**2;
+    b.b.sort((a,b)=>distance(a)-distance(b));
+  }
+  b.build(G);
+  const shell=G.children.find(m=>m.isInstancedMesh && m.geometry.attributes.aDim);
+  if(shell) shell.renderOrder=-1;
+  for (const [ri, s0, s1] of T.run) { const r = ROADS[ri]; if (r.bfb) continue; roadStrip(g, r, s0 - .3, s1 + .3, -r.w, r.w, .05, r.c === 0 ? '#3d3e42' : r.c === 5 ? '#37373b' : '#323338'); if (r.c && !r.xt) for (const e of [0, 1]) if (e ? s1 >= r.len : s0 <= 0) roadCap(g, r, e, r.w, .05, r.c === 5 ? '#37373b' : '#323338'); if (r.c === 0) hwWorks(br, r, s0, s1); else { if (r.K) roadWorks(br, r, s0, s1); overBridge(br, r, s0, s1); } }
   T.h0 = housesMesh(T.lots, 0); T.t0 = treesMesh(T.trees, 2); for (const m of [T.h0, T.t0]) if (m) G.add(m); flatMesh(G, g, FLAT.b, FLAT.db, 3); if (br.p.length) G.add(br.mesh()); return G;
 }
 function flatMesh(G, g, mat, up, ro) { if (g.p.length) { const f = g.mesh(mat, false); f.receiveShadow = true; f.renderOrder = ro; G.add(f); } if (g.up.p.length) { const f = g.up.mesh(up, false); f.receiveShadow = true; G.add(f); } }
@@ -533,7 +543,7 @@ function streamTiles(pos, all, budget) {
     c++;
     if (q[1] === 0) {
       const T = planTile(q[2], q[3]);
-      T.d = q[0]; T.g0 = addTileLayer(layer0(T)); Tiles.set(q[4], T);
+      T.d = q[0]; T.g0 = addTileLayer(layer0(T,pos)); Tiles.set(q[4], T);
       if (all) {
         if (T.d < D.g1) T.g1 = addTileLayer(layer1(T));
         if (T.d < D.g2) T.g2 = addTileLayer(layer2(T));

@@ -4,25 +4,45 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 def run(page,mode):
+    if mode.startswith('seed-'):
+        page.add_init_script('''let randomState=221417;
+          Math.random=()=>((randomState=Math.imul(1664525,randomState)+1013904223>>>0)/4294967296);''')
     page.route('**/favicon.ico',lambda r:r.fulfill(status=204))
     page.on('response',lambda r: print(r.status,r.url,flush=True) if r.status>=400 else None)
     page.on('pageerror',lambda e: print('ERROR',e,flush=True))
     page.on('console',lambda m: print(m.text[:400]) if m.type=='error' else None)
-    page.goto('http://127.0.0.1:'+os.environ.get('PORT','8123')+'/index.html'+('' if not os.getenv('ORIGINAL_CITY') and mode not in ('gallery-before','before','screen','export') else '?originalCity'))
+    page.goto('http://127.0.0.1:'+os.environ.get('PORT','8123')+'/index.html'+('' if not os.getenv('ORIGINAL_CITY') and mode not in ('gallery-before','before','probe-before','seed-before','screen','export') else '?originalCity'))
     page.wait_for_function("document.getElementById('load').style.display==='none'",timeout=180000)
     page.evaluate('Game.hold=true')
     page.add_script_tag(content=Path('../t2.js').read_text(encoding='utf8'))
-    page.evaluate('TT.start()')
+    if mode not in ('gameplay-check.js','gameplay-perf.js'): page.evaluate('TT.start()')
+    if mode=='network':
+        for probe in ('district-connectivity.js','district-transit.js','audit','district-live.js'):
+            verify(page,probe)
+        return
+    verify(page,mode)
+
+def verify(page,mode):
     if mode.startswith('gallery-'):
         from gallery import capture
         capture(page,mode)
         return
     if mode.endswith('.js'):
         code=Path('../rig',mode).read_text(encoding='utf8')
+        if mode=='district-connectivity.js':
+            graphs=page.evaluate('async()=>{'+code+'\n}')
+            Path('evidence/connectivity.json').write_text(json.dumps(graphs,indent=2)+'\n')
+            for key,graph in graphs.items():
+                print(key,len(graph.pop('isolated')),graph,flush=True)
+            return
         if mode in ('dispatch.js','patrol.js'):
             print(mode,page.evaluate('()=>'+code),flush=True)
             return
-        print(mode,page.evaluate('async()=>{'+code+'\n}'),flush=True)
+        result=page.evaluate('async()=>{'+code+'\n}')
+        print(mode,result,flush=True)
+        if mode=='gameplay-perf.js':
+            label='before' if os.getenv('ORIGINAL_CITY') else 'after'
+            Path('evidence/cpu-'+label+'.json').write_text(json.dumps(result,indent=2)+'\n')
         return
     if mode=='tour':
         presets=page.evaluate("Object.keys(Gfx.L)")
@@ -78,22 +98,31 @@ def run(page,mode):
         roads=json.loads(Path('cache/roads.json').read_text())
         accepted=page.evaluate("""rows=>rows.map(([n,k,d,p,w])=>{
             const r=new Road(n,5,p)
+            const screen=w=>{
             const intervals=[]
             let start=null,last=0
             for(let i=0;i<=Math.ceil(r.len);i++){
               const s=Math.min(i,r.len),{x,z}=r.pos(s),y=terr(x,z)
               if(isWater(x,z)||overCut(x,z,w)||Fix.onRail(x,z,y-.5,y+2.5,null,w)
                 ||Math.abs(y-r.hs(last))>.4){
-                if(start!==null && last-start>=4)intervals.push([start,last])
+                if(start!==null && last-start>=2.4)intervals.push([start,last])
                 start=null
               }else if(start===null)start=s
               last=s
             }
-            if(start!==null && (start===0 || last-start>=4))intervals.push([start,last])
+            if(start!==null && (start===0 || last-start>=2.4))intervals.push([start,last])
             return intervals.map(([a,b])=>{
               const at=s=>{const v=r.pos(s);return [+v.x.toFixed(2),+v.z.toFixed(2)]}
               return [n,k,d,[at(a),...p.filter((_,i)=>r.cum[i]>a+.01&&r.cum[i]<b-.01),at(b)],w]
             })
+            }
+            const normal=screen(w)
+            const length=runs=>runs.reduce((s,row)=>s+new Road(n,5,row[3]).len,0)
+            if(w>1.22 && length(normal)<r.len-.4) {
+              const narrow=screen(1.22)
+              if(length(narrow)>length(normal)+1) return narrow
+            }
+            return normal
         })""",roads)
         print(len(roads),sum(map(len,accepted)))
         Path('cache/safe.json').write_text(json.dumps([r for runs in accepted for r in runs]))
@@ -116,8 +145,10 @@ def run(page,mode):
         print({k:len(v) for k,v in data.items()})
         Path('cache/base.json').write_text(json.dumps(data))
         return
+    page.evaluate("Gfx.set('high',true); W.weather='clear'; W.wetT=0; W.dayRate=0")
     report={}
     for name,lat,lon in [('center',39.9503,-75.166),('south',39.925,-75.166),('north',39.985,-75.159),('old',39.952,-75.144),('west',39.952,-75.208)]:
+        if mode.startswith(('probe-','seed-')) and name!='north': continue
         report[name]=page.evaluate("""([lat,lon])=>{
           const street=TT.geo(lat,lon,.24,.52,.04,0);
           const times=[],gl=W.r.getContext();W.r.info.autoReset=false
@@ -129,7 +160,7 @@ def run(page,mode):
             if(i>=4)times.push(performance.now()-t)
           }
           W.r.info.autoReset=true
-          return [street,times,Tiles.size,[...Tiles.values()].reduce((n,t)=>n+t.lots.length,0),W.r.info.render,W.r.info.memory,typeof District==='undefined'?null:District.audit()]
+          return [[W.cam.position.toArray(),W.cam.quaternion.toArray()],times,Tiles.size,[...Tiles.values()].reduce((n,t)=>n+t.lots.length,0),W.r.info.render,W.r.info.memory,typeof District==='undefined'?null:District.audit()]
         }""",[lat,lon])
         print(name,report[name],flush=True)
         Path(f'cache/{mode}.json').write_text(json.dumps(report,indent=2))

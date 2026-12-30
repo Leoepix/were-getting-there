@@ -47,6 +47,38 @@ def movable(r,p):
     # with their businesses onto the nearest replacement frontage.
     return r[5] in ('row','big') and not r[9] and area.contains(p)
 
+def join_ends(rows,blocked):
+    # Close only short forward gaps. A nearby parallel road, a highway or a
+    # gap across a protected site is not evidence of a through connection.
+    lines=[g.LineString(r[3]) for r in rows]
+    targets=lines+[l for l,r in zip(existing,base['roads']) if r[3]]
+    tree=g.STRtree(targets)
+    joined=0
+    for i,line in enumerate(lines):
+        w=rows[i][4]
+        for end in [0,-1]:
+            a=np.array(line.coords[end])
+            u=a-line.coords[1 if end==0 else -2]
+            u/=np.linalg.norm(u)
+            tip=g.Point(a)
+            ids=[j for j in tree.query(tip,predicate='dwithin',distance=6) if j!=i]
+            if any(tip.distance(targets[j])<=1.5 for j in ids): continue
+            ray=g.LineString([a,a+u*6])
+            candidates=[]
+            for j in ids:
+                target=targets[j]
+                cross=ray.intersection(target)
+                b=target.interpolate(target.project(tip)) if cross.is_empty else g.Point(g.shortest_line(tip,cross).coords[-1])
+                v=np.array(b.coords[0])-a
+                if v@u<.86*b.distance(tip): continue
+                link=g.LineString([a,b])
+                if blocked.query(link,predicate='dwithin',distance=w+.38).size or not area.contains(link.buffer(w+.48)): continue
+                candidates.append((link.length,np.round(b.coords[0],2).tolist()))
+            if candidates:
+                rows[i][3].insert(0 if end==0 else len(rows[i][3]),min(candidates)[1])
+                joined+=1
+    print('joined ends before terrain screen',joined)
+
 def bake():
     protected=fixed+[p for p,r in zip(lots,base['lots']) if not movable(r,p)]
     blocked=g.STRtree(protected)
@@ -79,11 +111,29 @@ def bake():
         if hits.size:
             clearance=min(line.distance(protected[i]) for i in hits)
             w=min(w,max(min(w,1.22),math.floor((clearance-.38)*100)/100))
-            line=line.difference(g.union_all([protected[i].buffer(w+.38) for i in hits]))
+            def clip(path,width):
+                ids=blocked.query(path,predicate='dwithin',distance=width+.38)
+                return path.difference(g.union_all([protected[i].buffer(width+.38) for i in ids]))
+            original=line
+            line=clip(original,w)
+            # Retry constrained rights of way within two units of survey.
+            # Never substitute a footpath for a vehicle street.
+            if line.length<original.length*.85:
+                def score(path):
+                    return max((p.length for p in g.get_parts(path)),default=0)+path.length*.25
+                best=score(line)
+                for offset in (.6,-.6,1.2,-1.2,1.95,-1.95):
+                    path=original.offset_curve(offset)
+                    if path.geom_type!='LineString' or path.is_empty or not area.contains(path.buffer(w+.48)): continue
+                    part=clip(path,w)
+                    if score(part)>best+.35 and part.length>=line.length:
+                        best=score(part)
+                        line=part
         for part in g.get_parts(line):
             if part.length<1.6: continue
             out.append([name,kind,direction,np.round(part.coords,2).tolist(),w])
             stat['added']+=1
+    join_ends(out,blocked)
     print(stats)
     (cache/'roads.json').write_text(json.dumps(out))
     (cache/'counts.json').write_text(json.dumps(stats,indent=2))

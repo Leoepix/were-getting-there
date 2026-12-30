@@ -21,10 +21,14 @@ old=g.STRtree(existing)
 def district(p):
     return names[int(zoneIndex.nearest(p))]
 out=[]
+survey=[]
 for n,k,d,p in inputs():
     if len(p)<2: continue
     line=g.LineString(project(np.array(p))).simplify(.16)
-    if line.length<1 or not area.contains(line.buffer(half[k]+.48)): continue
+    if line.length<1 or not area.contains(line.buffer(half[k]+.48)):
+        if area.intersects(line):
+            survey.append([district(line.interpolate(.5,normalized=True)),k,n,'excluded',np.round(line.coords,2).tolist()])
+        continue
     sig=signature(n,k,np.round(line.coords,2).tolist())
     probes=[line.interpolate(t,normalized=True) for t in (.18,.5,.82)]
     def matches(tree):
@@ -35,11 +39,13 @@ for n,k,d,p in inputs():
     elif len(original | matches(screened))>=2: state='terrain'
     else: state='unresolved'
     hood=district(line.interpolate(.5,normalized=True))
+    survey.append([hood,k,n,state,np.round(line.coords,2).tolist()])
     for key in [(hood,k),('ALL',k)]:
         by[key][state]+=1
         by[key][state+'_m']+=line.length/.3
     if state in ('terrain','unresolved'):
         out.append([hood,k,n,state,*sig[2][0],*sig[2][-1]])
+(evidence/'survey.json').write_text(json.dumps(survey,separators=(',',':')))
 save('review.csv',[['district','class','street','status','x0','z0','x1','z1'],*out])
 fields=[k+s for k in ('present','added','terrain','unresolved') for s in ('','_m')]
 save('coverage.csv',[['district','class',*fields]]+[[*key,*[round(v[f],1) for f in fields]] for key,v in sorted(by.items())])
@@ -53,9 +59,28 @@ for row,p in zip(base['lots'],lots):
         before[hood]+=1
         if f'{round(row[0]*100)},{round(row[1]*100)}' in removed: lost[hood]+=1
 new=Counter(read('audit.json')['totals'])
+generated=json.loads(Path('../../js/district-data.js').read_text().split('DISTRICTS=')[1].strip(';\n'))
+metrics=defaultdict(Counter)
+for rows in generated['tiles'].values():
+    for x,z,w,d,a,f,h,*extras in rows:
+        m=metrics[names[h]]
+        m['front']+=w
+        m['floor_area']+=w*d*f
+        m['footprint']+=w*d
+        m['low' if f<=3 else 'mid' if f<=6 else 'high']+=1
+save('massing.csv',[['district','frontage_units','footprint_sq_units','floor_area_sq_units','floors_2_3','floors_4_6','floors_7_plus']]+
+    [[h,*[round(metrics[h][f],2) for f in ['front','footprint','floor_area','low','mid','high']]] for h in sorted(names)])
 save('density.csv',[['district','before','removed','new','estimated total']]+
     [[h,before[h],lost[h],new[h],before[h]-lost[h]+new[h]] for h in sorted(names)])
 lines=[g.LineString(p) for n,k,d,p,w in data]
+graph_file=evidence/'connectivity.json'
+if graph_file.exists():
+    graphs=json.loads(graph_file.read_bytes())
+    assert graphs['walk']['pieces']==len(lines), 'Run verify.py network before reporting'
+    for graph in graphs.values():
+        graph['districts']={row[0]:district(lines[-1-row[0]].interpolate(.5,normalized=True))
+                            for group in graph['isolated'] for row in group}
+    graph_file.write_text(json.dumps(graphs,indent=2)+'\n')
 network=g.STRtree(existing+lines)
 ends=[['name','class','x','z']]
 for i,line in enumerate(lines):

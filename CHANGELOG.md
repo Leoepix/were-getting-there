@@ -4,8 +4,8 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
-- Explore 4,646 more local street, alley, service and walking segments across Center City, South Philadelphia and North Philadelphia. The zoom map distinguishes narrow paths, and the minimap shows nearby connections.
-- Traffic and pedestrians can turn onto restored side streets. Police can route around blocked sightlines on foot and in cars.
+- Explore 4,632 more local street, alley, service and walking segments across Center City, South Philadelphia and North Philadelphia. The zoom map distinguishes narrow paths, and the minimap shows nearby connections.
+- Traffic and pedestrians look ahead for routes out of side streets and avoid dead ends when a through route is available. Police can route around blocked sightlines on foot and in cars.
 - New street-facing buildings follow city parcel, footprint and height data. Look for painted doors, stone and brick fronts, lit shops, cornices and rooftop setbacks. Dev mode highlights new streets and loaded buildings on the map.
 
 Models have more shapes, about three and a half times as many up close. Cars have real wheels, door seams, handles, wipers and grilles; people have fingers, softer faces and locks of hair; houses have tiled roofs, gutters and window bars; street furniture, furniture and landmark pieces are rounder. Phones and the Low setting keep the light ones. Changing the graphics setting to or from those takes effect the next time you start.
