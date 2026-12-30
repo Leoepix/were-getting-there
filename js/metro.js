@@ -50,7 +50,7 @@ const Metro=(()=>{
   const edge=st.edge=island?st.half-EDGE:st.half+EDGE,outer=st.outer=edge+WIDE;
   const live=doors.filter(d=>d[2]!==null);
   if(under){
-   const mezz=st.mezz=Math.min(...live.map(d=>Math.min(d[4],d[5])))-3.75;st.box=Math.max(island?st.half+2:outer,/30th/.test(st.name)?6.9:7.5);   // trolleys run right outside the walls at 30th Street
+   const mezz=st.mezz=Math.min(...live.map(d=>Math.min(d[4],d[5])))-3.75;st.box=Math.max(island?st.half+2:outer,/30th/.test(st.name)?6.12:7.5);   // trolleys run right outside the walls at 30th Street
 
    st.low=y+4.35;
    // Stairs between mezzanine and platform, going down toward the middle.
@@ -105,7 +105,7 @@ const Metro=(()=>{
   for(const q of st.stairs)add(q.a,q.b,q.v0,q.v1,ramp(q.a,q.ya,q.b,q.yb),{stair:q});
   return st
  }
- const near=(s,d=80)=>stations.find(q=>Math.abs(q.s-s)<d);
+ const near=(s,d=145)=>stations.find(q=>Math.abs(q.s-s)<d);
  /** Floor under (s, v) closest to height y, among everything the El owns. */
  function floor(s,v,y,reach=.45){
   const st=near(s);if(!st)return null;
@@ -332,39 +332,45 @@ const Metro=(()=>{
   for(const st of stations)if(st.under&&st.s>=a&&st.s<b)underStation(c,g,st);
   if(g.p.length){const m=new T.Mesh(g.geo(),lit);c.grp.add(m)}
  }
+ // Pictures of real tile laid on the walls, floors and columns of the stations below the street.
+ const tileWall=(skin,L,a,b,v,y,h,hall,k)=>{const P=[];for(let s=a;;s=Math.min(b,(Math.floor(s/STEP+.001)+1)*STEP)){P.push(at(s,v,y(s)-rail(s)));if(s>=b-.01)break}
+  const d=Math.sign(v)||1,A=at((a+b)/2,v,0),B=at((a+b)/2,v-d,0),n=[B[0]-A[0],B[2]-A[2]];Tilework.run(skin,L,L.name,P,h,hall,()=>n,k)};
+ const tileFloor=(skin,f,a,b,v0,v1,y,ry,k)=>{for(let s=a;s<b-.01;){const e=Math.min(b,(Math.floor(s/STEP+.001)+1)*STEP),p=[at(s,v0,y(s)-rail(s)),at(s,v1,y(s)-rail(s)),at(e,v1,y(e)-rail(e)),at(e,v0,y(e)-rail(e))];Tilework.ground(skin,f,[[p[0],p[1],p[2]],[p[0],p[2],p[3]]],ry,k);s=e}};
  function underStation(c,g,st){
-  const {s,y,island,edge,outer,box,low,mezz,far}=st,A=s-HALF,B=s+HALF,tile=TILE[st.id%4],band=BAND[st.id%5],ceil=mezz+2.55;
-  const k=()=>.86,h=low-y,lowk=()=>.62;
+  const {s,y,island,edge,outer,box,low,mezz,far}=st,A=s-HALF,B=s+HALF,tile=Tilework.LOOK['L|'+st.name]?.hall.field||TILE[st.id%4],band=BAND[st.id%5],ceil=mezz+2.55;
+  const k=()=>.86,h=low-y,lowk=()=>.62,L=Tilework.LOOK['L|'+st.name],skin=new Tilework.Skin(),ry0=turn(s),railing=L?.rail||'#22272b';
   const ends=(r,q)=>q>Math.min(r.a,r.b)&&q<Math.max(r.a,r.b);
   const inner=st.stairs.filter(q=>q.inner);
   for(const r of st.rects)if(!r.stair){
    const yy=r.f(r.a)-rail(r.a);
-   run(g,r.a,r.b,r.v0,yy,r.v1,yy,r.mezz||r.pass?'#a59f92':'#b0aa9c',k);
+   if(L){tileFloor(skin,L.floor,r.a,r.b,r.v0,r.v1,q=>r.f(r.a)-rail(r.a)+rail(q),ry0,.86),r.mezz&&run(g,r.a,r.b,r.v0,abs(mezz-.05),r.v1,abs(mezz-.05),L.ceiling,lowk)}else run(g,r.a,r.b,r.v0,yy,r.v1,yy,r.mezz||r.pass?'#a59f92':'#b0aa9c',k);
    if(!r.mezz&&!r.pass)for(const v of[r.v0,r.v1])run(g,r.a,r.b,v,0,v,PLAT,'#77716a',lowk);
    if(r.pass)run(g,r.a,r.b,r.v0,abs(ceil),r.v1,abs(ceil),'#cfcabd',lowk);
   }
   for(const d of[-1,1]){
    run(g,A,B,d*edge,PLAT+.006,d*(edge+(island?-.6:.6)),PLAT+.006,'#e3bd3c',k);
    // Platform walls: tile, a colour band, tile.
-   for(const [p,q,col] of[[0,2.55,tile],[2.55,2.95,band],[2.95,h,tile]])run(g,A,B,d*box,p,d*box,q,col,k);
+   if(L){run(g,A,B,d*box,0,d*box,PLAT,'#77716a',lowk);tileWall(skin,L,A,B,d*box,q=>rail(q)+PLAT,h-PLAT,false,.86)}
+   else for(const [p,q,col] of[[0,2.55,tile],[2.55,2.95,band],[2.95,h,tile]])run(g,A,B,d*box,p,d*box,q,col,k);
    for(let a=A+6;a<B;a+=6)post(g,a,d*half(s),h-.12,.16,.08,2.4,'#fffbe8');
    // End walls beside the tracks.
    cross(g,s+d*HALF,half(s+d*HALF)+1.9,0,box,h,'#8d877b',.8);cross(g,s+d*HALF,-half(s+d*HALF)-1.9,0,-box,h,'#8d877b',.8);
    if(h>4.36)cross(g,s+d*HALF,-box,4.35,box,h,'#8d877b',.8)
   }
   // Ceiling over the platforms with the stairwells left open.
+  const hc=L?Math.min(h,mezz-y-.04):h;
   const wells=[A,B,...inner.flatMap(q=>[q.a,q.b])].sort((p,q)=>p-q);
   for(let i=1;i<wells.length;i++){
    const m=(wells[i]+wells[i-1])/2;let v=-box;
-   for(const q of inner.filter(q=>ends(q,m)).sort((p,q)=>p.v0-q.v0)){run(g,wells[i-1],wells[i],v,h,q.v0,h,'#cdc8bb',lowk);v=q.v1}
-   run(g,wells[i-1],wells[i],v,h,box,h,'#cdc8bb',lowk)
+   for(const q of inner.filter(q=>ends(q,m)).sort((p,q)=>p.v0-q.v0)){run(g,wells[i-1],wells[i],v,hc,q.v0,hc,L?.ceiling||'#cdc8bb',lowk);v=q.v1}
+   run(g,wells[i-1],wells[i],v,hc,box,hc,L?.ceiling||'#cdc8bb',lowk)
   }
   for(let a=A+4.5;a<B;a+=9){
-   if(island){if(!inner.some(q=>ends(q,a)))post(g,a,0,PLAT,.42,h-PLAT,.42,band)}
-   else post(g,a,0,0,.3,h,.5,'#8d877b')
+   if(island){if(!inner.some(q=>ends(q,a))){if(L){const p=at(a,0,PLAT);Tilework.column(skin,L,p[0],p[1],p[2],h-PLAT,L.columns||.45,turn(a),.9)}else post(g,a,0,PLAT,.42,h-PLAT,.42,band)}}
+   else{post(g,a,0,0,.24,h,.34,'#34312e');if(L)for(const d of[-1,1])if(!inner.some(q=>ends(q,a)&&d*(edge+1.35)>q.v0-.6&&d*(edge+1.35)<q.v1+.6)){const p=at(a,d*(edge+1.35),PLAT),w=L.columns;Tilework.column(skin,L,p[0],p[1],p[2],h-PLAT,w,turn(a),.9);const o=addCol(p[0],p[2],w/2,w/2,turn(a),'el column');o.y0=p[1]-.2;o.y1=p[1]+3;c.col.push(o)}}
   }
   for(const o of[-36,-15,0,15,36])for(const d of island?[0]:[-1,1])hang(c.grp,st,s+o,d*(edge+1.9),PLAT+2.5,turn(s+o),2.8);
-  for(const d of[-1,1])for(const o of[-24,24]){
+  if(!L)for(const d of[-1,1])for(const o of[-24,24]){
    // Name on the wall facing the platform.
    const m=new T.Mesh(board4??=new T.PlaneGeometry(1,.125),sign(st));m.position.set(...at(s+o,d*(box-.05),2.75));m.scale.set(6,6,1);
    m.rotation.y=turn(s)+(d>0?-Math.PI/2:Math.PI/2);c.grp.add(m)
@@ -380,16 +386,21 @@ const Metro=(()=>{
   const pass=st.rects.filter(r=>r.pass),a=s-far,b=s+far;
   run(g,a,b,-box,abs(ceil),box,abs(ceil),'#d5d0c3',k);
   for(const d of[-1,1]){
-   let p=a;for(const r of pass.filter(r=>r.g===d).sort((x,y)=>x.a-y.a)){const e=Math.max(p,r.a);if(e>p)run(g,p,e,d*box,abs(mezz),d*box,abs(ceil),tile,k);p=Math.max(p,r.b)}
-   if(p<b)run(g,p,b,d*box,abs(mezz),d*box,abs(ceil),tile,k);
+   let p=a;for(const r of pass.filter(r=>r.g===d).sort((x,y)=>x.a-y.a)){const e=Math.max(p,r.a);if(e>p){if(L)tileWall(skin,L,p,e,d*box,()=>mezz,ceil-mezz,true,.86);else run(g,p,e,d*box,abs(mezz),d*box,abs(ceil),tile,k)}p=Math.max(p,r.b)}
+   if(p<b){if(L)tileWall(skin,L,p,b,d*box,()=>mezz,ceil-mezz,true,.86);else run(g,p,b,d*box,abs(mezz),d*box,abs(ceil),tile,k)}
    cross(g,s+d*far,-box,mezz-rail(s+d*far),box,ceil-rail(s+d*far),tile,.8);
    for(let q=a+3;q<b;q+=6)post(g,q,d*box*.5,ceil-rail(q)-.08,1.6,.06,.16,'#fffbe8')
   }
-  if(!island)for(const o of[-1,1])post(g,s+o*1.6,0,mezz-y,2.2,2.2,1.1,'#3f6f86');
+  if(!island){
+   // The cashier's booth, and fare gates across the hall on both sides of it.
+   const m=q=>mezz-rail(q);
+   for(const [h0,h1,w,col] of[[0,1.05,2.3,'#8e9396'],[1.05,2.05,2.2,'#a9c1c9'],[2.05,2.4,2.4,'#1f4e9c']])post(g,s,0,m(s)+h0,3.4*w/2.3,h1-h0,w*.75,col);
+   for(const d of[-1,1])for(let v=-box+.6;v<box-.4;v+=.95){const q=s+d*3.6;if(inner.some(i=>q>Math.min(i.a,i.b)-1&&q<Math.max(i.a,i.b)+1&&v>i.v0-.5&&v<i.v1+.5))continue;post(g,q,v,m(q),1.35,1,.22,'#c3c9cb');post(g,q,v,m(q)+1,1.25,.05,.18,'#2b3034')}
+  }
   for(const o of[-1,1])hang(c.grp,st,s+o*(far-3.5),0,mezz-y+2.2,turn(s),3.4);
   for(const r of pass){
    const out=r.g>0?r.v1:r.v0;
-   run(g,r.a,r.b,out,abs(mezz),out,abs(ceil),tile,k);
+   if(L)tileWall(skin,L,r.a,r.b,out,()=>mezz,ceil-mezz,true,.86);else run(g,r.a,r.b,out,abs(mezz),out,abs(ceil),tile,k);
    cross(g,r.d>0?r.a:r.b,r.v0,mezz-rail(r.a),r.v1,ceil-rail(r.a),tile,.8);
    // Beside the foot of the street stair.
    const q=st.stairs.find(q=>q.street&&q.d===r.d&&q.g===r.g),v=r.g>0?q.v0:q.v1;
@@ -409,16 +420,17 @@ const Metro=(()=>{
     const w=v+s0*.12;
     sweep(up,lo,hi,v,p=>top(p)-rail(p)-.3,v,p=>top(p)-rail(p)+.16,'#b9b6ab');sweep(up,lo,hi,w+s0*.06,p=>top(p)-rail(p)-.3,w+s0*.06,p=>top(p)-rail(p)+.16,'#b9b6ab');
     sweep(up,lo,hi,v,p=>top(p)-rail(p)+.16,w+s0*.06,p=>top(p)-rail(p)+.16,'#cbc8bd');
-    for(const z of[.6,1.12])sweep(up,lo,hi,w,p=>top(p)-rail(p)+z-.03,w,p=>top(p)-rail(p)+z+.03,'#2d5a46');
-    for(let i=0;i<=6;i++){const p=lerp(lo,hi,i/6);post(up,p,w,top(p)-rail(p)+.1,.05,1.05,.05,'#2d5a46')}
+    for(const z of[.6,1.12])sweep(up,lo,hi,w,p=>top(p)-rail(p)+z-.03,w,p=>top(p)-rail(p)+z+.03,railing);
+    for(let i=0;i<=6;i++){const p=lerp(lo,hi,i/6);post(up,p,w,top(p)-rail(p)+.1,.05,1.05,.05,railing)}
     wall(c,lo,hi,w,.1,Math.min(q.g0,q.g1)-.2,Math.max(q.g0,q.g1)+1.2,'subway rail')
    }
    const back=q.a-q.d*.12,h0=top(q.a)-rail(q.a);
-   cross(up,back,q.v0-.18,h0-.2,q.v1+.18,h0+.16,'#b9b6ab');cross(up,back,q.v0-.12,h0+1.09,q.v1+.12,h0+1.15,'#2d5a46');cross(up,back,q.v0-.12,h0+.57,q.v1+.12,h0+.63,'#2d5a46');
+   cross(up,back,q.v0-.18,h0-.2,q.v1+.18,h0+.16,'#b9b6ab');cross(up,back,q.v0-.12,h0+1.09,q.v1+.12,h0+1.15,railing);cross(up,back,q.v0-.12,h0+.57,q.v1+.12,h0+.63,railing);
    {const p=at(back,(q.v0+q.v1)/2),o=addCol(p[0],p[2],STAIR+.2,.1,turn(back),'subway rail');o.y0=q.g0-.2;o.y1=q.g0+1.2;c.col.push(o)}
-   for(const v of[q.v0-.12,q.v1+.12]){const p=q.b-q.d*.1;post(up,p,v,q.yb-rail(p),.1,2.7,.1,'#2d5a46')}
+   for(const v of[q.v0-.12,q.v1+.12]){const p=q.b-q.d*.1;post(up,p,v,q.yb-rail(p),.1,2.7,.1,railing)}
    hang(c.grp,st,q.b-q.d*.1,(q.v0+q.v1)/2,q.yb-rail(q.b)+2.6,turn(q.b),2.05)
   }
+  skin.add(c.grp);
   c.street=up.mesh(MAT.vc);c.grp.add(c.street)
  }
  const stairGround=(q,p)=>q.g0+(q.g1-q.g0)*clamp((p-q.a)/(q.b-q.a));
