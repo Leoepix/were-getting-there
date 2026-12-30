@@ -39,10 +39,26 @@ float nS(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); r
 { float pk = step(diffuseColor.g, diffuseColor.b) * step(.36, vBp.y), g = nS(vBp * vec3(700., 420., 700.)), m = nS(vBp * 34. + 3. * nS(vBp * 15.)); diffuseColor.rgb *= 1. + pk * ((g - .5) * .16 + (m - .5) * .2); }`); })(cloth.onBeforeCompile); cloth.customProgramCacheKey = () => 'shukun-cloth';
     return this.H = [['shukun', cloth], ['shukun_hair', hair], ['shukun_top', cloth], ['shukun_face', face]];
   },
+  /* the lock of hair in each hand, from under the hat to the fingers and on down. Made while he holds the pose, tied to head and hands, and shown only then */
+  hold(G, mat) {
+    const B = G.userData.B, P = [], N = [], C = [], I = [], X = [], Wt = [], V = (x, y, z) => new T3.Vector3(x, y, z), up = V(0, 1, 0), col = new T3.Color(); spaPose(G, 0, { base: .2, prim: 1, apart: .06 }); G.updateMatrixWorld(true); let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647 * 2 - 1, M = 16, F = 4;
+    for (const [e, s, b] of [['L', 1, 1], ['R', -1, 2]]) {
+      const h = V(...B['hand' + e].userData.at), f = V(...B['fore' + e].userData.at), d = h.clone().sub(f).normalize(), t = V(0, 0, 1); t.addScaledVector(d, -t.dot(d)).normalize(); const q = V().crossVectors(t, d); if (q.x * s > 0) q.negate(); const grip = B['hand' + e].localToWorld(d.clone().multiplyScalar(.093).addScaledVector(t, .031).addScaledVector(q, .064));
+      for (let i = 0; i < 64; i++) {
+        const a = [rnd(), rnd(), rnd(), rnd(), rnd()], top = B.head.localToWorld(V(s * (.074 + .006 * a[0]), .105 + .012 * a[1], .02 + .03 * a[2])), g = grip.clone().add(V(.006 * a[0], .006 * a[3], .006 * a[2])), end = g.clone().add(V(s * (.004 + .02 * a[1]), -.13 - .05 * a[4], .012 + .022 * a[3])), mid = top.clone().lerp(g, .5).add(V(-s * .012 + .008 * a[3], -.035 + .012 * a[4], .012 * a[1])), k0 = P.length / 3; col.set('#1a1210').lerp(new T3.Color('#4a372d'), Math.max(0, .1 + .35 * a[4]));
+        for (let j = 0; j < M; j++) {
+          const u = j / (M - 1) * 1.45, w = Math.min(1, u), p = u < 1 ? top.clone().multiplyScalar((1 - u) ** 2).addScaledVector(mid, 2 * u * (1 - u)).addScaledVector(g, u * u) : g.clone().lerp(end, (u - 1) / .45), v = (u < 1 ? g.clone().sub(top) : end.clone().sub(g)).normalize(), n = V().crossVectors(v, up).normalize(), m = V().crossVectors(n, v), r = .0021 * (u > 1 ? 1 - (u - 1) * 2 : 1); if (u > 1) p.x += .006 * Math.sin((u - 1) * 9 + a[0] * 3);
+          for (let l = 0; l < F; l++) { const y = l / F * 6.2832, o = n.clone().multiplyScalar(Math.cos(y)).addScaledVector(m, Math.sin(y)); P.push(p.x + o.x * r, p.y + o.y * r, p.z + o.z * r); N.push(o.x, o.y, o.z); C.push(col.r, col.g, col.b); X.push(0, b, 0, 0); Wt.push(1 - w, w, 0, 0); if (j < M - 1) { const x = k0 + j * F + l, z = k0 + j * F + (l + 1) % F; I.push(x, x + F, z, z, x + F, z + F); } }
+        }
+      }
+    }
+    const g = new T3.BufferGeometry(), at = (n, a, k) => g.setAttribute(n, new T3.Float32BufferAttribute(a, k)); at('position', P, 3); at('normal', N, 3); at('color', C, 3); at('glow', new Array(P.length / 3).fill(0), 1); g.setAttribute('skinIndex', new T3.Uint8BufferAttribute(X, 4)); at('skinWeight', Wt, 4); g.setIndex(I);
+    const m = new T3.SkinnedMesh(g, mat); G.add(m); m.bind(new T3.Skeleton([B.head, B.handL, B.handR]), new T3.Matrix4()); m.castShadow = true; m.frustumCulled = false; G.userData.hold = m;
+  },
   person(k) {
     const { joints } = this.m[k], his = k === 'shukun' ? this.his() : [[k, this.skin]], B = {}, L = this.bones.map((n, i) => { const b = new T3.Bone(); b.name = n; b.userData.at = joints[i]; B[n] = b; return b; });
     for (const n of this.bones) { const u = this.UP[n], a = B[n].userData.at, p = u ? B[u].userData.at : [0, 0, 0]; B[n].position.set(a[0] - p[0], a[1] - p[1], a[2] - p[2]); if (u) B[u].add(B[n]); }
-    const G = new T3.Group(); G.add(B.root); G.updateMatrixWorld(true); const S = new T3.Skeleton(L); for (const [n, mat] of his) { const m = new T3.SkinnedMesh(this.m[n].g, mat); G.add(m); m.bind(S, new T3.Matrix4()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; } G.userData.B = B; G.userData.y0 = B.root.position.y; return G;
+    const G = new T3.Group(); G.add(B.root); G.updateMatrixWorld(true); const S = new T3.Skeleton(L); for (const [n, mat] of his) { const m = new T3.SkinnedMesh(this.m[n].g, mat); G.add(m); m.bind(S, new T3.Matrix4()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; } G.userData.B = B; G.userData.y0 = B.root.position.y; if (k === 'shukun') this.hold(G, his[1][1]); return G;
   }
 };
 /* one pose function for both: st 0 to 1 walking, run 0 to 1, reach the needle arm going up, lean, slump, all blended by the caller */
@@ -53,7 +69,8 @@ function spaPose(G, t, o = {}) {
   const sw = (.45 + .25 * r) * w; set('legL', s * sw - .08 * r, 0, 0); set('legR', -s * sw - .08 * r, 0, 0); set('shinL', Math.max(0, -c) * (.6 + .5 * r) * w + sl * .5, 0, 0); set('shinR', Math.max(0, c) * (.6 + .5 * r) * w + sl * .5, 0, 0); set('footL', -s * .2 * w - sl * .3, 0, 0); set('footR', s * .2 * w - sl * .3, 0, 0);
   set('armL', -s * .5 * w * (1 - r) - r * 1.25 + br - (o.wave || 0) * .2, 0, -base * (1 - r * .7) + (o.wave || 0) * 1.55); set('foreL', -.25 - r * .35, 0, (o.wave || 0) * (1.35 + Math.sin(t * 7) * .32)); set('handL', -.1 - r * .3, 0, 0);
   set('armR', s * .4 * w * (1 - re) - r * .55 - re * 2.2 - br, 0, base * (1 - re * .6)); set('foreR', -.45 - r * .5 + re * .7, 0, 0); set('handR', -.15 - re * .5, 0, 0);
-  if (o.prim && !o.wave) { const k = o.prim, m = Math.sin(t * 1.1) * .05; for (const [e, s] of [['L', 1], ['R', -1]]) { set('arm' + e, -.3 * k + br, -s * .75 * k, -s * (base - .1 * k)); set('fore' + e, -.25 - (1.95 + m * s) * k, 0, -s * .1 * k); set('hand' + e, -.1 - .25 * k, 0, 0); } set('head', -.07 * k + (o.look || 0), (o.turn || 0), -.1 * k + Math.sin(t * .7) * .04); }
+  if (o.prim && !o.wave) { const k = o.prim, m = Math.sin(t * 1.1) * .025; for (const [e, s] of [['L', 1], ['R', -1]]) { set('arm' + e, -.3 * k + br, s * .06 * k, -s * (base - .1 * k)); set('fore' + e, -.25 - (1.95 + m * s) * k, -s * .55 * k, -s * .1 * k); set('hand' + e, -.1 + .1 * k, -s * 1.05 * k, 0); } set('head', -.07 * k + (o.look || 0), (o.turn || 0), -.1 * k + Math.sin(t * .7) * .04); }
+  if (G.userData.hold) G.userData.hold.visible = !o.wave && (o.prim || 0) > .8;
   if (o.apart) for (const [e, s] of [['L', 1], ['R', -1]]) { B['leg' + e].rotation.z = s * o.apart; B['foot' + e].rotation.z = -s * o.apart; B['leg' + e].rotation.y = s * o.apart * 2; } /* both hands up by the shoulders, in the hair */
   for (const e of ['padL', 'padR']) B[e].position.y = B[e].userData.at[1] - B.root.userData.at[1] + (e === 'padL' ? s : -s) * .016 * w; /* they lag behind the walk */
 }
