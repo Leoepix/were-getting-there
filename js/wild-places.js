@@ -144,7 +144,7 @@ const WildPlaces=(()=>{
   for(const [a,e] of [[0,i0],[i1,L]]){if(e-a<.7)continue;const f=Math.min(...[a,(a+e)/2,e].map(d=>ground(x0+u[0]*d,z0+u[1]*d)))-1.5;g.box(a,e,f,Math.min(high(b,a),high(b,e))-.2,-h-.25,h+.25,STONE,S.rubble,'u')}
   for(const [a,e,s] of [[i0-.6,i0+1.6,-1],[i1-1.6,i1+.6,1]]){
    const f=Math.min(ground(x0+u[0]*a,z0+u[1]*a),ground(x0+u[0]*e,z0+u[1]*e))-3;g.box(a,e,f,y-.26,-W-.3,W+.3,STONE,S.rubble,'u');
-   for(const o of [-1,1])for(let i=0;i<4;i++){const p=s<0?a-i*.9:e+i*.9,r=o*(W+.2+i*i*.16);const X=p-s*-.45;g.box(Math.min(p,p+s*.95),Math.max(p,p+s*.95),Math.min(ground(x0+u[0]*p-u[1]*r,z0+u[1]*p+u[0]*r),y)-2,Math.min(y+.95-.1*i,Math.max(ground(x0+u[0]*p-u[1]*r,z0+u[1]*p+u[0]*r)+1.1,y+.1)),r-.24,r+.24,STONE,S.rubble,'u')}
+   for(const o of [-1,1])for(let i=0;i<4;i++){const p=s<0?a-i*.9:e+i*.9,r=o*(W+.2+i*i*.16);const X=p-s*-.45;g.box(Math.min(p,p+s*.95),Math.max(p,p+s*.95),Math.min(ground(x0+u[0]*p-u[1]*r,z0+u[1]*p+u[0]*r),y)-2,high(b,clamp(p,0,L))+.95-.1*i,r-.24,r+.24,STONE,S.rubble,'u')}
   }
   g.world();sides(c,b,h,.12)
  }

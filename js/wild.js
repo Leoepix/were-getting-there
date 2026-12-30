@@ -34,6 +34,15 @@ const Wild=(()=>{
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const s of segs.trail.get(key(i+a,j+b))||[])if(!kinds||kinds.includes(s.k)){const q=s.p[s.i],e=Math.hypot(q[0]-x,q[1]-z);if(e<d){d=e;best=q}}
   return best
  }
+ /* A trunk that would stand in a trail steps back from it, so there is room to pass. */
+ function aside(x,z){
+  const i=Math.floor(x/128),j=Math.floor(z/128);let best=null;
+  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const s of segs.trail.get(key(i+a,j+b))||[]){
+   const p=s.p[s.i-1],q=s.p[s.i];if(Math.abs(q[0]-x)>7||Math.abs(q[1]-z)>7)continue;
+   const u=q[0]-p[0],v=q[1]-p[1],f=clamp(((x-p[0])*u+(z-p[1])*v)/(u*u+v*v||1)),dx=x-p[0]-u*f,dz=z-p[1]-v*f,d=Math.hypot(dx,dz)||.01,o=s.w/2+1.25-d;if(o>0&&(!best||o>best[0]))best=[o,dx/d,dz/d]
+  }
+  return best?[x+best[1]*best[0],z+best[2]*best[0]]:[x,z]
+ }
  /* Level water: the lowest ground within a few metres, so a bank stays dry. */
  function level(x,z,r=5){let y=1e9;for(const [a,b] of [[0,0],[r,0],[-r,0],[0,r],[0,-r]])y=Math.min(y,ground(x+a,z+b));return y+.07}
 
@@ -257,10 +266,10 @@ float leaf=step(mix(.975,.55,brown),l)*step(r,.42)*(1.-smoothstep(12.,45.,d));di
  /* ---------- trees ---------- */
  const SPECIES=[['tulip',.27,23,31],['oak',.31,17,26],['maple',.2,14,22],['hemlock',.12,13,21],['maple',.1,6,9]];
  function grow(i,j){
-  const m=D.tiles[key(i,j)],trees=[],cols=[],bad=typeof SuburbTrees!=='undefined'?SuburbTrees.blocked(i,j,true):()=>false;
+  const X=i*128,Z=j*128,m=D.tiles[key(i,j)],trees=[],cols=[],bad=typeof SuburbTrees!=='undefined'?SuburbTrees.blocked(i,j,true):()=>false;
   for(let b=0;b<16;b++)for(let a=0;a<16;a++){
-   const x0=i*128+a*8,z0=j*128+b*8,x=x0+.6+6.8*rnd(x0,z0,1),z=z0+.6+6.8*rnd(x0,z0,2),bit=(x,z)=>m[0][Math.floor((z-j*128)/4)]>>>Math.floor((x-i*128)/4)&1;
-   if(rnd(x0,z0,3)<.97&&bit(x,z)&&!bad(x,z)){
+   const x0=i*128+a*8,z0=j*128+b*8,[x,z]=aside(x0+.6+6.8*rnd(x0,z0,1),z0+.6+6.8*rnd(x0,z0,2)),bit=(x,z)=>m[0][Math.floor((z-j*128)/4)]>>>Math.floor((x-i*128)/4)&1;
+   if(rnd(x0,z0,3)<.97&&x>=X&&x<X+128&&z>=Z&&z<Z+128&&bit(x,z)&&!bad(x,z)&&!WildPlaces.over(x,z,1.3)){
     const wet=m[2][Math.floor(b/4)*4+Math.floor(a/4)];let r=rnd(x0,z0,4),s=SPECIES[0];
     if(wet<22&&r<.4)s=['plane',0,19,28];else{if(wet<22)r=(r-.4)/.6;for(s of SPECIES){if(r<s[1])break;r-=s[1]}}
     const seen=parseInt(m[3][b*17+a],36)*1.5;if(seen<11&&s[0]!=='hemlock')s=SPECIES[4];
@@ -284,10 +293,16 @@ float leaf=step(mix(.975,.55,brown),l)*step(r,.42)*(1.-smoothstep(12.,45.,d));di
    c.set(['#55803a','#4b7636','#648a3c','#3f6c35'][rnd(x,z,72)*4|0]).multiplyScalar(low?.35:.78+.25*rnd(x,z,73));
    id.set(k,pos.length/3);pos.push(x+(low?0:(rnd(x,z,74)-.5)*3*(a%16&&b%16?1:0)),y,z+(low?0:(rnd(x,z,75)-.5)*3*(a%16&&b%16?1:0)));colr.push(c.r,c.g,c.b);return id.get(k)
   }
+  // the wood's edge swells out half way down, as a row of crowns does, and is dark beneath
+  function belly(a,b,da,db){
+   const k=a+b*20+2000+(da+1)*1000+(db+1)*4000;if(id.has(k))return id.get(k);
+   const t=vert(a,b)*3,m=vert(a,b,1)*3,x=i*128+a*8,z=j*128+b*8,o=1.2+3.2*rnd(x,z,76),f=.42+.25*rnd(x,z,77);id.set(k,pos.length/3);
+   pos.push(pos[t]+da*o,lerp(pos[m+1],pos[t+1],f),pos[t+2]+db*o);const l=.62+.25*rnd(x,z,78);colr.push(colr[t]*l,colr[t+1]*l,colr[t+2]*l);return id.get(k)
+  }
   const full=(a,b)=>roof(i,j,a,b)&&roof(i,j,a+1,b)&&roof(i,j,a,b+1)&&roof(i,j,a+1,b+1);
   for(let b=0;b<16;b++)for(let a=0;a<16;a++){
    if(!full(a,b))continue;const p=vert(a,b),q=vert(a+1,b),r=vert(a,b+1),s=vert(a+1,b+1);idx.push(p,r,q,q,r,s);
-   for(const [da,db,A,B] of [[-1,0,[a,b],[a,b+1]],[1,0,[a+1,b+1],[a+1,b]],[0,-1,[a+1,b],[a,b]],[0,1,[a,b+1],[a+1,b+1]]])if(!full(a+da,b+db)){const u=vert(...A),v=vert(...B),m=vert(...A,1),n=vert(...B,1);idx.push(u,m,v,v,m,n)}
+   for(const [da,db,A,B] of [[-1,0,[a,b],[a,b+1]],[1,0,[a+1,b+1],[a+1,b]],[0,-1,[a+1,b],[a,b]],[0,1,[a,b+1],[a+1,b+1]]])if(!full(a+da,b+db)){const u=vert(...A),v=vert(...B),e=belly(...A,da,db),f=belly(...B,da,db),m=vert(...A,1),n=vert(...B,1);idx.push(u,e,v,v,e,f,e,m,f,f,m,n)}
   }
   if(!idx.length)return null;
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(colr,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
