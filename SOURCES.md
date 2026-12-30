@@ -128,6 +128,9 @@ The map pages use City of Philadelphia public GIS records. See the [city open da
 - Existing raw/roads-major.json and raw/tags.json contain © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) data under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Transport pages and atlas overlays incorporate those alignments, structure tags, lane counts and tunnel indications. Structures and markings are interpreted for gameplay.
 - Class 17 deck controls use the previously sampled NOAA Philadelphia LiDAR tiles. Most heights away from the observed corridors use the 4 m terrain grid and estimated grade profiles.
 
+- Bridge and approach heights: [NOAA 2022 Philadelphia LiDAR point cloud](https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/entwine/geoid18/9848/ept.json), the survey behind the terrain grid (raw/rebuild/survey.py).
+- Land past the city limit: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), zoom 13, from USGS 3DEP. Water, parks and roads there are © OpenStreetMap contributors, ODbL (raw/rebuild/outer.py).
+
 ### District pilot property data
 
 [Philadelphia OPA Property Assessments](https://data.phila.gov/visualizations/property-assessments/) supplies the building and category descriptions and property zoning codes. The overlays summarize matched footprints, not regulatory district boundaries or verified tenant locations. The local import uses only coordinates, descriptions and zoning. Export CSV from the city's CARTO SQL endpoint using this query, then run `python /path/to/raw/rebuild/uses.py uses.csv` from the footprint snapshot directory.

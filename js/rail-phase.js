@@ -103,7 +103,7 @@ const RailPhase=(()=>{
  // stops before the edge of the margin, so adjacent tiles agree exactly.
  function build(t,D){
   if(!D.transit?.track?.length&&!D.rail?.length)return;
-  const g=new GB(),nodes=new Map(),spans=[],fallback=[],x0=t.i*128,z0=t.j*128;
+  const g=new GB(),nodes=new Map(),spans=[],fallback=[],trams=[],x0=t.i*128,z0=t.j*128;
   function node(p,mode,name){
    const [x,h,z]=p,id=mode+':'+x+':'+z+':'+h;
    let n=nodes.get(id);
@@ -135,6 +135,7 @@ const RailPhase=(()=>{
     const u=node(a,mode,name),v=node(b,mode,name);
     u.edges.push([v,len]);v.edges.push([u,len]);
     if(i===t.i&&j===t.j)spans.push([u,v,mode,bridge,s,name]);
+    if(mode==='tram')trams.push([a,b]);
     if(mode!=='tram'&&a[0]>=x0-20&&a[0]<x0+148&&a[2]>=z0-20&&a[2]<z0+148)fallback.push([a,b])
    }
   }
@@ -238,7 +239,16 @@ const RailPhase=(()=>{
      if(h<.15||fallback.some(([p,q])=>dist2(u,v,p,q)<81)||
         D.transit?.buried?.some(([p,q])=>dist2(u,v,p,q)<144))continue;
      const p=point(j/n),q=point((j+1)/n);
-     if(Math.abs(p[1]-q[1])<len/n*.1)draw(p,q,'rail',false,j*len/n)
+     if(Math.abs(p[1]-q[1])>=len/n*.1)continue;
+     // The City layer also holds 130 km of trolley track laid in streets.
+     // Those rails sit flush in the paving, without ties or ballast.
+     const paved=(D.s||[]).some(([,way])=>way.some((c,i)=>{
+      if(!i)return false;
+      const e=way[i-1],dd=dist2(u,v,e,c),ex=c[0]-e[0],ez=c[1]-e[1];
+      return dd<20||dd<49&&Math.abs(ex*dx+ez*dz)>.94*Math.hypot(ex,ez)*len
+     }));
+     if(paved&&trams.some(([p,q])=>dist2(u,v,p,q)<9))continue;
+     draw(p,q,paved?'tram':'rail',false,j*len/n)
     }
    }
   }

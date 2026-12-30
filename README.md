@@ -32,7 +32,7 @@ Use **WASD** to move, **Shift** to sprint, and drag to look. Press **F** for fre
 | Phase | Status and next milestone |
 | --- | --- |
 | 1. Geographic foundation | In place. Stream terrain, water, real footprints and the street network across the city. |
-| 2. Transportation | Playable baseline. Continue checking interchanges and bridge seams. Resolve rail and building overlap at 30th Street by modeling the lower station and yard. |
+| 2. Transportation | Playable baseline. Bridges and ramps follow surveyed heights. Continue checking bridge seams, and fit rail bridges to the same survey. Resolve rail and building overlap at 30th Street by modeling the lower station and yard. |
 | 3. Architecture | Four district pilots underway. Compare rendered blocks with source footprints, verify commercial corridors and building ages, add landmark overrides, then expand neighborhood coverage. |
 | 4. Landscape | Add optimized Blender trees and parks. Defer grass until performance is measured. |
 | 5. Street detail | Add signals, signs, lighting, street furniture and pedestrian detail. |
@@ -42,6 +42,6 @@ Use **WASD** to move, **Shift** to sprint, and drag to look. Press **F** for fre
 
 ## Verification and references
 
-With the local server running and Playwright plus Chrome available, run `node raw/rig/station-link.cjs` for the southern I-76 joins, `node raw/rig/corridor.cjs` for the Vine Street crossings and `node raw/rig/districts.cjs` for pilot footprint counts and map controls. Review the screenshots too. Successful walking tests cannot rule out visual gaps.
+With the local server running and Playwright plus Chrome available, run `node raw/rig/station-link.cjs` for the southern I-76 joins, `node raw/rig/corridor.cjs` for the Vine Street crossings, `node raw/rig/ramps.cjs` for ramps and bridge approaches citywide and `node raw/rig/districts.cjs` for pilot footprint counts and map controls. Review the screenshots too. Successful walking tests cannot rule out visual gaps.
 
 See the [map build guide](docs/rebuild.md), [data sources](SOURCES.md) and [original game overview](README-original-game.md). Keep development isolated on this branch until integration is explicitly approved.

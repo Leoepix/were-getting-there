@@ -11,6 +11,26 @@ The compiler supplies width, elevation and accumulated distance in metres. Line 
 - The underside is modeled separately from the driving surface. Clear spans receive longitudinal girders. Piers are inferred at intervals in open water, with exclusions for rail and road corridors and the Franklin alignment. No land pier is added without a verified clear site.
 - The page index contains bridge-only ends where roads return to terrain. A bare end is a review location, not proof of a broken route. The floor query does not establish legal vehicle directions, usable ramp merges or signal behavior.
 
+## Surveyed heights and approaches
+
+`transport.py` estimates a deck from the ground at its two ends. That left long bridges up to 37 m low, and about 150 decks stopped in the air because the 4 m terrain falls away before the abutment. Three later passes replace those estimates. Run them in this order from raw/rebuild, after joins.py and banks.py, with a scratch directory outside the repo:
+
+    python "$R/outer.py" SCRATCH      # land, rivers and roads past the city limit
+    python "$R/survey.py" SCRATCH     # NOAA 2022 point cloud along every bridge and approach, about 1.3 GB cached
+    python "$R/grade.py" SCRATCH      # fits the profiles, writes map/transit, map/outer.bin and the terrain pages
+
+outer.py and grade.py edit the generated pages in place. Start again from freshly compiled pages when a source changes. outer.py keeps the first water.bin it sees as SCRATCH/water0.bin, so clear that file then too.
+
+- grade.py fits one smooth curve through each bridge and 320 m of the roads that continue from it. Class 17 is the deck, class 2 the road on the ground. The long river spans have neither, so their unclassified returns are used. A lower deck shows the deck above it, and those points lose their weight.
+- An approach that stands above the terrain is a `fill` record (eighth field): the deck ribbon with walls to the ground. `span` marks a bridge continued past the city limit. Reruns replace both.
+- Terrain that pokes through a road by less than 4 m is cut down to it. Tiles of the Vine Street cut, the I-76 interchange and 30th Street keep their fitted geometry.
+- Piers on land are placed clear of streets, tracks and buildings. Their positions are inferred.
+- The survey caught I-95 under reconstruction near Cottman Avenue. The profile there is smoothed through the works.
+
+[Outer](../js/outer.js) draws the land past the limit from USGS elevation and OpenStreetMap water, parks and roads. It is scenery without buildings. Players stop at the limit.
+
+Run `node raw/rig/ramps.cjs 7` with the server up to walk a sample of the joints both ways.
+
 ## Verification
 
 The snapshot after the endpoint height pass contained 18,337 road bridge segments. The isolated JS check used the compiled records, a geometry recorder, the map's ground grid for support placement, and the real HighwayPhase floor lookup. For every segment it sampled 10%, 50% and 90% of length, each at the centerline and 72% of the half-width on either side. All 165,033 queries found contact. The largest difference from the linearly interpolated centerline height plus paving depth was 4.0 cm.

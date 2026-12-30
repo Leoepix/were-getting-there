@@ -62,19 +62,23 @@ const HighwayPhase=(()=>{
   const p=seg[i],sign=i?1:-1,q=seg[1-i],length=run(seg);
   const x=sign*(p[0]-q[0])/length,z=sign*(p[2]-q[2])/length;
   const joints=nodes.get(p.join());
-  if(joints?.length!==2)return [-z,x];
+  // Marked loose where the two edges cannot meet: build() closes those.
+  const loose=()=>Object.assign([-z,x],{loose:joints?.length>1});
+  if(joints?.length!==2)return loose();
   const [next,end]=joints.find(([piece])=>piece!==seg)||[];
-  if(!next||next[2]!==seg[2])return [-z,x];
+  if(!next)return loose();
+  // Lane counts change at a joint too. One bisector closes the wedge.
+  const width=Math.max(seg[2],next[2]);
   const r=next[1-end],L=run(next);
-  if(L<.03)return [-z,x];
+  if(L<.03)return loose();
   const u=sign*(r[0]-p[0])/L,v=sign*(r[2]-p[2])/L;
   const dot=x*u+z*v;
-  if(dot<.25)return [-z,x];
+  if(dot<.25)return loose();
   const half=Math.atan2(x*v-z*u,dot)/2;
-  const reach=Math.min(1/Math.cos(half),.85*Math.min(length,L)/(seg[2]*Math.abs(Math.sin(half))||1e-10));
+  const reach=Math.min(1/Math.cos(half),.85*Math.min(length,L)/(width*Math.abs(Math.sin(half))||1e-10));
   // Clamp both meetings to the same reduced bisector instead of clipping
   // one segment on its own. Ignore speck-sized kinks from cm rounding.
-  if(reach<.8)return [-z,x];
+  if(reach<.8)return loose();
   const c=Math.cos(half)*reach,d=Math.sin(half)*reach;
   return [-z*c-x*d,x*c-z*d]
  }
@@ -100,7 +104,8 @@ const HighwayPhase=(()=>{
    const det=u*t-v*w;
    if(Math.abs(det)<1e-9)continue;
    const r=(dx*t-dz*w)/det,s=(dz*u-dx*v)/det;
-   if(r< -1e-6||s< -1e-6||r+s>1.000001)continue;
+   // Coordinates are stored as floats, so allow a hair at a shared edge.
+   if(r< -.003||s< -.003||r+s>1.003)continue;
    const h=a[1]+r*(b[1]-a[1])+s*(c[1]-a[1]),d=Math.abs(h-y);
    if(d<cost){result=h;cost=d}
   }
@@ -132,7 +137,8 @@ const HighwayPhase=(()=>{
  // corridors free, and skip parallel bridges' piers near the Franklin.
  function clearWater(x,y,z){
   const D=Survey.at(x,z);
-  if(!D?.water?.some(poly=>inside(x,z,poly[0])&&!poly.slice(1).some(r=>inside(x,z,r))))return false;
+  if(!D)return Outer.wet(x,z);
+  if(!D.water?.some(poly=>inside(x,z,poly[0])&&!poly.slice(1).some(r=>inside(x,z,r))))return false;
   if(x>1300&&x<2550&&Math.abs(z-East.center(x))<35)return false;
   if(D.rail.some(([p])=>tooClose(x,z,p,5)))return false;
   if(D.s.some(([cls,p])=>cls!==1&&tooClose(x,z,p,9)))return false;
@@ -143,6 +149,27 @@ const HighwayPhase=(()=>{
    for(const lines of [meta.track,meta.main,meta.way])for(const [a,b,w] of lines||[]){
     if(lines===meta.way&&Math.min(a[1],b[1])>y-1)continue;
     if(tooClose(x,z,[[a[0],a[2]],[b[0],b[2]]],Math.max(4,w*.5+2)))return false
+   }
+  }
+  return true
+ }
+ // The survey shows these spans in the air, so they stand on something.
+ // Take a spot only where no street, track, building or lower deck is hit.
+ function clearLand(x,y,z,w){
+  const D=Survey.at(x,z);
+  if(!D||D.water?.some(poly=>inside(x,z,poly[0])))return false;
+  if(x>1300&&x<2550&&Math.abs(z-East.center(x))<35)return false;
+  const r=w*.41+1;
+  if(D.rail.some(([p])=>tooClose(x,z,p,r+3)))return false;
+  if(D.s.some(([cls,p])=>cls!==1&&tooClose(x,z,p,r+7)))return false;
+  if(D.b.some(([,rings])=>rings[0]&&(inside(x,z,rings[0])||tooClose(x,z,rings[0],r))))return false;
+  const i=Math.floor(x/128),j=Math.floor(z/128);
+  for(let u=i-1;u<=i+1;u++)for(let v=j-1;v<=j+1;v++){
+   const meta=tile(u,v)?.transit;
+   if(!meta)continue;
+   for(const lines of [meta.track,meta.main,meta.way])for(const [a,b,k] of lines||[]){
+    if(lines===meta.way&&Math.min(a[1],b[1])>y-1)continue;
+    if(tooClose(x,z,[[a[0],a[2]],[b[0],b[2]]],r+(k||4)*.5+.5))return false
    }
   }
   return true
@@ -197,7 +224,7 @@ const HighwayPhase=(()=>{
   }
  }
  function build(t,D){
-  const local=(i,j,source=tile(i,j)?.transit?.way||[])=>typeof Interchange==='undefined'?source:Interchange.ways(i,j,source);
+  const local=(i,j,source=tile(i,j)?.transit?.way||Outer.ways(i,j))=>typeof Interchange==='undefined'?source:Interchange.ways(i,j,source);
   const ways=local(t.i,t.j,D.transit?.way||[]);
   if(!ways?.length)return;
   const nodes=new Map(),g=new GB(),nearby=[];
@@ -216,22 +243,36 @@ const HighwayPhase=(()=>{
    const dx=b[0]-a[0],dz=b[2]-a[2],edge=w/2;
    const normalAt=i=>seg.cityId?Interchange.section(seg,seg[i],normal(seg,i,nodes)):normal(seg,i,nodes);
    const A=normalAt(0),B=normalAt(1);
-   if(!seg.cityId){approach(t,g,seg,0,nodes,A);approach(t,g,seg,1,nodes,B)}
+   if(!seg.cityId&&seg[7]!=='fill'){approach(t,g,seg,0,nodes,A);approach(t,g,seg,1,nodes,B)}
    const pt=(f,o,h)=>[a[0]+dx*f+lerp(A[0],B[0],f)*o,lerp(a[1],b[1],f)+h,a[2]+dz*f+lerp(A[1],B[1],f)*o];
    const strip=(u,v,h,col,l=0,r=1)=>g.quad(pt(l,u,h),pt(l,v,h),pt(r,v,h),pt(r,u,h),col);
    const face=(o,h,H,col)=>g.quad(pt(0,o,h),pt(0,o,H),pt(1,o,H),pt(1,o,h),col);
    const deck=[pt(0,-edge,.075),pt(0,edge,.075),pt(1,edge,.075),pt(1,-edge,.075)];
    g.quad(...deck,asphalt);register(t,deck);
+   // Three roads cannot share one bisector, nor can a sharp turn.
+   // Close the middle of the joint.
+   for(const [p,t0,N] of [[a,0,A],[b,1,B]])if(!seg.cityId&&N.loose){
+    const c=[-1,1].map(i=>[-1,1].map(j=>{const k=1.3/len;return [p[0]+dx*k*i-dz*k*i*j,lerp(a[1],b[1],t0+k*i)+.07,p[2]+dz*k*i+dx*k*i*j]}));
+    const cap=[c[0][0],c[0][1],c[1][0],c[1][1]];g.quad(...cap,asphalt);register(t,cap)
+   }
    markings(w,s,len,mode,(o,width,color,l,r)=>{
     if(seg.cityId&&Math.abs(o)>edge-.7&&crossesLane(seg,pt,o,nearby))return;
     strip(o-width/2,o+width/2,.099,color,l,r)
    });
+   // A fill is a road on an embankment (raw/rebuild/grade.py). Its walls
+   // reach the ground, so no gap shows where the terrain falls away.
+   const fill=seg[7]==='fill';
+   if(fill)for(const side of [-1,1]){
+    const o=side*edge,foot=f=>{const p=pt(f,o,.075);p[1]=Math.min(p[1],Rebuild.surface(p[0],p[2])-.25);return p};
+    const l=foot(0),r=foot(1);
+    if(pt(0,o,.075)[1]-l[1]>.3||pt(1,o,.075)[1]-r[1]>.3)g.quad(l,pt(0,o,.075),pt(1,o,.075),r,'#a5a299')
+   }
    const clearance=Math.min(a[1]-Rebuild.surface(a[0],a[2]),b[1]-Rebuild.surface(b[0],b[2]));
    if(clearance<.15)continue;
-   strip(-edge,edge,-.51,'#797a76');
+   if(!fill)strip(-edge,edge,-.51,'#797a76');
    for(const side of [-1,1]){
     const o=side*edge;
-    face(o,-.51,.075,'#969790');
+    if(!fill)face(o,-.51,.075,'#969790');
     if(clearance<2.5||crossesLane(seg,pt,o,nearby))continue;
     const inward=o-side*.25;
     face(o,.075,.91,'#aaa99f');face(inward,.075,.91,'#b6b4a8');
@@ -240,7 +281,7 @@ const HighwayPhase=(()=>{
     const wall=addCol((p[0]+q[0])/2,(p[2]+q[2])/2,Math.hypot(q[0]-p[0],q[2]-p[2])/2,.125,Math.atan2(p[2]-q[2],q[0]-p[0]),'barrier');
     wall.y0=Math.min(a[1],b[1]);wall.y1=Math.max(a[1],b[1])+.91;t.colO.push(wall)
    }
-   if(clearance<6.5)continue;
+   if(fill||clearance<4)continue;
    for(const side of [-1,1]){
     const u=side*edge*.63;
     face(u,-1,-.51,'#575f63');strip(u-.15,u+.15,-1,'#4d5459')
@@ -248,7 +289,7 @@ const HighwayPhase=(()=>{
    const along=Math.ceil((s-18)/38)*38+18-s;
    if(along<0||along>=len)continue;
    const [x,y,z]=pt(along/len,0,0);
-   if(!clearWater(x,y,z))continue;
+   if(!clearWater(x,y,z)&&!clearLand(x,y,z,w))continue;
    const ground=Rebuild.surface(x,z)-1.5,ry=Math.atan2(-dz,dx);
    g.box(x,y-1.3,z,2.1,.8,w*.82,'#969289',{ry});
    g.bx(x,ground,z,1.7,y-1.6-ground,w*.36,'#aaa595',{ry});
