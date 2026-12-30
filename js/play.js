@@ -129,14 +129,14 @@ const Hail = {
     const T = h.T; if (typeof StreetLights!=='undefined' && Math.abs(by)>0 && StreetLights.stop(T,by)) { T.v=0; return; } if (typeof RightOfWay!=='undefined' && RightOfWay.bus(T,by)) { T.held = (T.held || 0) + dt; if (T.held < 12) { T.v = 0; return; } } if (busAdvance(T, by)) { T.held = 0; return; } const q = T.by; if(q.player)return; T.held = (T.held || 0) + dt; if (T.held < 1.5) return;
     if (h.ph === 'in' && !q.bus && !q.car && Math.abs(h.s - T.s) < 3) { h.s = T.s; return; } if (T.held < 3) return;
     if (q.car) {
-      /* A car in the way makes room: one that faces the bus or stands across it backs up, one ahead of it drives on when it can. Only after that does the bus ease past it. */
-      const c = q.car; if (c.v < .4 && !c.heldBy && !c.hold) { const a = (T.car.root.rotation?.y || 0) + Math.PI; if (Math.cos((c.a || 0) - a) < .6 && !(c.back > 0) && !c.backed) { c.back = 1.8; c.backed = 1; } else if (T.held > (Math.cos((c.a || 0) - a) < .6 ? 6 : 16)) { c.ghost = 4; c.backed = 0; } }
+      /* A car in the way makes room: one that faces the bus or stands across it backs up, one ahead of it drives on when it can. Only after that does the bus ease past it, in a room; on your own it waits for its lasers (bus-force.js). */
+      const c = q.car; if (c.v < .4 && !c.heldBy && !c.hold) { const a = (T.car.root.rotation?.y || 0) + Math.PI; if (Math.cos((c.a || 0) - a) < .6 && !(c.back > 0) && !c.backed) { c.back = 1.8; c.backed = 1; } else if (typeof Net !== 'undefined' && Net.id && T.held > (Math.cos((c.a || 0) - a) < .6 ? 6 : 16)) { c.ghost = 4; c.backed = 0; } }
     } else if (!q.bus) T.sure = 1; else if (q.bus.held > 3 && q.bus.by?.bus === T) {
       // Only one service yields. Never grant permission to drive through a bus.
       this.back(h);
       return;
     }
-    const p = T.car.root.position; if (T.held > (inView(p.x, p.z) ? 40 : 20)) this.back(h);
+    const p = T.car.root.position; if ((!q.car || Net.id) && T.held > (inView(p.x, p.z) ? 40 : 20)) this.back(h);
   },
   /* It leaves early enough to arrive on time. The one the route guide sends you to never takes more than a minute. */
   due(st, d) { const t = Schedule.due(st, d) * (Game.save.items.key ? .5 : 1); return Math.max(1, Math.min(t, this.led({ l: st.line, d }) ? 60 : 1e9) - 24); },

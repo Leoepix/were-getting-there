@@ -326,23 +326,30 @@ const RightOfWay = {
       const dx = o.x - p.x, dz = o.z - p.z, u = dx * fx + dz * fz - L;
       return u > -1 && u < 24 && Math.abs(dx * fz - dz * fx) < w ? u - room : Infinity;
     };
-    let gap = Infinity;
+    let gap = Infinity; T.front = null;
     Around.visit(p.x + fx * (L + 9), p.z + fz * (L + 9), 13, c => {
-      if (c.f > .3 && !(c.ghost > 0) && Math.cos(c.a - a) > .5) gap = Math.min(gap, look(c, 2.1, 3.6 + c.L6) + c.v * c.v / 8);
+      if (c.f > .3 && !(c.ghost > 0) && Math.cos(c.a - a) > .5) { const g = look(c, 2.1, 3.6 + c.L6) + c.v * c.v / 8; if (g < gap) { gap = g; T.front = c; } }
     });
-    for (const q of Around.crossing) gap = Math.min(gap, look(q, 1.9, 1.5));
+    /* The driver brakes for whoever is on the road, but not for long: after two seconds the bus goes. */
+    let foot = Infinity;
+    for (const q of Around.crossing) foot = Math.min(foot, look(q, 1.9, 1.5));
+    const now = U.time.value;
+    if (foot > 1.5) T.footAt = 0; else T.footAt ||= now;
+    if (!T.footAt || now - T.footAt < 2) gap = Math.min(gap, foot);
     if (gap === Infinity) return false;
     T.v = Math.min(T.v, Math.sqrt(Math.max(0, 7 * gap)));
     return gap <= .2;
   },
   /* May someone step off the kerb to cross a road w wide whose traffic runs along qa? */
-  walk(x, z, y, qa, w, waited) {
-    const J = StreetLights.at(x, z, 13), need = 2 * w / 1.5 + 1;
+  walk(x, z, y, qa, w, waited, need = 2 * w / 1.5 + 1) {
+    const J = StreetLights.at(x, z, 13);
     if (J) {
-      if (StreetLights.state(qa, U.time.value, J) !== 2 || StreetLights.left(qa, U.time.value, J) < Math.min(need, 11)) return false;
+      if (StreetLights.state(qa, U.time.value, J) !== 2 || StreetLights.left(qa, U.time.value, J) < Math.min(need, 14)) return false;
     }
-    const fx = Math.sin(qa), fz = Math.cos(qa), reach = J ? 7 : 15;
+    const fx = Math.sin(qa), fz = Math.cos(qa), reach = 15;
     const coming = (p, a, v, L) => {
+      // A car still behind the line of this red light is going to stop.
+      if (J && p.nx && p.nx.n.J === J && p.line > -.4 && !p.box) return false;
       if (Math.abs(p.y - y) > 2.6) return false;
       const dx = x - p.x, dz = z - p.z;
       if (Math.abs(dx * fz - dz * fx) > w + 1.5 || Math.abs(Math.cos(a - qa)) < .5) return false;

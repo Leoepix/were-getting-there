@@ -234,11 +234,11 @@ const StreetLights={
     this.next=.2;
     if(!this.poles){
       const g=new GB();
-      g.box(0,2.4,0,.12,4.8,.12,'#52575b');g.box(0,4.9,0,.55,1.36,.37,'#202427'); // clear of the street sign
+      g.box(0,2.4,0,.12,4.8,.12,'#52575b');g.box(0,5,0,.55,1.62,.37,'#202427'); // clear of the street sign
       // A hood over each lens, and the two dark ones showing.
-      for(const [y,c] of [[5.25,'#4a1713'],[4.9,'#4a3a10'],[4.55,'#12402a']]){g.box(0,y+.2,-.26,.46,.05,.2,'#202427');g.box(0,y,-.19,.32,.3,.02,c);}
+      for(const [y,c] of [[5.5,'#4a1713'],[5,'#4a3a10'],[4.5,'#12402a']]){g.box(0,y+.215,-.27,.42,.04,.2,'#202427');g.box(0,y,-.19,.32,.3,.02,c);}
       this.poles=new T3.InstancedMesh(g.geo(),MAT.vc,200);
-      this.lamps=new T3.InstancedMesh(new T3.SphereGeometry(.2,10,8),new T3.MeshBasicMaterial(),200);
+      this.lamps=new T3.InstancedMesh(new T3.SphereGeometry(.18,14,10).scale(1,1,.5),new T3.MeshBasicMaterial(),200);
       this.lamps.frustumCulled=this.poles.frustumCulled=false;
       W.city.add(this.poles,this.lamps);
     }
@@ -250,7 +250,7 @@ const StreetLights={
         const s=this.state(h.yaw,U.time.value,J);
         // The lamp faces the traffic that has to obey it.
         this.poles.setMatrixAt(n,m.makeRotationY(h.yaw).setPosition(h.x,h.y,h.z));
-        this.lamps.setMatrixAt(n,m.setPosition(h.x-Math.sin(h.yaw)*.19,h.y+[4.55,4.9,5.25][s],h.z-Math.cos(h.yaw)*.19));
+        this.lamps.setMatrixAt(n,m.setPosition(h.x-Math.sin(h.yaw)*.19,h.y+[4.5,5,5.5][s],h.z-Math.cos(h.yaw)*.19));
         this.lamps.setColorAt(n++,color.setHex([0x36ff89,0xffd000,0xff2418][s]));
       }
     },85);
@@ -279,6 +279,7 @@ function streetBusAt(x,z,y,pad,exclude){
   };
   if(Game.mode==='train' && test(Game.T))return true;
   for(const h of Hail.a)if(test(h.T))return true;
+  if(typeof BusForce!=='undefined')for(const R of BusForce.runs)if(test(R.T))return true;
   return false;
 }
 function walkerBlocked(x,z,y,exclude){
@@ -325,7 +326,7 @@ const Transfers={
     const p=look!==undefined&&Peds.a.find(p=>p.v===look&&free(p))||Peds.a.find(free);
     if(!p)return;
     Object.assign(p,{r:side.r,s:side.s,sd:side.sd,o:side.o,x:start.x,z:start.z,y:start.y??terr(start.x,start.z),a:0,age:0,
-      spawnId:(p.spawnId||0)+1,joining:false,cross:null,bl:0,d:Math.random()<.5?-1:1,sp:rnd(1.15,1.7),
+      spawnId:(p.spawnId||0)+1,joining:false,cross:null,go:0,bl:0,d:Math.random()<.5?-1:1,sp:rnd(1.15,1.7),
       hp:undefined,f:1,st:0,fl:0,ck:0,xg:0,gv:0,out:0,trip,alighted:trip.end==='join'});
     return p;
   },

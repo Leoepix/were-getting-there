@@ -77,13 +77,14 @@ const Takeovers = (() => {
     people.forEach((p,i)=>buckets[i%8].push(p));
     const crowd=[];
     for(let k=0;k<8;k++){
-      const w=whois({seed:5521+k*127,plain:1,body:k%3===0?'f':'m'});
+      // The looks of the people on the street, so they can walk off as themselves.
+      const w=typeof Peds!=='undefined'&&Peds.w?.[k]||whois({seed:5521+k*127,plain:1,body:k%3===0?'f':'m'});
       const lods=[0,1].map(lod=>{
         const g=fuse(personParts(w,lod),{limb:1,shared:false});posed(g,k%3===0?'cheer':k%3===1?'wave':'stand');g.deleteAttribute('limb');
         const m=new T3.InstancedMesh(g,MAT.soft,buckets[k].length);m.frustumCulled=false;m.castShadow=false;
         e.root.add(m);return m;
       });
-      crowd.push({lods,people:buckets[k],height:w.h||1});
+      crowd.push({lods,people:buckets[k],height:w.h||1,look:w,v:k,key:k});
     }
     return crowd;
   }
@@ -144,9 +145,10 @@ const Takeovers = (() => {
   }
   function stunt(e,dt,P){
     const occupied=dist(P,e)<e.radius+1.8||Cars.a.some(c=>c.r&&c.f>.4&&dist(c,e)<e.radius+2);
-    const turn=Math.floor(e.live/13)%2,car=e.cars[turn],other=e.cars[1-turn];
-    moveCar(e,other,other.bay,dt,P,3.5);
-    if(occupied||dist(other.m.position,other.bay)>.55){
+    if(!e.cars.length)return;
+    const turn=Math.floor(e.live/13)%2,car=e.cars[turn]||e.cars[0],other=e.cars.find(c=>c!==car);
+    if(other)moveCar(e,other,other.bay,dt,P,3.5);
+    if(occupied||other&&dist(other.m.position,other.bay)>.55){
       moveCar(e,car,car.bay,dt,P,3.5);return;
     }
     const rr=e.radius*.46;
@@ -220,7 +222,7 @@ const Takeovers = (() => {
   }
   function stop(reason='ended',reward=true){
     const e=event;if(!e)return;
-    event=null;if(typeof Contact!=='undefined')for(const c of e.cars||[])Contact.runners.delete(c);if(e.root)disposeTree(e.root);
+    event=null;if(typeof Contact!=='undefined')for(const c of e.cars||[])Contact.runners.delete(c);if(e.active&&Game.mode==='street'&&typeof BusForce!=='undefined')BusForce.disperse(e);if(e.root)disposeTree(e.root);
     devMessage='';timer=interval();hudText('');
     if(e.joined&&reward){const S=stats(),points=Math.floor(e.total);S.eventBest=Math.max(S.eventBest||0,points);
       const pay=Math.min(300,Math.floor(points/15));
@@ -271,11 +273,12 @@ const Takeovers = (() => {
     if(!e.active)return;
     e.root.visible=d<150;e.live+=dt;
     if(d<150){drawCrowd(e,dt,P);stunt(e,dt,P);}
+    if(typeof BusForce!=='undefined')BusForce.takeover(e,dt);
     const v=Game.veh,inside=d<e.radius+1.8&&v?.type==='car'&&v.rd&&!v.K?.offroad;
     if(inside){if(!e.joined){e.joined=true;stats().entered=(stats().entered||0)+1;UI.toast('Your turn','Show controlled drifts or donuts in the circle.',3);}
       e.total+=score(e.score,v.rd,dt,v.t>.1);
     }else{e.score.quiet+=dt;if(e.score.quiet>1.1)e.score.streak=0;}
-    if(d<42)hudText('TAKEOVER   '+Math.ceil(e.left)+'s\n'+Math.floor(e.total)+' pts  ×'+(1+Math.min(3,e.score.streak/4)).toFixed(1)+(inside?' · YOUR TURN':' · 56 spectators'));
+    if(d<42)hudText('TAKEOVER   '+Math.ceil(e.left)+'s\n'+Math.floor(e.total)+' pts  ×'+(1+Math.min(3,e.score.streak/4)).toFixed(1)+(e.fled?' · EVERYBODY RUN!':inside?' · YOUR TURN':' · '+e.crowd.reduce((n,c)=>n+c.people.length,0)+' spectators'));
   }
   return {start,stop,update,trafficLimit,score,newCombo,candidates,venueReady,devStatus,hideHUD:()=>{skidPrev=null;hudText('');},get active(){return event;},get timer(){return timer;}};
 })();
