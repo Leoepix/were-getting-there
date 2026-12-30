@@ -58,7 +58,7 @@ Keep these when merging:
 `js/city-parks.js` draws paths, steps, footbridges, walls, hedges, benches, lamps and fountains in every City park but the Wissahickon and Rittenhouse Square. `?noparks` turns it off. `raw/parks/cityparks.py` makes the data:
 
 - `map/parks/city/U_V.bin`: deflated JSON for each 1,024 m page, about 0.4 MB in all. `paint` is [width, ground class, points], `lawn` outlines where the ground under trees is grass, `fountains` [ring, 1 if invented], `things` [kind, x, z, turn].
-- `map/trees/park/U_V.bin`: 158,000 trees from the 2022 laser survey, each with its kind from the City list where listed, drawn by js/city-trees.js.
+- `map/trees/park/U_V.bin`: 157,000 trees from the 2022 laser survey, each with its kind from the City list where listed, drawn by js/city-trees.js.
 
 How it works:
 

@@ -249,7 +249,7 @@ walls = [[k, h] for k, g in walls for h in sh.get_parts(g.difference(gaps(g))) i
 print('footbridges', dict(why), len(things), 'things', len(walls), 'walls and hedges', flush=True)
 
 # ---------- trees ----------
-allpaths = sh.STRtree(pathlines); wide = 1.6; plan = json.load(open(os.path.join(HERE, '..', 'trees', 'plan.json'))); basins = sh.union_all([q for q, _ in fountains]); stood = sh.STRtree(sh.points([t[1:3] for t in things])); deckt = sh.STRtree([g for _, g in decks]); wallt = sh.STRtree([g for _, g in walls]); stept = sh.STRtree([g for _, g in steps])
+allpaths = sh.STRtree(pathlines); wide = 2; plan = json.load(open(os.path.join(HERE, '..', 'trees', 'plan.json'))); basins = sh.union_all([q for q, _ in fountains]); stood = sh.STRtree(sh.points([t[1:3] for t in things])); deckt = sh.STRtree([g for _, g in decks]); wallt = sh.STRtree([g for _, g in walls]); stept = sh.STRtree([g for _, g in steps])
 DEEP = [('oak', .3), ('tulip', .24), ('maple', .24), ('plane', .1), ('linden', .07), ('hemlock', .05)]
 def pick(mix, r):
     n = np.array([KINDS.index(k) for k, _ in mix]); w = np.cumsum([v for _, v in mix]); return n[np.searchsorted(w / w[-1], r).clip(0, len(n) - 1)]
@@ -274,6 +274,7 @@ def trees(u, v):
         i = np.flatnonzero(~done)
         if not len(i): break
         px, pz = x[i] + d * np.cos(a * .785), z[i] + d * np.sin(a * .785); pts = sh.points(px, pz); q = cls(px, pz); ok = ~NOTREE[q] & (q != WALK) & (q != PLAZA)
+        for a2, b2 in ((.8, 0), (-.8, 0), (0, .8), (0, -.8)): ok &= cls(px + a2, pz + b2) != WALK   # room for a thick trunk
         ok &= A.clear(pts, 1.2, 2.2); ok[wet.query(pts, predicate='dwithin', distance=.6)[0]] = False
         for tree, gap in ((allpaths, wide), (paintt, 1.9), (stood, 1.1), (deckt, 2.4), (wallt, .8), (stept, 1.9)): 
             if len(tree.geometries): ok[tree.query(pts, predicate='dwithin', distance=gap)[0]] = False

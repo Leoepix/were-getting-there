@@ -67,7 +67,7 @@ python3 raw/trees/street.py SCRATCH       # about a minute, needs numpy, scipy, 
 
 How it works and what is invented: [parks.md](parks.md), "The other parks".
 
-**Done and pushed (December 30, 2026).** Every City park but the Wissahickon and Rittenhouse Square: about 158,000 trees where the 2022 survey found them, 148 km of missing paths, 87 small footbridges, steps, walls, hedges, benches, lamps and 344 fountains. Swann Fountain in Logan Square is at its real size.
+**Done and pushed (December 30, 2026).** Every City park but the Wissahickon and Rittenhouse Square: about 157,000 trees where the 2022 survey found them, 148 km of missing paths, 87 small footbridges, steps, walls, hedges, benches, lamps and 344 fountains. Swann Fountain in Logan Square is at its real size.
 
 **Files.** `js/city-parks.js`, `raw/parks/cityparks.py`, `raw/parks/grounds.cjs`, `map/parks/city`, `map/trees/park`.
 
