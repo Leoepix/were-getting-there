@@ -2,7 +2,50 @@
 'use strict';
 Object.assign(SAVE0_EXTRA, { ammo: {}, mag: {}, stash: {}, cases: [], bryce: [] }); Object.assign(Game.save, JSON.parse(JSON.stringify({ ammo: {}, mag: {}, stash: {}, cases: [], bryce: [] })));
 /* every gun is modelled once, barrel along -z, grip at the origin; the same model is held, dropped, sold and carried by the crew */
+// Salvage tools share a stepped grip and a pair of brass fasteners.
+function yardFrame(g, paint) {
+  g.box(0, .03, 0, .056, .074, .16, paint);
+  g.box(0, -.05, .04, .042, .12, .056, '#493329', { rx: .24 });
+  for (let i = 0; i < 4; i++) g.box(0, -.03 - i*.02, .035 + i*.005, .046, .012, .059, '#232c30');
+  for (const z of [-.052, .052]) g.box(0, .04, z, .062, .014, .014, '#ffc261');
+}
 const GUNM = {
+  nailer(g) {
+    yardFrame(g, '#d85721');
+    g.box(0, .04, -.13, .052, .064, .12, '#ffac29');
+    g.box(0, .04, -.22, .03, .032, .06, '#323b44');
+    g.box(0, -.052, -.115, .033, .032, .18, '#465560', { rx: -.38 });
+    for (let i = 0; i < 8; i++) g.box(0, -.079 + i*.007, -.05 - i*.018, .036, .03, .009, '#bec4b9');
+    for (let i = 0; i < 4; i++) g.box(0, .044, -.095 - i*.022, .055, .036, .009, '#533023');
+    g.box(0, .078, -.17, .01, .012, .018, '#fff48a');
+  },
+  twin(g) {
+    yardFrame(g, '#507678');
+    g.box(0, .015, .175, .05, .076, .21, '#884529', { rx: .18 });
+    g.box(0, -.005, .28, .056, .1, .02, '#292d30');
+    g.box(0, .01, -.19, .088, .044, .19, '#ae6034');
+    for (const x of [-.024, .024]) {
+      g.box(x, .05, -.285, .046, .046, .45, '#43484b');
+      g.box(x, .05, -.511, .032, .032, .004, '#12161c');
+      g.box(x, .079, -.057, .012, .036, .026, '#b38458');
+    }
+    for (const z of [-.46, -.24, -.22, -.12]) g.box(0, .05, z, .098, .052, .012, '#c79253');
+    g.box(0, .084, -.48, .009, .023, .014, '#ff7134');
+  },
+  bow(g) {
+    yardFrame(g, '#7c4228');
+    g.box(0, .033, -.285, .057, .057, .45, '#ad6535');
+    g.box(0, .006, -.25, .068, .04, .14, '#22484a');
+    for (const e of [-1, 1]) {
+      g.box(e*.023, .068, -.28, .012, .016, .43, '#344249');
+      for (let i = 0; i < 6; i++) {
+        g.box(e*(.03 + i*.055), .048, -.46 + i*i*.005, .066, .026, .057, i === 4 ? '#f6a732' : '#267677');
+      }
+      g.rod(V3(e*.32, .065, -.335), V3(0, .078, -.03), .004, '#ede1bd');
+    }
+    g.box(0, .078, -.28, .009, .009, .51, '#eac078');
+    g.box(0, .078, -.53, .022, .018, .032, '#839099');
+  },
   ak47(g) { const k = '#23262a', s = '#3a3e43', w = '#7a4320', w2 = '#8f5328';
     g.box(0, .03, .03, .042, .062, .27, k); g.box(0, .068, .03, .038, .02, .25, s); for (let i = 0; i < 6; i++) g.box(0, .08, -.05 + i * .033, .03, .005, .008, k); /* receiver and ribbed cover */
     g.rod(V3(0, .035, -.1), V3(0, .035, -.62), .011, k); g.rod(V3(0, .072, -.12), V3(0, .072, -.42), .012, s); g.box(0, .055, -.43, .026, .06, .035, k); /* barrel, gas tube, gas block */
@@ -45,12 +88,15 @@ const GUN = {
   m4: { n: 'M4A4', s: 'M4', d: 25, rate: .082, mag: 30, rl: 1.6, sp: .01, kick: .011, r: 105, cap: 180, box: 30, zoom: 42, f: 170, auto: 1, get: 'Delco Sporting Goods, or the Sandbox menu', two: 1 },
   barrett: { n: 'Barrett .50', s: '.50', d: 150, rate: 1.05, mag: 10, rl: 2.7, sp: .002, kick: .075, r: 260, cap: 40, box: 10, zoom: 16, f: 70, stun: .8, scope: 1, av: 3, get: 'Delco Sporting Goods, or the Sandbox menu', two: 1 },
   rocket: { n: 'Rocket launcher', s: 'Rocket', d: 260, rate: .9, mag: 1, rl: 2.1, sp: .003, kick: .06, r: 200, cap: 12, box: 3, zoom: 50, f: 60, boom: 7.5, get: 'Delco Sporting Goods, or the Sandbox menu', two: 1 },
-  flare: { n: 'Pier Flare Gun', s: 'Flare', d: 46, rate: .5, mag: 1, rl: 1.25, sp: .004, kick: .03, r: 60, cap: 14, box: 4, zoom: 56, f: 420, boom: 3.6, get: 'A gun case at Penn’s Landing' }
+  flare: { n: 'Pier Flare Gun', s: 'Flare', d: 46, rate: .5, mag: 1, rl: 1.25, sp: .004, kick: .03, r: 60, cap: 14, box: 4, zoom: 56, f: 420, boom: 3.6, get: 'A gun case at Penn’s Landing' },
+  nailer: { n: 'Fishtown Nailer', s: 'Nailer', d: 12, rate: .09, mag: 18, rl: 1.1, sp: .035, kick: .006, r: 28, cap: 108, box: 36, zoom: 55, f: 510, auto: 1, get: 'Delco Sporting Goods or Sandbox' },
+  twin: { n: 'Port Richmond Twin', s: 'Twin', d: 12, n2: 10, rate: .26, mag: 2, rl: 2.15, sp: .075, kick: .065, r: 20, cap: 24, box: 6, zoom: 58, f: 78, stun: .4, two: 1, get: 'Delco Sporting Goods or Sandbox' },
+  bow: { n: 'Wissahickon Crossbow', s: 'Bow', d: 85, rate: .6, mag: 1, rl: 1.3, sp: .003, kick: .009, r: 90, cap: 18, box: 5, zoom: 30, f: 320, stun: .6, two: 1, get: 'Delco Sporting Goods or Sandbox' }
 };
 const GUNS = Object.keys(GUN);
-for (const k of GUNS) ITEMS[k] = [GUN[k].n, { pistol: 110, shotgun: 240, ak47: 420, m4: 480, barrett: 1200, rocket: 1800 }[k] || 0, { pistol: 'New gun. Twelve in the magazine, quick on the trigger.', revolver: 'New gun. Six slow, very loud arguments.', shotgun: 'New gun. Up close, it settles things.', smg: 'New gun. Hold the trigger, hope for the best.', rifle: 'New gun. Right click to use the scope.', flare: 'New gun. One bright shot that bursts.', ak47: 'New gun. Kicks hard, hits harder.', m4: 'New gun. Fast and steady, with a red dot.', barrett: 'New gun. Right click for the scope. It goes through engines.', rocket: 'New gun. Stand well back.' }[k], GUN[k].get];
+for (const k of GUNS) ITEMS[k] = [GUN[k].n, { nailer: 160, twin: 320, bow: 285, pistol: 110, shotgun: 240, ak47: 420, m4: 480, barrett: 1200, rocket: 1800 }[k] || 0, { nailer: 'Hold fire for a fast stream of nails.', twin: 'Two quick blasts up close, then a long reload.', bow: 'One precise bolt per reload. Staggers ordinary enemies.', pistol: 'New gun. Twelve in the magazine, quick on the trigger.', revolver: 'New gun. Six slow, very loud arguments.', shotgun: 'New gun. Up close, it settles things.', smg: 'New gun. Hold the trigger, hope for the best.', rifle: 'New gun. Right click to use the scope.', flare: 'New gun. One bright shot that bursts.', ak47: 'New gun. Kicks hard, hits harder.', m4: 'New gun. Fast and steady, with a red dot.', barrett: 'New gun. Right click for the scope. It goes through engines.', rocket: 'New gun. Stand well back.' }[k], GUN[k].get];
 ITEMS.vest = ['Ballistic vest', 95, 'Bullets and bonks hurt 25% less.']; ITEMS.ammo = ['Ammo for everything you carry', 14, 'Boxes of the good stuff.'];
-STORES.push({ id: 'sport', name: 'Delco Sporting Goods', ll: [39.9668, -75.2735], re: /West Chester/, sell: ['pistol', 'shotgun', 'ak47', 'm4', 'barrett', 'rocket', 'vest', 'ammo'], w: 11, d: 10, neon: '#ffb347', trim: '#2f4a2a', line: '“Paper targets are free. Attitude’s extra.”' });
+STORES.push({ id: 'sport', name: 'Delco Sporting Goods', ll: [39.9668, -75.2735], re: /West Chester/, sell: ['nailer', 'twin', 'bow', 'pistol', 'shotgun', 'ak47', 'm4', 'barrett', 'rocket', 'vest', 'ammo'], w: 11, d: 10, neon: '#ffb347', trim: '#2f4a2a', line: '“Paper targets are free. Attitude’s extra.”' });
 /* the Tow Crew: the people who actually hook the cars. They shoot, they miss a lot, and they go home when they’ve had enough */
 const crewFig = (o, gun) => { const c = o.c || '#24272c'; return figure({ skin: o.sk || '#c98f68', shirt: c, pants: '#2b2e35', long: 1, shoe: '#3a2a1c', h: o.h || 1.03, wide: o.w || 1.08, fat: o.fat || 1.05, gun: gun && { f: g => { g.base.scale(V3(1.35, 1.35, 1.35)); GUNM[gun](g); }, two: GUN[gun].two }, look(g) { g.box(0, 1.22, .165, .4, .07, .02, '#f2a01e', { glow: .25 }); g.box(0, 1.04, .16, .4, .07, .02, '#f2a01e', { glow: .25 }); g.box(0, 1.22, -.165, .4, .07, .02, '#f2a01e', { glow: .25 }); if (o.hat === 'b') { g.dome(0, 1.735, 0, .163, '#16181c'); g.box(0, 1.6, .06, .25, .12, .2, '#7a1f24'); } else if (o.hat === 'h') { g.dome(0, 1.75, 0, .172, '#f2a01e'); g.add('cyl', 0, 1.76, .02, .21, .02, .22, '#f2a01e'); } else { g.dome(0, 1.745, 0, .163, '#7a1f24'); g.box(0, 1.755, .185, .2, .02, .15, '#7a1f24'); } if (o.look) o.look(g); } }); };
 const crew = (o, gun) => P => { const m = crewFig(o, gun); P.body = m; P.walk = m.userData.walk; return [m]; };
@@ -77,13 +123,19 @@ const Arms = {
   mine() { return GUNS.filter(k => Game.save.items[k]); },
   give(k, quiet) { const S = Game.save; if (k === 'ammo') { const m = this.mine(); if (!m.length) { S.ammo.pistol = Math.min(96, (S.ammo.pistol || 0) + 24); return 'Nine millimeter. You’ll want something to put it in.'; } m.forEach(q => { S.ammo[q] = Math.min(GUN[q].cap, (S.ammo[q] || 0) + GUN[q].box); }); UI.weapons(); return 'Ammo for ' + (m.length > 1 ? 'everything you carry.' : 'the ' + GUN[m[0]].n + '.'); } if (GUN[k]) { const had = S.items[k]; S.items[k] = 1; if (!had) { S.mag[k] = GUN[k].mag; S.ammo[k] = Math.max(S.ammo[k] || 0, GUN[k].box * 2); Game.wpn = Game.arms().indexOf(k); Game.wd = 4; } else S.ammo[k] = Math.min(GUN[k].cap, (S.ammo[k] || 0) + GUN[k].box * 2); UI.weapons(); return ITEMS[k][2]; } S.items[k] = 1; return ITEMS[k][2]; },
   /* ---- shooting ---- */
-  noise(k) { const G = GUN[k], big = k === 'shotgun' || k === 'revolver' || k === 'barrett' || k === 'rocket', v = k === 'smg' ? .3 : .5; Snd.nz(big ? .34 : .16, big ? 700 : 1500, { v, to: 160, type: 'lowpass', q: .5 }); Snd.tone(G.f, big ? .24 : .1, { v: v * .7, type: 'triangle', to: 38 }); Snd.nz(.05, 4200, { v: v * .4 }); if (k === 'shotgun') { Snd.nz(.06, 1900, { v: .2, del: .34 }); Snd.nz(.06, 1300, { v: .2, del: .46 }); } if (k === 'flare') Snd.nz(.7, 900, { v: .25, to: 3000 }); },
+  noise(k) {
+    if (k === 'bow' || k === 'nailer') {
+      Snd.tone(GUN[k].f, k === 'bow' ? .18 : .055, { v: .23, type: 'triangle', to: 95 });
+      Snd.nz(.045, 3100, { v: .16 });
+      return;
+    }
+    const G = GUN[k], big = k === 'twin' || k === 'shotgun' || k === 'revolver' || k === 'barrett' || k === 'rocket', v = k === 'smg' ? .3 : .5; Snd.nz(big ? .34 : .16, big ? 700 : 1500, { v, to: 160, type: 'lowpass', q: .5 }); Snd.tone(G.f, big ? .24 : .1, { v: v * .7, type: 'triangle', to: 38 }); Snd.nz(.05, 4200, { v: v * .4 }); if (k === 'shotgun') { Snd.nz(.06, 1900, { v: .2, del: .34 }); Snd.nz(.06, 1300, { v: .2, del: .46 }); } if (k === 'flare') Snd.nz(.7, 900, { v: .25, to: 3000 }); },
   reload(w) { const S = Game.save, G = GUN[w]; if (this.rl > 0 || (S.mag[w] || 0) >= G.mag || !(S.ammo[w] > 0)) return false; this.rl = G.rl; this.rw = w; Snd.nz(.05, 1600, { v: .25 }); Snd.nz(.06, 900, { v: .28, del: G.rl * .55 }); Snd.nz(.05, 2200, { v: .28, del: G.rl * .9 }); UI.weapons(); return true; },
   use(G0, w, arm, hit, dn, pw, dir, org, dt) {
     const G = GUN[w], S = Game.save; if (this.rw !== w) this.rl = 0; Game.ads = arm && Inp.rdown ? G.zoom : 0; if (!arm) return; if (hit || dn || Inp.rdown) Game.wd = Math.max(Game.wd, 5);
     if (this.rl > 0) { this.rl -= dt; if (this.rl <= 0) { const n = Math.min(G.mag - (S.mag[w] || 0), S.ammo[w] || 0); S.mag[w] = (S.mag[w] || 0) + n; S.ammo[w] -= n; UI.weapons(); } return; }
     if (!(hit || dn && G.auto) || Game.cd > 0) return; if (!(S.mag[w] > 0)) { Game.cd = .3; if (!this.reload(w)) { Snd.nz(.04, 2600, { v: .22 }); UI.toast('Click.', 'Out of ammo. Tow Crew drop it, and Delco Sporting Goods sells it.', 1.8); } return; }
-    S.mag[w]--; Game.cd = G.rate; this.fl = .05; this.kk = 1; this.noise(w); const aim = Game.ads ? .35 : 1, mv = Math.hypot(Game.P.kx, Game.P.kz) > 2 ? 1.5 : 1; Game.shake(w === 'shotgun' || w === 'revolver' ? .2 : .07); this.scare(); Law.shot(); const o = org(dir());
+    S.mag[w]--; Game.cd = G.rate; this.fl = w === 'bow' || w === 'nailer' ? 0 : .05; this.kk = 1; this.noise(w); const aim = Game.ads ? .35 : 1, mv = Math.hypot(Game.P.kx, Game.P.kz) > 2 ? 1.5 : 1; Game.shake(G.n2 || w === 'revolver' ? .2 : .07); this.scare(); Law.shot(); const o = org(dir());
     for (let i = 0; i < (G.n2 || 1); i++) { const d = dir(), s = G.sp * (G.n2 ? 1 : aim * mv); d.x += rnd(-s, s); d.y += rnd(-s, s); d.z += rnd(-s, s); d.normalize(); if (w === 'rocket') Boom.launch(o, d, pw); else if (w === 'flare') this.flare(o, d, pw); else this.ray(o, d, G, pw, i); }
     Game.P.pitch = Math.min(1.3, Game.P.pitch + G.kick * (Game.ads ? .7 : 1)); Game.P.yaw += rnd(-.4, .4) * G.kick; UI.weapons(); if (S.mag[w] <= 0 && S.ammo[w] > 0) setTimeout(() => this.reload(w), 260);
   },
@@ -97,7 +149,7 @@ const Arms = {
     if (Game.mode === 'street') for (let u = .5; u < t; u += .3) { const s = solidAt(o.x + d.x * u, o.z + d.z * u); if (s) { const y = o.y + d.y * u - terr(o.x + d.x * u, o.z + d.z * u), h = s.tag === 'car' || s.tag === 'share' || s.tag === 'jam' || s.tag === 'bus' ? 1.45 : s.tag === 'prop' ? (s.w > .3 ? 1 : 5) : 99; if (y < h) { t = u; e = null; so = s; break; } } }
     const w = Game.mode === 'street' && !Under() ? Hit.ray(o, d, t) : null; if (w) { t = w.t; e = null; Hit.strike(w, G.d * pw, d, G.av); } else if (so) Wreck.hurt(so, G.d * pw * (G.av || 1), V3().copy(o).addScaledVector(d, t));
     const b = V3().copy(o).addScaledVector(d, t); if (e) { const dmg = G.d * pw * (head ? 1.8 : 1) * (e.boss ? .6 : 1) * (Game.save.items.busted ? 1.25 : 1); Combat.hit(e, dmg, head, G.auto && !head); if (!e.dead) { const l = Math.hypot(d.x, d.z) || 1, f = G.n2 ? 1.3 : G.stun ? 4 : 1; e.push = { x: d.x / l * f, z: d.z / l * f }; if (G.stun && !e.boss && (!G.n2 || i > 4)) e.stun = Math.max(e.stun || 0, G.stun); } } else if (!w && t < G.r && i < 3) Combat.burst(b, '#c8bda6', 4, 2.2);
-    if (t > 1.6) { const m = new T3.Mesh(tracerGeo, MAT.vc); m.frustumCulled = false; m.position.copy(o).addScaledVector(d, .8); Combat.host().add(m); const P = Combat.host(); P.updateWorldMatrix(true, false); m.lookAt(P.localToWorld(o.clone().addScaledVector(d, -5))); m.scale.z = Math.min(t - .8, 26); this.tr.push({ m, t: .06 }); }
+    if (G !== GUN.bow && t > 1.6) { const m = new T3.Mesh(tracerGeo, MAT.vc); m.frustumCulled = false; m.position.copy(o).addScaledVector(d, .8); Combat.host().add(m); const P = Combat.host(); P.updateWorldMatrix(true, false); m.lookAt(P.localToWorld(o.clone().addScaledVector(d, -5))); m.scale.z = Math.min(t - .8, 26); this.tr.push({ m, t: .06 }); }
   },
   scare() { if (Game.mode !== 'street') return; const P = Game.P; for (const p of Peds.a) if (p.r && Math.abs(p.x - P.x) < 22 && Math.abs(p.z - P.z) < 22) { p.fl = rnd(2, 3.5); p.st = 0; p.d = (p.r.ang(clamp(p.s, 0, p.r.len)) !== undefined && Math.cos(p.r.ang(p.s) - Math.atan2(p.x - P.x, p.z - P.z)) > 0) ? 1 : -1; } },
   /* ---- the crew’s side of it ---- */
@@ -134,10 +186,10 @@ const Arms = {
     this.fl -= dt; this.kk = Math.max(0, this.kk - dt * 7); if (this.flash) this.flash.visible = this.fl > 0; if (!GUN[Game.arms()[Game.wpn]] || !Game.hand.visible) { Game.ads = 0; if (this.sc) { this.sc = false; $('scope').style.display = 'none'; $('cross').style.visibility = ''; } }
   },
   /* where the gun sits on screen: hip, sights, recoil, reload dip */
-  hold(H, w, dt) { const G = GUN[w], a = this.ax = damp(this.ax || 0, Game.ads ? 1 : 0, 16, dt), r = this.rl > 0 && this.rw === w ? Math.sin(clamp(this.rl / G.rl) * Math.PI) : 0, b = Game.P.bob, y = { pistol: -.06, revolver: -.068, shotgun: -.07, smg: -.082, rifle: -.1, flare: -.062, ak47: -.112, m4: -.125, barrett: -.15, rocket: -.13 }[w]; H.position.set(lerp(.23, 0, a) + Math.sin(b * .5) * .006 * (1 - a), lerp(-.21, y, a) + Math.sin(b) * .007 * (1 - a) - r * .16, lerp(-.42, -.36, a) + this.kk * (.05 + G.kick)); H.rotation.set(this.kk * G.kick * 4 - r * .7, lerp(.05, 0, a), r * .5); const sc = (w === 'rifle' || G.scope) && a > .85 && Game.ads; if (sc !== this.sc) { this.sc = sc; $('scope').style.display = sc ? 'block' : 'none'; $('cross').style.visibility = sc ? 'hidden' : ''; } if (sc) H.position.y -= 1; if (this.flash) this.flash.position.set(0, .045, { pistol: -.24, revolver: -.38, shotgun: -.7, smg: -.42, rifle: -.76, flare: -.24, ak47: -.7, m4: -.64, barrett: -1.14, rocket: -.8 }[w]); if (this.flash && this.flash.parent !== Game.hands[w]) Game.hands[w].add(this.flash); }
+  hold(H, w, dt) { const G = GUN[w], a = this.ax = damp(this.ax || 0, Game.ads ? 1 : 0, 16, dt), r = this.rl > 0 && this.rw === w ? Math.sin(clamp(this.rl / G.rl) * Math.PI) : 0, b = Game.P.bob, y = { nailer: -.09, twin: -.1, bow: -.095, pistol: -.06, revolver: -.068, shotgun: -.07, smg: -.082, rifle: -.1, flare: -.062, ak47: -.112, m4: -.125, barrett: -.15, rocket: -.13 }[w]; H.position.set(lerp(.23, 0, a) + Math.sin(b * .5) * .006 * (1 - a), lerp(-.21, y, a) + Math.sin(b) * .007 * (1 - a) - r * .16, lerp(-.42, -.36, a) + this.kk * (.05 + G.kick)); H.rotation.set(this.kk * G.kick * 4 - r * .7, lerp(.05, 0, a), r * .5); const sc = (w === 'rifle' || G.scope) && a > .85 && Game.ads; if (sc !== this.sc) { this.sc = sc; $('scope').style.display = sc ? 'block' : 'none'; $('cross').style.visibility = sc ? 'hidden' : ''; } if (sc) H.position.y -= 1; if (this.flash) this.flash.position.set(0, .045, { nailer: -.28, twin: -.55, bow: -.56, pistol: -.24, revolver: -.38, shotgun: -.7, smg: -.42, rifle: -.76, flare: -.24, ak47: -.7, m4: -.64, barrett: -1.14, rocket: -.8 }[w]); if (this.flash && this.flash.parent !== Game.hands[w]) Game.hands[w].add(this.flash); }
 };
 /* hands holding each gun */
-{ const bh = Game.buildHand; Game.buildHand = function () { bh.call(this); const sl = '#2f5fa8', sk = '#d9a07a'; for (const k of GUNS) { const g = new GB(), G = new T3.Group(); g.rod(V3(.1, -.34, .3), V3(.01, -.075, .055), .045, sl); g.sph(.004, -.06, .035, .046, sk); if (GUN[k].two) { const z = { shotgun: -.34, smg: -.2, rifle: -.3, ak47: -.23, m4: -.24, barrett: -.26, rocket: -.2 }[k]; g.rod(V3(-.26, -.36, .16), V3(-.02, -.03, z + .03), .042, sl); g.sph(-.004, -.012, z, .044, sk); } else { g.rod(V3(-.2, -.36, .28), V3(-.025, -.085, .05), .042, sl); g.sph(-.02, -.075, .03, .042, sk); } GUNM[k](g); G.add(g.mesh(MAT.vc, false)); G.visible = false; this.hand.add(G); this.hands[k] = G; } Arms.flash = new T3.Mesh(flashGeo, MAT.vc); Arms.flash.visible = false; }; }
+{ const bh = Game.buildHand; Game.buildHand = function () { bh.call(this); const sl = '#2f5fa8', sk = '#d9a07a'; for (const k of GUNS) { const g = new GB(), G = new T3.Group(); g.rod(V3(.1, -.34, .3), V3(.01, -.075, .055), .045, sl); g.sph(.004, -.06, .035, .046, sk); if (GUN[k].two) { const z = { twin: -.19, bow: -.25, shotgun: -.34, smg: -.2, rifle: -.3, ak47: -.23, m4: -.24, barrett: -.26, rocket: -.2 }[k]; g.rod(V3(-.26, -.36, .16), V3(-.02, -.03, z + .03), .042, sl); g.sph(-.004, -.012, z, .044, sk); } else { g.rod(V3(-.2, -.36, .28), V3(-.025, -.085, .05), .042, sl); g.sph(-.02, -.075, .03, .042, sk); } GUNM[k](g); G.add(g.mesh(MAT.vc, false)); G.visible = false; this.hand.add(G); this.hands[k] = G; } Arms.flash = new T3.Mesh(flashGeo, MAT.vc); Arms.flash.visible = false; }; }
 { const a = Game.arms; Game.arms = function () { return [...a.call(this), ...Arms.mine()]; }; }
 QUEST.bryce = function (s) {
   const S = Game.save, L = [[40.0168, -75.3040, 'Haverford', ['crewb', 'crewp', 'crewb']], [40.0090, -75.2920, 'Ardmore', ['crewp', 'crews', 'crewb', 'crewp']], [40.0240, -75.3260, 'Bryn Mawr', ['crewp', 'crewr', 'crews', 'crewb']]], done = () => S.bryce.length;
