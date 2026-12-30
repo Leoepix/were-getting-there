@@ -14,6 +14,28 @@ const GroundCover=(()=>{
   ['marsh','#5f5a42','#5d6b3a',8],['water','#407c90','#407c90',9],['lawn','#5f6e44','#777952',4],['garden','#606c45','#7d7556',4],['rough','#6f7050','#8a7f5c',4],
   ['turf','#5a7540','#68794a',4],['synth','#3b7a3f','#44834a',4],['tennis','#3f6f86','#3f6f86',6],['court','#5d7a68','#5d7a68',6],['green','#64874b','#6d8d52',4],
   ['sand','#cbb98f','#bfae86',6],['track','#9a4f3c','#9a4f3c',6],['play','#85694c','#745b42',7],['runway','#65656a','#65656a',0],['town','#7d8a5a','#a39d92',10],['stall','#56575a','#56575a',0]];
+ /* Places where the survey says "lot" but it isn't one, or where the fitted
+    stalls miss the real ones. Outlines in metres, read off the City's 2025
+    aerial. See "Put right by hand" in docs/ground.md. */
+ const YARD=8,GRAVEL=12,byHand=[
+  // PennDOT's fenced work yard inside the I-76 ramp loop
+  {to:YARD,edge:[[-1478,-500],[-1478,-560],[-1468,-597],[-1452,-606],[-1434,-600],[-1435,-545],[-1443,-500]]},
+  // Gravel and dirt between that ramp and I-76
+  {to:GRAVEL,edge:[[-1466,-728],[-1452,-728],[-1428,-640],[-1430,-600],[-1452,-606],[-1472,-598],[-1477,-606],[-1457,-660]]},
+  // Amtrak's paved yard north of the Cira garage: cars, but no stalls
+  {to:YARD,edge:[[-1615,-850],[-1555,-850],[-1556,-657],[-1613,-657]]},
+  // The parking deck over the tracks: x, z, heading, side and count of each row
+  {edge:[[-1569,-607],[-1476,-592],[-1489,-507],[-1573,-519]],rows:[
+   [-1563.4,-604.1,14,1,30],[-1536.1,-585.9,142,-1,21],[-1517.9,-581.1,142,1,19],[-1517.9,-581.1,142,-1,19],
+   [-1498.8,-580,142,1,19],[-1498.8,-580,142,-1,19],[-1479.6,-581.9,142,1,24],[-1541.1,-517.6,14,-1,17]]}];
+ for(const h of byHand){const x=h.edge.map(p=>p[0]),z=h.edge.map(p=>p[1]);h.box=[Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z)]}
+ const within=(h,x,z)=>{
+  if(x<h.box[0]||x>h.box[2]||z<h.box[1]||z>h.box[3])return false;
+  let odd=false;
+  h.edge.forEach(([a,b],n)=>{const [c,d]=h.edge[(n||h.edge.length)-1];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)odd=!odd});
+  return odd
+ };
+ const touching=(X,Z,m=0)=>byHand.filter(({box:b})=>b[0]<X+128+m&&b[2]>X-m&&b[1]<Z+128+m&&b[3]>Z-m);
  const pages=new Map(),cells=new Map();let odds,outer,live=false,queue=Promise.resolve();
  const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
  const mean=looks.map(([,a,b,f])=>{const p=hex(a),q=hex(b),k=f===10?.4:f>3&&f<9?.35:0;return p.map((v,i)=>Math.round(v+(q[i]-v)*k))});
@@ -80,6 +102,8 @@ const GroundCover=(()=>{
    if(q[n]===16)q[n]=14;
    else if(q[n]===ROAD&&own.drive(i*128+((n&255)+.5)/2,j*128+((n>>8)+.5)/2,10))q[n]=10
   }
+  for(const h of touching(i*128,j*128))if(h.to)for(let n=0;n<q.length;n++)
+   if(q[n]===LOT&&within(h,i*128+((n&255)+.5)/2,j*128+((n>>8)+.5)/2))q[n]=h.to;
   cells.set(k,q);if(cells.size>180)cells.delete(cells.keys().next().value);
   return q
  }
@@ -162,10 +186,15 @@ const GroundCover=(()=>{
  function rows(t,visit){
   const p=pages.get((t.i>>3)+'_'+(t.j>>3));if(!p)return;
   const view=new DataView(p),count=view.getUint32(260,true),ox=(t.i&7)*128,oz=(t.j&7)*128;
+  const X=t.i*128,Z=t.j*128,hand=touching(X,Z,100);
   for(let r=0;r<count;r++){
    const o=264+r*8,k=view.getInt16(o+4,true),a=(k&255)*Math.PI/256;
-   visit(view.getInt16(o,true)/20-ox,view.getInt16(o+2,true)/20-oz,k&255,Math.cos(a),Math.sin(a),k&256?1:-1,view.getInt16(o+6,true)*2.7)
+   const x=view.getInt16(o,true)/20-ox,z=view.getInt16(o+2,true)/20-oz,c=Math.cos(a),s=Math.sin(a),side=k&256?1:-1,L=view.getInt16(o+6,true)*2.7;
+   // Judge a fitted row by its middle
+   if(hand.some(h=>within(h,X+x+c*L/2-side*s*2.6,Z+z+s*L/2+side*c*2.6)))continue;
+   visit(x,z,k&255,c,s,side,L)
   }
+  for(const h of hand)for(const [x,z,k,side,count] of h.rows||[]){const a=k*Math.PI/256;visit(x-X,z-Z,k,Math.cos(a),Math.sin(a),side,count*2.7)}
  }
  // Stall lines for the distance, thinned to the canvas's 33 cm pixels
  function stripes(t,g){
@@ -392,5 +421,5 @@ const GroundCover=(()=>{
     }else if(vColor.r<=.15&&vColor.g<.12)diffuseColor.rgb=sdAsphalt(diffuseColor.rgb,vGcW,vec2(1.,0.),0.);`)
   })
  }
- return {load,page,drop,base,material,finish,beyond,at,tile,bordered,sharpen,looks,get live(){return live}}
+ return {load,page,drop,rows,base,material,finish,beyond,at,tile,bordered,sharpen,looks,get live(){return live}}
 })();

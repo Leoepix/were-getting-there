@@ -26,6 +26,15 @@ Every tile's ground is painted from a 50 cm grid of surface classes. The grid sa
 
 The surveys are from 2015 to 2018, so newer buildings and parks can stand on older ground. The survey layers sit 0.2 m east and 0.88 m south of the map; the generator shifts them. That was measured by matching building outlines in six districts.
 
+## Put right by hand
+
+`byHand` in `js/ground-cover.js` holds outlines where the survey's "lot" or the fitted stalls are wrong. Fitted rows whose middle falls inside one are dropped. `to` changes lot cells to another surface, `rows` lays stalls where they really are. All were read off the City's 2025 aerial, by 30th Street Station:
+
+- PennDOT's fenced work yard inside the I-76 ramp loop: yard paving, no stalls. OpenStreetMap has no parking there either.
+- The wedge between that ramp and I-76: gravel and dirt.
+- Amtrak's paved yard north of the Cira garage: cars park there, but no stalls are painted.
+- The parking deck beside the garage is real (OpenStreetMap way 333367700) and the yard tracks run on underneath it. Its rows follow the cars in the aerial.
+
 ## Files
 
 - `js/surface-detail.js`: `SurfaceDetail`, asphalt, concrete and curb detail in world metres for any material. It adds grain, patches, cracks, slabs and joints over the colour and markings already there. It knows nothing about tiles, so a road mesh can use it: `SurfaceDetail.apply(material, {kind:'asphalt', angle})`, or `SurfaceDetail.copy(MAT.vc, {...})` when the material is shared. `kind` is `auto` (by colour), `asphalt`, `concrete` or `curb`. `angle` is the street's direction in radians. `turn` names a vertex attribute holding it instead; 20 added to it means no repair patches there. `edge` names a vertex attribute holding metres from the curb, for the dirty gutter.
