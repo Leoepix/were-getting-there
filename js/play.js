@@ -177,7 +177,9 @@ Object.assign(Game, {
   playing() { return ['platform', 'train', 'hub', 'street'].includes(this.mode) && !UI.open; },
   maxHp() { return 100 + (this.perk('hp') ? 25 : 0) + (this.save.items.calm ? 25 : 0); }, maxIce() { return 2 + (this.perk('ice') ? 2 : 0) + (this.save.items.cooler ? 2 : 0); },
   store() { if (this.noSave || !this.space) return; const S = this.save; if (this.mode === 'street') S.pos = [Math.round(this.P.x * 10) / 10, Math.round(this.P.z * 10) / 10, this.P.yaw]; else if (this.line && (this.st || this.T)) { S.pos = null; const q = this.st || this.line.near(this.T.s); S.loc = [this.line.id, q.i, q.name]; } S.day = W.day; try {
-      localStorage.setItem('wgt', JSON.stringify(S));
+      const data = JSON.stringify(S);
+      localStorage.setItem('wgt', data);
+      this.lastStoredRide = data;
       if (this.saveFailed) { this.saveFailed = false; UI.toast('Ride saved', 'Saving is working again.'); }
     } catch {
       if (!this.saveFailed) UI.toast('Ride could not be saved', 'Check browser storage and free space before closing the game.', 7);

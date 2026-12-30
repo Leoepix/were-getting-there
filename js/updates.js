@@ -1,0 +1,108 @@
+'use strict';
+// Keep the existing card, camera and UI state intact while the simulation stops.
+const RideUpdates = (() => {
+  const box = $('release'), later = $('release-later'), install = $('release-install');
+  const minutes = 5 * 60000;
+  let checking=false, busy=false, offered, declined, held, locked;
+  const active = () => Game.mode !== 'title';
+  function show(title, note, action=false, wait=false) {
+    if (!box.open) {
+      held=Game.hold; locked=Inp.locked;
+      Game.hold=true;
+      Inp.unlock();
+      Inp.k.clear(); Inp.flush();
+      Inp.down=Inp.rdown=Inp.mini.down=false;
+      Inp.stick.x=Inp.stick.y=0;
+      box.showModal();
+    }
+    $('release-title').textContent=title;
+    $('release-note').textContent=note;
+    later.textContent=action ? 'Later' : 'Close';
+    later.hidden=wait;
+    install.hidden=!action;
+    if (!wait) later.focus();
+  }
+  function dismiss() {
+    if (busy || !box.open) return;
+    if (!install.hidden) declined=offered;
+    box.close();
+    Game.hold=held;
+    if (locked) Inp.lock();
+  }
+  async function api(version) {
+    const headers={'X-WGT':'update'};
+    if (version) headers['X-Version']=version;
+    const response=await fetch('/updates',{method:version?'POST':'GET',headers,cache:'no-store'});
+    if ([403,404,405].includes(response.status)) throw Error('Start the game on this computer with PLAY.bat or node server/server.js --local.');
+    const data=await response.json();
+    if (!response.ok) throw Error(data.error || 'Try again later.');
+    return data;
+  }
+  function checkpoint() {
+    if (!active()) return;
+    if (Game.noSave || !Game.space || Dev.on) throw Error('Return to a regular ride before updating.');
+    Game.lastStoredRide=null;
+    Game.store();
+    if (!Game.lastStoredRide || Game.saveFailed || localStorage.getItem('wgt')!==Game.lastStoredRide)
+      throw Error('Could not verify your save. Check browser storage and try again.');
+  }
+  async function apply() {
+    if (busy || !offered) return;
+    busy=true;
+    try {
+      checkpoint();
+      if (active()) sessionStorage.setItem('wgt-update',offered);
+      show('Updating the game', 'Keep this tab open. The game will reload when the files are ready.',false,true);
+      const result=await api(offered);
+      if (result.installed!==offered) throw Error('The update could not be verified.');
+      // Do not let beforeunload replace the verified checkpoint.
+      Game.noSave=true;
+      location.reload();
+    } catch (e) {
+      busy=false;
+      try { sessionStorage.removeItem('wgt-update'); } catch {}
+      show('Update stopped',e.message);
+    }
+  }
+  async function check(manual=false) {
+    if (checking || busy || box.open || (!manual && (document.hidden || UI.fading || Dev.on))) return;
+    checking=true;
+    if (manual) show('Checking for updates', 'Looking for a new version on GitHub…',false,true);
+    try {
+      const {available}=await api();
+      if (!available) {
+        if (manual) show('You’re up to date','This is the latest game build on main.');
+        return;
+      }
+      offered=available;
+      if (!manual && (offered===declined || document.hidden || UI.fading || Dev.on)) return;
+      if (manual && !active()) return await apply();
+      show('Game update available', active()
+        ? 'Update now? Your progress will be saved. You’ll return at your location or nearest stop. Any active boss fight will reset.'
+        : 'A new version is ready on main. Update and reload the game now?',true);
+    } catch (e) {
+      if (manual) show('Couldn’t check for updates',e.message);
+    } finally { checking=false; }
+  }
+  function start() {
+    if ($('load').style.display!=='none') return;
+    $('check-release').disabled=false;
+    later.onclick=dismiss;
+    install.onclick=apply;
+    box.oncancel=e=>{e.preventDefault();dismiss();};
+    addEventListener('keydown',e=>{ if (box.open) e.stopImmediatePropagation(); },true);
+    document.addEventListener('click',e=>{ if (e.target.closest('[data-update]')) check(true); });
+    let resume=false;
+    try {
+      resume=!!sessionStorage.getItem('wgt-update');
+      sessionStorage.removeItem('wgt-update');
+    } catch {}
+    if (resume && Game.saved) Game.begin(true);
+    setTimeout(()=>check(),4000);
+    setInterval(()=>check(),minutes);
+    document.addEventListener('visibilitychange',()=>{
+      if (document.hidden && active() && !busy && !Game.noSave && !UI.fading) Game.store();
+    });
+  }
+  return {start,check};
+})();

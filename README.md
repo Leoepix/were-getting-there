@@ -10,13 +10,19 @@ You need a desktop browser with WebGL 2. There is nothing to install or build.
 
 **Windows:** download the repository (Code > Download ZIP), unzip it, and double-click `PLAY.bat`. Leave the black window open while you play.
 
-**Mac or Linux:** run a local web server in this folder, then open <http://localhost:8123>.
+**Mac or Linux:** for updates and local multiplayer, use Node.js 18 or newer in this folder, then open <http://localhost:8123>.
 
 ```sh
-python3 -m http.server 8123
+node server/server.js --local
 ```
 
-Progress is saved in your browser, so it doesn't move with the folder.
+## Updates and saves
+
+Use **PLAY.bat** or the Node command above from an unzipped game or a clean checkout of `main`. The host checks GitHub’s `main` branch shortly after launch and every five minutes while visible. Choose **Later** to skip that revision until the next launch. **Check for updates** on the right of the title menu installs a new build immediately if available. In Pause → Settings you can check and confirm before installing.
+
+Use the same browser profile, hostname and port to keep your local save. An in-game update verifies the existing `wgt` save before downloading and automatically continues after reload. Street positions and facing are saved. On board, you return to a nearby stop. Active fights and other temporary encounters reset. Completed bosses, money and rewards remain saved. No save data goes to GitHub.
+
+The launcher stages browser files in `runtime/releases` and checks each file against the GitHub tree before activation. It leaves the original folder contents, audio and Node server intact. For changes to the launcher, server or audio, download a fresh ZIP. To revert to the bundled browser files, stop the server and move `runtime/releases` out of the game folder. Static hosting (including `python3 -m http.server 8123`) still supports play and saves, but in-game installation requires the local Node host. Developer branches and edited builds are excluded.
 
 ## Losing the police
 
