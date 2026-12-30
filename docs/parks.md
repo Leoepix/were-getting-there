@@ -1,15 +1,17 @@
 # Parks in the 1:1 map
 
-Two parks are in: Rittenhouse Square in full, and a trial stretch of the Wissahickon from Valley Green to Devil's Pool (1.7 by 1.8 km). Starts: `?start=rittenhousesq`, `valleygreen`, `forbidden`, `devilspool`. `?noparks` turns everything off, for comparing speed.
+Two parks are in: Rittenhouse Square in full, and the whole Wissahickon valley from the Schuylkill to the city line: all of Forbidden Drive, 828 trails (115 km), 52 bridges, creek, dams and woods. Starts: `?start=rittenhousesq`, `valleygreen`, `forbidden`, `devilspool`. `?noparks` turns everything off, for comparing speed.
 
 | File | What it does |
 | --- | --- |
 | js/parks.js | Loads map/parks, builds a park in slices of 3.5 ms a frame, tree pools, materials |
 | js/wild.js | The Wissahickon by rule: woods, level trails, creek, rocks, dams, the arch; Valley Green Inn |
+| js/wild-places.js | The Wissahickon's bridges: timber, steel, stone arches, the red Thomas Mill Covered Bridge. Their decks and rails |
 | map/parks/index.json | Which parks exist, where, and the line of Forbidden Drive |
 | map/parks/rittenhouse.bin | From raw/blender/park_pack.py |
-| map/parks/wissahickon.bin | From raw/parks/wissahickon.py |
+| map/parks/wissahickon.bin | From raw/parks/wissahickon.py, half a minute. Needs fetch.py's Overture files and the tree tops of raw/trees/lidar.py |
 | map/parks/trees.bin, leaves.png | From raw/blender/tree_pack.py |
+| raw/rig/wissahickon.cjs | Walks Forbidden Drive, the bridges and the trails, in parts: `drive 0 4`, `bridges 0 2`, `trails 0 3` |
 | raw/rig/parks.cjs | Walks both parks, checks solids, bare ground at the seams of Forbidden Drive, build time and clean-up |
 
 ## Hooks in shared files
@@ -34,8 +36,8 @@ Keep these when merging:
 
 ## Known
 
-- Only the park pieces listed above are drawn. Ground colour under the trees comes from the ground work.
-- Two spots in 2.5 km of tested side trails stop the player: (-4628,-11295) and (-4097,-10403). Not every trail was walked.
+- Forbidden Drive can be walked end to end both ways. Beside Valley Green Inn, from (-4679,-11525) to (-4787,-11697), it is Valley Green Road, a paved city street.
+- Spots that stop the player: the bridge ends at (-3666,-6943) and (-4088,-10458), and trails at (-4413,-12068), (-5836,-14504), (-4559,-11491) and (-2873,-8713). About 14 km of the 115 km of trails were walked.
 - The creek can be walked on. Horses, people and leaves on the ground are not in.
 - Speed was measured on a software renderer only.
 
