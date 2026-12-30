@@ -48,6 +48,8 @@ def split(p,keep):
   j=i
   while j<len(ok) and ok[j]:j+=1
   yield p[i:j+1];i=j
+# Bridges on the city line that neither side has, where Overture marks them: width, then x, z and the height of the road along the middle.
+CONTACT=[('Knights Road',23.6,[(17479.2,-16022.7,19.42),(17485,-16034.8,19.55),(17491.6,-16048.4,19.74)])]
 def prepare():
  N=pickle.load(open(WORK/'net.pkl','rb'));rows=N['rows'];names={'':0};s=[];main_=[];way=[]
  for r in rows:names.setdefault(r[1],len(names))
@@ -64,6 +66,8 @@ def prepare():
  for kind,src in((0,N['decks']),(1,N['fills'])):
   for k,p,_ in src:
    r=rows[k];way.append(((mode(r),round(width(r,True)*10),kind,bool(r[5])),p))
+ for name,w,p in CONTACT:
+  r=next(r for r in rows if r[1]==name and r[5]);way.append(((mode(r),round(w*10),0,False),np.array(p,float)))
  S=chain(s);M=chain(main_);Y=chain(way)
  # Streets get a sidewalk where one is mapped beside them, or where homes stand close
  near=[];mid=[]
