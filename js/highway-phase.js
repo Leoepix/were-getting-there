@@ -1,7 +1,7 @@
 /* Elevated roads use shared end sections at matched XYZ nodes, including
    tile boundaries. Grade-separated crossings never share a section. */
 const HighwayPhase=(()=>{
- const spans=new Map(), asphalt='#48494c',white='#f2eee1',yellow='#efb431';
+ const spans=new Map(), asphalt=ROAD,white='#f2eee1',yellow='#efb431';
  const tile=(i,j)=>Survey.data.tiles[tkey(i,j)];
  const major=mode=>mode==='motorway'||mode==='motorway_link'||mode==='trunk_link';
  const run=p=>Math.hypot(p[1][0]-p[0][0],p[1][2]-p[0][2]);
@@ -14,12 +14,12 @@ const HighwayPhase=(()=>{
   for(let i=1;i<lanes;i++){
    const u=edge*(2*i/lanes-1);
    if(!major(mode)&&lanes%2===0&&i===lanes/2){
-    for(const sign of [-1,1])stripe(u+sign*.135,.114,yellow,0,1);
+    for(const sign of [-1,1])stripe(u+sign*.135,.114,yellow,0,1,true);
     continue
    }
    for(let j=Math.floor(s/12.2)*12.2;j<s+len;j+=12.2){
     if(j+3.05<=s)continue;
-    stripe(u,.15,white,Math.max(0,(j-s)/len),Math.min(1,(j+3.05-s)/len))
+    stripe(u,.15,white,Math.max(0,(j-s)/len),Math.min(1,(j+3.05-s)/len),true)
    }
   }
  }
@@ -56,6 +56,16 @@ const HighwayPhase=(()=>{
   g.restore()
  }
 
+ // A record that carries its own edges (raw/rebuild/lay.py) can be off its
+ // source line. Its body is the strip between them: [end, end, width].
+ function body(seg){
+  if(!seg[8])return seg;
+  if(!seg.body){
+   const [E,F]=seg[8],mid=(e,p)=>[(e[0]+e[2])/2,p[1],(e[1]+e[3])/2],wide=e=>Math.hypot(e[2]-e[0],e[3]-e[1]);
+   seg.body=[mid(E,seg[0]),mid(F,seg[1]),(wide(E)+wide(F))/2]
+  }
+  return seg.body
+ }
  // Get the outward offset vector of a mitered section. For very short
  // samples limit tangent displacement, so neither edge ever folds over.
  function normal(seg,i,nodes){
@@ -182,12 +192,30 @@ const HighwayPhase=(()=>{
    const [x,y,z]=pt(f,offset,0);
    for(const other of nearby){
     if(other===seg)continue;
-    const [a,b,w]=other,r=w*.5-.18;
+    const [a,b,w]=body(other),r=w*.5-.18;
     if(Math.abs(a[0]-x)>r+6.1||Math.abs(a[2]-z)>r+6.1)continue;
-    const dx=b[0]-a[0],dz=b[2]-a[2],L2=dx*dx+dz*dz;
+    const dx=b[0]-a[0],dz=b[2]-a[2],L2=dx*dx+dz*dz||1;
     const k=((x-a[0])*dx+(z-a[2])*dz)/L2;
     if(k<0||k>1||Math.abs(lerp(a[1],b[1],k)-y)>.86)continue;
     if(Math.hypot(x-a[0]-k*dx,z-a[2]-k*dz)<r)return true
+   }
+  }
+  return false
+ }
+ // Traffic can move between two ribbons that run the same way side by side,
+ // so nothing stands between them. Opposing roads keep their barrier.
+ function beside(seg,pt,offset,nearby){
+  const [P,Q]=[pt(0,0,0),pt(1,0,0)],ux=Q[0]-P[0],uz=Q[2]-P[2];
+  for(const f of [.05,.5,.95]){
+   const [x,y,z]=pt(f,offset,0);
+   for(const other of nearby){
+    if(other===seg)continue;
+    const [a,b,w]=body(other),reach=w*.5+.7;
+    if(Math.abs(a[0]-x)>reach+6.1||Math.abs(a[2]-z)>reach+6.1)continue;
+    const dx=b[0]-a[0],dz=b[2]-a[2],L2=dx*dx+dz*dz||1,k=((x-a[0])*dx+(z-a[2])*dz)/L2;
+    if(k<0||k>1||Math.abs(lerp(a[1],b[1],k)-y)>.86)continue;
+    const d=Math.hypot(x-a[0]-k*dx,z-a[2]-k*dz);
+    if(d<(dx*ux+dz*uz>0?reach:w*.5-4))return true
    }
   }
   return false
@@ -226,7 +254,7 @@ const HighwayPhase=(()=>{
  function build(t,D){
   const local=(i,j,source=tile(i,j)?.transit?.way||Outer.ways(i,j))=>typeof Interchange==='undefined'?source:Interchange.ways(i,j,source);
   const ways=local(t.i,t.j,D.transit?.way||[]);
-  if(!ways?.length)return;
+  if(!ways?.length&&!D.transit?.mouth)return;
   const nodes=new Map(),g=new GB(),nearby=[];
   for(let i=t.i-1;i<=t.i+1;i++)for(let j=t.j-1;j<=t.j+1;j++){
    const rows=local(i,j);
@@ -238,30 +266,47 @@ const HighwayPhase=(()=>{
    }
   }
   for(const seg of ways){
-   const [a,b,w,bridge,s,mode]=seg,len=run(seg);
+   const [,,own,bridge,s,mode]=seg,[a,b,w]=body(seg),len=Math.hypot(b[0]-a[0],b[2]-a[2]);
    if(!bridge||len<.03)continue;
-   const dx=b[0]-a[0],dz=b[2]-a[2],edge=w/2;
+   const dx=b[0]-a[0],dz=b[2]-a[2],edge=w/2,edges=seg[8];
    const normalAt=i=>seg.cityId?Interchange.section(seg,seg[i],normal(seg,i,nodes)):normal(seg,i,nodes);
-   const A=normalAt(0),B=normalAt(1);
-   if(!seg.cityId&&seg[7]!=='fill'){approach(t,g,seg,0,nodes,A);approach(t,g,seg,1,nodes,B)}
-   const pt=(f,o,h)=>[a[0]+dx*f+lerp(A[0],B[0],f)*o,lerp(a[1],b[1],f)+h,a[2]+dz*f+lerp(A[1],B[1],f)*o];
+   const A=edges?[0,0]:normalAt(0),B=edges?A:normalAt(1);
+   if(!edges&&!seg.cityId&&seg[7]!=='fill'){approach(t,g,seg,0,nodes,A);approach(t,g,seg,1,nodes,B)}
+   const pt=edges?(f,o,h)=>{
+    const [E,F]=edges,u=o/w+.5;
+    return [lerp(lerp(E[0],E[2],u),lerp(F[0],F[2],u),f),lerp(a[1],b[1],f)+h,lerp(lerp(E[1],E[3],u),lerp(F[1],F[3],u),f)]
+   }:(f,o,h)=>[a[0]+dx*f+lerp(A[0],B[0],f)*o,lerp(a[1],b[1],f)+h,a[2]+dz*f+lerp(A[1],B[1],f)*o];
    const strip=(u,v,h,col,l=0,r=1)=>g.quad(pt(l,u,h),pt(l,v,h),pt(r,v,h),pt(r,u,h),col);
    const face=(o,h,H,col)=>g.quad(pt(0,o,h),pt(0,o,H),pt(1,o,H),pt(1,o,h),col);
    const deck=[pt(0,-edge,.075),pt(0,edge,.075),pt(1,edge,.075),pt(1,-edge,.075)];
    g.quad(...deck,asphalt);register(t,deck);
    // Three roads cannot share one bisector, nor can a sharp turn.
    // Close the middle of the joint.
-   for(const [p,t0,N] of [[a,0,A],[b,1,B]])if(!seg.cityId&&N.loose){
+   for(const [p,t0,N] of [[a,0,A],[b,1,B]])if(!edges&&!seg.cityId&&N.loose){
     const c=[-1,1].map(i=>[-1,1].map(j=>{const k=1.3/len;return [p[0]+dx*k*i-dz*k*i*j,lerp(a[1],b[1],t0+k*i)+.07,p[2]+dz*k*i+dx*k*i*j]}));
     const cap=[c[0][0],c[0][1],c[1][0],c[1][1]];g.quad(...cap,asphalt);register(t,cap)
    }
-   markings(w,s,len,mode,(o,width,color,l,r)=>{
-    if(seg.cityId&&Math.abs(o)>edge-.7&&crossesLane(seg,pt,o,nearby))return;
-    strip(o-width/2,o+width/2,.099,color,l,r)
+   // Lanes keep their width where the deck widens for a ramp beside them.
+   const wn=edges?(seg.cityId?Math.min(own,11.45):own):w;
+   const lane=(f,o)=>{
+    const [E,F]=edges,at=e=>{const l=Math.hypot(e[2]-e[0],e[3]-e[1]);return [e[4]+(e[2]-e[0])/l*o,e[5]+(e[3]-e[1])/l*o]};
+    const p=at(E),q=at(F);return [lerp(p[0],q[0],f),lerp(a[1],b[1],f)+.099,lerp(p[1],q[1],f)]
+   };
+   if(seg[9]!==0)markings(wn,s,len,mode,(o,width,color,l,r,inner)=>{
+    if(!inner&&edges)o=Math.sign(o)*(edge-.42);
+    if((seg.cityId||edges)&&!inner&&crossesLane(seg,pt,o,nearby))return;
+    if(edges&&!inner&&beside(seg,pt,Math.sign(o)*edge,nearby)){
+     // Lanes that run on side by side are divided by a dashed line.
+     if(o<0)for(let j=Math.floor(s/12.2)*12.2;j<s+len;j+=12.2)if(j+3.05>s)
+      strip(-edge-.075,-edge+.075,.103,white,Math.max(0,(j-s)/len),Math.min(1,(j+3.05-s)/len));
+     return
+    }
+    if(inner&&edges)g.quad(lane(l,o-width/2),lane(l,o+width/2),lane(r,o+width/2),lane(r,o-width/2),color);
+    else strip(o-width/2,o+width/2,.099,color,l,r)
    });
    // A fill is a road on an embankment (raw/rebuild/grade.py). Its walls
    // reach the ground, so no gap shows where the terrain falls away.
-   const fill=seg[7]==='fill';
+   const fill=seg[7]==='fill'||seg[7]==='road';
    if(fill)for(const side of [-1,1]){
     const o=side*edge,foot=f=>{const p=pt(f,o,.075);p[1]=Math.min(p[1],Rebuild.surface(p[0],p[2])-.25);return p};
     const l=foot(0),r=foot(1);
@@ -273,7 +318,7 @@ const HighwayPhase=(()=>{
    for(const side of [-1,1]){
     const o=side*edge;
     if(!fill)face(o,-.51,.075,'#969790');
-    if(clearance<2.5||crossesLane(seg,pt,o,nearby))continue;
+    if(clearance<2.5||(edges?beside(seg,pt,o,nearby):crossesLane(seg,pt,o,nearby)))continue;
     const inward=o-side*.25;
     face(o,.075,.91,'#aaa99f');face(inward,.075,.91,'#b6b4a8');
     strip(o,inward,.91,'#cac7bb');
@@ -296,7 +341,28 @@ const HighwayPhase=(()=>{
    const pier=addCol(x,z,.85,w*.18,ry,'pier');
    pier.y0=ground;pier.y1=y-1.6;t.colO.push(pier)
   }
+  // Portals where a highway goes under a covered stretch: a concrete head
+  // from the opening back to the land above, and the dark behind it.
+  for(const [x,y,z,ux,uz,w,rise] of D.transit?.mouth||[]){
+   const ry=Math.atan2(-uz,ux),top=Math.max(rise+.15,6),clear=Math.min(top-.8,5.4),half=w/2+.6;
+   const at=(d,o)=>[x+ux*d-uz*o,z+uz*d+ux*o];
+   for(const o of [-half-.5,half+.5]){const p=at(5,o);g.bx(p[0],y-.5,p[1],10,top+.5,1,'#a5a299',{ry})}
+   const h=at(5,0);g.bx(h[0],y+clear,h[1],10,top-clear,half*2,'#aaa99f',{ry});
+   const p=(o,h)=>{const q=at(3.6,o);return [q[0],y+h,q[1]]};
+   g.quad(p(-half,0),p(half,0),p(half,clear),p(-half,clear),'#14161a');
+   const floor=(d,o)=>{const q=at(d,o);return [q[0],y+.09,q[1]]};
+   g.quad(floor(-.1,-half),floor(-.1,half),floor(3.6,half),floor(3.6,-half),asphalt)
+  }
   if(g.p.length){const m=g.mesh();m.name='Road bridges';t.group.add(m)}
  }
- return {build,drop,floor,paint}
+ // Is a highway ribbon within r of this point of tile t?
+ function near(t,x,z,r){
+  for(let i=t.i-1;i<=t.i+1;i++)for(let j=t.j-1;j<=t.j+1;j++)for(const q of tile(i,j)?.transit?.way||[]){
+   const [a,b]=q;
+   if(Math.abs(a[0]-x)>r+6||Math.abs(a[2]-z)>r+6||!(major(q[5])||q[5]==='trunk'))continue;
+   if(tooClose(x,z,[[a[0],a[2]],[b[0],b[2]]],r))return true
+  }
+  return false
+ }
+ return {build,drop,floor,paint,near,tooClose}
 })();

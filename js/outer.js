@@ -4,6 +4,8 @@
 const Outer=(()=>{
  const T=T3,pages=new Map(),built=new Map();
  let data={cell:{},road:{},way:{}},mat;
+ // 1, 4 or 32 squares along a side: fine where a highway is cut into the land.
+ const side=h=>Math.round(Math.sqrt(h.length))-1;
  const cell=(i,j)=>data.cell[tkey(i,j)];
  const colors={'-':[0xb4,0xaf,0xa3],w:[0x40,0x7c,0x90],p:[0x86,0x99,0x67]};
  function load(d){
@@ -17,14 +19,14 @@ const Outer=(()=>{
  function height(x,z){
   const i=Math.floor(x/128),j=Math.floor(z/128),c=cell(i,j);
   if(!c)return null;
-  const h=c[0],n=h.length>4?4:1,u=(x/128-i)*n,v=(z/128-j)*n;
+  const h=c[0],n=side(h),u=(x/128-i)*n,v=(z/128-j)*n;
   const p=Math.min(n-1,Math.floor(u)),q=Math.min(n-1,Math.floor(v)),a=u-p,b=v-q,k=p+(n+1)*q;
   return (a+b<=1?h[k]*(1-a-b)+h[k+1]*a+h[k+n+1]*b:h[k+n+2]*(a+b-1)+h[k+1]*(1-b)+h[k+n+1]*(1-a))/100
  }
  function wet(x,z){
   const i=Math.floor(x/128),j=Math.floor(z/128),c=cell(i,j);
   if(!c)return false;
-  const n=c[0].length>4?4:1;
+  const n=side(c[0]);
   return c[1][Math.floor((x/128-i)*n)+n*Math.floor((z/128-j)*n)]==='w'
  }
  function build(k,page){
@@ -40,7 +42,7 @@ const Outer=(()=>{
   const rgb=Object.fromEntries(Object.entries(colors).map(([n,c])=>{const q=new T.Color().setRGB(...c.map(v=>v/255),T.SRGBColorSpace);return [n,[q.r,q.g,q.b]]}));
   const asphalt=new T.Color('#48494c').toArray();
   for(const [i,j,id] of page.cells){
-   const [h,cover]=data.cell[id],n=h.length>4?4:1,s=128/n;
+   const [h,cover]=data.cell[id],n=side(h),s=128/n;
    const p=(a,b)=>[i*128+a*s,h[a+(n+1)*b]/100,j*128+b*s];
    for(let b=0;b<n;b++)for(let a=0;a<n;a++){
     const c=rgb[cover[a+n*b]];
@@ -49,7 +51,7 @@ const Outer=(()=>{
    // Neighbours sample the shared edge at other steps. Meet them exactly.
    for(const [di,dj,A,B] of [[-1,0,[0,0],[0,1]],[1,0,[1,0],[1,1]],[0,-1,[0,0],[1,0]],[0,1,[0,1],[1,1]]]){
     const city=Survey.data?.tiles[tkey(i+di,j+dj)],other=cell(i+di,j+dj);
-    const m=data.city?.has(tkey(i+di,j+dj))||city?32:other&&other[0].length>h.length?4:0;
+    const m=data.city?.has(tkey(i+di,j+dj))||city?32:other&&other[0].length>h.length?side(other[0]):0;
     if(!m)continue;
     const e=f=>{
      const x=(i+A[0]+(B[0]-A[0])*f)*128,z=(j+A[1]+(B[1]-A[1])*f)*128;
@@ -66,7 +68,14 @@ const Outer=(()=>{
    for(const [x,z,X,Z,w] of data.road[id]||[]){
     const L=Math.hypot(X-x,Z-z),m=Math.ceil(L/8),ox=-(Z-z)/L*w/2,oz=(X-x)/L*w/2;
     const p=(f,o)=>{const u=x+(X-x)*f+ox*o,v=z+(Z-z)*f+oz*o;return [u,Rebuild.surface(u,v)+.3,v]};
-    for(let q=0;q<m;q++)quad(p(q/m,-1),p(q/m,1),p((q+1)/m,1),p((q+1)/m,-1),asphalt)
+    // A highway is a ribbon with its own lines here. Don't cover it.
+    const ribbon=f=>{
+     const u=x+(X-x)*f,v=z+(Z-z)*f;
+     for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const [k,r] of data.way[tkey(i+a,j+b)]||Survey.data?.tiles[tkey(i+a,j+b)]?.transit?.way||[])
+      if(HighwayPhase.tooClose(u,v,[[k[0],k[2]],[r[0],r[2]]],9))return true;
+     return false
+    };
+    for(let q=0;q<m;q++)if(!ribbon((q+.5)/m))quad(p(q/m,-1),p(q/m,1),p((q+1)/m,1),p((q+1)/m,-1),asphalt)
    }
    if(data.way[id])decks.push([i,j,data.way[id]])
   }
