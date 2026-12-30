@@ -2,15 +2,16 @@
    metres in a local frame: u along a wall, y up, d out from the wall.
    One material draws every surface. `skin` = [kind, u, v] tells it which. */
 'use strict';
-const FINISH={plain:0,brick:1,stone:2,slate:3,glass:4,curtain:5,siding:6,rubble:7};
+const FINISH={plain:0,brick:1,stone:2,slate:3,glass:4,curtain:5,siding:6,rubble:7,panes:8,ribbon:9,glazed:10,sash:11,metal:12,grid:13};
 const Mason=(()=>{
  const T=T3;
  const HEAD=`
 varying vec3 vSkin;uniform float uNight;uniform vec3 uSky;
 float mh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float mbox(vec2 f,vec2 a,vec2 z,vec2 e){vec2 b=smoothstep(a-e,a+e,f)*(1.-smoothstep(z-e,z+e,f));return b.x*b.y;}
 float mline(float x,float w,float f){return 1.-smoothstep(w,w+f,min(x,1.-x));}`;
  const PAINT=`
-float kind=floor(vSkin.x+.5),mGlow=0.,mRough=.88,mSky=0.;vec2 q=vSkin.yz,fw=fwidth(q)+1e-5;
+float kind=floor(vSkin.x+.5),mGlow=0.,mRough=.88,mSky=0.,mSeed=vSkin.y;vec2 q=vSkin.yz,fw=fwidth(q)+1e-5;
 if(kind<.5){diffuseColor.rgb*=.97+.06*mh(floor(q*1.7));}
 else if(kind<1.5){
  vec2 s=vec2(.21,.072),g=q/s;float row=floor(g.y);g.x+=mod(row,2.)*.5;vec2 id=floor(g),f=fract(g),e=fw/s;
@@ -42,9 +43,43 @@ else if(kind<1.5){
  float strip=diffuseColor.r;                        /* 1 = stone-banded, 0 = all glass */
  solid=max(solid*strip,mull*.6);
  diffuseColor.rgb=mix(glassy,stone,solid);
- mGlow=(1.-solid)*step(.52,mh(id+floor(q.x/9.)))*uNight*.75;mRough=mix(.14,.6,solid);mSky=(1.-solid)*.6+.12;
+ mSeed=mh(id+7.);mGlow=(1.-solid)*step(.7,mh(id+floor(q.x/9.)))*uNight*.55;mRough=mix(.14,.6,solid);mSky=(1.-solid)*.6+.12;
 }else if(kind<6.5){
  float f=fract(q.y/.18),e=fw.y/.18;diffuseColor.rgb*=1.-.3*mline(f,.05,e)*step(f,.5)*(1.-smoothstep(.3,.9,e));
+}else if(kind>7.5&&kind<8.5||kind>10.5&&kind<11.5||kind>12.5){
+ /* window walls: one unit across is a bay, one unit up is a floor. The part of
+    skin.x past the whole number is how light the frames are. */
+ bool sash=kind>10.5&&kind<11.5,deep=kind>12.5;
+ vec2 id=floor(q),f=fract(q),e=min(fw,vec2(.5)),a=sash?vec2(.1,.14):deep?vec2(.11,.13):vec2(.22,.25),z=sash?vec2(.9,.87):deep?vec2(.89,.85):vec2(.78,.82);
+ float near=1.-smoothstep(.16,.5,max(fw.x,fw.y)),fine=1.-smoothstep(.03,.12,max(fw.x,fw.y)),r=mh(id+vec2(3.,11.)),mean=(z.x-a.x)*(z.y-a.y);
+ float hole=mix(mean,mbox(f,a,z,e),near),pane=mix(mean*.86,mbox(f,a+vec2(.035,.03),z-vec2(.035,.03),e),near);
+ vec3 wall=diffuseColor.rgb,frame=deep?wall*.62:mix(vec3(.13,.14,.15),vec3(.86,.84,.78),clamp((vSkin.x-kind)+.5,0.,1.));
+ vec2 p=(f-a)/(z-a);
+ vec3 glass=vec3(.075,.115,.16)*(.7+.7*mix(.5,r,near));
+ glass=mix(glass,vec3(.6,.57,.5),near*step(.6,fract(r*5.13))*step(.45+.4*fract(r*9.7),p.y)*(sash?0.:.7));
+ float bars=sash?max(mline(fract(p.x*4.),.05,e.x*5.),mline(fract(p.y*5.),.05,e.y*6.)):deep?mline(fract(p.x*2.),.03,e.x*2.5):1.-smoothstep(.02,.02+e.y*1.8,abs(p.y-.52));
+ if(sash)glass=mix(glass,vec3(.3,.36,.36),fine*.55*mh(floor(p*vec2(4.,5.))+id*7.));
+ pane*=1.-bars*fine*.9;
+ wall*=1.+.22*near*mbox(f,vec2(a.x-.05,a.y-.05),vec2(z.x+.05,a.y),e);
+ diffuseColor.rgb=mix(wall,mix(frame,glass,hole>0.?clamp(pane/max(hole,.001),0.,1.):0.),hole);
+ diffuseColor.rgb*=1.-.35*near*hole*smoothstep(z.y-.1,z.y,f.y);
+ mSeed=r;mGlow=pane*mix(.34,step(.66,fract(r*7.31+.21)),near)*uNight*.8;mRough=mix(.88,.18,pane);mSky=pane*.4;
+}else if(kind>8.5&&kind<9.5){
+ vec2 id=floor(q),f=fract(q);float ny=1.-smoothstep(.2,.6,fw.y),nx=1.-smoothstep(.15,.5,fw.x),r=mh(id+5.);
+ float band=mix(.5,smoothstep(.36-fw.y,.36+fw.y,f.y)*(1.-smoothstep(.86-fw.y,.86+fw.y,f.y)),ny);
+ float mull=mline(f.x,.03,fw.x)*nx;
+ vec3 glass=vec3(.07,.105,.15)*(.75+.6*mix(.5,r,nx*ny));glass=mix(glass,vec3(.5,.48,.43),nx*ny*step(.7,fract(r*5.1))*step(.62,f.y)*.6);
+ diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.16*mull),mix(glass,vec3(.3,.32,.34),mull),band);
+ mSeed=r;mGlow=band*(1.-mull)*mix(.4,step(.6,mh(vec2(floor(q.x/4.),id.y))),nx*ny)*uNight*.7;mRough=mix(.85,.16,band);mSky=band*.45;
+}else if(kind>9.5&&kind<10.5){
+ vec2 id=floor(q),f=fract(q);float ny=1.-smoothstep(.2,.6,fw.y),nx=1.-smoothstep(.15,.5,fw.x),r=mh(id+5.);
+ float slab=mix(.2,1.-smoothstep(.2-fw.y,.2+fw.y,f.y),ny),mull=max(mline(f.x,.028,fw.x)*nx,mline(f.y,.012,fw.y)*ny*.7);
+ vec3 tint=diffuseColor.rgb*(.72+.5*mix(.5,r,nx*ny));
+ diffuseColor.rgb=mix(mix(tint,diffuseColor.rgb*.62+.05,slab),diffuseColor.rgb*.6+vec3(.3),mull*.75);
+ mSeed=r;mGlow=(1.-slab)*(1.-mull)*mix(.36,step(.64,mh(vec2(floor(q.x/3.),id.y))),nx*ny)*uNight*.65;mRough=.14;mSky=.5*(1.-mull);
+}else if(kind>11.5&&kind<12.5){
+ float f=fract(q.x/.32),n=1.-smoothstep(.2,.7,fw.x/.32);diffuseColor.rgb*=1.+n*(.2*smoothstep(.0,.3,f)*(1.-smoothstep(.5,.62,f))-.13);
+ diffuseColor.rgb*=.95+.1*mh(vec2(floor(q.x/.96),1.));mRough=.6;
 }else{
  vec2 g=q/vec2(.44,.2);float row=floor(g.y);g.x+=mh(vec2(row,3.))*2.;g.x*=.75+.5*mh(vec2(row,9.));vec2 id=floor(g),f=fract(g),e=fw/vec2(.44,.2);
  float near=1.-smoothstep(.25,.9,max(e.x,e.y));
@@ -64,7 +99,7 @@ else if(kind<1.5){
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mRough;')
     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 {vec3 V=normalize(vViewPosition);float fr=pow(1.-clamp(abs(dot(normal,V)),0.,1.),3.);
-totalEmissiveRadiance+=uSky*mSky*(.16+.75*fr)*(1.-.88*uNight)+mix(vec3(1.,.5,.2),vec3(1.,.68,.36),fract(vSkin.y*17.3))*mGlow*(.38+.3*fract(vSkin.y*29.7));}`);
+totalEmissiveRadiance+=uSky*mSky*(.16+.75*fr)*(1.-.88*uNight)+mix(vec3(1.,.5,.2),vec3(1.,.68,.36),fract(mSeed*17.3))*mGlow*(.38+.3*fract(mSeed*29.7));}`);
   };
   return mat;
  }

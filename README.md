@@ -39,6 +39,11 @@ Use **WASD** to move, **Shift** to sprint, and drag to look. Press **F** for fre
 | [Independence Hall](http://127.0.0.1:8172/?start=independence) | Steeple, arcades and wings |
 | [Christ Church](http://127.0.0.1:8172/?start=christchurch) | Brick church and steeple |
 | [Cira Centre](http://127.0.0.1:8172/?start=cira) | Cut-corner glass tower |
+| [Office towers](http://127.0.0.1:8172/?start=towers) | Center City from above, looking north |
+| [Shops](http://127.0.0.1:8172/?start=shops) | Storefronts with signs and awnings |
+| [Strip mall](http://127.0.0.1:8172/?start=stripmall) | One-story shops in the Northeast |
+| [Old mill](http://127.0.0.1:8172/?start=mill) | Brick factory with steel windows |
+| [Apartment block](http://127.0.0.1:8172/?start=apartments) | Brick mid-rise |
 
 ## Design decisions
 

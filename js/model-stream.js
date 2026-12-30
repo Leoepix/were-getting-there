@@ -11,17 +11,18 @@ const Models=(()=>{
  const local=(Z,x,z)=>[(x-Z.x)*Z.u[0]+(z-Z.z)*Z.u[1],-(x-Z.x)*Z.u[1]+(z-Z.z)*Z.u[0]];
  const CLOSE=42,MIDDLE=135,SLACK=10,BUDGET=5;       /* metres, metres, metres, ms of building a frame */
  const stats={homes:0,built:0,ms:0,worst:0};
+ const other=b=>typeof BlockTypes==='undefined'?null:{block:BlockTypes.pick(b),party:0};
  function claim(b){
   if(!on)return null;
   if(typeof Landmarks!=='undefined'&&Landmarks.BY_ID[b.fid])return {special:Landmarks.BY_ID[b.fid]};
   const Z=ZONES.find(Z=>{const [a,c]=local(Z,b.cx,b.cz);return Math.abs(a)<Z.along&&Math.abs(c)<Z.across});
   if(Z)return {zone:Z,party:2};
-  if(b.h<4.5||b.h>26||b.area<26||b.area>950||!/house|unknown|mixed|shop|apartment/.test(b.use)||b.use==='shop'&&b.area>190||(b.h>15.2||b.area>300)&&(!/house|unknown|apartment/.test(b.use)||b.h<8))return null;
+  if(b.h<4.5||b.h>26||b.area<26||b.area>950||!/house|unknown|mixed|shop|apartment/.test(b.use)||b.use==='shop'&&b.area>190||(b.h>15.2||b.area>300)&&(!/house|unknown|apartment/.test(b.use)||b.h<8))return other(b);
   let party=0,street=0;const r=b.ring,big=b.h>15.2||b.area>300;
   for(let i=0;i<r.length;i++){const q=r[(i+1)%r.length],w=Math.hypot(q[0]-r[i][0],q[1]-r[i][1]);if(!b.fronts[i]&&w>3.5)party++;if(Math.abs(b.fronts[i])===2&&w>2.2)street=Math.max(street,w)}
   /* wide free-standing blocks and unknown uses with no neighbour are not rowhomes */
-  if(big)return street>5&&r.length<60?{home:1,walkup:1,party:Math.min(party,2)}:null;
-  if(!street||street>24||!party&&(b.area>230||b.use!=='house'&&b.area>170))return null;
+  if(big)return street>5&&r.length<60?{home:1,walkup:1,party:Math.min(party,2)}:other(b);
+  if(!street||street>24||!party&&(b.area>230||b.use!=='house'&&b.area>170))return other(b);
   return {home:1,party:Math.min(party,2)}
  }
  function streetsNear(t){
@@ -31,20 +32,20 @@ const Models=(()=>{
  }
  const nothing=()=>{};
  function context(t,b,extra){
-  const m=22,x0=b.cx-m,x1=b.cx+m,z0=b.cz-m,z1=b.cz+m;
+  const m=Math.max(22,b.reach+4),x0=b.cx-m,x1=b.cx+m,z0=b.cz-m,z1=b.cz+m;
   b.streets??=t.streets.filter(([,[p,q]])=>Math.max(p[0],q[0])>x0-8&&Math.min(p[0],q[0])<x1+8&&Math.max(p[1],q[1])>z0-8&&Math.min(p[1],q[1])<z1+8);
   const Z=b.claim.zone;
   return {streets:b.streets,y:Rebuild.surface,across:Z&&[-Z.u[1],Z.u[0]],block:nothing,sign:nothing,...extra}
  }
  function home(g,t,b,extra){
   const c=context(t,b,extra),Z=b.claim.zone;
-  Z?Rowhomes[Z.make](g,b,c):HomeTypes.draw(g,b,c)
+  Z?Rowhomes[Z.make](g,b,c):b.claim.block?BlockTypes.draw(g,b,c):HomeTypes.draw(g,b,c)
  }
  /* A new tile arrives in the fog, so it is built a few homes a frame. */
  function draw(t,group,list){t.pending={group,list}}
  function* raise(t){
   const {group,list}=t.pending;t.streets=streetsNear(t);yield;
-  const g=new Mason.Builder(2),signs=[],cells=[0,1,2,3].map(i=>({t,list:[],level:2,x:t.i*128+32+64*(i%2),z:t.j*128+32+64*(i>>1),y0:1e9,y1:-1e9}));
+  const g=new Mason.Builder(2),signs=[],cells=[0,1,2,3].map(i=>({t,list:[],level:2,x:t.i*128+32+64*(i%2),z:t.j*128+32+64*(i>>1),big:32,y0:1e9,y1:-1e9}));
   const solid=(p,e,w,d,y0,y1)=>{const o=addCol(p[0],p[1],w,d,Math.atan2(-e.u[1],e.u[0]),'tower');o.y0=y0-1;o.y1=y1;t.colO.push(o)};
   const sign=(p,e,y,w,s)=>signs.push([p,e,y,w,s]);
   const specials=[];
@@ -53,7 +54,7 @@ const Models=(()=>{
     const S={t,b,name:b.claim.special,level:1,x0:Math.min(...b.rings[0].map(p=>p[0])),x1:Math.max(...b.rings[0].map(p=>p[0])),z0:Math.min(...b.rings[0].map(p=>p[1])),z1:Math.max(...b.rings[0].map(p=>p[1])),y0:b.base,y1:b.top};
     const L=new Mason.Builder(1);yield* Landmarks[S.name](L,b,t);S.far=L.mesh(S.name);group.add(S.far);specials.push(S);continue
    }
-   const c=cells[(b.cx>=t.i*128+64?1:0)+(b.cz>=t.j*128+64?2:0)];c.list.push(b);c.y0=Math.min(c.y0,b.base);c.y1=Math.max(c.y1,b.top)
+   const c=cells[(b.cx>=t.i*128+64?1:0)+(b.cz>=t.j*128+64?2:0)];c.list.push(b);b.reach=Math.max(...b.rings[0].map(p=>Math.max(Math.abs(p[0]-b.cx),Math.abs(p[1]-b.cz))));c.big=Math.max(c.big,Math.min(80,Math.max(Math.abs(b.cx-c.x),Math.abs(b.cz-c.z))+b.reach));c.y0=Math.min(c.y0,b.base);c.y1=Math.max(c.y1,b.top)
   }
   for(const c of cells){c.from=g.i.length;for(const b of c.list){home(g,t,b,{block:solid,sign});yield}c.to=g.i.length}
   t.specials=specials;t.cells=cells.filter(c=>c.list.length);stats.homes+=list.length;t.pending=null;
@@ -90,7 +91,7 @@ const Models=(()=>{
    for(const t of tiles.values()){
     if(t.pending){const d=Math.hypot(t.i*128+64-p.x,t.j*128+64-p.z)-90,v=Math.max(0,d)*.25;if(v<score){score=v;best={o:t,tile:1,d}}continue}
     if(t.cells)for(const c of t.cells){
-     const d=away(c,p,c.x-32,c.x+32,c.z-32,c.z+32),s=k=>c.level<=k?SLACK:0;
+     const d=away(c,p,c.x-c.big,c.x+c.big,c.z-c.big,c.z+c.big),s=k=>c.level<=k?SLACK:0;
      const want=d<CLOSE+s(0)?0:d<MIDDLE+s(1)?1:2;c.want=want;
      if(want===c.level)continue;
      if(want===2){swap(c,null,2);continue}

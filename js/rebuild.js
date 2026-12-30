@@ -173,7 +173,12 @@ const Rebuild=(()=>{
   ['Homes · Northern Liberties',1703.2,-1671.6,0,0.31,,0.02],
   ['Homes · Cobbs Creek',-6556.3,-580.3,0,1.87,,0.02],
   ['Homes · Northeast',9262.1,-9336.3,0,-1.75,,0.02],
-  ['Homes · Fairmount',-928.3,-1534.9,0,1.87,,0.02]
+  ['Homes · Fairmount',-928.3,-1534.9,0,1.87,,0.02],
+  ['Shops',733.9,1579.8,0,.1,,.05],
+  ['Strip mall',15419.4,-16823.7,0,-2.07,,.03],
+  ['Old mill',872.1,-1142.7,0,-2.77,,.16],
+  ['Apartment block',4463.9,-4458.8,0,-2.14,,.05],
+  ['Office towers',-560,300,0,0,170,-.22]
  ];
  let journey=0,loading=false,flight=null,sprint=false,flyButton,runButton,hint;
  function controls(){
@@ -280,7 +285,7 @@ const Rebuild=(()=>{
   canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
   canvas.onpointermove=e=>{if(e.buttons){const v=flight||P;v.yaw-=e.movementX*.004;v.pitch=clamp(v.pitch-e.movementY*.004,-1.56,1.56)}};
   const params=new URLSearchParams(location.search);
-  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount'].indexOf(params.get('start'))));
+  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers'].indexOf(params.get('start'))));
   // Reopen each reported camera angle without relocating the player's feet.
   const views={
    parkway:[-693,65,-754,-768,-737],winter:[-927,110,-809,-930,-770],
