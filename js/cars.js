@@ -202,6 +202,8 @@ const Heat = {
     }
   },
   route(c,target) {
+    const waypoint=LocalRouting.waypoint(c,target);
+    if(waypoint) return waypoint;
     const f=roadAt(c.x,c.z,24);
     if(!f || Dispatch.distance(c,target)<18) return target;
     const r=f.r,s=f.s;

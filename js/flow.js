@@ -67,6 +67,16 @@ const Flow = {
 // Choose the nearest reachable sidewalk at a street end. Road one-way rules
 // do not constrain people. Prefer staying on this corner over crossing.
 function walkTurn(p) {
+  if(typeof LocalRouting!=='undefined' && (p.r.kind || !p.r.lk)){
+    const c={r:p.r,s:p.s,d:p.d};
+    if(LocalRouting.turn(c,true)){
+      const a=c.r.pos(c.s),b=c.r.pos(c.s,1);
+      const sd=(p.x-a.x)*(b.x-a.x)+(p.z-a.z)*(b.z-a.z)>=0?1:-1;
+      Object.assign(p,c,{sd,joining:true,o:c.r.kind?.28:1});
+      return;
+    }
+    if(p.r.kind){p.d*=-1;p.s=clamp(p.s,0,p.r.len);return;}
+  }
   const end=p.d>0?p.r.len:0, pivot=p.r.pos(end);
   const incoming=p.r.ang(end)+(p.d<0?Math.PI:0);
   let best=null, score=Infinity;
@@ -99,6 +109,7 @@ function walkTurn(p) {
 }
 function walkTarget(p) {
   const s=clamp(p.s,0,p.r.len);
+  if(p.r.kind==="walk")return p.r.pos(s,p.sd*.26);
   // Move around trees, poles and shop furniture within the sidewalk first.
   for (const offset of [p.o,1.15,.5,1.95]) {
     const q=p.r.pos(s,p.sd*(p.r.w+offset));

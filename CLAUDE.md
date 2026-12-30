@@ -69,6 +69,8 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 World is 0.3 map scale in every direction including height, x east, z south, City Hall at the origin. Save key is `wgt` in localStorage; old saves must keep loading. New fields go in SAVE0_EXTRA.
 
 ## Baking (when roads, tracks, bridges or big places change)
+After rebuilding the original map, refresh the local street and building layer with [raw/rebuild/README.md](raw/rebuild/README.md). Never edit js/district-data.js or js/district-junctions.js by hand. Run the geometry and junction bakes together. StreetGPS uses directional street links for pins. Trip still handles transit. District in js/district.js loads after city.js and before map.js. Local roads have negative IDs, never use them as ROADS subscripts. Use District.near for local pavement and roadAt for the original scheduled traffic network. LocalRouting in js/local-routing.js handles ambient turns and short police detours. Keep the numbered transit routes stable. From raw/rebuild, run python verify.py network and then python report.py after changing the layer. Serve the repo over HTTP and open raw/rebuild/audit-map.html to inspect missing or isolated streets. The originalCity query skips the entire layer. Dev mode highlights it on the map.
+
 `raw/rig/bake.sh` does all of it. By hand, in this order, each in a freshly loaded page:
 1. raw/gen/prep.py makes the ground grid (dem.py fetches it, osm.py the map tags). Elevation tiles are square in degrees, not metres: version 4 stretched them, which is why its highways floated or sank. Don't undo that fix.
 2. `/?nojoin=1`: joins.js `BAKEJOINS()`

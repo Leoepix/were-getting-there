@@ -1,0 +1,272 @@
+[
+  {
+    "id": 2418,
+    "name": "Vine St",
+    "mode": "drive",
+    "to": "Logan Circle",
+    "samples": 10,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 2367,
+    "name": "Ranstead St",
+    "mode": "drive",
+    "to": "Ranstead St",
+    "samples": 14,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 2393,
+    "name": "Perot St",
+    "mode": "drive",
+    "to": "Perot St",
+    "samples": 19,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 2381,
+    "name": "Benjamin Franklin Pkwy",
+    "mode": "drive",
+    "to": "Logan Circle",
+    "samples": 19,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 2884,
+    "name": "New St",
+    "mode": "drive",
+    "to": "New St",
+    "samples": 19,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 2524,
+    "name": "Mount Vernon St",
+    "mode": "drive",
+    "to": "Mount Vernon St",
+    "samples": 19,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 352,
+    "name": "Biddle Rd",
+    "mode": "drive",
+    "to": "League Island Boulevard",
+    "samples": 30,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 2656,
+    "name": "Hamilton St",
+    "mode": "drive",
+    "to": "Hamilton St",
+    "samples": 24,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 2146,
+    "name": "Chancellor St",
+    "mode": "drive",
+    "to": "Chancellor St",
+    "samples": 28,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 1673,
+    "name": "Mercy St",
+    "mode": "drive",
+    "to": "Mercy St",
+    "samples": 30,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 1872,
+    "name": "Kenilworth St",
+    "mode": "drive",
+    "to": "South 7th Street",
+    "samples": 43,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 1973,
+    "name": "Hanson Sq",
+    "mode": "drive",
+    "to": "Fitzwater Street",
+    "samples": 47,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 2436,
+    "name": "Cuthbert St",
+    "mode": "drive",
+    "to": "North 23rd Street",
+    "samples": 24,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 2198,
+    "name": "Ranstead St",
+    "mode": "drive",
+    "to": "South 19th Street",
+    "samples": 51,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 2094,
+    "name": "Wood St",
+    "mode": "drive",
+    "to": "North 18th Street",
+    "samples": 24,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 2821,
+    "name": "N Juniper St",
+    "mode": "drive",
+    "to": "Arch Street",
+    "samples": 30,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 2407,
+    "name": "Benjamin Franklin Pkwy",
+    "mode": "drive",
+    "to": "Benjamin Franklin Pkwy",
+    "samples": 56,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 3251,
+    "name": "N 17Th St",
+    "mode": "drive",
+    "to": "North 17th Street",
+    "samples": 32,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 479,
+    "name": "Senate St",
+    "mode": "drive",
+    "to": "S Rosewood St",
+    "samples": 48,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 2716,
+    "name": "N 7Th St",
+    "mode": "drive",
+    "to": "North Franklin Street",
+    "samples": 50,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 2779,
+    "name": "Quarry St",
+    "mode": "drive",
+    "to": "Quarry St",
+    "samples": 54,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 1892,
+    "name": "S Front St",
+    "mode": "drive",
+    "to": "Catharine St",
+    "samples": 54,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 4612,
+    "name": "",
+    "mode": "walk",
+    "to": "Penrose Ave",
+    "samples": 27,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 4317,
+    "name": "Locust Street",
+    "mode": "walk",
+    "to": "South 25th Street",
+    "samples": 32,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 4549,
+    "name": "",
+    "mode": "walk",
+    "to": "South 10th Street",
+    "samples": 33,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 4358,
+    "name": "North Jefferson Lane",
+    "mode": "walk",
+    "to": "West Jefferson Street",
+    "samples": 36,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 2382,
+    "name": "Benjamin Franklin Pkwy",
+    "mode": "drive",
+    "to": "Benjamin Franklin Pkwy",
+    "samples": 77,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 4632,
+    "name": "",
+    "mode": "walk",
+    "to": "Ludlow St",
+    "samples": 30,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 4633,
+    "name": "",
+    "mode": "walk",
+    "to": "Moravian St",
+    "samples": 72,
+    "junction": true,
+    "obstacles": []
+  },
+  {
+    "id": 4634,
+    "name": "",
+    "mode": "walk",
+    "to": "",
+    "samples": 53,
+    "junction": true,
+    "obstacles": []
+  }
+]

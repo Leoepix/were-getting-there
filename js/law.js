@@ -61,6 +61,16 @@ const Law = {
           if(cover.t>3.8 || cover.travel>7 || cover.car.dead || cover.car.bye) {o.cover=null;o.retry=1.8;}
         }
       } else o.cover=null;
+      // Navigate only to the last reported position. Keep dispatch cover,
+      // line-of-sight movement and retiring officers on their own paths.
+      if(!leaving && !o.los && !o.cover) {
+        o.routeTime=(o.routeTime||0)-dt;
+        if(o.routeTime<=0) {
+          o.waypoint=LocalRouting.waypoint(o,goal,true);
+          o.routeTime=.48;
+        }
+        if(o.waypoint && Dispatch.distance(o,o.waypoint)>.3) goal=o.waypoint;
+      } else { o.routeTime=0; o.waypoint=null; }
       const dist=Dispatch.distance(o,goal), mx=(goal.x-o.x)/(dist||1), mz=(goal.z-o.z)/(dist||1);
       if(dist<.3) sp=0;
       const w = o.turn > 0 ? 1.2 * Math.sign(o.side) : 0; if (o.turn > 0) o.turn -= dt; const cx = mx * Math.cos(w) - mz * Math.sin(w), cz = mx * Math.sin(w) + mz * Math.cos(w), q = { x: o.x + cx * sp * dt, z: o.z + cz * sp * dt, y: o.y + .1 }; for (const e of this.a) if (e !== o) { const ex = q.x - e.x, ez = q.z - e.z, l = Math.hypot(ex, ez); if (l < .9 && l > .01) { q.x += ex / l * (.9 - l) * .5; q.z += ez / l * (.9 - l) * .5; } } for(const c of Heat.cops) {

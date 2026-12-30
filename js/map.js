@@ -5,7 +5,7 @@ const MapV = {
   /* roads, parks and water as paths in world units, cut into squares so only what is on screen gets drawn */
   build() {
     const Q = this.Q = 1400, S = this.S = new Map(), at = (i, j) => { const k = i * 64 + j; let q = S.get(k); if (!q) S.set(k, q = { i, j, names: [], r: [0, 1, 2, 3, 4, 5].map(() => null) }); return q; };
-    for (const r of ROADS) { if (r.gone) continue; let last = -1, path = null; for (let i = 0; i < r.p.length; i++) { const p = r.p[i], a = Math.floor((p[0] - MK.x0) / Q), b = Math.floor((p[1] - MK.z0) / Q), key = a * 64 + b; if (key !== last) { if (path) path.lineTo(p[0], p[1]); const q = at(a, b), c = Math.min(5, r.c); path = q.r[c] || (q.r[c] = new Path2D()); path.moveTo(...(i ? r.p[i - 1] : p)); last = key; } path.lineTo(p[0], p[1]); } }
+    for (const r of ROADS.concat(District.roads)) { if (r.gone) continue; let last = -1, path = null; for (let i = 0; i < r.p.length; i++) { const p = r.p[i], a = Math.floor((p[0] - MK.x0) / Q), b = Math.floor((p[1] - MK.z0) / Q), key = a * 64 + b; if (key !== last) { if (path) path.lineTo(p[0], p[1]); const q = at(a, b), c = r.kind ? r.kind==="walk"?7:r.kind==="alley"?8:6 : Math.min(5, r.c); path = q.r[c] || (q.r[c] = new Path2D()); path.moveTo(...(i ? r.p[i - 1] : p)); last = key; } path.lineTo(p[0], p[1]); } }
     const poly = L => { const h = new Path2D(); for (const p of L) { h.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) h.lineTo(p[i], p[i + 1]); h.closePath(); } return h; }; this.parks = poly(PHL.parks); this.water = PHL.water.map(p => { const h = poly([p]); return h; });
     for (const [surface,,points] of parkTrails) {
       const key = surface === 'gravel' ? 'forbidden' : 'trails';
@@ -19,7 +19,7 @@ const MapV = {
     }
     this.paths();
     /* street names: the longest straight run of each road, and more of them on long roads */
-    this.N = []; for (const r of ROADS) { if (!r.n || r.gone || r.len < 60) continue; const n = Math.max(1, Math.round(r.len / 700)); for (let i = 0; i < n; i++) { const s = r.len * (i + .5) / n, p = r.pos(s), a = r.pos(Math.max(0, s - 30)), b = r.pos(Math.min(r.len, s + 30)); let t = Math.atan2(b.z - a.z, b.x - a.x); if (t > Math.PI / 2) t -= Math.PI; if (t < -Math.PI / 2) t += Math.PI; this.N.push([r.n, p.x, p.z, t, r.c, r.len]); } } this.N.sort((a, b) => a[4] - b[4] || b[5] - a[5]);
+    this.N = []; for (const r of ROADS.concat(District.roads)) { if (!r.n || r.gone || r.len < (r.kind ? 19 : 60)) continue; const n = Math.max(1, Math.round(r.len / 700)); for (let i = 0; i < n; i++) { const s = r.len * (i + .5) / n, p = r.pos(s), a = r.pos(Math.max(0, s - 30)), b = r.pos(Math.min(r.len, s + 30)); let t = Math.atan2(b.z - a.z, b.x - a.x); if (t > Math.PI / 2) t -= Math.PI; if (t < -Math.PI / 2) t += Math.PI; this.N.push([r.n, p.x, p.z, t, r.c, r.len]); } } this.N.sort((a, b) => a[4] - b[4] || b[5] - a[5]);
     this.N.forEach((label, rank) => {
       const i = Math.floor((label[1] - MK.x0) / Q), j = Math.floor((label[2] - MK.z0) / Q);
       at(i, j).names.push(rank);
@@ -108,7 +108,7 @@ const MapV = {
   key(k) { const s = 90 * this.d / this.k; if (k === '=' || k === '+') this.zoom(1.4); else if (k === '-' || k === '_') this.zoom(1 / 1.4); else if (k === 'arrowleft' || k === 'a') this.x -= s; else if (k === 'arrowright' || k === 'd') this.x += s; else if (k === 'arrowup' || k === 'w') this.z -= s; else if (k === 'arrowdown' || k === 's') this.z += s; else return false; this.keep(); return true; },
   tap(x, y) {
     if (this.q) this.draw(); // Use hit targets at the latest zoom and pan.
-    const d = this.d; let b = null, bd = 24 * d; for (const p of this.pts) { const e = Math.hypot(p.X - x, p.Y - y) - (p.t === 'hub' ? 3 : 0); if (e < bd) { bd = e; b = p; } } Snd.play('ui'); if (b) { this.pick = b; UI.sel = this.was = b.t === 'hub' ? b.o.id : null; } else { const X = (x - this.c.width / 2) / this.k + this.x, Z = (y - this.c.height / 2) / this.k + this.z, q = roadAt(X, Z, 30), n = q && q.r.n; UI.sel = this.was = null; this.pick = { t: 'pin', x: X, z: Z, n: n ? n + ', ' + hoodAt(X, Z).n : hoodAt(X, Z).n }; Game.save.wp = { x: X, z: Z, n: 'Your pin near ' + (n || hoodAt(X, Z).n) }; Game.reguide(); } this.info(); this.ask(); },
+    const d = this.d; let b = null, bd = 24 * d; for (const p of this.pts) { const e = Math.hypot(p.X - x, p.Y - y) - (p.t === 'hub' ? 3 : 0); if (e < bd) { bd = e; b = p; } } Snd.play('ui'); if (b) { this.pick = b; UI.sel = this.was = b.t === 'hub' ? b.o.id : null; } else { const X = (x - this.c.width / 2) / this.k + this.x, Z = (y - this.c.height / 2) / this.k + this.z, q = LocalRouting.nearest(X,Z,30,true), n = q && q.r.n; UI.sel = this.was = null; this.pick = { t: 'pin', x: X, z: Z, n: n ? n + ', ' + hoodAt(X, Z).n : hoodAt(X, Z).n }; Game.save.wp = { x: X, z: Z, n: 'Your pin near ' + (n || hoodAt(X, Z).n) }; Game.reguide(); } this.info(); this.ask(); },
   /* ---- the panel beside the map ---- */
   info() {
     const el = $('mapinfo'), p = this.pick; let h = '', go = null; const guide = (x, z, n) => () => { Game.save.wp = { x, z, n }; Game.reguide(); Snd.play('sel'); UI.closePass(); UI.toast('Pin set', n); };
@@ -116,7 +116,18 @@ const MapV = {
     else if (p.t === 'hub') { const hb = p.o, got = Game.save.stamps[hb.id], L = hb.st.line; h = `<h3>${esc(hb.name)}</h3><p style="--c:${L.color};--ci:${L.ink}"><span class="bul">${hb.l === 'P' ? 'PATCO' : hb.l}</span> ${esc(hb.st.name)}</p><p>${esc(hb.blurb)}</p>${hb.perk ? `<p><b>${esc(PERK[hb.perk][0])}</b></p>` : ''}<p class="dim">${got ? 'Stamped.' : hb.kind === 'food' ? `Eat “${esc(hb.sig)}” for the stamp.` : `Win “${esc(MGS[hb.mini].title)}” for the stamp.`}</p><button class="big" id="mg">Guide me there</button>`; go = () => { Game.save.target = hb.id; Game.save.wp = null; Game.save.track = null; Game.reguide(); Snd.play('sel'); UI.closePass(); UI.toast('Destination set', hb.name); }; }
     else if (p.t === 'pin') { h = `<h3>Your pin</h3><p>${esc(p.n)}</p><button id="mg">Take the pin away</button>`; go = () => { Game.save.wp = null; this.pick = null; Game.reguide(); this.info(); this.ask(); }; }
     else { const o = p.o, T = { stop: () => [o.name, `<p style="--c:${o.line.color};--ci:${o.line.ink}"><span class="bul">${bul(o.line)}</span> ${esc(o.line.name)}</p>${transfersAt(o).length ? `<p>Change here for ${transfersAt(o).map(t => esc(t.line.id === 'P' ? 'PATCO' : t.line.id)).join(', ')}.</p>` : ''}${o.closed ? '<p>Closed for now.</p>' : ''}`], store: () => [o.name, '<p>A store.</p>'], city: () => [o.name, `<p>${esc(o.d)}</p>`], jam: () => [o.n, '<p>Nothing here has moved in days. Clear out whoever is holding it.</p>'], lot: () => [o.n || o.name || 'Tow Crew lot', '<p>Tow Crew lot. They have guns, and so will you.</p>'], friend: () => [o.name, `<p>${esc(o.tag || '')}</p>`], sight: () => [o.name, `<p>${esc(o.hint || '')}</p>`] }[p.t](); h = `<h3>${esc(T[0])}</h3>${T[1]}<button class="big" id="mg">Guide me there</button>`; go = guide(p.x, p.z, T[0]); }
-    el.innerHTML = h + (Dev.on && p ? '<button id="mgo2">Go there now</button>' : '') + '<p class="dim">Streets, tracks, rivers and parks: © OpenStreetMap contributors.</p>'; if (go) $('mg').onclick = go; if ($('mgo2')) $('mgo2').onclick = () => { UI.closePass(); Dev.mark(); Dev.go(p.x, p.z); };
+    if(Game.save.wp && !Game.save.wp.job) h+='<button id="street-mode">'+(Game.save.wp.transit?'Use street directions':'Use transit directions')+'</button>';
+    if(Dev.on){
+      const names=['Buildings','Collision','Tile detail','Triangle count','Off'];
+      h+='<button id="district-view">Map overlay · '+names[this.debugLayer||0]+'</button>';
+    }
+    el.innerHTML = h + (Dev.on && p ? '<button id="mgo2">Go there now</button>' : '') + '<p class="dim">© OpenStreetMap contributors · City of Philadelphia GIS · Neighborhoods © Robert Cheetham, CC BY 4.0.</p>'; if (go) $('mg').onclick = go;
+    if($('district-view')) $('district-view').onclick=()=>{
+      this.debugLayer=((this.debugLayer||0)+1)%5;this.info();this.ask();
+    };
+    if($('street-mode')) $('street-mode').onclick=()=>{
+      Game.save.wp.transit=!Game.save.wp.transit; Game.reguide(); this.info(); this.ask();
+    }; if ($('mgo2')) $('mgo2').onclick = () => { UI.closePass(); Dev.mark(); Dev.go(p.x, p.z); };
   },
   draw() {
     this.q = null;
@@ -125,6 +136,52 @@ const MapV = {
     /* wide roads always; side streets fade in as they get wide enough to read */
     const show = [0, 0, .045, .075, .13, .17], col = ['#c98a3a', '#a9b3c2', '#8a95a6', '#6f7b8d', '#55606f', '#485363'], min = [2, 1.7, 1.5, 1.2, 1, .9], ql = [...this.S.values()].filter(q => MK.x0 + q.i * this.Q < x1 + 60 && MK.x0 + (q.i + 1) * this.Q > x0 - 60 && MK.z0 + q.j * this.Q < z1 + 60 && MK.z0 + (q.j + 1) * this.Q > z0 - 60);
     for (const pass of K > .8 ? [0, 1] : [1]) for (let n = 5; n >= 0; n--) { if (K < show[n]) continue; g.globalAlpha = pass ? clamp((K - show[n]) / .04 + .35) : 1; g.strokeStyle = pass ? col[n] : '#0b1119'; g.lineWidth = Math.max(min[n] * d / k, RW[n] * 2 * .92 + (pass ? 0 : 2.4)); for (const q of ql) if (q.r[n]) g.stroke(q.r[n]); } g.globalAlpha = 1;
+    // Local streets, walks and alleys keep separate widths and inspection colours.
+    if (K>.19) for (let i=6;i<=8;i++) {
+      g.strokeStyle=(Dev.on?['#33d8c6','#fee76f','#fb9279']:['#56616e','#988970','#696570'])[i-6];
+      g.lineWidth=Math.max(.85*d/k,[3.1,1.4,1.9][i-6]);
+      for (const q of ql) if(q.r[i]) g.stroke(q.r[i]);
+    }
+    if (Dev.on && this.debugLayer!==4) {
+      g.save();
+      for(const t of Tiles.values()){
+        const x=t.i*TILE,z=t.j*TILE;
+        if(x>x1+16||x+TILE<x0-16||z>z1+16||z+TILE<z0-16)continue;
+        if(this.debugLayer>=2){
+          const level=t.g2?'close':t.g1?'middle':t.blocks?.visible?'grouped':'base';
+          g.strokeStyle='#ffde9a';g.lineWidth=1/K;
+          g.strokeRect(x,z,TILE,TILE);
+          let text=level;
+          if(this.debugLayer===3){
+            let triangles=0,calls=0;
+            for(const group of [t.g0,t.g1,t.g2])group?.traverseVisible(m=>{
+              if(!m.isMesh)return;
+              const geo=m.geometry;
+              triangles+=(geo.index?.count||geo.attributes.position.count)*(m.isInstancedMesh?m.count:1)/3;
+              calls++;
+            });
+            text=Math.round(triangles/1000)+'k / '+calls+' meshes';
+          }
+          if(K>.72){
+            g.fillStyle='#ffeda9';g.font=(12/K)+'px sans-serif';
+            g.fillText(text,x+4,z+16/K);
+          }
+        }else if(K>.6 && this.debugLayer===1){
+          for(const o of [...t.colO,...(t.col2||[])])if(!o.gone){
+            g.save();g.translate(o.x,o.z);g.rotate(-Math.atan2(o.s,o.c));
+            g.fillStyle=o.tag==='lot'?'#e79b4166':'#ff687699';
+            g.fillRect(-o.w,-o.d,2*o.w,2*o.d);g.restore();
+          }
+        }else if(K>.6){
+          for(const l of t.lots)if(l.k==='infill'||l.k==='wing'){
+            g.save();g.translate(l.x,l.z);g.rotate(-l.ry);
+            g.fillStyle=l.k==='wing'?'#bd96f799':'#69c3ff7a';
+            g.fillRect(-l.w/2,-l.d/2,l.w,l.d);g.restore();
+          }
+        }
+      }
+      g.restore();
+    }
     const pad = Math.max(2, 2 / K);
     for (const cell of ql) {
       if (cell.trails && K > .25) {
@@ -147,6 +204,7 @@ const MapV = {
       g.stroke(p);
     }
     g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0);
+    g.save(); world(); StreetGPS.draw(g,K); g.restore();
     /* labels: the important ones claim their space first */
     const B = [], fits = (x, y, a, b) => { if (x - a < 0 || x + a > w || y - b < 0 || y + b > h) return false; for (const q of B) if (Math.abs(q[0] - x) < q[2] + a && Math.abs(q[1] - y) < q[3] + b) return false; B.push([x, y, a, b]); return true; }, lab = (s, x, y, z, col, wt = 600) => { g.font = `${wt} ${z * d}px ${FONT}`; const a = g.measureText(s).width / 2 + 5 * d; if (!fits(x, y, a, z * d * .62)) return false; tx(g, s, x, y, z * d, col, 'center', wt, 1); return true; }, pts = this.pts = [], add = (t, o, x, z, f) => { if (!vis(x, z, 20 / k) || this.hide(t, o)) return; const a = X(x), b = Z(z); f(a, b); pts.push({ t, o, x, z, X: a, Y: b }); };
     const big = K > .12, z1_ = clamp(.75 + K * .9, .75, 1.25) * d; g.textBaseline = 'middle';

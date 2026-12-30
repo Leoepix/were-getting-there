@@ -114,6 +114,12 @@ The Leor and CJ rigs in js/guestModels.js use proportions and outfit details fro
 - Head House Books: https://headhousebooks.com/contact-us
 - Buildings and interiors are stylized original game models, not reproductions of real interiors; West Philly Book Nook is fictional. All Friends stories are original in-game fiction. Aircraft are ambient scenery, not a real-time flight simulator.
 
+## District reconstruction
+
+- [Philadelphia Neighborhoods](https://opendataphilly.org/datasets/philadelphia-neighborhoods/) © Robert Cheetham, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Selected, combined and reprojected neighborhood polygons from the [OpenDataPhilly archive](https://github.com/opendataphilly/odp-data-storage/tree/master/philadelphia-neighborhoods).
+- City of Philadelphia [Street Centerline](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Street_Centerline/FeatureServer/0), [PWD Parcels](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/PWD_PARCELS/FeatureServer/0) and [L&I Building Footprints](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/LI_BUILDING_FOOTPRINTS/FeatureServer/0). Street labels, class, one-way flags, street and parcel geometry, approximate heights and counts of linked parcels. Game widths, massing, colors, fronts and shop treatments are interpretations. No parcel IDs, owners or addresses in the game layer.
+- Local shortcuts from the [BBBike Philadelphia extract](https://download.bbbike.org/osm/bbbike/Philadelphia/), © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). The derived map database in js/district-data.js, js/district-junctions.js and the street audit viewer is offered under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See [the bake notes](raw/rebuild/README.md) for transformations.
+
 ## Pedestrians, road traffic and bus passenger estimates
 
 - [SEPTA Fall 2025 Stop Summary (Bus)](https://www.arcgis.com/home/item.html?id=1759615aaf08464796ec9b14398ddc97) provides weekday boardings and alightings by direction. Group nearby stops on the same route around retained game stops, preferring matching names. Skip distant branches. Direction follows the end-to-end route axis. Assignment, per-bus occupancy, time-of-day peaks and passenger turnover are estimates. Unmatched lines and directions use variable simulated loads.

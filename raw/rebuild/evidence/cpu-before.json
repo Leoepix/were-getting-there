@@ -1,0 +1,26 @@
+[
+  {
+    "name": "City Hall",
+    "frames": 600,
+    "mode": "street",
+    "chunks": 25,
+    "meanMs": 1.692333333492279,
+    "p95Ms": 2.6999998092651367
+  },
+  {
+    "name": "Havertown",
+    "frames": 600,
+    "mode": "street",
+    "chunks": 8,
+    "meanMs": 0.6441666666666667,
+    "p95Ms": 1
+  },
+  {
+    "name": "El at Berks",
+    "frames": 600,
+    "mode": "train",
+    "chunks": 14,
+    "meanMs": 1.235166666507721,
+    "p95Ms": 2.6000001430511475
+  }
+]

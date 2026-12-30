@@ -1,0 +1,212 @@
+[
+  {
+    "mean": 1.323388889034589,
+    "p99": 4.3999998569488525,
+    "entries": [
+      {
+        "preset": "lite",
+        "tiles": 19,
+        "colliders": 18233,
+        "parking": 5
+      },
+      {
+        "preset": "phone",
+        "tiles": 31,
+        "colliders": 17371,
+        "parking": 5
+      },
+      {
+        "preset": "low",
+        "tiles": 92,
+        "colliders": 33212,
+        "parking": 9
+      },
+      {
+        "preset": "med",
+        "tiles": 100,
+        "colliders": 32484,
+        "parking": 8
+      },
+      {
+        "preset": "high",
+        "tiles": 95,
+        "colliders": 24387,
+        "parking": 7
+      },
+      {
+        "preset": "ultra",
+        "tiles": 101,
+        "colliders": 32487,
+        "parking": 8
+      }
+    ]
+  },
+  {
+    "mean": 1.1424722223149406,
+    "p99": 3.8999998569488525,
+    "entries": [
+      {
+        "preset": "lite",
+        "tiles": 26,
+        "colliders": 20268,
+        "parking": 5
+      },
+      {
+        "preset": "phone",
+        "tiles": 31,
+        "colliders": 17371,
+        "parking": 5
+      },
+      {
+        "preset": "low",
+        "tiles": 92,
+        "colliders": 33212,
+        "parking": 9
+      },
+      {
+        "preset": "med",
+        "tiles": 100,
+        "colliders": 32484,
+        "parking": 8
+      },
+      {
+        "preset": "high",
+        "tiles": 95,
+        "colliders": 24387,
+        "parking": 7
+      },
+      {
+        "preset": "ultra",
+        "tiles": 101,
+        "colliders": 32487,
+        "parking": 8
+      }
+    ]
+  },
+  {
+    "mean": 1.4854166664017572,
+    "p99": 5.700000047683716,
+    "entries": [
+      {
+        "preset": "lite",
+        "tiles": 26,
+        "colliders": 20268,
+        "parking": 5
+      },
+      {
+        "preset": "phone",
+        "tiles": 31,
+        "colliders": 17371,
+        "parking": 5
+      },
+      {
+        "preset": "low",
+        "tiles": 92,
+        "colliders": 33212,
+        "parking": 9
+      },
+      {
+        "preset": "med",
+        "tiles": 100,
+        "colliders": 32484,
+        "parking": 8
+      },
+      {
+        "preset": "high",
+        "tiles": 95,
+        "colliders": 24387,
+        "parking": 7
+      },
+      {
+        "preset": "ultra",
+        "tiles": 101,
+        "colliders": 32487,
+        "parking": 8
+      }
+    ]
+  },
+  {
+    "mean": 1.6624722221162584,
+    "p99": 6.300000190734863,
+    "entries": [
+      {
+        "preset": "lite",
+        "tiles": 26,
+        "colliders": 20268,
+        "parking": 5
+      },
+      {
+        "preset": "phone",
+        "tiles": 31,
+        "colliders": 17371,
+        "parking": 5
+      },
+      {
+        "preset": "low",
+        "tiles": 92,
+        "colliders": 33212,
+        "parking": 9
+      },
+      {
+        "preset": "med",
+        "tiles": 100,
+        "colliders": 32484,
+        "parking": 8
+      },
+      {
+        "preset": "high",
+        "tiles": 95,
+        "colliders": 24387,
+        "parking": 7
+      },
+      {
+        "preset": "ultra",
+        "tiles": 101,
+        "colliders": 32487,
+        "parking": 8
+      }
+    ]
+  },
+  {
+    "mean": 1.1746666661898295,
+    "p99": 4.299999952316284,
+    "entries": [
+      {
+        "preset": "lite",
+        "tiles": 26,
+        "colliders": 20268,
+        "parking": 5
+      },
+      {
+        "preset": "phone",
+        "tiles": 31,
+        "colliders": 17371,
+        "parking": 5
+      },
+      {
+        "preset": "low",
+        "tiles": 92,
+        "colliders": 33212,
+        "parking": 9
+      },
+      {
+        "preset": "med",
+        "tiles": 100,
+        "colliders": 32484,
+        "parking": 8
+      },
+      {
+        "preset": "high",
+        "tiles": 95,
+        "colliders": 24387,
+        "parking": 7
+      },
+      {
+        "preset": "ultra",
+        "tiles": 101,
+        "colliders": 32487,
+        "parking": 8
+      }
+    ]
+  }
+]
