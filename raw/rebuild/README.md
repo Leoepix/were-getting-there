@@ -15,7 +15,8 @@ python validate.py
 python verify.py network
 python report.py
 python overlays.py
-python verify.py dispatch.js patrol.js
+python verify.py dispatch.js patrol.js gameplay-check.js gameplay-perf.js
+python verify.py probe-before probe-after seed-after seed-before
 python verify.py before after tour gallery-before gallery-after
 python publish.py
 python verify.py drive-boost.js street-physics.js room-traffic.js room-parking.js room-play.js philly.js
@@ -58,7 +59,7 @@ Of 144,404 footprints, 142,828 had a parcel link. 32,461 sites yielded 31,593 ac
 
 ## Connectivity and review
 
-Serve the repository root with `python -m http.server 8000 --bind 127.0.0.1` and open [the street audit](http://127.0.0.1:8000/raw/rebuild/audit-map.html). Select a neighborhood, class and travel mode. Green and blue show existing and newly matched source segments. Red marks missing lines, gray marks exclusions and yellow marks actual isolated game pieces. The optional lot overlay draws candidate footprints. For optional surveyed footprints, parcel outlines, retained and displaced lots and protected obstacles, run overlays.py after the bake, expand Local GIS overlays and zoom into a block. These 469 optional tiles stay in the local cache. The game loads none of this review data.
+Serve the repository root with `python -m http.server 8000 --bind 127.0.0.1` and open [the street audit](http://127.0.0.1:8000/raw/rebuild/audit-map.html). Select a neighborhood, class and travel mode. Green and blue show existing and newly matched source segments. Red marks missing lines, gray marks exclusions and yellow marks actual isolated game pieces. The optional lot overlay draws candidate footprints. For optional surveyed footprints, parcel outlines, retained and displaced lots and protected obstacles, run overlays.py after the bake, expand Local GIS overlays and zoom into a block. These 469 optional tiles stay in the local cache. The game loads none of this review data. Run `python -c "import publish; publish.standalone('audit.html')"` here to create a portable viewer without the optional GIS tiles.
 
 For obstructed corridors, streets.py tries offsets up to 1.95 units and tests up to six units of forward extension at an open end. It keeps the polygon and protected-site checks. The terrain screen retries narrower approaches and retains short safe pieces. This reduced isolated endpoints from 926 to 765. Of the 45 remaining unmatched municipal streets, 26 failed terrain screening and 19 lack enough unobstructed geometry.
 
@@ -73,7 +74,7 @@ The last column traces actual endpoint decisions backward from exits, including 
 
 ## Performance and visual comparisons
 
-[52 paired captures](evidence/gallery.md) match camera transforms and time on Lite, including eight outside controls. The separate [timing samples](evidence/performance.json) used Chrome SwiftShader at 960×540, four warm-up frames, then ten frames including GPU readback at each TT.geo target. The five matched camera pairs used High and clear weather. The baseline used originalCity before the new draw order and shader changes. The reconstruction used the updated renderer before the final junction lookahead. Traffic and concurrent machine load varied. The larger Lite gallery predates the latest geometry and upstream model changes.
+[52 paired captures](evidence/gallery.md) match camera transforms and time on Lite, including eight outside controls. The separate [timing samples](evidence/performance.json) used Chrome SwiftShader at 960×540, four warm-up frames, then ten frames including GPU readback at each TT.geo target. The five matched camera pairs used High and clear weather. The baseline used originalCity before the new draw order and shader changes. The reconstruction used the updated renderer before the final junction lookahead and single-face detail changes. Traffic and concurrent machine load varied. The larger Lite gallery predates the latest geometry and upstream model changes.
 
 Opaque building instances now draw before street furniture and sort once on tile creation. Shadow and ambient occlusion samples rotate a vector in the shader with the same tap counts. Across 50 frames per configuration the mean went from 3,281 to 3,220 ms (1.9% lower). The median went from 3,278 to 3,191 ms and the 95th percentile from 4,309 to 4,204 ms. North was 8% slower in this run. These short tests have insufficient samples for reliable 1% lows.
 
@@ -85,11 +86,15 @@ Opaque building instances now draw before street furniture and sort once on tile
 | Old City | 4206 → 4068 | 612 → 604 | 3775 → 6448 | [Before](evidence/before-old.jpg) · [After](evidence/after-old.jpg) |
 | West | 2476 → 2405 | 423 → 428 | 5122 → 5565 | [Before](evidence/before-west.jpg) · [After](evidence/after-west.jpg) |
 
+A [separate North run](evidence/north.json) on the updated renderer compared originalCity (2,430 ms), reconstruction with box details (2,589 ms) and reconstruction with flush door, window and trim panels (2,730 ms). A second comparison fixed the initial random seed and reversed the order. OriginalCity averaged 2,751 ms against 2,757 ms for reconstruction (+0.2%). The scene has more geometry and the observed timings vary enough that these runs cannot establish a speedup at this location. Each new panel uses two triangles in place of twelve. Projecting features retain their depth. The historical boxes sample was saved as cache/probe-boxes.json before changing the mesh.
+
 West's streaming radius reaches the reconstruction area. Counts include distant loaded tiles. These short software-rendered samples cannot establish device frame rates. GPU and mobile profiling are outstanding. A separate tour rendered [lite](evidence/tour-lite.jpg), [phone](evidence/tour-phone.jpg), [low](evidence/tour-low.jpg), [medium](evidence/tour-med.jpg), [high](evidence/tour-high.jpg), [ultra](evidence/tour-ultra.jpg) and [the dev map](evidence/map.jpg). The destruction probe had one roof ray hit before damage, zero after, and no remaining solid at the center.
+
+The CPU-only gameplay-perf.js rig ran 600 simulation frames per stop after 90 warm-up frames. [Original city](evidence/cpu-before.json) and [reconstruction](evidence/cpu-after.json) means in milliseconds were 1.69 → 1.85 at City Hall, 0.64 → 0.63 at Havertown and 1.24 → 1.41 on the El at Berks. The largest 95th percentile went from 2.7 to 3.0 ms. Use ORIGINAL_CITY=1 to repeat the baseline. This is separate from GPU readback.
 
 ## Regression checks
 
-All 180 Node tests passed after the detailed model and greenway merge. The browser audit found zero missing infill colliders or same-tile overlaps. Sampling both directions of 170 transit lines every 1.2 game units in the test envelope plus interactions produced 562,163 clearance checks. One Chestnut Hill West conflict prompted a wider rail margin. The repeat found zero conflicts.
+All 187 Node tests passed after the local updater merge. gameplay-check.js passed legacy save recovery, 281 rail locations, same-size resize, 2D and 3D mini games and train return. The browser audit found zero missing infill colliders or same-tile overlaps. Sampling both directions of 170 transit lines every 1.2 game units in the test envelope plus interactions produced 562,163 clearance checks. One Chestnut Hill West conflict prompted a wider rail margin. The repeat found zero conflicts.
 
 drive-boost, room-traffic, room-parking, room-play, philly and street-physics passed with TT.start. After integrating the patrol update, dispatch.js passed delayed arrival, occlusion, pursuit, cover, warning and escape checks. patrol.js passed with four meshes and 1,168 triangles. Local detours use only the last reported target and yield to dispatch cover and retirement. The dashboard fixture now inspects the active cabin, and the wage fixture isolates unrelated goal rewards. district-live exercises twelve visits across six presets, traffic and pedestrian updates, directional restrictions, turns and police waypoints. The post-merge run sampled 49 walkers and 47 cars on local roads, returned 12 police waypoints and found 9 valid turns in 12 probes. Counts are observations across visits. The stream held 20–102 tiles.
 

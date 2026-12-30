@@ -50,6 +50,20 @@ def north():
     if 'after' in samples and 'before' in samples:
         (out/'north.json').write_text(json.dumps(samples,indent=2)+'\n')
 
+def standalone(destination):
+    # A portable copy for local review. Large GIS tile layers stay in the
+    # development map so this file opens directly from disk.
+    source=Path('audit-map.html').read_text(encoding='utf8')
+    data=json.loads(Path('../../js/district-data.js').read_text().split('DISTRICTS=')[1].strip(';\n'))
+    def inline(obj):
+        return json.dumps(obj,separators=(',',':')).replace('<',r'\u003c')
+    source=source.replace('<script src="../../js/district-data.js"></script>',
+        '<script>const DISTRICTS='+inline(data)+'</script>')
+    source=source.replace('<details id="sources">','<details hidden id="sources">')
+    source=source.replace("await Promise.all([load('survey'),load('connectivity')])",
+        inline([json.loads((out/(key+'.json')).read_bytes()) for key in ('survey','connectivity')]))
+    Path(destination).write_text(source,encoding='utf8')
+
 if __name__=='__main__':
     gallery()
     perf()

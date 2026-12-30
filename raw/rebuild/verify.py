@@ -7,6 +7,8 @@ def run(page,mode):
     if mode.startswith('seed-'):
         page.add_init_script('''let randomState=221417;
           Math.random=()=>((randomState=Math.imul(1664525,randomState)+1013904223>>>0)/4294967296);''')
+    # Keep each disposable run pinned to the local checkout.
+    page.route('**/updates',lambda r:r.fulfill(json={'available':False}))
     page.route('**/favicon.ico',lambda r:r.fulfill(status=204))
     page.on('response',lambda r: print(r.status,r.url,flush=True) if r.status>=400 else None)
     page.on('pageerror',lambda e: print('ERROR',e,flush=True))
