@@ -4,6 +4,7 @@
      node raw/rebuild/phases.cjs                                            */
 const fs=require('fs'),path=require('path'),z=require('zlib'),root=path.join(__dirname,'../..');
 const R=require(path.join(root,'js/rail-plan.js')),D=JSON.parse(z.inflateRawSync(fs.readFileSync(path.join(root,'map/rails.bin'))));
+require(path.join(root,'js/station-fix.js')).apply(D,JSON.parse(fs.readFileSync(path.join(root,'map/station-fix.json'),'utf8')));
 const G=16;                      // spacing of the sampled track, m
 // When does the middle of the train reach s on run r (first and last time there)?
 function times(q){
