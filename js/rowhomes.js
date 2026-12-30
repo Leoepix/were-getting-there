@@ -248,7 +248,7 @@ const Rowhomes=(()=>{
   let main=wide[0];for(const e of wide)if(e.w<main.w*.7||(Math.abs(e.w-main.w)<main.w*.3&&e.street<main.street-.5))main=e;
   const along=main.n[0]*17+main.n[1]*5,mid=mix(main.a,main.b,.5),run=Math.round(along*10)*97+Math.floor((mid[0]*main.u[0]+mid[1]*main.u[1])*Math.sign(main.u[0]*3+main.u[1])/21);
   const {o,Q}=southLook(b.seed,run,three),corner=wide.some(e=>Math.abs(e.n[0]*main.n[0]+e.n[1]*main.n[1])<.4&&e.w>5);
-  const shop=corner&&(/shop|mixed/.test(b.use)||b.seed%5<2);
+  const shop=corner&&(/shop|mixed/.test(b.use)||(b.claim?.zone||!b.kind)&&b.seed%5<2); /* recorded homes are never guessed to be shops */
   const low=Math.max(ctx.y(...main.a),ctx.y(...main.b))+.02,rise=shop?.12:.57;
   const house={top:b.top,bottom:b.bottom,floor0:low+rise,floors,seed:b.seed,depth:Math.sqrt(b.area)*1.3};
   house.fh=(b.top-low-rise-.62)/floors;

@@ -142,13 +142,9 @@ How they are combined is in [docs/ground.md](docs/ground.md). Read 30 December 2
 - Sports pitches, tracks, playgrounds, golf, wetland and woodland © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL (raw/rebuild/surface.ql). The ground pages in map/ground are partly derived from it.
 - Outside the city limit: © [ESA WorldCover project 2021](https://esa-worldcover.org/), 10 m, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium. Regrouped into game surfaces.
 
-### District pilot property data
+### Property records and zoning
 
-[Philadelphia OPA Property Assessments](https://data.phila.gov/visualizations/property-assessments/) supplies the building and category descriptions and property zoning codes. The overlays summarize matched footprints, not regulatory district boundaries or verified tenant locations. The local import uses only coordinates, descriptions and zoning. Export CSV from the city's CARTO SQL endpoint using this query, then run `python /path/to/raw/rebuild/uses.py uses.csv` from the footprint snapshot directory.
-
-```sql
-select distinct round(st_x(the_geom)::numeric,6) x,round(st_y(the_geom)::numeric,6) y,building_code_description b,category_code_description c,zoning z from opa_properties_public where the_geom && ST_MakeEnvelope(-75.235,39.89,-75.135,39.968,4326)
-```
+`map/uses.bin` comes from the City of Philadelphia's services at `https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/`, fetched 2026-12-30: `OPA_PROPERTIES_PUBLIC` (583,770 properties, edited 2026-12-29), `PWD_PARCELS` (547,421, edited 2026-12-30), `Land_Use` (608,310, late November 2026) and `Zoning_BaseDistricts` (29,220, edited 2026-12-29). Only building descriptions, categories, land use, zoning and positions are used; no owner names, mailing addresses or sale data are kept. A record describes the property, not a verified current tenant. `Commercial_Corridors`, `Landmark_Poly` and building names in the city's footprint layer were used to check the result.
 
 ### Buildings at real size
 
@@ -160,7 +156,7 @@ select distinct round(st_x(the_geom)::numeric,6) x,round(st_y(the_geom)::numeric
 - Towers: Wikipedia on the [Comcast Center](https://en.wikipedia.org/wiki/Comcast_Tower), [BNY Mellon Center](https://en.wikipedia.org/wiki/1735_Market), [PSFS Building](https://en.wikipedia.org/wiki/PSFS_Building), [Cira Centre](https://en.wikipedia.org/wiki/Cira_Centre) and [Two Liberty Place](https://en.wikipedia.org/wiki/Liberty_Place), and the [Skyscraper Center](https://www.skyscrapercenter.com/building/comcast-technology-center/16192) and [Dezeen](https://www.dezeen.com/2019/10/24/comcast-technology-center-foster-partners-philadelphia-pennsylvannia/) on the Comcast Technology Center, for heights and described shapes. Setback heights, cutout sizes, crowns and window grids are estimates.
 - [Independence Hall](https://home.nps.gov/inde/learn/historyculture/places-independencehall-architecture.htm) and [Christ Church](https://en.wikipedia.org/wiki/Christ_Church_(Philadelphia)): lengths, steeple heights and described features. Steeple stages are estimates.
 - Other towers: [tallest buildings in Philadelphia](https://en.wikipedia.org/wiki/Philadelphia_skyline) for names, years, heights and positions, matched to footprints by position. Facades from [Three Logan Square](https://en.wikipedia.org/wiki/Three_Logan_Square) (red granite) and [Commerce Square](https://en.wikipedia.org/wiki/Commerce_Square) (pale gray granite, setbacks, stone diamonds); [Centre Square](https://en.wikipedia.org/wiki/Centre_Square_(Building)) for its two concrete towers. Commerce Square's setbacks are not drawn. Every other tower's color, window pattern and setbacks are a judgment from its age and type.
-- Shops, offices, mills, warehouses, schools and apartment blocks: the type follows recorded use and zoning where the city has it, otherwise size and place. Shop names are invented.
+- Shops, offices, churches, gas stations and the other building types: the type follows the city's records above, which cover 99% of outlines, otherwise zoning, size and place. The designs and all shop names are invented.
 
 ### Street furniture demo, 18th and Walnut
 

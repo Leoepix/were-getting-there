@@ -113,10 +113,10 @@ const Survey=(()=>{
    }
   const vectors=rings.map(r=>r.map(p=>new T.Vector2(...p))),faces=T.ShapeUtils.triangulateShape(vectors[0],vectors.slice(1)),flat=vectors.flat();
   if(faces.length)t.surveyCount++;
-  const claim=typeof Models!=='undefined'&&faces.length&&Models.claim({cx,cz,fid,h,fronts,ring:rings[0],area:Math.abs(T.ShapeUtils.area(vectors[0])),use:(data.uses[fid]||['unknown'])[0],zone:(data.uses[fid]||[])[1]||''});
+  const claim=typeof Models!=='undefined'&&faces.length&&Models.claim({cx,cz,fid,h,fronts,ring:rings[0],area:Math.abs(T.ShapeUtils.area(vectors[0])),use:(data.uses[fid]||['unknown'])[0],zone:(data.uses[fid]||[])[1]||'',kind:(data.uses[fid]||[])[2]||'',back:(data.uses[fid]||[])[3]||0});
   if(claim){
    const use=(data.uses[fid]||['unknown'])[0];if(pilotKit(cx,cz))(t.useCounts??={})[use]=(t.useCounts[use]||0)+1;
-   models.push({claim,h,rings,fronts,fid,base,top,bottom,cx,cz,area:Math.abs(T.ShapeUtils.area(vectors[0])),use,zone:(data.uses[fid]||[])[1]||'',party:claim.party,
+   models.push({claim,h,rings,fronts,fid,base,top,bottom,cx,cz,area:Math.abs(T.ShapeUtils.area(vectors[0])),use,zone:(data.uses[fid]||[])[1]||'',kind:(data.uses[fid]||[])[2]||'',party:claim.party,
     seed:Math.abs(Math.imul(Math.round(xs[0]*100),17389)^Math.imul(Math.round(zs[0]*100),3191))%65521});
    continue
   }

@@ -9,12 +9,19 @@ const Geography=(()=>{
   if(!r.ok)throw Error('Missing map page '+name);
   return new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json()
  }
+ /* map/uses.bin: k = distinct [use, zone, kind, back], f = building ids as steps,
+    c = which k each has. Everything with the same record shares one array. */
+ function records({k,f,c}){
+  const out=[];let id=0;
+  for(let i=0;i<f.length;i++)out[id+=f[i]]=k[c[i]];
+  return out
+ }
  async function init(){
   const [pages,rails,network,uses]=await Promise.all([fetch('map/index.json').then(r=>r.json()),read('station'),read('network'),read('uses'),read('outer').then(Outer.load),read('decks').then(d=>edges=d),GroundCover.load()]);
   for(const id of await fetch('map/transit/index.json').then(r=>r.json()))transit.add(id);
   for(const id of await fetch('map/banks/index.json').then(r=>r.json()))banks.add(id);
   for(const p of pages)available.add(p.join('_'));
-  water=await read('water');graph=network;return {tiles:Object.create(null),uses,rails}
+  water=await read('water');graph=network;return {tiles:Object.create(null),uses:records(uses),rails}
  }
  async function load(name){
   if(resident.has(name))return;

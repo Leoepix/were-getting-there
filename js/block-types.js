@@ -7,7 +7,41 @@ const BlockTypes=(()=>{
  const dark=(c,k)=>new T3.Color(c).multiplyScalar(k),STONE=[0xd2c8b2,0xc4b8a0,0xddd5c4,0xb9b0a0],OLD=[...BRICK,0x7d463b,0x94503f];
  const central=(x,z)=>x>-2700&&x<1950&&z>-1000&&z<1250;
 
- /* ---------- which outline becomes what ---------- */
+ /* What the city's records say an outline is (map/uses.bin): a model, 'home' for the
+    rowhome code, or nothing when the records are silent. */
+ function byRecord(b){
+  const {kind:k,h,area,back,use}=b;if(!k)return;
+  const small=area<320&&h<15.5&&h>4.5,tall=h>=40;
+  if(area<60&&h>=20)return 'shaft';
+  if(/^(row|twin|house|flats)$/.test(k))return 'home';
+  if(k==='shed')return h<6.5?'shed':'rear';
+  if(back){
+   if(area<60||h<4.5&&area<200)return 'shed';
+   if(/^(warehouse|factory|storage|loft|auto|bigbox|strip|supermarket)$/.test(k))return 'warehouse';
+   if(!tall)return area<300?'rear':/^(school|college|church|hospital|civic|culture|library|hall|rec)$/.test(k)?'school':h<7?'strip':'office'
+  }
+  if(tall)return 'tower';
+  if(k==='highrise')return 'flats';
+  if(k==='store'||k==='bar')return h<16&&area<1100?h<6.6&&area>420?'strip':'storefront':h<9?'strip':area>3500&&h<15?'strip':use==='mixed'?'flats':'office';
+  if(k==='strip'||k==='supermarket'||k==='bigbox')return h<13?area<300&&h>6.6?'storefront':'strip':'office';
+  if(k==='office')return small?'home':area>15000&&h<12?'warehouse':'office';
+  if(k==='medical')return small?'storefront':area>2500&&h>9?'hospital':'office';
+  if(k==='warehouse')return h>10.5&&area>400?'mill':'warehouse';
+  if(k==='factory'||k==='loft')return h>9.5?'mill':'warehouse';
+  if(k==='storage')return h<14?'storage':'mill';
+  if(k==='school')return 'school';
+  if(k==='college')return h<16||area<500?'school':'office';
+  if(k==='hall')return area>330?'culture':'storefront';
+  if(k==='civic')return h>24?'office':area>2600?'school':'culture';
+  if(k==='library'||k==='culture')return h>26?'office':'culture';
+  if(k==='transit')return area>6000&&h>12?'culture':area>700?'warehouse':'transit';
+  if(k==='gas')return area>450||h>8?'strip':'gas';
+  if(k==='auto')return area>2200||h>9?'warehouse':'auto';
+  if(k==='bank'&&h>=34||k==='station'&&h>=20)return 'office';
+  if(k==='food'&&(h>=16||area>1100))return h<9?'strip':'office';
+  return k            /* church, bank, food, hotel, parking, station, hospital, rec */
+ }
+ /* ---------- when the records are silent: judged from size, zoning and place ---------- */
  function pick(b){
   const {h,area,use,zone=''}=b,street=b.ring.some((p,i)=>{const q=b.ring[(i+1)%b.ring.length];return Math.abs(b.fronts[i])===2&&Math.hypot(q[0]-p[0],q[1]-p[1])>2.2});
   if(area<60&&h>=20)return 'shaft';
@@ -182,7 +216,7 @@ const BlockTypes=(()=>{
    }else{
     const n=shops(g,b,ctx,e,y1,o,5.4,1);g.face(0,e.w,y1,top,0,o.wall,o.kind);
     if(g.lod<2){g.box(0,e.w,y1-.72,y1-.58,0,1.5,o.trim,0,'');if(b.seed%3)for(let i=0;i<=n;i++){const u=clamp(e.w*i/n,.2,e.w-.2);g.box(u-.11,u+.11,b.bottom,y1-.7,1.2,1.42,o.trim,0,'tu')}}
-    for(let i=1;i<n;i+=3)g.box(e.w*i/n,e.w*(i+1)/n,top-.3,top+1.1,-.4,.14,o.band,o.kind===S.brick?0:o.kind,'u')
+    for(let i=1;i<n;i+=3)g.box(e.w*i/n,e.w*(i+1)/n,top-.3,top+1.1,-.4,.2,o.band,o.kind===S.brick?0:o.kind,'u')
    }
    g.box(0,e.w,top-.2,top+.1,0,.14,o.trim,0,'b')
   }
@@ -406,6 +440,6 @@ const BlockTypes=(()=>{
   if(!g.lod)for(const e of O.E)if(e.f){put(g,e);g.box(0,e.w,top-.12,top+.03,0,.08,0xb9b5aa,0,'b')}
  }
  const KINDS={storefront,strip,warehouse,mill,school,office,flats,tower,shaft,rear,shed};
- const draw=(g,b,ctx)=>KINDS[b.claim.block](g,b,ctx);
- return {pick,draw,KNOWN,KINDS}
+ const draw=(g,b,ctx)=>(KINDS[b.claim.block]||PlaceTypes.KINDS[b.claim.block])(g,b,ctx);
+ return {pick,byRecord,draw,KNOWN,KINDS,parts:{outline,cap,lid,sheet,grid,shop,shops,piers,plain,balconies,heart,within,scaled,body}}
 })();
