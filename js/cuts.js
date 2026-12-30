@@ -9,18 +9,32 @@ const Cuts=(()=>{
   {top:11.2,portal:1,deep:.5,color:'#4a4b4d',p:[[-1566,-606.5,-1564,-594],[-1545,-602.4,-1543,-592],[-1524,-598.3,-1522,-587],[-1503,-594.2,-1501,-585],[-1483.5,-590.4,-1481.5,-584]]},
   // Tracks under JFK Boulevard, and the sides of the cut before it.
   {top:11.9,p:[[-1724,-474,-1734,-474],[-1723,-452,-1734,-452],[-1721,-434,-1730,-434],[-1717,-420,-1726,-418],[-1712.5,-411,-1722,-404]]},
-  {top:11.9,portal:1,p:[[-1712.5,-411,-1716,-400],[-1700,-411,-1700,-394],[-1688,-411,-1688,-392],[-1676,-411,-1676,-395],[-1667,-411,-1664,-399]]},
-  {top:11.3,p:[[-1667,-411,-1659,-407],[-1667,-420,-1659,-420],[-1664.3,-428,-1657,-428],[-1664,-440,-1655,-440],[-1660.3,-446,-1653,-446],[-1660,-462,-1651,-462],[-1665,-474,-1651,-474]]},
+  {top:11.9,portal:1,p:[[-1712.5,-411,-1722,-403.9],[-1700,-411,-1700,-403.9],[-1688,-411,-1688,-403.9],[-1672,-411,-1671.9,-403.9],[-1669,-411,-1669.6,-404.2],[-1667,-411,-1667.9,-407.9]]},
+  {top:11.3,p:[[-1667,-411,-1663.9,-408],[-1667,-420,-1663.9,-420],[-1665.6,-424,-1663.9,-424],[-1664.3,-428,-1659.9,-428],[-1664,-440,-1659.9,-440],[-1661.5,-444,-1655.9,-444],[-1660,-462,-1655.9,-462],[-1665,-474,-1652,-474]]},
   // The work yard between 30th Street and the expressway.
   {top:11.3,p:[[-1443.6,-478,-1449,-478],[-1443.6,-504.6,-1449,-498],[-1458,-505,-1458,-497],[-1474.6,-505.5,-1480,-498]]},
   {top:10.6,road:1,p:[[-1474.6,-505.5,-1481,-505],[-1474.6,-522,-1481,-522],[-1470.6,-531,-1478,-531],[-1470.6,-546,-1476,-546],[-1466.8,-558,-1474,-558],[-1465.6,-568,-1472,-568],[-1460.4,-581,-1469,-580],[-1460.2,-606,-1467,-600],[-1468,-607.5,-1470,-601]]}
  ];
  // Land the grid throws up inside the yard: [x0,z0,x1,z1,height].
  const FLAT=[[-1461,-607,-1430,-546,4.9],[-1714,-470,-1667,-411,4.3]];
+ /* The corner of JFK Boulevard and 30th Street, over the yard's portal. The
+    land is at street level there, so the bridge ribbons the map source has
+    across it go, and the streets lie on the land along the City's curbs. Land
+    the grid lost behind the portal comes back at the street's height. */
+ const CORNER=[-1712,-458,-1638,-360],BACK=[[-1700,-404,-1672,-400,-396],[-1668,-408,-1668,-408,-400],[-1664,-424,-1664,-424,-420]];
  // Silverliners laid up in Powelton yard: track by its x at z -690, first and last car.
  const PARKED=[[-1545,-742,3],[-1535,-712,4],[-1524,-748,3],[-1505,-738,4],[-1496,-694,3]];
  const wall='#a5a299',cap='#c3bfb3',dark='#17181b';
+ const corner=(a,b)=>{const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;return x>CORNER[0]&&x<CORNER[2]&&z>CORNER[1]&&z<CORNER[3]};
  function grade(t,D){
+  if(t.i>=-14&&t.i<=-13&&t.j>=-4&&t.j<=-3){
+   D.ride=D.ride?.filter(r=>!corner(r,[r[3],r[4]]));
+   if(D.transit?.way)D.transit.way=D.transit.way.filter(([a,b])=>!corner([a[0],a[2]],[b[0],b[2]]));
+   for(const [x0,z0,x1,z1,like] of BACK)for(let z=z0;z<=z1;z+=4)for(let x=x0;x<=x1;x+=4){
+    const u=x/4-t.i*32,v=z/4-t.j*32,w=like/4-t.j*32;if(u<0||u>32||v<0||v>32||w<0||w>32)continue;
+    if(D.h[w*33+u]-D.h[v*33+u]>100)D.h[v*33+u]=D.h[w*33+u]
+   }
+  }
   for(const [x0,z0,x1,z1,y] of FLAT){
    const X=t.i*128,Z=t.j*128;
    if(x1<X||x0>X+128||z1<Z||z0>Z+128)continue;
@@ -30,6 +44,56 @@ const Cuts=(()=>{
    }
   }
  }
+ /* Under a bridge the land was lowered (raw/rebuild/under.py), but not beside
+    its last metres, where it rests on the bank. Land drawn at deck height
+    from the air stayed there as spikes and walls beside the road. No such
+    point may stand steeper than SLOPE over the open land within 12 m.
+    Heights come from the untouched grids (h0), so the edges that tiles share
+    agree whatever order they are built in. */
+ const SLOPE=.6,WIDE=[14,14,12,9,6.8,4.5];
+ const near=(t,f)=>{for(let i=t.i-1;i<=t.i+1;i++)for(let j=t.j-1;j<=t.j+1;j++){const D=Survey.data.tiles[tkey(i,j)];if(D)f(D)}};
+ const old=(a,b)=>{const D=Survey.data.tiles[tkey(a>>5,b>>5)],h=D&&(D.h0||D.h);return h?h[(a&31)+33*(b&31)]:null};
+ // Places with their own fitted ground: the river, 30th Street, the Vine
+ // Street cut and N 5th Street (under.py: hand, CLOSED).
+ const fitted=(x,z)=>x>-1790&&x<-1000&&z>-1240&&z<200||x>-1100&&x<896&&z>-1290&&z<-420||x>=1300&&x<=1444&&z>=-412&&z<=-252;
+ function banks(t,D){
+  D.h0??=D.h.slice();
+  const ways=[],X=t.i*128,Z=t.j*128;
+  near(t,q=>{for(const w of q.transit?.way||[]){
+   const e=w[8],[a,b]=e?e.map((e,i)=>[(e[0]+e[2])/2,w[i][1],(e[1]+e[3])/2]):w,r=w[2]/2+8;
+   if(Math.max(a[0],b[0])>X-r&&Math.min(a[0],b[0])<X+128+r&&Math.max(a[2],b[2])>Z-r&&Math.min(a[2],b[2])<Z+128+r)ways.push([a,b,w[2]/2,w])
+  }});
+  const decks=ways.filter(([,,,w])=>w[3]&&!w[7]&&/^motorway|^trunk/.test(w[5]));if(!decks.length)return;
+  // Metres past the edge of a road, how far along it, and its height there.
+  const beside=([a,b,half],x,z)=>{
+   const u=b[0]-a[0],v=b[2]-a[2],f=((x-a[0])*u+(z-a[2])*v)/(u*u+v*v||1),k=clamp(f);
+   return [Math.hypot(a[0]+u*k-x,a[2]+v*k-z)-half,f,lerp(a[1],b[1],k)]
+  };
+  const spots=new Set();
+  for(const d of decks){
+   const [a,b,half]=d,r=half+8,c=(p,q,o)=>[Math.max(0,Math.ceil((Math.min(p,q)-r-o)/4)),Math.min(32,Math.floor((Math.max(p,q)+r-o)/4))];
+   const [u0,u1]=c(a[0],b[0],X),[v0,v1]=c(a[2],b[2],Z);
+   for(let v=v0;v<=v1;v++)for(let u=u0;u<=u1;u++){
+    const [e,f,y]=beside(d,X+u*4,Z+v*4),h=D.h0[v*33+u]/100;
+    if(e>=.5&&e<=8&&f>=-.2&&f<=1.2&&h>=y-1.2&&h<=y+2)spots.add(v*33+u)
+   }
+  }
+  if(!spots.size)return;
+  const close=HighwayPhase.tooClose,stairs=Stations.list.flatMap(s=>(s.S||[]).filter(q=>q[0]==='s'&&Math.abs(q[1]-X-64)<130&&Math.abs(q[3]-Z-64)<130));
+  for(const k of spots){
+   const u=k%33,v=Math.floor(k/33),x=X+u*4,z=Z+v*4,h=D.h0[k];
+   let cap=h;
+   for(let i=-3;i<4;i++)for(let j=-3;j<4;j++){const n=old(t.i*32+u+i,t.j*32+v+j);if(n!==null)cap=Math.min(cap,n+SLOPE*400*Math.hypot(i,j))}
+   if(cap>h-100||fitted(x,z))continue;
+   // Whatever stands or runs on this land keeps it.
+   if(ways.some(q=>beside(q,x,z)[0]<(q[3][3]?.5:5.7)))continue;
+   if(Metro.owns(x,z)||stairs.some(([,a,,b,c,,d,w])=>close(x,z,[[a,b],[c,d]],w+6)))continue;
+   let used=false;
+   near(t,q=>{used||=q.s.some(([c,p])=>c>1&&c<6&&close(x,z,p,WIDE[c]/2+5))||q.rail.some(([p])=>close(x,z,p,6))||(q.transit?.track||[]).some(([a,b])=>close(x,z,[[a[0],a[2]],[b[0],b[2]]],6))||q.b.some(([,rings])=>rings[0]&&(holds(x,z,rings[0])||close(x,z,[...rings[0],rings[0][0]],4.5)))});
+   if(!used)D.h[k]=Math.min(D.h[k],Math.round(cap))
+  }
+ }
+ const holds=(x,z,ring)=>{let hit=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [a,b]=ring[i],[c,d]=ring[j];if((b>z)!==(d>z)&&x<a+(c-a)*(z-b)/(d-b))hit=!hit}return hit};
  const land=(x,z,y)=>{const h=Rebuild.sample(x,z);return h===null||Math.abs(h-y)>2?y:h};
  function draw(t){
   const g=new GB();
@@ -69,6 +133,12 @@ const Cuts=(()=>{
     for(let j=0;j<=n;j++){const p=at(j/n,-.1,0);g.bx(p[0],p[1],p[2],.06,1.1,.06,'#3f474b')}
    }
    const c=addCol(mx,mz,L/2,.15,ry,'parapet');c.y0=base;c.y1=Math.max(ya,yb)+(W.road?.3:1.1);t.colO.push(c)
+  }
+  if(t.i===-14&&t.j===-4){
+   const y=land(-1662,-412,11.3),lay=(h,c,...q)=>{const p=q.map(([x,z])=>[x,y+h,z]);g.quad(...p,c);HighwayPhase.register(t,p)};
+   lay(.05,'#a39e93',[-1667.9,-407.9],[-1667,-411],[-1665.9,-411],[-1667.6,-408]);
+   lay(.07,ROAD,[-1667.6,-408],[-1665.9,-411],[-1663.9,-411],[-1663.9,-407.9]);
+   lay(.07,ROAD,[-1665.9,-411],[-1663.9,-415.3],[-1663.9,-411],[-1663.9,-411])
   }
   park(t);
   if(g.p.length){const m=g.mesh();m.name='Retaining walls';t.group.add(m)}
@@ -110,5 +180,5 @@ const Cuts=(()=>{
  }
  // The expressway keeps its side barrier where it runs level past the yard.
  const guard=(x,z)=>x>-1500&&x<-1380&&z>-800&&z<-520;
- return {grade,draw,guard}
+ return {banks,grade,draw,guard}
 })();

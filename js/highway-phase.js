@@ -102,10 +102,10 @@ const HighwayPhase=(()=>{
     spans.get(id).add(vertices);(t.highwayContacts??=[]).push([id,vertices])
    }
  }
- function floor(x,z,y){
+ function floor(x,z,y,reach=.44){
   const set=spans.get(tkey(Math.floor(x/128),Math.floor(z/128)));
   if(!set)return null;
-  let result=null,cost=.44;
+  let result=null,cost=reach;
   // Match GB.quad's diagonal. At a stacked crossing take the closest
   // reachable sheet instead of snapping to whichever was streamed last.
   for(const p of set)for(let i=1;i<=2;i++){
@@ -262,6 +262,8 @@ const HighwayPhase=(()=>{
    return
   }
  }
+ // An embankment cannot stand on a railway: over open track such a piece is part of the bridge.
+ const filled=seg=>(seg[7]==='fill'||seg[7]==='road')&&!(seg.spans??=(seg[8]||[]).some((e,i)=>[0,2,4].some(k=>Rails.below(e[k],seg[i][1],e[k+1],2.2,4.5))));
  function build(t,D){
   const local=(i,j,source=tile(i,j)?.transit?.way||Outer.ways(i,j))=>typeof Interchange==='undefined'?source:Interchange.ways(i,j,source);
   const ways=local(t.i,t.j,D.transit?.way||[]);
@@ -328,7 +330,7 @@ const HighwayPhase=(()=>{
    });
    // A fill is a road on an embankment (raw/rebuild/grade.py). Its walls
    // reach the ground, so no gap shows where the terrain falls away.
-   const fill=seg[7]==='fill'||seg[7]==='road';
+   const fill=filled(seg);
    if(fill)for(const side of [-1,1]){
     const o=side*edge,foot=f=>{const p=pt(f,o,.075);p[1]=Math.min(p[1],Rebuild.surface(p[0],p[2])-.25);return p};
     const l=foot(0),r=foot(1);
@@ -337,7 +339,7 @@ const HighwayPhase=(()=>{
    // Where an embankment gives way to a bridge, an abutment holds it.
    if(fill)for(const [f,p] of [[0,a],[1,b]]){
     const next=nodes.get(seg[f].join());
-    if(!next?.some(([q])=>q!==seg&&!q[7])||next.some(([q])=>q!==seg&&q[7]))continue;
+    if(!next?.some(([q])=>q!==seg&&!filled(q))||next.some(([q])=>q!==seg&&filled(q)))continue;
     const foot=o=>{const q=pt(f,o,.075);q[1]=Math.min(q[1],Rebuild.surface(q[0],q[2]),Rebuild.surface(q[0]+(f?dx:-dx)/len*3,q[2]+(f?dz:-dz)/len*3))-.3;return q};
     const l=foot(-edge),r=foot(edge);
     if(p[1]-Math.min(l[1],r[1])>.6){const u=pt(f,-edge,.075),v=pt(f,edge,.075);if(f)g.quad(l,r,v,u,'#aeaba2');else g.quad(r,l,u,v,'#aeaba2')}
@@ -354,14 +356,14 @@ const HighwayPhase=(()=>{
     wall.y0=Math.min(a[1],b[1]);wall.y1=Math.max(a[1],b[1])+.9;t.colO.push(wall)
    }
    const kept=mode==='motorway'&&Cuts.guard(a[0],a[2]);
-   if(clearance<.15&&!kept)continue;
+   if(clearance<.15&&!kept&&!walks?.rail)continue;
    if(!fill)strip(-edge,edge,-.51,'#797a76');
    // No parapet where the street beside the deck is level with it: a junction.
    const level=o=>[.15,.85].every(f=>{const p=pt(f,o,0);return Rebuild.surface(p[0],p[2])>p[1]-.45});
    for(const side of [-1,1]){
     const o=side*edge;
     if(!fill)face(o,-.51,.075,'#969790');
-    if(walks&&(side<0?walks.pl:walks.pr)<1||side<0&&median||!kept&&(clearance<(fill?1.2:.5)||level(o+side*1.2))||(walks?false:edges?beside(seg,pt,o,nearby):crossesLane(seg,pt,o,nearby)))continue;
+    if(walks&&(side<0?walks.pl:walks.pr)<1||side<0&&median||!kept&&!walks?.rail&&(clearance<(fill?1.2:.5)||level(o+side*1.2))||(walks?false:edges?beside(seg,pt,o,nearby):crossesLane(seg,pt,o,nearby)))continue;
     const inward=o-side*.25;
     face(o,.075,.91,'#aaa99f');face(inward,.075,.91,'#b6b4a8');
     strip(o,inward,.91,'#cac7bb');

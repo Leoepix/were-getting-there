@@ -319,7 +319,7 @@ const StreetsPhase=(()=>{
  }
  function curbs(t,D,g){
   const left=128*t.i,top=128*t.j;
-  for(const polygon of D.pave||[])for(const ring of polygon){
+  for(const polygon of D.pave||[])if(!polygon.plain)for(const ring of polygon){
    for(let i=0;i<ring.length;i++){
     const [x,z]=ring[i],[u,v]=ring[(i+1)%ring.length],dx=u-x,dz=v-z,L=Math.hypot(dx,dz);
     if(L<.04)continue;
@@ -337,6 +337,7 @@ const StreetsPhase=(()=>{
      const f=lo+(hi-lo)*j/n,a=x+dx*f,b=z+dz*f,h=Rebuild.sample(a,b);
      // The bridge has its own curbs, and nothing of them stays below.
      if(h!==null&&level(D,a,b,dx/L,dz/L)!==h)return null;
+     const over=h!==null&&D.spanTest?.(a,b);if(over?.inside&&!over.cross&&over.y(a,b)>h)return null;
      if(h===null||inCut(a,b)||replacement(a,b)||typeof Winter!=='undefined'&&Winter.skipCurb?.(a,b))return null;
      return [[a-nx,h+.125,b-nz],[a+nx,h+.125,b+nz],[a-nx,h-.085,b-nz],[a+nx,h-.085,b+nz]]
     };

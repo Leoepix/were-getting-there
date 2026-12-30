@@ -13,7 +13,7 @@ js/metro.js owns the Market-Frankford Line inside the city: track, tunnel, stati
 
 ## How it fits in
 
-Rebuild calls Metro.footprints and Metro.clip while a tile is built, Metro.move before its own walking rules and Metro.update once a frame. RailPhase leaves the El's spans, crossovers included, to this file. Metro.clip cuts real openings in whatever ground meshes a tile holds, so new pavement or ground layers need nothing extra as long as they join the tile group before it runs.
+Rebuild calls Metro.footprints and Metro.clip while a tile is built, Metro.move before its own walking rules and Metro.update once a frame. RailPhase leaves the El's spans, crossovers included, to this file. Metro.clip cuts real openings in whatever ground meshes a tile holds, so new pavement or ground layers need nothing extra as long as they join the tile group before it runs. The openings for the surface track and the portal hoods take only land above the bed; where the land lies lower it stays, and a retaining wall (`skirt`) carries the bed down to it.
 
 Trains follow a timetable that depends on time alone: 12 six-car trains, about five and a half minutes apart, with speeds limited by curvature. They turn round at Frankford and at 69th Street; the last 786 m, Millbourne and 69th Street come from `map/suburb/rails.bin` (suburb-rail.md). With `?nosuburbs` trains leave the map at Millbourne and 63rd Street is the last stop.
 

@@ -9,7 +9,7 @@ Every line inside the city, on its mapped track: B1, B2, B3, thirteen Regional R
 - `map/rails.bin` and `map/phases.json` are generated. Never edit them by hand.
 
 ## Rebuild
-From `raw/rebuild`, with a scratch folder outside the repository: `services.py` (routes over the track graph), `railnet.py` (heights), `railpack.py` (geometry, stations, clearances), `stationfix.py`, then `node phases.cjs` (departures that never meet) and `node fast.cjs` (the test timetable). `platform_survey.py` remeasures platforms in the laser scan. `stationfacts.py` holds what is known about each station.
+From `raw/rebuild`, with a scratch folder outside the repository: `services.py` (routes over the track graph), `railnet.py` (heights), `railpack.py` (geometry, stations, clearances), `railtrims.py write` (outlines and stairs clear of the finished tracks), `stationfix.py`, then `node phases.cjs` (departures that never meet) and `node fast.cjs` (the test timetable). `platform_survey.py` remeasures platforms in the laser scan. `stationfacts.py` holds what is known about each station.
 
 Rules that were learned the hard way:
 - A line that crosses itself must only be matched to the part of its path that heads the same way.

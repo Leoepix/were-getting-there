@@ -288,6 +288,32 @@ def main(scratch):
    if deck[i] or i in openset or own[i]:continue
    if all(any(k!=i and (deck[k] or k in openset) for k in node[tuple(np.round(p[i],1))]) for p in(A,B)):add.add(i)
   openset|=add
+ # ---- 4. beside the last metres of a bridge (js/cuts.js: banks)
+ # Pass 1 leaves bridge ends on their bank. Land next to them that the air
+ # survey drew at deck height would stay as spikes: no such point may stand
+ # steeper than .6 over the open land within 12 m.
+ hw=[i for i in range(n) if deck[i] and R[i][5].startswith(('motorway','trunk')) and not own[i]];rail=[]
+ for t in unpack(root/'map/rails.bin')['tracks']:
+  p=np.cumsum(np.array(t[2]).reshape(-1,3),axis=0)/100
+  if len(p)>1:rail.append(sh.LineString(p[:,[0,2]]))
+ rail+=[sh.LineString([(p[0],p[2]) for p in unpack(root/'map/metro.bin')['line']])];rail=sh.STRtree(rail)
+ roads=sh.STRtree([sh.LineString(p) for _,p in lines]);build=[]
+ for f in (root/'map').glob('*_*.bin'):
+  for t in unpack(f).values():build+=[sh.Polygon(b[1][0]) for b in t['b'] if b[1] and len(b[1][0])>2]
+ build=sh.STRtree(build);trim={}
+ for i in hw:
+  d=B[i]-A[i];l=math.hypot(*d) or 1;x,z,X,Z=quad[i].buffer(8).bounds
+  for a in range(math.ceil(x/4),math.floor(X/4)+1):
+   for b in range(math.ceil(z/4),math.floor(Z/4)+1):
+    c=(a,b);p=np.array([a*4.,b*4.]);h=L.at(a,b)
+    if c in trim or h is None or not -1.2<=h-level(i,p)<=2 or hand(*p) or inbox(CLOSED,*p):continue
+    q=sh.Point(p);f=(p-A[i])@d/l/l
+    if not(.5<=quad[i].distance(q)<=8 and -.2<=f<=1.2):continue
+    cap=min(v+2.4*math.hypot(u,w) for u in range(-3,4) for w in range(-3,4) if (v:=L.at(a+u,b+w)) is not None)
+    if cap>h-1 or len(tree.query(q,predicate='dwithin',distance=.5)) or len(rail.query(q,predicate='dwithin',distance=6)) or len(build.query(q,predicate='dwithin',distance=4.5)):continue
+    if any(q.distance(roads.geometries[k])<WIDE[min(5,cls.get(lines[k][0],5))]/2+5 for k in roads.query(q,predicate='dwithin',distance=12)):continue
+    trim[c]=cap
+ print('beside bridge ends:',sum(bool(L.lower(*c,y)) for c,y in trim.items()),flush=True)
  # ---- pages
  out=defaultdict(lambda:dict(h=[],open=[],bore=[],mouth=[],under=[],join=[]))
  for (a,b),y in L.new.items():
