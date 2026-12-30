@@ -1,13 +1,71 @@
-/* audio.js — every sound is synthesised: train, sfx, generative Philly-soul-ish music, station announcements */
+/* audio.js — sampled effects and synthesis: train, sfx, generative Philly-soul-ish music, station announcements */
 'use strict';
 const Snd = {
   ctx: null, on: true, musicVol: .5, sfxVol: .8, voice: true, style: 'L', combat: false, quiet: false,
+  samples: {},
+  async loadSample(name) {
+    try {
+      const response = await fetch('audio/sfx/' + name + (name === 'headshot' ? '.mp3' : '.wav'));
+      if (!response.ok) throw new Error(response.status);
+      this.samples[name] = await this.ctx.decodeAudioData(await response.arrayBuffer());
+    } catch (error) { console.warn('Sound unavailable', name, error); }
+  },
+  sample(name, volume = 1, options = {}) {
+    if (!this.samples[name] || !this.ctx || !this.sfxVol) return;
+    const source = this.ctx.createBufferSource(), level = this.ctx.createGain();
+    source.buffer = this.samples[name];
+    level.gain.value = volume;
+    source.connect(level);
+    level.connect(this.sfx);
+    const { offset = 0, duration, rate = 1, delay = 0 } = options;
+    source.playbackRate.value = rate;
+    if (options.loop) {
+      source.loop = true;
+      source.loopStart = 1.02;
+      source.loopEnd = 1.88;
+    }
+    const at = this.ctx.currentTime + delay;
+    if (duration) source.start(at, offset, duration);
+    else source.start(at, offset);
+    return { source, level, stop: () => {
+      const now = this.ctx.currentTime;
+      level.gain.setTargetAtTime(0, now, .005);
+      source.stop(now + .025);
+    } };
+  },
+  // Onsets in the supplied 30-round recording. Play only the rounds actually fired.
+  akShot(index, interval) {
+    const cuts = [0,.141,.277,.405,.536,.675,.813,.950,1.077,1.205,1.333,1.475,1.610,1.741,1.877,
+      1.995,2.134,2.272,2.413,2.539,2.667,2.807,2.933,3.061,3.212,3.341,3.468,3.605,3.735,3.872,4.01];
+    const offset = cuts[index], duration = cuts[index + 1] - offset;
+    this.akTail?.stop();
+    this.akReady?.stop();
+    this.akReady = null;
+    const shot = this.sample('ak-spray', 2.6, { offset, duration, rate: duration / interval });
+    if (shot) this.akTail = this.sample('ak-spray', 2.2, { offset: cuts[30], delay: interval });
+    return shot;
+  },
+  rocketSound() {
+    const launch = this.sample('rocket-launch', 2.1);
+    const flight = this.sample('rocket-flight', 2.4, { delay: launch?.source.buffer.duration || 0, loop: true });
+    // Bound the loop even if a scene unloads while the rocket is airborne.
+    if (flight) flight.source.stop(this.ctx.currentTime + 6);
+    return { flight, launch };
+  },
+  endRocket(sound, impact = true, distance = 0) {
+    if (!sound || sound.done) return false;
+    sound.done = true;
+    sound.flight?.stop();
+    if (!impact) { sound.launch?.stop(); return false; }
+    return !!this.sample('rocket-impact', .93 / (1 + distance / 90));
+  },
   init() {
     if (this.ctx) { if (!this.rhythmPaused && this.ctx.state === 'suspended') this.ctx.resume(); return; }
     try {
       const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
       this.master = c.createGain(); this.master.gain.value = .8; const comp = c.createDynamicsCompressor(); this.master.connect(comp); comp.connect(c.destination);
       this.sfx = c.createGain(); this.sfx.gain.value = this.sfxVol; this.sfx.connect(this.master);
+      for (const name of ['headshot', 'hitmarker', 'rocket-launch', 'rocket-flight', 'rocket-impact', 'ak-ready', 'ak-spray', 'ak-reload']) this.loadSample(name);
       this.mus = c.createGain(); this.mus.gain.value = this.musicVol * .5; this.mus.connect(this.master);
       const n = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noise = n;
       const b = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), e = b.getChannelData(0); let l = 0; for (let i = 0; i < e.length; i++) { l = (l + .02 * (Math.random() * 2 - 1)) / 1.02; e[i] = l * 3.5; }
