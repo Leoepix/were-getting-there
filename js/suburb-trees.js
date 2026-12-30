@@ -10,15 +10,15 @@ const SuburbTrees=(()=>{
  let geo,mat;
  const off=(x,z,a,b,c,d)=>{const u=c-a,v=d-b,f=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1)));return (a+u*f-x)**2+(b+v*f-z)**2};
  /* What a trunk must keep clear of: [ax,az,bx,bz,metres], and outlines. */
- function blocked(i,j){
+ function blocked(i,j,rails){ // rails: only tracks, stations and raised roads, for woods that already know their streets
   const X=i*128-6,Z=j*128-6,L=[],B=[],put=(a,b,c,d,r)=>{if(Math.max(a,c)+r>X&&Math.min(a,c)-r<X+140&&Math.max(b,d)+r>Z&&Math.min(b,d)-r<Z+140)L.push([a,b,c,d,r*r])};
-  for(const s of Survey.data.tiles[tkey(i,j)]?.s||[])for(let k=1;k<s[1].length;k++)put(...s[1][k-1],...s[1][k],CARS[s[0]]/2+(s[0]<5?2.9:1.4));
+  if(!rails)for(const s of Survey.data.tiles[tkey(i,j)]?.s||[])for(let k=1;k<s[1].length;k++)put(...s[1][k-1],...s[1][k],CARS[s[0]]/2+(s[0]<5?2.9:1.4));
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){
    const k=tkey(i+a,j+b),t=Survey.data.tiles[k];
    if(t){
     for(const q of t.transit?.way||[])put(q[0][0],q[0][2],q[1][0],q[1][2],q[2]/2+3);
     for(const q of t.transit?.main||[])put(q[0][0],q[0][2],q[1][0],q[1][2],q[2]/2+3);
-    for(const b of t.b){const R=b[1][0];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const [x,z] of R){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}if(x1>X&&x0<X+140&&z1>Z&&z0<Z+140)B.push([R,x0-3,x1+3,z0-3,z1+3])}
+    if(!rails)for(const b of t.b){const R=b[1][0];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const [x,z] of R){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}if(x1>X&&x0<X+140&&z1>Z&&z0<Z+140)B.push([R,x0-3,x1+3,z0-3,z1+3])}
    }
    for(const q of Rails.open?.get(k)||[])put(q.a[0],q.a[2],q.b[0],q.b[2],5)
   }
@@ -81,5 +81,5 @@ const SuburbTrees=(()=>{
   for(const [k,w] of Parks.woods)if(k[0]==='s'&&Math.hypot(Math.max(0,Math.abs(w.x-p.x)-64),Math.max(0,Math.abs(w.z-p.z)-64))>Parks.MID+140){w.cols.forEach(rmCol);Parks.woods.delete(k);Parks.touch()}
   if(lists.size>220)for(const k of lists.keys()){lists.delete(k);if(lists.size<120)break}
  }
- return {update,list,crowns}
+ return {update,list,crowns,blocked}
 })();

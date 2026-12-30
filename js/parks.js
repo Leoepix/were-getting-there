@@ -219,7 +219,7 @@ float wv(vec2 p){return wh(p*.9+vec2(uT*.25,uT*.6))+.5*wh(p*2.3-vec2(uT*.4,-uT*.
     banks. Inside a park that draws its own, both are left out. */
  function claim(id,t){
   if(!on)return;const j=((+id+2048)%4096+4096)%4096-2048,i=(+id-j)/4096;
-  const P=index?.find(P=>P.wild&&i*128>=P.box[0]&&i*128<P.box[2]&&j*128>=P.box[1]&&j*128<P.box[3]);if(!P)return;
+  const P=index?.find(P=>P.wild&&P.own[j]?.includes(i));if(!P)return;
   t.wild=true;
   // Forbidden Drive is a street in the city's file for the stretch past the inn.
   const by=(x,z,r=9)=>P.drive.some(l=>l.some(([a,b],i)=>{if(!i)return false;const [c,d]=l[i-1];const u=a-c,v=b-d,f=clamp(((x-c)*u+(z-d)*v)/(u*u+v*v||1));return Math.hypot(x-c-u*f,z-d-v*f)<r}));
