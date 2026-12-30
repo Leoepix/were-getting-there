@@ -30,7 +30,7 @@ class Part:
         if s.kind == 'tor': u = np.sqrt((q[..., 0] / s.r[0]) ** 2 + (q[..., 1] / s.r[1]) ** 2); return np.sqrt(((u - 1) * min(s.r[0], s.r[1])) ** 2 + q[..., 2] ** 2) - s.e
     def box(s):
         if s.kind == 'cap': m = max(s.r0, s.r1) * (1 if s.flat is None else max(1, float(max(s.flat)))); return np.minimum(s.a, s.b) - m, np.maximum(s.a, s.b) + m
-        m = float(max(s.r)) * (1.75 if s.kind == 'box' else 1) + (s.e if s.kind == 'tor' else 0); return s.c - m, s.c + m
+        m = float(max(s.r[:2] if s.kind == 'tor' else s.r)) * (1.75 if s.kind == 'box' else 1) + (s.e if s.kind == 'tor' else 0); return s.c - m, s.c + m
 
 def eul(rx=0, ry=0, rz=0): return np.array((Matrix.Rotation(rz, 3, 'Z') @ Matrix.Rotation(ry, 3, 'Y') @ Matrix.Rotation(rx, 3, 'X')), np.float32)
 class Sculpt:

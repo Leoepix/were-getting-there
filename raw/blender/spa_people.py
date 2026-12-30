@@ -1,4 +1,4 @@
-"""spa_people.py - the Injector (an invented monster: nobody's likeness) and Shukun, sculpted for the med spa in Fairmount."""
+"""spa_people.py - the Injector (an invented monster: nobody's likeness), sculpted for the med spa in Fairmount. Shukun is in spa_shukun.py."""
 from sculpt import *
 rnd = np.random.default_rng(41)
 BN = ['root', 'chest', 'head', 'jaw', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR', 'lips', 'padL', 'padR', 'cheek']
@@ -111,61 +111,3 @@ def injector():
     for i in range(9): B.box(X(-.08 + i * .03) + A(-.036, 0, .012), (.004, .0012, .009 if i % 2 else .015), '#22302a', 'handR')
     B.turn(X(.2), X(.27), [(.034, 0), (.02, .3), (.012, .45), (.01, 1)], '#d8dcd8', 'handR', 16); B.turn(X(.27), X(.56), [(.0042, 0), (.0036, .95), (.0002, 1)], '#e8eef2', 'handR', 10); B.box(X(-.172), (.078, .007, .022), '#e4e8e4', 'handR', frame(ax, (0, 0, 1))); B.turn(X(-.36), X(-.1), [(.0, 0), (.013, 0), (.013, 1)], '#e4e8e4', 'handR', 12); B.turn(X(-.375), X(-.36), [(0, 0), (.036, .0), (.036, 1), (0, 1)], '#e4e8e4', 'handR', 18); B.ball(X(.565), .006, '#c8ff5a', 'handR', 10, 8, 2)
     return join([body, head, hair, B.out()]), JI
-
-# ------------------------------------------------------------------ Shukun
-JS = dict(root=(0, 0, .95), chest=(0, 0, 1.12), head=(0, .005, 1.45), jaw=(0, -.03, 1.53), armL=(.165, 0, 1.36), foreL=(.265, .012, 1.13), handL=(.335, -.03, .905), armR=(-.165, 0, 1.36), foreR=(-.265, .012, 1.13), handR=(-.335, -.03, .905), legL=(.085, 0, .9), shinL=(.098, -.01, .49), footL=(.1, .012, .085), legR=(-.085, 0, .9), shinR=(-.098, -.01, .49), footR=(-.1, .012, .085), lips=(0, -.09, 1.55), padL=(.1, 0, .95), padR=(-.1, 0, .95), cheek=(0, -.08, 1.57))
-def shukun():
-    PK, PS, SK, HC, BT, FL = '#f3c3cc', '#efb9c4', '#e8bd9b', '#1c1613', '#e2698e', '#f6a3bb'; S = Sculpt(BN); C = A(0, -.012, 1.6)
-    # sweatshirt, a roomy one, down over the waistband
-    S.ell('chest', PK, (0, .0, 1.24), (.142, .108, .19), k=.05).cap('chest', PK, (.135, .004, 1.365), (-.135, .004, 1.365), .058, .058, k=.06).cap('root', PK, (0, 0, 1.12), (0, 0, .945), .143, .158, k=.05, flat=(1, .8, 1)).tor('root', '#e6a9b6', (0, 0, .905), (.15, .121), .018, k=.012).tor('chest', '#e6a9b6', (0, -.006, 1.425), (.062, .058), .0125, k=.012, rot=(.25, 0, 0))
-    S.cap('head', SK, (0, .008, 1.38), (0, .0, 1.53), .044, .042, k=.012).ell('root', PS, (0, .002, .84), (.14, .108, .09), k=.04)
-    for s, L in ((1, 'L'), (-1, 'R')):
-        j = lambda n: JS[n + L]
-        S.cap('arm' + L, PK, j('arm'), j('fore'), .062, .054, k=.045).cap('fore' + L, PK, j('fore'), tuple(A(*j('fore')) * .12 + A(*j('hand')) * .88), .055, .045, k=.03).tor('fore' + L, '#e6a9b6', tuple(A(*j('fore')) * .06 + A(*j('hand')) * .94), (.034, .034), .01, k=.008, rot=(.17, s * -.3, 0))
-        d = norm((A(*j('hand')) - A(*j('fore')))[None])[0]; hand(S, 'hand' + L, s, tuple(A(*j('hand')) + d * .012), d, SK, .5, .3, .8)
-        S.cap('leg' + L, PS, (s * .082, 0, .86), (s * .1, -.008, .5), .092, .079, k=.045).cap('shin' + L, PS, (s * .1, -.008, .5), (s * .1, .004, .37), .08, .083, k=.03).bx('leg' + L, '#e8adba', (s * .172, .0, .62), (.018, .06, .075), e=.014, k=.02, rot=(0, s * .05, 0)).bx('leg' + L, '#e3a2b1', (s * .178, .0, .688), (.017, .064, .02), e=.01, k=.008, rot=(0, s * .05, 0))
-        S.cap('shin' + L, BT, (s * .1, .006, .34), (s * .1, .012, .11), .064, .047, k=.01).tor('shin' + L, FL, (s * .1, .006, .345), (.062, .064), .024, k=.012).ell('foot' + L, BT, (s * .103, -.06, .068), (.05, .098, .055), k=.04).ell('foot' + L, BT, (s * .1, .012, .075), (.052, .055, .062), k=.03).ell('foot' + L, '#f3c6d3', (s * .102, -.04, .022), (.0535, .117, .024), k=.012)
-    def disp(v, n):
-        x, y, z = v.T; ax = abs(x); d = np.zeros(len(v)); cl = (z > .37) & (z < 1.42); d += np.where(cl, .0042 * fbm(v * A(1.3, 1.3, 2.3), 10) + .0032 * np.sin(z * 46 + fbm(v, 6) * 6) * (sstep(1.12, 1.0, z) * (z > .93) + sstep(.6, .4, z) + (ax > .19) * (z > .92)), 0)
-        rib = ((abs(z - .905) < .022) & (ax < .2)) | (z > 1.41) & (z < 1.45); d += np.where(rib, .0014 * np.sin(np.arctan2(y, x) * 90), 0); fz = (abs(z - .345) < .035); d += np.where(fz, .005 * noise(v, 60) + .003 * noise(v, 130), 0); return d
-    def paint(v, n, c, ao):
-        x, y, z = v.T; c = c * (.96 + .07 * fbm(v, 45))[:, None]; fold = fbm(v * A(1.3, 1.3, 2.3), 10); c = c * (.97 + .06 * np.clip(fold, -1, 1))[:, None]; c = np.where(((abs(z - .345) < .035) & (abs(x) < .3))[:, None], mix(c, hexc('#ffd3df'), .5 + .5 * noise(v, 75)), c); return c
-    body = S.build('shukun_body', .0062, 20000, disp, paint, tau=.018, ctau=.002)
-    # head
-    F = Sculpt(BN); F.at = C.copy(); LP = '#c96a6c'
-    F.ell('head', SK, (0, .014, .035), (.078, .095, .092), k=.02).ell('head', SK, (0, -.026, -.011), (.067, .066, .078), k=.04).cap('jaw', SK, (.045, -.002, -.045), (.0, -.054, -.073), .0225, .018, k=.03).cap('jaw', SK, (-.045, -.002, -.045), (.0, -.054, -.073), .0225, .018, k=.03).cap('head', SK, (0, .02, -.16), (0, .02, -.03), .043, .044, k=.03)
-    for s in (-1, 1):
-        F.ell('cheek', SK, (s * .037, -.062, -.018), (.024, .021, .021), k=.02).ell('head', SK, (s * .0305, -.09, .011), (.019, .013, .0088), k=.01, sub=True).cap('head', '#d9a789', (s * .0135, -.0868, .0172), (s * .047, -.0755, .0185), .0044, .0036, k=.005).cap('head', '#dba78c', (s * .0135, -.0845, .003), (s * .046, -.0745, .0055), .0036, .003, k=.006).cap('head', HC, (s * .014, -.0925, .035), (s * .051, -.077, .038), .0036, .002, k=.0022)
-        F.ell('head', SK, (s * .0072, -.0945, -.0165), (.0046, .006, .004), k=.005).ell('head', '#7a4238', (s * .0042, -.1005, -.0205), (.0015, .0026, .0014), k=.002, sub=True).ell('head', SK, (s * .08, .014, .002), (.009, .017, .027), k=.008, rot=(0, s * -.15, s * .35))
-    F.cap('head', SK, (0, -.08, .02), (0, -.0965, -.012), .0068, .0068, k=.014).ell('head', SK, (0, -.099, -.0145), (.0078, .0074, .0066), k=.007)
-    F.ell('lips', LP, (.0062, -.0862, -.0415), (.0105, .0062, .0034), k=.004, rot=(0, .16, .2)).ell('lips', LP, (-.0062, -.0862, -.0415), (.0105, .0062, .0034), k=.004, rot=(0, -.16, -.2)).ell('lips', LP, (0, -.0852, -.0478), (.0135, .0072, .0044), k=.004).cap('lips', LP, (.012, -.0835, -.0432), (.0195, -.0785, -.0392), .0024, .0012, k=.004).cap('lips', LP, (-.012, -.0835, -.0432), (-.0195, -.0785, -.0392), .0024, .0012, k=.004)
-    def hp(v, n, c, ao):
-        p = v - C; x, y, z = p.T
-        for s in (-1, 1): c = mix(c, hexc('#e08a80'), np.exp(-(((p - A(s * .045, -.07, -.018)) / .022) ** 2).sum(1)) * .42)
-        c = mix(c, hexc('#7d3a40'), np.exp(-((z + .0446 - 13.0 * x * x) / .0012) ** 2) * (abs(x) < .021) * (y < -.07) * .85)
-        return mix(c, hexc('#dd9a86'), np.exp(-(((p - A(0, -.105, -.014)) / .012) ** 2).sum(1)) * .35)
-    head = F.build('shukun_head', .0026, 15000, None, hp, tau=.011, ctau=.0011)
-    # long dark hair, over the shoulders
-    R = Sculpt(BN); R.at = C.copy(); R.ell('head', HC, (0, .02, .038), (.088, .1, .096), k=.01)
-    for s in (-1, 1):
-        for i in range(11):
-            t = i / 10; x, y = s * (.082 - .03 * abs(t - .35)), -.045 + .13 * t; e = (x * (1.12 + .25 * (1 - t)) + s * .02 * (1 - t), y * .75 - .045 * (1 - t) + .02 * t, -.3 - .018 * math.sin(i * 2.1) - .03 * t); m = (x * 1.18, y * 1.02, -.12); R.cap('head', HC, (x * .93, y, .03), m, .021, .021, k=.012).cap('chest', HC, m, e, .0215, .0145, k=.016)
-    for i in range(7): x = -.06 + i * .02; R.cap('head', HC, (x, .1, .02), (x * 1.15, .108, -.14), .023, .022, k=.014).cap('chest', HC, (x * 1.15, .108, -.14), (x * 1.3, .1, -.33 - .015 * math.sin(i * 1.7)), .022, .015, k=.016)
-    R.ell('head', HC, (0, -.075, -.01), (.056, .08, .085), k=.012, sub=True)
-    for s in (-1, 1): R.cap('head', HC, (s * .012, -.088, .064), (s * .062, -.066, .02), .0085, .007, k=.008)
-    hair = R.build('shukun_hair', .0036, 13000, lambda v, n: .0021 * np.sin(np.arctan2(v[:, 0], v[:, 1]) * 62 + fbm(v * A(1, 1, .3), 9) * 4), lambda v, n, c, ao: mix(c, hexc('#3d2c24'), np.clip(.2 + .8 * fbm(v * A(4, 4, .35), 15), 0, 1) * .55), tau=.05)
-    # the hat
-    T = Sculpt(BN); T.at = C.copy(); CR = '#f4ead2'; T.ell('head', CR, (0, .02, .104), (.104, .116, .074), k=.03).tor('head', CR, (0, .012, .07), (.094, .107), .027, k=.012, rot=(.12, 0, 0)).ell('head', CR, (0, .02, .01), (.082, .098, .055), k=.01, sub=True)
-    hat = T.build('shukun_hat', .0036, 14000, lambda v, n: .0024 * noise(v, 95) + .0022 * noise(v + 3, 190), lambda v, n, c, ao: c * (.95 + .07 * noise(v, 95))[:, None], tau=.02)
-    B = Bits(BN)
-    def eye(d):
-        a = np.arccos(np.clip(d @ A(0, -1, 0), -1, 1)); hi = np.arccos(np.clip(d @ norm(A(.22, -1, .28)[None])[0], -1, 1)); return np.where((hi < .12)[:, None], hexc('#ffffff'), np.where((a < .3)[:, None], hexc('#0c0806'), np.where((a < .66)[:, None], hexc('#4a2c1c'), hexc('#f6f1ea'))))
-    for s in (-1, 1):
-        B.ball(C + A(s * .0305, -.0752, .011), .0134, eye, 'head', 26, 34, .05); B.string([C + A(s * (.0125 + .036 * t), -.0898 + .0145 * t * t - .0012, .0138 + .0042 * math.sin(math.pi * min(1, t * .85 + .12)) + .0022 * t) for t in np.linspace(0, 1, 7)], .0014, '#120c0a', 'head', 5)
-        q = [C + A(s * .034 + .025 * math.cos(a), -.107 + .012 * ((s * .034 + .025 * math.cos(a)) / .06) ** 2, .009 + .0215 * math.sin(a)) for a in np.linspace(0, math.tau, 25)]; B.string(q, .0013, '#c9a98a', 'head', 5); B.rod(C + A(s * .06, -.095, .014), C + A(s * .084, .01, .012), .0013, '#c9a98a', 'head', 5)
-        for i in range(6):  # laces, criss-cross, and a bow
-            z = .295 - i * .033; y = lambda z: .006 - .064 + (.34 - z) * .06; X = s * .1; b = 'shin' + ('L' if s > 0 else 'R'); B.rod((X - .021, y(z) - .002, z), (X + .021, y(z - .033) - .002, z - .033), .0026, '#fbe3ea', b, 5); B.rod((X + .021, y(z) - .002, z), (X - .021, y(z - .033) - .002, z - .033), .0026, '#fbe3ea', b, 5)
-        for e in (-1, 1): B.string([(X, -.064, .305), (X + e * .026, -.078, .318), (X + e * .03, -.076, .3), (X, -.066, .302)], .0024, '#fbe3ea', b, 5); B.string([(X, -.066, .303), (X + e * .014, -.076, .27), (X + e * .02, -.074, .24)], .0022, '#fbe3ea', b, 5)
-    B.string([C + A(-.0085, -.1075, .012), C + A(0, -.11, .0165), C + A(.0085, -.1075, .012)], .0013, '#c9a98a', 'head', 5)
-    for e in (-1, 1): B.string([(0, -.13, .892), (e * .012, -.131, .87), (e * .018, -.128, .8)], .003, '#fff2f5', 'root', 6)
-    return join([body, head, hair, hat, B.out()]), JS
