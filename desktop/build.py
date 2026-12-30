@@ -62,14 +62,14 @@ def build(platform,out,tmp):
         run('7z','t',result)
     elif mac:
         if sys.platform=='darwin':
-            run('codesign','--force','--sign','-',tree/'game.app')
-            run('codesign','--verify',tree/'game.app')
+            run('codesign','--deep','--force','--sign','-',tree/'game.app')
+            run('codesign','--deep','--verify',tree/'game.app')
         result=tmp/('game-mac-'+platform.split('-')[1]+'.zip')
         run('zip','-qyr','-1',result,'.',cwd=tree)
         with zipfile.ZipFile(result) as z:
             assert z.testzip() is None and 'game.app/Contents/Resources/app/game/index.html' in z.namelist()
     else:
-        runtime=fetch('https://api.github.com/repos/AppImage/type2-runtime/releases/assets/657374641',tmp/'runtime',RUNTIME)
+        runtime=fetch('https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64',tmp/'runtime',RUNTIME)
         for name in ['AppRun','game.desktop']:
             shutil.copy('desktop/'+name,tree)
         shutil.copyfile('img/icon.png',tree/'game.png')

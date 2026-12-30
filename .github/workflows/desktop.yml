@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [desktop/release-tag]
+    paths: [desktop/release-tag, desktop/build.py]
 permissions:
   contents: read
 concurrency:
