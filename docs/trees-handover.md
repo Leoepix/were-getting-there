@@ -1,7 +1,17 @@
-# Trees: handover
+# Trees and parks: handover
 
-Shared by the four pieces of tree work: streets, Wissahickon woods, other parks, Wissahickon landmarks. Each keeps its own section. How the drawing works is in [parks.md](parks.md).
+<!-- wissahickon landmarks -->
+## Wissahickon landmarks
 
+Files and camera links: [wissahickon-landmarks.md](wissahickon-landmarks.md).
+
+- **Done:** Teedyuscung on Council Rock (-4841, -12856), Toleration on Mom Rinker's Rock (-3085, -9188), Gorgas Cave with a walk-in tunnel (-4212, -10109). They show once `js/wild-places.js` is on this branch.
+- **Next:** RittenhouseTown, seven buildings around (-2300, -8560), then the Environmental Center (-6000, -14295).
+- **Not checked:** Safari. Toleration's pose against a photo.
+- **How to continue:** the buildings go in `js/wild-houses.js`, one entry each in `Landmarks.BY_ID`. The homestead follows its 1990s survey drawings (HABS PA-16, on Wikimedia Commons).
+<!-- end wissahickon landmarks -->
+
+<!-- street trees -->
 ## Street, yard and lot trees
 
 **Done and pushed (December 30, 2026).** 780,385 trees outside the parks: 281,122 within 5 m of a curb, 499,263 in yards, lots and cemeteries. `?nocitytrees` turns them off. Start at `?start=hazel` to see a street.
@@ -22,7 +32,7 @@ python3 raw/trees/inventory.py SCRATCH    # City tree list
 python3 raw/trees/street.py SCRATCH       # about a minute, needs numpy, scipy, shapely 2
 ```
 
-`SCRATCH` also needs `tops/` (trees found in the 2022 laser survey, from `raw/trees/lidar.py`) and `wild.json` (the outline js/wild.js plants). Neither is in the repo. The project's shared files hold all four inputs in `trees/`.
+`SCRATCH` also needs `tops/` (trees found in the 2022 laser survey, by `lidar.py`) and `wild.json` (the outline js/wild.js plants). The project's thread for the Wissahickon made both. The project's shared files hold all four inputs in `trees/`.
 
 **Left**
 
@@ -32,3 +42,4 @@ python3 raw/trees/street.py SCRATCH       # about a minute, needs numpy, scipy, 
 - Not checked: Safari, a real graphics card, and trunks anywhere but the nine places.
 
 **Decisions for the owner:** none open.
+<!-- end street trees -->
