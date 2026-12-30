@@ -5,8 +5,8 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), os = require('os'), dgram = require('dgram'), { WebSocketServer } = require('./lib/ws.js'), qrcode = require('./lib/qrcode.js');
 const ROOT = path.resolve(__dirname, '..'), PORT = +process.env.PORT || 8123, ROOM = 16, ROOMS = 200, RATE = 50, LOCAL = process.argv.includes('--local'), SHOW = process.argv.includes('--open');
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
-const OPEN = /^\/(index\.html|models\.html|manifest\.webmanifest|(js|css|lib|img|audio\/(?:radio|voice|parties|ambience))\/[\w.-]+)$/, cache = new Map();
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
+const OPEN = /^\/(index\.html|models\.html|manifest\.webmanifest|(js|css|lib|img|map(?:\/[a-z]+)?|audio\/(?:radio|voice|parties|ambience))\/[\w.-]+)$/, cache = new Map();
 const serve = (q, s) => {
   let u; try { u = decodeURIComponent(q.url.split('?')[0]); } catch (e) { u = ''; } if (u === '/') u = '/index.html';
   if (u === '/lan') return lan(q, s);
