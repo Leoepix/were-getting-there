@@ -146,7 +146,26 @@ function initPeds() {
 }
 const YO = ['Yo!', 'Ay, watch it!', 'I’m WALKIN’ here!', 'Yo, my hoagie!', 'What’s ya problem?', 'Real nice.', 'Go Birds!', 'You good?', 'Jawn almost hit me!'];
 /* the number wanted right here, right now */
-function crowdAt(P) { const h = hoodAt(P.x, P.z).k, t = W.day, tm = t > .3 && t < .78 ? 1 : t >= .78 && t < .9 ? .65 : t >= .9 || t < .22 ? .18 : .5; let n = CROWD[h] === undefined ? 5 : CROWD[h]; if (isPark(P.x, P.z)) n = Math.min(n, 4); const q = roadAt(P.x, P.z, 40); if (q && q.r.shop && n > 2) n *= 1.25; if (!q || q.r.c === 0) n = Math.min(n, 1); if (ENTS.some(e => Math.abs(e.x - P.x) < 70 && Math.abs(e.z - P.z) < 70)) n += n < 3 ? 1.5 : 3; if (PLACES.some(p => p.h && p.dist < 70)) n += 2; return Math.min(Peds.a.length, Math.round((n + (isPark(P.x,P.z)?12:94)*Math.pow(Flow.density(P).walk,1.4)) * tm * (1 - .45 * (W.wetT || 0)))); }
+function crowdAt(P) { const h = hoodAt(P.x, P.z).k, t = W.day, tm = t > .3 && t < .78 ? 1 : t >= .78 && t < .9 ? .65 : t >= .9 || t < .22 ? .18 : .5; let n = CROWD[h] === undefined ? 5 : CROWD[h]; if (isPark(P.x, P.z)) n = Math.min(n, 4); const q = roadAt(P.x, P.z, 40); if (q && q.r.shop && n > 2) n *= 1.25; if (!q || q.r.c === 0) n = Math.min(n, 1); if (ENTS.some(e => Math.abs(e.x - P.x) < 70 && Math.abs(e.z - P.z) < 70)) n += n < 3 ? 1.5 : 3; if (PLACES.some(p => p.h && p.dist < 70)) n += 5;
+  if(q?.r.shop)n+=3;
+  if(nearbyStops(P.x,P.z,45,'curb').some(st=>!st.closed))n+=4;
+  if(q?.r.c && !isPark(P.x,P.z))n+=2;
+  return Math.min(Peds.a.length, Math.round((n + (isPark(P.x,P.z)?12:94)*Math.pow(Flow.density(P).walk,1.4)) * tm * (1 - .45 * (W.wetT || 0)))); }
+// A pair shares its pace until a turn or obstruction separates them.
+function walkingPartner(p){
+  if(p.st || p.r.kind || p.r.len<20 || Math.random()>.22)return false;
+  const o=p.o<1.2?p.o+.78:p.o-.78;
+  const q=p.r.pos(p.s,p.sd*(p.r.w+o));
+  const other=walkRoad(q.x,q.z,p.r.i);
+  if(other && other.d<other.r.w+.35 || isWater(q.x,q.z) || cutAt(q.x,q.z,.4) ||
+     solidAt(q.x,q.z,.3) || walkerBlocked(q.x,q.z,p.y))return false;
+  const friend=Peds.a.find(f=>!f.r&&!f.rag&&f.v!==p.v);
+  if(!friend)return false;
+  Object.assign(friend,{spawnId:(friend.spawnId||0)+1,r:p.r,s:p.s,d:p.d,sd:p.sd,o,
+    a:p.a,sp:p.sp,x:q.x,z:q.z,y:p.y,st:0,hp:undefined,joining:false,bl:0,fl:0,
+    f:0,out:0,ck:0,xg:0,age:0,gv:0,trip:null,alighted:false});
+  return true;
+}
 function updatePeds(dt, P, vehV) {
   if ((Peds.t -= dt) < 0) { Peds.t = 1; Peds.want = crowdAt(P); } let live = 0; for (const p of Peds.a) if (p.r && !p.out) live++; let births = 0;
   for (const p of Peds.a) {
@@ -155,7 +174,9 @@ function updatePeds(dt, P, vehV) {
     if (!p.r) {
       if (live >= Peds.want || births > 3) continue; births++; for (let k = 0; k < 4 && !p.r; k++) { const a = Math.random() * TAU, q = rnd(p.x > 9e5 && !Peds.seen ? 10 : 24, 78), f = LocalRouting.nearest(P.x + Math.cos(a) * q, P.z + Math.sin(a) * q, 20,true); if (!f || !f.r.c || f.r.bfb || f.r.xt || f.r.len < 16) continue; const sd = Math.random() < .5 ? 1 : -1, o = f.r.kind?.32:rnd(.7, 1.9), c = f.r.pos(f.s, sd * (f.r.kind==="walk"?.26:f.r.w + o)), d = Math.hypot(c.x - P.x, c.z - P.z); const road=f.r, station=f.s;
       const cross=walkRoad(c.x,c.z,road.i);
-      if (cross && cross.d<cross.r.w+.35 || isWater(c.x, c.z) || inView(c.x, c.z) && d < 34 || d < 9 || walkerBlocked(c.x,c.z,terr(c.x,c.z)) || solidAt(c.x, c.z, .3) || cutAt(c.x, c.z, .4)) continue; const h = hoodAt(c.x, c.z).k; if (CROWD[h] < 2 && Math.random() < .6) continue; Object.assign(p, { spawnId: (p.spawnId || 0) + 1, hp:undefined, bl:0, joining:false, r: road, s: station, sd, o, d: Math.random() < .5 ? 1 : -1, sp: rnd(1.05, 1.65), st: Math.random() < .14 ? 9e9 : 0, fl: 0, x: c.x, z: c.z, y: roadY(c.x, c.z, road, station), f: 0, out: 0, a: 0, ck: 0, xg: 0, age: 0 }); p.a = p.r.ang(p.s) + (p.d < 0 ? Math.PI : 0); live++; } if (!p.r) continue;
+      if (cross && cross.d<cross.r.w+.35 || isWater(c.x, c.z) || inView(c.x, c.z) && d < 34 || d < 9 || walkerBlocked(c.x,c.z,terr(c.x,c.z)) || solidAt(c.x, c.z, .3) || cutAt(c.x, c.z, .4)) continue; const h = hoodAt(c.x, c.z).k; if (CROWD[h] < 2 && Math.random() < .6) continue; Object.assign(p, { spawnId: (p.spawnId || 0) + 1, hp:undefined, bl:0, joining:false, r: road, s: station, sd, o, d: Math.random() < .5 ? 1 : -1, sp: rnd(1.05, 1.65), st: Math.random() < .14 ? 9e9 : 0, fl: 0, x: c.x, z: c.z, y: roadY(c.x, c.z, road, station), f: 0, out: 0, a: 0, ck: 0, xg: 0, age: 0 }); p.a = p.r.ang(p.s) + (p.d < 0 ? Math.PI : 0); live++;
+      if(live<Peds.want && births<4 && walkingPartner(p)){live++;births++;}
+    } if (!p.r) continue;
     }
     const d = Math.hypot(p.x - P.x, p.z - P.z); p.age += dt; if (d > 88 || !p.alighted && live > Peds.want + 1 && (d > 60 || !inView(p.x, p.z) && d > 16)) { if (!p.out) { p.out = 1; live--; } } if (p.out) { p.f -= dt * 1.1; if (p.f <= 0 || !inView(p.x, p.z) && d > 14) { hidePed(p); continue; } } else p.f = Math.min(1, p.f + dt * .9);
     let sp = p.st ? 0 : p.sp; if (d < 2.4 && vehV > 3 && !p.fl) { p.fl = 1.6; Peds.say = Math.random() < .6 ? pick(YO) : 0; } if (p.fl > 0) { p.fl -= dt; sp = 4; p.o = damp(p.o, 2.2, 4, dt); }

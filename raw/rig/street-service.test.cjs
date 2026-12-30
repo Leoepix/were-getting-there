@@ -30,3 +30,13 @@ test('signals change by approach and only penalize a crossing once per stop',()=
  assert.equal(run('driverFare({},4,false,()=>.99).cents'),0);
  assert.equal(run('U.time.value=1;StreetLights.ahead(0,0,0,0,2)'),Infinity);
 });
+test('a walking pair shares its heading and speed while leaving room on the sidewalk',()=>{
+  const code=src('life'),ctx=vm.createContext({Peds:{a:[{v:3}]},Math:Object.create(Math),
+    walkRoad:()=>null,walkerBlocked:()=>false,solidAt:()=>false,cutAt:()=>false,isWater:()=>false});
+  vm.runInContext('Math.random=()=>0;'+code.slice(code.indexOf('function walkingPartner'),code.indexOf('function updatePeds')),ctx);
+  assert(vm.runInContext('const p={v:1,r:{len:80,w:4,pos:(x,z)=>({x,z})},o:.9,sd:1,s:30,d:-1,sp:1.4}; walkingPartner(p)',ctx));
+  const f=ctx.Peds.a[0];
+  assert.equal(f.sp,1.4);assert.equal(f.d,-1);assert(Math.abs(f.z-5.68)<.001);
+  f.r=null;ctx.solidAt=()=>true;
+  assert.equal(vm.runInContext('walkingPartner(p)',ctx),false);
+});
