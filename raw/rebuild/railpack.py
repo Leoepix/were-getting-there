@@ -130,11 +130,12 @@ def main(scratch):
    cut[fid].append(z);seen[fid]=(poly,h)
  for fid,zs in cut.items():
   poly,h=seen[fid];lap=sh.union_all(zs).intersection(poly).area
-  if poly.area>4000 and h>12:continue   # built over the railway: 30th Street, the Convention Center
+  if poly.area>4000 and h>12 and poly.centroid.x>-6000:continue   # built over the railway: 30th Street, the Convention Center
   if lap>.45*poly.area:omit.add(fid);continue
-  q=stations.big(sh.make_valid(poly.difference(sh.union_all(zs).buffer(.35,join_style='mitre'))).buffer(0))
-  if q.area<6:omit.add(fid)
-  else:trim[str(fid)]=[[[round(x,2),round(z,2)] for x,z in r.coords[:-1]] for r in(q.exterior,*q.interiors)]
+  # What is left of a building may fall in several pieces, as the airport does along its railway.
+  left=[q for q in stations.polys(sh.make_valid(poly.difference(sh.union_all(zs).buffer(.35,join_style='mitre'))).buffer(0)) if q.area>(6 if poly.area<4000 else 60)]
+  if not left:omit.add(fid)
+  else:trim[str(fid)]=[[[[round(x,2),round(z,2)] for x,z in r.coords[:-1]] for r in(q.exterior,*q.interiors)] for q in left]
  print(len(omit),'footprints replaced',len(trim),'trimmed')
  # ---- stations and services ----
  cm=lambda v:round(float(v)*100)
@@ -143,7 +144,7 @@ def main(scratch):
   st.i=i;c=np.mean([p['poly'].centroid.coords[0] for p in st.plats],axis=0);P=[]
   for p in st.plats:
    k=range(0,len(p['L'].s),2);L=p['L'];cen=[float(EDGE/2+f/2)*p['g'] for EDGE,f in((stations.EDGE[st.mode],p['far'][j]) for j in k)]
-   P.append(dict(isl=int(p['isl']),up=p['up'],g=p['g'],c=[[round(float(v),2) for v in(*L.at(L.s[j],o),st.height(p,*L.at(L.s[j],o)))] for j,o in zip(k,cen)],w=[round(float(p['far'][j]-stations.EDGE[st.mode]),2) for j in k]))
+   P.append(dict(roof=p['roof'],shed=p['shed'],pad=[round(float(v),1) for v in p.get('raised',[])],isl=int(p['isl']),up=p['up'],g=p['g'],c=[[round(float(v),2) for v in(*L.at(L.s[j],o),st.height(p,*L.at(L.s[j],o)))] for j,o in zip(k,cen)],w=[round(float(p['far'][j]-stations.EDGE[st.mode]),2) for j in k]))
   out.append(dict(n=st.name,m=st.mode,l=sorted(st.lines),u=int(st.under),c=[round(float(v),2) for v in c],y=round(st.y,2),mezz=round(st.mezz,2) if hasattr(st,'mezz') else None,F=st.F,S=st.S,W=st.W,E=st.E,C=st.C,P=P,fact=st.fact))
  sv=[]
  for s in S:

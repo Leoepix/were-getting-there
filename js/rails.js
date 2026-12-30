@@ -172,6 +172,16 @@ const Rails=(()=>{
      ribbon(g,q,f,f1,e*1.5,.035,e*Math.max(1.52,r),.035,'#5f5b54',k0,k1);
      ribbon(g,q,f,f1,0,H,e*r,H,'#5e5a53',.65*k0,.65*k1);
      if(v>0){
+      const w=at(q,(f+f1)/2,e*r,0),st=Stations.wallAt(w[0],w[2],w[1],q.m);
+      if(st){
+       // Across the track from a platform the wall wears the station's own tile and name.
+       const z=e*(r-.03),t=st.tile;ribbon(g,q,f,f1,e*r,0,e*r,1.0,wall,k0,k1);ribbon(g,q,f,f1,e*(r-.42),.9,e*r,.9,'#918b80',.9,.9);ribbon(g,q,f,f1,e*(r-.42),0,e*(r-.42),.9,'#6c675e',.8,.8);
+       ribbon(g,q,f,f1,z,.9,z,3.15,t,.9,.9);ribbon(g,q,f,f1,z,3.15,z,3.49,st.band,.9,.9);ribbon(g,q,f,f1,z,3.49,z,H,st.upper,.78,.78);
+       if(st.stripe)for(let j=0;j<3;j++){const u=lerp(f,f1,(j+.35)/3),v=lerp(f,f1,(j+.55)/3);ribbon(g,q,u,v,e*(r-.036),.9,e*(r-.036),3.15,st.stripe,.9,.9)}
+       for(let y=1.52;y<3.1;y+=.62)ribbon(g,q,f,f1,e*(r-.034),y,e*(r-.034),y+.012,'#8f8a7f',.75,.75);
+       const s0=q.s+f*q.l,s1=q.s+f1*q.l;if(Math.floor(s0/14)!==Math.floor(s1/14)){const v=at(q,(f+f1)/2,e*(r-.06),2.3),ix=at(q,(f+f1)/2,0,2.3);Stations.plate(c.grp,st.st,v,Math.atan2(ix[0]-v[0],ix[2]-v[2]))}
+       continue
+      }
       ribbon(g,q,f,f1,e*r,0,e*r,H,wall,k0,k1);
       ribbon(g,q,f,f1,e*(r-.42),.9,e*r,.9,'#918b80',k0,k1);ribbon(g,q,f,f1,e*(r-.42),0,e*(r-.42),.9,'#6c675e',k0,k1);
       ribbon(g,q,f,f1,e*(r-.05),2.7,e*(r-.05),2.82,'#2f3033',k0,k1);ribbon(g,q,f,f1,e*(r-.05),3.0,e*(r-.05),3.06,'#4b3a2c',k0,k1)
@@ -225,7 +235,7 @@ const Rails=(()=>{
  }
  const footprints=D=>{
   if(!ready||!D.b.some(b=>omit.has(b[3])||trim[b[3]]))return;
-  D.b=D.b.filter(b=>!omit.has(b[3])).map(b=>trim[b[3]]?[b[0],trim[b[3]],trim[b[3]].flat().map(()=>0),b[3]]:b)
+  D.b=D.b.filter(b=>!omit.has(b[3])).flatMap(b=>trim[b[3]]?trim[b[3]].map(r=>[b[0],r,r.flat().map(()=>0),b[3]]):[b])
  };
  /** Walking height inside a cut, where the ground above has been opened. */
  function floor(x,z,y){

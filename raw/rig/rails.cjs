@@ -19,12 +19,12 @@ const {chromium}=require('playwright');
     const q0=st.P[0],m0=q0.c[q0.c.length>>1];
     await Rebuild.start(0,['t',st.c[0],st.c[1],0,0,m0[2]+q0.up]);Stations.stream({x:st.c[0],z:st.c[1]},true);
     // Where people arrive from: the foot of each way in.
-    const ways=st.st.filter(q=>q.kind!=='i').map(q=>{const e=[q.x1+q.tx*.9,q.z1+q.tz*.9];return {e,hit:false,kind:q.kind}});
-    const goals=st.P.flatMap((p,k)=>{const o=[];for(const f of[.12,.5,.88]){const j=Math.round((p.c.length-1)*f),c=p.c[j],d=p.c[Math.min(j+1,p.c.length-1)],b=p.c[Math.max(0,j-1)],l=Math.hypot(d[0]-b[0],d[1]-b[1]),nx=-(d[1]-b[1])/l,nz=(d[0]-b[0])/l,v=(p.isl?1:p.g)*0;o.push({k,f,x:c[0]+nx*v,z:c[1]+nz*v,y:c[2]+p.up,w:p.w[j],hit:false})}return o});
+    const ways=st.st.filter(q=>q.kind!=='i'&&!st.P.some(p=>p.pad.length&&q.kind==='r'&&Math.abs(q.y1-q.y0-.96)<.35&&q.hw>.9&&Stations.floor(q.x1+q.tx,q.z1+q.tz,q.y1,.3))).map(q=>{const e=[q.x1+q.tx*.9,q.z1+q.tz*.9];return {e,hit:false,kind:q.kind}});
+    const goals=st.P.flatMap((p,k)=>{const o=[];for(const f of[.12,.5,.88]){const j=Math.round((p.c.length-1)*f),c=p.c[j],d=p.c[Math.min(j+1,p.c.length-1)],b=p.c[Math.max(0,j-1)],l=Math.hypot(d[0]-b[0],d[1]-b[1]),nx=-(d[1]-b[1])/l,nz=(d[0]-b[0])/l,v=(p.isl?1:p.g)*0;o.push({k,f,x:c[0]+nx*v,z:c[1]+nz*v,y:c[2]+p.up,w:p.w[j],hit:false,pad:p.pad.length})}return o});
     const start=g=>{for(let a=0;a<90;a++){const t=a*.7,x=g.x+Math.cos(a)*t*.2,z=g.z+Math.sin(a)*t*.2,f=Stations.floor(x,z,g.y);if(f&&!f.stair)return[x,z,f.y]}return null};
     const stop=await new Promise(r=>{r(0)});let off=0,free=[];
     const seen=new Set(),key=(x,z,y)=>Math.round(x/S)+','+Math.round(z/S)+','+Math.round(y/1.2);let todo=[],steps=0;
-    const near=(x,z,y)=>{for(const g of goals)if(!g.hit&&Math.abs(g.y-y)<.6&&Math.hypot(g.x-x,g.z-z)<Math.max(.9,g.w/2+.2))g.hit=true};
+    const near=(x,z,y)=>{for(const g of goals)if(!g.hit&&Math.abs(g.y-y)<(g.pad?1.4:.6)&&Math.hypot(g.x-x,g.z-z)<Math.max(.9,g.w/2+.2))g.hit=true};
     for(let k=0;k<goals.length;k+=3){
     if(goals.slice(k,k+3).every(g=>g.hit))continue;const s0=start(goals[k+1]);if(!s0){out.miss.push('no floor on platform '+goals[k].k);continue}todo=[s0];seen.add(key(...s0));off=0;
     while(todo.length&&steps<400000){

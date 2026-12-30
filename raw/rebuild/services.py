@@ -14,7 +14,7 @@ from graph import root,unpack
 from railgraph import Rails
 KINDS={'S':('subway','light_rail'),'R':('standard_gauge','unknown'),'T':('tram','light_rail')}
 SUB=(-357,-165)
-RAIL=[('AIR','WAR'),('PAO','LAN'),('WIL','NOR'),('MED','WTR'),('CHW','FOX'),('TRE','CHE'),('CYN',None)]
+RAIL=[('WIL','NOR'),('AIR','WAR'),('PAO','LAN'),('MED','WTR'),('CHW','FOX'),('TRE','CHE'),('CYN',None)]
 # Which way each feed direction runs: the one that heads for Suburban Station.
 INBOUND=dict(AIR=0,PAO=0,WIL=0,MED=0,CHW=0,TRE=0,CYN=0,WAR=1,LAN=1,NOR=1,WTR=1,FOX=1,CHE=1)
 def city():
@@ -22,10 +22,11 @@ def city():
  for f in(root/'map').glob('[-0-9]*_*.bin'):
   for k in unpack(f):j=(int(k)+2048)%4096-2048;i=(int(k)-j)//4096;cells.append(sh.box(i*128,j*128,i*128+128,j*128+128))
  c=sh.union_all(cells).buffer(1);return max(getattr(c,'geoms',[c]),key=lambda v:v.area)
-def cost(e):return 1.6 if any(k in e[4] for k in('Industrial','Secondary','Running','Yard','Connect')) else 1.
+FREIGHT=('Trenton Subdivision','Delair','Harrisburg','Subdivision')
+def cost(e):return 2.6 if any(k in e[4] for k in FREIGHT) else 1.6 if any(k in e[4] for k in('Industrial','Secondary','Running','Yard','Connect')) else 1.
 def length(p):return np.hypot(*np.diff(p,axis=0).T).sum()
 def main(scratch):
- G={k:Rails(v) for k,v in KINDS.items()};feed=json.load(open(root/'raw/gtfs8.json'));C=city().buffer(150);sh.prepare(C)
+ G={k:Rails(v,apart=.15 if k=='R' else 0.) for k,v in KINDS.items()};feed=json.load(open(root/'raw/gtfs8.json'));C=city().buffer(150);sh.prepare(C)
  def shape(r,d):
   p=np.reshape(feed[r]['d'][str(d)]['p'],(-1,2))/.3;p=p[np.r_[True,np.hypot(*np.diff(p,axis=0).T)>.5]]
   if r[0] in 'TG':return p
@@ -37,16 +38,21 @@ def main(scratch):
  def stops(r,d):return [(n,x/.3,z/.3) for n,x,z in feed[r]['d'][str(d)]['st']]
  def cut(p,at,head):
   L=sh.LineString(p);d=L.project(sh.Point(at));q=sh.ops.substring(L,0,d) if head else sh.ops.substring(L,d,L.length);return np.array(q.coords)
- out=[]
+ out=[];ran=set()
  def service(id,name,art,mode,shapes,halts,cost=cost,**o):
   g=G[mode];kw=dict(bend=.15,free=6,lead=140,reach=95,slack=40,along=.1) if mode=='T' else dict(lead=450,reach=75)
   legs=[];cutoff=[]
+  if mode=='R':
+   # Each track keeps one direction wherever there is another to take.
+   base=cost;cost=lambda e:base(e)*(1.9 if builtins.id(e) in ran else 1)
   for p in shapes:
    # A shape may cross itself, so cut it by walking along it.
    L=np.r_[0,np.hypot(*np.diff(p,axis=0).T).cumsum()];S=np.unique(np.r_[L,np.arange(0,L[-1],15)]);q=np.column_stack([np.interp(S,L,p[:,k]) for k in(0,1)])
    ok=np.flatnonzero(sh.contains_xy(C,q));parts=np.split(ok,np.flatnonzero(np.diff(ok)>1)+1);m=max(parts,key=len);c=q[m[0]:m[-1]+1]
    cutoff.append([m[0]>0,m[-1]<len(q)-1]);legs.append(c)
-  rev=lambda i:(i+g.n)%(2*g.n);one,f,x=g.route(legs[0],bad=cost,**kw);print(id,'reach',round(f,3),'off',round(x),end=' ')
+  rev=lambda i:(i+g.n)%(2*g.n);against=lambda run:ran.update(builtins.id(g.e[rev(i)]) for i in run) if mode=='R' else None
+  if id=='PAO-LAN':against(g.route(legs[1],bad=cost,**kw)[0]) # outbound owns the north side at Overbrook
+  one,f,x=g.route(legs[0],bad=cost,**kw);against(one);print(id,'reach',round(f,3),'off',round(x),end=' ')
   two,f2,x2=g.route(legs[1],bad=cost,**kw);join=[]
   def dead(a,b):
    """Join the end of one direction to the start of the next through a real loop, or say that trains turn back."""
@@ -84,7 +90,7 @@ def main(scratch):
    return out
   if far=='turn':x=onward(one[-1]);one=one+x;two=[rev(i) for i in x[::-1]]+two
   if near=='turn':x=onward(two[-1]);two=two+x;one=[rev(i) for i in x[::-1]]+one
-  runs=[]
+  against(two);runs=[]
   if isinstance(far,list) and isinstance(near,list):runs=[dict(e=one+far+two+near,halts=[halts[0],halts[1]],split=len(one)+len(far))];ends=['ring']
   elif isinstance(far,list):runs=[dict(e=one+far+two,halts=halts,split=len(one)+len(far))];ends=[near]
   elif isinstance(near,list):runs=[dict(e=two+near+one,halts=halts[::-1],split=len(two)+len(near))];ends=[far]

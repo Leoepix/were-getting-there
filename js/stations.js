@@ -68,7 +68,17 @@ const Stations=(()=>{
  /* ---- drawing ---- */
  const hash=(a,b)=>hash2(a*13+b,7);
  const TILES={cream:'#ddd6c3',white:'#e4e3dc',buff:'#cbb58f',grey:'#b4b6b4',brown:'#8b6a4e',brick:'#97543f',blue:'#5f86a8',green:'#7fa08d',orange:'#d8793a',red:'#a83e34',yellow:'#d9b64c',steel:'#aeb5b8',concrete:'#aaa69b',black:'#33363a'};
- const col=c=>TILES[c]||c||'#d9d6c8';
+ // Pictures of glazed tile read stronger than the tile does under tunnel light.
+ const muted=new Map(),col=c=>{c=TILES[c]||c||'#d9d6c8';if(!muted.has(c)){const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),m=v[0]*.3+v[1]*.59+v[2]*.11;muted.set(c,'#'+v.map(x=>Math.round((x*.68+m*.32)*.94).toString(16).padStart(2,'0')).join(''))}return muted.get(c)};
+ /** The station whose platform lies across the track from this piece of tunnel wall. */
+ function wallAt(x,z,y,m){
+  for(const st of list){
+   if(!st.u||st.m!==m||Math.abs(st.y-y)>2.5||Math.hypot(st.c[0]-x,st.c[1]-z)>170)continue;
+   for(const p of st.P)for(let i=1;i<p.c.length;i++){const a=p.c[i-1],b=p.c[i],dx=b[0]-a[0],dz=b[1]-a[1],t=((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz);if(t<-.02||t>1.02)continue;const d=Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);if(d<p.w[i]/2+EDGES[m]+4.4){const f=st.fact,tile=col(f.tile||(m==='S'?'cream':'white'));return {st,tile,band:col(f.band||'#b4602e'),upper:f.upper?col(f.upper):tile,stripe:f.stripe&&col(f.stripe)}}}
+  }
+  return null
+ }
+ const EDGES={S:1.55,R:1.66,T:1.42},plate=(grp,st,v,ry)=>hang(grp,sign(nameOf(st),look(st)),v[0],v[1],v[2],ry,3.2,true,false);
  function shade(g,k){const c=g.c,n=c.length;for(let i=n-12;i<n;i++)c[i]*=k}
  const wallQuad=(g,a,b,h0,h1,c,k=1)=>{g.quad([a[0],a[1]+h0,a[2]],[b[0],b[1]+h0,b[2]],[b[0],b[1]+h1,b[2]],[a[0],a[1]+h1,a[2]],c);if(k!==1)shade(g,k)};
  // Tile joints and grime are drawn once, laid over every tiled wall.
@@ -122,17 +132,16 @@ const Stations=(()=>{
  function build(st){
   const c={grp:new T.Group(),col:[]},g=new GB(),up=new GB(),f=st.fact,U=!!st.u,k=U?.88:1,tile=col(f.tile||(st.m==='R'?'white':st.m==='T'?'white':'cream')),band=col(f.band||'#b4602e'),lookup=look(st);
   c.grp.name='Station · '+st.n;
-  const floorC=f.floor||(U?'#b0aa9c':'#aaa79d'),H=Rails.CEIL[st.m];
+  const floorC=f.floor?col(f.floor):U?'#b0aa9c':'#aaa79d',H=Rails.CEIL[st.m];
   for(const [kind,t] of st.tri){
    if(kind==='p'){face(g,t,0,floorC,k);if(!U)face(g,t,-.34,'#6d6b66',1)}
    if(kind==='m')face(g,t,0,f.mezzFloor||'#a39d90',k*.98);
    if(kind==='c')face(g,t,0,f.ceiling||'#cbc6b9',.66)
   }
   // Platform edges: a face to the track bed, a warning strip and a nosing.
-  const A=st.P[0]?.up??1.2;
   for(const e of st.E)for(let i=1;i<e.length;i++){
    const a=e[i-1],b=e[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l<.05)continue;
-   wallQuad(g,a,b,-A-(U?0:.1),0,U?'#77716a':'#8f8a80',U?.7:1);
+   const q0=near(st,(a[0]+b[0])/2,(a[2]+b[2])/2),A=q0?clamp(a[1]-q0.y,.2,1.3):1.2;wallQuad(g,a,b,-A-(U?0:.1),0,U?'#77716a':'#8f8a80',U?.7:1);
    const m=inward(st,a,b),w=.61;
    g.quad([a[0],a[1]+.007,a[2]],[b[0],b[1]+.007,b[2]],[b[0]+m[0]*w,b[1]+.007,b[2]+m[1]*w],[a[0]+m[0]*w,a[1]+.007,a[2]+m[1]*w],f.edge||'#e2ba34');if(k!==1)shade(g,k);
    g.quad([a[0],a[1]+.009,a[2]],[b[0],b[1]+.009,b[2]],[b[0]+m[0]*.07,b[1]+.009,b[2]+m[1]*.07],[a[0]+m[0]*.07,a[1]+.009,a[2]+m[1]*.07],'#d7d4ca');if(k!==1)shade(g,k)
@@ -142,7 +151,11 @@ const Stations=(()=>{
    const a=pts[i-1],b=pts[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l<.02)continue;
    if(kind==='t'){
     // Tile, a colour band, tile, and a dark base.
-    const z=h>3?2.45:1.95,w=.34;wallQuad(g,a,b,0,.18,'#3f4042',k);wallQuad(g,a,b,.18,z,tile,k);wallQuad(g,a,b,z,z+w,band,k);wallQuad(g,a,b,z+w,h,h>3?f.upper?col(f.upper):tile:tile,k*.92);
+    const hall=h<=3,z=hall?1.95:2.45,w=.34,tc=hall?col(f.mezzTile||f.tile||'cream'):tile,bc=hall?col(f.mezzBand||f.band||'#b4602e'):band,lo=f.base?.62:.18,n0=inward(st,a,b);
+    wallQuad(g,a,b,0,lo,f.base?col(f.base):'#3f4042',k);wallQuad(g,a,b,lo,z,tc,k);
+    if(f.band2&&!hall){wallQuad(g,a,b,z,z+w*.5,col(f.band2),k);wallQuad(g,a,b,z+w*.5,z+w,bc,k)}else wallQuad(g,a,b,z,z+w,bc,k);
+    wallQuad(g,a,b,z+w,h,f.upper&&!hall?col(f.upper):tc,k*.92);
+    if(f.stripe&&!hall)for(let t=.6;t<l;t+=1.2){const x=lerp(a[0],b[0],t/l)+n0[0]*.006,y=lerp(a[1],b[1],t/l),z0=lerp(a[2],b[2],t/l)+n0[1]*.006,ux=(b[0]-a[0])/l*.11,uz=(b[2]-a[2])/l*.11;g.quad([x-ux,y+lo,z0-uz],[x+ux,y+lo,z0+uz],[x+ux,y+z,z0+uz],[x-ux,y+z,z0-uz],col(f.stripe));if(k!==1)shade(g,k)}
     for(let y=.18+.62;y<z;y+=.62){const n=inward(st,a,b,.03);g.quad([a[0]+n[0]*.004,a[1]+y,a[2]+n[1]*.004],[b[0]+n[0]*.004,b[1]+y,b[2]+n[1]*.004],[b[0]+n[0]*.004,b[1]+y+.012,b[2]+n[1]*.004],[a[0]+n[0]*.004,a[1]+y+.012,a[2]+n[1]*.004],'#8f8a7f');shade(g,.8)}
     sinceName+=l;
     if(l>3.2&&sinceName>15){sinceName=0;const n=inward(st,a,b),ry=Math.atan2(n[0],n[1]);hang(c.grp,sign(nameOf(st),{...lookup}),(a[0]+b[0])/2+n[0]*.02,(a[1]+b[1])/2+1.62,(a[2]+b[2])/2+n[1]*.02,ry,Math.min(4.4,l-.4),true,false);
@@ -168,10 +181,20 @@ const Stations=(()=>{
   const l=Math.hypot(b[0]-a[0],b[2]-a[2]);for(let s=.15;s<l;s+=.3){const t=s/l;g.bx(lerp(a[0],b[0],t),lerp(a[1],b[1],t)+.18,lerp(a[2],b[2],t),.014,.9,.014,c)}
  }
  function column(g,st,x,y,z,h,isl,band,k){
-  const q=near(st,x,z),ry=q?.ry??0,f=st.fact;
-  if(f.column==='round'){g.cyl(x,y,z,.24,h,col(f.columnColor||'steel'),{hi:1});return}
-  g.bx(x,y,z,isl?.42:.34,h,isl?.42:.5,col(f.columnColor||(st.m==='T'?'#7a8b7c':band)),{ry});shade24(g,k);
-  if(isl){g.bx(x,y,z,.5,.16,.5,'#3f4042',{ry});g.bx(x,y+1.45,z,.44,.24,.44,'#ece7d8',{ry})}
+  const q=near(st,x,z),ry=q?.ry??0,f=st.fact,c=col(f.columnColor||(st.m==='T'?'#7a8b7c':band)),lo=f.columnLow&&col(f.columnLow),top=f.columnTop&&col(f.columnTop);
+  if(f.column==='round'){g.cyl(x,y,z,.27,h,c,{hi:1});g.cyl(x,y,z,.32,.14,'#3f4042',{hi:1});g.cyl(x,y+h-.22,z,.34,.22,'#a39f95',{hi:1})}
+  else if(f.column==='beam'){
+   // A riveted steel I-beam: web, two flanges, base plate.
+   const s=Math.sin(ry),o=Math.cos(ry),t=.2;g.bx(x,y,z,.05,h,.34,c,{ry});shade24(g,k);for(const e of[-t,t]){g.bx(x+s*e,y,z+o*e,.3,h,.05,c,{ry});shade24(g,k);if(lo){g.bx(x+s*e*1.14,y,z+o*e*1.14,.31,1.1,.03,lo,{ry});shade24(g,k)}}
+   g.bx(x,y,z,.52,.05,.6,'#3f4042',{ry});g.bx(x,y+h-.3,z,.4,.3,.62,c,{ry});shade24(g,k)
+  }else{
+   const w=isl?.42:.34,d=isl?.42:.5;g.bx(x,y,z,w,h,d,c,{ry});shade24(g,k);
+   if(lo){g.bx(x,y,z,w+.02,h*.33,d+.02,lo,{ry});shade24(g,k)}
+   if(top){g.bx(x,y+2.3,z,w+.02,.16,d+.02,top,{ry});shade24(g,k)}
+   for(let v=.62;v<2.6;v+=.62){g.box(x,y+v,z,w+.012,.014,d+.012,'#8f8a7f',{ry});shade24(g,k*.8)}
+   g.bx(x,y,z,w+.08,.16,d+.08,'#3f4042',{ry})
+  }
+  if(isl)g.bx(x,y+1.45,z,.45,.24,.45,'#ece7d8',{ry})
  }
  const shade24=(g,k)=>{const n=g.c.length;for(let i=n-72;i<n;i++)g.c[i]*=k};
  // The platform's own axis near a point.
@@ -184,6 +207,48 @@ const Stations=(()=>{
  function inward(st,a,b){
   const l=Math.hypot(b[0]-a[0],b[2]-a[2])||1,nx=-(b[2]-a[2])/l,nz=(b[0]-a[0])/l,x=(a[0]+b[0])/2,z=(a[2]+b[2])/2;
   return inside(st,x+nx*.3,z+nz*.3)?[nx,nz]:[-nx,-nz]
+ }
+ /* The railing round a street stair, by its period: ornate 1928 cast iron on
+    Broad Street, streamlined 1938 on South Broad, flat 1950s panels on
+    Market and the trolley line, glass at the rebuilt ones. */
+ function guard(g,a,b,kind,c){
+  const l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l<.05)return;const ry=Math.atan2(-(b[2]-a[2]),b[0]-a[0]),at=(t,y)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)+y,lerp(a[2],b[2],t)],bar=(y,r)=>g.rod(V3(...at(0,y)),V3(...at(1,y)),r,c,{t:'cyl6'});
+  if(kind==='glass'){
+   for(const y of[.06,1.02])bar(y,.03);const m=at(.5,.12),dy=b[1]-a[1];g.quad(at(0,.1),at(1,.1),at(1,.98),at(0,.98),'#9fbcc4');g.quad(at(1,.1),at(0,.1),at(0,.98),at(1,.98),'#9fbcc4');for(const t of[0,1]){const q=at(t,0);g.bx(q[0],q[1],q[2],.07,1.08,.07,c,{ry})}return
+  }
+  if(kind==='panel'){
+   // Cast panels between round posts.
+   for(const t of[0,1]){const q=at(t,0);g.cyl(q[0],q[1],q[2],.055,1.08,c);g.sph(q[0],q[1]+1.1,q[2],.07,c)}
+   bar(1.0,.035);for(const [y,h] of[[.1,.32],[.5,.38]])for(const f of[0,1]){const A=at(.05,y),B=at(.95,y),C=at(.95,y+h),D=at(.05,y+h);f?g.quad(A,B,C,D,c):g.quad(B,A,D,C,c)}
+   return
+  }
+  if(kind==='deco'){for(const y of[.14,.34,.54,.74])bar(y,.022);bar(.98,.045);const n=Math.max(1,Math.round(l/1.5));for(let i=0;i<=n;i++){const q=at(i/n,0);g.bx(q[0],q[1],q[2],.12,1.02,.12,c,{ry});g.bx(q[0],q[1]+1.02,q[2],.07,.07,.07,'#cfd4d3',{ry})}return}
+  // Ornate: square newels with balls, close balusters, rings under the rail.
+  const n=Math.max(1,Math.round(l/1.7));for(let i=0;i<=n;i++){const q=at(i/n,0);g.bx(q[0],q[1],q[2],.11,1.0,.11,c,{ry});g.sph(q[0],q[1]+1.07,q[2],.08,c)}
+  bar(.1,.022);bar(.72,.018);bar(.95,.035);const m=Math.round(l/.17);for(let i=0;i<m;i++){const q=at((i+.5)/m,.1);g.bx(q[0],q[1],q[2],.018,.62,.018,c,{ry});if(i%2===0)g.bx(q[0],q[1]+.67,q[2],.13,.13,.018,c,{ry,rz:.785})}
+ }
+ function mouth(g,st,q,p,ground,kind,c,ry){
+  const yh=q.y1,w=q.hw+.1,at=(s,v,y)=>p(s,v,y);
+  if(kind==='glass'){
+   // A steel frame with a glass roof rising with the stair.
+   const h=2.75,hs=[0,.34,.67,1];for(const f of hs)for(const v of[-w,w]){const a=at(q.l*f,v,0),y=ground(q.l*f);g.bx(a[0],y,a[2],.1,h+.35*f,.1,c,{ry})}
+   const e=w+.25,A=ground(0)+h,B=ground(q.l)+h+.35;g.quad(at(-.3,-e,A),at(-.3,e,A),at(q.l+.5,e,B),at(q.l+.5,-e,B),'#86a3ab');g.quad(at(-.3,e,A-.02),at(-.3,-e,A-.02),at(q.l+.5,-e,B-.02),at(q.l+.5,e,B-.02),'#6d878e');
+   for(const v of[-e,e])g.rod(V3(...at(-.3,v,A)),V3(...at(q.l+.5,v,B)),.07,c);g.rod(V3(...at(q.l+.5,-e,B)),V3(...at(q.l+.5,e,B)),.07,c);
+   g.quad(at(-.1,-w,ground(0)+1.1),at(-.1,w,ground(0)+1.1),at(-.1,w,A-.1),at(-.1,-w,A-.1),'#9fbcc4');return
+  }
+  if(kind==='shed'||kind==='kiosk'){
+   // Roofed stair house: cast-iron posts, brackets and a hipped roof.
+   const h=2.7,top=ground(q.l)+h,dark=kind==='shed'?'#1d3527':'#3a2c22',e=w+.45,n=4;for(let i=0;i<=n;i++)for(const v of[-w,w]){const s=q.l*i/n,a=at(s,v,0),y=ground(s);g.bx(a[0],y,a[2],.13,top-y,.13,c,{ry});if(i<n){const r=at(q.l*(i+1)/n,v,0),yy=y+1.1;g.quad([a[0],yy,a[2]],[r[0],yy,r[2]],[r[0],top-.35,r[2]],[a[0],top-.35,a[2]],'#a9c0c0');g.quad([r[0],yy,r[2]],[a[0],yy,a[2]],[a[0],top-.35,a[2]],[r[0],top-.35,r[2]],'#a9c0c0')}}
+   const R=[at(-.45,-e,top),at(-.45,e,top),at(q.l+.45,e,top),at(q.l+.45,-e,top)],a=at(1.0,0,top+.85),b=at(q.l-1.0,0,top+.85);g.quad(R[0],R[1],a,a,dark);g.quad(R[1],R[2],b,a,dark);g.quad(R[2],R[3],b,b,dark);g.quad(R[3],R[0],a,b,dark);g.quad(R[3],R[2],R[1],R[0],'#cfc9b8');
+   for(let i=0;i<4;i++)g.rod(V3(...R[i]),V3(...R[(i+1)%4]),.08,c);return
+  }
+  const lamp=kind==='ornate';
+  for(const v of[-w,w]){
+   const a=at(q.l-.05,v,0);
+   if(lamp){g.bx(a[0],yh-.1,a[2],.42,.55,.42,'#aaa39a',{ry});g.cyl(a[0],yh+.45,a[2],.11,.3,c);g.cyl(a[0],yh+.7,a[2],.06,2.1,c);for(const y of[.75,1.7,2.7])g.cyl(a[0],yh+y,a[2],.1,.09,c);g.sph(a[0],yh+3.03,a[2],.24,'#f6f0dc',{});g.cyl(a[0],yh+3.24,a[2],.07,.12,c)}
+   else if(kind==='deco'){g.bx(a[0],yh-.1,a[2],.38,1.35,.38,'#aaa39a',{ry});g.bx(a[0],yh+1.25,a[2],.26,.3,.26,'#aaa39a',{ry});g.bx(a[0],yh+1.5,a[2],.09,1.25,.09,c,{ry});g.bx(a[0],yh+2.7,a[2],.24,.5,.24,'#f6f0dc',{ry});g.bx(a[0],yh+3.2,a[2],.3,.06,.3,c,{ry})}
+   else{g.cyl(a[0],yh-.1,a[2],.07,3.0,c);g.sph(a[0],yh+3.02,a[2],.17,'#f6f3e6',{})}
+  }
  }
  function stair(c,g,up,st,q,k,tile){
   const p=steps(g,q,q.kind==='s'?.85:k,{color:st.u?'#a19d92':'#a8a59b'}),slope=(q.y1-q.y0)/q.l;
@@ -205,24 +270,24 @@ const Stations=(()=>{
    return
   }
   // A street entrance: tiled shaft, kerb, rails on three sides, a sign on posts.
-  const ground=s=>{const [x,,z]=p(s,0,0);return Rebuild.dem?.(x,z)??Rebuild.surface(x,z)??q.y1},n=6,green=st.fact.entry||(st.m==='S'&&st.l[0]==='PATCO'?'#8c2a2e':'#2d5a46');
+  const ground=s=>{const [x,,z]=p(s,0,0);return Rebuild.dem?.(x,z)??Rebuild.surface(x,z)??q.y1},n=6,kind=st.fact.entry||'panel',green=st.fact.entryColor||{ornate:'#24432f',deco:'#46565c',panel:'#3f5a4a',shed:'#24432f',kiosk:'#4a3a2c',glass:'#7c868b'}[kind],stone=kind==='ornate'||kind==='deco'?'#aaa39a':'#b9b6ab';
   for(const v of[-q.hw,q.hw]){
    const e=Math.sign(v);
    for(let i=0;i<n;i++){
     const s=q.l*i/n,t=q.l*(i+1)/n,a=lerp(q.y0,q.y1,i/n),b=lerp(q.y0,q.y1,(i+1)/n),A=ground(s),B=ground(t);
     g.quad(p(s,v,a-.25),p(t,v,b-.25),p(t,v,B+.02),p(s,v,A+.02),tile);shade(g,lerp(.62,.95,i/n));
-    const w=v+e*.2;up.quad(p(s,v,A-.4),p(s,v,A+.17),p(t,v,B+.17),p(t,v,B-.4),'#b9b6ab');up.quad(p(s,w,A-.4),p(s,w,A+.17),p(t,w,B+.17),p(t,w,B-.4),'#b9b6ab');up.quad(p(s,v,A+.17),p(s,w,A+.17),p(t,w,B+.17),p(t,v,B+.17),'#cbc8bd');
-    railing(up,p(s,v+e*.1,A+.17),p(t,v+e*.1,B+.17),.95,green,1)
+    const w=v+e*.2;up.quad(p(s,v,A-.4),p(s,v,A+.17),p(t,v,B+.17),p(t,v,B-.4),stone);up.quad(p(s,w,A-.4),p(s,w,A+.17),p(t,w,B+.17),p(t,w,B-.4),stone);up.quad(p(s,v,A+.17),p(s,w,A+.17),p(t,w,B+.17),p(t,v,B+.17),'#cbc8bd');
+    guard(up,p(s,v+e*.1,A+.17),p(t,v+e*.1,B+.17),kind,green)
    }
    g.rod(V3(...p(0,v-e*.08,q.y0+.92)),V3(...p(q.l,v-e*.08,q.y1+.92)),.028,'#d5d9da');
    solid(c,p(0,v+e*.1,0),p(q.l,v+e*.1,0),.1,Math.min(ground(0),ground(q.l))-.3,Math.max(ground(0),ground(q.l))+1.2,'station rail')
   }
   const top=ground(0),lid=q.y0+(st.mezz!==null?2.6:2.7);
   g.quad(p(0,-q.hw,lid),p(0,q.hw,lid),p(0,q.hw,top+.02),p(0,-q.hw,top+.02),tile);shade(g,.7);
-  railing(up,p(-.1,-q.hw-.1,top+.17),p(-.1,q.hw+.1,top+.17),.95,green,2);up.quad(p(0,-q.hw-.2,top-.3),p(0,q.hw+.2,top-.3),p(0,q.hw+.2,top+.17),p(0,-q.hw-.2,top+.17),'#b9b6ab');up.quad(p(0,-q.hw-.2,top+.17),p(0,q.hw+.2,top+.17),p(-.2,q.hw+.2,top+.17),p(-.2,-q.hw-.2,top+.17),'#cbc8bd');
+  guard(up,p(-.1,-q.hw-.1,top+.17),p(-.1,q.hw+.1,top+.17),kind,green);up.quad(p(0,-q.hw-.2,top-.3),p(0,q.hw+.2,top-.3),p(0,q.hw+.2,top+.17),p(0,-q.hw-.2,top+.17),'#b9b6ab');up.quad(p(0,-q.hw-.2,top+.17),p(0,q.hw+.2,top+.17),p(-.2,q.hw+.2,top+.17),p(-.2,-q.hw-.2,top+.17),'#cbc8bd');
   solid(c,p(-.1,-q.hw-.1,0),p(-.1,q.hw+.1,0),.1,top-.3,top+1.2,'station rail');
   const yh=q.y1,ry=Math.atan2(q.tx,q.tz);
-  for(const v of[-q.hw-.1,q.hw+.1]){const a=p(q.l-.1,v,0);up.bx(a[0],yh-.1,a[2],.1,3.0,.1,green,{ry});up.sph(a[0],yh+3.02,a[2],.16,'#f6f3e6',{})}
+  mouth(up,st,q,p,ground,kind,green,ry);
   const s=sign(nameOf(st),look(st)),a=p(q.l-.1,0,0),G=new T.Group();hang(G,s,a[0],yh+2.62,a[2],ry,2.05,false);(c.signs??=[]).push(G)
  }
  function below(c,g,st,k,lookup){
@@ -234,7 +299,9 @@ const Stations=(()=>{
     const a=p.c[i],b=p.c[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),y=a[2];s+=l;
     const nx=Math.sin(ry),nz=Math.cos(ry),w=p.w[i];
     const ok=(x,z,m)=>st.st.every(q=>{const u=x-q.x0,v=z-q.z0,t=u*q.tx+v*q.tz,o=u*q.nx+v*q.nz;return t<-m||t>q.l+m||Math.abs(o)>q.hw+m});
-    for(const o of p.isl&&w>5?[-w/4,w/4]:[0]){const x=a[0]+nx*o,z=a[1]+nz*o;if(ok(x,z,.4)){g.box(x,y+H-.07,z,2.6,.1,.18,'#fffbe8',{ry});g.box(x,y+H-.03,z,2.7,.05,.3,'#8b8d8c',{ry})}}
+    for(const o of p.isl&&w>5?[-w/4,w/4]:[0]){const x=a[0]+nx*o,z=a[1]+nz*o;if(ok(x,z,.4)){g.box(x,y+H-.07,z,2.6,.1,.18,st.fact.light||'#fffbe8',{ry});g.box(x,y+H-.03,z,2.7,.05,.3,'#8b8d8c',{ry})}}
+    if(w>1.6){const f=st.fact,x0=(a[0]+b[0])/2,z0=(a[1]+b[1])/2;if(f.slats&&ok(x0,z0,.6))for(let o=-w/2+.35;o<w/2-.2;o+=.42)if(Math.abs(Math.abs(o)-(p.isl&&w>5?w/4:0))>.24){g.box(x0+nx*o,y+H-.13,z0+nz*o,l,.03,.3,f.slats,{ry});shade24(g,.8)}
+     if(f.strips)for(const o of[-w/2+.12,w/2-.12])if(ok(x0+nx*o,z0+nz*o,.3)){g.box(x0+nx*o,y+H-.2,z0+nz*o,l,.26,.1,f.strips,{ry});shade24(g,.9)}}
     if(i%4===2&&ok(a[0],a[1],1.6))hang(c.grp,sign(nameOf(st),lookup),a[0],y+p.up+2.42,a[1],ry+Math.PI/2,Math.min(2.7,w-.6),true);
     if(i%6===4&&ok(a[0],a[1],1.5)){
      const back=p.isl?0:p.g*(w/2-.42),x=a[0]+nx*back,z=a[1]+nz*back,Y=y+p.up;
@@ -268,17 +335,19 @@ const Stations=(()=>{
  const floorAt=(st,x,z,y)=>{for(const v of cells.get(bin(x,z))||[])if(v.st===st&&Math.abs(v.f[0][1]-y)<.1){const [a,b,c]=v.f,s=(p,q)=>(q[0]-p[0])*(z-p[2])-(q[2]-p[2])*(x-p[0]),u=s(a,b),w=s(b,c),t=s(c,a);if(Math.min(u,w,t)>=0||Math.max(u,w,t)<=0)return true}return false};
  /* Open-air platforms: canopy, shelters, lamps, names, all sized from the real place. */
  function above(c,g,st,lookup){
-  const f=st.fact,style=f.style||'plain',post=col(f.post||({victorian:'#2f5b45',modern:'#8d969a',plain:'#5b666a'})[style]),roof=f.roof||({victorian:'#6a4d3a',modern:'#9aa5aa',plain:'#5c6669'})[style];
+  const f=st.fact,style=f.style||'plain',thick=style==='concrete',post=col(f.post||({victorian:'#2f5b45',modern:'#8d969a',plain:'#5b666a',concrete:'#b7b3a8'})[style]),roof=f.roof||({victorian:'#6a4d3a',modern:'#9aa5aa',plain:'#5c6669',concrete:'#c3bfb4'})[style];
   st.P.forEach((p,pi)=>{
-   const n=p.c.length,cov=clamp(f.canopy??.35),mid=(n-1)/2,wide=Math.min(...p.w);
+   const n=p.c.length,cov=clamp(f.canopy??.35),mid=(n-1)/2,wide=Math.min(...p.w),roofed=i=>p.roof?p.roof.some(([a,b])=>i*6+3>a-1&&i*6+3<b+1):cov>0&&Math.abs(i+.5-mid)<=mid*cov,raised=(x,z)=>p.pad.length&&st.st.some(q=>q.kind==='r'&&Math.hypot((q.x0+q.x1)/2-x,(q.z0+q.z1)/2-z)<11);
    for(let i=0;i<n-1;i++){
-    const a=p.c[i],b=p.c[i+1],ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),nx=Math.sin(ry),nz=Math.cos(ry),w=p.w[i],Y=a[2]+p.up,out=p.isl?0:p.g*(w/2-.35),under=Math.abs(i+.5-mid)<=mid*cov&&cov>0;
+    const a=p.c[i],b=p.c[i+1],ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),nx=Math.sin(ry),nz=Math.cos(ry),w=p.w[i],Y=a[2]+p.up,out=p.isl?0:p.g*(w/2-.35),under=roofed(i);if(raised((a[0]+b[0])/2,(a[1]+b[1])/2)&&!under)continue;
     const at=(q,o,h)=>[q[0]+nx*o,q[2]+p.up+h,q[1]+nz*o];
     if(under){
      const e=w/2-.15,h=3.15;
-     if(p.isl||style==='victorian'){g.quad(at(a,-e,h-.25),at(a,0,h+.35),at(b,0,h+.35),at(b,-e,h-.25),roof);g.quad(at(a,0,h+.35),at(a,e,h-.25),at(b,e,h-.25),at(b,0,h+.35),roof)}
+     if(thick){const v=[at(a,-e,h),at(a,e,h),at(b,e,h),at(b,-e,h)],u=v.map(q=>[q[0],q[1]+.38,q[2]]);g.quad(u[0],u[1],u[2],u[3],roof);g.quad(v[3],v[2],v[1],v[0],roof);for(let j=0;j<4;j++)if(j===0&&roofed(i-1)||j===2&&roofed(i+1))continue;else g.quad(v[j],v[(j+1)%4],u[(j+1)%4],u[j],roof)}
+     else if(p.isl&&style==='modern'){g.quad(at(a,-e,h+.5),at(a,0,h+.1),at(b,0,h+.1),at(b,-e,h+.5),roof);g.quad(at(a,0,h+.1),at(a,e,h+.5),at(b,e,h+.5),at(b,0,h+.1),roof)}
+     else if(p.isl||style==='victorian'){g.quad(at(a,-e,h-.25),at(a,0,h+.35),at(b,0,h+.35),at(b,-e,h-.25),roof);g.quad(at(a,0,h+.35),at(a,e,h-.25),at(b,e,h-.25),at(b,0,h+.35),roof)}
      else{const s=p.g;g.quad(at(a,-s*e,h+.3),at(a,s*e,h),at(b,s*e,h),at(b,-s*e,h+.3),roof);g.quad(at(a,-s*e,h+.18),at(a,-s*e,h+.34),at(b,-s*e,h+.34),at(b,-s*e,h+.18),post)}
-     for(const s of[-1,1])g.quad(at(a,s*e,h-.42),at(a,s*e,h-.2),at(b,s*e,h-.2),at(b,s*e,h-.42),post);
+     if(!thick)for(const s of[-1,1])if(style==='modern')g.quad(at(a,s*e,h+(p.isl?.4:s===p.g?-.1:.2)),at(a,s*e,h+(p.isl?.62:s===p.g?.1:.42)),at(b,s*e,h+(p.isl?.62:s===p.g?.1:.42)),at(b,s*e,h+(p.isl?.4:s===p.g?-.1:.2)),post);else g.quad(at(a,s*e,h-.42),at(a,s*e,h-.2),at(b,s*e,h-.2),at(b,s*e,h-.42),post);
      if(style==='victorian')for(let v=.1;v<1;v+=.2)for(const s of[-1,1]){const x=lerp(a[0],b[0],v)+nx*s*e,z=lerp(a[1],b[1],v)+nz*s*e;g.box(x,Y+h-.5,z,.5,.12,.03,post,{ry})}
      if(i%1===0){
       g.bx(a[0]+nx*out,Y,a[1]+nz*out,.17,h+(p.isl?.3:0),.17,post,{ry});block(c,a[0]+nx*out,a[1]+nz*out,.12,.12,ry,Y);
@@ -290,7 +359,7 @@ const Stations=(()=>{
      // Lamp posts light the uncovered ends.
      const x=a[0]+nx*out,z=a[1]+nz*out;g.cyl(x,Y,z,.06,4.1,post);g.box(x-nx*(p.isl?0:p.g*.35),Y+4.12,z-nz*(p.isl?0:p.g*.35),.3,.1,.8,post,{ry});g.box(x-nx*(p.isl?0:p.g*.35),Y+4.05,z-nz*(p.isl?0:p.g*.35),.22,.05,.66,'#fff3cf',{ry,glow:1.6});block(c,x,z,.08,.08,ry,Y)
     }
-    if(i%4===2&&w>1.5){
+    if((under?i%4===2:i%6===2||n<9&&i===2)&&w>1.5){
      const x=a[0]+nx*out,z=a[1]+nz*out,h=p.up>.6?2.35:2.5;
      if(!under)for(const e of[-1.05,1.05])g.bx(x+Math.cos(ry)*e,Y,z-Math.sin(ry)*e,.08,h+.25,.08,'#2d3338',{ry});
      hang(c.grp,sign(nameOf(st),lookup),x,Y+h-(under?0:.1),z,ry,2.2,false)
@@ -301,11 +370,16 @@ const Stations=(()=>{
      g.cyl(x+Math.cos(ry)*1.6,Y,z-Math.sin(ry)*1.6,.24,.85,'#39464a')
     }
    }
-   // A glass shelter where there is no roof.
-   if(cov===0&&wide>1.9){
-    const i=Math.round(mid),a=p.c[i],b=p.c[Math.min(n-1,i+1)],ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),nx=Math.sin(ry),nz=Math.cos(ry),Y=a[2]+p.up,o=p.isl?0:p.g*(p.w[i]/2-.75),x=a[0]+nx*o,z=a[1]+nz*o,s=p.isl?1:p.g;
-    g.box(x,Y+2.5,z,4.6,.12,1.7,'#5c6a70',{ry});for(const e of[-2.1,2.1])for(const v of[-.65,.65])g.bx(x+Math.cos(ry)*e+nx*v,Y,z-Math.sin(ry)*e+nz*v,.09,2.5,.09,'#5c6a70',{ry});
-    g.bx(x+nx*s*.68,Y+.2,z+nz*s*.68,4.2,2.1,.04,'#a9c4cc',{ry});g.box(x+nx*s*.35,Y+.46,z+nz*s*.35,3.4,.07,.4,'#8a6844',{ry});block(c,x+nx*s*.6,z+nz*s*.6,2.2,.15,ry,Y)
+   // Shelters where the scan shows one, or one where nothing else gives cover.
+   const spots=p.shed?.length?p.shed.map(v=>clamp(Math.round(v/6),1,n-2)):!(p.roof?.length)&&(p.roof||cov===0)?[Math.round(mid)]:[];
+   if(wide>1.9)for(const i of new Set(spots)){
+    const a=p.c[i],b=p.c[Math.min(n-1,i+1)],ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),nx=Math.sin(ry),nz=Math.cos(ry),Y=a[2]+p.up,o=p.isl?0:p.g*(p.w[i]/2-.75),x=a[0]+nx*o,z=a[1]+nz*o,s=p.isl?1:p.g,old=style==='victorian',fr=old?post:'#5c6a70',cx=Math.cos(ry),cz=-Math.sin(ry),q=(u,v,y)=>[x+cx*u+nx*v,Y+y,z+cz*u+nz*v];
+    if(raised(x,z))continue;
+    if(old){g.quad(q(-2.7,-1,2.45),q(-2.7,0,3.1),q(2.7,0,3.1),q(2.7,-1,2.45),roof);g.quad(q(-2.7,0,3.1),q(-2.7,1,2.45),q(2.7,1,2.45),q(2.7,0,3.1),roof);for(const e of[-2.5,2.5])g.quad(q(e,-.9,2.45),q(e,.9,2.45),q(e,0,3.05),q(e,0,3.05),post)}
+    else g.box(x,Y+2.5,z,4.6,.12,1.7,fr,{ry});
+    for(const e of[-2.1,2.1])for(const v of[-.65,.65]){const c0=q(e,v,0);g.bx(c0[0],Y,c0[2],.09,2.5,.09,fr,{ry})}
+    const B=q(0,s*.68,.2);g.bx(B[0],B[1],B[2],4.2,2.1,.04,old?'#7d6a50':'#a9c4cc',{ry});for(const e of[-2.1,2.1]){const S=q(e,s*.1,.2);g.bx(S[0],S[1],S[2],.04,2.1,1.1,old?'#7d6a50':'#a9c4cc',{ry})}
+    const D=q(0,s*.35,.46);g.box(D[0],D[1],D[2],3.4,.07,.4,'#8a6844',{ry});block(c,x+nx*s*.6,z+nz*s*.6,2.2,.15,ry,Y)
    }
   });
   if(typeof StationDetail!=='undefined')StationDetail.build(c,g,st)
@@ -328,5 +402,5 @@ const Stations=(()=>{
   const st=list.find(s=>s.n.startsWith(name)&&s.P.length&&(!mode||s.m===mode)),p=st.P[pi%st.P.length],i=clamp(Math.round((p.c.length-1)/2+o/6),0,p.c.length-1),q=p.c[i],r=p.c[Math.min(p.c.length-1,i+1)],a=p.c[Math.max(0,i-1)];
   const ry=Math.atan2(-(r[1]-a[1]),r[0]-a[0]),v=p.isl?p.w[i]/2-.9:p.g*-.5;return {x:q[0]+Math.sin(ry)*v,y:q[2]+p.up,z:q[1]+Math.cos(ry)*v,yaw:ry-Math.PI/2,st}
  }
- return {load,init,holes,floor,move,stream,reset,spot,get list(){return list},get on(){return on},set on(v){on=v},get root(){return root},built}
+ return {load,init,holes,wallAt,plate,floor,move,stream,reset,spot,get list(){return list},get on(){return on},set on(v){on=v},get root(){return root},built}
 })();

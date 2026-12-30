@@ -16,7 +16,7 @@ from grade import terrain
 from graph import root,unpack
 from halts import PLAT,run_stops
 from metro import Street
-from stationfacts import facts
+from stationfacts import facts,platform as scanned
 EDGE=dict(S=1.55,R=1.66,T=1.42);CEIL=dict(S=4.35,T=4.35,R=4.9);HALF=.95;RISE=.62
 HIGH=dict(S=1.17,R=1.2,T=.3);LOW=.24
 r2=lambda v:round(float(v),2)
@@ -62,10 +62,18 @@ class Line:
  def loc(s,x,z):
   d=np.array([x,z])-s.p;k=int((d**2).sum(1).argmin());return s.s[k]+d[k]@s.t[k],d[k]@s.n[k]
  def h(s,q):return float(np.interp(q,s.s,s.y))
+def poly_mid(L,g,e,far):i=len(L.s)//2;return L.at(L.s[i],g*(e+float(far[i]))/2)
 def big(g):return max((v for v in getattr(g,"geoms",[g]) if v.geom_type=="Polygon"),key=lambda v:v.area,default=sh.Polygon())
 def band(A,B):return big(sh.make_valid(sh.Polygon(np.vstack([A,B[::-1]]))))
 def polys(g):return [v for v in getattr(g,'geoms',[g]) if v.geom_type=='Polygon' and v.area>.02]
+def simple(g):
+ """Pieces the game's own triangulator can't get wrong: anything with holes or many corners comes as triangles."""
+ for c in polys(g):
+  c=c.simplify(.004)
+  if len(c.interiors)==0 and len(c.exterior.coords)<8:yield c
+  else:yield from polys(sh.constrained_delaunay_triangles(sh.set_precision(c,.01)))
 def lines(g):
+ if g.geom_type=='LinearRing':g=sh.LineString(g.coords)
  g=sh.line_merge(g) if g.geom_type=='MultiLineString' else g
  return [v for v in getattr(g,'geoms',[g]) if v.geom_type=='LineString' and v.length>.05]
 class Station:
@@ -105,18 +113,19 @@ class Station:
   if isl:v=np.convolve(np.pad(v,2,'edge'),np.ones(5)/5,'valid');far=v-e
   else:far=np.full(n,max(e+1.6,min(e+W,float(np.percentile(v,8))-e-.5)));yy=L.y
   A=L.p+L.n*(e*g);B=L.p+L.n*(far*g)[:,None];P=band(A,B)
-  p=dict(L=L,g=g,isl=isl,A=A,B=B,poly=P,far=far,yb=yy,a=a,b=b,up=s.fact.get('up',HIGH[s.mode]) if s.fact.get('high',1) else LOW,wells=[],k=k);s.plats.append(p);return p
+  p=dict(L=L,g=g,isl=isl,A=A,B=B,poly=P,far=far,yb=yy,a=a,b=b,up=0,wells=[],k=k,roof=None,shed=[],pad=[]);c=poly_mid(L,g,e,far)
+  p.update(scanned(s.mode,s.name,*c) if not s.under else {});p['up']=(HIGH[s.mode] if p.get('high',1) else LOW) if p.get('up') in(None,0) else p['up'];s.plats.append(p);return p
  def height(s,p,x,z):
   q,v=p['L'].loc(x,z);v=abs(v);i=lambda a:float(np.interp(q,p['L'].s,a));y0=i(p['L'].y);f=i(p['far'])
   return y0+(i(p['yb'])-y0)*min(1,max(0,v/(f+EDGE[s.mode]))) if p['isl'] else y0
- def slab(s,p,poly,style='p'):
+ def slab(s,p,poly,style='p',up=None):
   L=p['L'];step=9
   for a in np.arange(L.s[0]-30,L.s[-1]+30,step):
    q=sh.make_valid(sh.Polygon([L.at(a,-22),L.at(a+step,-22),L.at(a+step,22),L.at(a,22)]))
-   for c in polys(sh.make_valid(poly).intersection(q)):
-    s.F.append([style,[[[r2(x),r2(s.height(p,x,z)+p['up']),r2(z)] for x,z in r.coords[:-1]] for r in(c.exterior,*c.interiors)]])
+   for c in simple(sh.make_valid(poly).intersection(q)):
+    s.F.append([style,[[[r2(x),r2(s.height(p,x,z)+(p['up'] if up is None else up)),r2(z)] for x,z in r.coords[:-1]] for r in(c.exterior,*c.interiors)]])
  def flat(s,poly,y,style):
-  for c in polys(poly):s.F.append([style,[[[r2(x),r2(y),r2(z)] for x,z in r.coords[:-1]] for r in(c.exterior,*c.interiors)]])
+  for c in simple(poly):s.F.append([style,[[[r2(x),r2(y),r2(z)] for x,z in r.coords[:-1]] for r in(c.exterior,*c.interiors)]])
  def wall(s,style,line,y,h):
   """A wall along a line; y is a number or a function of position."""
   for l in lines(line):s.W.append([style,r2(h),[[r2(x),r2(y(x,z) if callable(y) else y),r2(z)] for x,z in l.segmentize(6 if callable(y) else 40).coords]])
@@ -299,7 +308,7 @@ def finish(st,p,poly,ups,y,top):
  # Ceiling, with the wells left open.
  for a in np.arange(L.s[0]-30,L.s[-1]+30,9):
   q=sh.make_valid(sh.Polygon([L.at(a,-22),L.at(a+9,-22),L.at(a+9,22),L.at(a,22)]))
-  for c in polys(sh.make_valid(over).intersection(q)):st.F.append(['c',[[[r2(x),r2(h(x,z)+lid),r2(z)] for x,z in r.coords[:-1]] for r in(c.exterior,*c.interiors)]])
+  for c in simple(sh.make_valid(over).intersection(q)):st.F.append(['c',[[[r2(x),r2(h(x,z)+lid),r2(z)] for x,z in r.coords[:-1]] for r in(c.exterior,*c.interiors)]])
  wid=float(np.median(p['far']))-e;cen=p['g']*(e+wid/2)
  for q in np.arange(p['a']+6,p['b']-3,9):
   c=L.at(q,cen if p['isl'] else p['g']*(e+.85))
@@ -317,7 +326,7 @@ def open_air(st):
     t=terrain(*q);(free if t is not None and abs(t-h(*q))<.36 else shut).append(sh.LineString([a,c]))
   way=[];n=len(L.s);fall=[]
   level=sum(q.length for q in free)
-  if level<6:
+  if level<18:
    C=[]
    if not p['isl']:
     f=float(np.median(p['far']))
@@ -373,9 +382,11 @@ def open_air(st):
    st.stair(a,b2,y,g0,'o' if sl>.2 else 'r')
    if k[0]=='down':whole=whole.difference(foot(a,b2));op.append(None);p['wells'].append(foot(a,b2))
    else:op.append(sh.LineString([a+nn,a-nn]).buffer(.07))
-  if level<6 and not way:st.note.append('no way down')
+  if level<3 and not way:st.note.append('no way down')
+  whole,cutout=raised(st,p,whole)
   st.slab(p,whole);b=whole.exterior;st.E+=[[[r2(x),r2(h(x,z)),r2(z)] for x,z in l.coords] for l in lines(b.intersection(sides))]
   rest=b.difference(sides)
+  if cutout is not None:rest=rest.difference(cutout.buffer(.06))
   if free:rest=rest.difference(sh.union_all(free).buffer(.08))
   o2=[v for v in op if v is not None]
   if o2:rest=rest.difference(sh.union_all(o2))
@@ -383,6 +394,22 @@ def open_air(st):
   for q in p['wells']:
    c=np.array(q.exterior.coords);st.wall('f',q.exterior.difference(sh.LineString(c[:2]).buffer(.06)),h,1.05)
   p['whole']=whole;p['way']=way
+def raised(st,p,whole):
+ """The short high-level end that most low platforms have, with its ramp."""
+ L=p['L'];g=p['g'];e=EDGE[st.mode];W=2*HALF
+ for u,v in p['pad']:
+  far=float(np.min(p['far']))-e
+  if p['isl'] or far<W+.55:continue
+  n=p['b']-p['a'];m=(u+v)/2;ln=min(9.,max(6.,v-u));a=min(max(m-ln/2,.3),n-ln-.3);b=a+ln;d=1 if m<n/2 else -1;run=(1.2-LOW)/.12
+  a+=p['a'];b+=p['a'];foot0=(b if d>0 else a);end=foot0+d*run;at=lambda q,o:L.at(q,g*o);mid=e+.01+HALF
+  strip=sh.Polygon([at(q,e) for q in np.linspace(a,b,5)]+[at(q,e+.02+W) for q in np.linspace(b,a,5)]);ramp=foot(at(end,mid),at(foot0,mid));new=big(whole.difference(strip.buffer(.01)).difference(ramp.buffer(.01)))
+  if new.area<whole.area-strip.area-ramp.area-1.5 or any(q.intersects(strip.union(ramp)) for q in p['wells']):continue
+  h=lambda x,z:st.height(p,x,z);st.slab(p,strip,up=1.2);x,z=at(end,mid);x2,z2=at(foot0,mid);st.stair((x,z),(x2,z2),h(x,z)+LOW,h(x2,z2)+1.2,'r')
+  st.E.append([[r2(x),r2(h(x,z)+1.2),r2(z)] for x,z in(at(q,e) for q in np.linspace(a,b,4))])
+  back=[sh.LineString([at(q,e+.02+W) for q in np.linspace(a,b,4)]),sh.LineString([at(a if d>0 else b,o) for o in(e,e+.02+W)])]
+  for l in back:st.wall('w',l,lambda x,z:h(x,z)+LOW-.02,1.2-LOW);st.wall('f',l,lambda x,z:h(x,z)+1.2,1.1)
+  p['raised']=[a-p['a'],b-p['a'],end-p['a']];return new,strip.union(ramp)
+ p['pad']=[];return whole,None
 def build(G,N,services,log=print):
  X={m:N[m]['xyz'] for m in N};w=World(X,{m:N[m]['use'] for m in N});ST=[];halts={}
  trees={m:cKDTree(X[m][:,[0,2]]) for m in X}
@@ -415,6 +442,7 @@ def build(G,N,services,log=print):
     if any(q['poly'].intersection(new['poly']).area>.4*min(q['poly'].area,new['poly'].area) for q in st.plats):continue
     st.plats.append(new)
  for st in ST:
+  st.fact=facts(st.mode,st.name,st.lines)
   try:(subway if st.under else open_air)(st)
   except Exception as e:st.note.append('ERR '+repr(e));raise
   log(st.mode,st.name,'under' if st.under else 'open',len(st.plats),['isl' if p['isl'] else 'side' for p in st.plats],'way',sum(q[0] in 'sor' for q in st.S),*st.note)

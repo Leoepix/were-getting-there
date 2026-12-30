@@ -11,7 +11,8 @@ import numpy as np
 from scipy.spatial import cKDTree
 from graph import root
 class Rails:
- def __init__(s,classes,cut=8.0):
+ def __init__(s,classes,cut=8.0,apart=0.):
+  s.apart=apart
   s.p=[];ids={};E=[];s.names=[]
   def node(q,key):
    if key not in ids:ids[key]=len(s.p);s.p.append(q)
@@ -42,13 +43,16 @@ class Rails:
   s.out=defaultdict(list)
   for i,a in enumerate(s.a):s.out[a].append(i)
   # Is there another track close by on the right?
-  tree=cKDTree(s.mid[:s.n]);s.left=np.zeros(len(s.e),bool)
-  for i,near in enumerate(tree.query_ball_point(s.mid,6.6)):
+  tree=cKDTree(s.mid[:s.n]);s.left=np.zeros(len(s.e))
+  for i,near in enumerate(tree.query_ball_point(s.mid,13)):
+   sides=set()
    for j in near:
     r=s.mid[j]-s.mid[i]
     if j%s.n==i%s.n or abs(s.t[j]@s.t[i])<.97:continue
     side=r@(-s.t[i][1],s.t[i][0])
-    if side>2.4 and abs(r@s.t[i])<6 and s.e[j][2]==s.e[i][2] and abs(s.e[j][3]-s.e[i][3])<2:s.left[i]=True;break
+    if side>2.4 and abs(r@s.t[i])<6 and s.e[j][2]==s.e[i][2] and abs(s.e[j][3]-s.e[i][3])<2:s.left[i]=max(s.left[i],.45 if np.hypot(*r)<6.6 else s.apart);sides.add(round(side/3.6))
+   # Of several tracks the outermost is the one for stopping trains.
+   if s.apart and s.left[i]:s.left[i]+=.1*(len(sides)-1)
  def route(s,shape,reach=45,bad=lambda e:1.,bend=.86,free=12,lead=60,slack=13,along=.45,start=None,goal=None):
   """Edges of the cheapest path that keeps to a shape."""
   shape=np.asarray(shape,float);keep=np.r_[True,np.hypot(*np.diff(shape,axis=0).T)>.05];shape=shape[keep]
@@ -57,14 +61,16 @@ class Rails:
   # Progress along the shape: a path may only move forward.
   d,_=tree.query(s.mid,distance_upper_bound=reach);use=np.flatnonzero(d<reach);info={}
   for i in use:
-   k=[j for j in tree.query_ball_point(s.mid[i],d[i]+6) if T[j]@s.t[i]>along]
-   if k:info[i]=[(S[g[0]],S[g[-1]]) for g in np.split(np.array(sorted(k)),np.flatnonzero(np.diff(sorted(k))>8)+1)]
+   # Only the part of the shape that heads this edge's way counts: lines cross themselves.
+   k=np.array([j for j in tree.query_ball_point(s.mid[i],reach) if T[j]@s.t[i]>along])
+   if len(k):v=np.hypot(*(Q[k]-s.mid[i]).T);d[i]=v.min();k=k[v<d[i]+6]
+   if len(k):info[i]=[(S[g[0]],S[g[-1]]) for g in np.split(np.array(sorted(k)),np.flatnonzero(np.diff(sorted(k))>8)+1)]
   first=[i for i in info if any(a<lead for a,_ in info[i]) and (start is None or i in start)]
   best={};heap=[]
   for i in first:
    for r,(a,b) in enumerate(info[i]):
     if a<lead:
-     c=a*3+d[i]*2+(30 if s.left[i] else 0);best[i,r]=(c,None);heapq.heappush(heap,(c,i,r))
+     c=a*3+d[i]*2+(30 if s.left[i]>.4 else 0);best[i,r]=(c,None);heapq.heappush(heap,(c,i,r))
   done=None;far=(-1,None)
   while heap:
    c,i,r=heapq.heappop(heap)
@@ -76,7 +82,7 @@ class Rails:
     if j not in info or s.t[i]@s.t[j]<bend:continue
     for q,(a,b) in enumerate(info[j]):
      if b<info[i][r][0]-slack or a>info[i][r][1]+3*slack:continue
-     w=s.len[j]*(1+min(4,(max(0,d[j]-free)/8)**2)+(.45 if s.left[j] else 0))*bad(s.e[j])+(1-s.t[i]@s.t[j])*60
+     w=s.len[j]*(1+min(4,(max(0,d[j]-free)/8)**2)+s.left[j])*bad(s.e[j])+(1-s.t[i]@s.t[j])*60
      if c+w<best.get((j,q),(9e9,))[0]:best[j,q]=(c+w,(i,r));heapq.heappush(heap,(c+w,j,q))
   k=done or far[1];out=[]
   while k:out.append(k[0]);k=best[k][1]
