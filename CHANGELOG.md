@@ -4,6 +4,8 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Skyscrapers now stand at their real height next to people, and City Hall rises to its real 548 feet. Thousands of large buildings got the height of the real building on that spot.
+- Tens of thousands of new buildings fill empty street frontage in Philadelphia, the Pennsylvania suburbs, New Jersey and Delaware, placed from mapped buildings. Parks, golf courses, cemeteries and parking lots stay open.
 - Explore 4,635 more local street, alley, service and walking segments across Center City, South Philadelphia and North Philadelphia. The zoom map distinguishes narrow paths, and the minimap shows nearby connections.
 - More side streets now connect to the main network, including a Navy Yard route via Biddle Road. GPS and traffic can use level junctions on raised road foundations.
 - Drop a pin to see street directions and the next turn on foot or in a vehicle. Switch back to transit in the map panel.

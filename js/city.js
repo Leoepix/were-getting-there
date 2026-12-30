@@ -250,7 +250,7 @@ function clearSpots(T) {
 }
 function realLots(T) {
   T.lots = T.lots.filter(L => { const v = BLKA.indexOf((BLK[L.r] || '')[L.i4]); if (v === 0) return false; if (v < 0) return true; const ty = Math.floor((v - 1) / 29), n = (v - 1) % 29 + 1;
-    if (L.k === 'row') { const f = clamp(n, 1, 6); L.fl = f; if (ty === 2 && L.st === 0) L.st = 2; L.h = f * 3.05 + (L.st === 6 ? .3 : .55) + (L.mod ? 1.2 : 0); if (L.shop >= 0 && L.h < 4) L.h = 4.4; } else if (L.k === 'big') { L.h = clamp(4 + n * 1.5, 6.5, 47); if (ty === 2 && L.h < 17) L.st = 2; } else L.h = clamp(4.6 + n * 1.5, 6.4, 11); if (ty === 1) L.church = 1; const N = BLKN[L.r + '.' + L.i4]; if (N !== undefined && L.shop >= 0) L.nm = N; return true; });
+    if (L.k === 'row') { const f = clamp(n, 1, 6); L.fl = f; if (ty === 2 && L.st === 0) L.st = 2; L.h = f * 3.05 + (L.st === 6 ? .3 : .55) + (L.mod ? 1.2 : 0); if (L.shop >= 0 && L.h < 4) L.h = 4.4; } else if (L.k === 'big') { L.h = Fill.height(L) ?? clamp(4 + n * 1.5, 6.5, 47); if (ty === 2 && L.h < 17) L.st = 2; } else L.h = clamp(4.6 + n * 1.5, 6.4, 11); if (ty === 1) L.church = 1; const N = BLKN[L.r + '.' + L.i4]; if (N !== undefined && L.shop >= 0) L.nm = N; return true; });
 }
 const inPark = (x, z) => isPark(x, z) || (!planTile.raw && LandUse.treePark(x,z));
 /* the tracks are wider where a station is, so a house the map has beside them may not fit */
@@ -317,7 +317,7 @@ function planTile(i, j) { // decide every lot once; geometry layers are made fro
   // open parkland and river banks
   for (let n = 0; n < 26; n++) { const x = i * TILE + R.r(0, TILE), z = j * TILE + R.r(0, TILE), pk = isPark(x, z); if (!pk && !(R.chance(.3) && hoodAt(x, z).st.house) || isWater(x, z) || keepNear(x, z)) continue; const q = roadAt(x, z, 20); if (q && q.d < q.r.w + (pk ? 4 : 18)) continue; const t = nearTrack(x, z, 12); if (t && t.y > -4 || overCut(x, z, 3)) continue; T.trees.push([x, z, R.r(2, 4), R.i(0, 8)]); }
   if (typeof BLK !== 'undefined' && !planTile.raw) realLots(T); if (!planTile.raw) for (const L of T.lots) LandUse.apply(L, typeof BLKN!=='undefined' ? BLKN[L.r+'.'+L.i4] : undefined, hash2); clearSpots(T); if (!planTile.raw) T.lots = T.lots.filter(L => !overCut(L.x, L.z, 1) && !lotInRoad(L) && !(Fix.G && lotOnRail(L)));
-  if (!planTile.raw) District.plan(T);
+  if (!planTile.raw) { District.plan(T); Fill.plan(T); }
   for (const L of T.lots) { const f = L.d / 2, x = L.x + Math.sin(L.ry) * f, z = L.z + Math.cos(L.ry) * f; L.y = terr(x, z); L.fd = clamp(L.y - terrMin(L.x, L.z, L.w, L.d, L.ry) + .5, .6, 9); /* its foundation stops short of a tunnel or station underneath */ if (L.fd > 1) { const c = Math.cos(L.ry), s = Math.sin(L.ry); for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const a = i / 4 * L.w, b = j / 4 * L.d, y = Sub.roof(L.x + a * c + b * s, L.z - a * s + b * c); if (y !== null) L.fd = Math.min(L.fd, Math.max(.6, L.y - y - .1)); } } }
   T.bush = []; for (const L of T.lots) if (L.k === 'house') for (const u of [-.36, .4]) if (hash2(L.x + u * 9 | 0, L.z | 0) < .7) { const c = Math.cos(L.ry), s = Math.sin(L.ry), a = u * L.w, f = L.d / 2 + .75, t = [L.x + c * a + s * f, L.z - s * a + c * f, .95 + hash2(L.z | 0, u * 90 | 0) * .5]; t.bush = 1; if (!Route.hit(t[0], t[1], t[2] * 1.1)) T.bush.push(t); } T.colO = T.lots.map(L => addCol(L.x, L.z, L.w / 2, L.d / 2, L.ry, 'lot')); for (const c of T.cars) {
     const k = parkKind(c[0], c[1]), shape = typeof Coachwork !== 'undefined' && Coachwork.shapes.get(k);
