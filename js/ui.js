@@ -114,7 +114,7 @@ const UI = {
   hud() {
     const S = Game.save, b = Game.buff;
     this.health(S.hp, Game.maxHp());
-    this.hudText($('cash'), '$' + Math.floor(S.cash));
+    this.hudText($('cash'), '$' + (Number.isInteger(S.cash)?S.cash:S.cash.toFixed(2)));
     this.hudText($('stamps'), `${PassportProgress.count(Game.save)}`);
     this.hudText($('icen'), S.ice);
     this.hudText($('ph'), `${Object.keys(S.photos).length}/${SIGHTS.length}`);

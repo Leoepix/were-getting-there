@@ -38,7 +38,7 @@ const Cab = {
 /* ---------------- a bus you can take off the lot ---------------- */
 const Bus = {
   make(line) { const T = { line, dir: 1, grp: new T3.Group(), cars: [], riders: [], v: 0, s: 0, doors: 0, side: 1 }, c = buildLead(line); T.grp.add(c.root); T.car = c; T.cars.push(c); c.root.position.y = dim(line).fl; ledText(c.parts, 'NOT IN SERVICE'); setDoors(T, 0); return T; },
-  start(v) { const T = v.T; if (T.car.parts.dest) T.car.parts.dest(T.line.ends[1]); v.dw = 0; v.seen = new Map(); v.dir = 0; this.next(v); },
+  start(v) { const T = v.T; if (T.car.parts.dest) T.car.parts.dest(T.line.ends[1]); v.dw = 0; v.seen = new Map(); v.dir = 0; this.next(v); if(v.run){T.dir=v.dir;Flow.exchange(T,v.run.st,true);} },
   /* the closest stop on this route that the front of the bus is already pointing toward, then on down the line */
   next(v, st) {
     const l = v.T.line, P = Game.P, fx = -Math.sin(v.h), fz = -Math.cos(v.h); let n = null;
@@ -49,7 +49,22 @@ const Bus = {
   update(v, dt) {
     const T = v.T, G = Game, P = G.P; ledTick(T.car.parts, dt); T.riders.forEach((r, i) => { r.m.position.y = Math.sin(U.time.value * 5 + i * 2) * .006 * Math.min(1, Math.abs(v.v) / 8); }); if (!v.run) return;
     if (v.dw > 0) { v.v = 0; v.dw -= dt; setDoors(T, damp(T.doors, v.dw > .7 ? 1 : 0, 6, dt)); if (v.dw <= .0) { setDoors(T, 0); const st = v.run.st, S = G.save.stats; S.stops = (S.stops || 0) + 1; this.next(v, st); if (S.stops % 5 === 0) UI.toast(pick(['“Thank you, driver!”', '“Back door!”', '“This is the first one that came on time all year.”']), `${S.stops} stops served.`, 2.4); } return; }
-    if (Math.abs(v.v) < .7 && Math.hypot(v.run.x - P.x, v.run.z - P.z) < 11) { const on = 1 + Math.floor(rnd(0, 4.4)), off = Math.min(T.riders.length, Math.floor(rnd(0, 4))); fillRiders(T, clamp(T.riders.length - off + on, 1, 16)); v.dw = 3.2; Snd.play('open'); Snd.play('chime'); G.earn(on * 2 + 1, `${on} fare${on > 1 ? 's' : ''} at ${v.run.st.name}`); }
+    StreetLights.driver(v,P);
+    const dx=v.run.x-P.x,dz=v.run.z-P.z;
+    const nose=-dx*Math.sin(v.h)-dz*Math.cos(v.h)-v.L;
+    if (Math.abs(v.v)<.7 && Math.abs(nose)<4 && Math.abs(dx*Math.cos(v.h)-dz*Math.sin(v.h))<10) {
+      T.dir=v.dir;
+      Flow.exchange(T,v.run.st);
+      const {on,off}=T.turnover||{on:0,off:0};
+      const {paid,cents}=driverFare(T.line,on,v.red);
+      const S=G.save;
+      S.cash=(Math.round(S.cash*100)+cents)/100;
+      S.stats.fareCents=(S.stats.fareCents||0)+cents;
+      S.stats.boardings=(S.stats.boardings||0)+on;
+      UI.hud(); UI.toast('+$'+(cents/100).toFixed(2),on+' on · '+off+' off · '+paid+' paid'+(v.red?' · red light −25%':''),3);
+      v.red=false; v.dw=Math.max(3.6,2.9+.22*Math.max(on,off));
+      Snd.play('open'); Snd.play('chime');
+    }
   },
   stop(v) { Marks.clear('bus'); if (Game.save.wp && Game.save.wp.bus) Game.save.wp = null; UI.show('cab', false); UI._cab = ''; }
 };

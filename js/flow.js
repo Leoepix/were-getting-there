@@ -47,19 +47,24 @@ const Flow = {
     if(!['bus','tless'].includes(line.kind)) return false;
     if (!arrival && T.exchanged===st) return true;
     if (!arrival) T.exchanged=st;
-    if(!T.demand){
+    if(!T.demand || T.demand.dir!==T.dir){
       const h=W.day*24;
       const time=h<5||h>=22?.35:h>=7&&h<10||h>=15&&h<19?1.24:.82;
       const data=this.profile(line,T.dir);
       const seats=data?5+10*Math.sqrt(clamp(data.total/5700)):7;
-      T.demand={data,scale:rnd(.82,1.16)*time*seats/(data?.peak||1)};
+      T.demand={dir:T.dir,data,scale:rnd(.82,1.16)*time*seats/(data?.peak||1)};
     }
     const {data,scale}=T.demand, stop=data?.stops[st.i];
-    const target=Math.max(0,Math.round(scale*(stop?(arrival?stop.before:stop.after):rnd(.52,1))));
-    // A terminating bus empties before it changes ends.
-    if (!arrival && !line.st[st.i+T.dir]) { fillRiders(T,0); return true; }
-    const leaving=arrival?T.riders.length:Math.max(T.riders.length-target,Math.round((stop?.off||0)*scale));
-    fillRiders(T,target,Math.max(0,T.riders.length-leaving));
+    const before=T.riders.length;
+    const end=!arrival && !line.st[st.i+T.dir];
+    const target=end?0:Math.max(0,Math.round(scale*(stop?(arrival?stop.before:stop.after):rnd(.52,1))));
+    const off=stop?Math.round(stop.off*scale*rnd(.8,1.2)):Math.floor(rnd(0,3));
+    const keep=arrival?0:Math.max(0,Math.min(target,before-off));
+    fillRiders(T,target,keep);
+    if(!arrival){
+      T.turnover={on:T.riders.length-keep,off:before-keep};
+      if(typeof Transfers!=='undefined')Transfers.bus(T,T.turnover.on,T.turnover.off);
+    }
     return true;
   }
 };
