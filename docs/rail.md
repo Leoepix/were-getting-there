@@ -26,4 +26,9 @@ Rules that were learned the hard way:
 - A few second exits of stations end a step too high for the walking test.
 - 30th Street: the El and the trolleys share one level under the railroad's lower tracks. All depths there are estimates that keep them clear of each other.
 - With the designed buildings merged in, the scan reports 58: awnings on the airport terminal (building 9030) reach about 0.2 m into the train's space.
-- 30th Street's lower level has no platforms or tracks. west.js used to draw them, and only the SEPTA lines came back in Stations and Rails.
+
+## 30th Street, lower level
+
+No SEPTA service uses Amtrak's tracks, so `map/rails.bin` leaves them out. `amtrak()` in js/west.js draws them from the city's rail lines between z -760 and -60, only where js/rails.js has no track of its own, and `station()` adds the five island platforms. `?start=yard` stands there.
+
+Six second exits that ended in a bank, against a raised platform end or in a cut-off landing are listed in `SHUT` in raw/rebuild/railpack.py and left out. Every platform still has another way to the street.

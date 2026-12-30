@@ -142,6 +142,10 @@ def main(scratch):
   if hasattr(st,'house'):omit.add(st.house['id']);trim.pop(str(st.house['id']),None)
  print(len(omit),'footprints replaced',len(trim),'trimmed')
  # ---- stations and services ----
+ # Second exits, by the head of their stairs, that end in a bank, against a
+ # raised platform end or in a landing cut off from the rest of the station.
+ SHUT=[(-1901.38,-12291.62),(-1425.98,-8567.34),(-2309.37,-12505.67),(-169.27,-163.48),(-2674.34,-164.52),(-2377.22,-10910.98)]
+ for st in ST:st.S=[q for q in st.S if not any(abs(q[1]-x)+abs(q[3]-z)<1.5 for x,z in SHUT)]
  cm=lambda v:round(float(v)*100)
  names={};out=[]
  for i,st in enumerate(ST):

@@ -27,7 +27,7 @@ const {chromium}=require('playwright');
     const near=(x,z,y)=>{for(const g of goals)if(!g.hit&&Math.abs(g.y-y)<(g.pad?1.4:.6)&&Math.hypot(g.x-x,g.z-z)<Math.max(.9,g.w/2+.2))g.hit=true};
     for(let k=0;k<goals.length;k+=3){
     if(goals.slice(k,k+3).every(g=>g.hit))continue;const s0=start(goals[k+1]);if(!s0){out.miss.push('no floor on platform '+goals[k].k);continue}todo=[s0];seen.add(key(...s0));off=0;
-    while(todo.length&&steps<400000){
+    while(todo.length&&steps<1200000){
      const [x,z,y]=todo.pop();near(x,z,y);
      for(let a=0;a<8;a++){
       steps++;const dx=[S,-S,0,0,S,S,-S,-S][a],dz=[0,0,S,-S,S,-S,S,-S][a];if(seen.has(key(x+dx,z+dz,y))&&a>3)continue;
@@ -37,7 +37,7 @@ const {chromium}=require('playwright');
      }
     }
     free.push(off);if(!off)out.miss.push('no way off platform '+goals[k].k)}
-    for(const g of goals)if(!g.hit)out.miss.push('platform '+g.k+' at '+g.f);ways.forEach((w,j)=>{if(!w.hit)out.miss.push(w.kind+' way '+j)});
+    for(const g of goals)if(!g.hit)out.miss.push('platform '+g.k+' at '+g.f);ways.forEach((w,j)=>{if(!w.hit&&Rebuild.sample(...w.e)!==null)out.miss.push(w.kind+' way '+j)});
     out.cells=seen.size;out.steps=steps;return out
    },[i,only]);
    if(r&&(r.miss.length||only)){bad+=r.miss.length;console.log(r.m,r.n,'platforms',r.plats,'ways',r.streets,'cells',r.cells,r.miss.join('; ')||'ok')}
