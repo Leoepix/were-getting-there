@@ -33,7 +33,7 @@ The rebuild makes the city again at true 1:1, where one unit is one real meter. 
 
 > "we're making the 1;1 build remember from the ground up, where we'll paste the game on top"
 
-What you play today is a map you can walk, fly over and ride trains in, with the original game's player and movement (docs/player.md). Quests and saves are switched off. Driving, pedestrians and car traffic (docs/traffic.md) have been rebuilt for this map.
+What you play today is a map you can walk, fly over and ride trains in, with the original game's player and movement (docs/player.md). It saves by itself, with cash, an inventory and markers for the original's places and friends (docs/ride.md). Driving, pedestrians and car traffic (docs/traffic.md) have been rebuilt for this map. The minigames and the friends' quests are not in yet.
 
 ## How the owner wants it done
 

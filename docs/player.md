@@ -13,7 +13,7 @@ The original game's player on the 1:1 map: `js/hero.js`, with the body and six o
 | Health | 100; at 0 you wake on the nearest street with 70 | original, wake-up spot simplified |
 | Resting | 5 health a second after 6 s unhurt | **new**, until food is back |
 
-Different from the original: jumps are lower in stations and on trains because of the ceilings, and there is no music, save game, combat or arms in first person yet. The view and outfit are remembered in `localStorage` (`wgt-rebuild-player`).
+Different from the original: jumps are lower in stations and on trains because of the ceilings, and there is no music yet. The saved game, cash and inventory are in docs/ride.md. The view and outfit are remembered in `localStorage` (`wgt-rebuild-player`).
 
 ## How it fits together
 
