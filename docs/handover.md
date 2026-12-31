@@ -44,9 +44,11 @@ Coordinates are x (east), z (south) in meters. Camera links go after `http://127
 | Interchange ramps and side streets: City Ave at I-76, Roosevelt (846, -7568), Woodhaven Road over the creek (16958, -13858) and others | `raw/rebuild/rampends.py`, `.json` |
 | Tunnels under Broad St (-1000, 5800), Passyunk Ave over the 26th St road (-2300, 3395), Penn's Landing, University Ave, Penrose Ave, the toll plaza | `raw/rebuild/rampends_south.py`, `.json` |
 | Teeth of highway ground across the street beside it, 213 spots: MLK Drive, along I-95 | `raw/rebuild/streetside.py` |
+| Lumps of I-95's bank across the side streets under or beside it, 6 places | `raw/rebuild/underpass.py` (`--all --dry` lists the same fault elsewhere) |
+| Streets through the freight yard at (4100, -3200), the avenue under the El at (3310, -4197), (4419, -9866), (9364, -13930): cut down to street level, tracks on bridges. Eight bridges the survey lacks | `raw/rebuild/hand/part4.json`, `railover.py` |
 | Lane counts and tapers from the map, joined forks | `raw/rebuild/lanes.py`, `js/highway-phase.js` |
 
-**Fix scripts run in this order**, each after the one before: `under.py`, `bridges.py`, `patch.py` (never a whole new run, see below), `unpit.py`, `resurvey.py` and `camden.py`, `rampends.py`, `rampends_south.py`, `streetside.py`, `bridgefix.py`, `lanes.py`. When `suburb/highways.py` has run, run `rampends.py` and all after it again. `railspan.py` and `stationfix.py` come after `railpack.py`. Each can run twice without harm.
+**Fix scripts run in this order**, each after the one before: `under.py`, `bridges.py`, `patch.py` (never a whole new run, see below), `unpit.py`, `resurvey.py` and `camden.py`, `rampends.py`, `rampends_south.py`, `streetside.py`, `underpass.py`, `bridgefix.py`, `hand.py`, `lanes.py`. When `suburb/highways.py` has run, run `rampends.py` and all after it again. `railspan.py`, `stationfix.py` and then `railover.py` come after `railpack.py`. Each can run twice without harm.
 
 **Drive test:** `node raw/rig/drive.cjs OUT.json PORT highways PART PARTS` drives over every joint of every highway in up to three lines, `streets` does the same for city streets, `AT="x,z,r"` one area. It lists where a car is stopped (`stuck`), jumps more than 0.25 m (`step`) or leaves the road's height (`off`). December 31: 212,000 drives on the highways, 7 places left, none of which stops a car (Franklin Bridge plaza (1367, -314) and (1350, -312), steps of 0.4 m; (-5463, -5363); (-5208, 765)). At (-1335, -828) the test starts beside the deck: false alarm.
 
