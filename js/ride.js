@@ -15,10 +15,24 @@ const Ride=(()=>{
  const P=Game.P,KEEP=CityScale.save+'-ride',EVERY=5,START=15,LOST=.15;
  const num=(a,b,d)=>v=>Number.isFinite(v)?clamp(v,a,b):d,int=(a,b,d)=>v=>Number.isFinite(v)?Math.round(clamp(v,a,b)):d;
  const counts=(a,b)=>v=>{const o={};if(v&&typeof v==='object'&&!Array.isArray(v))for(const k of Object.keys(v))if(Number.isFinite(v[k])&&v[k]>=a)o[k]=Math.min(b,Math.round(v[k]));return o};
+ const some=n=>v=>Array.isArray(v)?[...new Set(v)].filter(i=>Number.isInteger(i)&&i>=0&&i<n):[];
+ const beat=v=>{
+  const d=JSON.parse(JSON.stringify(SAVE0_EXTRA.beat));if(!v||typeof v!=='object')return d;
+  if(Array.isArray(v.keys)&&v.keys.length===4&&new Set(v.keys).size===4&&v.keys.every(k=>typeof k==='string'&&k.length<12))d.keys=v.keys;
+  d.speed=num(2,12,6)(v.speed);d.off=num(-150,150,0)(v.off);d.tick=v.tick?1:0;d.diff=int(0,2,1)(v.diff);
+  for(const k in v.song||{})if(SONGS[v.song[k]])d.song[k]=v.song[k];for(const k in v.best||{})if(Number.isFinite(v.best[k]))d.best[k]=clamp(v.best[k],0,100);
+  if(typeof v.pulseMode==='string')d.pulseMode=v.pulseMode;return d
+ };
  const FIELDS={cash:num(0,1e9,START),hp:num(1,1e4,100),bag:counts(1,99),items:counts(1,1),stamps:counts(1,3),q:counts(0,99),met:counts(1,1),track:v=>typeof v==='string'?v:null,
-  stats:v=>({...SAVE0().stats,...counts(0,1e12)(v)}),mag:counts(0,999)};
+  stats:v=>({...SAVE0().stats,...counts(0,1e12)(v)}),mag:counts(0,999),
+  // Minigames: best scores, the rhythm games' settings, and stamp XP that has no path yet (stamps.js).
+  best:counts(0,1e9),beat,boost:int(0,1e6,0),
+  // the friends' stories (friend-quests.js)
+  // guns bought or given. A game saved before the gun shops opened has no list and keeps them all.
+  guns:v=>Array.isArray(v)?v.filter(w=>GUN[w]):null,
+  modes:counts(1,1),parts:some(3),bryce:some(3),dox:int(0,3,0),treyN:int(0,3,0),friends:int(0,99,0),gabeChoice:v=>v==='stay'||v==='leave'?v:null};
  let old=null,was='',t=0,said=false,shown='',safe=null,when=0,warned=false,box;
- const S=()=>Game.save,on=()=>Rebuild.mode()==='on foot'&&!Rebuild.loading;
+ const S=()=>Game.save,on=()=>Rebuild.mode()==='on foot'&&!Rebuild.loading&&!(typeof Depths!=='undefined'&&Depths.on);
  function read(){
   let raw;try{raw=localStorage.getItem(KEEP)}catch(e){return null}
   if(!raw)return null;
@@ -32,7 +46,8 @@ const Ride=(()=>{
  function init(){
   old=read();const s=S(),r=old?.save||{};
   for(const k in FIELDS){if(k==='items'||k==='mag')continue;s[k]=FIELDS[k](r[k])}
-  // Every gun is yours already (guns.js). Things you bought come on top.
+  // guns.js hands out every gun. A new game keeps one pistol, the rest hang in the gun shops (store-kinds.js).
+  Guns.keep(r.guns===undefined&&old?null:s.guns||['pistol']);
   Object.assign(s.items,FIELDS.items(r.items));
   const m=FIELDS.mag(r.mag);for(const w in m)if(GUN[w]&&w in s.mag)s.mag[w]=Math.min(m[w],GUN[w].mag);
   s.hp=Math.min(s.hp,Hero.stat('health'));UI.health(s.hp,Hero.stat('health'));
@@ -51,6 +66,7 @@ const Ride=(()=>{
  }
  function record(){
   const s=S(),save={};for(const k in FIELDS)save[k]=s[k];
+  save.guns=GUNS.filter(w=>s.items[w]);
   save.items=Object.fromEntries(Object.entries(s.items).filter(([k,v])=>v&&!GUN[k]));
   return {v:1,save,pos:safe,day:W.day,weather:W.weather}
  }
@@ -83,7 +99,7 @@ const Ride=(()=>{
   const v=typeof Driver!=='undefined'&&Driver.on;
   if(!Dev.on){
    S().stats.time+=dt;
-   if(on()&&!Hero.inside()&&!Hero.down&&Hero.lift<.05)safe=[+P.x.toFixed(2),+Hero.floor.toFixed(2),+P.z.toFixed(2),+P.yaw.toFixed(3)];
+   if(on()&&!(typeof Stores!=='undefined'&&Stores.inside)&&!Hero.inside()&&!Hero.down&&Hero.lift<.05)safe=[+P.x.toFixed(2),+Hero.floor.toFixed(2),+P.z.toFixed(2),+P.yaw.toFixed(3)];
    else if(v&&!Rebuild.flight)safe=[+v.x.toFixed(2),+v.h0.toFixed(2),+v.z.toFixed(2),+(v.h||0).toFixed(3)]
   }
   if((t+=dt)>EVERY)store()

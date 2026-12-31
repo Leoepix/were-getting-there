@@ -49,6 +49,8 @@ body.live.modal :is(#where,#look),body.live.touch #look{visibility:hidden}
 /* bottom right: what is in your hand */
 body.live #hud #loadout{right:26px;bottom:24px;background:none;border:0;padding:0;gap:14px;font:600 20px/1.1 var(--d)}
 body.live #hud #loadout svg{width:46px;color:var(--u-text);filter:drop-shadow(0 1px 4px #000a)}body.live #hud #loadout.empty strong{color:var(--u-bad)}
+body.live #hud #loadout div{text-align:right}body.live #hud #loadout span{display:block;margin-bottom:3px;font-size:15px}
+body.live #hud #loadout strong small{font:500 17px/1 var(--d);margin-left:7px}
 body.live #hud:has(.spd) #loadout{bottom:112px}
 body.live #boss b{font:600 26px/1.1 var(--d);color:var(--u-text)}body.live #boss span{font:400 15px/1.4 var(--d);color:inherit}
 body.live #chat-feed{left:24px;top:150px;bottom:auto}body.live #chat-feed div{background:#15181cd0;border-radius:var(--u-r)}

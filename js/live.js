@@ -76,7 +76,7 @@
       Snd.musicVol = Game.save.musicVol; Snd.sfxVol = Game.save.sfxVol; Snd.voice = Game.save.voice; this.starting = 1; try { Game.begin(!!saved); } finally { this.starting = 0; } /* what the other files do when a game begins: picture setting, SEPTA+ lines, level, keepsakes */ W.day = saved?.day || .42; W.dayRate = this.rate; UI.show('hud', true);
       const at = placed || !saved?.pos ? here : saved.pos; const fresh = !placed && !saved; if (fresh) at.splice(0, 3, ...Learn.start9());
       Game.line = LN.L; Game.toStreet(...at); while (this.hold) await new Promise(r => setTimeout(r, 30)); Game.resume(); UI.weapons(); UI.hud();
-      if (fresh) { P.pitch = .1; Learn.begin(1); } else if (o9().step > 0 && o9().step < 6) Learn.again(); // Dolores and the first mission
+      this.rules?.shops(); if (fresh) { P.pitch = .1; if (this.rules && !/nofilm/.test(location.search)) this.film = 1; else Learn.begin(1); } else if (o9().step > 0 && o9().step < 6) Learn.again(); // Dolores and the first mission
     },
     /* street lines follow the city's ground; railways keep the original's height above or below it, which the scaling had stretched */
     lines() {
@@ -155,14 +155,16 @@
       const f = (k.has('w') || k.has('arrowup') ? 1 : 0) - (k.has('s') || k.has('arrowdown') ? 1 : 0) - Inp.stick.y, r = (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0) + Inp.stick.x, run = !G.blk && (k.has('shift') || Inp.touch && Math.hypot(Inp.stick.x, Inp.stick.y) > .92);
       Hero.bonus.walk = Hero.bonus.platform = Hero.bonus.car = (G.blk ? .5 : 1) * (G.save.items.shoes ? 1.12 : 1) * (G.perk('speed') ? 1.15 : 1) * (G.buff.speed > 0 ? 1.25 : 1) * (G.slow > 0 ? .4 : 1) * (G.pace || 1) * (G.cam ? .5 : 1);
       Hero.begin(); const hop = k.has(' ') || Inp.t.has(' '); /* a tap can be over before the next picture */ if (hop && !hopHeld) Hero.jump(); hopHeld = hop; if (P.vy > 1) Hero.launch(P.vy); P.vy = 0; if (G.dash > 0 && !dashed) Hero.dodge(f, r); dashed = G.dash > 0;
-      const swift = dt * LiveRail.pace(dt); LiveRail.walk(dt, f, r, run); Metro.update(swift, P); Trains.update(swift, P); this.trains = 1; Hero.end(); if (W.cam.parent !== W.scene) W.scene.add(W.cam); if (Operator.on) Operator.camera(W.cam, dt); else Hero.camera(dt); W.cam.updateMatrixWorld(); (G.head || (G.head = V3())).set(P.x, P.y + CityScale.eye, P.z); Me.back = Hero.first ? 0 : 1;
+      const swift = dt * LiveRail.pace(dt); LiveRail.walk(dt, f, r, run); ClearWay.tick(swift / (dt || 1)); Metro.update(swift, P); Trains.update(swift, P); this.trains = 1; Hero.end(); if (W.cam.parent !== W.scene) W.scene.add(W.cam); if (Operator.on) Operator.camera(W.cam, dt); else Hero.camera(dt); W.cam.updateMatrixWorld(); (G.head || (G.head = V3())).set(P.x, P.y + CityScale.eye, P.z); Me.back = Hero.first ? 0 : 1;
     },
     frame(dt) {
+      if (this.film) { this.film = 0; this.rules.opening(); return; }
       this.trains = 0; Geography.near(P.x, P.z, false); if ((Game.mode === 'street' || LiveRail.on) && !SceneSpace.at(P.x, P.z) || Game.mode === 'train' || Game.mode === 'platform') { const p = Game.mode === 'street' || LiveRail.on ? P : W.cam.getWorldPosition(_live3); Geography.scout(p); Rebuild.streamTest(p); }
       const rail = this.rail(Game.line) && Game.mode !== 'street'; for (const o of scenery) o.visible = !rail;
       const away9 = Game.mode === 'hub' || Game.mode === 'end'; if (away9 !== !!this.boardwalk) { this.boardwalk = away9; for (const n of ['Plants', 'Street details']) { const o = W.scene.getObjectByName(n); if (o) o.visible = !away9; } } if (away9) for (const o of scenery) o.visible = false;
       if (!this.hold && !LiveSkills.paused) Wake.run(() => Game.step(dt)); // aboard a bus the seat is not the place in the city; indoors and on the rails the city's own trains stay out of it
       if (!this.trains && !LiveRail.on) { const away = rail || SceneSpace.at(P.x, P.z) || Home.in || Under(); if (away) W.city.visible = true; else { const c = W.cam.getWorldPosition(_live3), v = { x: c.x, y: c.y - CityScale.eye, z: c.z, yaw: P.yaw }; Metro.update(dt, v); Trains.update(dt, v); } }
+      Stores.tick(dt, this.walks() && !this.hold);
       W.scene.fog.density = Math.min(W.scene.fog.density, .0031); Game.draw(dt);
     }
   });

@@ -58,7 +58,7 @@ const Game = {
     const l = this.line, S = this.save, b = LBOSS[l.id], all = !!b && PassportProgress.lineReady(l.id, S); this.sinceFight++;
     if (PassportProgress.ready(S) && !S.done && l.id === 'L') { setTimeout(() => { if (this.T === T && this.mode === 'train' && !S.s8?.shell && PassportProgress.ready(S)) this.startFinal(); }, 1200); return; }
     if (b && all && !S.bosses.includes(b)) { this.pend = { t: 1.6, boss: b }; return; }
-    const p = this.count() < 1 && S.stats.goons === 0 ? (this.legs >= 3 ? 1 : 0) : this.sinceFight < 2 ? 0 : .3 + .12 * (this.sinceFight - 2); if (Math.random() < p && l.kind !== 'bullet') this.pend = { t: rnd(1.2, 2.6) };
+    const p = this.count() < 1 && S.stats.goons === 0 ? (this.legs >= 3 ? 1 : 0) : this.sinceFight < 2 ? 0 : .3 + .12 * (this.sinceFight - 2); if (Math.random() < p && l.kind !== 'bullet' && (!Live.rules || Live.rules.may('trains'))) this.pend = { t: rnd(1.2, 2.6) };
   },
   encounter() {
     const T = this.T, p = this.pend; this.pend = null; this.sinceFight = 0; UI.say(); T.riders = T.riders.filter(r => { if (r.stand) disposeTree(r.m); return !r.stand; }); const B = this.arena();

@@ -6,7 +6,7 @@ Object.assign(SAVE0_EXTRA, { ammo: {}, mag: {}, stash: {}, cases: [], bryce: [] 
 function yardMesh(g, id) {
   const m = KIT.m[id], start = g.p.length / 3, v = V3();
   const normal = g.base && new T3.Matrix3().getNormalMatrix(g.base);
-  const colors = MESHDYard.colors.map(c => C(c));
+  const colors = (id.startsWith('gun_') ? MESHDGUNS : MESHDYard).colors.map(c => C(c));
   for (let i = 0; i < m.nv; i++) {
     v.fromArray(m.p, i * 3);
     if (g.base) v.applyMatrix4(g.base);
@@ -43,6 +43,8 @@ const GUNM = {
 };
 const yardKeys = Object.keys(MESHDYard.dir).map(id => id.slice(5));
 for (const k of yardKeys) GUNM[k] = g => yardMesh(g, 'yard_' + k);
+// The supplied models. This copy has its colours in the corners, for pickups and people; GunSkin has the picture.
+for (const id in MESHDGUNS.dir) GUNM[id.slice(4)] = g => yardMesh(g, id);
 
 const GUN = {
   pistol: { n: 'Broad Street 9', s: 'Nine', d: 17, rate: .17, mag: 12, rl: 1.05, sp: .012, kick: .012, r: 60, cap: 96, box: 24, zoom: 52, f: 190, get: 'Tow Crew lot at 69th Street, or Delco Sporting Goods' },
@@ -52,6 +54,7 @@ const GUN = {
   rifle: { n: 'Main Line Carbine', s: 'Carbine', d: 25, rate: .135, mag: 24, rl: 1.7, sp: .008, kick: .013, r: 110, cap: 120, box: 30, zoom: 32, f: 150, auto: 1, get: 'Bryce in Bryn Mawr', two: 1 },
   ak47: { n: 'AK Assault Rifle', s: 'AK', d: 31, rate: .1, mag: 30, rl: 1.9, sp: .017, kick: .017, r: 95, cap: 180, box: 30, zoom: 46, f: 130, auto: 1, get: 'Delco Sporting Goods, or the Sandbox menu', two: 1 },
   m4: { n: 'M4A4', s: 'M4', d: 25, rate: .082, mag: 30, rl: 1.6, sp: .01, kick: .011, r: 105, cap: 180, box: 30, zoom: 42, f: 170, auto: 1, get: 'Delco Sporting Goods, or the Sandbox menu', two: 1 },
+  hmlmg: { n: 'HMLMG', s: 'LMG', d: 27, rate: .125, mag: 60, rl: 4.2, sp: .017, kick: .014, r: 110, cap: 240, box: 60, zoom: 46, f: 120, auto: 1, get: 'Delco Sporting Goods, or the Sandbox menu', two: 1 },
   barrett: { n: 'Barrett .50', s: '.50', d: 150, rate: 1.05, mag: 10, rl: 2.7, sp: .002, kick: .075, r: 260, cap: 40, box: 10, zoom: 16, f: 70, stun: .8, scope: 1, av: 3, get: 'Delco Sporting Goods, or the Sandbox menu', two: 1 },
   rocket: { n: 'Rocket Launcher', s: 'Rocket', d: 260, rate: .9, mag: 1, rl: 2.1, sp: .003, kick: .06, r: 200, cap: 12, box: 3, zoom: 50, f: 60, boom: 7.5, get: 'Delco Sporting Goods, or the Sandbox menu', two: 1 },
   flare: { n: 'Pier Flare Gun', s: 'Flare', d: 46, rate: .5, mag: 1, rl: 1.25, sp: .004, kick: .03, r: 60, cap: 14, box: 4, zoom: 56, f: 420, boom: 3.6, get: 'A gun case at Penn’s Landing' },
@@ -69,7 +72,7 @@ const GUN = {
 };
 for (const k of yardKeys) GUN[k].get ||= 'Delco Sporting Goods or Sandbox';
 const GUNS = Object.keys(GUN);
-for (const k of GUNS) ITEMS[k] = [GUN[k].n, { sar: 340, mp5: 390, lr300: 520, longbow: 90, flamer: 620, eoka: 65, revolver: 195, custom: 260, thompson: 325, nailer: 160, twin: 320, bow: 285, pistol: 110, shotgun: 240, ak47: 420, m4: 480, barrett: 1200, rocket: 1800 }[k] || 0, {
+for (const k of GUNS) ITEMS[k] = [GUN[k].n, { sar: 340, mp5: 390, lr300: 520, longbow: 90, flamer: 620, eoka: 65, revolver: 195, custom: 260, thompson: 325, nailer: 160, twin: 320, bow: 285, pistol: 110, shotgun: 240, ak47: 420, m4: 480, hmlmg: 640, barrett: 1200, rocket: 1800 }[k] || 0, {
   sar: 'Semi-auto rifle. Click once for each shot.',
   mp5: 'Fast automatic fire with light recoil.',
   lr300: 'Steady automatic rifle for long sight lines.',
@@ -78,9 +81,10 @@ for (const k of GUNS) ITEMS[k] = [GUN[k].n, { sar: 340, mp5: 390, lr300: 520, lo
   eoka: 'A single close-range blast.',
   custom: 'Fastest burst in the shop. Watch the spread.',
   thompson: 'Twenty rounds with a heavy kick.',
+  hmlmg: 'Sixty rounds on a belt. Reload somewhere quiet.',
   nailer: 'Hold fire for a fast stream of nails.', twin: 'Two quick blasts up close, then a long reload.', bow: 'One precise bolt per reload. Staggers ordinary enemies.', pistol: 'New gun. Twelve in the magazine, quick on the trigger.', revolver: 'New gun. Six slow, very loud arguments.', shotgun: 'New gun. Up close, it settles things.', smg: 'New gun. Hold the trigger, hope for the best.', rifle: 'New gun. Right click to use the scope.', flare: 'New gun. One bright shot that bursts.', ak47: 'New gun. Kicks hard, hits harder.', m4: 'New gun. Fast and steady, with a red dot.', barrett: 'New gun. Right click for the scope. It goes through engines.', rocket: 'New gun. Stand well back.' }[k], GUN[k].get];
 ITEMS.vest = ['Ballistic vest', 95, 'Bullets and bonks hurt 25% less.']; ITEMS.ammo = ['Ammo for everything you carry', 14, 'Boxes of the good stuff.'];
-STORES.push({ id: 'sport', name: 'Delco Sporting Goods', ll: [39.9668, -75.2735], re: /West Chester/, sell: ['ammo', 'vest', ...yardKeys, 'pistol', 'shotgun', 'm4', 'barrett'], w: 11, d: 10, neon: '#ffb347', trim: '#2f4a2a', line: '“Paper targets are free. Attitude’s extra.”' });
+STORES.push({ id: 'sport', name: 'Delco Sporting Goods', ll: [39.9668, -75.2735], re: /West Chester/, sell: ['ammo', 'vest', ...yardKeys, 'pistol', 'shotgun', 'm4', 'hmlmg', 'barrett'], w: 11, d: 10, neon: '#ffb347', trim: '#2f4a2a', line: '“Paper targets are free. Attitude’s extra.”' });
 /* the Tow Crew: the people who actually hook the cars. They shoot, they miss a lot, and they go home when they’ve had enough */
 const crewFig = (o, gun) => { const c = o.c || '#24272c'; return figure({ skin: o.sk || '#c98f68', shirt: c, pants: '#2b2e35', long: 1, shoe: '#3a2a1c', h: o.h || 1.03, wide: o.w || 1.08, fat: o.fat || 1.05, gun: gun && { f: g => { g.base.scale(V3(1.35, 1.35, 1.35)); GUNM[gun](g); }, two: GUN[gun].two }, look(g) { g.box(0, 1.22, .165, .4, .07, .02, '#f2a01e', { glow: .25 }); g.box(0, 1.04, .16, .4, .07, .02, '#f2a01e', { glow: .25 }); g.box(0, 1.22, -.165, .4, .07, .02, '#f2a01e', { glow: .25 }); if (o.hat === 'b') { g.dome(0, 1.735, 0, .163, '#16181c'); g.box(0, 1.6, .06, .25, .12, .2, '#7a1f24'); } else if (o.hat === 'h') { g.dome(0, 1.75, 0, .172, '#f2a01e'); g.add('cyl', 0, 1.76, .02, .21, .02, .22, '#f2a01e'); } else { g.dome(0, 1.745, 0, .163, '#7a1f24'); g.box(0, 1.755, .185, .2, .02, .15, '#7a1f24'); } if (o.look) o.look(g); } }); };
 const crew = (o, gun) => P => { const m = crewFig(o, gun); P.body = m; P.walk = m.userData.walk; return [m]; };
@@ -103,7 +107,24 @@ const CASES = [[39.9529, -75.1418, 'revolver', 'behind Elfreth’s Alley'], [39.
 
 const bulletGeo = (() => { const g = new GB(); g.box(0, 0, 0, .05, .05, .5, '#ffd27a', { glow: 4 }); const q = g.geo(); q.userData.shared = true; return q; })(), tracerGeo = (() => { const g = new GB(); g.box(0, 0, -.5, .014, .014, 1, '#fff0b8', { glow: 3 }); const q = g.geo(); q.userData.shared = true; return q; })(), laserGeo = (() => { const g = new GB(); g.box(0, 0, .5, .012, .012, 1, '#ff2a1a', { glow: 3 }); const q = g.geo(); q.userData.shared = true; return q; })(), flashGeo = (() => { const g = new GB(); for (let i = 0; i < 3; i++) g.box(0, 0, -.06, .16, .035, .035, '#ffe08a', { rz: i * 1.047, glow: 6 }); g.cone(0, -.09, 0, .05, .26, '#fff4c8', { rx: -Math.PI / 2, glow: 6 }); const q = g.geo(); q.userData.shared = true; return q; })();
 /* how far in front of the grip each barrel ends */
-const MUZZLE = { sar: -.59, mp5: -.4, lr300: -.58, longbow: -.43, flamer: -.57, eoka: -.22, custom: -.41, thompson: -.41, nailer: -.28, twin: -.55, bow: -.56, pistol: -.24, revolver: -.31, shotgun: -.7, smg: -.42, rifle: -.76, flare: -.24, ak47: -.7, m4: -.64, barrett: -1.14, rocket: -.56 };
+const MUZZLE = { sar: -.6, mp5: -.37, lr300: -.58, longbow: -.43, flamer: -.57, eoka: -.25, custom: -.33, thompson: -.46, nailer: -.28, twin: -.55, bow: -.56, pistol: -.24, revolver: -.27, shotgun: -.7, smg: -.42, rifle: -.76, flare: -.24, ak47: -.6, m4: -.64, hmlmg: -.79, barrett: -1.14, rocket: -.56 };
+/* The supplied models with their own pictures, for the gun in the player's hands. A picture loads the first time its gun is taken out. */
+const GunSkin = (() => {
+  const geo = {}, mat = {}, asked = new Set();
+  function shape(k) {
+    if (geo[k]) return geo[k]; const m = KIT.m['gun_' + k], g = geo[k] = new T3.BufferGeometry();
+    g.setAttribute('position', new T3.BufferAttribute(m.p, 3)); g.setAttribute('normal', new T3.BufferAttribute(m.n, 3)); g.setAttribute('uv', new T3.BufferAttribute(m.uv, 2)); g.setIndex(new T3.BufferAttribute(m.i, 1)); g.userData.shared = true; return g;
+  }
+  function paint(k) {
+    if (mat[k]) return mat[k]; const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 4; x.fillStyle = '#5a5148'; x.fillRect(0, 0, 4, 4);
+    const t = new T3.Texture(c); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return mat[k] = new T3.MeshStandardMaterial({ map: t, roughness: .62, metalness: .18 });
+  }
+  return {
+    has: k => 'gun_' + k in MESHDGUNS.dir,
+    mesh(k) { const m = new T3.Mesh(shape(k), paint(k)); m.frustumCulled = false; return m; },
+    load(k) { if (!mat[k] || asked.has(k)) return; asked.add(k); const im = new Image(); im.onload = () => { const t = mat[k].map; t.dispose(); t.image = im; t.needsUpdate = true; }; im.onerror = () => asked.delete(k); im.src = 'img/guns/' + k + '.jpg'; }
+  };
+})();
 const Arms = {
   G: GUN, tr: [], items: [], rl: 0, fl: 0, kk: 0,
   mine() { return GUNS.filter(k => Game.save.items[k]); },
@@ -223,7 +244,7 @@ const Arms = {
     this.fl -= dt; this.kk = Math.max(0, this.kk - dt * 7); if (this.flash) this.flash.visible = this.fl > 0; if (!GUN[Game.arms()[Game.wpn]] || !Game.hand.visible) { Game.ads = 0; if (this.sc) { this.sc = false; $('scope').style.display = 'none'; $('cross').style.visibility = ''; } }
   },
   /* where the gun sits on screen: hip, sights, recoil, reload dip */
-  hold(H, w, dt) { const G = GUN[w], a = this.ax = damp(this.ax || 0, Game.ads ? 1 : 0, 16, dt), r = this.rl > 0 && this.rw === w ? Math.sin(clamp(this.rl / G.rl) * Math.PI) : 0, b = Game.P.bob, y = { sar: -.125, mp5: -.12, lr300: -.14, longbow: -.04, flamer: -.15, eoka: -.09, custom: -.12, thompson: -.12, nailer: -.12, twin: -.1, bow: -.115, pistol: -.06, revolver: -.095, shotgun: -.07, smg: -.082, rifle: -.1, flare: -.062, ak47: -.125, m4: -.125, barrett: -.15, rocket: -.15 }[w]; H.position.set(lerp(.23, 0, a) + Math.sin(b * .5) * .006 * (1 - a), lerp(-.21, y, a) + Math.sin(b) * .007 * (1 - a) - r * .16, lerp(-.42, -.36, a) + this.kk * (.05 + G.kick)); H.rotation.set(this.kk * G.kick * 4 - r * .7, lerp(.05, 0, a), r * .5); const sc = (w === 'rifle' || G.scope) && a > .85 && Game.ads; if (sc !== this.sc) { this.sc = sc; $('scope').style.display = sc ? 'block' : 'none'; $('cross').style.visibility = sc ? 'hidden' : ''; } if (sc) H.position.y -= 1; if (this.flash) this.flash.position.set(0, .045, MUZZLE[w]); if (this.flash && this.flash.parent !== Game.hands[w]) Game.hands[w].add(this.flash); }
+  hold(H, w, dt) { const G = GUN[w], a = this.ax = damp(this.ax || 0, Game.ads ? 1 : 0, 16, dt), r = this.rl > 0 && this.rw === w ? Math.sin(clamp(this.rl / G.rl) * Math.PI) : 0, b = Game.P.bob, y = { sar: -.125, mp5: -.12, lr300: -.14, longbow: -.04, flamer: -.15, eoka: -.09, custom: -.12, thompson: -.12, nailer: -.12, twin: -.1, bow: -.115, pistol: -.06, revolver: -.095, shotgun: -.07, smg: -.082, rifle: -.1, flare: -.062, ak47: -.125, m4: -.125, hmlmg: -.12, barrett: -.15, rocket: -.15 }[w]; H.position.set(lerp(.23, w === 'longbow' ? .055 : 0, a) + Math.sin(b * .5) * .006 * (1 - a), lerp(-.21, y, a) + Math.sin(b) * .007 * (1 - a) - r * .16, lerp(-.42, { ak47: -.14, hmlmg: -.22 }[w] ?? -.36, a) /* these two stocks would fill the view */ + this.kk * (.05 + G.kick)); H.rotation.set(this.kk * G.kick * 4 - r * .7, lerp(.05, 0, a), r * .5); const sc = (w === 'rifle' || G.scope) && a > .85 && Game.ads; if (sc !== this.sc) { this.sc = sc; $('scope').style.display = sc ? 'block' : 'none'; $('cross').style.visibility = sc ? 'hidden' : ''; } if (sc) H.position.y -= 1; if (this.flash) this.flash.position.set(0, .045, MUZZLE[w]); if (this.flash && this.flash.parent !== Game.hands[w]) Game.hands[w].add(this.flash); }
 };
 /* hands holding each gun */
 { const bh = Game.buildHand; Game.buildHand = function () { bh.call(this); const sl = '#2f5fa8', sk = '#d9a07a'; for (const k of GUNS) { const g = new GB(), G = new T3.Group(); if (k === 'longbow') {
@@ -235,7 +256,7 @@ const Arms = {
   } if (k === 'longbow') {
     g.rod(V3(-.24, -.34, .22), V3(0, -.025, .01), .044, sl);
     g.sph(.016, .006, .276, .035, sk);
-  } else if (GUN[k].two) { const z = { sar: -.25, mp5: -.22, lr300: -.25, flamer: -.2, custom: -.2, thompson: -.24, twin: -.19, bow: -.25, shotgun: -.34, smg: -.2, rifle: -.3, ak47: -.23, m4: -.24, barrett: -.26, rocket: -.2 }[k]; g.rod(V3(-.26, -.36, .16), V3(-.02, -.03, z + .03), .042, sl); g.sph(-.004, -.012, z, .044, sk); } else { g.rod(V3(-.2, -.36, .28), V3(-.025, -.085, .05), .042, sl); g.sph(-.02, -.075, .03, .042, sk); } GUNM[k](g); G.add(g.mesh(MAT.vc, false)); G.visible = false; this.hand.add(G); this.hands[k] = G; } Arms.flash = new T3.Mesh(flashGeo, MAT.vc); Arms.flash.visible = false; }; }
+  } else if (GUN[k].two) { const z = { sar: -.25, mp5: -.22, lr300: -.25, flamer: -.2, custom: -.2, thompson: -.24, twin: -.19, bow: -.25, shotgun: -.34, smg: -.2, rifle: -.3, ak47: -.23, m4: -.24, hmlmg: -.27, barrett: -.26, rocket: -.2 }[k]; g.rod(V3(-.26, -.36, .16), V3(-.02, -.03, z + .03), .042, sl); g.sph(-.004, -.012, z, .044, sk); } else { g.rod(V3(-.2, -.36, .28), V3(-.025, -.085, .05), .042, sl); g.sph(-.02, -.075, .03, .042, sk); } if (GunSkin.has(k)) G.add(GunSkin.mesh(k)); else GUNM[k](g); G.add(g.mesh(MAT.vc, false)); G.visible = false; this.hand.add(G); this.hands[k] = G; } Arms.flash = new T3.Mesh(flashGeo, MAT.vc); Arms.flash.visible = false; }; }
 { const a = Game.arms; Game.arms = function () { return [...a.call(this), ...Arms.mine()]; }; }
 QUEST.bryce = function (s) {
   const S = Game.save, L = [[40.0168, -75.3040, 'Haverford', ['crewb', 'crewp', 'crewb']], [40.0090, -75.2920, 'Ardmore', ['crewp', 'crews', 'crewb', 'crewp']], [40.0240, -75.3260, 'Bryn Mawr', ['crewp', 'crewr', 'crews', 'crewb']]], done = () => S.bryce.length;

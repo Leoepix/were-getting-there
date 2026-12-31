@@ -252,20 +252,24 @@ What was estimated rather than taken from a record is listed in `docs/suburb-hom
 - City neighborhood outlines, used for counting: [OpenDataPhilly](https://github.com/opendataphilly/open-geo-data) (Azavea).
 - Which stores are "best known" is an estimate from how well each is recorded, plus a hand-written list of famous names. Businesses may have closed or moved.
 
+## Gun models
+
+The SAR, HMLMG, revolver, Custom SMG, AK, hunting bow, Eoka, MP5 and Thompson (`js/meshesguns.js`, `img/guns`) are made by `raw/blender/guns_pack.py` from 3D models Maddox supplied on 2026-12-31. The project team says it has the licensing for them.
+
 ## Gun and rocket sounds
 
 The recordings in audio/sfx (AK, rocket, headshot and hit marker) were added by a contributor. The project team says they are free to use. Where each one came from is not recorded here yet.
 
 ### Gun sounds from recordings (audio/sfx/gun-*.wav)
 
-All public domain ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)), fetched 2026-12-31 and cut by `raw/sound/guns.py`. None come from another game's files.
+The Barrett (from an L96), the revolver (from a Python), the Eoka, the Thompson, the MP5, the Custom SMG, the LR-300, the SAR, the Broad Street 9, the HMLMG, the nailgun, the flamethrower (fire only), the crossbow, the hunting bow, the pump shotgun and the double barrel, with their bolt, pump, reload and draw, are cut by `raw/sound/supplied.py` from recordings Maddox supplied on 2026-12-31. They are sounds of the game Rust (Facepunch Studios), going by the file names and gun names. The project team says it has the rights to use them.
 
-- Shots: [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney, single takes from [this copy](https://github.com/blkpanfa/sidekick-sounds), the silenced .22 from [this one](https://github.com/buddingmonkey/FreeFirearmsSFXLibrary). Which real gun is heard:
-  Broad Street 9: Walther PPQ, 9 mm. Revolver: S&W 642, .38, slowed. Pump: Winchester Model 12 and Benelli Nova. Double barrel: Charles Daly and Mossberg 12 gauge. Buzzer: Carl Gustav M45, 9 mm. MP5: Bersa .380. Custom SMG: PPSh. Thompson: 1911, the same .45 cartridge. Nailgun: silenced .22 pistol. Carbine: Savage 10, .300 Blackout. M4: AR-15. LR-300: AR-15 from further off and a Tikka. SAR: SKS. Barrett: M1917 .30-06, slowed.
-- Crossbow and hunting bow: [Medieval sound effects, weapon textures](https://opengameart.org/content/medieval-sound-effects-weapon-textures) by Ben Jaszczak and Brian Nelson.
-- Eoka: "Black Powder" from [Gunshots](https://opengameart.org/content/gunshots) by kurt. Flare gun: [Flare ignition](https://opengameart.org/content/flare-ignition) by qubodup.
-- Flamethrower: flame-thrower.wav from [Superpowers assets](https://opengameart.org/content/superpowers-assets-sound-effects) and "fire seamless" from [Some sounds](https://opengameart.org/content/some-sounds-0) by Ziph.
-- Reloads and racking: [Gun reload sounds](https://opengameart.org/content/gun-reload-sounds) by SpringySpringo, [Gun reload sound effects](https://opengameart.org/content/gun-reload-sound-effects) by BMacZero, [Catching fire](https://opengameart.org/content/catching-fire) by themightyglider, [Handgun reload](https://opengameart.org/content/handgun-reload-sound-effect) and [Shotgun reload](https://opengameart.org/content/shotgun-reload-sound-effects) by zer0_sol, [Toy double barrel shotgun](https://opengameart.org/content/toy-double-barrel-shotgun-sounds) by JumboSizedFish.
+The rest are public domain ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)), fetched 2026-12-31 and cut by `raw/sound/guns.py`. None of these come from another game's files.
+
+- Shots: [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney, single takes from [this copy](https://github.com/blkpanfa/sidekick-sounds). Which real gun is heard:
+  Buzzer: Carl Gustav M45, 9 mm. Carbine: Savage 10, .300 Blackout. M4: AR-15.
+- Flare gun: [Flare ignition](https://opengameart.org/content/flare-ignition) by qubodup.
+- Reloads and racking: [Gun reload sounds](https://opengameart.org/content/gun-reload-sounds) by SpringySpringo, [Gun reload sound effects](https://opengameart.org/content/gun-reload-sound-effects) by BMacZero, [Catching fire](https://opengameart.org/content/catching-fire) by themightyglider, [Handgun reload](https://opengameart.org/content/handgun-reload-sound-effect) by zer0_sol, [Toy double barrel shotgun](https://opengameart.org/content/toy-double-barrel-shotgun-sounds) by JumboSizedFish.
 
 ## Speeds of the real cars
 
@@ -346,5 +350,7 @@ Looked up December 30, 2026, through web search summaries; the pages themselves 
 ## Car traffic
 
 - Cars a day: FHWA Highway Performance Monitoring System, as listed at [Statistics of the World](https://statisticsoftheworld.com/demographics/traffic-count/pennsylvania/philadelphia-county), and DVRPC's [report 23108](https://www.dvrpc.org/Reports/23108.pdf) for Center City (2019).
+- Past the city line, busiest stretches from the same list: [Montgomery](https://statisticsoftheworld.com/demographics/traffic-count/pennsylvania/montgomery-county), [Delaware](https://statisticsoftheworld.com/demographics/traffic-count/pennsylvania/delaware-county) and [Camden](https://statisticsoftheworld.com/demographics/traffic-count/new-jersey/camden-county) counties, read 2026-12-31. All other roads there carry an estimate by kind.
 - Share by hour: DVRPC street counts and PennDOT's urban interstate table, as in js/hours.js on `main`.
 - Lanes: © OpenStreetMap contributors, ODbL. Average speeds and the mix of vehicles are estimates.
+- Signals past the city line: PennDOT [Traffic Signal Asset Management System](https://gis.penndot.gov/arcgis/rest/services/tsams/tsams/MapServer) (marked Operational, read 2026-12-30) in Pennsylvania, [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL) in New Jersey and Delaware and for the heads of divided junctions. Taken over from `js/signals.js` of the main game (`raw/gen/official-signals.py`), so to a third of a metre. West of longitude -75.38 read straight from PennDOT on 2026-12-31 (`raw/rebuild/suburb/signals.py`). Timing and phases are the game's own.

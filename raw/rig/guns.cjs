@@ -8,8 +8,8 @@ const [,,port=8172]=process.argv;
 const open=async(b,query,stop=true)=>{
  const p=await b.newPage({viewport:{width:320,height:200}});p.errors=[];p.on('pageerror',e=>p.errors.push(e.stack));
  await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:')?r.continue():r.fulfill({body:''}));
- await p.goto(`http://127.0.0.1:${port}/?noparks&${query}`);await p.waitForFunction(()=>Game.mode==='street'&&document.querySelector('#report'),null,{timeout:100000});
- await p.evaluate(stop=>{window.log=[];for(const k of['shot','hit','down'])Guns.on(k,e=>log.push({k,...e,target:undefined}));
+ await p.goto(`http://127.0.0.1:${port}/?maponly&noparks&${query}`);await p.waitForFunction(()=>Game.mode==='street'&&document.querySelector('#report'),null,{timeout:100000});
+ await p.evaluate(stop=>{for(const w of GUNS)Guns.give(w);window.log=[];for(const k of['shot','hit','down'])Guns.on(k,e=>log.push({k,...e,target:undefined}));
   if(!stop)return;window.requestAnimationFrame=()=>0;const P=Game.P;
   window.step=(n=1,dt=1/30,f=0)=>{for(let i=0;i<n;i++){Hero.begin();Hero.walk(dt,f,0,0);Hero.end();Trains.update(dt,P);Guns.update(dt,true);Hero.camera(dt);Guns.show(dt)}};
   window.face=(m,h=1.25)=>{for(let i=0;i<25;i++){const c=W.cam.position,x=m.x-c.x,z=m.z-c.z;P.yaw=Math.atan2(-x,-z);P.pitch=Math.atan2(m.y+h-c.y,Math.hypot(x,z));step()}};

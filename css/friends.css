@@ -1,0 +1,23 @@
+/* The friends' conversations and cards, and the timed job at the top. */
+#friend{border:0;padding:18px 24px 20px;background:#15181cf5;color:var(--u-text);border-radius:14px;width:min(720px,94vw);max-width:none;max-height:84dvh;overflow:auto;font:400 17px/1.5 var(--d);box-shadow:0 16px 60px #0009}
+#friend::backdrop{background:#0004}
+#friend.talk{margin:auto auto 40px}
+#friend.card{margin:auto;width:min(520px,94vw);padding:28px 32px}
+#friend.card.wide{width:min(780px,94vw)}
+#friend h2{font:600 28px/1.15 var(--d);margin:0 0 12px}
+#friend header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+#friend header b{font:600 19px/1.3 var(--d);color:var(--u-key)}
+#friend header span,#friend .dim{color:var(--u-dim);font-size:15px}
+#friend p{margin:8px 0 0}
+#friend .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#friend canvas{width:100%;height:auto;border-radius:10px;margin-top:14px;display:block}
+body>#mis{position:fixed;left:50%;top:64px;z-index:9;pointer-events:none;background:#15181ce0;border-radius:12px;zoom:var(--hud)}
+body.paused>#mis{visibility:hidden}
+@media(max-width:700px){#friend.talk{margin-bottom:12px}}
+/* What somebody says stands above the E prompt. */
+body #say{bottom:176px}
+/* Race medals, and the long answers of the Old City tour, one under the other. */
+#friend .medals{border-collapse:collapse;margin-top:14px;font-variant-numeric:tabular-nums}
+#friend .medals td{padding:3px 26px 3px 0}
+#friend.tour .row{flex-direction:column}
+#friend.tour .row button{text-align:left;white-space:normal;background:#ffffff14;color:var(--u-text)}

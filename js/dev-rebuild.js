@@ -42,7 +42,7 @@
    }else{
     DevUI.off();this.rate=1;this.full=0;this.outline(0);this.boxes(0);for(const k in this.layers)this.layer(k,1);
     Hero.god=0;for(const k in Hero.boost)delete Hero.boost[k];
-    if(!this.data.keep){for(const k in Game.save)delete Game.save[k];const s=JSON.parse(this.snap);Object.assign(Game.save,s);UI.health(Game.save.hp,Hero.stat('health'));Hero.dress(s.look);Object.assign(W,this.sky);this.crew();if(typeof Guns!=='undefined')UI.weapons()}
+    if(!this.data.keep){for(const k in Game.save)delete Game.save[k];const s=JSON.parse(this.snap);Object.assign(Game.save,s);if(!Game.arms()[Game.wpn])Game.wpn=0;UI.health(Game.save.hp,Hero.stat('health'));Hero.dress(s.look);Object.assign(W,this.sky);this.crew();if(typeof Guns!=='undefined')UI.weapons()}
     Game.noSave=this.was;this.on=0;this.hid=this.clean=0;this.panel(false);
     UI.toast('Dev mode off',this.data.keep?'You stay right here, and what you changed stays as it is.':'You stay right here. Everything else is back to how it was.',3.5)
    }
@@ -52,7 +52,7 @@
   crew(){
    const [n,p,t]=this.folk;if(typeof Crowd!=='undefined'&&Crowd.amount!==n)Crowd.amount=n;
    if(typeof Police!=='undefined'){Police.clear();if(Police.on!==p)Police.on=p}
-   if(typeof HeavyMap!=='undefined')HeavyMap.clear();if(typeof Trouble!=='undefined'){Trouble.clear();Trouble.on=t}
+   if(typeof HeavyMap!=='undefined')HeavyMap.clear();if(typeof Trouble!=='undefined'){Trouble.clear();Trouble.on=t}if(typeof Events!=='undefined')Events.clear()
   },
   // Standing still at P.y, but a platform deep down is only found again with its height.
   here(n){const v=view();return {n,x:v.x,y:Rebuild.flight?undefined:Hero.floor,z:v.z,a:v.yaw}},
@@ -240,7 +240,7 @@
  Dev.menu=()=>DevUI.toggle();
 
  // The guns (js/guns.js). The player owns all of them, with spare rounds that never run out.
- DevUI.add('you',function(){return typeof Guns==='undefined'?'':this.h('Weapons',Guns.gun?GUN[Guns.gun].n:'empty hands')+this.seg([this.b('Never reload',()=>{Dev.full=!Dev.full},Dev.full),this.b(Guns.marks.length?'Clear the targets':'Practice targets',()=>{if(Rebuild.mode()==='on foot')Guns.targets();else UI.toast('Land first','Targets go up around you.',2)}),this.b('Empty hands',()=>Guns.equip('hands'),!Guns.gun)])+this.seg(Object.keys(GUN).map(k=>this.b(esc(GUN[k].n),()=>Guns.equip(k),Guns.gun===k)))});
+ DevUI.add('you',function(){return typeof Guns==='undefined'?'':this.h('Weapons',Guns.gun?GUN[Guns.gun].n:'empty hands')+this.seg([this.b('Never reload',()=>{Dev.full=!Dev.full},Dev.full),this.b(Guns.marks.length?'Clear the targets':'Practice targets',()=>{if(Rebuild.mode()==='on foot')Guns.targets();else UI.toast('Land first','Targets go up around you.',2)}),this.b('Empty hands',()=>Guns.equip('hands'),!Guns.gun)])+this.seg(Object.keys(GUN).map(k=>this.b(esc(GUN[k].n),()=>{if(!Game.save.items[k])Guns.give(k);Guns.equip(k)},Guns.gun===k)))});
 
  // The people on the streets (js/crowd.js), the police (js/police.js) and those who mean harm. What isn't loaded shows no buttons.
  const land=()=>{if(Rebuild.mode()==='on foot'||typeof Driver!=='undefined'&&Driver.on)return true;UI.toast('Land first','They come to where you stand.',2);return false};
@@ -265,6 +265,16 @@
   const T=typeof Trouble==='undefined'?null:Trouble,H=typeof HeavyMap==='undefined'?null:HeavyMap;if(!T&&!H)return '';const go=f=>()=>{if(land())f()};
   return this.h('Trouble')+this.seg([...(T?[this.b('Somebody with a knife',go(()=>T.knife())),this.b('Knife attack on the crowd',go(()=>T.knife(true))),this.b('Shooter',go(()=>T.shooter())),this.b('Pickpocket',go(()=>T.pickpocket())),this.b('Trouble by itself',()=>{T.on=!T.on},T.on)]:[]),
    ...(H?[this.b('Police helicopter',go(()=>H.call('heli'))),this.b('Police tank',go(()=>H.call('tank')))]:[]),this.b('Clear the trouble',()=>{T?.clear();H?.clear()})])
+ });
+
+ DevUI.add('sky',function(){
+  if(typeof Events==='undefined')return '';const E=Events,go=f=>()=>{if(land())f()},b=(n,f)=>this.b(n,go(f));
+  return this.h('Random events')
+   +this.seg(Object.entries(E.Neighbors.KIND).map(([k,d])=>b(d.n,()=>E.Neighbors.spawn(k,true))))
+   +this.seg(Object.entries(E.Marks.KIND).map(([k,d])=>b(d.n,()=>E.Marks.spawn(k,true))))
+   +this.seg([...Object.entries(E.Scenes.CRIMES).map(([k,d])=>b(d.n,()=>E.Scenes.spawn('crime',k,true))),b('Harassment',()=>E.Scenes.spawn('hate',undefined,true))])
+   +this.seg([b('House party',()=>Parties.start('house',true)),b('Warehouse rave',()=>Parties.start('rave',true)),b('Car meet',()=>Meets.start(true)),b('Ambush',()=>E.Ambush.street()),this.b('Train fight',()=>{if(!E.Ambush.train())UI.toast('Get on a train first','',2)}),this.b('Every walker a daredevil',()=>{E.Fuss.chance=E.Fuss.chance>.5?.01:1},E.Fuss.chance>.5)])
+   +this.seg([...Object.entries(CityDisasters.types).map(([k,d])=>b(d.name,()=>CityDisasters.start(k))),this.b('Clear all events',()=>E.clear())])
  });
 
  /* ---- keys. First in line, so a key for the panel doesn't also hand the mouse to the city ---- */

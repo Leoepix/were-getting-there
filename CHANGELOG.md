@@ -4,6 +4,15 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- The newest 1:1 build is in, and where it and the full game both had something, the 1:1 version now counts.
+- Real shops: walk through the door of named stores all over the full-size city into a room with shelves, a clerk and customers. Buy food to eat there or bag for later (Pause, Food in your bag), clothes, haircuts, and guns off the wall in gun shops.
+- Bosses open by your level instead of your stamps, from level 3 for the El to level 20 for Rush Hour. They have far more health, stand where the 1:1 map puts them, give 360 to 700 XP and come back a tenth weaker each time you lose.
+- A stamp, and every star you add to it, is XP for one gun skill you choose. New stamps no longer give the old perks; perks you already have stay.
+- Friend quests, races, jobs and the end of the story pay the 1:1 map's XP, so levels come much faster. The five races run on courses measured on the real roads, with new medal times.
+- Things that happen on the street start at the levels of the 1:1 map: disasters at 2, trouble on trains at 3, minute leaks and runaway meters at 5, chrome convoys at 10.
+- A new game opens with the film, shot in the full-size city, before Dolores. The ending is a parade up the real Broad Street.
+- At super speed, cars and buses in the way of your train or bus blow up. You are not blamed.
+- New models and sounds for nine guns, and a new one: the HMLMG.
 - The full game now has the menus and the look of the rebuilt map: its pause menu, map, minimap, weapon wheel and lettering, with everything of the game in them.
 - Police work differently. A crime nobody saw brings nobody; a witness calls 911, which takes a few seconds. Officers have to notice you, search a widening area once they lose you, and block roads ahead of a fast car.
 - Helicopters and tanks are much harder to get. Ordinary crimes stop at three stars. The fourth takes five officers down or a long fight, the fifth fourteen or a longer one, and the helicopter and the tank come some time after that.

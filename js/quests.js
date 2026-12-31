@@ -3,18 +3,20 @@
    Places are the first game's: its thirty food and game spots (HUBS) and its
    friends (FRIENDS), at their real coordinates. Each stands on the sidewalk
    nearest to those: a food cart, a clothes rack or the friend. Food can be
-   bought and the signature dish of a food spot stamps the passport. Friends say
-   what their story starts with. Their quests and the minigames come with those
-   systems: give a place `run`, a function, and E calls that instead.
+   bought, the signature dish of a food spot stamps the passport, and each has a
+   minigame (stamps.js). The friends' stories are friend-quests.js: they give each
+   friend `run`, a function that E calls instead, `goal`, where the beam points
+   meanwhile, `away`, whether they are out, and `hint`, a line for the list. Any
+   place can have those.
 
    One place at a time is tracked: a beam over it, its name and distance in
    #goal, and a pin on both maps. Quests.add({...}) puts in another. */
 'use strict';
 const Quests=(()=>{
- const P=Game.P,SEE=150,GONE=190,NEAR=2.7,KIND={food:['Food','#ff9b3d'],fun:['Food and a game','#ffd23f'],friend:['Friend','#ff7ac0'],shop:['Shop','#5cd6ff']};
+ const P=Game.P,SEE=150,GONE=190,NEAR=2.7,KIND={food:['Food','#ff9b3d'],fun:['Food and a game','#ffd23f'],friend:['Friend','#ff7ac0'],shop:['Shop','#5cd6ff'],job:['Job','#5cffb0'],race:['Race','#b98cff'],boss:['Boss','#ff5a3a']};
  // Places the first game set by hand instead of by coordinates.
- const AT={dilworth:[39.9524,-75.1652],chinatown:[39.9538,-75.1566],eastern:[39.9683,-75.1727],fishing:[39.9660,-75.1287],charlie:[40.0372,-75.3466]};
- const list=[],by={};let near=null,line=null,beam=null,text='',told='',ask,wait=0,turn=0,todo=null;
+ const AT={dilworth:[39.9524,-75.1652],chinatown:[39.9538,-75.1566],eastern:[39.9683,-75.1727],fishing:[39.9660,-75.1287],charlie:[40.0541,-75.3247]};
+ const list=[],by={};let near=null,errand=null,line=null,beam=null,text='',told='',ask,wait=0,turn=0,todo=null;
  const S=()=>Game.save,dist=q=>Math.hypot(q.x-P.x,q.z-P.z);
  /* ---- the places ---- */
  function add(o){const q={spot:null,g:null,...o};list.push(q);by[q.id]=q;return q}
@@ -25,7 +27,7 @@ const Quests=(()=>{
    // The boardwalk is a train ride past the map's end, so its stand is where that train leaves.
    const st=h.id==='shore'&&Stations.list.find(s=>s.n.startsWith('Lindenwold'));if(!at&&!st)continue;
    const [x,z]=st?st.c:CityScale.project(at[0],at[1]);
-   add({id:h.id,kind:h.kind==='food'?'food':'fun',n:h.name,area:h.area,say:h.blurb,food:h.food,sig:h.sig,npc:h.npc,x,z})
+   add({id:h.id,kind:h.kind==='food'?'food':'fun',n:h.name,area:h.area,say:h.blurb,food:h.food,sig:h.sig,npc:h.npc,game:h.mini||FOODACT[h.id],x,z})
   }
   for(const id in FRIENDS){
    const F=FRIENDS[id],at=AT[id]||F.ll||HOMES[id]?.ll;if(!at)continue;const [x,z]=CityScale.project(at[0],at[1]);
@@ -42,10 +44,12 @@ const Quests=(()=>{
   },true)
  }
  /* ---- what clothes do ---- */
- const WEAR={shoes:()=>{Hero.bonus.walk=Hero.bonus.platform=(S().items.shoes?1.12:1)*(Game.buff.speed>0?1.25:1)},jacket:()=>{Hero.bonus.wear=S().items.jacket?.85:1}};
+ const WEAR={shoes:()=>{Hero.bonus.walk=Hero.bonus.platform=(S().items.shoes?1.12:1)*(Game.buff.speed>0?1.25:1)},jacket:()=>{Hero.bonus.wear=(S().items.jacket?.85:1)*(S().items.vest?.75:1)},vest:()=>{}};
  function wear(){for(const k in WEAR)WEAR[k]()}
  /* ---- where exactly: the free sidewalk nearest to the real address ---- */
  function settle(q){
+  // Somewhere in the woods, not on the nearest sidewalk.
+  if(q.wild){const y=Rebuild.tiles.has(tkey(Math.floor(q.x/128),Math.floor(q.z/128)))?Rebuild.surface(q.x,q.z):NaN,o=Number.isFinite(y)&&Rebuild.land(q.x,y+1,q.z);if(!o){q.late=(q.late||0)+1;return false}q.spot={x:o.x,y:o.y,z:o.z,a:q.wild===1?0:q.wild};return true}
   if(!Rebuild.tiles.has(tkey(Math.floor(q.x/128),Math.floor(q.z/128))))return false;
   // Streets by how close they pass. The first look at one is dear, so it goes in slices, and no further than needed.
   const rows=q.rows??=Walkways.near(q.x,q.z,SEE).map(r=>{let l=1e9;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],dx=b[0]-a[0],dz=b[1]-a[1],u=clamp(((q.x-a[0])*dx+(q.z-a[1])*dz)/(dx*dx+dz*dz||1));l=Math.min(l,Math.hypot(a[0]+dx*u-q.x,a[1]+dz*u-q.z))}return [l+(r.foot?20:0),r]}).filter(o=>o[0]<SEE).sort((a,b)=>a[0]-b[0]);
@@ -81,13 +85,14 @@ const Quests=(()=>{
  function show(q){
   const o=q.spot,G=q.g=new T3.Group();G.name='Quest';G.position.set(o.x,o.y+.02,o.z);G.rotation.y=o.a;
   if(q.kind==='friend'){q.m=friendMesh(q.id);G.add(q.m)}
-  else{for(const m of stall(q))G.add(m);q.col=addCol(o.x,o.z,.8,.42,o.a,'prop');q.col.y0=o.y-1;q.col.y1=o.y+1.05}
+  else if(q.build){const b=q.build(q);G.add(...b.m);if(b.col){const [w,d]=b.col;q.col=addCol(o.x,o.z,w,d,o.a,'prop');q.col.y0=o.y-1;q.col.y1=o.y+1.05}}
+  else{for(const m of stall(q))G.add(m);if(q.game)G.add(Stamps.sign(q));q.col=addCol(o.x,o.z,.8,.42,o.a,'prop');q.col.y0=o.y-1;q.col.y1=o.y+1.05}
   const g=new GB();g.add('cyl',0,.22,0,.07,.3,.07,KIND[q.kind][1],{glow:1.6});g.sph(0,0,0,.075,KIND[q.kind][1],{glow:1.6});q.bob=g.mesh(MAT.vc,false);G.add(q.bob);W.scene.add(G)
  }
  function hide(q){if(q.g)disposeTree(q.g);if(q.col)rmCol(q.col);q.g=q.m=q.bob=q.col=null}
  /* ---- what they do ---- */
- const done=q=>q.kind==='friend'?(S().q[q.id]||0)>=99:q.kind==='shop'?false:!!S().stamps[q.id];
- const label=q=>q.run?q.act||'Start':q.kind==='friend'?(line?.q===q?'Next':'Talk to '+q.n):q.food?'Buy food':'Look through the rack';
+ const done=q=>q.over?q.over():q.kind==='friend'?(S().q[q.id]||0)>=99:q.kind==='shop'?false:!!S().stamps[q.id];
+ const label=q=>q.run?q.act||'Start':q.kind==='friend'?(line?.q===q?'Next':'Talk to '+q.n):q.food?q.act||'Buy food':'Look through the rack';
  function use(q){
   if(q.run)return q.run(q);if(q.kind!=='friend')return Bag.stand(q);
   if(!line||line.q!==q)line={q,l:words(q),i:0};
@@ -104,25 +109,25 @@ const Quests=(()=>{
  }
  /* A dish was bought here. The signature one of a food spot is what the stamp is for. */
  function ate(q,name){
-  if(q.kind!=='food'||name!==q.sig||S().stamps[q.id])return;S().stamps[q.id]=3;Snd.play('stamp');
-  UI.toast('Stamp '+Object.keys(S().stamps).length+' of '+HUBS.length,q.n+'. +100 XP',4);Skills.award(100);if(S().track===q.id)S().track=null;Ride.store()
+  if(q.kind==='food'&&name===q.sig)Stamps.win(q,1)
  }
  /* ---- following one ---- */
  function track(id){
+  if(id==='errand')return errand?errand.n:'';
   S().track=S().track===id?null:id;const q=by[S().track];Snd.play('sel');Ride.store();if(typeof CityMap!=='undefined')CityMap.ask();
   return q?'Following '+q.n:'Not following anything'
  }
- const at=q=>q.spot||q,color=q=>KIND[q.kind][1];
+ const at=q=>q.spot||q,aim=q=>q.goal?.()||at(q),color=q=>KIND[q.kind][1];
  const open=()=>list.filter(q=>q.ok??=built(q));
  function guide(q){
   const e=$('goal');let s='';
-  if(q){const o=at(q),d=dist(o),a=Math.round((Math.atan2(o.x-P.x,-(o.z-P.z))+P.yaw)*180/Math.PI/5)*5;s=q.id+'|'+(d<20?'':d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km');if(a!==turn){turn=a;e.style.setProperty('--turn',a+'deg')}}
-  if(s!==text){text=s;e.replaceChildren();if(q){const i=document.createElement('i'),b=document.createElement('b'),m=document.createElement('span');b.textContent=q.n;m.textContent=s.split('|')[1]||'Right here';e.append(i,b,m)}}
-  const far=q&&dist(at(q));
+  if(q){const o=aim(q),d=dist(o),a=Math.round((Math.atan2(o.x-P.x,-(o.z-P.z))+P.yaw)*180/Math.PI/5)*5;s=(o.n||q.n)+'|'+(d<20?'':d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km');if(a!==turn){turn=a;e.style.setProperty('--turn',a+'deg')}}
+  if(s!==text){text=s;e.replaceChildren();if(q){const i=document.createElement('i'),b=document.createElement('b'),m=document.createElement('span');b.textContent=s.split('|')[0];m.textContent=s.split('|')[1]||'Right here';e.append(i,b,m)}}
+  const far=q&&dist(aim(q));
   if(q&&!beam){const m=new T3.MeshBasicMaterial({transparent:true,opacity:.4,depthWrite:false,fog:false,toneMapped:false});m.userData.own=true;beam=new T3.Mesh(new T3.CylinderGeometry(1,1,1,8,1,true),m);beam.name='Quest beam';beam.frustumCulled=false;W.scene.add(beam)}
   if(beam){beam.visible=!!q&&far>6;if(beam.visible){
    // Beyond the drawn city it stands at the edge of it, in the right direction.
-   const o=at(q),k=Math.min(1,900/far),x=P.x+(o.x-P.x)*k,z=P.z+(o.z-P.z)*k,w=clamp(far*k/160,.12,2.2);beam.material.color.set(color(q));beam.position.set(x,(o.y??P.y)+90,z);beam.scale.set(w,180,w)}}
+   const o=aim(q),k=Math.min(1,900/far),x=P.x+(o.x-P.x)*k,z=P.z+(o.z-P.z)*k,w=clamp(far*k/160,.12,2.2);beam.material.color.set(color(q));beam.position.set(x,(o.y??P.y)+90,z);beam.scale.set(w,180,w)}}
  }
  /* ---- every frame ---- */
  function update(dt,active){
@@ -131,6 +136,7 @@ const Quests=(()=>{
   if((wait-=dt)<=0){
    wait=.2;todo=null;
    for(const q of open()){
+    if(q.away?.()){if(q.g)hide(q);continue}
     const d=dist(at(q));if(d<SEE&&!q.g){if(q.spot)show(q);else if(!(q.late>40))todo??=q}else if(d>GONE&&q.g)hide(q)
    }
    near=null;if(active&&!Hero.inside()&&!Hero.down&&Rebuild.mode()==='on foot'){let l=NEAR;for(const q of list)if(q.g){const d=dist(q.spot);if(d<l&&Math.abs(q.spot.y-P.y)<2){l=d;near=q}}}
@@ -139,19 +145,19 @@ const Quests=(()=>{
   }
   if(todo&&settle(todo)){show(todo);todo=null}
   for(const q of list)if(q.g){
-   const d=dist(q.spot);q.bob.visible=!done(q)&&!S().met[q.id];q.bob.position.y=(q.kind==='friend'?2.15:2.45)+Math.sin(t*3)*.08;q.bob.rotation.y=t*2;
+   const d=dist(q.spot);q.bob.visible=!done(q)&&(q.over?true:q.hint?!S().q[q.id]:!S().met[q.id]);q.bob.position.y=(q.kind==='friend'?2.15:2.45)+Math.sin(t*3)*.08;q.bob.rotation.y=t*2;
    if(q.m)q.g.rotation.y+=angDiff(q.g.rotation.y,d<7?Math.atan2(P.x-q.spot.x,P.z-q.spot.z):q.spot.a)*Math.min(1,dt*4)
   }
-  guide(by[S().track]||null)
+  guide(errand||by[S().track]||null)
  }
  /* ---- maps ---- */
  /* The round one: canvas of 2c pixels, k of them a metre, x z in its middle. The followed one stays on its edge. */
  function mini(g,x,z,k,c){
-  const f=S().track;for(const q of open()){const o=at(q);let u=(o.x-x)*k,v=(o.z-z)*k;const d=Math.hypot(u,v),me=q.id===f;if(d>c-16){if(!me)continue;u*=(c-16)/d;v*=(c-16)/d}pin(g,c+u,c+v,me?13:7,color(q),done(q)&&!me)}
+  const f=errand?errand.id:S().track;for(const q of errand?[...open(),errand]:open()){const o=q.id===f?aim(q):at(q);let u=(o.x-x)*k,v=(o.z-z)*k;const d=Math.hypot(u,v),me=q.id===f;if(d>c-16){if(!me)continue;u*=(c-16)/d;v*=(c-16)/d}pin(g,c+u,c+v,me?13:7,color(q),done(q)&&!me)}
  }
  function pin(g,u,v,r,c,off){g.save();g.globalAlpha=off?.45:1;g.translate(u,v);g.rotate(Math.PI/4);g.fillStyle=c;g.strokeStyle='#0a2635';g.lineWidth=r*.4;g.beginPath();g.rect(-r*.72,-r*.72,r*1.44,r*1.44);g.stroke();g.fill();g.restore()}
  /* For the city map: its spots, in the form it uses for stations. */
- const pins=()=>open().map(q=>({quest:q.id,name:q.n,lines:[KIND[q.kind][0]],x:at(q).x,z:at(q).z,color:color(q),done:done(q),me:S().track===q.id}));
+ const pins=()=>{const l=open().map(q=>({quest:q.id,name:q.n,lines:[KIND[q.kind][0]],x:(S().track===q.id?aim(q):at(q)).x,z:(S().track===q.id?aim(q):at(q)).z,color:color(q),done:done(q),me:!errand&&S().track===q.id}));if(errand)l.push({quest:'errand',name:errand.n,lines:['Your job'],x:errand.x,z:errand.z,color:color(errand),me:true});return l};
  async function go(id){const q=by[id];if(!q)return false;const o=q.spot;return Rebuild.go(o?{n:q.n,x:o.x+Math.sin(o.a)*1.8,z:o.z+Math.cos(o.a)*1.8,a:o.a}:{n:q.n,x:q.x,z:q.z,street:1})}
- return {init,add,list,by,KIND,WEAR,open,update,track,ate,mini,pins,pin,go,done,use,words,wear,get near(){return near}}
+ return {init,add,settle,list,by,KIND,WEAR,open,update,track,ate,mini,pins,pin,go,done,use,words,wear,get near(){return near},get errand(){return errand},set errand(v){errand=v}}
 })();

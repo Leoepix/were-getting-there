@@ -129,24 +129,27 @@ const BlockTypes=(()=>{
  function shop(g,b,ctx,u0,u1,top,o,door){
   const m=(u0+u1)/2,w=u1-u0,gy=ctx.y(...g.at(m,.4)),head=Math.min(top-.62,gy+3.3),s=.5;
   if(top-gy<2.5)return g.face(u0,u1,b.bottom,top,0,o.wall,o.kind);
-  const shut=o.grilles&&hash2(Math.round(u0*3),b.seed)<.13;
-  g.face(u0,u1,b.bottom,gy+.45,0,o.base??o.trim);
+  const shut=o.grilles&&!ctx.named?.(b.fid)&&hash2(Math.round(u0*3),b.seed)<.13;
+  /* js/stores.js opens the door and the glass, so the wall under the glass stops at the doorway,
+     and the shapes of this bay are the ones from `from` on */
+  const dw=door&&w>1.7?w>3?.95:.5:0,from=g.i.length,done=()=>{if(!shut)ctx.bay?.({e:g.f.slice(),u0,u1,m,half:dw,gy,head,top,from,to:g.i.length});return gy},gap=dw?[[u0,m-dw],[m+dw,u1]]:[[u0,u1]];
+  for(const [a,c] of gap)g.face(a,c,b.bottom,gy+.45,0,o.base??o.trim);
   if(shut)g.face(u0,u1,gy+.45,head,0,0x9aa0a2,S.siding);
   else g.face(u0,u1,gy+.45,head,0,0x33434d,S.glass,[[s,0],[s,0],[s,.4],[s,.4]]);
   g.face(u0,u1,head,top,0,o.band??o.trim);
-  if(g.lod>1)return gy;
+  if(g.lod>1)return done();
   const k=o.pier??.16;
   for(const [a,c] of [[u0,u0+k],[u1-k,u1]])g.box(a,c,b.bottom,top,0,.16,o.trim,o.trimKind??0,'bu');
-  g.box(u0+k,u1-k,b.bottom,gy+.45,0,.1,o.base??o.trim,0,'blru');
+  for(const [a,c] of gap)g.box(Math.max(a,u0+k),Math.min(c,u1-k),b.bottom,gy+.45,0,.1,o.base??o.trim,0,dw?'bu':'blru');
   g.box(u0,u1,head,top,0,.2,o.band??o.trim,0,g.lod?'blr':'b');g.box(u0,u1,top-.1,top+.06,0,.34,o.trim,0,g.lod?'blr':'b');
   if(!g.lod&&!shut){const n=Math.max(1,Math.round((w-2*k)/1.5));for(let i=1;i<n;i++){const u=lerp(u0+k,u1-k,i/n);g.box(u-.035,u+.035,gy+.45,head,0,.07,o.metal??0x2b2f32)}
    if(head-gy>2.7)g.box(u0+k,u1-k,gy+2.32,gy+2.4,0,.08,o.metal??0x2b2f32)}
-  if(door&&w>1.7){const d=w>3?.95:.5;Mason.mark?.(g,m,gy,'shop');
+   if(dw){const d=dw;Mason.mark?.(g,m,gy,'shop');
    g.face(m-d,m+d,b.bottom,gy+2.25,.11,0x2f3d45,S.glass,[[s,0],[s,0],[s,.4],[s,.4]]);
    const c=o.door??o.metal??0x2b2f32;for(const u of d>.6?[m-d,m,m+d]:[m-d,m+d])g.box(u-.05,u+.05,gy,gy+2.3,.1,.17,c);
    g.box(m-d-.05,m+d+.05,gy+2.2,gy+2.32,.1,.18,c);g.box(m-d,m+d,gy-.1,gy+.18,.1,.16,c);
    if(!g.lod)for(const u of d>.6?[m-.14,m+.14]:[m+d-.14])g.box(u-.02,u+.02,gy+.9,gy+1.3,.16,.22,0xc9ccce)}
-  return gy
+  return done()
  }
  const shops=(g,b,ctx,e,top,o,bayW,signs)=>{
   const n=Math.max(1,Math.round(e.w/bayW)),mid=n>>1;

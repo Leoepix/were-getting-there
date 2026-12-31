@@ -14,10 +14,10 @@ const run=async(b,part)=>{
   const ready=async()=>{await p.waitForFunction(()=>typeof Game!=='undefined'&&Game.mode==='street'&&document.querySelector('#report'),null,{timeout:120000});
    await p.evaluate(()=>{window.held=true;window.draws=renderFrame;window.renderFrame=()=>{};let t=performance.now();window.tick=n=>{t=Math.max(t,performance.now());for(let i=0;i<n;i++)frame(t+=1000/30)};Hero.god=1;tick(5)});await p.waitForTimeout(200)};
   const E=(f,a)=>p.evaluate(f,a),t0=Date.now(),step=async(n,o)=>console.log(Math.round((Date.now()-t0)/1000)+' s',n,JSON.stringify(o));
-  await p.goto(`http://127.0.0.1:${port}/?noparks`);await ready();
+  await p.goto(`http://127.0.0.1:${port}/?maponly&noparks`);await ready();
   let o;if(part===1){
   o=await E(()=>({cash:Ride.cash,list:Quests.list.length,open:Quests.open().length,shut:Quests.list.filter(q=>!q.ok).map(q=>q.id)}));await step('new',o);
-  assert.equal(o.cash,15);assert.equal(o.list,30+Object.keys(await E(()=>FRIENDS)).length+2);
+  assert.equal(o.cash,15);assert.ok(o.list>=30+Object.keys(await E(()=>FRIENDS)).length+2); // friends, jobs, bosses and gun shops add theirs
   // to a food cart
   o=await E(async()=>{const q=Quests.by.clark||Quests.list.find(q=>q.kind==='food'&&q.ok);Quests.track(q.id);await Quests.go(q.id);let i=0;for(;i<150&&!q.g;i++){tick(7);await new Promise(r=>setTimeout(r,20))}
    if(!q.g)throw Error("no stand: "+JSON.stringify([q.id,q.x,q.z,q.late,Game.P.x,Game.P.z,Rebuild.tiles.has(tkey(Math.floor(q.x/128),Math.floor(q.z/128))),Walkways.near(q.x,q.z,150).map(r=>[!!r.foot,r.sides?.length])]));
@@ -25,7 +25,10 @@ const run=async(b,part)=>{
   assert.equal(o.near,o.id);const {id,sig}=o;
   if(shot){await E(()=>{P=Game.P;window.renderFrame=draws;tick(3)});await p.screenshot({path:shot})}
   await E(()=>{Game.save.cash=60;Game.save.hp=50});await p.keyboard.press('KeyE');
-  await p.click(`#inventory button[data-do=buyeat][data-k="${sig}"]`);await p.click('#inventory button[data-do=buy]:not(:disabled)');
+  await p.click(`#inventory button[data-do=buyeat][data-k="${sig}"]`);
+  // the stamp's boost is put off for later, and the counter opened again
+  await p.click('#card #mx');assert.equal(await E(()=>Game.save.boost),100);await E(()=>tick(20));await p.keyboard.press('KeyE');await p.waitForTimeout(200);await E(()=>tick(2)); // a frame lets go of the mouse
+ await p.click('#inventory button[data-do=buy]:not(:disabled)');
   if(shot)await p.screenshot({path:shot.replace('.png','-stand.png')});
   await p.keyboard.press('Escape');o=await E(()=>({cash:Ride.cash,hp:Game.save.hp,bag:Game.save.bag,st:Game.save.stamps,xp:Game.save.levels.xp,track:Game.save.track}));await step('bought',o);
   assert.ok(o.cash<60&&o.hp>50&&o.st[id]&&o.xp>=100&&!o.track&&Object.keys(o.bag).length);
@@ -43,10 +46,10 @@ const run=async(b,part)=>{
   o=await E(()=>{Game.save.cash=200;Object.assign(Game.save.bag,{'Halal platter, extra white sauce':2});Game.save.stamps.trucks=3;Hero.god=0;Hero.hurt(1e4);const r=Ride.cash;for(let i=0;i<30&&Hero.down;i++)tick(30);Hero.god=1;tick(30);return {ko:r,at:[Game.P.x,Game.P.z]}});await step('ko',o);assert.equal(o.ko,170);
   // dev mode's money stays out of it, and a reload brings everything back
   o=await E(()=>{Ride.store();const k=localStorage[Ride.key],n=Game.noSave;Game.noSave=1;Game.save.cash=9e5;Ride.store();const same=localStorage[Ride.key]===k;Game.save.cash=170;Game.noSave=n;return {same,pos:JSON.parse(k).pos}});assert.ok(o.same);const pos=o.pos;
-  await p.goto(`http://127.0.0.1:${port}/?noparks`);await ready();
+  await p.goto(`http://127.0.0.1:${port}/?maponly&noparks`);await ready();
   o=await E(()=>({cash:Ride.cash,bag:Game.save.bag,st:Game.save.stamps,x:Game.P.x,z:Game.P.z}));await step('again',{...o,pos});assert.equal(o.cash,170);assert.ok(o.st.trucks&&o.bag['Halal platter, extra white sauce']===2&&Math.hypot(o.x-pos[0],o.z-pos[2])<3);
   // a broken record doesn't stop the game, and starting over clears it
-  await E(()=>{Game.noSave=1;localStorage[Ride.key]='{broken'});await p.goto(`http://127.0.0.1:${port}/?noparks`);await ready();assert.equal(await E(()=>Ride.cash),15);assert.ok(await E(()=>localStorage[Ride.key+'-unreadable']));
+  await E(()=>{Game.noSave=1;localStorage[Ride.key]='{broken'});await p.goto(`http://127.0.0.1:${port}/?maponly&noparks`);await ready();assert.equal(await E(()=>Ride.cash),15);assert.ok(await E(()=>localStorage[Ride.key+'-unreadable']));
   }
   assert.deepEqual(errors,[]);await c.close()
  }finally{if(errors.length)console.log(errors.slice(0,4).join('\n'))}

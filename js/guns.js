@@ -12,7 +12,7 @@
 'use strict';
 const Guns=(()=>{
  const P=Game.P,KEEP=CityScale.save+'-guns',hook={},marks=[],people=[],everyone=()=>people.reduce((a,f)=>a.concat(f()),marks),soon=[],flying=[],calls={},tell=(k,v)=>{for(const f of calls[k]||[])f(v)};
- const KIND={handgun:['pistol','revolver','eoka'],shotgun:['shotgun','twin'],smg:['smg','mp5','custom','thompson','nailer'],rifle:['rifle','ak47','m4','sar','lr300','barrett'],bow:['bow','longbow'],heavy:['rocket','flare','flamer']};
+ const KIND={handgun:['pistol','revolver','eoka'],shotgun:['shotgun','twin'],smg:['smg','mp5','custom','thompson','nailer'],rifle:['rifle','ak47','m4','sar','lr300','hmlmg','barrett'],bow:['bow','longbow'],heavy:['rocket','flare','flamer']};
  const kind=w=>Object.keys(KIND).find(k=>KIND[k].includes(w)),BASE=JSON.parse(JSON.stringify(GUN));
  let ready=false,said=()=>{},fired=-1e9,clock=0,third,flash,held='',last=1,left=false,hit=false,right=false,mark,muzzle=V3(),cells=new Map(),airborne=false,flame=null;const streaks=[];
  const equipped=()=>{const w=Game.arms()[Game.wpn];return GUN[w]?w:null};
@@ -90,7 +90,8 @@ const Guns=(()=>{
  /* One line through the world: how far, and whoever it met. */
  function trace(o,d,max,skip){
   let t=earth(o,d,max),what=t<max?'ground':null;const riding=Hero.riding();
-  if(riding){for(let u=.2;u<t;u+=.2)if(!Hero.free(o.x+d.x*u,o.y,o.z+d.z*u)){t=u;what='wall';break}}
+  if(riding&&Final.on){} // Gridlock rides along outside: out through the windows
+  else if(riding){for(let u=.2;u<t;u+=.2)if(!Hero.free(o.x+d.x*u,o.y,o.z+d.z*u)){t=u;what='wall';break}}
   else{const w=wall(o,d,t);if(w<t){t=w;what='wall'}}
   let who=null;for(const q of everyone())if(q.up&&!skip?.has(q))who=Hit.one(o,d,who?who.t:t,{kind:'mark',q,x:q.x,y:q.y,z:q.z,s:(q.duck>0?.72:1)*(q.sc||1)},who);
   return who?{t:who.t,what:'mark',q:who.q,part:who.part,m:who.m}:{t,what}
@@ -287,6 +288,8 @@ const Guns=(()=>{
   const i=Game.arms().indexOf(w);if(i<0)return false;if(Game.wpn>0)last=Game.wpn;Game.wpn=i;if(i)last=i;Game.wd=i?2:0;UI.weapons();save();said();return true
  }
  function give(w){const had=Game.save.items[w];Game.save.items[w]=1;Game.save.mag[w]=had?Game.save.mag[w]:GUN[w].mag;Game.save.ammo[w]=GUN[w].cap}
+ /* null: all of them */
+ function keep(l){if(!l)return;const w=equipped(),b=Game.arms()[last];for(const k of GUNS)if(!l.includes(k))delete Game.save.items[k];const at=k=>Math.max(0,Game.arms().indexOf(k));Game.wpn=at(w);last=at(b)||Math.min(1,Game.arms().length-1);UI.weapons?.()}
  const save=()=>{try{localStorage.setItem(KEEP,JSON.stringify({gun:equipped()}))}catch(e){}};
  const holster=()=>equip(equipped()?'hands':Game.arms()[last]);
  // Third person. aim: 0 held low, 1 up at the target. Both hands on long guns.
@@ -297,7 +300,7 @@ const Guns=(()=>{
   if(!third){third=new T3.Group();third.matrixAutoUpdate=false;flash=new T3.Mesh(flashGeo,MAT.vc);flash.scale.setScalar(1.6);third.add(flash);third.guns={}}
   if(third.parent!==Me.m)Me.m.add(third);
   for(const k in third.guns)third.guns[k].visible=k===w;
-  if(!third.guns[w]){let m;if(Bows.has(w))m=Bows.make(w);else{const g=new GB();GUNM[w](g);m=g.mesh(MAT.vc);m.frustumCulled=false}third.add(third.guns[w]=m)}
+  if(!third.guns[w]){let m;if(Bows.has(w))m=Bows.make(w);else if(GunSkin.has(w))m=GunSkin.mesh(w);else{const g=new GB();GUNM[w](g);m=g.mesh(MAT.vc);m.frustumCulled=false}third.add(third.guns[w]=m)}
   if(Bows.has(w))Bows.set(third.guns[w],Bows.state(w));
   // The same bends as Me.pose, on the right arm: the barrel lies along the forearm.
   const q=Me.q,turn=(y,a)=>new T3.Matrix4().makeTranslation(0,y,0).multiply(new T3.Matrix4().makeRotationX(a)).multiply(new T3.Matrix4().makeTranslation(0,-y,0));
@@ -343,7 +346,7 @@ const Guns=(()=>{
  }
  /* After the camera has moved: the hands in first person, the gun on the body in third. */
  function show(dt){
-  if(!ready)return;const w=equipped(),seen=Me.G?.visible&&!Hero.first;
+  if(!ready)return;const w=equipped();if(w)GunSkin.load(w);const seen=Me.G?.visible&&!Hero.first;
   $('guns').classList.toggle('out',!!w&&!Rebuild.flight&&Rebuild.mode()==='on foot');
   Game.hand.visible=!!w&&Hero.first;for(const k in Game.hands)Game.hands[k].visible=k===w;
   if(w&&Hero.first){
@@ -366,7 +369,7 @@ const Guns=(()=>{
  async function init(){
   Game.save={...SAVE0(),...Game.save};for(const w of GUNS)give(w);
   Game.arms=()=>['hands',...Arms.mine()];Loadout.names.hands='Empty hands';Loadout.paths.hands='M13 27V13Q13 10 15 10T17 13V5Q17 3 19 3T21 5V12V4Q21 2 23 2T25 4V13V7Q25 5 27 5T29 7V19Q29 27 21 27Z';
-  await unpackKit(MESHDYard);const old=W.cam.children.length;Game.buildHand();for(const o of W.cam.children.slice(old))o.visible=false;Game.hand.visible=false;Bows.hands();
+  await Promise.all([unpackKit(MESHDYard),unpackKit(MESHDGUNS)]);const old=W.cam.children.length;Game.buildHand();for(const o of W.cam.children.slice(old))o.visible=false;Game.hand.visible=false;Bows.hands();
   const box=document.createElement('div');box.id='guns';mark=document.createElement('div');mark.id='hitmark';mark.innerHTML='<i></i><i></i><i></i><i></i>';box.append($('scope'),$('cross'),mark,$('loadout'));document.body.append(box);
   let was;try{was=JSON.parse(localStorage.getItem(KEEP))?.gun}catch(e){}
   Game.wpn=Math.max(0,Game.arms().indexOf(was));if(Game.wpn)last=Game.wpn
@@ -377,7 +380,7 @@ const Guns=(()=>{
   cv.addEventListener('mousedown',e=>{if(!m.locked())return;if(e.button===2)right=true;if(e.button===0&&onFoot()){left=hit=true}});
   addEventListener('mouseup',e=>{if(e.button===2)right=false;if(e.button===0)left=false});addEventListener('blur',()=>{left=right=hit=false});
   cv.addEventListener('contextmenu',e=>e.preventDefault());
-  let spun=0;cv.addEventListener('wheel',e=>{if(!m.locked()||!onFoot()||!equipped())return;e.preventDefault();const t=performance.now();if(t-spun<110||!e.deltaY)return;spun=t;const a=Game.arms(),n=a.length-1;equip(a[1+(Game.wpn-1+Math.sign(e.deltaY)+n)%n]);Snd.play('ui')},{passive:false});
+  let spun=0;cv.addEventListener('wheel',e=>{if(!m.locked()||!onFoot()||!Game.wpn)return;e.preventDefault();const t=performance.now();if(t-spun<110||!e.deltaY)return;spun=t;const a=Game.arms(),n=a.length-1;equip(a[1+(Game.wpn-1+Math.sign(e.deltaY)+n)%n]);Snd.play('ui')},{passive:false});
   // R belongs to the gun while one is out. B reports an issue either way.
   addEventListener('keydown',e=>{if(e.code!=='KeyR'||e.metaKey||e.ctrlKey||!equipped()||!onFoot()||document.querySelector('dialog[open],#wheel'))return;e.stopImmediatePropagation();e.preventDefault();if(!e.repeat)Arms.reload(equipped())},true);
   addEventListener('keydown',e=>{
@@ -399,5 +402,5 @@ const Guns=(()=>{
  const steady=()=>{const w=equipped();return !!w&&(clock-fired<.45||Arms.rl>0&&Arms.rw===w)&&!hook.sprints?.(w,Arms.rl>0&&Arms.rw===w)};
  // The full game has its own people to hit: js/live-skills.js works from the original bullets.
  if(Live.want)[Arms.ray,Arms.flare,Boom.launch]=game;
- return {tell,hook,grounded,BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
+ return {tell,hook,grounded,hurt,inHand(w){inHand(w);return third},BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,keep,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
 })();

@@ -255,7 +255,7 @@ const Disasters = (() => {
     if (!event) {
       if (Dev.on || Heat.n || Net.guest || blocked(true)) return;
       if (wait === undefined) schedule(state().rate);
-      if ((wait -= dt) <= 0) automatic();
+      if ((wait -= dt) <= 0 && (typeof Live === 'undefined' || !Live.rules || Live.rules.may('disasters'))) automatic();
       return;
     }
     const e = event;

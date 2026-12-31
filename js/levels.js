@@ -7,6 +7,7 @@ const Levels = (() => {
   Game.save.levels = fresh();
   const points = { stamp: 40, star: 10, quest: 75, landmark: 25, boss: 120, finale: 250 };
   let pending = false;
+  const rules = () => typeof Live === 'undefined' ? null : Live.rules; // js/live-rules.js
 
   function progress(xp = Game.save.levels?.xp || 0) {
     // Level 2 costs 100 XP. Each following level costs another 25 XP.
@@ -27,7 +28,7 @@ const Levels = (() => {
       if (credit && notify && (id.startsWith('friend:') || id.startsWith('artist:'))) {
         Game.awardPrint?.();
       }
-      if (credit) rec.xp += value * (tier - had);
+      if (credit) rec.xp += (rules()?.xp(id) ?? value) * (tier - had); // js/live-rules.js
     }
 
     // Iterate the game's catalogues so stray keys in older saves never earn XP.
@@ -95,8 +96,8 @@ const Levels = (() => {
     const row = `<details class="levels">
       <summary title="How to earn XP"><b>Level ${p.level}</b><i aria-hidden="true"><u style="width:${100 * p.current / p.target}%"></u></i><span>${p.current} / ${p.target} XP</span></summary>
       <div><strong>${p.xp} XP total</strong> · ${p.target - p.current} XP to level ${p.level + 1}<br>
-        Earn ${points.star} XP per new photo, star or race medal, ${points.stamp} per stamp and ${points.quest} per friend or artist quest.
-        Complete a landmark activity for ${points.landmark} XP. First wins over bosses and lieutenants earn ${points.boss} XP. The finale earns ${points.finale}.
+        ${rules() ? 'Fights, gun skills, stamps, friend quests, jobs and races give XP. Your level opens the bosses: the first waits on the El at level 3.' : `Earn ${points.star} XP per new photo, star or race medal, ${points.stamp} per stamp and ${points.quest} per friend or artist quest.
+        Complete a landmark activity for ${points.landmark} XP. First wins over bosses and lieutenants earn ${points.boss} XP. The finale earns ${points.finale}.`}
         ${Dev.on ? 'XP is paused in dev mode.' : ''}</div>
     </details>`;
     return overview.call(this).replace('</header>', '</header>' + row);

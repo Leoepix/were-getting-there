@@ -9,7 +9,8 @@ const [,,port=8172,part]=process.argv;
 const open=async(b,stop,size={width:320,height:200},c)=>{
  const p=await (c||b).newPage({viewport:size});p.errors=[];p.on('pageerror',e=>p.errors.push(e.stack));
  await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:')?r.continue():r.fulfill({body:''}));
- await p.goto(`http://127.0.0.1:${port}/?noparks&start=clarion`);await p.waitForFunction(()=>Game.mode==='street'&&document.querySelector('#report'),null,{timeout:100000});
+ await p.goto(`http://127.0.0.1:${port}/?maponly&noparks&start=clarion`);await p.waitForFunction(()=>Game.mode==='street'&&document.querySelector('#report'),null,{timeout:100000});
+ await p.evaluate(()=>{for(const w of GUNS)Guns.give(w)});
  if(stop)await p.evaluate(()=>{window.requestAnimationFrame=()=>0;const P=Game.P;let ms=1e6;Math.random=()=>.5; // no spread
 GunPerks.clock(ms);
   window.step=(n=1,dt=1/30,f=0,run=0)=>{for(let i=0;i<n;i++){GunPerks.clock(ms+=dt*1000);Hero.begin();Hero.walk(dt,f,0,run);Hero.end();Guns.update(dt,true);Hero.camera(dt);Guns.show(dt)}};

@@ -54,7 +54,7 @@ const Ev8 = {
   },
   rm(e) { if (e.m) { disposeTree(e.m); e.m = null; } this.a = this.a.filter(q => q !== e); },
   update(dt, P) {
-    if (Under() || Dev.on && Dev.fly) return; this.t -= dt; if (this.t < 0) { this.t = 14; if (this.a.length < 5 && Game.count() >= 1 && !Story.frozen()) this.spawn(P); } const T = U.time.value;
+    if (Under() || Dev.on && Dev.fly) return; this.t -= dt; if (this.t < 0) { this.t = 14; if (this.a.length < 5 && (Live.rules ? Live.rules.may('marks') : Game.count() >= 1) && !Story.frozen()) this.spawn(P); } const T = U.time.value;
     for (const e of this.a) { const d = Math.hypot(e.x - P.x, e.z - P.z); if (!e.on) e.life -= dt; if (!e.on && (e.life < 0 && d > 70 || d > 900)) { this.rm(e); continue; } if (d < 120 && !e.m) this.mesh(e); else if (d > 150 && e.m && !e.on) { disposeTree(e.m); e.m = null; } if (!e.near && d < 45) { e.near = 1; _pc = null; UI.toast(e.D.n, e.D.d, 4); Snd.play('chime'); } if (e.m && e.m.userData.f) e.m.userData.f(T); }
   },
   mesh(e) {

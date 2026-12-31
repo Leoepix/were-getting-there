@@ -348,7 +348,7 @@ const Trouble=(()=>{
  function lift(far=22){
   if(thief||bag)return false;
   // You, if it is worth their while and you are on foot. From behind, as long as somebody is there.
-  if(Ride.cash>=10&&!driving()&&!Hero.down&&!Rebuild.flight){
+  if(Ride.cash>=10&&!Game.save.items.valerie&&!driving()&&!Hero.down&&!Rebuild.flight){
    let a=null,l=1e9;for(const p of Crowd.a){if(!free(p)||p.fear||p.mode==='cross'||p.w.x.includes('pack')||Math.abs(p.y-P.y)>2)continue;const d=dist(p,P),r=d+(inView(p.x,p.z)?25:0);if(d>5&&d<far+8&&r<l&&sight(p,P)){l=r;a=p}}
    if(a){claim(a);thief={a,v:P,me:true,phase:'near',t:0,left:LEFT,took:0,m:packMesh()};return true}
   }
@@ -413,7 +413,7 @@ const Trouble=(()=>{
  }
  function clear(){for(const e of[...L])end(e);for(const o of[...armed])lower(o,true);down.length=0;wipe();off('');unbag();since=-99}
  const ok=(r,t,s)=>{if(ready)UI.toast(r?t:'Nobody close enough',r?s:'Try a busier street.',2);return !!r};
- const api={update,clear,hand,L,men,cars,armed,all:false,live,
+ const api={update,clear,hand,L,men,cars,scrap,armed,all:false,live,
   /* For dev mode. spree: true for 1 to 100 people, 'high' for 50 to 100 and nothing makes them run before. api.all: everybody carries. */
   knife(s){const n=s==='high'?spree(50):s?spree():1;return ok(force(n,{high:s==='high'}),s?'Knife spree':'Somebody pulls a knife',n>1?n+' people.':'')},
   shooter(){return ok(force(many(),{gun:1}),'Somebody starts shooting','')},

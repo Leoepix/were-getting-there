@@ -5,15 +5,15 @@
 'use strict';
 const ShopNames=(()=>{
  const NEAR=240,FAR=300,WIDE=4.4;       /* metres: letters appear, letters go, widest board */
- let names=[],at={};
+ let names=[],at={},kinds={};           /* kinds: one letter a store, in the order of `at` (raw/shops/kinds.py) */
  const off=typeof location!=='undefined'&&new URLSearchParams(location.search).has('noshopnames');
  async function load(){
   if(off)return;
-  try{const r=await fetch('map/shops.bin');if(!r.ok)throw Error('missing');({names,at}=await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json())}
+  try{const r=await fetch('map/shops.bin');if(!r.ok)throw Error('missing');({names,at,kinds={}}=await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json())}
   catch(e){console.warn('No store names: '+e.message)}
  }
  const has=fid=>!!at[fid];
- const of=fid=>{const q=at[fid]||[],out=[];for(let i=0;i<q.length;i+=3)out.push({n:names[q[i]],x:q[i+1],z:q[i+2]});return out};
+ const of=fid=>{const q=at[fid]||[],out=[];for(let i=0;i<q.length;i+=3)out.push({n:names[q[i]],x:q[i+1],z:q[i+2],k:kinds[fid]?.[i/3]||'o'});return out};
  /* boards: [point, wall, height, width] as the model gave them. Returns the lettered ones. */
  function fit(b,boards,surface){
   const list=of(b.fid),spots=boards.map(([p,e,y,w])=>({x:p[0],z:p[1],y:y+.1,w,e}));   // clear of the awning
@@ -33,7 +33,7 @@ const ShopNames=(()=>{
   const pairs=[],out=[],done=new Set(),faces=new Set();
   for(const s of spots)for(const r of list)pairs.push([Math.hypot(s.x-r.x,s.z-r.z),s,r]);
   pairs.sort((a,c)=>a[0]-c[0]);
-  const hang=(s,r)=>{s.n=r.n;faces.add(s.e);out.push(s)};
+  const hang=(s,r)=>{s.n=r.n;s.k=r.k;s.r=r;faces.add(s.e);out.push(s)};
   for(const [,s,r] of pairs)if(!s.n&&!done.has(r)){done.add(r);hang(s,r)}
   /* a corner store has its name on both streets */
   for(const [,s,r] of pairs)if(!s.n&&!faces.has(s.e))hang(s,r);
@@ -57,5 +57,7 @@ const ShopNames=(()=>{
  }
  /* a place of the game's own that moved in: its name comes first */
  const put=(fid,n,x,z)=>{names.push(n);at[fid]=[names.length-1,x,z,...at[fid]||[]]};
- return {load,has,of,fit,update,put}
+ /* every store of one kind: [name, x, z, outline] */
+ const every=k=>{const out=[];for(const fid in kinds)if(kinds[fid].includes(k))for(const r of of(fid))if(r.k===k)out.push([r.n,r.x,r.z,fid]);return out};
+ return {load,has,of,fit,update,put,every}
 })();

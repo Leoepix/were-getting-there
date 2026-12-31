@@ -597,7 +597,7 @@ const Metro=(()=>{
  }
  /* The train the player drives or has driven, as in js/trains.js: `o` is where it is while
     they do; afterwards it keeps its timetable, shifted by `base`, until nobody is near. */
- let own=null;const cut=new Set();
+ let own=null;const cut=new Set(),blown=new Map();
  function state(k){
   if(own?.k!==k)return timed(k,((clock+k*cycle/trains)%cycle+cycle)%cycle);
   if(own.o)return {...own.o,k,q:-1};const p=timed(k,((clock-own.base)%cycle+cycle)%cycle,true);if(p)p.s+=own.ds;return p
@@ -621,21 +621,22 @@ const Metro=(()=>{
   }
   return last
  }
- /** Hands the player the controls, from the first car. For js/operator.js. */
- function wheel(){
-  const p=ride&&!ride.i&&state(ride.k);if(!p)return null;const k=ride.k,o={s:p.s,v:p.v,dir:p.dir,stop:p.stop,open:p.open,left:1e3},me={k,o};own=me;cut.clear();
-  const sit=()=>{ride.i=0;ride.dir=o.dir;ride.w=.86;ride.u=-6.88;ride.pose=pose(o,0);settle()};sit();
+ /** Hands the player the controls, from the first car. For js/operator.js. With `guest` somebody else drives and
+     the player stays where they are, in any car (js/bosses.js). */
+ function wheel(guest){
+  const p=ride&&(guest||!ride.i)&&state(ride.k);if(!p)return null;const k=ride.k,o={s:p.s,v:p.v,dir:p.dir,stop:p.stop,open:p.open,left:1e3},me={k,o};own=me;cut.clear();
+  const sit=()=>{ride.i=0;ride.dir=o.dir;ride.w=.86;ride.u=-6.88;ride.pose=pose(o,0);settle()};if(!guest)sit();
   return {o,name:'train',eye:1.5,color:'#0a8fd8',acc:1.35,brk:1.35,dwell:10,
-   get valid(){return own===me&&ride?.k===k&&ride.i===0},get yaw(){return ride.pose.yaw},
+   get valid(){return own===me&&ride?.k===k&&(!!guest||ride.i===0)},get yaw(){return ride.pose.yaw},
    label:q=>q.name,at:()=>stations[o.stop]||null,halt:q=>{o.stop=q?q.id:undefined},
    first:()=>(o.dir>0?stations.find(q=>q.s>o.s-.5):[...stations].reverse().find(q=>q.s<o.s+.5))||null,
    after:q=>stations[q.id+o.dir]||null,away:q=>(q.s-o.s)*o.dir,move:m=>{o.s+=m*o.dir},
    limit:m=>cap[clamp(Math.round((o.s+m*o.dir)/STEP),0,n-1)],
-   ahead(){let d=Infinity;for(const p of now)if(p.k!==k&&p.dir===o.dir){const g=(p.s-o.s)*o.dir;if(g>0)d=Math.min(d,Math.max(0,g-CARS*CAR-12))}return d},
+   ahead(){if(Operator.swift)return Infinity;let d=Infinity;for(const p of now)if(p.k!==k&&p.dir===o.dir){const g=(p.s-o.s)*o.dir;if(g>0)d=Math.min(d,Math.max(0,g-CARS*CAR-12))}return d},
    turn(){o.dir=-o.dir;o.v=0;cut.clear();sit();P.yaw=ride.pose.yaw},
    release(){
     if(own!==me)return;const t=sinceStart(o),v=timed(k,t,true);own={k,o:null,base:clock-t,ds:v&&v.dir===o.dir&&Math.abs(o.s-v.s)<9?o.s-v.s:0,f:o.stop!==undefined?1:clamp(o.v/Math.max(1,v?.v||1),0,1.6)};
-    if(ride?.k===k&&!ride.i){ride.w=0;ride.u=-6;settle()}
+    if(!guest&&ride?.k===k&&!ride.i){ride.w=0;ride.u=-6;settle()}
    }}
  }
  function timed(k,t,every){
@@ -728,7 +729,7 @@ const Metro=(()=>{
   now=[];
   const under=buried(view);
   for(let k=0;k<trains;k++){
-   let p=state(k);if(p&&lead&&ride?.k!==k&&meets(p,lead))p=null;const far=p?Math.hypot(...[at(p.s,0)].flatMap(q=>[q[0]-view.x,q[2]-view.z])):Infinity;
+   let p=state(k);if(p&&lead&&ride?.k!==k&&meets(p,lead))p=null;if(p&&ride?.k!==k&&blown.get(k)>clock)p=null;const far=p?Math.hypot(...[at(p.s,0)].flatMap(q=>[q[0]-view.x,q[2]-view.z])):Infinity;
    const dark=p&&!kind(p.s),mine=ride&&ride.k===k;
    if(!p||!mine&&(far>720||dark&&!under&&Math.min(Math.abs(p.s-portal[0]),Math.abs(p.s-portal[1]))>110&&!stations.some(q=>q.under&&Math.abs(q.s-p.s)<90&&far<90))){const c=sets.get(k);if(c)c.grp.visible=false;if(!p&&mine)leaveCar();continue}
    const c=consist(k);c.grp.visible=true;p.cars=[];now.push(p);
@@ -856,9 +857,15 @@ const Metro=(()=>{
   root=new T.Group();root.name='El';W.scene.add(root);
   lit=new T.MeshBasicMaterial({vertexColors:true,fog:false,side:T.DoubleSide})
  }
+ /* For js/clear-way.js, as in js/trains.js. */
+ function remove(p){const i=now.indexOf(p);if(i<0)return;now.splice(i,1);blown.set(p.k,clock+1800);const c=sets.get(p.k);if(c)c.grp.visible=false}
+ function way(){
+  const p=ride&&state(ride.k);if(!p)return null;
+  return {v:p.v||0,at:m=>{const s=p.s+p.dir*(CARS*CAR/2+m);return s<0||s>(n-1)*STEP?null:at(s,side(p,s)*half(s))}}
+ }
  function reset(){on=false;ride=null}
  const spot=(i,v,o=0,up=PLAT)=>{const st=stations[i];return at(st.s+o,v??(st.island?0:st.edge+1),up)};
- return {wheel,due,pick,aboard,load,init,footprints,punch,art,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,roomy,rail,half,wait,
+ return {wheel,way,remove,due,pick,aboard,load,init,footprints,punch,art,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,roomy,rail,half,wait,
   get stations(){return stations},get trains(){return now},get on(){return on},get ride(){return ride},
   get portal(){return portal},get lengths(){return n*STEP},advance:t=>{clock+=t},get root(){return root}}
 })();

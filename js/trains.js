@@ -35,6 +35,7 @@ const Trains=(()=>{
  }
  /* The one train the player drives or has driven. While they do, `o` says where it is.
     After that it runs its timetable again, but late or early by `base`, until nobody is near. */
+ const blown=new Map(); // blown up in front of the player: not seen until then
  let own=null,ownCars=null;const cut=new Set();
  function mineAt(){
   if(own.o)return own.o;const o=RailPlan.state(own.q,clock-own.base);if(o)o.s+=own.ds;return o
@@ -57,13 +58,14 @@ const Trains=(()=>{
   if(!own.o&&!(ride&&ride.q===own.q&&ride.k===own.k)){let due=null;for(const [k,v] of running(own.q))if(k===own.k)due=v;if(!near(own.q,o)&&!near(own.q,due)){own=null;cut.clear();return}}
   if(o)ownCars=poses(own.q,o)
  }
- /** Hands the player the controls of the train they ride, if they are in its first car. For js/operator.js. */
- function wheel(){
-  const r=ride;if(!r||r.i)return null;const q=r.q,p=r.o,o={r:p.r,s:p.s,v:p.v,stop:p.stop,open:p.open,left:1e3,t:0},s=q.spec,art=q.art==='B',me={q,k:r.k,o};
+ /** Hands the player the controls of the train they ride, if they are in its first car. For js/operator.js.
+     With `guest` somebody else drives and the player stays in the car they are in (js/bosses.js). */
+ function wheel(guest){
+  const r=ride;if(!r||r.i&&!guest)return null;const q=r.q,p=r.o,o={r:p.r,s:p.s,v:p.v,stop:p.stop,open:p.open,left:1e3,t:0},s=q.spec,art=q.art==='B',me={q,k:r.k,o,guest};
   own=me;cut.clear();const run=()=>q.runs[o.r],list=()=>q.stops.filter(p=>p.run===o.r);
-  const sit=()=>{ride.i=0;ride.r=o.r;ride.o=o;ride.w=art?.9:-.42*(s.W/2-s.taper);ride.u=art?-8.8:-s.L/2+s.nose+1.05;ride.pose=pose(q,o,0);settle()};sit();
+  const sit=()=>{ride.i=0;ride.r=o.r;ride.o=o;ride.w=art?.9:-.42*(s.W/2-s.taper);ride.u=art?-8.8:-s.L/2+s.nose+1.05;ride.pose=pose(q,o,0);settle()};if(!guest)sit();
   return {o,name:q.mode==='T'?'trolley':'train',eye:art?1.5:1.42,color:COLOR[q.art],acc:q.mode==='R'?1:1.35,brk:q.mode==='R'?1.1:1.35,dwell:q.mode==='R'?14:q.mode==='T'?6:10,
-   get valid(){return own===me&&ride?.q===q&&ride.k===r.k&&ride.i===0},get yaw(){return ride.pose.yaw},
+   get valid(){return own===me&&ride?.q===q&&ride.k===r.k&&(!!guest||ride.i===0)},get yaw(){return ride.pose.yaw},
    label:p=>tidy(p.name),at:()=>o.stop,halt:p=>{o.stop=p},
    first:()=>list().find(p=>p.s>o.s-.5)||(q.ring?list()[0]:null),
    after:p=>{const l=list();return l[l.indexOf(p)+1]||(q.ring?l[0]:null)},
@@ -72,6 +74,7 @@ const Trains=(()=>{
    limit:m=>{const l=q.limits[o.r];let i=Math.round((o.s+m)/5);if(q.ring)i%=l.length;return l[clamp(i,0,l.length-1)]},
    // Metres of free track before the train in front.
    ahead(far){
+    if(Operator.swift)return Infinity;
     const L=now.flatMap(p=>p.q===q&&p.k===r.k?[]:p.cars.map(c=>[c,p.q.spec.L/2]));if(!L.length)return Infinity;
     for(let m=q.half;m<q.half+far;m+=7){
      if(!q.ring&&o.s+m>run().L)break;const [x,y,z]=RailPlan.at(run(),o.s+m),b=RailPlan.at(run(),o.s+m+1),yaw=Math.atan2(x-b[0],z-b[2]),h={x,z,yaw};
@@ -83,7 +86,7 @@ const Trains=(()=>{
    /** Back to the operator: the timetable goes on from here. */
    release(){
     if(own!==me)return;const p=o.stop,t=RailPlan.when(q,o.r,o.s,p),v=RailPlan.state(q,t);own={q,k:r.k,o:null,base:clock-t,ds:v&&v.r===o.r&&Math.abs(o.s-v.s)<9?o.s-v.s:0,f:p?1:clamp(o.v/Math.max(1,v?.v||1),0,1.6)};
-    if(ride?.q===q&&ride.k===r.k&&!ride.i){ride.w=0;ride.u=-s.L/2+2.6;settle()}
+    if(!guest&&ride?.q===q&&ride.k===r.k&&!ride.i){ride.w=0;ride.u=-s.L/2+2.6;settle()}
    }}
  }
  const toward=(q,o)=>q.sv.to[q.two?o.r:(o.s<q.split)!==q.first?0:1];
@@ -137,7 +140,7 @@ const Trains=(()=>{
   const ground=Rebuild.surface(view.x,view.z);under=ride?kind(ride.q,ride.o.r,ride.o.s)===DARK:ground!==null&&ground!==undefined&&eye<ground-.9;
   tend(dt,view);now=[];const seen=new Set();
   for(const q of plans)for(const [k,o] of all(q)){
-   const mine=ride&&ride.q===q&&ride.k===k;
+   const mine=ride&&ride.q===q&&ride.k===k;if(!mine&&blown.get(q.id+':'+k)>clock)continue;
    const a=RailPlan.at(q.runs[o.r],o.s,_a),d=Math.hypot(a[0]-view.x,a[2]-view.z)-q.half;
    if(!mine){if(d>(q.mode==='T'?430:640))continue;if(kind(q,o.r,o.s)===DARK&&!under&&[-q.half-12,q.half+12].every(e=>kind(q,o.r,o.s+e)===DARK))continue}
    const id=q.id+':'+k,at=poses(q,o);if(ownCars&&!(own.q===q&&own.k===k)&&!mine&&meets(id,q,at))continue;
@@ -201,7 +204,8 @@ const Trains=(()=>{
  }
  function walk(w,u){
   const s=ride.q.spec,cab=ride.i===0||ride.i===ride.q.cars-1,f=s.L/2-.45,front=ride.i===0?s.L/2-2.1:f,back=ride.i===ride.q.cars-1&&(ride.q.cars>1||s.rear)?s.L/2-1.7:f;
-  // Through the gangway into the next car.
+  // Through the gangway into the next car, unless a boss holds this one.
+  if(own?.guest&&own.o){ride.w=w;ride.u=clamp(u,-front,back);settle();return true}
   if(u<-front&&ride.i>0&&Math.abs(w)<.5){ride.i--;ride.u=f-.1;ride.w=w;ride.pose=now.find(v=>v.q===ride.q&&v.k===ride.k).cars[ride.i];settle();return true}
   if(u>back&&ride.i<ride.q.cars-1&&Math.abs(w)<.5){ride.i++;ride.u=-f+.1;ride.w=w;ride.pose=now.find(v=>v.q===ride.q&&v.k===ride.k).cars[ride.i];settle();return true}
   ride.w=w;ride.u=clamp(u,-front,back);settle();return true
@@ -253,6 +257,10 @@ const Trains=(()=>{
   ride={q,k,i,w:0,u:0,r:o.r,o,pose:pose(q,o,i)};Stations.on=false;Metro.reset();settle();return true
  }
  function init(){root=new T.Group();root.name='Trains';W.scene.add(root)}
- function reset(){ride=null;now=[]}
- return {wheel,due,pick,aboard,load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
+ /** Blown up (js/clear-way.js): gone for half an hour of the timetable. */
+ function remove(p){const i=now.indexOf(p);if(i<0)return;now.splice(i,1);const id=p.q.id+':'+p.k;blown.set(id,clock+1800);const c=sets.get(id);if(c)c.grp.visible=false}
+ /** The way ahead of the train the player is on: how fast it goes, and the place m metres in front of its nose. */
+ function way(){if(!ride)return null;const q=ride.q,o=ride.o,r=q.runs[o.r];return {v:o.v||0,at:m=>{let s=o.s+q.half+m;if(s>r.L){if(!q.ring)return null;s-=r.L}return RailPlan.at(r,s,[0,0,0])}}}
+ function reset(){ride=null;now=[];blown.clear()}
+ return {wheel,name:q=>tidy(q.name),way,remove,due,pick,aboard,load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
 })();

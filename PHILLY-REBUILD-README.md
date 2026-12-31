@@ -3,7 +3,7 @@
 This file is for a Claude (or any coding agent) picking up this project with no earlier context. It covers the goal, how the owner wants things done, what exists, what is broken, what comes next, and where everything lives.
 
 - **Repository:** https://github.com/Leoepix/were-getting-there (public)
-- **State described here:** December 31, 2026, about 2 PM Eastern. Fetch the branch and read the newest commits before trusting any status below.
+- **State described here:** December 31, 2026, about 3:30 PM Eastern. Fetch the branch and read the newest commits before trusting any status below.
 - **Everything left to do, including the main game's content:** [PHILLY-TODO.md](PHILLY-TODO.md)
 - **Road and rail fixes, with coordinates:** [docs/handover.md](docs/handover.md)
 - **Quotes** are the owner's own words.
@@ -34,7 +34,7 @@ The rebuild makes the city again at true 1:1, where one unit is one real meter. 
 
 > "we're making the 1;1 build remember from the ground up, where we'll paste the game on top"
 
-What you play today is a map you can walk, fly over and ride trains in, with the original game's player and movement (docs/player.md). It saves by itself, with cash, an inventory and markers for the original's places and friends (docs/ride.md). Driving, pedestrians and car traffic (docs/traffic.md) have been rebuilt for this map. The minigames and the friends' quests are not in yet.
+What you play today is a map you can walk, fly over and ride trains in, with the original game's player and movement (docs/player.md). It saves by itself, with cash, an inventory and markers for the original's places and friends (docs/ride.md). Driving, pedestrians and car traffic (docs/traffic.md) have been rebuilt for this map. The stamp minigames, friends' quests, bosses, jobs, races and random events are in too. PHILLY-TODO.md says what is still missing.
 
 ## How the owner wants it done
 
@@ -109,7 +109,7 @@ What you play today is a map you can walk, fly over and ride trains in, with the
 **Buildings**
 - Every outline has a designed model. The city's property and zoning records give 99% of them a real use, so shops and offices are where they really are.
 - Detailed landmarks: City Hall, One and Two Liberty, Art Museum, both Comcast towers, BNY Mellon, PSFS, Independence Hall, Christ Church and Cira Centre.
-- Shops carry real store names, up to 100 in each neighborhood and town (docs/buildings.md). The rest keep invented names. You can't go inside buildings.
+- Shops carry real store names, up to 100 in each neighborhood and town (docs/buildings.md). The rest keep invented names. About three in four of the named shops can be walked into through their own door (docs/stores.md); other buildings stay closed.
 
 **Trains and trolleys**
 - Rideable trains on a timetable on their real tracks: the El, the Broad Street lines (B1 to B3), 13 Regional Rail lines, trolleys T1 to T5 and G1, and PATCO to Lindenwold.
@@ -214,6 +214,7 @@ Detail follows where people walk: full models at landmarks, rich detail along Fo
 | `node raw/rig/guns.cjs` | Every gun hits, walls stop bullets, reloads, keys |
 | `node raw/rig/skills.cjs` | XP, perks, the skill map, its dev buttons |
 | `node raw/rig/player.cjs` | Running, jumping and dodging against walls, falls, health |
+| `node raw/rig/stores.cjs` | Walks into the gun shops, buys a gun, and the building is whole again afterwards |
 | `node raw/rig/npcs.cjs` | People walk, nobody inside buildings, police come and go |
 | `node raw/rig/parks.cjs`, `buildings.cjs`, `freecam.cjs`, `citymap.cjs`, `report.cjs` | One feature each |
 
@@ -241,6 +242,7 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | The player, movement, health | `docs/player.md` | `js/hero.js`, `js/player.js` |
 | Guns | `docs/guns.md` | `js/guns.js`, `js/arms.js`, `js/gun-sounds.js`, `js/gun-effects.js`, `js/weapon-wheel.js` |
 | People and police | `docs/npcs.md` | `js/walkways.js`, `js/crowd.js`, `js/police.js` |
+| Shops you walk into | `docs/stores.md` | `js/stores.js`, `js/store-kinds.js`, `raw/blender/stores.py` |
 | Skills | `docs/skills.md` | `js/skills.js`, `js/gun-perks.js`, `js/skill-map.js` |
 | Parks | `docs/parks.md` | `js/parks.js`, `js/wild.js` |
 | Street details | `docs/street-details.md` | `js/street-details.js` |

@@ -13,7 +13,7 @@
 'use strict';
 const Hero=(()=>{
  const P=Game.P,KEEP=CityScale.save+'-player',R=.32,STEP=.42,MAXHP=100;
- const BASE={walk:5,platform:4.4,car:3.1,sprint:1.6,jump:4.7,dash:11,dashEvery:.85,health:MAXHP};
+ const BASE={walk:5,platform:4.4,car:3.1,sprint:1.6,jump:4.7,hop:2,dash:11,dashEvery:.85,health:MAXHP};
  const bonus={},boost={},stat=k=>BASE[k]*(bonus[k]||1)*(boost[k]||1),calls={},tell=(k,v)=>{for(const f of calls[k]||[])f(v)};
  let lift=0,vy=0,perch=0,floor=0,shown=[NaN,0,0],spot=null,hop=BunnyHop.fresh(),tap=false,dash=0,dashCd=0,dashDir=[0,0],calm=0,back=0,own=false,stood=true,fov=72,down=false,ring,flash=0;
  const riding=()=>Trains.ride||Metro.ride||Buses.ride,inside=()=>!!(riding()||Metro.on||Stations.on);
@@ -98,7 +98,7 @@ const Hero=(()=>{
    if(!on&&!riding()){const u=(P.x-x)/dt,v=(P.z-z)/dt;if(Math.hypot(u-P.kx,v-P.kz)>1.2){P.kx=u;P.kz=v;hop.chain=0;const k=Math.hypot(u,v);if(k>stat('dash')*1.2){P.kx*=stat('dash')/k;P.kz*=stat('dash')/k}}}
   }
   // Lower ceilings on trains and in stations.
-  if(h.jump&&ground){vy=on?2:wait?3.6:stat('jump');Snd.play('jump');tell('hop',hop.chain)}
+  if(h.jump&&ground){vy=on?stat('hop'):wait?3.6:stat('jump');Snd.play('jump');tell('hop',hop.chain)}
   stood=ground&&vy<=0;perch=inside()?0:ledge();
   // On foot, up and down steps: the feet follow quickly instead of jumping or falling.
   if(stood&&Math.abs(lift-perch)<=STEP){
@@ -120,6 +120,7 @@ const Hero=(()=>{
   n*=(bonus.hurt||1)*(bonus.wear||1); // wear is the jacket, perks: less than 1 is tougher
   if(down||Hero.god)return;Game.save.hp=Math.max(0,Game.save.hp-n);calm=0;flash=1;Snd.play('hurt');UI.health(Game.save.hp,stat('health'));tell('hurt',n);
   if(Game.save.hp>0)return;
+  if(Hero.rescue?.()){Game.save.hp=stat('health')*.5;UI.health(Game.save.hp,stat('health'));return}
   down=true;Snd.play('lose');tell('ko');
   UI.fade(async()=>{const s=Rebuild.nearestStreet(P.x,P.z);try{if(s)await Rebuild.start(0,[s[0],s[1],s[2],0,P.yaw])}finally{Game.save.hp=stat('health')*.7;UI.health(Game.save.hp,stat('health'));down=false}},'You ran out of Health',.6)
  }
