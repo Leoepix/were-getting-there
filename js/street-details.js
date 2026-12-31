@@ -201,14 +201,14 @@ const StreetDetails=(()=>{
  function fill(cam){
   const lists={},S=[],L=[],G=[];signals=[];flip=[];round++;let all=0,wait=false;const keep=new Set();
   const each=(it,y)=>{
-   all++;const [k,x,z,ry,o={}]=it,d=Math.hypot(x-cam.x,z-cam.z),far=FAR[k]||150;if(d>far)return;
+   if(it.gone)return;all++;const [k,x,z,ry,o={}]=it,d=Math.hypot(x-cam.x,z-cam.z),far=FAR[k]||150;if(d>far)return;
    if(k==='sign'){if(Math.sin(ry)*(cam.x-x)+Math.cos(ry)*(cam.z-z)>-6)S.push([x,y,z,ry,o,d]);return}
    (lists[d>LOD&&PLAIN[k]?k+'~':k]??=[]).push([x,y,z,ry,o]);
    if(k==='head'||k==='headplate'){for(const [i,c] of ['green','amber','red'].entries())L.push([x+Math.sin(ry)*(d>LOD?.21:.142),y-.36+i*.36,z+Math.cos(ry)*(d>LOD?.21:.142),ry]),(o.at=[x,z,ry],signals.push([o,c]))}
    if(k==='ped')o.at=[x,z,ry],S.push([x+Math.sin(ry)*.112,y,z+Math.cos(ry)*.112,ry,{t:'hand',w:.35,h:.37,lit:1.6,ped:o},d]);
    if(k==='shelter')(lists.glass??=[]).push([x,y,z,ry,o]);
    const w=GLOW[k];if(w&&d<200)G.push([x+Math.sin(ry)*w[0],y,z+Math.cos(ry)*w[0],w[1],d]);
-   const s=SOLID[k];if(s&&d<60){keep.add(it);if(!solids.has(it)){const c=addCol(x,z,s[0],s[1],ry,'prop');c.y0=y-.3;c.y1=y+s[2];solids.set(it,[c])}}
+   const s=SOLID[k];if(s&&d<60){keep.add(it);if(!solids.has(it)){const c=addCol(x,z,s[0],s[1],ry,'prop');c.y0=y-.3;c.y1=y+s[2];c.item=it;solids.set(it,[c])}}
    if(k==='shelter'&&d<60){keep.add(it);if(!solids.has(it)){const c=Math.cos(ry),n=Math.sin(ry);solids.set(it,[[0,-.62,1.95,.05],[1.95,-.03,.08,.6],[-1.95,-.03,.05,.55]].map(([u,w,a,b])=>{const q=addCol(x+c*u+n*w,z-n*u+c*w,a,b,ry,'prop');q.y0=y-.3;q.y1=y+2.5;return q}))}}
   };
   for(const c of cells.values())if(Math.hypot(c.t.i*128+64-cam.x,c.t.j*128+64-cam.z)<REACH+91)for(const it of c.items)each(it,it[5]);
@@ -250,7 +250,7 @@ const StreetDetails=(()=>{
   if(!last||Math.hypot(last.x-p.x,last.z-p.z)>8+Pace.speed*.25||fresh&&(!more||performance.now()-lastFill>400)){fresh=false;fill(p);lastFill=performance.now()}
   phases()
  }
- return {update,stats,light,walk,models:M,batch,cells,get pages(){return pages},refresh(){last=null},shift:0}
+ return {update,stats,light,walk,models:M,batch,cells,get pages(){return pages},refresh(){last=null},owns(o){for(const c of solids.values())if(c.includes(o))return true;return false},shift:0}
 })();
 {
  const world=updateWorld;updateWorld=function(dt){world(dt);StreetDetails.update()};
