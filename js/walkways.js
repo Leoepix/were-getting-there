@@ -53,6 +53,17 @@ const Walkways=(()=>{
   for(const [k,p] of t.s||[])if(k<6)for(let n=1;n<p.length;n++){const a=p[n-1],b=p[n],dx=b[0]-a[0],dz=b[1]-a[1],u=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1));if(Math.hypot(a[0]+dx*u-x,a[1]+dz*u-z)<(HALF[k]||3)-.1)return true}
   return false
  }
+ /* Inside a building? Most places are outside every outline's box, which is quick to see. */
+ const boxes=new WeakMap();
+ function box(t){
+  let b=boxes.get(t);if(b)return b;const L=[];for(const o of t.b||[]){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const g of o[1])for(const [x,z] of g){if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}L.push(x0,x1,z0,z1)}
+  boxes.set(t,b=new Float32Array(L));return b
+ }
+ function indoors(x,z,y){
+  const i=Math.floor(x/128),j=Math.floor(z/128);
+  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const t=Survey.data.tiles[tkey(i+a,j+b)];if(!t)continue;const B=box(t);for(let n=0;n<B.length;n+=4)if(x>=B[n]&&x<=B[n+1]&&z>=B[n+2]&&z<=B[n+3])return Rebuild.indoors(x,z,y)}
+  return false
+ }
  /* ---- one side of a street ---- */
  /* From the middle outward: past the roadway, over a strip of grass if there is one, to the sidewalk. */
  function look(x,z,nx,nz){
@@ -66,16 +77,19 @@ const Walkways=(()=>{
   }
   if(from===null)return null;end??=17;return {kerb:kerb??from,from,end}
  }
- function side(r,k){
+ function* side(r,k){
   const list=[],n=Math.max(2,Math.round(r.len/STEP)),out=[];let run=[],y=null,had=null,miss=0;
-  const close=()=>{if(run.length>2&&run.at(-1).s-run[0].s>7)out.push(run);run=[];y=null};
+  // Stations are far apart: walk on from the last one in small steps, up to the real corner.
+  const reach=(q,d)=>{let b=null;for(let u=1;u<=STEP+1;u++){const s=q.s+d*u;if(s<0||s>r.len)break;const [x,z,ux,uz]=on(r,s),nx=-uz*k,nz=ux*k,m=(q.lo+q.hi)/2,px=x+nx*m,pz=z+nz*m;if(road(px,pz))break;const g=Rebuild.ground(px,pz,(b||q).y,0);if(!g||Math.abs(g.h-(b||q).y)>.4||indoors(px,pz,g.h))break;b={s,lo:q.lo,hi:q.hi,x,z,nx,nz,y:g.h}}return b};
+  const close=()=>{if(run.length>1){const a=reach(run[0],-1),b=reach(run.at(-1),1);if(a)run.unshift(a);if(b)run.push(b);if(run.at(-1).s-run[0].s>5)out.push(run)}run=[];y=null};
   for(let i=0;i<=n;i++){
-   const s=r.len*i/n,[x,z,ux,uz]=on(r,s),nx=-uz*k,nz=ux*k;let lo,hi;
+   yield;const s=r.len*i/n,[x,z,ux,uz]=on(r,s),nx=-uz*k,nz=ux*k;let lo,hi;
    if(r.foot){lo=k>0?.1:-.6;hi=k>0?.6:-.1}
    else if(r.tile){lo=r.kerb+.9;hi=lo+.7}
    else{
     const q=look(x,z,nx,nz);
-    if(q){r.kerb=had?Math.min(r.kerb,q.kerb):q.kerb;had=q;miss=0;const w=q.end-q.from;lo=q.from+(w>2.6?1.15:.45);hi=Math.max(lo+.2,Math.min(q.end-.5,lo+3.2))}
+    if(q){if(!had){const w=q.end-q.from;lo=q.from+(w>2.6?1.15:.45);for(let b=Math.max(0,i-3);b<i;b++){const u=r.len*b/n,[X,Z,a,c]=on(r,u);list.push({s:u,lo,hi:lo+.5,x:X,z:Z,nx:-c*k,nz:a*k})}}
+     r.kerb=had?Math.min(r.kerb,q.kerb):q.kerb;had=q;miss=0;const w=q.end-q.from;lo=q.from+(w>2.6?1.15:.45);hi=Math.max(lo+.2,Math.min(q.end-.5,lo+3.2))}
     else if(had&&++miss<4){const w=had.end-had.from;lo=had.from+(w>2.6?1.15:.45);hi=lo+.5}
     else{close();continue}
    }
@@ -84,41 +98,58 @@ const Walkways=(()=>{
   // Where the sidewalk jumps, step over to it instead of cutting the corner at once.
   for(let p=0;p<2;p++)for(let i=1;i<list.length-1;i++){const a=list[i-1],b=list[i],c=list[i+1];if(Math.abs(b.lo-(a.lo+c.lo)/2)>1.2)b.lo=(a.lo+c.lo)/2;b.hi=Math.max(b.lo+.2,Math.min(b.hi,(a.hi+b.hi+c.hi)/3+.4))}
   for(const q of list){
+   yield;
+   // Where another street comes in the sidewalk ends: over it is a crossing, with a wait.
+   if(road(q.x+q.nx*(q.lo+q.hi)/2,q.z+q.nz*(q.lo+q.hi)/2)){close();continue}
+   if(q.hi-q.lo>.4&&road(q.x+q.nx*q.lo,q.z+q.nz*q.lo))q.lo=(q.lo+q.hi)/2-.1;
    const m=(q.lo+q.hi)/2,px=q.x+q.nx*m,pz=q.z+q.nz*m;let g=null;
    if(y===null){const t=Rebuild.surface(px,pz);g=t===null||t===undefined||!Number.isFinite(t)?null:Rebuild.ground(px,pz,t,0)}else g=Rebuild.ground(px,pz,y,0);
-   if(!g||y!==null&&Math.abs(g.h-y)>1.3||Rebuild.indoors(px,pz,g.h)){close();continue}
-   if(q.hi-q.lo>.5&&Rebuild.indoors(q.x+q.nx*(q.hi+.2),q.z+q.nz*(q.hi+.2),g.h))q.hi=m-.2
+   if(!g||y!==null&&Math.abs(g.h-y)>1.3||indoors(px,pz,g.h)){close();continue}
+   if(q.hi-q.lo>.5&&indoors(q.x+q.nx*(q.hi+.2),q.z+q.nz*(q.hi+.2),g.h))q.hi=m-.2;
    if(run.length&&q.s-run.at(-1).s>STEP*3)close();
    y=q.y=g.h;run.push(q)
   }
   close();return out.map(q=>({r,k,q,s0:q[0].s,s1:q.at(-1).s,links:[null,null]}))
  }
- /* Both sides of a street. Dear the first time: Crowd builds one street a frame. */
- function sides(r){if(!r.sides){r.sides=[...side(r,1),...side(r,-1)];if(r.foot&&r.sides.length>1)r.sides.length=1}return r.sides}
+ /* Both sides of a street. Dear the first time, so build() does it in slices of ms; true once they are there. */
+ function* both(r){const a=yield* side(r,1);if(!(r.foot&&a.length))a.push(...yield* side(r,-1));return a}
+ function build(r,ms=1){
+  if(r.sides)return true;const t=performance.now(),g=r.job??=both(r);
+  do{const o=g.next();if(o.done){r.sides=o.value;r.job=null;return true}}while(performance.now()-t<ms);return false
+ }
+ function sides(r){if(!r.sides)build(r,1e9);return r.sides}
  /* Where somebody is: s along the street, f from the kerb side (0) to the houses (1). */
  function spot(w,s,f,to={}){
   const q=w.q;s=clamp(s,w.s0,w.s1);let i=w.i&&q[w.i]&&q[w.i].s>=s&&q[w.i-1].s<=s?w.i:1;while(i<q.length-1&&q[i].s<s)i++;w.i=i;
   const a=q[i-1],b=q[i],t=clamp((s-a.s)/(b.s-a.s||1)),ma=a.lo+(a.hi-a.lo)*f,mb=b.lo+(b.hi-b.lo)*f,ax=a.x+a.nx*ma,az=a.z+a.nz*ma,bx=b.x+b.nx*mb,bz=b.z+b.nz*mb;
   to.x=ax+(bx-ax)*t;to.z=az+(bz-az)*t;to.y=a.y+(b.y-a.y)*t;to.a=Math.atan2(bx-ax,bz-az);to.nx=a.nx;to.nz=a.nz;to.w=a.hi-a.lo;return to
  }
+ /* How far along a side the place nearest to x, z is. */
+ function where(w,x,z){let b=w.s0,l=1e9;for(const q of w.q){const m=(q.lo+q.hi)/2,d=Math.hypot(q.x+q.nx*m-x,q.z+q.nz*m-z);if(d<l){l=d;b=q.s}}return b}
  /* ---- corners and crossings ---- */
+ /* Does a street of another name come by here? Nobody crosses in the middle of a block. */
+ function corner(x,z,name){
+  for(const r of near(x,z,30)){if(r.foot||r.name===name)continue;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],dx=b[0]-a[0],dz=b[1]-a[1],u=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1));if(Math.hypot(a[0]+dx*u-x,a[1]+dz*u-z)<20)return true}}
+  return false
+ }
  function links(w,e){
   if(w.links[e])return w.links[e];
-  const p=spot(w,e?w.s1:w.s0,.4,{}),dir=p.a+(e?0:Math.PI),out=[],all=[],had=new Set();
+  const p=spot(w,e?w.s1:w.s0,.4,{}),dir=p.a+(e?0:Math.PI),out=[],all=[],had=new Set();let meet=null;
   for(const r of near(p.x,p.z,40)){
    if(!r.sides){if(Math.hypot(on(r,0)[0]-p.x,on(r,0)[1]-p.z)>40&&Math.hypot(on(r,r.len)[0]-p.x,on(r,r.len)[1]-p.z)>40)continue;return null}
    for(const o of r.sides)for(const f of[0,1]){if(o===w)continue;const q=spot(o,f?o.s1:o.s0,.4,{}),d=Math.hypot(q.x-p.x,q.z-p.z);if(d<27&&Math.abs(q.y-p.y)<1.4)all.push({w:o,e:f,d,x:q.x,z:q.z,y:q.y,a:Math.atan2(q.x-p.x,q.z-p.z)})}
   }
   // The nearest one each way will do: on ahead, left, right and back.
   for(const o of all.sort((a,b)=>a.d-b.d)){
-   const t=angDiff(dir,o.a),way=(Math.round(t/1.5708)+4)%4,off=Math.abs(angDiff(way*1.5708,t));if(had.has('c'+way)||had.has('x'+way)&&had.size>3)continue;
+   const t=angDiff(dir,o.a),way=(Math.round(t/1.5708)+4)%4,off=Math.abs(angDiff(way*1.5708,t));if(had.has('c'+way)||had.has('x'+way)&&(had.size>3||off>.45)||o.d>18&&off>.45)continue;
    let wet=0,first=null,last=0;const n=Math.ceil(o.d/.7),dx=o.x-p.x,dz=o.z-p.z;
    for(let i=1;i<n;i++)if(road(p.x+dx*i/n,p.z+dz*i/n)){wet+=o.d/n;first??=i/n;last=i/n}
    const cross=wet>1.6;
    // Straight over or square to the way they come, never through the middle of the junction.
    if(cross?had.has('x'+way)||off>.45||(last-first)*o.d>wet*1.7:o.d>18)continue;
-   let bad=false;if(o.d>5)for(let i=2;i<n;i+=4)if(Rebuild.indoors(p.x+dx*i/n,p.z+dz*i/n,p.y)){bad=true;break}
-   if(bad)continue;had.add((cross?'x':'c')+way);out.push(Object.assign(o,{cross,turn:Math.abs(t),first:(first||0)*o.d,last:last*o.d}))
+   if(cross&&!w.r.foot&&!o.w.r.foot&&!(meet??=corner(p.x,p.z,w.r.name)))continue;
+   let bad=false;if(o.d>5)for(let i=2;i<n;i+=4)if(indoors(p.x+dx*i/n,p.z+dz*i/n,p.y)){bad=true;break}
+   if(bad)continue;had.add((cross?'x':'c')+way);out.push(Object.assign(o,{cross,px:p.x,pz:p.z,turn:Math.abs(t),first:(first||0)*o.d,last:last*o.d}))
   }
   return w.links[e]=out
  }
@@ -162,5 +193,5 @@ const Walkways=(()=>{
   if(B!==A&&from[B]<0)return null;const way=[];for(let i=B;i>=0;i=from[i])way.unshift(L.p[i]);
   return way.map((p,i)=>{const q=way[Math.min(i+1,way.length-1)],o=way[Math.max(0,i-1)],dx=q.x-o.x,dz=q.z-o.z,l=Math.hypot(dx,dz)||1,k=clamp((p.r.kerb||4)-3.6,0,1.9);return {x:p.x-dz/l*k,z:p.z+dx/l*k}})
  }
- return {near,sides,spot,links,road,go,clear,traffic,moving,net,route,on,rows,get lanes(){return lanes}}
+ return {near,sides,build,spot,where,links,road,go,clear,traffic,moving,net,route,on,rows,get lanes(){return lanes}}
 })();
