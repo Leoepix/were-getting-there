@@ -357,6 +357,8 @@ const Traffic=(()=>{
   if(typeof Police!=='undefined'&&typeof Crowd!=='undefined'){if(!Police.n)Police.crime(1,'Car taken from its driver')};return v
  }
  /* ---- every frame ---- */
+ /* still: the night everything stops (story8.js). Cars are there and stand where they are. */
+ let still=false;
  function update(dt,view){
   if(!on||!W.scene)return;if(!tried)load().catch(e=>console.warn('Traffic off:',e.message));if(!ready||!CarModels.ready||!StreetPlace.nodes||Rebuild.loading)return;
   if(!root){root=new T.Group();root.name='Traffic';W.scene.add(root);kinds()}
@@ -367,7 +369,7 @@ const Traffic=(()=>{
   if(a.length<n)for(let i=start?n*3:4;i--&&a.length<n;)birth(start,view);else if(a.length>n+6){const c=a.findLast(c=>Math.hypot(c.x-view.x,c.z-view.z)>150&&!inView(c.x,c.z,8));if(c)drop(c)}
   gather();nodes.clear();for(const c of a){const k=c.e?c.e.b:c.p.node,q=nodes.get(k);q?q.push(c):nodes.set(k,[c])}
   for(const c of [...a]){
-   const d=Math.hypot(c.x-view.x,c.z-view.z);drive(c,dt);if(!c.dead)pose(c,dt);
+   const d=Math.hypot(c.x-view.x,c.z-view.z);if(!still)drive(c,dt);if(!c.dead)pose(c,still?1e-5:dt);
    if(d>GONE||c.dead&&(d>70||!inView(c.x,c.z,4))||c.stuck>40&&(d>90||!inView(c.x,c.z,6))||c.free&&d>60&&!inView(c.x,c.z,8)){drop(c);continue}if(c.dead){c.v=0;c.s=c.p.L}
    if(d<42&&!Rebuild.flight){solid(c,true);touch(c,dt)}else if(c.box)solid(c,false)
   }
@@ -380,5 +382,5 @@ const Traffic=(()=>{
  /* For the jobs (city-jobs.js): the streets with a lane within r metres, and where one can drive on to from the end of one. */
  function near(x,z,r){const s=new Set();if(ready)for(let i=x-r;i<x+r+128;i+=128)for(let j=z-r;j<z+r+128;j+=128)for(const e of cells.get(cell(Math.min(i,x+r),Math.min(j,z+r)))||[])s.add(e);return [...s]}
  const onward=e=>(out.get(e.b)||[]).filter(i=>(D.id[i]>>1)!==e.id>>1).map(edge);
- return {near,onward,a,shut,update,clear,remove:drop,nearest,take,loosen,part,edge,rule,at,density,HOURS,get want(){return want},get ready(){return ready},get slots(){return slots},get amount(){return amount},set amount(v){amount=v;if(!v)clear();else fill=0}}
+ return {near,onward,a,shut,update,clear,remove:drop,nearest,take,loosen,part,edge,rule,at,density,HOURS,get want(){return want},get ready(){return ready},set still(v){still=!!v},get slots(){return slots},get amount(){return amount},set amount(v){amount=v;if(!v)clear();else fill=0}}
 })();

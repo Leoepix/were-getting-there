@@ -96,7 +96,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 
 | Kind | In the original | Works in the 1:1 build |
 | --- | --- | --- |
-| Story bosses and dungeon floors | 5 line bosses, 6 lieutenants, 7 floors, 4 Gridlock fights | 11 bosses |
+| Story bosses and dungeon floors | 5 line bosses, 6 lieutenants, 7 floors, 4 Gridlock fights | All of them |
 | Stamp minigames | 30 | 30 |
 | Friend quests | 12 | 12. Keepsakes are still missing |
 | Musician missions and side stories | 7 | 0 |
@@ -114,8 +114,8 @@ The story runs in four acts, told by Dot over the radio and pushed forward by st
 
 #### Opening
 
-- [ ] Opening film: 45 seconds, ending with Dolores and the passport
-- [ ] First stop: the tutorial (walk, throw, stamp, ride), which can be skipped
+- [x] Opening film: 45 seconds, ending with Dolores and the passport
+- [x] First stop: the tutorial (walk, shoot, stamp, ride), which can be skipped
 
 #### Line bosses, fought on a moving train
 
@@ -140,23 +140,23 @@ XP level opens all eleven here, instead of the first game's stamp counts.
 
 Needs all 11 boss keys and all 12 friend quests.
 
-- [ ] Gridlock on the El: the first fight only cracks his shell
-- [ ] The Standstill: every person and car in the city freezes until the end
-- [ ] Level 1: Valet
-- [ ] Level 2: Impound
-- [ ] Level 3: Dead Letter Station
-- [ ] Level 4: The Waiting Room
-- [ ] Level 5: The Works
-- [ ] Level 6: Hall of Locks
-- [ ] Level 7: The Interchange
-- [ ] Final fight: The Driver, The Interchange, then Barnaby Gridley himself
-- [ ] The choice, the way back up and the parade
+- [x] Gridlock on the El: the first fight only cracks his shell
+- [x] The Standstill: every person and car in the city freezes until the end
+- [x] Level 1: Valet
+- [x] Level 2: Impound
+- [x] Level 3: Dead Letter Station
+- [x] Level 4: The Waiting Room
+- [x] Level 5: The Works
+- [x] Level 6: Hall of Locks
+- [x] Level 7: The Interchange
+- [x] Final fight: The Driver, The Interchange, then Barnaby Gridley himself
+- [x] The choice, the way back up and the parade
 - [ ] SEPTA+: after the story, build and run your own bus, trolley, rail, subway, skytrain and flying bullet lines, including one to a small Pittsburgh
 
 #### Story extras
 
-- [ ] Dot's and Gridlock's radio calls: 12 story beats, plus Gridlock's taunts now and then
-- [ ] Seven tapes found in the dungeon
+- [x] Dot's and Gridlock's radio calls: 12 story beats, plus Gridlock's taunts now and then. The call about his five banks waits for the heists
+- [x] Seven tapes found in the dungeon
 - [ ] The corkboard at home that fills with what you know
 
 ### The 30 stamps

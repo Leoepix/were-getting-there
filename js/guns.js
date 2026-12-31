@@ -90,7 +90,8 @@ const Guns=(()=>{
  /* One line through the world: how far, and whoever it met. */
  function trace(o,d,max,skip){
   let t=earth(o,d,max),what=t<max?'ground':null;const riding=Hero.riding();
-  if(riding){for(let u=.2;u<t;u+=.2)if(!Hero.free(o.x+d.x*u,o.y,o.z+d.z*u)){t=u;what='wall';break}}
+  if(riding&&Final.on){} // Gridlock rides along outside: out through the windows
+  else if(riding){for(let u=.2;u<t;u+=.2)if(!Hero.free(o.x+d.x*u,o.y,o.z+d.z*u)){t=u;what='wall';break}}
   else{const w=wall(o,d,t);if(w<t){t=w;what='wall'}}
   let who=null;for(const q of everyone())if(q.up&&!skip?.has(q))who=Hit.one(o,d,who?who.t:t,{kind:'mark',q,x:q.x,y:q.y,z:q.z,s:(q.duck>0?.72:1)*(q.sc||1)},who);
   return who?{t:who.t,what:'mark',q:who.q,part:who.part,m:who.m}:{t,what}

@@ -14,7 +14,7 @@
 const FriendKit=(()=>{
  const P=Game.P,S=()=>Game.save,dist=(x,z)=>Math.hypot(x-P.x,z-P.z),floor=()=>Hero.floor;
  const loaded=(x,z)=>Rebuild.tiles.has(tkey(Math.floor(x/128),Math.floor(z/128)));
- const onStreet=()=>/^(on foot|driving)$/.test(Rebuild.mode())&&!Hero.inside()&&!Hero.down&&!Rebuild.loading;
+ const onStreet=()=>/^(on foot|driving)$/.test(Rebuild.mode())&&!Hero.inside()&&!Hero.down&&!Rebuild.loading&&!Depths.on;
  const open=()=>!!document.querySelector('dialog[open],#wheel')||UI.fading;
  /* The floor near a height, or the plain ground. Null while the land is loading. */
  function ground(x,z,y){
