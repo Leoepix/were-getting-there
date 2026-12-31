@@ -121,5 +121,68 @@ const RADIO_CATALOG = [
     "url": "audio/radio/theo-dankoff.mp3",
     "sourceName": "Theo Dankoff.mp3",
     "sourceBytes": 3204657
+  },
+  {
+    "id": "bundle:were-getting-there",
+    "moment": "finale",
+    "title": "We're Getting There",
+    "station": "routes",
+    "url": "audio/radio/were-getting-there.mp3",
+    "sourceName": "We're Getting There.mp3",
+    "sourceBytes": 4195471
+  },
+  {
+    "id": "bundle:six-things",
+    "friend": "isaac",
+    "title": "Six Things",
+    "station": "local",
+    "url": "audio/radio/six-things.mp3",
+    "sourceName": "Six Things.mp3",
+    "sourceBytes": 3339823
+  },
+  {
+    "id": "bundle:valerie",
+    "friend": "dox",
+    "title": "Valerie",
+    "station": "local",
+    "url": "audio/radio/valerie.mp3",
+    "sourceName": "Valerie.mp3",
+    "sourceBytes": 3060031
+  },
+  {
+    "id": "bundle:eighty-eight",
+    "friend": "jameo",
+    "title": "Eighty-Eight",
+    "station": "local",
+    "url": "audio/radio/eighty-eight.mp3",
+    "sourceName": "Eighty-Eight.mp3",
+    "sourceBytes": 2691439
+  },
+  {
+    "id": "bundle:partners-cut",
+    "friend": "luca",
+    "title": "Partner's Cut",
+    "station": "local",
+    "url": "audio/radio/partners-cut.mp3",
+    "sourceName": "Partner's Cut.mp3",
+    "sourceBytes": 3441007
+  },
+  {
+    "id": "bundle:off-darby-road",
+    "friend": "james",
+    "title": "Off Darby Road",
+    "station": "local",
+    "url": "audio/radio/off-darby-road.mp3",
+    "sourceName": "Off Darby Road.mp3",
+    "sourceBytes": 3767503
+  },
+  {
+    "id": "bundle:thirty-one-words",
+    "friend": "charlie",
+    "title": "Thirty-One Words",
+    "station": "night",
+    "url": "audio/radio/thirty-one-words.mp3",
+    "sourceName": "Thirty-One Words.mp3",
+    "sourceBytes": 4858783
   }
 ];
