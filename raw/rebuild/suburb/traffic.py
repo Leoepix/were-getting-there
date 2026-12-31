@@ -6,7 +6,7 @@ Reads the finished pages back (land.py, map/highway, map/outer.bin), joins the
 streets and ribbons into one network, ties it to the city's streets and writes
 lanes in the form of map/traffic.bin (raw/rebuild/traffic.py). js/traffic.js
 adds them to the city's. Extra columns: `r` what rules the far end (0 nothing,
-1 stop, 2 all stop, 3 give way) and `cut`, the city's lanes that a street
+1 stop, 2 all stop, 3 give way, 4 signal) and `cut`, the city's lanes that a street
 outside runs into halfway, which are cut in two there. `tip`: how high a lane of the
 city ends where a highway outside takes over (the city's bridges have no heights). `high`: whole lanes that
 need heights, see bridges().
@@ -112,6 +112,38 @@ def osm():
   t=f['tags'];g=[q for q in f.get('geometry',[]) if q]
   if len(g)>1:G.append(sh.LineString([((q['lon']+75.1636)*EAST,(39.9524-q['lat'])*110990) for q in g]));n=t.get('lanes','').split(';')[0];A.append((int(n) if n.isdigit() else None,t.get('oneway')=='yes',t.get('name','')))
  return G,A,sh.STRtree(G)
+def lights(E,A,B,legs,pos,node,geo):
+ """The corners with a traffic light: node -> True if the record is real, False if guessed."""
+ S=json.load(open(root/'raw/rebuild/suburb/signals.json'));out={}
+ big=lambda t:min([E[x[0]][1] if not E[x[0]][3] else 1 for x in legs[t] if E[x[0]][3]!=2],default=9)
+ fit=[t for t,l in legs.items() if node[t]>=OUTER and len(l)>2 and sum(E[x[0]][3]!=1 for x in l)>1 and any(not E[x[0]][3] for x in l)]
+ tree=cKDTree(pos[fit]);ok=set(fit);miss=[];far=[]
+ for p in S:
+  # the biggest corner close to the record, then the other half of a divided street
+  c=[(math.dist(p,pos[fit[j]])+7*big(fit[j]),fit[j]) for j in tree.query_ball_point(p,32)]
+  if not c:miss.append(p);continue
+  t=min(c)[1];out[t]=True
+  for x in legs[t]:
+   i=x[0];o=B[i] if A[i]==t else A[i]
+   if o in ok and geo[i].length<32 and big(o)<=3 and any(E[y[0]][2] and E[y[0]][1]<4 for y in legs[o]):out[o]=True
+ # past the edge of the records: where two of the bigger roads meet, and nothing else that close is lit
+ have=[pos[t] for t in out]
+ for t in sorted(fit,key=big):
+  c=sorted(E[x[0]][1] for x in legs[t] if not E[x[0]][3])
+  if pos[t][0]>-18660 or len(c)<3 or c[2]>3 or len({E[x[0]][5] for x in legs[t]})<2:continue
+  if all(math.dist(pos[t],q)>90 for q in have):out[t]=False;have.append(pos[t])
+ say(len(S),'recorded signals,',len(miss),'with no corner of ours,',sum(out.values()),'corners lit,',len(out)-sum(out.values()),'more guessed in the far west');print('no corner:',[tuple(map(round,p)) for p in miss][:40]);return out
+def post(light,E,legs,pos,node,number):
+ """map/street/signals-outer.bin for js/street-place.js: names, and [node, x, z, [street, name, direction in degrees, 1 out + 2 in, size], ...]"""
+ names=[''];J=[]
+ for t in light:
+  row=[int(node[t]),*(round(float(v),1) for v in pos[t])]
+  for i,k,h,_,_ in legs[t]:
+   e=E[i];name=e[5] or ''
+   if name not in names:names.append(name)
+   row.append([number[i],names.index(name),round(math.degrees(h)),3 if not(e[2] or e[3]) else 2 if k else 1,{0:e[1],1:1,2:5,3:1}[e[3]]])
+  J.append(row)
+ c=zlib.compressobj(9,zlib.DEFLATED,-15);(root/'map/street/signals-outer.bin').write_bytes(c.compress(json.dumps(dict(names=names,at=J),separators=(',',':')).encode())+c.flush())
 def main():
  S,rib,first=pieces();T=unpack(root/'map/traffic.bin');C=flow(T);high=bridges(rib,T,C);say(len(high),'city streets on a highway deck',[tuple(map(int,h[1:4])) for h in high]);rib=rest(rib,first,T,C);H=chain(rib);say(len(S),'street pieces',len(rib),'ribbons in',len(H),'runs')
  # the city's own streets, whose nodes and lines the outer ones meet
@@ -142,6 +174,20 @@ def main():
    for j in(i,k):
     s=geo[j].project(sh.Point(x))
     if TIE<s<geo[j].length-TIE:cut[j].append(s)
+ # numbered roads and divided ones have heights and may pass over a street, so they are cut only where a signal is on record
+ S=cKDTree(np.array(json.load(open(root/'raw/rebuild/suburb/signals.json'))));flat=np.flatnonzero(kind==0);deck=np.flatnonzero((kind==3)|(kind==0)&np.array([not math.isnan(p[0][0,2]) for p in L]));DT=sh.STRtree(geo[deck]);isdeck=np.isin(np.arange(n),deck);met=0
+ I,K=DT.query(geo[np.r_[flat,deck[kind[deck]==3]]],predicate='dwithin',distance=TIE);I=np.r_[flat,deck[kind[deck]==3]][I];K=deck[K]
+ def up(i,s):q=L[i][0];return float(np.interp(s,np.r_[0,np.cumsum(np.hypot(*np.diff(q[:,:2],axis=0).T))],q[:,2]))
+ for i,k in zip(I,K):
+  if i==k or isdeck[i] and kind[i]==kind[k] and i>k:continue
+  x=sh.intersection(geo[i],geo[k]);x=[p for p in sh.get_coordinates(x)] or [sh.get_coordinates(p)[0] for p in (sh.get_point(geo[i],0),sh.get_point(geo[i],-1)) if geo[k].distance(p)<TIE]
+  for p in x:
+   if S.query(p)[0]>32:continue
+   p=sh.Point(p);a,b=geo[i].project(p),geo[k].project(p)
+   if isdeck[i] and abs(up(i,a)-up(k,b))>2:continue
+   for j,s in((i,a),(k,b)):
+    if TIE<s<geo[j].length-TIE:cut[j].append(s);met+=1
+ say(met,'more at signals on numbered roads')
  say(sum(map(len,cut.values())),'cuts')
  E=[]
  for i,p in enumerate(L):
@@ -232,6 +278,7 @@ def main():
   g=geo[i];d=min(12,g.length)
   for k,p,q in((0,0,d),(1,g.length,g.length-d)):
    a,b=sh.get_coordinates(sh.line_interpolate_point(g,[p,q]));t=[A,B][k][i];legs[t].append((i,k,math.atan2(b[1]-a[1],b[0]-a[0]),E[i][4]/2,E[i][1] if not E[i][3] else 9))
+ light=lights(E,A,B,legs,pos,node,geo)
  ang=lambda v:abs(math.atan2(math.sin(v),math.cos(v)));rule={};back={}
  for t,l in legs.items():
   street=[x for x in l if x[4]<9];best=None
@@ -243,11 +290,12 @@ def main():
   for x in l:
    i,k,h,_,c=x;o=[y for y in l if y is not x];big=E[i][3]
    r=0
-   if big==2 and any(E[y[0]][3] in(1,3) for y in o):r=3
+   if t in light:r=4
+   elif big==2 and any(E[y[0]][3] in(1,3) for y in o):r=3
    elif c==9 and street and len(l)>2 and big==2:r=1
    elif c<9 and len(street)>2:
     top=best and x in best[1:];side=[y for y in street if not best or y not in best[1:]]
-    # two busy streets, or a crossing of equals, stop all; there are no signals out here
+    # two busy streets, or a crossing of equals, stop all
     if best and side and (min(y[4] for y in side)<=3 and max(y[4] for y in best[1:])<4 and len(street)>3 and min(y[4] for y in side)<=min(y[4] for y in best[1:])+1):r=2
     elif len(street)>3 and all(y[4]==4 for y in street):r=2
     elif not top:r=1
@@ -256,7 +304,7 @@ def main():
    elif big:back[i,k]=6
    elif len(o)==1:back[i,k]=min(1+7*(math.pi-ang(o[0][2]-h)),8)
    else:back[i,k]=max([y[3]/max(.5,abs(math.sin(y[2]-h))) for y in o if abs(math.sin(y[2]-h))>.35] or [2])+1.2
- rows=[];junk=0
+ rows=[];junk=0;number={i:OUTER+n for n,i in enumerate(ids)};post(light,E,legs,pos,node,number)
  def off(q,o):
   d=np.diff(q[:,:2],axis=0);d/=np.maximum(1e-9,np.hypot(*d.T))[:,None];m=np.vstack([d[:1],d[:-1]+d[1:],d[-1:]]);m[1:-1]/=np.maximum(1,1+(d[:-1]*d[1:]).sum(1))[:,None];p=q.copy();p[:,0]-=m[:,1]*o;p[:,1]+=m[:,0]*o;return p
  def thin(p):
@@ -277,7 +325,7 @@ def main():
    if k:lw=(w-.84)/n;o=w/2-.42-lw/2
    elif oneway:lw=min(3.3,(w-1.2)/n);o=(n-1)/2*lw
    else:lw=2.9 if n>1 else 3;o=w/2-1.55 if n>1 else w/4
-   a,b=(A[i],B[i]) if not dir else (B[i],A[i]);e0,e1=((i,0),(i,1)) if not dir else ((i,1),(i,0));l=geo[i].length;r=rule[e1];s,t=back[e0],back[e1]+(3 if r in(1,2) else 0)
+   a,b=(A[i],B[i]) if not dir else (B[i],A[i]);e0,e1=((i,0),(i,1)) if not dir else ((i,1),(i,0));l=geo[i].length;r=rule[e1];s,t=back[e0],back[e1]+(3 if r in(1,2,4) else 0)
    rows.append(((OUTER+num)*2+dir,int(node[a]),int(node[b]),n,round(lw*100),[0,1,2,3][k],round(min(s,l*.45)*10),round(min(t,l*.45)*10),max(1,round(vol[i]/len(lanes[i])/50)),thin(off(p,o)),r))
  out={k:[] for k in('id','a','b','n','w','f','s','t','v','r','p','x','z','y')};last=[0,0,0]
  for r in rows:

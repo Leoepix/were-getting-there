@@ -24,7 +24,7 @@ Cars keep their distance, stop at the painted line, obey the signals of js/stree
 Run traffic.py again after streets, bridges or lane markings change, then raw/rebuild/suburb/traffic.py. The second one also has to run after map/suburb, map/highway or map/outer.bin change, because it reads the finished pages back.
 
 Past the city line:
-- There are no signals. Side streets stop, equal or busy crossings are all-way stops, ramps give way.
+- 1,494 corners have a signal where the records put one: PennDOT's list in Pennsylvania, OpenStreetMap in New Jersey (`raw/rebuild/suburb/signals.json`, metres; `map/street/signals-outer.bin` is what the game reads). West of x -18660 (Media, King of Prussia mall and beyond) no record was at hand, so 121 corners where two bigger roads meet are lit by guess. Elsewhere side streets stop, equal or busy crossings are all-way stops, ramps give way.
 - A street that reaches a city corner shares that corner and its signal. One that runs into the middle of a city street (City Avenue) cuts it in two there.
 - The Ben Franklin Bridge, the Betsy Ross Bridge and Woodhaven Road have no heights in map/traffic.bin; they get them from the file outside and from js/east.js. Before, cars there drove on the river bed or under the deck.
 
@@ -34,6 +34,7 @@ With `python3 play.py 8172` running:
 - `node raw/rig/traffic-play.cjs 8172`: taking a car, hitting one, police, the panel.
 
 ## Not done
+- 45 recorded signals past the line found no corner of ours within 32 m. Stop signs are obeyed there but not drawn.
 - Past the city line: service roads and parking lots have no traffic. About 2.5% of the lanes don't connect to the rest, and about 50 ramps stop short of their street, so cars vanish there once nobody looks. A 2.5 m height step on a Betsy Ross Bridge ramp at (7644,-3904), and Anderson Avenue in Ardmore still climbs the rail bank.
 - In heavy traffic some cars still brush each other in a crossing: about 18 pairs in 40 seconds among 220 cars at City Hall at 5:30 PM.
 - Some turns and lanes cut over a curb, for example by City Hall at (79,-1), and there are small steps in height on an I-95 ramp at (2063,-153) and larger ones (2.8 m) at (-1015,-783).

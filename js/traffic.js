@@ -107,7 +107,7 @@ const Traffic=(()=>{
   let r=p.hits.get(q);if(r!==undefined)return r;r=false;const A={},B={};for(let s=0;s<=p.L&&!r;s+=1.3){at(p,s,A);for(let t=0;t<=q.L;t+=1.3){at(q,t,B);if((A.x-B.x)**2+(A.z-B.z)**2<4.6){r=true;break}}}p.hits.set(q,r);q.hits.set(p,r);return r
  }
  /* What rules the far end of a street: a signal, a stop sign, all stop, giving way, or nothing. */
- let ruled=null;const OUTER=1e5,RULES=[null,{k:'stop'},{k:'all'},{k:'yield'}];
+ let ruled=null;const OUTER=1e5,RULES=[null,{k:'stop'},{k:'all'},{k:'yield'},null];
  function rule(e){
   const N=typeof StreetPlace!=='undefined'&&StreetPlace.nodes;if(!N)return null;if(ruled!==N){ruled=N;for(const q of edges)if(q)q.rule=undefined}
   if(e.rule!==undefined)return e.rule;const o=N.get(e.b),leg=o?.legs.find(l=>l.id===e.id>>1);let r=null;
