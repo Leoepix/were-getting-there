@@ -3,7 +3,7 @@
    side, and carries the player. */
 const Trains=(()=>{
  const T=T3,P=Game.P;
- const FAST=new URLSearchParams(location.search).get('trains')==='fast';
+ const FAST=new URLSearchParams(location.search).get('trains')==='fast',NOEXPRESS=/[?&]noexpress/.test(location.search);
  let plans=[],clock=0,ready=false,root,now=[],ride=null,under=false;
  const sets=new Map(),angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
  async function load(){
@@ -15,14 +15,17 @@ const Trains=(()=>{
    q.phase=fast?t[0]:p;q.fast=fast?{every:quick.every,period:quick.period,on:t[2],ends:RailPlan.pieces(q)}:null;q.trains=Math.max(1,Math.round(q.cycle/q.head));q.step=q.cycle/q.trains;
    q.first=q.stops[0].name===sv.to[0];q.spec=RailCars.SPEC[q.art];
    q.kinds=q.runs.map(r=>new Int8Array(Math.ceil(r.L/8)+2).fill(-1));q.tops=q.runs.map(r=>q.mode==='T'?new Float32Array(Math.ceil(r.L/6)+2).fill(NaN):null);
-   q.stops.forEach((s,i)=>{const n=q.stops[(i+1)%q.stops.length];s.k=i;s.next=n;s.final=(!n||n.run!==s.run||i===q.stops.length-1)&&(q.two?sv.ends[s.run]:sv.ends[0])==='off'});
+   const link=q=>q.stops.forEach((s,i)=>{let j=(i+1)%q.stops.length;while(q.stops[j].pass)j=(j+1)%q.stops.length;const n=q.stops[j];s.k=i;s.next=n;s.final=(!n||n.run!==s.run||i===q.stops.length-1)&&(q.two?sv.ends[s.run]:sv.ends[0])==='off'});link(q);
+   // Of every four trains one is an express outbound and one inbound, where raw/live/expresses.cjs found room for them.
+   const X=!fast&&!NOEXPRESS&&typeof Live==='object'&&Live.want&&Rails.data.phases&&typeof EXPRESS_CITY==='object'&&EXPRESS_CITY[sv.id];
+   if(X){const v=[X.out,X.in].map(k=>{const x=k&&RailPlan.express(q,sv,[far,near,mid],k);if(!x||Math.abs(x.cycle-q.cycle)>.5)return null;link(x);x.id=q.id;x.base=q;return x});q.express=new Map();for(let k=0;k<q.trains;k++){const x=v[k%4===1?0:k%4===3?1:2];if(x)q.express.set(k,x)}}
    return q
   });
   clock=Date.now()/1000%86400;ready=true
  }
  // Every train of a line that is on the map now, as [name, where].
  function* running(q){
-  if(!q.fast){for(let k=0;k<q.trains;k++){const o=RailPlan.state(q,clock-q.phase-k*q.step);if(o)yield[k,o]}return}
+  if(!q.fast){for(let k=0;k<q.trains;k++){const x=RailPlan.of(q,k),o=RailPlan.state(x,clock-RailPlan.left(q,k));if(o){if(x!==q)o.x=x;yield[k,o]}}return}
   // The test timetable: each departure runs once, on the pieces of its trip where the track is free.
   const {every,period,on,ends}=q.fast;
   for(let j=0;j<on.length;j++){
@@ -146,7 +149,7 @@ const Trains=(()=>{
    const id=q.id+':'+k,at=poses(q,o);if(ownCars&&!(own.q===q&&own.k===k)&&!mine&&meets(id,q,at))continue;
    const c=consist(q,k);seen.add(id);c.grp.visible=true;c.used=clock;
    const p={q,k,o,cars:[],sx:0,to:toward(q,o)};now.push(p);p.sx=o.stop?(o.stop.side||1):0;
-   board(c,q,(q.mode==='R'?'':q.art==='P'?'':q.id+' ')+tidy(p.to));
+   board(c,q,(o.x?'Express ':'')+(q.mode==='R'?'':q.art==='P'?'':q.id+' ')+tidy(p.to));
    const e=o.open*o.open*(3-2*o.open);
    c.cars.forEach((v,i)=>{
     const w=at[i];p.cars.push(w);v.car.position.set(w.x,w.y,w.z);v.car.rotation.set(w.pitch,w.yaw,0);
@@ -223,8 +226,8 @@ const Trains=(()=>{
  function inform(){
   if(clock<tick)return;tick=clock+.25;let t=null;
   if(ride){
-   const q=ride.q,o=ride.o;const to='To '+tidy(toward(q,o)),nx=o.stop?(o.stop.final?null:o.stop.next):q.stops.find(s=>s.run===o.r&&s.s>o.s-1)||q.stops[0];
-   t={tag:label(q),tone:COLOR[q.art],title:o.stop?tidy(o.stop.name):nx?'Next stop '+tidy(nx.name):'Last stop',sub:to+(o.stop?nx?', next '+tidy(nx.name):', last stop':'')}
+   const q=ride.q,o=ride.o;const to='To '+tidy(toward(q,o)),nx=o.stop?(o.stop.final?null:o.stop.next):(o.x||q).stops.find(s=>!s.pass&&s.run===o.r&&s.s>o.s-1)||q.stops[0];
+   t={tag:label(q)+(o.x?' Express':''),tone:COLOR[q.art],title:o.stop?tidy(o.stop.name):nx?'Next stop '+tidy(nx.name):'Last stop',sub:to+(o.stop?nx?', next '+tidy(nx.name):', last stop':'')}
   }else if(Stations.on&&!Stations.on.extra){
    const st=Stations.on,l=arrivals(st.id);t={title:st.n,rows:l.slice(0,4).map(a=>({tag:label(a.q),tone:COLOR[a.q.art],to:tidy(a.to),say:a.say}))}
   }
@@ -236,7 +239,7 @@ const Trains=(()=>{
   for(const q of plans)for(const s of q.stops)if(s.id===id&&!(s.final)){
    let best=Infinity,here=false;
    if(q.fast){const {every,period,on}=q.fast;for(let j=0;j<on.length;j++)if(on[j][s.k]==='1'&&on[j][s.k+1]==='1'){let d=(((s.t+q.phase+j*every-clock)%period)+period)%period;if(d>period-s.dt+3)here=true;best=Math.min(best,d)}if(!here&&best===Infinity)continue}
-   else for(let k=0;k<q.trains;k++){const t=(((clock-q.phase-k*q.step)%q.cycle)+q.cycle)%q.cycle;let d=s.t-t;if(d<-s.dt+3)d+=q.cycle;if(d<=0)here=true;best=Math.min(best,d)}
+   else for(let k=0;k<q.trains;k++){const v=RailPlan.of(q,k).stops[s.k];if(v.pass)continue;const t=(((clock-RailPlan.left(q,k))%q.cycle)+q.cycle)%q.cycle;let d=v.t-t;if(d<-s.dt+3)d+=q.cycle;if(d<=0)here=true;best=Math.min(best,d)}
    out.push({q,d:best,to:toward(q,{r:s.run,s:s.s+1}),say:here||best<=0?'boarding':best<60?'under 1 min':Math.round(best/60)+' min'})
   }
   return out.sort((a,b)=>a.d-b.d)
@@ -247,9 +250,9 @@ const Trains=(()=>{
   if(ride){const id=o=>o?.stop&&o.r+'/'+o.stop.k,was=id(at(ride.q,ride.k)),from=clock;try{for(let t=1;t<1200;t++){clock=from+t;const o=at(ride.q,ride.k);if(!o)return null;if(o.stop&&id(o)!==was)return t}}finally{clock=from}return null}
   const l=Stations.on&&!Stations.on.extra?arrivals(Stations.on.id):[];return l.length?Math.max(0,l[0].d):null
  }
- function pick(id){
+ function pick(id,k){
   // The fastest one is well away from both of its stops.
-  const q=plans.find(q=>q.id===id),all_=q?[...all(q)].filter(([,o])=>!o.stop&&!o.last).sort((a,b)=>b[1].v-a[1].v):[],v=all_.find(([,o])=>kind(q,o.r,o.s)!==DARK)||all_[0];
+  const q=plans.find(q=>q.id===id),all_=q?[...all(q)].filter(([i,o])=>k===undefined?!o.stop&&!o.last:i===k).sort((a,b)=>b[1].v-a[1].v):[],v=all_.find(([,o])=>kind(q,o.r,o.s)!==DARK)||all_[0];
   return v?{k:v[0],...pose(q,v[1],q.cars>>1)}:null
  }
  function aboard(id,k){
@@ -262,5 +265,5 @@ const Trains=(()=>{
  /** The way ahead of the train the player is on: how fast it goes, and the place m metres in front of its nose. */
  function way(){if(!ride)return null;const q=ride.q,o=ride.o,r=q.runs[o.r];return {v:o.v||0,at:m=>{let s=o.s+q.half+m;if(s>r.L){if(!q.ring)return null;s-=r.L}return RailPlan.at(r,s,[0,0,0])}}}
  function reset(){ride=null;now=[];blown.clear()}
- return {wheel,name:q=>tidy(q.name),way,remove,due,pick,aboard,load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
+ return {where:all,wheel,name:q=>tidy(q.name),way,remove,due,pick,aboard,load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
 })();

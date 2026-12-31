@@ -219,11 +219,12 @@ const CROWD = { cc: 18, campus: 13, old: 11, fish: 9, south: 9, yunk: 7, west: 6
 const Peds = { v: 12, k: 62, span: 1, close: 24, a: [], m: [], say: 0, want: 0, t: 0 };
 function initPeds() {
   if (Live.want) { Peds.k = Live.POOL; Peds.span = Live.SPAN; } // longer streets, more people
-  MAT.ped = limbMat(); const g1 = new Set(); for (let i = 0; i < Peds.v; i++) { const w = whois({ seed: i * 37 + 11, body: ['m','f','h','f','m','f','m','f','h','f','m','m'][i], skin: SKIN[i * 5 % 7] });
+  MAT.ped = limbMat(); const g1 = new Set(); for (let i = 0; i < Peds.v; i++) { const w = whois({ seed: i * 37 + 11, body: ['m','f','h','f','m','f','m','f','h','f','m','m'][i], skin: SKIN[i * 5 % 7], girth: [0, .5, 0, .8, .3, 0, 1, 0, .2, .6, 0, .7][i], pear: [0, .5, 0, 1, 0, 0, 0, 0, .5, .5, 0, .5][i] });
     w.top=['beanie','bun','capb','braids','fro','bob','crop','pony','side','long','short','beanie'][i];
     w.x=w.x.filter(k=>k!=='hood' && k!=='glasses');
     if(i%3===1) w.x.push('glasses');
-    const L = (Peds.w = Peds.w || [], Peds.w[i] = w, 0) || [0, 1].map(l => { const g = fuse(personParts(w, l), { limb: 1, shared: false }), ph = new T3.InstancedBufferAttribute(new Float32Array(Peds.k * 3), 3); g.setAttribute('aPh', ph); const m = poolMesh(g, MAT.walk, Peds.k); m.castShadow = !l; m.userData.ph = ph; m.userData.full = new Float32Array(Peds.k * 3); for (let k = 0; k < Peds.k; k++) m.setMatrixAt(k, NOCAR); W.city.add(m); return m; }); Peds.m.push(L); for (let k = 0; k < Peds.k; k++) Peds.a.push({ L, k, v: i, x: 1e6, z: 0, r: null, sc: w.h * rnd(.97, 1.03), f: 0, ph: rnd(0, 6) }); } Peds.a = shuffle(Peds.a);
+    if(i===7) w.x.push('pin');
+    const L = (Peds.w = Peds.w || [], Peds.w[i] = w, 0) || [0, 1].map(l => { const g = fuse(personParts(w, l), { limb: 1, shared: false }), ph = new T3.InstancedBufferAttribute(new Float32Array(Peds.k * 3), 3); g.setAttribute('aPh', ph); const m = poolMesh(g, MAT.walk, Peds.k); m.castShadow = !l; m.userData.ph = ph; m.userData.full = new Float32Array(Peds.k * 3); for (let k = 0; k < Peds.k; k++) m.setMatrixAt(k, NOCAR); W.city.add(m); return m; }); Peds.m.push(L); for (let k = 0; k < Peds.k; k++) Peds.a.push({ L, k, v: i, wide: Build.hand(w), x: 1e6, z: 0, r: null, sc: w.h * rnd(.97, 1.03), f: 0, ph: rnd(0, 6) }); } Peds.a = shuffle(Peds.a);
 }
 const YO = ['Yo!', 'Ay, watch it!', 'I’m WALKIN’ here!', 'Yo, my hoagie!', 'What’s ya problem?', 'Real nice.', 'Go Birds!', 'You good?', 'Jawn almost hit me!'];
 /* the number wanted right here, right now */

@@ -1,0 +1,35 @@
+/* Jawn Snapper, the photo app on the in-game phone */
+#handset.snap { background:linear-gradient(165deg,#5b2a86,#2b1c52 45%,#171433) }
+#handset.snap .logo { font:800 21px/1 var(--d); color:#ffe45c }
+#handset.snap .tabs { display:flex; gap:2px; margin:14px 0 6px; border-bottom:1px solid #ffffff26 }
+#handset.snap .tabs button { flex:1 1 auto; min-height:38px; padding:6px 3px; border-radius:0; background:none; color:#d6cdea; font:600 14px var(--b); border-bottom:3px solid transparent }
+#handset.snap .tabs button[aria-pressed=true] { color:#ffe45c; border-color:#ffe45c }
+#handset.snap section { text-align:left }
+#handset.snap h3 { margin:14px 0 8px; font:800 22px/1.15 var(--d); color:#fff }
+#handset.snap p { margin:0 0 10px; font-size:15px; line-height:1.38; color:#efeaf8; overflow-wrap:anywhere }
+#handset.snap small { font:500 13px/1.3 var(--b); color:#c9bfe0 }
+#handset.snap .by { display:flex; align-items:center; gap:10px; flex:1; min-width:0; min-height:44px; padding:4px 0; background:none; text-align:left; font:600 15px/1.2 var(--b) }
+#handset.snap .by span { min-width:0 }
+#handset.snap .by b,#handset.snap .by small { display:block; overflow:hidden; text-overflow:ellipsis }
+#handset.snap .face { flex:none; width:36px; height:36px; display:grid; place-items:center; border-radius:50%; background:var(--c); color:#fff; font:800 19px/1 var(--d); text-shadow:0 1px 2px #0008 }
+#handset.snap .post { margin:0 0 14px; padding:6px 12px 12px; border-radius:16px; background:#ffffff12 }
+#handset.snap .post>img { display:block; width:100%; border-radius:10px; margin:6px 0 9px }
+#handset.snap [data-like],#handset.snap .follow,#handset.snap .go { min-height:38px; padding:7px 14px; border-radius:19px; background:#ffffff1c; font:600 14px/1.2 var(--b) }
+#handset.snap [data-like][aria-pressed=true],#handset.snap .hearts { color:#ff9ac0 }
+#handset.snap .go,#handset.snap .follow { flex:none; background:#ffe45c; color:#2b1c52 }
+#handset.snap .follow[aria-pressed=true] { background:#ffffff1c; color:#fff }
+#handset.snap .re { margin:9px 0 0; padding-top:9px; border-top:1px solid #ffffff1f }
+#handset.snap .row1 { display:flex; align-items:center; gap:8px; padding:5px 0; border-bottom:1px solid #ffffff1a }
+#handset.snap .top { margin:12px 0; text-align:center }
+#handset.snap .top .face { margin:auto; width:64px; height:64px; font-size:34px }
+#handset.snap .top p { margin-top:8px }
+#handset.snap .stories { display:flex; gap:12px; overflow-x:auto; padding:8px 2px 12px }
+#handset.snap .stories button { flex:none; display:grid; justify-items:center; gap:5px; min-height:0; padding:0; background:none }
+#handset.snap .stories .face { width:50px; height:50px; font-size:25px; outline:3px solid #ffe45c; outline-offset:2px; margin:5px }
+#handset.snap .stories .old .face { outline-color:#ffffff40 }
+#handset.snap .bars { display:flex; gap:5px; margin:14px 0 10px }
+#handset.snap .bars i { flex:1; height:4px; border-radius:2px; background:#ffffff33 }
+#handset.snap .bars .on { background:#ffe45c }
+#handset.snap .story { display:block; width:100%; padding:0; overflow:hidden; border-radius:16px; background:#ffffff12 }
+#handset.snap .story img { display:block; width:100%; aspect-ratio:4/5; object-fit:cover }
+#handset.snap .story p { padding:14px; margin:0; font-size:17px }

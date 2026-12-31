@@ -47,7 +47,7 @@ Object.assign(LivePlaces, {
     }
   },
   /* only where nothing of the city stands already */
-  room(o, D) { const R = o.b[1][0], hit = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
+  fits(o, D) { const R = o.b[1][0], hit = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
     for (const b of D.b) { const r = b[1][0]; if (r.some(p => hit(R, ...p)) || [0, .25, .5, .75, 1].some(u => [0, .5, 1].some(w => hit(r, lerp(lerp(R[0][0], R[3][0], u), lerp(R[1][0], R[2][0], u), w), lerp(lerp(R[0][1], R[3][1], u), lerp(R[1][1], R[2][1], u), w))))) return false; } return true; },
   /* two lamps, a canopy and a sign that hangs over the pavement. The name on the wall is the city's own lettering */
   front(P) {
@@ -92,7 +92,7 @@ Object.assign(LivePlaces, {
   again(o, up) { const q = addCol(o.x, o.z, o.w, o.d, Math.atan2(o.s, o.c), o.tag); if (o.y0 > -1e8) { q.y0 = o.y0 + up; q.y1 = o.y1 + up; } return q; },
   walls(H, up) { for (const o of H.wall9 || []) this.again(o, up); H.wall9 = null; },
   /* the tile's buildings get the use, and so the look, of what moved in */
-  dress(D, i, j) { if (!this.on || !D.b) return; for (const o of this.own) if (Math.floor(o.x / 128) === i && Math.floor(o.z / 128) === j) { if (this.room(o, D)) { D.b.push(o.b); Survey.data.uses[o.b[3]] = o.u; } else o.no = 1; } for (const b of D.b) { const u = LIVE_SPOTS.host[b[3]]; if (u) Survey.data.uses[b[3]] = u; } },
+  dress(D, i, j) { if (!this.on || !D.b) return; for (const o of this.own) if (Math.floor(o.x / 128) === i && Math.floor(o.z / 128) === j) { if (this.fits(o, D)) { D.b.push(o.b); Survey.data.uses[o.b[3]] = o.u; } else o.no = 1; } for (const b of D.b) { const u = LIVE_SPOTS.host[b[3]]; if (u) Survey.data.uses[b[3]] = u; } },
   /* no trees on the open places: segments with a radius, for js/suburb-trees.js */
   clear(put) { if (this.on) for (const P of PLACES) if (P.baked && !this.hosted(P) && P.w) { const r = Math.min(P.w, P.d) / 2 + 1.4, k = Math.max(0, P.w / 2 - r + 1), a = L2W(P, -k, -P.d / 2), b = L2W(P, k, -P.d / 2); put(a.x, a.z, b.x, b.z, r); } },
   /* ---- going in ---- */
@@ -127,6 +127,7 @@ Object.assign(LivePlaces, {
     if (P.h?.mini && P.inside.mark) { const m = P.inside.mark; g.add('cyl24', m[0], .1, Math.min(m[1], 1), .8, .05, .8, '#ffd23f', { glow: 1.4 }); }
     for (const x of w > 9 ? [-w * .26, w * .26] : [0]) for (const z of [-1.4, -d + 2]) R.light(x, 3, z, 26, '#ffe6c4');
     const used = []; P.npcs.forEach((n, i) => { let b = [0, -1.4]; for (const q of [[-hw + 1.4, -1.5], [hw - 1.2, -3.2], [-hw + 3.4, -2], [0, -1.7], [1.5, -2.6]]) if (Math.abs(q[0] - dx) > .9 && !used.includes(q) && !(P.oldCols || []).some(c => Math.abs(q[0] - c[0]) < c[2] + .3 && Math.abs(q[1] - c[1]) < c[3] + .3)) { b = q; used.push(q); break; } R.G.add(n.m); n.m.position.set(b[0], .05, b[1]); });
+    P.staffed?.(R);
   },
   /* put the place back on its street. Inn.clear calls this before it throws the room away */
   back() {

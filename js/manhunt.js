@@ -1,6 +1,6 @@
 /* manhunt.js (after heavy.js): how a chase begins, grows and ends. Much of it comes from js/police.js, the police of the plain 1:1 map.
    Tip: a crime nobody of the police saw has to be called in first; without a witness there is no heat.
-   Climb: the way to four and five stars. Swat: the armored trucks and their crews, from four stars. Hunt: noticing, the search area and roadblocks.
+   HeatClimb: the way to four and five stars. Swat: the armored trucks and their crews, from four stars. Hunt: noticing, the search area and roadblocks.
    Spy: the helicopter high up with a searchlight, which is all that comes at four stars. Run node --test raw/rig/manhunt.test.cjs. */
 'use strict';
 /* ---------- a call to 911 ---------- */
@@ -23,7 +23,7 @@ const Tip = {
   draw() { const e = Heat.el(), s = this.c ? `<b>911</b><span>Somebody is calling the police… ${Math.max(1, Math.ceil(this.c.t))}</span>` : ''; if (s === this.s) return; this.s = s; Heat.k = ''; if (!Heat.n) { e.style.display = s ? 'block' : 'none'; e.innerHTML = s; } }
 };
 /* ---------- how far it goes ---------- */
-const Climb = {
+const HeatClimb = {
   FOUR: 5, FIVE: 14, STAY: [0, 0, 0, 120, 210], /* officers down for the fourth and fifth star, or this long in their sight at three and at four, with some down */
   AIR: 40, SECOND: 60, ARMOR: 90, AGAIN: 120, /* seconds at four until the helicopter, at five until the second one, at five until the tank, and until the next tank */
   down: 0, seen: 0, at: 0,
@@ -110,9 +110,9 @@ const Spy = {
 {
   /* a call first, and no more than three stars from anything but officers down */
   const crime = Law.crime; Law.crime = function (n, why) { if (n && !Heat.n && outside() && sb().cops && !Combat.on && !(Miss.on && Miss.on.race) && !Tip.report(n, why)) { Tip.draw(); return; } return crime.call(this, n, why); };
-  const killed = Law.killed; Law.killed = function () { Climb.down++; if (!sb().cops) return; const to = Climb.top(); if (Heat.n < to) { this.ct = 1.2; Climb.raise(to, 'Officer down'); } else if (!Heat.n) killed.call(this); };
-  const add = Heat.add; Heat.add = function (k, why) { const dev = Climb.free || /Dev mode|You asked/.test(why || ''); if (!dev) k = Math.min(k, Math.max(0, Climb.top() - this.n)); if (k <= 0 && this.n) { this.t = 0; return; } const was = this.n; add.call(this, k, why); if (this.n !== was) Climb.at = Climb.seen = 0; Tip.c = null; };
-  const wipe = Heat.wipe; Heat.wipe = function () { wipe.call(this); Climb.reset(); Tip.c = null; Tip.draw(); };
+  const killed = Law.killed; Law.killed = function () { HeatClimb.down++; if (!sb().cops) return; const to = HeatClimb.top(); if (Heat.n < to) { this.ct = 1.2; HeatClimb.raise(to, 'Officer down'); } else if (!Heat.n) killed.call(this); };
+  const add = Heat.add; Heat.add = function (k, why) { const dev = HeatClimb.free || /Dev mode|You asked/.test(why || ''); if (!dev) k = Math.min(k, Math.max(0, HeatClimb.top() - this.n)); if (k <= 0 && this.n) { this.t = 0; return; } const was = this.n; add.call(this, k, why); if (this.n !== was) HeatClimb.at = HeatClimb.seen = 0; Tip.c = null; };
+  const wipe = Heat.wipe; Heat.wipe = function () { wipe.call(this); HeatClimb.reset(); Tip.c = null; Tip.draw(); };
   Heat.need = function () { return 10 + this.n * 5; };
   const draw = Heat.draw; Heat.draw = function () { draw.call(this); if (!this.n || !this.met || !(this.t > .4) || this.box > 0) return; const e = this.el().querySelector('span'), left = Math.max(0, Math.ceil(this.need() - this.t)); if (e) e.textContent = (Hunt.clean ? 'Clear of the search… ' : 'Searching this area… ') + left; };
   /* the clock runs twice as fast once you are out of the area they search */
@@ -127,7 +127,7 @@ const Spy = {
   const car = Hit.car; Hit.car = function (h, dmg, d) { return car.call(this, h, h.q.swat ? Swat.car(h.part, dmg, h.blast) / (h.part === 'body' ? .55 : .25) : dmg, d); };
   const hurt = Law.hurt; Law.hurt = function (o, dmg, d, part = 'chest', f = 4, remote = false) { return hurt.call(this, o, o.swat ? Swat.man(o, part, dmg, f >= 5) : dmg, d, part, f, remote); };
   /* the air: nothing for a while, then one with a light, and only at five the one with rifles as well */
-  Chopper.want = () => { if (Heat.n < 4 || !Heavy.ok()) return 0; return Climb.free9 ? (Heat.n > 4 ? 2 : 1) : Heat.n > 4 ? (Climb.at > Climb.SECOND ? 2 : 1) : Climb.at > Climb.AIR ? 1 : 0; };
+  Chopper.want = () => { if (Heat.n < 4 || !Heavy.ok()) return 0; return HeatClimb.free9 ? (Heat.n > 4 ? 2 : 1) : Heat.n > 4 ? (HeatClimb.at > HeatClimb.SECOND ? 2 : 1) : HeatClimb.at > HeatClimb.AIR ? 1 : 0; };
   Chopper.FIRST = 1; const up = Chopper.spawn; Chopper.spawn = function () {
     const was = this.a.length, spy = !this.a.some(h => h.spy && h.st === 'in'); if (spy && (this.rest || 0) > U.time.value) { this.t = 2; return null; } const toast = UI.toast; if (spy) UI.toast = (a, b, t) => toast.call(UI, 'Helicopter', 'Stay out of its light. A roof, a bridge or the El over your head hides you.', t);
     let h; try { h = up.call(this); } finally { UI.toast = toast; } if (!h) return h; if (spy) Spy.make(h); h.i = was; return h;
@@ -139,8 +139,8 @@ const Spy = {
   const fleet = Chopper.update; Chopper.update = function (dt, P) {
     fleet.call(this, dt, P); for (const h of [...this.a]) { if (h.st !== 'in' && h.lamp) Spy.dark(h); if (!h.off || h.st === 'down') continue; Spy.dark(h); h.los = false; h.st = 'home'; h.v = damp(h.v, 30, 1, dt); h.a = Math.atan2(h.x - P.x, h.z - P.z); h.y += 7 * dt; h.x += Math.sin(h.a) * h.v * dt; h.z += Math.cos(h.a) * h.v * dt; this.place(h); if (Math.hypot(h.x - P.x, h.z - P.z) > 300) this.rm(h); }
   };
-  const tank = Tank.spawn; Tank.spawn = function (P) { if (!Climb.free9 && (Climb.at < Climb.ARMOR || (this.rest || 0) > U.time.value)) return false; return tank.call(this, P); };
-  const gone = Tank.rm; Tank.rm = function () { if (this.e && (this.e.hp <= 0 || this.e.fuse > 0)) this.rest = U.time.value + Climb.AGAIN; gone.call(this); };
-  const step = Game.step; Game.step = function (dt) { step.call(this, dt); if (this.mode !== 'street' || UI.open || !(dt > 0)) return; Tip.tick(dt); Climb.tick(dt); if (Heat.n) Hunt.tick(dt, this.P); };
-  const sky = DevUI.sky; DevUI.sky = function () { const base = sky.call(this); if (!Dev.on) return base; const go = n => { sb().cops = 1; Climb.free9 = 1; Heat.add(Math.max(0, n - Heat.n), 'You asked for it'); }; return base + this.seg([this.b('SWAT now', () => { go(4); Heat.spawn(Game.P); }), this.b('Air and tank at once', () => go(5)), this.b('Wait for them as usual', () => { Climb.free9 = 0; }, !Climb.free9)]); };
+  const tank = Tank.spawn; Tank.spawn = function (P) { if (!HeatClimb.free9 && (HeatClimb.at < HeatClimb.ARMOR || (this.rest || 0) > U.time.value)) return false; return tank.call(this, P); };
+  const gone = Tank.rm; Tank.rm = function () { if (this.e && (this.e.hp <= 0 || this.e.fuse > 0)) this.rest = U.time.value + HeatClimb.AGAIN; gone.call(this); };
+  const step = Game.step; Game.step = function (dt) { step.call(this, dt); if (this.mode !== 'street' || UI.open || !(dt > 0)) return; Tip.tick(dt); HeatClimb.tick(dt); if (Heat.n) Hunt.tick(dt, this.P); };
+  const sky = DevUI.sky; DevUI.sky = function () { const base = sky.call(this); if (!Dev.on) return base; const go = n => { sb().cops = 1; HeatClimb.free9 = 1; Heat.add(Math.max(0, n - Heat.n), 'You asked for it'); }; return base + this.seg([this.b('SWAT now', () => { go(4); Heat.spawn(Game.P); }), this.b('Air and tank at once', () => go(5)), this.b('Wait for them as usual', () => { HeatClimb.free9 = 0; }, !HeatClimb.free9)]); };
 }

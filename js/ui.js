@@ -175,7 +175,7 @@ const UI = {
       const q = L.st[at.i + k * dir]; if (q) a.push(q);
     }
     const gt = Game.guide && Game.guide.off;
-    const html = `<span class="bul">${bul(L)}</span>` + a.map(q => { const h = !q.curb && HUBS.find(h => h.st === q), done = h && Game.save.stamps[h.id]; return `<span class="stp ${q === at ? 'at' : ''} ${h ? 'hub' : ''} ${done ? 'done' : ''} ${q === gt ? 'tgt' : ''} ${q.closed ? 'cl' : ''}"><i></i><em>${esc(q.name.replace('Transit Center', 'TC').replace('West Chester Pike', 'W Chester Pk'))}</em></span>`; }).join('');
+    const html = `<span class="bul">${bul(L)}</span>` + a.map(q => { const h = !q.curb && HUBS.find(h => h.st === q), done = h && Game.save.stamps[h.id]; return `<span class="stp ${q === at ? 'at' : ''} ${h ? 'hub' : ''} ${done ? 'done' : ''} ${q === gt ? 'tgt' : ''} ${q.closed || T && Game.passes(T, q) ? 'cl' : ''}"><i></i><em>${esc(q.name.replace('Transit Center', 'TC').replace('West Chester Pike', 'W Chester Pk'))}</em></span>`; }).join('');
     const key = L.color + L.ink + html;
     if (this._s === key) return;
     this._s = key;

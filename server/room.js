@@ -41,7 +41,7 @@ module.exports = function street(tell, broadcast, clock = Date) {
     q.lastPose = clock.now();
     q.ambient = !!m.ambient;
     q.open = m.open === true && point(...q.p);
-    if (int(m.look,0,5)) q.look = m.look;
+    if (int(m.look,0,7)) q.look = m.look;
     if (q.driver && (!q.open || q.k)) eject(q);
     const seats = q.open && q.k && int(m.seats,1,3) ? m.seats : 0;
     if (q.car && (q.car !== seats || q.model !== q.k)) empty(q);

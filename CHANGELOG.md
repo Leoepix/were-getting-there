@@ -4,6 +4,9 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Everything new from the main game is in the full-size city: the bakery and six clinics are rooms behind real doors, the climbing wall has its own lot in Delaware County, and the fortune teller, the eight neighbors, the Woods Party and Twenty-One Days stand at their real places.
+- Express trains run in the full-size city too, all day, on the Paoli, Wilmington, Norristown, Lansdale, Trenton and West Trenton lines. About one train in four passes the stops SEPTA's expresses pass. Signs and boards say so, and a platform warns you when one runs through.
+- Fixed: after a visit to a shop, some buildings nearby could stay missing. The eight neighbors no longer vanish when you continue a saved game.
 - The newest 1:1 build is in, and where it and the full game both had something, the 1:1 version now counts.
 - Real shops: walk through the door of named stores all over the full-size city into a room with shelves, a clerk and customers. Buy food to eat there or bag for later (Pause, Food in your bag), clothes, haircuts, and guns off the wall in gun shops.
 - Bosses open by your level instead of your stamps, from level 3 for the El to level 20 for Rush Hour. They have far more health, stand where the 1:1 map puts them, give 360 to 700 XP and come back a tenth weaker each time you lose.
@@ -46,12 +49,23 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 - Fixed: Ally Lotti's raid counted as a failure when you left with all four boxes. Juice WRLD no longer gets stuck behind buildings on the walk back.
 - Cars keep to the real curbs, drive the right way down one-way streets and obey the signals you see.
 
+- Dunk in the Big 5 Shootout at Cecil B. Moore: press Space or the DUNK button to drive in, then press again when the marker is in the gold. Two points, three for a perfect one.
+- Train your strength on the weight bench outside. From strength 7 of 10 a perfect dunk breaks the backboard for six points, at 10 every dunk does, and a new one comes down from the ceiling.
+- Express trains. Eight Regional Rail lines run them in the rush hours, on the real SEPTA timetable: the 5:08 PM to Thorndale goes nonstop from 30th Street to Wayne, and mornings run the other way. Platform boards show what comes next, a timetable hangs on the middle pillar, and an express runs straight through stations it skips, with a local behind it. The route guide tells you when an express passes your stop.
+- The Broad Street Express keeps its real hours, 5:47 to 10:30 AM and 1:32 to 6:51 PM. Outside them, take the local.
+- **mighty old x wise dox**, a fortune teller who knows all, turns up in 12 weird places: a dumpster in Chinatown, a lifeguard chair near Germantown and Erie, the air above Ridge Avenue and more. Leads on the phone has his latest riddle. He tells you true things about you and the street, pins what you're missing on the map, and sells fortunes that really happen. Talk, walk away, and he's somewhere else. Find him everywhere and he gives you his third eye.
+- You can get sick. 29 diseases, from a cold, mumps and flu to Lyme, rabies, cholera and Legionnaires', each caught its own way: people who cough near you, crowded trains, food, river water, ticks, mosquitoes, dirty cuts, indoor mist and one very wrong raccoon. A disease is quiet at first, then slows you down and costs Health. Most pass with rest. Dangerous ones put you in the hospital if nobody treats them.
+- Floods leave bad water. After a tsunami or hurricane, cholera goes around in the marked circle for ten minutes. Don't eat or drink there without purifying tablets, and give rehydration salts to people who have it.
+- Six walk-in clinics (✚ on the map) test you, write prescriptions, give ten vaccines and put you on a drip. Every pharmacy has a shelf for colds, bugs and first aid. Antibiotics do nothing for a virus.
+- The Health app on your phone (Y) shows what you have, what helps and how each disease spreads. Pause, Settings has **Catching diseases**: off, rarely, now and then or often. Nothing is caught by chance before your second stamp or during a mission.
 - Pause now puts **Natural disasters** and **Skip tutorial** at the top of Settings during First stop. Choose an event and press **Start disaster** to launch it without skipping the lesson.
 - Six natural disasters can strike during solo street exploration. Start a tornado, volcano, tsunami, earthquake, hurricane or hailstorm from Pause or Sandbox. Change how often they happen, follow warnings on the minimap and earn $30 for surviving each kind for the first time.
 - The streets follow the clock. How many people and cars are out at each hour comes from real counts: 1,010 places on foot and 446 streets in Philadelphia. Busiest around five in the afternoon, a second peak at lunch downtown, and nearly empty at three in the morning.
+- Cornhub, a food app on your phone. It shows the best-looking food around you, from every menu in the game, and puts the place on your map. Restaurants show off their dishes, and you can follow them. Six food creators post what they like; find them filming outside their favorite counters. Rate what you've eaten and people start to follow you. Pizza slices have cheese again instead of a black top.
 - Four stars bring helicopters. Two come at first and one more every 40 seconds, up to six. Each has three officers with rifles in one door and a marksman in the other; a red line shows where the marksman aims. You can shoot the crew or bring the helicopter down.
 - Five stars bring a tank. It shells you when it sees you, blows up whatever is in the way, police cars included, and drives over cars to reach you. Rockets and grenades hurt it, bullets hardly do.
 - From four stars on, one more police car comes every 20 seconds, up to twelve.
+- Jawn Snapper, a photo app on your phone. Ten made-up influencers post snaps and stories, from a pothole critic and a pigeon psychic to a night photographer and a mosaic maker. Find them around the city and they start commenting on your posts. Take pictures with **C** and post them: sights and new neighborhoods bring followers, and shops pay you as you get known.
 - Police cars run people over, you too. They crash into traffic and traffic crashes into them. A crew stuck in a jam for 10 to 30 seconds gets out and walks, whoever they are after.
 - Pickpockets are 30% faster. Hurt one and they drop the bag: pick it up to get your money back. They run on, and if you kill them you find $5 to $30 in other people's wallets.
 - Several attacks at once: police stay until the last attacker is dealt with, and there is no limit on how many officers are out of their cars. All police arrive 30% sooner, also when they are after you.
@@ -178,6 +192,7 @@ Dead Air, an optional side story in Chamounix Woods, West Fairmount Park. Two bo
 Last Load, a laundromat night shift across from Frankford Transit Center. Get three bags to the van before the Attendant gets you.
 
 A more realistic look everywhere: weathered walls, slab pavements, patched streets and worn paint, windows that mirror the block opposite, light rippling in the shallows, haze and shafts of sun, and land coloured from a real aerial photo.
+- **Bad Jawn Locater**, a dating app on your phone. Swipe left to pass and right to match, then meet at a real spot in the city and pick what to say. The right answers are in the profile. A good date can become a relationship: plan more dates, send flowers, go for walks, have or adopt kids whether or not you’re married, buy a ring on Jewelers’ Row and get married. Your family lives in your home and can come out with you.
 
 ## Version 8.5
 

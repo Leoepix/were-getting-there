@@ -15,3 +15,9 @@ Widths come from the curb lines in the map pages, directions from the City of Ph
 1. Open `/?logspots&nospots&start=love` and wait until it runs.
 2. Run `places.js` in the page, then `await BAKEPLACES(part, parts)`. One part of one gives the whole file as text.
 3. Save the text as `js/live-spots.js`. Look at the places afterwards; a few doors are set by hand in `LivePlaces.DOORS` (js/live-rooms.js).
+
+For places that are new, load `/?logspots&start=love` instead (without `nospots`) and run `await BAKEPLACES(0, 1, ['jawn', 'climb'])` with the names of their files. What is baked already stays; add the lines of `out` to `js/live-spots.js`.
+
+## Express trains
+
+`node raw/live/expresses.cjs` works out which express trains fit into the city's timetable and writes `js/express-city.js`. Check with `SUBURB=1 EXPRESS=1 node raw/rig/train-gap.cjs`.

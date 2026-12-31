@@ -1,0 +1,42 @@
+/* Cornhub, the food app on the in-game phone */
+#handset.corn { background:linear-gradient(170deg,#24512f,#16301f 55%,#101f17) }
+#handset.corn .logo { font:800 25px/1 var(--d); color:#fff }
+#handset.corn .logo span { color:#23391f; background:#ffd23f; border-radius:7px; padding:1px 6px 2px; margin-left:3px }
+#handset.corn .tabs { display:flex; gap:2px; margin:14px 0 6px; border-bottom:1px solid #ffffff26 }
+#handset.corn .tabs button { flex:1 1 auto; min-height:38px; padding:6px 3px; border-radius:0; background:none; color:#c9dccb; font:600 14px var(--b); border-bottom:3px solid transparent }
+#handset.corn .tabs button[aria-pressed=true] { color:#ffd23f; border-color:#ffd23f }
+#handset.corn section { text-align:left }
+#handset.corn h3 { margin:14px 0 8px; font:800 22px/1.15 var(--d); color:#fff }
+#handset.corn p { margin:0 0 10px; font-size:15px; line-height:1.38; color:#e6efe5; overflow-wrap:anywhere }
+#handset.corn small { font:500 13px/1.3 var(--b); color:#b9cdbb }
+#handset.corn .by { display:flex; align-items:center; gap:10px; flex:1; min-width:0; min-height:44px; padding:4px 0; background:none; text-align:left; font:600 15px/1.2 var(--b) }
+#handset.corn .by span { min-width:0 }
+#handset.corn .by b,#handset.corn .by small { display:block; overflow:hidden; text-overflow:ellipsis }
+#handset.corn .face { flex:none; width:36px; height:36px; display:grid; place-items:center; border-radius:50%; background:var(--c); color:#fff; font:800 19px/1 var(--d); text-shadow:0 1px 2px #0008 }
+#handset.corn .post { margin:0 0 14px; padding:6px 12px 12px; border-radius:16px; background:#ffffff12 }
+#handset.corn .post>img { display:block; width:100%; aspect-ratio:3/2; object-fit:cover; border-radius:10px; margin:4px 0 9px }
+#handset.corn .dish { display:flex; justify-content:space-between; gap:10px; font:700 18px/1.2 var(--d); margin-bottom:5px }
+#handset.corn em { font:800 18px/1.2 var(--d); color:#ffd23f }
+#handset.corn .act { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+#handset.corn .act button,#handset.corn .follow,#handset.corn .go { min-height:38px; padding:7px 12px; border-radius:19px; background:#ffffff1c; font:600 14px/1.2 var(--b) }
+#handset.corn .act button[aria-pressed=true] { color:#ffb3a3 }
+#handset.corn .looks { font:600 14px var(--b); color:#ffd23f }
+#handset.corn .act .go { margin-left:auto }
+#handset.corn .go,#handset.corn .act .go { background:#ffd23f; color:#1d2f1c }
+#handset.corn .follow { flex:none; background:#ffd23f; color:#1d2f1c }
+#handset.corn .follow[aria-pressed=true] { background:#ffffff1c; color:#fff }
+#handset.corn .row1 { display:flex; align-items:center; gap:8px; padding:5px 0; border-bottom:1px solid #ffffff1a }
+#handset.corn .top { margin:12px 0; text-align:center }
+#handset.corn .top .face { margin:auto; width:64px; height:64px; font-size:34px }
+#handset.corn .go+.post { margin-top:14px }
+#handset.corn .top p { margin-top:8px }
+#handset.corn .spin { width:240px; height:160px; margin:auto; border-radius:14px; background-size:2880px 160px; animation:cornspin 3s steps(12) infinite }
+@keyframes cornspin { to { background-position-x:-2880px } }
+@media (prefers-reduced-motion:reduce) { #handset.corn .spin { animation:none } }
+#handset.corn .plate { display:flex; align-items:center; gap:12px; padding:7px 0; border-bottom:1px solid #ffffff1a }
+#handset.corn .plate img { width:84px; border-radius:9px }
+#handset.corn .plate>span { flex:1; min-width:0 }
+#handset.corn .plate b,#handset.corn .plate small { display:block }
+#handset.corn .stars { display:flex; margin-left:-6px }
+#handset.corn .stars button { min-height:36px; padding:2px 6px; background:none; color:#ffd23f; font-size:22px; line-height:1 }
+#handset.corn .foot { display:block; margin-top:16px; text-align:center }

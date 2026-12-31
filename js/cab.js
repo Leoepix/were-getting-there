@@ -23,7 +23,7 @@ const Cab = {
     if (!more) { const cap = Math.sqrt(Math.max(0, 2 * 6 * bk * (d + 2.5))); if (T.v > cap) T.v = cap; } // buffers at the end of the line
     if (p > 0 && T.v < 1 && !this.hs) { this.hs = 1; Snd.play('horn'); } if (T.v > 6) this.hs = 0;
   },
-  skip(T) { let n = T.line.st[T.next.i + T.dir]; while (n && n.closed) n = T.line.st[n.i + T.dir]; if (!n) return false; T.next = n; T.ann = 0; ledText(T.car.parts, 'NEXT STOP: ' + n.name.toUpperCase()); UI.strip(); return true; },
+  skip(T) { let n = Game.nextStop(T, T.next.i); while (n && n.closed) n = T.line.st[n.i + T.dir]; if (!n) return false; T.next = n; T.ann = 0; ledText(T.car.parts, 'NEXT STOP: ' + n.name.toUpperCase()); UI.strip(); return true; },
   /* true once the train is standing at the platform */
   arrived(T, st, d) {
     if (d < -7 && this.skip(T)) { UI.toast('You ran through ' + st.name, pick(['“YO! That was my STOP!”', 'Forty people just got out their phones to complain.', '“Back door! BACK DOOR!”']), 3); Snd.play('bad'); this.str = 0; return false; }

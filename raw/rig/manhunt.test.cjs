@@ -18,11 +18,11 @@ test('no call once the witness is down',()=>{ const r=setup();r("Peds.a=[{r:1,x:
 test('police who are there need no call',()=>{ const r=setup();r("Heat.cops=[{x:9,z:0}];Law.crime(1,'Shots fired')");assert.equal(r('Heat.n'),1); });
 test('crimes alone stop at three stars, officers down open four and five',()=>{
   const r=setup();r("for(let i=0;i<9;i++)Heat.add(1,'x')");assert.equal(r('Heat.n'),3);r('for(let i=0;i<4;i++)Law.killed()');assert.equal(r('Heat.n'),3);r('Law.killed()');assert.equal(r('Heat.n'),4);
-  r('for(let i=0;i<8;i++)Law.killed()');assert.equal(r('Heat.n'),4);r('Law.killed()');assert.equal(r('Heat.n'),5);r('Heat.wipe()');assert.equal(r('Climb.down'),0);
+  r('for(let i=0;i<8;i++)Law.killed()');assert.equal(r('Heat.n'),4);r('Law.killed()');assert.equal(r('Heat.n'),5);r('Heat.wipe()');assert.equal(r('HeatClimb.down'),0);
 });
-test('a long fight in their sight also gets there, with officers down',()=>{ const r=setup();r("Heat.add(3,'x');for(let i=0;i<200;i++)Climb.tick(1)");assert.equal(r('Heat.n'),3);r('Climb.down=2;Climb.tick(1)');assert.equal(r('Heat.n'),4); });
+test('a long fight in their sight also gets there, with officers down',()=>{ const r=setup();r("Heat.add(3,'x');for(let i=0;i<200;i++)HeatClimb.tick(1)");assert.equal(r('Heat.n'),3);r('HeatClimb.down=2;HeatClimb.tick(1)');assert.equal(r('Heat.n'),4); });
 test('the air and the tank take their time',()=>{
-  const r=setup();r('Heat.n=4;Climb.at=5');assert.equal(r('Chopper.want()'),0);r('Climb.at=41');assert.equal(r('Chopper.want()'),1);r('Heat.n=5;Climb.at=5');assert.equal(r('Chopper.want()'),1);assert.equal(r('Tank.spawn({})'),false);r('Climb.at=95');assert.equal(r('Chopper.want()'),2);assert.equal(r('Tank.spawn({})'),true);
+  const r=setup();r('Heat.n=4;HeatClimb.at=5');assert.equal(r('Chopper.want()'),0);r('HeatClimb.at=41');assert.equal(r('Chopper.want()'),1);r('Heat.n=5;HeatClimb.at=5');assert.equal(r('Chopper.want()'),1);assert.equal(r('Tank.spawn({})'),false);r('HeatClimb.at=95');assert.equal(r('Chopper.want()'),2);assert.equal(r('Tank.spawn({})'),true);
 });
 test('trucks come from four stars, not before',()=>{ const r=setup();r('Heat.n=3;Heat.spawn({})');assert.equal(r('!!Heat.cops[0].swat'),false);r('Heat.n=4;Heat.spawn({})');assert.equal(r('Heat.cops[1].swat'),1);assert.equal(r('Heat.cops[1].hp'),620); });
 test('a truck and its crew take many more hits; explosives get through',()=>{

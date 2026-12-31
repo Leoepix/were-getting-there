@@ -7,16 +7,16 @@ const zlib = require('node:zlib');
 const T3 = require('../../lib/three.min.js');
 const script = file => fs.readFileSync(path.join(__dirname,'../../js',file+'.js'),'utf8');
 
-test('all six actual player outfits reach 1.8288 m in metric mode and retain seat anchors', async () => {
+test('all actual player outfits reach 1.8288 m in metric mode and retain seat anchors', async () => {
   const context = vm.createContext({
-    T3, MAT:{soft:new T3.MeshBasicMaterial()}, C:x=>new T3.Color(x),
+    THREE:T3, MAT:{soft:new T3.MeshBasicMaterial()},
     Game:{save:{}, P:{yaw:0}}, Drive:{}, UI:{}, SAVE0_EXTRA:{},
-    clamp:(v,min=0,max=1)=>Math.min(max,Math.max(min,v)),
     unpack:bin=>new Uint8Array(zlib.inflateRawSync(Buffer.from(bin,'base64'))),
+
     Image: class {set src(url){this.onload();}},
     CityScale:{metric:false,height:1.8288}
   });
-  for (const file of ['meshes','meshes6','meshes85','meshesYard','kit','player']) vm.runInContext(script(file),context);
+  for (const file of ['util','meshes','meshes6','meshes85','meshesYard','kit','builds','player']) vm.runInContext(script(file),context);
   await vm.runInContext('buildKit=()=>{};loadKit()',context);
   const {Me,JOINT,LOOKS}=vm.runInContext('({Me,JOINT,LOOKS})',context);
   for (let i=0;i<LOOKS.length;i++) {

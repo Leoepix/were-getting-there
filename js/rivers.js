@@ -74,7 +74,7 @@ PLACEHOOK.push(() => Fishing.init());
 INTER.push((add, a, m, P) => {
   if (m !== 'street' || Under() || Home.in || Combat.on || Game.veh) return; const F = Fishing.on;
   if (F) { a.length = 0; a.push(F.st === 'fight' ? [-90, 'Hold E to reel', () => {}] : [-90, F.st === 'bite' ? 'HOOK IT!' : 'Reel in', () => Fishing.hook()]); return; }
-  if (!Miss.on && !Heat.n && Fishing.ready(P)) { const s = Fishing.spot(P); a.push([3.2, s ? `Fish at ${s.n}` : `Fish the ${RIVERS[Fishing.river(P.x, P.z)].n}`, () => Fishing.start()]); }
+  if (!Miss.on && !Heat.n && Fishing.ready(P)) { const s = Fishing.spot(P), R = RIVERS[Fishing.river(P.x, P.z)]; /* ready() remembers for a moment, also across a jump to somewhere dry */ if (s || R) a.push([3.2, s ? `Fish at ${s.n}` : `Fish the ${R.n}`, () => Fishing.start()]); }
 });
 {
   const st = Game.street; Game.street = function (dt) { st.call(this, dt); if (Fishing.on && (this.mode !== 'street' || Under())) Fishing.stop(1); else if (this.mode === 'street') Fishing.update(dt, this.P); };

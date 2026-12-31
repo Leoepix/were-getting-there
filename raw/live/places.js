@@ -1,7 +1,8 @@
 /* raw/live/places.js: where the original game's places go in the 1:1 city. Run in the page of index.html?logspots&nospots (see raw/live/README.md);
    returns the text of js/live-spots.js. One part of n: BAKEPLACES(part, n). Nothing is drawn for it: the outlines, curbs and heights come from the map pages.
    A shop, bar, bank or home takes the best city building near its true address and stands at that building's own door. An open place gets a free lot. */
-BAKEPLACES = async (part = 0, parts = 1) => {
+BAKEPLACES = async (part = 0, parts = 1, only = null) => {
+  /* only: the files to find places for (['climb', 'jawn']). Load without &nospots then: what is baked already stays and counts as taken */
   const out = { at: {}, host: {} }, say = [], used = new Set(), S = Survey.data, taken = [];
   /* [key order inside its file]: what it is there. true address where the old one was only near it */
   const HUBKIND = { fishtown: ['bar', 'Arcade Bar'], pierogi: ['store', 'Port Richmond Pierogi House'], pretzel: ['store', 'The Pretzel Works'], erie: ['store', 'Germantown & Erie Steaks'], passyunk: ['store', 'Orange Neon Steaks'], pork: ['store', 'Snyder Ave Roast Pork'], ice: ['store', 'Oregon Ave Water Ice'], diner: ['store', 'The Silver Rail Diner'], zep: ['store', 'Main Street Zeps'],
@@ -21,12 +22,15 @@ BAKEPLACES = async (part = 0, parts = 1) => {
     if (e.by === 'banking') return ['store', 'Broad Street Exchange']; if (e.by === 'soundstage') return ['store', 'Heavy Rotation Studio'];
     if (e.by === 'stomach') return ['store', 'Keep It Movin’ Pharmacy'];
     if (e.by === 'streetlife') return e.d > 5 ? ['store', e.i ? 'Women’s Clinic' : 'Women’s Clinic'] : ['open'];
+    if (e.by === 'jawn') return ['store', 'Fine Lil Jawn’s']; if (e.by === 'diseases') return ['store', 'Walk-In Clinic'];
+    if (e.by === 'climb' || e.by === 'twentyone' || e.by === 'wise-dox') return ['open']; if (e.by === 'neighbors') return ['stand'];
     if (e.by === 'headliners') return e.w > 10 ? ['open'] : ['stand']; if (e.by === 'friends') return ['stand'];
     if (e.by === 'jobs85' || e.by === 'nightdump' || e.by === 'arms') return ['open'];
     return null; /* sights: the city has its own */
   };
+  if (only) for (const [x, z, , fid] of Object.values(LIVE_SPOTS.at).filter(Boolean)) { taken.push([x, z, fid ? 3 : 8]); if (fid !== undefined) used.add(fid); }
   /* two that were set down by hand */
-  LivePlaces.log.push({ k: 'hub:eastern', by: 'hand', tx: geoXZ(39.96835, -75.17265)[0], tz: geoXZ(39.96835, -75.17265)[1], K: ['front', ''] }, { k: 'six:lastload', by: 'hand', tx: 2208.89 * CityScale.factor, tz: -2339.16 * CityScale.factor, K: ['store', 'Last Load Laundromat'] }, { k: 'inn:wana', by: 'hand', tx: geoXZ(39.9517, -75.1618)[0], tz: geoXZ(39.9517, -75.1618)[1], K: ['front', 'The Wanamaker Building'] });
+  if (!only) LivePlaces.log.push({ k: 'hub:eastern', by: 'hand', tx: geoXZ(39.96835, -75.17265)[0], tz: geoXZ(39.96835, -75.17265)[1], K: ['front', ''] }, { k: 'six:lastload', by: 'hand', tx: 2208.89 * CityScale.factor, tz: -2339.16 * CityScale.factor, K: ['store', 'Last Load Laundromat'] }, { k: 'inn:wana', by: 'hand', tx: geoXZ(39.9517, -75.1618)[0], tz: geoXZ(39.9517, -75.1618)[1], K: ['front', 'The Wanamaker Building'] });
   const inside = (R, x, z) => { let h = false; for (let k = 0, m = R.length - 1; k < R.length; m = k++) { const [a, b] = R[k], [c, d] = R[m]; if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) h = !h; } return h; };
   const tilesNear = (x, z, r) => { const l = []; for (let i = Math.floor((x - r) / 128); i <= Math.floor((x + r) / 128); i++) for (let j = Math.floor((z - r) / 128); j <= Math.floor((z + r) / 128); j++) { const D = S.tiles[tkey(i, j)]; if (D) l.push([D, i, j]); } return l; };
   const box = R => { if (R.bx) return R.bx; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, z] of R) { a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); } return R.bx = [a, b, c, d]; };
@@ -77,7 +81,7 @@ BAKEPLACES = async (part = 0, parts = 1) => {
         const cst = far * .3 + (hi - lo) * 12; if (!best || cst < best.c) best = { c: cst, x: q.x, z: q.z, ry, far, hi: hi - lo }; } } }
     return best;
   };
-  const jobs = LivePlaces.log.map((e, i) => ({ e, i, K: e.K || kindOf(e) })).filter(j => j.K); let c = 0;
+  const jobs = LivePlaces.log.map((e, i) => ({ e, i, K: e.K || kindOf(e) })).filter(j => j.K && (!only || only.includes(j.e.by) && !LIVE_SPOTS.at[j.e.k])); let c = 0;
   for (const { e, K, i } of jobs) {
     if (Math.floor(i * parts / LivePlaces.log.length) !== part) continue; const [kind, name, la, lo] = K, T = la ? geoXZ(la, lo) : [e.tx, e.tz]; Geography.near(...T, false); await Geography.near(...T); const tag = e.by + ' ' + (name?.n || name || order[0] && e.k); c++;
     if (kind === 'steps') { out.at[e.k] = null; continue; }

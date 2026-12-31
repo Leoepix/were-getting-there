@@ -17,8 +17,8 @@ const RailPlan=(()=>{
   let i=find(p.S,s);while(i<p.n-2&&p.S[i+1]-p.S[i]<1e-6)i++;const f=(s-p.S[i])/Math.max(1e-6,p.S[i+1]-p.S[i]);
   o[0]=p.X[i]+(p.X[i+1]-p.X[i])*f;o[1]=p.Y[i]+(p.Y[i+1]-p.Y[i])*Math.min(1,Math.max(0,f));o[2]=p.Z[i]+(p.Z[i+1]-p.Z[i])*f;return o
  }
- /** pad: extra seconds waited at the far end, at the start of the round trip, and at 30th Street on the way back. quick: short stops, for the test timetable. */
- function plan(sv,[far=0,near=0,mid=0]=[0,0],quick=false){
+ /** pad: extra seconds waited at the far end, at the start of the round trip, and at 30th Street on the way back. quick: short stops, for the test timetable. skip: for each run the stops it goes through without stopping. */
+ function plan(sv,[far=0,near=0,mid=0]=[0,0],quick=false,skip=null){
   const DW=quick?QUICK:DWELL,turn=quick?6:20;
   const art=sv.art,mode=art==='P'||art==='K'?art:sv.mode,half=sv.cars*PITCH[art]/2,runs=sv.runs.map(r=>path(r.p)),two=runs.length>1,ring=sv.ends[0]==='ring';
   if(ring)runs[0].ring=true;
@@ -53,18 +53,27 @@ const RailPlan=(()=>{
    if(sBeg==='off')v=V[mode];
    if(r===0&&(sBeg==='turn'))put(turn+near,r,s,0,0);
    st.forEach((q,i)=>{
+    if(skip?.[r]?.includes(i)){leg(q.s,99);stops.push(q);q.t=t;q.dt=0;q.pass=true;return}
     leg(q.s,0);v=0;stops.push(q);q.t=t;
     q.dt=(quick?0:sv.runs[r].st[q.i][4]||0)+(q.id<0?DW.T-(/&/.test(q.name)?1.5:0):DW[mode]*(mode==='R'&&/Suburban|Jefferson|30th|Temple/.test(q.name)?1.35:mode==='T'?1.9:1))+(ring&&!i&&r===0?(quick?8:30)+near:0)+(r===1&&/30th/.test(q.name)?mid:0);
     put(q.dt,r,s,0,0,stops.length-1)
    });
    leg(hi,sEnd==='off'?V[mode]:0);if(sEnd!=='off')v=0;
    if(sEnd==='off')put(60+(two&&r===0?far:two?near:near+far),r,-1,0,0,-2);
-   else if(sEnd==='turn'&&two)put(two&&r===0?turn+far:1,r,s,0,0);
+   else if(sEnd==='turn'&&two)put(two&&r===0?turn+far:1+(skip?.end||0),r,s,0,0);
    else if(sEnd==='turn')put(1,r,s,0,0)
   });
   const trains=Math.max(1,Math.round(t/sv.head)),cycle=t;
   return {sv,id:sv.id,art,mode:sv.mode,half,pitch:PITCH[art],cars:sv.cars,runs,ring,two,stops,limits,cycle,head:sv.head,split:sv.runs[0].split,T:Float64Array.from(T),R:Uint8Array.from(R),S:Float64Array.from(S),W:Float32Array.from(W),A:Float32Array.from(A),Q:Int16Array.from(Q)}
  }
+ /** The same trip with stops left out. Downtown it keeps the times of the plain one, so it takes nobody's track there: what it saves on the way it waits at the ends of the line. */
+ function express(q,sv,pads,skip){
+  const mid=(p,r)=>p.stops.find(s=>s.run===r&&/Suburban/.test(s.name)),far=pads[0]||0,near=pads[1]||0,m=pads[2]||0,x=plan(sv,[far,near,m],false,skip),A=mid(q,0),B=mid(q,1),a=mid(x,0),b=mid(x,1);if(!A||!B||q.ring||!q.two)return null;
+  const over=(B.t-A.t)-(b.t-a.t),rest=q.cycle-x.cycle-over,off=sv.ends[1]==='off',y=plan(sv,[far+over,near+(off?rest:0),m],false,Object.assign([...skip],{end:off?0:rest}));
+  y.shift=mid(q,0).t-mid(y,0).t;y.trains=q.trains;y.step=q.step;y.first=q.first;y.spec=q.spec;y.express=true;return y
+ }
+ /** The plan train k of a line runs, and when it set out. */
+ const of=(q,k)=>q.express?.get(k)||q,left=(q,k)=>q.phase+(of(q,k).shift||0)+k*q.step;
  /** Where a train is t seconds into its round trip, or null off the map. */
  function state(q,t){
   t=((t%q.cycle)+q.cycle)%q.cycle;const i=find(q.T,t)+(t>=q.T[q.T.length-1]?1:0),k=Math.min(i,q.T.length-1);if(q.Q[k]===-2)return null;
@@ -83,6 +92,6 @@ const RailPlan=(()=>{
  }
  /** When each piece of the trip ends. A piece is the way to a stop and the wait there; the last is what follows the last stop. */
  const pieces=q=>Float64Array.from([...q.stops.map(s=>s.t+s.dt),q.cycle]);
- return {plan,state,when,at,path,pieces,PITCH}
+ return {plan,express,of,left,state,when,at,path,pieces,PITCH}
 })();
 if(typeof module!=='undefined')module.exports=RailPlan;

@@ -106,7 +106,7 @@ wss.on('connection', w => {
         R.scale = scale;
       }
       if (R.size >= ROOM) return tell(w, { t: 'no', why: 'That room is full.' });
-      me.key = k; me.room = R; me.name = text(m.name, 16) || 'Rider ' + me.id; me.look = Math.max(0, Math.min(5, m.look | 0));
+      me.key = k; me.room = R; me.name = text(m.name, 16) || 'Rider ' + me.id; me.look = Math.max(0, Math.min(7, m.look | 0));
       me.credit = 4; me.lastChat = Date.now();
       R.set(me.id, me); tell(w, { t: 'hi', id: me.id, room: k, name: me.name, world: 1, ...(scale ? {scale} : {}) }); roster(R);
       street.join(me, m);

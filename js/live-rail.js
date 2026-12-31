@@ -90,7 +90,7 @@ const LiveRail = {
     /* ---------- where the train is on the game's line ---------- */
     where() {
       if (Metro.ride) { const p = Metro.trains.find(q => q.k === Metro.ride.k); if (!p) return null; const at = p.stop, d = p.dir; let n = at; if (at === undefined) { n = null; Metro.stations.forEach((s, i) => { if ((s.s - p.s) * d > 0 && (n === null || (Metro.stations[n].s - s.s) * d > 0)) n = i; }); } else n = at + d; const L = Metro.stations; if (n !== null && !L[n]) n = null; return { v: p.v || 0, open: p.open || 0, side: p.sx || 1, at, next: n, step: (k, e) => L[k + e * d] ? k + e * d : null, name: k => L[k].name, far: n === null ? 1e3 : Math.abs(L[n].s - p.s) }; }
-      const { q, o } = Trains.ride, N = q.stops.length, at = o.stop?.k, n = o.stop ? (o.stop.final ? null : o.stop.next?.k ?? null) : (q.stops.find(s => s.run === o.r && s.s > o.s) || q.stops[0]).k, same = (a, b) => q.stops[a].run === q.stops[b].run || q.two === false;
+      const { q, o } = Trains.ride, N = q.stops.length, at = o.stop?.k, n = o.stop ? (o.stop.final ? null : o.stop.next?.k ?? null) : ((o.x || q).stops.find(s => !s.pass && s.run === o.r && s.s > o.s) || q.stops[0]).k, same = (a, b) => q.stops[a].run === q.stops[b].run || q.two === false;
       return { v: o.v || 0, open: o.open || 0, side: o.stop?.side || 1, at, next: n, step: (k, e) => { const j = (k + e + N) % N; return same(k, j) ? j : null; }, name: k => q.stops[k].name, far: n === null ? 1e3 : Math.max(0, q.stops[n].s - o.s) };
     },
     /* which of the game's lines this is now: a train runs through from one to another */
@@ -153,7 +153,7 @@ const LiveRail = {
       if (!hit) { UI.toast('No room to step off here', 'Try the other door, or the next stop.', 1.8); this.local(); return; } Metro.reset(); Trains.reset(); Object.assign(P, { x: hit.x, y: hit.y, z: hit.z }); Rebuild.settle(hit); Hero.begin(); Hero.end(); }
       this.sync(); },
     /* dev mode and tests: into a moving train of a line, then f */
-    async hop(id, f) { const s = this.SERVICE[id]?.[0], el = id === 'L', p = el ? Metro.pick() : Trains.pick(s); if (!p) return false; this.drop(); const n = Live.hold = (Live.hold || 0) + 1; try { await Geography.near(p.x, p.z); Rebuild.fill({ x: p.x, y: 0, z: p.z }); el ? Metro.aboard(p.k) : Trains.aboard(s, p.k); Metro.ride ? Metro.update(0, P) : Trains.update(0, P); Hero.begin(); Hero.end(); this.sync(); } finally { if (n === Live.hold) Live.hold = 0; } let k = 0; const go = () => { if (!this.on || ++k > 200) return; if (Game.T.state === 'run' && !UI.open && !UI.fading) f?.(); else setTimeout(go, 250); }; go(); return this.on; },
+    async hop(id, f, train) { const s = this.SERVICE[id]?.[0], el = id === 'L', p = el ? Metro.pick() : Trains.pick(s, train); if (!p) return false; this.drop(); const n = Live.hold = (Live.hold || 0) + 1; try { await Geography.near(p.x, p.z); Rebuild.fill({ x: p.x, y: 0, z: p.z }); el ? Metro.aboard(p.k) : Trains.aboard(s, p.k); Metro.ride ? Metro.update(0, P) : Trains.update(0, P); Hero.begin(); Hero.end(); this.sync(); } finally { if (n === Live.hold) Live.hold = 0; } let k = 0; const go = () => { if (!this.on || ++k > 200) return; if (Game.T.state === 'run' && !UI.open && !UI.fading) f?.(); else setTimeout(go, 250); }; go(); return this.on; },
     crowd: () => crowd, get swift() { return swift; }, get inside() { return inside; }
   });
 
@@ -221,6 +221,6 @@ const LiveRail = {
   wrap(Gates, 'strike', function (old, C, T) { if (!Live.on || T.cars.some(c => Math.hypot(c.root.position.x - C.x, c.root.position.z - C.z) < 60)) return old.call(this, C, T); });
   wrap(Gates, 'send', function (old) {
     if (!Live.on) return old.call(this); const p = G.mapPos(), C = [...this.near].sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; if (!C) return null; const c = Trains.clock;
-    for (let t = 4; t < 2400; t += 3) for (const l of C.lines) for (const id of R.SERVICE[l.l.id] || []) { const q = service(id); if (!q || q.fast) continue; for (let k = 0; k < q.trains; k++) { const o = RailPlan.state(q, c + t - q.phase - k * q.step), o2 = o && RailPlan.state(q, c + t + 6 - q.phase - k * q.step); if (!o || !o2 || o.r !== o2.r) continue; const a = RailPlan.at(q.runs[o.r], o.s), d = Math.hypot(a[0] - C.x, a[2] - C.z); if (d > 330 || d < 190) continue; const b = RailPlan.at(q.runs[o2.r], o2.s); if (Math.hypot(b[0] - C.x, b[2] - C.z) < d - 20) { Trains.advance(t); return C; } } } return null;
+    for (let t = 4; t < 2400; t += 3) for (const l of C.lines) for (const id of R.SERVICE[l.l.id] || []) { const q = service(id); if (!q || q.fast) continue; for (let k = 0; k < q.trains; k++) { const x = RailPlan.of(q, k), t0 = RailPlan.left(q, k), o = RailPlan.state(x, c + t - t0), o2 = o && RailPlan.state(x, c + t + 6 - t0); if (!o || !o2 || o.r !== o2.r) continue; const a = RailPlan.at(q.runs[o.r], o.s), d = Math.hypot(a[0] - C.x, a[2] - C.z); if (d > 330 || d < 190) continue; const b = RailPlan.at(q.runs[o2.r], o2.s); if (Math.hypot(b[0] - C.x, b[2] - C.z) < d - 20) { Trains.advance(t); return C; } } } return null;
   });
 }
