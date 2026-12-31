@@ -45,6 +45,7 @@ Coordinates are x (east), z (south) in meters. Camera links go after `http://127
 | Tunnels under Broad St (-1000, 5800), Passyunk Ave over the 26th St road (-2300, 3395), Penn's Landing, University Ave, Penrose Ave, the toll plaza | `raw/rebuild/rampends_south.py`, `.json` |
 | Teeth of highway ground across the street beside it, 213 spots: MLK Drive, along I-95 | `raw/rebuild/streetside.py` |
 | Lane counts and tapers from the map, joined forks | `raw/rebuild/lanes.py`, `js/highway-phase.js` |
+| Northwest streets a car could not drive: three under the Norristown line, one through an old railway bank, Cresson St, and bridges the map lacked at (-2103, -8746) and (-4815, -4196) | `raw/rebuild/hand/part1.json` (`hand.py`), `UNDER` and `HOLD` in `js/cuts.js` |
 
 **Fix scripts run in this order**, each after the one before: `under.py`, `bridges.py`, `patch.py` (never a whole new run, see below), `unpit.py`, `resurvey.py` and `camden.py`, `rampends.py`, `rampends_south.py`, `streetside.py`, `bridgefix.py`, `lanes.py`. When `suburb/highways.py` has run, run `rampends.py` and all after it again. `railspan.py` and `stationfix.py` come after `railpack.py`. Each can run twice without harm.
 

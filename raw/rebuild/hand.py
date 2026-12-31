@@ -71,5 +71,7 @@ def main(names):
         for k,y in c.items():r[int(k)]=y
         dirty.add(('under',page(u,v)))
  for at,q in dirty:(root/f'map/{at}/{q}.bin').write_bytes(pack({k:v for k,v in B[at,q].items() if v}))
+ f=root/'map/under/index.json';I=json.loads(f.read_text());new=sorted({q for at,q in dirty if at=='under'}-set(I)) # a page that had no corrections yet
+ if new:f.write_text(json.dumps(I+new,separators=(',',':')))
  print(n,'places,',len(dirty),'files')
 if __name__=='__main__':main(sys.argv[1:])
