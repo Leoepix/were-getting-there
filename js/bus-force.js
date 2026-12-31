@@ -7,7 +7,7 @@ const BusForce = {
   runs: [], shots: [], WAIT: 60, TAKEOVER: 60, GONE: 30,
   /* where a bus is and which way its front points */
   body(T) { const r = T.car.root, p = r.position, a = r.rotation.y + Math.PI; return { x: p.x, z: p.z, y: p.y - dim(T.line).fl, a, fx: Math.sin(a), fz: Math.cos(a), L: dim(T.line).L / 2 }; },
-  street: T => !!T && (T.line.kind === 'bus' || T.line.kind === 'tless'),
+  street: T => !!T && (T.line.kind === 'bus' || T.line.kind === 'tless' || T.line.kind === 'tram' && !!T.line.street),
   /* the ones a computer drives, on the move or trying to be */
   driven() {
     const o = [];

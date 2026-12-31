@@ -23,9 +23,12 @@ const Trains=(()=>{
   });
   clock=Date.now()/1000%86400;ready=true
  }
+ /* Seconds a trolley runs behind its timetable because something stood on its track (js/bumpers.js). */
+ const late=new Map(),lag=(q,k)=>late.get(q.id+':'+k)||0;
+ function delay(p,s){const id=p.q.id+':'+p.k,n=Math.max(0,(late.get(id)||0)+s);if(n)late.set(id,n);else late.delete(id);return n}
  // Every train of a line that is on the map now, as [name, where].
  function* running(q){
-  if(!q.fast){for(let k=0;k<q.trains;k++){const x=RailPlan.of(q,k),o=RailPlan.state(x,clock-RailPlan.left(q,k));if(o){if(x!==q)o.x=x;yield[k,o]}}return}
+  if(!q.fast){for(let k=0;k<q.trains;k++){const x=RailPlan.of(q,k),o=RailPlan.state(x,clock-RailPlan.left(q,k)-lag(q,k));if(o){if(x!==q)o.x=x;yield[k,o]}}return}
   // The test timetable: each departure runs once, on the pieces of its trip where the track is free.
   const {every,period,on,ends}=q.fast;
   for(let j=0;j<on.length;j++){
@@ -78,6 +81,7 @@ const Trains=(()=>{
    // Metres of free track before the train in front.
    ahead(far){
     if(Operator.swift)return Infinity;
+    if(typeof Bump!=='undefined'){const g=Bump.track({q,k:r.k,o},Math.min(far,45));if(g<45)return Math.max(0,g-1.5)}
     const L=now.flatMap(p=>p.q===q&&p.k===r.k?[]:p.cars.map(c=>[c,p.q.spec.L/2]));if(!L.length)return Infinity;
     for(let m=q.half;m<q.half+far;m+=7){
      if(!q.ring&&o.s+m>run().L)break;const [x,y,z]=RailPlan.at(run(),o.s+m),b=RailPlan.at(run(),o.s+m+1),yaw=Math.atan2(x-b[0],z-b[2]),h={x,z,yaw};
@@ -239,7 +243,7 @@ const Trains=(()=>{
   for(const q of plans)for(const s of q.stops)if(s.id===id&&!(s.final)){
    let best=Infinity,here=false;
    if(q.fast){const {every,period,on}=q.fast;for(let j=0;j<on.length;j++)if(on[j][s.k]==='1'&&on[j][s.k+1]==='1'){let d=(((s.t+q.phase+j*every-clock)%period)+period)%period;if(d>period-s.dt+3)here=true;best=Math.min(best,d)}if(!here&&best===Infinity)continue}
-   else for(let k=0;k<q.trains;k++){const v=RailPlan.of(q,k).stops[s.k];if(v.pass)continue;const t=(((clock-RailPlan.left(q,k))%q.cycle)+q.cycle)%q.cycle;let d=v.t-t;if(d<-s.dt+3)d+=q.cycle;if(d<=0)here=true;best=Math.min(best,d)}
+   else for(let k=0;k<q.trains;k++){const v=RailPlan.of(q,k).stops[s.k];if(v.pass)continue;const t=(((clock-RailPlan.left(q,k)-lag(q,k))%q.cycle)+q.cycle)%q.cycle;let d=v.t-t;if(d<-s.dt+3)d+=q.cycle;if(d<=0)here=true;best=Math.min(best,d)}
    out.push({q,d:best,to:toward(q,{r:s.run,s:s.s+1}),say:here||best<=0?'boarding':best<60?'under 1 min':Math.round(best/60)+' min'})
   }
   return out.sort((a,b)=>a.d-b.d)
@@ -264,6 +268,6 @@ const Trains=(()=>{
  function remove(p){const i=now.indexOf(p);if(i<0)return;now.splice(i,1);const id=p.q.id+':'+p.k;blown.set(id,clock+1800);const c=sets.get(id);if(c)c.grp.visible=false}
  /** The way ahead of the train the player is on: how fast it goes, and the place m metres in front of its nose. */
  function way(){if(!ride)return null;const q=ride.q,o=ride.o,r=q.runs[o.r];return {v:o.v||0,at:m=>{let s=o.s+q.half+m;if(s>r.L){if(!q.ring)return null;s-=r.L}return RailPlan.at(r,s,[0,0,0])}}}
- function reset(){ride=null;now=[];blown.clear()}
- return {where:all,wheel,name:q=>tidy(q.name),way,remove,due,pick,aboard,load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
+ function reset(){ride=null;now=[];blown.clear();late.clear()}
+ return {delay,lag,where:all,wheel,name:q=>tidy(q.name),way,remove,due,pick,aboard,load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
 })();

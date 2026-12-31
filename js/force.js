@@ -23,7 +23,7 @@ const Force = {
   },
   /* A police car c against a car of the traffic, o. It is pushed back out, both lose speed, and a hard one does damage. */
   crash(c, o, d = 0) {
-    const s = Math.sin(o.a), k = Math.cos(o.a), x = c.x - o.x, z = c.z - o.z, lat = x * k - z * s, al = x * s + z * k, r = c.a - o.a, cr = Math.abs(Math.cos(r)), sr = Math.abs(Math.sin(r)), u = cr * .92 + sr * 2.15 + .92 - Math.abs(lat), w = cr * 2.15 + sr * .92 + 2.1 + (o.L6 || 0) - Math.abs(al);
+    const s = Math.sin(o.a), k = Math.cos(o.a), x = c.x - o.x, z = c.z - o.z, lat = x * k - z * s, al = x * s + z * k, r = c.a - o.a, cr = Math.abs(Math.cos(r)), sr = Math.abs(Math.sin(r)), [cw, cl] = typeof Bump === 'undefined' ? [.92, 2.15] : Bump.size(c), [ow, ol] = typeof Bump === 'undefined' ? [.92, 2.1 + (o.L6 || 0)] : Bump.size(o), u = cr * cw + sr * cl + ow - Math.abs(lat), w = cr * cl + sr * cw + ol - Math.abs(al);
     if (u <= 0 || w <= 0) return 0; const side = u < w, g = (side ? Math.sign(lat) : Math.sign(al)) || 1, nx = side ? k * g : s * g, nz = side ? -s * g : k * g, push = Math.min(side ? u : w, .5); c.x += nx * push; c.z += nz * push;
     const v = -((Math.sin(c.a) * c.v - s * (o.v || 0)) * nx + (Math.cos(c.a) * c.v - k * (o.v || 0)) * nz); if (v < 1.5) return 0; this.smash(c, o, v, d); return v;
   },
@@ -37,7 +37,8 @@ const Force = {
   /* what a driver does about a police car standing in the road ahead. One in ten doesn't look. */
   brake(c, go, a) {
     if ((c.blind ??= Math.random() < this.BLIND)) return go; const s = Math.sin(a), k = Math.cos(a);
-    for (const o of this.cars()) { const x = o.x - c.x, z = o.z - c.z; if (Math.abs(x) > 24 || Math.abs(z) > 24 || Math.abs((c.y || 0) - o.y) > 2 || Math.abs(o.v) > 3) continue; const u = x * s + z * k; if (u > 0 && Math.abs(x * k - z * s) < 2) go = Math.min(go, RightOfWay.brake(u - 4.8 - (c.L6 || 0))); }
+    if (typeof Bump !== 'undefined') go = Bump.brake(c, go, a);
+    for (const o of this.cars()) { const x = o.x - c.x, z = o.z - c.z; if (Math.abs(x) > 24 || Math.abs(z) > 24 || Math.abs((c.y || 0) - o.y) > 2 || Math.abs(o.v) > 3) continue; const u = x * s + z * k; if (u > 0 && Math.abs(x * k - z * s) < 2) go = Math.min(go, RightOfWay.brake(u - (o.swat ? 5.5 : 4.8) - (c.L6 || 0))); }
     return go;
   },
   /* Stuck: hardly moved for PATIENCE seconds while it wanted to. Then the crew goes on foot. */
@@ -60,7 +61,7 @@ const Force = {
 {
   const roll = Heat.roll; Heat.roll = function (c, tx, tz, go, dt, d, list) {
     if (!roll.call(this, c, tx, tz, go, dt, d, list)) return false; if (Under()) return true;
-    if (!c.men && !c.dead) { if (Math.abs(c.v) > .2) for (const o of Cars.a) if (o.r && o.f > .5 && Math.abs(o.x - c.x) < 5.5 && Math.abs(o.z - c.z) < 5.5 && Math.abs((o.y || 0) - c.y) < 2) Force.crash(c, o, d); Force.run(c); }
+    if (!c.men && !c.dead) { if (Math.abs(c.v) > .2) for (const o of Cars.a) if (o.r && o.f > .5 && Math.abs(o.x - c.x) < 7 && Math.abs(o.z - c.z) < 7 && Math.abs((o.y || 0) - c.y) < 2) Force.crash(c, o, d); Force.run(c); }
     const far = list === Heat.cops ? Dispatch.distance(c, Dispatch.last) : 0; if (Force.jam(c, go, dt, far) || far && Force.stranded(c, go, dt, far)) Force.walk(c); return true;
   };
 }

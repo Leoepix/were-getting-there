@@ -186,8 +186,8 @@ INTER.push((add,a,m,p) => {
     if (!RoomPlay.street()) return;
     for (const q of Net.a.values()) if (q.open && q.k && q.id !== RoomPlay.driver && !q.driver && Object.hasOwn(MOTORS,q.k))
       visit(q,q.x,q.y,q.z,q.yaw,MOTORS[q.k].k || 'sedan');
-    for (const q of RoomPolice.remote.values()) if (!q.kind || q.kind === 4)
-      visit(q,q.x,q.y,q.z,q.yaw+Math.PI,'sedan');
+    for (const q of RoomPolice.remote.values()) if (!q.kind || q.kind === 4 || q.kind === 6)
+      visit(q,q.x,q.y,q.z,q.yaw+Math.PI,q.kind === 4 ? 'tank' : q.kind ? 'swat' : 'sedan');
   };
 }
 

@@ -127,11 +127,11 @@ const Hail = {
      and past something that never moves it squeezes by. Where a jam has shut the street it waits. Only one that nobody can see is taken off, so the next line gets its turn. */
   go(h, by, dt) {
     const T = h.T; if (T.give && this.yields(T, dt)) return; if (typeof StreetLights!=='undefined' && Math.abs(by)>0 && StreetLights.stop(T,by)) { T.v=0; return; } if (typeof RightOfWay!=='undefined' && RightOfWay.bus(T,by)) { T.held = (T.held || 0) + dt; if (T.held < 12 || typeof FedUp !== 'undefined' && FedUp.stops(T, BusForce.body(T)) < 9) { T.v = 0; return; } } if (busAdvance(T, by)) { T.held = 0; return; } const q = T.by; if(q.player)return; T.held = (T.held || 0) + dt; if (T.held < 1.5) return;
-    if (h.ph === 'in' && !q.bus && !q.car && Math.abs(h.s - T.s) < 3) { h.s = T.s; return; } if (T.held < 3) return;
+    if (h.ph === 'in' && !q.bus && !q.car && !q.unit && Math.abs(h.s - T.s) < 3 && (b => !b || !(b.car || b.bus || b.unit || b.player))(busBlock(h.l, h.s, h.d, { ...T, sure: true }))) { h.s = T.s; return; } if (T.held < 3) return;
     if (q.car) {
       /* A car in the way makes room: BusForce.makeWay asks it to roll forward or back. Only after that does the bus ease past it, in a room; on your own it waits for its lasers (bus-force.js). */
 /* the bus waits for its lasers */
-    } else if (!q.bus) T.sure = 1; else if (T.held > 4 && !(T.stay > U.time.value) && this.knot(T)) T.give = { to: q.bus, u: 0, t: 0 }; // never permission to drive through a bus
+    } else if (!q.bus) { if (!q.unit) T.sure = 1; } else if (T.held > 4 && !(T.stay > U.time.value) && this.knot(T)) T.give = { to: q.bus, u: 0, t: 0 }; // never permission to drive through a bus
     const p = T.car.root.position; if (!q.car && T.held > 20 && this.unseen(p)) this.back(h);
   },
   unseen: p => !inView(p.x, p.z, 8) && Math.hypot(p.x - Game.P.x, p.z - Game.P.z) > 70,
@@ -167,7 +167,7 @@ const Hail = {
       const h = nx, l = h.l, near = u => { const p = l.pos(u), d = Math.hypot(p.x - P.x, p.z - P.z); return d < 125 && (d < 45 || inView(p.x, p.z, 8)); }, steps = [95, 110, 80, 125, 65, 50, 36, 22, 12, 5, 0],
         /* It comes from up the street, not out of the air in front of you. Close by only when the line starts there. */
         from = (real ? [150, 170, 135, 190, 210, 120, 230, ...steps] : steps).map(u => clamp(h.s - h.d * u, 0, l.len)).filter((u, i, a) => !real || h.no > 4 || !near(u) || a.every(near)), free = from.filter(u => busClear(l, u, h.d, null)), sure = (h.no || 0) > 2;
-      /* it sets off where nothing fixed stands between it and the stop, if there is such a place */ const open = u => { for (let s = u; (h.s - s) * h.d > 14; s += h.d * 3) { const b = busBlock(l, s, h.d, null); if (b && !b.car && !b.bus) return false; } return true; }, start = sure ? from.find(u => busClear(l,u,h.d,{sure:true})) : free.find(open) ?? free[0];
+      /* it sets off where nothing fixed stands between it and the stop, if there is such a place */ const open = u => { for (let s = u; (h.s - s) * h.d > 14; s += h.d * 3) { const b = busBlock(l, s, h.d, null); if (b && !b.car && !b.bus && !b.unit) return false; } return true; }, start = sure ? from.find(u => busClear(l,u,h.d,{sure:true})) : free.find(open) ?? free[0];
       if (start === undefined) { h.rest = 2; h.no = (h.no || 0) + 1; }
       else { const T = makeTrain(l, h.d, true); T.side = 1; T.sure = sure; T.s = railLeadS(l,h.d,start); T.v = 11; h.T = T; h.ph = 'in'; h.w = h.no = 0; h.n++; if (typeof Flow === 'undefined' || !Flow.exchange(T,h.st,true)) fillRiders(T,5); ledText(T.car.parts, `${l.id} ${h.d > 0 ? l.ends[1] : l.ends[0]}`); setDoors(T, 0); placeTrain(T); const p = panel(signTex(`${l.id}  ${h.d > 0 ? l.ends[1] : l.ends[0]}`, { bg: '#0d0906', ink: '#ff9a2e', w: 512, h: 72 }), 2.3, .33, 1.3); p.position.set(0, 2.16, -dim(l).L / 2 - .06); p.rotation.y = Math.PI; T.car.root.add(p); }
     }

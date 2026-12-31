@@ -18,7 +18,7 @@ test('terminal train bodies stay inside the actual rendered track bounds',()=>{
 test('NPC bus rejects a wall or another bus, allows different decks, resumes after clearance',()=>{
   const c=vm.createContext({T3,dim:l=>l,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),V3:()=>new T3.Vector3()});
   vm.runInContext(`
-    const Hail={a:[]},Cars={a:[]};
+    const Hail={a:[]},Cars={a:[]},CC=10,COL=new Map(),ckey=(i,j)=>i*100+j;
     let wall=false;
     function collide(p,r){return wall&&p.z>8&&p.z<13&&p.y<3;}
     const l={kind:'bus',L:12.5,fl:.72,street:true,len:300,off:()=>0,y:()=>0,pos:(s,o,p)=>p.set(o,0,s)};

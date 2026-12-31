@@ -68,7 +68,7 @@ const Operator=(()=>{
  function allowed(o,d,last){
   const b=on.brk,far=o.v*o.v/(2*b)+60;let v=Infinity;
   for(let m=0;m<far;m+=8)v=Math.min(v,Math.sqrt((on.limit(m)*1.12)**2+2*b*m));
-  note='';const gap=on.ahead(far+60),w=Math.sqrt(2*b*gap);if(w<v){v=w;if(gap<far)note=on.name==='bus'?'Road blocked':'Train ahead'}
+  note='';const gap=on.ahead(far+60),w=Math.sqrt(2*b*gap);if(w<v){v=w;if(gap<far)note=on.name!=='train'?'Road blocked':'Train ahead'}
   return last?Math.min(v,Math.sqrt(Math.max(0,2*b*(d+2.5)))):v
  }
  function step(h){

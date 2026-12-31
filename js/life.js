@@ -117,13 +117,14 @@ function trafficBodyBlocked(c,x,z,a,y,solids=true,from=c){
   const ghost=Traffic.eases(c);
   Around.visit(x,z,8,o=>{if(o!==c&&o.f>.3&&Math.abs(y-o.y)<2.1&&(!ghost||mine(o)))around.push(o);});
   if(typeof Force!=='undefined')for(const o of Force.cars())if(Math.abs(o.x-x)<8&&Math.abs(o.z-z)<8&&Math.abs(y-o.y)<2.1)around.push(o);
+  const wide=typeof Bump!=='undefined'?Bump:null;if(wide)around.push(...wide.others(x,z,y)); // tanks, mission cars, what players drive
   for(let i=0;i<=N;i++){
     const t=lerp(-L+w,L-w,i/N),X=x+fx*t,Z=z+fz*t;
     // Already closer to a bus than anyone likes: only the bodies themselves count, or neither could ever leave.
     if(bus&&!ghost&&streetBusAt(X,Z,y,from!==c&&streetBusAt(from.x+Math.sin(from.a)*t,from.z+Math.cos(from.a)*t,y,w+.3)?w-.25:w+.3))return {bus:true};
     if(solids&&collide({x:X,z:Z,y:y+.65},w))return {wall:true};
     for(const o of around){
-      const k=typeof Coachwork!=='undefined'&&Coachwork.shapes.get(o.k),dx=X-o.x,dz=Z-o.z;
+      const k=o.L?o:wide&&o.m&&!o.r?o.swat?{w:1.25,L:3}:{w:1.02,L:2.4}:typeof Coachwork!=='undefined'&&Coachwork.shapes.get(o.k),dx=X-o.x,dz=Z-o.z;
       // Two cars squeeze past each other on a street barely wide enough.
       const tight=Math.cos(o.a-a)<-.8&&c.r&&c.r.w<3.4?.55:1;
       if(Math.abs(dx*Math.cos(o.a)-dz*Math.sin(o.a))<((k?.w||.9)+w)*tight&&Math.abs(dx*Math.sin(o.a)+dz*Math.cos(o.a))<(k?.L||2.2)+w&&!apart(o))return {car:o};

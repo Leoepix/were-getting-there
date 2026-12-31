@@ -42,7 +42,7 @@ const Game = {
         // The player ride follows the fixed route, but must yield to traffic.
         T.sure=true;
         if(!busAdvance(T,T.dir*mv)){
-          if(T.by?.car||T.by?.bus||T.by?.player)return;
+          if(T.by?.car||T.by?.bus||T.by?.unit||T.by?.player)return;
           T.s+=T.dir*mv;
         }
       }else T.s += T.dir * mv; this.save.stats.dist += mv; T.cl = (T.cl || 0) + mv; if (T.cl > 11) { T.cl = 0; Snd.clack(.35 + T.v / 40); } placeTrain(T);

@@ -4,6 +4,9 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Every kind of vehicle is solid to every other kind: cars, trucks, parked cars, police, SWAT trucks, tanks, buses, trolleys, mission cars, takeover cars and what you drive. Before, tanks, SWAT trucks, police and buses could stand inside each other.
+- Trolleys of the full-size city no longer drive through traffic. They stop for what stands on their track, ring, and make the time up later. Someone who never moves gets pushed off the rails, you too.
+- Burnt-out wrecks are shoved aside by whoever runs into one. Mission cars steer round what is in their lane.
 - Everything new from the main game is in the full-size city: the bakery and six clinics are rooms behind real doors, the climbing wall has its own lot in Delaware County, and the fortune teller, the eight neighbors, the Woods Party and Twenty-One Days stand at their real places.
 - Express trains run in the full-size city too, all day, on the Paoli, Wilmington, Norristown, Lansdale, Trenton and West Trenton lines. About one train in four passes the stops SEPTA's expresses pass. Signs and boards say so, and a platform warns you when one runs through.
 - Fixed: after a visit to a shop, some buildings nearby could stay missing. The eight neighbors no longer vanish when you continue a saved game.

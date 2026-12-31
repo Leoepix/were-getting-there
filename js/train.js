@@ -147,15 +147,17 @@ function placeTrain(T) {
 // Test an NPC bus's body, not merely the route centre. Height-aware static
 // collision allows a bus on a different deck to pass below a building/vehicle.
 const busProbe=new T3.Group();
-// A bus that has squeezed past something fixed (see Hail.go) still stops for a jam and for whatever the player left standing there.
+// A bus that has squeezed past something fixed (see Hail.go) still stops for a jam, for parked cars and for whatever the player left standing there.
 function busParked(x,z,y){
   for(let i=Math.floor((x-1.3)/CC);i<=Math.floor((x+1.3)/CC);i++)for(let j=Math.floor((z-1.3)/CC);j<=Math.floor((z+1.3)/CC);j++)
-    for(const o of COL.get(ckey(i,j))||[])if((o.tag==='jam'||o.tag==='share'&&SHARES[o.vehicle?.share]?.own)&&y>o.y0&&y<o.y1&&pushBox({x,z},1.3,o))return true;
+    for(const o of COL.get(ckey(i,j))||[])if((o.tag==='jam'||o.tag==='car'||o.tag==='parked'||o.tag==='share'&&SHARES[o.vehicle?.share]?.own)&&y>o.y0&&y<o.y1&&pushBox({x,z},o.tag==='car'||o.tag==='parked'?1.15:1.3,o))return true;
   return false;
 }
 // What stands in the way of a bus at s: {} for something solid, {bus} or {car} for another vehicle, null if nothing does.
 function busBlock(l,s,dir,self){
-  if(l.kind!=='bus'&&l.kind!=='tless')return null;
+  // A street trolley can't leave its rails, so only what moves counts for it, not kerbs and poles.
+  const rails=l.kind==='tram'&&l.street;
+  if(l.kind!=='bus'&&l.kind!=='tless'&&!rails)return null;
   placeCar(busProbe,l,s,dir);
   const p=busProbe.position,a=busProbe.rotation.y,fy=p.y-dim(l).fl,L=dim(l).L/2;
   const sn=Math.sin(a),cs=Math.cos(a);
@@ -179,12 +181,16 @@ function busBlock(l,s,dir,self){
   // A car at its tail does not hold a bus that is pulling away from it.
   const was=self&&self.car&&self.car.root,wp=was&&was.position,ws=was?Math.sin(was.rotation.y):0,wc=was?Math.cos(was.rotation.y):0;
   const leaving=(c,x,z,t)=>was&&Math.hypot(x-c.x,z-c.z)>Math.hypot(wp.x+ws*t-c.x,wp.z+wc*t-c.z)+1e-3;
+  const units=typeof Bump==='undefined'?null:[...Bump.others(p.x,p.z,fy,16).filter(o=>o.kind!=='mine'),...Force.cars().filter(c=>Math.abs(c.x-p.x)<16&&Math.abs(c.z-p.z)<16).map(c=>Bump.cop(c))];
   for(let i=0;i<=N;i++){const t=-L+1+i*(2*L-2)/N;
     const x=p.x+sn*t,z=p.z+cs*t;
-    for(const y of [fy+.85,fy+2.25])if(self&&self.sure?busParked(x,z,y):collide({x,z,y},1.3))return {};
+    if(busParked(x,z,fy+.5))return {}; // low enough for a hood
+    for(const y of [fy+.85,fy+2.25])if(rails||self&&self.sure?busParked(x,z,y):collide({x,z,y},1.3))return {};
     if(typeof Game!=='undefined' && Game.veh && Game.veh.T!==self &&
        other(x,z,fy,Game.P.x,Game.P.z,Game.P.y,Game.veh.h,Game.veh.T?1.42:.96,Game.veh.L))return {player:true};
     for(const c of Cars.a)if(c.r&&c.f>.2&&!Traffic.eases(c)&&other(x,z,fy,c.x,c.z,c.y,c.a,.95,2.35+(c.L6||0))&&!leaving(c,x,z,t))return {car:c};
+    // Police, tanks, mission cars and what others drive. One that is being nosed aside no longer counts (bumpers.js).
+    if(units)for(const o of units)if(!(self?.nose>0&&(o.kind==='cop'||o.kind==='swat'))&&other(x,z,fy,o.x,o.z,o.y,o.a,o.w,o.L)&&!leaving(o,x,z,t))return {unit:o};
   }
   return null;
 }
@@ -194,7 +200,7 @@ function busAdvance(T,delta){
   const steps=Math.max(1,Math.ceil(Math.abs(delta)/.65));
   for(let i=1;i<=steps;i++){
     T.by=busBlock(T.line,T.s+delta*i/steps,T.dir,T);
-    if(T.by){T.v=0;return false;}
+    if(T.by){T.v=0;T.byAt=typeof U==='undefined'?0:U.time.value;return false;}
   }
   T.s+=delta;return true;
 }

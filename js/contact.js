@@ -5,7 +5,8 @@ const Contact = {
   peers: null,
   runners: new Set(),
   flatbed: { w:1.14, L:3.61, H:2.3, top:v=>v< -1.45?2.3:.72 },
-  profile(k) { return k==='flatbed'?this.flatbed:Coachwork.shapes.get(k); },
+  cop: { w:1.02, L:2.4, H:1.45 }, swat: { w:1.25, L:3, H:2.45 }, tank: { w:1.8, L:3.35, H:2 },
+  profile(k) { return k==='flatbed' || k==='cop' || k==='swat' || k==='tank' ? this[k] : Coachwork.shapes.get(k); },
   // The platform is asymmetric at many stations. Match the fixtures and
   // truncated ends in buildStation, in the platform's local coordinates.
   platform(q,S,street=false) {
@@ -103,7 +104,8 @@ const Contact = {
       }
     };
     for(const c of Cars.a) if(c.r && c.f>.05) visit(c,c.x,c.y+.05,c.z,c.a+Math.PI,c.k,c.pitch);
-    for(const c of typeof Posse==='undefined'?Heat.cops:[...Heat.cops,...Posse.cars]) visit(c,c.x,c.y+.05,c.z,c.a+Math.PI,'sedan',c.m.rotation.x);
+    for(const c of typeof Posse==='undefined'?Heat.cops:[...Heat.cops,...Posse.cars]) visit(c,c.x,c.y+.05,c.z,c.a+Math.PI,c.swat?'swat':'sedan',c.m.rotation.x);
+    if(typeof Tank!=='undefined' && Tank.e) visit(Tank.e,Tank.e.x,Tank.e.y,Tank.e.z,Tank.e.a+Math.PI,'tank',-(Tank.e.pitch||0));
     for(const c of this.runners) {
       const {position:p,rotation:a}=c.m;
       visit(c,p.x,p.y,p.z,a.y,c.vehicle,a.x,a.z);
@@ -120,6 +122,8 @@ const Contact = {
     for(const svc of Game.svc) train(svc.T);
     train(Game.leaving);
     for(const b of Phys.a) if(b.wreck) visit(b,b.x,b.y,b.z,b.ry,b.wreck,0,0,b.width,b.length);
+    // The 1:1 city's own trolleys and trains, for vehicles only: people board them through the doors.
+    if(self && typeof Bump!=='undefined') for(const o of Bump.rails()) visit(o.q,o.x,o.y,o.z,o.a+Math.PI,'bus',0,0,o.w,o.L);
     this.peers?.(visit);
     return this.stations(q,r,y,q.walk,floor) || hit;
   },
