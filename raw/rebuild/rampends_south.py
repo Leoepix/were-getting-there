@@ -17,6 +17,12 @@ HEADS: that tunnel's roof stuck out of the avenue. [x, z] of each mouth, the
 height its lid ends at; ROOF is the headroom inside.
 BARE: ramps whose last pieces lie across the lanes of the street they reach.
 [x, z, r]: pieces with their middle in that circle lose their own lane lines.
+rampends_south.json: roads that ran up into the deck above them. Where a road
+passes below a highway the survey sees only the highway, and grade.py followed
+it: the ramp from University Avenue climbed 7 m into I-76, one half of Penrose
+Avenue 7 m into I-95. nodes are [x, z, height] from the survey's returns on the
+road itself, straight in between under the decks. ground is x, z and cm of the
+land under such a road that lies on the ground (road: true).
 
 Run after under.py, bridges.py and unpit.py. Safe to run again.
 """
@@ -41,6 +47,8 @@ OPEN=[dict(way=49960923,p=[(1806.9,1.32,579.2),(1795.3,-.4,650.7)])]
 PITS={'Passyunk Avenue over 26th Street':(9.3,[(-2364,3405),(-2345,3390),(-2330,3366),(-2206,3366),(-2206,3410),(-2262,3425),(-2300,3425),(-2316,3441),(-2316,3457),(-2364,3448)])}
 HEADS=[(-2316.64,3359.88,9.05),(-2298.39,3377.39,9.05),(-2304.31,3427.55,9.05),(-2295.58,3428.25,9.05)];ROOF=4.6;DEEP=12
 BARE=[(-7510,7625,21),(-7640,7813,47),(1682,2364,25)]
+# I-76 above the ramp from University Avenue had moved its edge for it.
+WHOLE=[(-2485.27,1010.02)]
 tile=lambda x,z:(math.floor(x/128),math.floor(z/128))
 page=lambda i,j:f'{i//8}_{j//8}'
 def curve(p,step=2.):
@@ -131,6 +139,38 @@ def main():
    for j in range(math.floor((z-r)/128),math.floor((z+r)/128)+1):
     for s in way(i,j)['way']:
      if s[5]=='motorway_link' and len(s)>9 and math.hypot((s[0][0]+s[1][0])/2-x,(s[0][2]+s[1][2])/2-z)<r:s[9]=0
+ def full(q,e,w):
+  """The edge at q, w wide again: it had made room for the road above it."""
+  l=math.dist(e[:2],e[2:4]);u,v=(e[2]-e[0])/l*w/2,(e[3]-e[1])/l*w/2;e[:4]=R((q[0]-u,q[2]-v,q[0]+u,q[2]+v))
+ for x,z in WHOLE:
+  for r in way(*tile(x,z))['way']:
+   for q,e in zip(r[:2],r[8] or []):
+    if math.dist((q[0],q[2]),(x,z))<.1 and r[2]==8:full(q,e,r[2])
+ for m in json.loads(Path(__file__).with_suffix('.json').read_text()):
+  Y={(x,z):y for x,z,y in m['nodes']};G=m['ground'];C={tile(x,z) for x,z in Y}
+  C={(i+a,j+b) for i,j in C for a in(-1,0,1) for b in(-1,0,1)}
+  for i,j in C:
+   if not(root/f'map/transit/{page(i,j)}.bin').exists():continue
+   for r in way(i,j).get('way',[]):
+    k=[(q[0],q[2]) in Y for q in r[:2]]
+    if r[5]!=m['mode'] or not all(k):continue
+    for q in r[:2]:q[1]=Y[q[0],q[2]]
+    if m['road']:
+     r[7]='road'
+     for q,e in zip(r[:2],r[8]):full(q,e,r[2])
+   for r in under(i,j).get('ride',[]):
+    a,b=(r[0],r[1]),(r[3],r[4])
+    if len(r)<15 and a in Y and b in Y:
+     r[2],r[5]=Y[a],Y[b]
+     # It no longer meets the highway: sidewalk and parapet go on.
+     r[10:12]=[1 if v<0 else v for v in r[10:12]]
+  g={(x,z):h for x,z,h in zip(G[::3],G[1::3],G[2::3])}
+  for i,j in {(math.floor((x+a)/128),math.floor((z+b)/128)) for x,z in g for a in(0,-1) for b in(0,-1)}:
+   u=under(i,j);d=pairs(u.get('h',[]))
+   for n in range(33*33):
+    h=g.get((i*128+n%33*4,j*128+n//33*4))
+    if h is not None:d[n]=h
+   u['h']=[v for n in sorted(d) for v in(n,d[n])]
  for B,at in((U,'under'),(T,'transit')):
   for n,p in B.items():
    # A tile that got nothing new keeps no empty list.
