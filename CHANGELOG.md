@@ -20,6 +20,7 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 - Four stars bring helicopters. Two come at first and one more every 40 seconds, up to six. Each has three officers with rifles in one door and a marksman in the other; a red line shows where the marksman aims. You can shoot the crew or bring the helicopter down.
 - Five stars bring a tank. It shells you when it sees you, blows up whatever is in the way, police cars included, and drives over cars to reach you. Rockets and grenades hurt it, bullets hardly do.
 - From four stars on, one more police car comes every 20 seconds, up to twelve.
+- Jawn Snapper, a photo app on your phone. Ten made-up influencers post snaps and stories, from a pothole critic and a pigeon psychic to a night photographer and a mosaic maker. Find them around the city and they start commenting on your posts. Take pictures with **C** and post them: sights and new neighborhoods bring followers, and shops pay you as you get known.
 - Police cars run people over, you too. They crash into traffic and traffic crashes into them. A crew stuck in a jam for 10 to 30 seconds gets out and walks, whoever they are after.
 - Pickpockets are 30% faster. Hurt one and they drop the bag: pick it up to get your money back. They run on, and if you kill them you find $5 to $30 in other people's wallets.
 - Several attacks at once: police stay until the last attacker is dealt with, and there is no limit on how many officers are out of their cars. All police arrive 30% sooner, also when they are after you.

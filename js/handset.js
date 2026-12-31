@@ -18,6 +18,7 @@ const Handset = (() => {
     pulse: 'M3 4v5h5m8-5h5v5M3 15v5h5m8 0h5v-5M6 12h4l2-5 2 10 2-5h2',
     career: 'M2 7h20v14H2zM8 7V3h8v4M2 12h20M10 12v3h4v-3',
     social: 'M6 11a5 5 0 1 1 4 5l-4 4v-4a5 5 0 0 1 0-5M15 4q5 1 5 6m-5-2q1 0 1 2',
+    snapper: 'M3 7h4l2-3h6l2 3h4v13H3zM12 17l-3.2-3.2a2 2 0 0 1 3.2-2.4 2 2 0 0 1 3.2 2.4z',
     people: 'M11 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20v-2a5 4 0 0 1 11 0v2m2-15a4 4 0 0 1 0 7m2 2q5 1 5 6',
     city: 'M2 21h20M4 21V9h6M10 21V3h6v18m0-10h4v10M13 7v1m0 3v1M7 13v2',
     stamp: 'M3 5h18v14H3zM7 5v14m5-7 2 2 4-5',
@@ -116,6 +117,7 @@ const Handset = (() => {
     const limited = Final.on || GuestFight.on;
     const apps = [
       ['map','Map',tab('map'),limited], ['bank','Bank',() => Bank.open()], ['music','Music',() => Portable.open(open)], ['social','On Broad',feed],
+      ['snapper','Jawn Snapper',() => Snapper.open(open)],
       ['studio','Studio',StreetApps.studio,limited], ['alias','Rider IDs',StreetApps.identities],
       ['pulse','Hacks',StreetApps.scanner,limited], ['career','Career',() => Career.open(open)], ['courier','Courier',() => Courier.open(open),limited],
       ['leads','Leads',() => Leads.open(open),limited], ['tips','Tip line',() => TipLine.open(open),limited],
