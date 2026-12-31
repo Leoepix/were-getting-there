@@ -35,17 +35,23 @@
   toggle(){
    if(!this.on){
     if(Rebuild.loading||Game.mode!=='street')return;
-    this.load();OuterMap.load();if(typeof OuterLandmarks!=='undefined')OuterLandmarks.load();this.snap=JSON.stringify(Game.save);this.sky={day:W.day,dayRate:W.dayRate,weather:W.weather};this.was=Game.noSave;Game.noSave=1;
+    this.load();OuterMap.load();if(typeof OuterLandmarks!=='undefined')OuterLandmarks.load();this.snap=JSON.stringify(Game.save);this.sky={day:W.day,dayRate:W.dayRate,weather:W.weather};this.folk=[typeof Crowd!=='undefined'&&Crowd.amount,typeof Police!=='undefined'&&Police.on,typeof Trouble!=='undefined'&&Trouble.on];this.was=Game.noSave;Game.noSave=1;
     this.on=1;this.rate=1;this.sp=22;this.god=1;this.past=[];this.hid=this.clean=0;this.home=this.here('Where you turned it on');this.lock=null;Hero.god=1;
     this.panel(true);UI.toast('Dev mode on','T opens the menu: places, trains, time, weather. F flies, U hides all this.',5)
    }else{
     DevUI.off();this.rate=1;this.full=0;this.outline(0);this.boxes(0);for(const k in this.layers)this.layer(k,1);
     Hero.god=0;for(const k in Hero.boost)delete Hero.boost[k];
-    if(!this.data.keep){for(const k in Game.save)delete Game.save[k];const s=JSON.parse(this.snap);Object.assign(Game.save,s);UI.health(Game.save.hp,Hero.stat('health'));Hero.dress(s.look);Object.assign(W,this.sky);if(typeof Guns!=='undefined')UI.weapons()}
+    if(!this.data.keep){for(const k in Game.save)delete Game.save[k];const s=JSON.parse(this.snap);Object.assign(Game.save,s);UI.health(Game.save.hp,Hero.stat('health'));Hero.dress(s.look);Object.assign(W,this.sky);this.crew();if(typeof Guns!=='undefined')UI.weapons()}
     Game.noSave=this.was;this.on=0;this.hid=this.clean=0;this.panel(false);
     UI.toast('Dev mode off',this.data.keep?'You stay right here, and what you changed stays as it is.':'You stay right here. Everything else is back to how it was.',3.5)
    }
    Rebuild.controls()
+  },
+  // The crowd and the police as they were. Whoever dev mode sent goes too.
+  crew(){
+   const [n,p,t]=this.folk;if(typeof Crowd!=='undefined'&&Crowd.amount!==n)Crowd.amount=n;
+   if(typeof Police!=='undefined'){Police.clear();if(Police.on!==p)Police.on=p}
+   if(typeof Heavy!=='undefined')Heavy.clear();if(typeof Trouble!=='undefined'){Trouble.clear();Trouble.on=t}
   },
   // Standing still at P.y, but a platform deep down is only found again with its height.
   here(n){const v=view();return {n,x:v.x,y:Rebuild.flight?undefined:Hero.floor,z:v.z,a:v.yaw}},
@@ -224,6 +230,27 @@
 
  // The guns (js/guns.js). The player owns all of them, with spare rounds that never run out.
  DevUI.add('you',function(){return typeof Guns==='undefined'?'':this.h('Weapons',Guns.gun?GUN[Guns.gun].n:'empty hands')+this.seg([this.b('Never reload',()=>{Dev.full=!Dev.full},Dev.full),this.b(Guns.marks.length?'Clear the targets':'Practice targets',()=>{if(Rebuild.mode()==='on foot')Guns.targets();else UI.toast('Land first','Targets go up around you.',2)}),this.b('Empty hands',()=>Guns.equip('hands'),!Guns.gun)])+this.seg(Object.keys(GUN).map(k=>this.b(esc(GUN[k].n),()=>Guns.equip(k),Guns.gun===k)))});
+
+ // The people on the streets (js/crowd.js), the police (js/police.js) and those who mean harm. What isn't loaded shows no buttons.
+ const land=()=>{if(Rebuild.mode()==='on foot'||typeof Driver!=='undefined'&&Driver.on)return true;UI.toast('Land first','They come to where you stand.',2);return false};
+ DevUI.add('sky',function(){
+  if(typeof Crowd==='undefined')return '';const n=Crowd.a.length;
+  return this.h('People',n===1?'1 person nearby':n+' people nearby')+this.seg([[0,'None'],[.35,'Few'],[1,'Normal'],[2.5,'Packed']].map(([v,l])=>this.b(l,()=>{Crowd.amount=v},Crowd.amount===v)))
+ });
+ DevUI.add('sky',function(){
+  if(typeof Police==='undefined')return '';const c=Police.cars.length,m=Police.men.length;
+  const heat=k=>{if(k&&!land())return;if(k)Police.on=true;Police.set(k)};
+  return this.h('Police',!Police.on?'off':Police.n||c||m?`${Police.n} of 5, ${c} car${c===1?'':'s'}, ${m} officer${m===1?'':'s'}`:'not looking for you')
+   +this.seg([0,1,2,3,4,5].map(k=>this.b(k?'Wanted '+k:'Not wanted',()=>heat(k),Police.n===k)))
+   +this.seg([this.b('Police on',()=>{Police.on=!Police.on},Police.on),
+    // A car needs somebody to look for, so without a wanted level this gives one.
+    this.b('Send a patrol car',()=>{if(!land())return;if(!Police.n)heat(1);else if(!Police.spawn())UI.toast('No street for it here','Try again, or stand closer to a road.',2.5)}),this.b('Clear the police',()=>Police.clear())])
+ });
+ DevUI.add('sky',function(){
+  const T=typeof Trouble==='undefined'?null:Trouble,H=typeof Heavy==='undefined'?null:Heavy;if(!T&&!H)return '';const go=f=>()=>{if(land())f()};
+  return this.h('Trouble')+this.seg([...(T?[this.b('Somebody with a knife',go(()=>T.knife())),this.b('Knife attack on the crowd',go(()=>T.knife(true))),this.b('Shooter',go(()=>T.shooter())),this.b('Pickpocket',go(()=>T.pickpocket())),this.b('Trouble by itself',()=>{T.on=!T.on},T.on)]:[]),
+   ...(H?[this.b('Police helicopter',go(()=>H.call('heli'))),this.b('Police tank',go(()=>H.call('tank')))]:[]),this.b('Clear the trouble',()=>{T?.clear();H?.clear()})])
+ });
 
  /* ---- keys. First in line, so a key for the panel doesn't also hand the mouse to the city ---- */
  addEventListener('keydown',e=>{

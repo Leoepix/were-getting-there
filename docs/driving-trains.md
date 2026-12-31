@@ -1,0 +1,19 @@
+# Driving trains and super speed
+
+Brought over from the original game (js/cab.js, `Game.drive`). Everything is in `js/operator.js` (`Operator`). Buses are not in here.
+
+## For the player
+- In the first car of any train or trolley, E takes the controls. W is power, S or Space the brake, H the horn. Stop within 5.5 m of the mark and the doors open by themselves; within 1.2 m is a perfect stop. E hands the train back.
+- Running past a stop by 7 m skips it. At the end of a line the train changes ends and the player drives back.
+- F held on board is super speed, 3.6 times as in the original, riding or driving. A short tap keeps it on until the next tap. Off a train, F is still freecam, and the Freecam button works on board.
+
+## How it works
+- Trains are placed by the clock alone. Super speed runs the clock of all of them faster (`Operator.tick` in Rebuild's frame), so they keep their distance. It drops to normal while the land around is still loading.
+- `Metro.wheel()` and `Trains.wheel()` return a handle for the train the player rides: `o` (where it is), `first`, `after`, `away`, `limit`, `ahead`, `move`, `turn`, `release`. A bus needs the same members to be drivable.
+- While driven, that train ignores its timetable. After `release` it follows it again, some minutes late or early (`base`), until the player is 900 m away; then it is back on time.
+- A driven or late train can meet others on its track. One in front holds it back (`ahead`). Any other that would touch it is not drawn (`meets`).
+- Speed limits are the timetable's own (`limits` in js/rail-plan.js, `cap` in js/metro.js) plus 12%, as in the original. The train slows by itself for curves and the end of the line. Pull and brakes are about a quarter stronger than the timetable's.
+- `unfold` in js/metro.js drops 45 m of track points near Huntingdon where map/metro.bin doubles back on itself. Every El train used to jerk back there.
+
+## Check
+`node raw/rig/operator.cjs 8172 El,B1` drives real stops on the lines named, one of each kind without a list. Run several at once with one line each.

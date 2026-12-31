@@ -1,6 +1,6 @@
 /* The railways past the city line: Regional Rail to the edge of the map, the
-   Norristown High Speed Line, the Media and Sharon Hill trolleys and the two
-   Darby ones. map/suburb/rails.bin holds them in the schema of map/rails.bin
+   Norristown High Speed Line, the Media and Sharon Hill trolleys, the two
+   Darby ones, and PATCO to Lindenwold (patco.py). map/suburb/rails.bin holds them in the schema of map/rails.bin
    (raw/rebuild/suburb/railbuild.py). They are joined to the city's data before
    js/rails.js reads it, so track, stations and trains need nothing new.
    raw/rebuild/phases.cjs runs join() too. */
@@ -20,6 +20,8 @@ const SuburbRail=(()=>{
   const F=await file();if(!F)return;join(D,F.X);D.phases=F.phases;live=true;
    if(typeof CityMap!=='undefined'){Object.assign(CityMap.COLOR,{N:'#b06fc0',K:'#ff5f97'});Object.assign(CityMap.NAMES,{N:'Norristown Line',K:'Media and Sharon Hill'})}
  }
+ // PATCO's city track ends at a line across it (PAST in patco.py), not at the edge of a tile.
+ const past=([x0,z0,x1,z1,nx,nz,d])=>(x,z)=>x>x0&&x<x1&&z>z0&&z<z1&&x*nx+z*nz>d;
  /** Put X, the suburbs' railways, into D, the city's. */
  function join(D,X){
   const drop=new Set(X.drop.map(([i,j])=>i+'_'+j)),own=st=>st.map(([n,s,i,...o])=>[n,s,i<0?-1:i+base,...o]);
@@ -27,11 +29,12 @@ const SuburbRail=(()=>{
   // The city's track stops where ours takes over.
   const T=[];
   for(const c of D.tracks){
-   const [m,k,d,lr,f]=c;if(m==='S'){T.push(c);continue}
+   const [m,k,d,lr,f]=c;if(m==='S'&&!X.past){T.push(c);continue}
+   const gone=m==='S'?past(X.past):(x,z)=>drop.has(tile(x,z));
    const n=d.length/3;let x=d[0],y=d[1],z=d[2],from=0,at=[x,y,z],cut=false;const give=(a,b,p)=>{if(b>a){const q=[...p,...d.slice(a*3+3,b*3+3)];T.push([m,k,q,...lr?.length?[lr.slice(a*2,b*2)]:[0],f])}};
    for(let i=1;i<n;i++){
     const u=x+d[i*3],v=y+d[i*3+1],w=z+d[i*3+2];
-    if(drop.has(tile((x+u)/200,(z+w)/200))){cut=true;give(from,i-1,at);from=i;at=[u,v,w]}x=u;y=v;z=w
+    if(gone((x+u)/200,(z+w)/200)){cut=true;give(from,i-1,at);from=i;at=[u,v,w]}x=u;y=v;z=w
    }
    if(cut)give(from,n-1,at);else T.push(c)
   }

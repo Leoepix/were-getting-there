@@ -114,7 +114,7 @@ def main():
   for s in rows:
    a,b=s[0],s[1];span.append(sh.LineString([(a[0],a[2]),(b[0],b[2])]));fixed+=[a,b]
  for n in json.load(open(root/'map/transit/index.json')):
-  for t in unpack(root/f'map/transit/{n}.bin').values():have+=[sh.LineString([(s[0][0],s[0][2]),(s[1][0],s[1][2])]) for s in t['main'] if math.hypot(s[0][0]-s[1][0],s[0][2]-s[1][2])>.05]
+  for t in unpack(root/f'map/transit/{n}.bin').values():have+=[sh.LineString([(s[0][0],s[0][2]),(s[1][0],s[1][2])]) for s in t.get('main',[]) if math.hypot(s[0][0]-s[1][0],s[0][2]-s[1][2])>.05]
  # how high the city's raised ends stand
  word=lambda n:next((w for w in (n or '').upper().replace('.','').split() if w not in('N','S','E','W','NORTH','SOUTH','EAST','WEST','OLD','THE','SAINT','ST') and len(w)>2),'')
  every=have+span;streets=sum(len(r[-1])>1 for r in N);called=[word(r[1]) for r in N if len(r[-1])>1];called+=['']*(len(every)-len(called))

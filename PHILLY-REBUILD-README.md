@@ -67,7 +67,7 @@ What you play today is a map you can walk, fly over and ride trains in, with the
 
 - "we intend to fully port every piece of transit to philly by the way"
 - "every station needs to be perfect, excruciating detail" and "every route perfect also." Compare each station with photos of the real one before building it.
-- PATCO is limited: "we're not adding all of new jersey patco, just a little into camden and slightly beyond".
+- PATCO was first limited to "just a little into camden and slightly beyond". On 2026-12-31 the owner asked to "Extend the PATCO train line", and it now runs to Lindenwold.
 - Station stairs may move from their mapped spot, but must sit parallel to the road and off the roadway.
 - Of the old transit code, only the models were expected to be useful. The new system replaces the rest.
 
@@ -111,7 +111,7 @@ What you play today is a map you can walk, fly over and ride trains in, with the
 - Shops carry real store names, up to 100 in each neighborhood and town (docs/buildings.md). The rest keep invented names. You can't go inside buildings.
 
 **Trains and trolleys**
-- Rideable trains on a timetable on their real tracks: the El, the Broad Street lines (B1 to B3), 13 Regional Rail lines, trolleys T1 to T5 and G1, and PATCO to just past Camden.
+- Rideable trains on a timetable on their real tracks: the El, the Broad Street lines (B1 to B3), 13 Regional Rail lines, trolleys T1 to T5 and G1, and PATCO to Lindenwold.
 - Tunnels, stations and stairs down from the street. Underground depths are estimates, because no published depths were found.
 
 **Parks**
@@ -201,6 +201,7 @@ Detail follows where people walk: full models at landmarks, rich detail along Fo
 | Space, X | Jump, dodge |
 | V | First or third person |
 | Z, H | Weapon wheel, gun away or out (docs/guns.md) |
+| K | Skill map: levels, perks (docs/skills.md) |
 | Click, right click, R | Shoot, aim, reload while a gun is out |
 | J | Practice targets |
 | B | Report an issue, also with a gun out |
@@ -228,7 +229,9 @@ Detail follows where people walk: full models at landmarks, rich detail along Fo
 | `node raw/rig/metro.cjs` | The El |
 | `node raw/rig/streaming.cjs` | The map keeps up with a car at 95 m/s |
 | `node raw/rig/guns.cjs` | Every gun hits, walls stop bullets, reloads, keys |
+| `node raw/rig/skills.cjs` | XP, perks, the skill map, its dev buttons |
 | `node raw/rig/player.cjs` | Running, jumping and dodging against walls, falls, health |
+| `node raw/rig/npcs.cjs` | People walk, nobody inside buildings, police come and go |
 | `node raw/rig/parks.cjs`, `buildings.cjs`, `freecam.cjs`, `citymap.cjs`, `report.cjs` | One feature each |
 
 Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East, `regions.cjs` times out in cloud browsers, and `districts.cjs` fails at the map overlay, probably because the map page was replaced.
@@ -252,7 +255,9 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | Trains, trolleys, stations | `docs/rail.md` | `js/rails.js`, `js/stations.js`, `js/trains.js` |
 | The El | `docs/metro.md` | `js/metro.js` |
 | The player, movement, health | `docs/player.md` | `js/hero.js`, `js/player.js` |
-| Guns | `docs/guns.md` | `js/guns.js`, `js/arms.js` |
+| Guns | `docs/guns.md` | `js/guns.js`, `js/arms.js`, `js/gun-sounds.js`, `js/gun-effects.js`, `js/weapon-wheel.js` |
+| People and police | `docs/npcs.md` | `js/walkways.js`, `js/crowd.js`, `js/police.js` |
+| Skills | `docs/skills.md` | `js/skills.js`, `js/gun-perks.js`, `js/skill-map.js` |
 | Parks | `docs/parks.md` | `js/parks.js`, `js/wild.js` |
 | Street details | `docs/street-details.md` | `js/street-details.js` |
 | Vehicles and driving | `docs/cars.md` | `js/driver.js`, `js/car-specs.js`, `js/drive-physics.js`, `js/car-models.js` |

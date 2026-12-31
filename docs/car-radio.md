@@ -4,11 +4,15 @@ The stereo works in road cars, including the F80 M3. It is separate from the on-
 
 ## Built-in music
 
-The game ships with the 14 supplied tracks in `audio/radio/`. No setup or music import is required: download the game, start the local HTTP server, enter an equipped car, and the first track plays if radio power is enabled. If the browser blocks autoplay, press J or Play.
+The game ships with the supplied tracks in `audio/radio/`. No setup or music import is required: download the game, start the local HTTP server, enter an equipped car, and the first track plays if radio power is enabled. If the browser blocks autoplay, press J or Play.
 
 The catalog is in `js/radio-catalog.js`, loaded before `js/car-radio.js`. Audio files are ordinary relative MP3 URLs, streamed individually by the browser. The entire playlist is not downloaded into browser storage on launch. Keep the audio folder with the game.
 
 Philly FM plays every track; City Routes, Local Legends and After Hours are title-based groupings, not genre classification. The playlist still supports manual station assignment, persisted locally.
+
+## On the rebuilt map
+
+The songs and js/friend-songs.js load here, but nothing plays them yet. Rebuild.frame does not call Game.step, which drives the car radio, headphones and friend songs, and the friends are not placed on this map. raw/rig/friend-songs.cjs tests the original map, so it only runs on main. FriendSongs.play(track, {kind}) followed by FriendSongs.tick(dt) and CarRadio.mix(true) each frame does play a song here.
 
 ## Optional personal music
 

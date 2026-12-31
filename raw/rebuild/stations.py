@@ -135,11 +135,11 @@ class Station:
    for D in np.arange(3,20,.5):
     v=np.full(n,np.nan);yy=np.full(n,np.nan)
     for i,h in enumerate(hit):
-     h=[c for c in h if abs(c[0]-D)<1.1]
+     h=[c for c in h if abs(c[0]-D)<(3 if s.fact.get('island') else 1.1)]
      if h:v[i],yy[i]=min(h,key=lambda c:abs(c[0]-D))
     ok=np.isfinite(v)
     if ok.mean()>.6:
-     D=float(np.median(v[ok]));v=np.where(np.abs(v-D)<1.6,v,np.nan);ok=np.isfinite(v);q=L.s
+     D=float(np.median(v[ok]));v=np.where(np.abs(v-D)<(4 if s.fact.get('island') else 1.6),v,np.nan);ok=np.isfinite(v);q=L.s
      return D,np.interp(q,q[ok],v[ok]),np.interp(q,q[ok],yy[ok])
    return 99.,np.full(n,99.),L.y
   D,v,yy=beside(g)
@@ -152,7 +152,7 @@ class Station:
    if D2-2*e>=2.1:g,D,v,yy=-g,D2,v2,y2;s.note.append('mirrored')
    else:s.note.append(f'no room {D-2*e:.1f}')
   W=s.fact.get('width') or min(6.,max(2.6,wide or dict(S=3.8,R=3.4,T=3.2)[s.mode]));gap=D-2*e
-  isl=2.1<=gap<=max(9.5,(wide or 0)+2.5,2*mv-2*e+1.5) and s.mode!='T'
+  isl=2.1<=gap<=max(14 if s.fact.get('island') else 9.5,(wide or 0)+2.5,2*mv-2*e+1.5) and s.mode!='T'
   if isl:v=np.convolve(np.pad(v,2,'edge'),np.ones(5)/5,'valid');far=v-e
   else:far=np.full(n,max(e+1.6,min(e+W,float(np.percentile(v,8))-e-.5)));yy=L.y
   A=L.p+L.n*(e*g);B=L.p+L.n*(far*g)[:,None];P=band(A,B)
