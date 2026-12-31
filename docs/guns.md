@@ -25,7 +25,7 @@ The original game's 21 guns on the 1:1 map: `js/guns.js`. The guns, their number
 - Every gun is there from the start and reserves never run out, until shops and pickups are back.
 - The targets are Tow Crew stand-ins with an enemy's health at your level (docs/skills.md). One runs, none shoot, and they get up after 6 seconds.
 - Buildings and poles stop bullets but don't break. Underground station walls (for bullets) and passing trains don't stop them yet. Shooting inside a moving train is not tested.
-- No police, no crowd running away: neither is in this build yet.
+- People on the street can be shot and run away, and the police come (docs/npcs.md).
 
 ## For skills, enemies and dev mode
 

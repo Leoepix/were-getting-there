@@ -7,10 +7,11 @@
    Other systems: Guns.on('shot'|'hit'|'down', f) reports what happened,
    Guns.bonus('reload', .8, 'handgun') scales a number for one kind of gun or one
    gun, Guns.hook is where perks step in (gun-perks.js), and anything with a
-   person's shape can be shot once it is in Guns.marks. */
+   person's shape can be shot once it is in Guns.marks, the practice targets, or
+   in a list some f in Guns.people returns (crowd.js, police.js). */
 'use strict';
 const Guns=(()=>{
- const P=Game.P,KEEP=CityScale.save+'-guns',hook={},marks=[],soon=[],flying=[],calls={},tell=(k,v)=>{for(const f of calls[k]||[])f(v)};
+ const P=Game.P,KEEP=CityScale.save+'-guns',hook={},marks=[],people=[],everyone=()=>people.reduce((a,f)=>a.concat(f()),marks),soon=[],flying=[],calls={},tell=(k,v)=>{for(const f of calls[k]||[])f(v)};
  const KIND={handgun:['pistol','revolver','eoka'],shotgun:['shotgun','twin'],smg:['smg','mp5','custom','thompson','nailer'],rifle:['rifle','ak47','m4','sar','lr300','barrett'],bow:['bow','longbow'],heavy:['rocket','flare','flamer']};
  const kind=w=>Object.keys(KIND).find(k=>KIND[k].includes(w)),BASE=JSON.parse(JSON.stringify(GUN));
  let ready=false,said=()=>{},fired=-1e9,clock=0,third,flash,held='',last=1,left=false,hit=false,right=false,mark,muzzle=V3(),cells=new Map(),airborne=false,flame=null;const streaks=[];
@@ -91,7 +92,7 @@ const Guns=(()=>{
   let t=earth(o,d,max),what=t<max?'ground':null;const riding=Hero.riding();
   if(riding){for(let u=.2;u<t;u+=.2)if(!Hero.free(o.x+d.x*u,o.y,o.z+d.z*u)){t=u;what='wall';break}}
   else{const w=wall(o,d,t);if(w<t){t=w;what='wall'}}
-  let who=null;for(const q of marks)if(q.up&&!skip?.has(q))who=Hit.one(o,d,who?who.t:t,{kind:'mark',q,x:q.x,y:q.y,z:q.z,s:q.duck>0?.72:1},who);
+  let who=null;for(const q of everyone())if(q.up&&!skip?.has(q))who=Hit.one(o,d,who?who.t:t,{kind:'mark',q,x:q.x,y:q.y,z:q.z,s:(q.duck>0?.72:1)*(q.sc||1)},who);
   return who?{t:who.t,what:'mark',q:who.q,part:who.part,m:who.m}:{t,what}
  }
  const at=(o,d,t)=>V3(o.x+d.x*t,o.y+d.y*t,o.z+d.z*t);
@@ -103,6 +104,8 @@ const Guns=(()=>{
  /* o.burn: fire on somebody already hit. o.up: how hard they are thrown upward. */
  function hurt(q,dmg,part,d,f,w,o={}){
   if(!q.up&&!q.flat)return;
+  // Vehicles have parts instead of a body, and know themselves what a hit does (heavy-rebuild.js).
+  if(q.struck){const e={q,dmg,part,d,f,gun:w,kind:kind(w),distance:Math.hypot(q.x-P.x,q.y-P.y,q.z-P.z),burn:!!o.burn,blast:!!o.blast},was=q.hp;hook.damage?.(e);q.struck(e);const n={gun:w,kind:e.kind,part,damage:e.dmg,took:Math.max(0,was-Math.max(0,q.hp)),target:q,distance:e.distance};tell('hit',n);if(was>0&&q.hp<=0)tell('down',n);return}
   dmg*=part==='head'?q.head||4:part==='chest'?1:/Arm/.test(part)?.75:.6;
   const e={q,dmg,part,d,f,gun:w,kind:kind(w),distance:Math.hypot(q.x-P.x,q.y-P.y,q.z-P.z),up:f*.3,burn:!!o.burn,blast:!!o.blast};
   hook.damage?.(e);dmg=e.dmg;const took=Math.min(dmg,q.hp);q.hp-=dmg;q.jolt=1;
@@ -193,7 +196,7 @@ const Guns=(()=>{
   const sampled=Snd.endRocket(sound,true,far);if(!sampled){Snd.play(w==='rocket'?'boom':'pop');if(w==='rocket')Snd.nz(.9,260,{v:.6*(1-Math.min(1,far/160)),to:40,type:'lowpass'})}
   if(w==='rocket'){grounded(()=>{Boom.show(p.x,p.y,p.z,R);const g=floorAt(p.x,p.z,p.y+1);if(p.y-g<R*.5&&!Hero.riding())Boom.mark(p.x,g,p.z,R*1.1)});Game.shake(clamp(1.1-far/45,.05,.9))}
   else{FX8.emit(46,p,{c:'#ffcf2a',sp:7,life:.7,s:.12,g:9});Game.shake(.12)}
-  let any=0,down=0;for(const q of marks){const f=q.up||q.flat?k(q.x,q.y+1,q.z):0;if(f>0){any=1;hurt(q,dmg*f,'chest',dir(q.x,q.z),8*f,w,{blast:1});if(q.hp<=0)down=1;else if(w==='flare')ignite(q,w)}}
+  let any=0,down=0;for(const q of everyone()){const f=q.up||q.flat?k(q.x,q.y+1,q.z):0;if(f>0){any=1;hurt(q,dmg*f,'chest',dir(q.x,q.z),8*f,w,{blast:1});if(q.hp<=0)down=1;else if(w==='flare')ignite(q,w)}}
   if(any)flag(down?'down':'');
   Phys.blast(p.x,p.y,p.z,R,w==='rocket'?9:5);
   const f=k(P.x,P.y+.9,P.z);if(f>0){const d=dir(P.x,P.z);P.kx+=d.x*14*f;P.kz+=d.z*14*f;Hero.hurt(dmg*f*.42*(hook.own?.()??1))}
@@ -396,5 +399,5 @@ const Guns=(()=>{
  const steady=()=>{const w=equipped();return !!w&&(clock-fired<.45||Arms.rl>0&&Arms.rw===w)&&!hook.sprints?.(w,Arms.rl>0&&Arms.rw===w)};
  // The full game has its own people to hit: js/live-skills.js works from the original bullets.
  if(Live.want)[Arms.ray,Arms.flare,Boom.launch]=game;
- return {tell,hook,BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,holster,targets,clear,trace,bonus,kind,marks,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
+ return {tell,hook,grounded,BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
 })();

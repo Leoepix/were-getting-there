@@ -488,6 +488,7 @@ const Rebuild=(()=>{
   Metro.update(swift,view);Trains.update(swift,view);
   if(foot)Hero.end();
   Guns.update(dt,foot&&!overview);
+  if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview;Crowd.update(dt,view);Police.update(dt,live);HeavyMap.update(dt,live);Trouble.update(dt,live)}
   if(flight||overview||!foot)Hero.away(dt);else Hero.camera(dt);
   if(driving()&&!flight&&!overview)Driver.camera(cam,dt);
   if(Operator.on&&!flight&&!overview)Operator.camera(cam,dt);
@@ -587,5 +588,5 @@ const Rebuild=(()=>{
    flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(b-y,Math.hypot(a-x,c-z))};stream(true,flight);controls()
   }finally{if(current===journey)loading=false}
  }
- return {boot,inRiver,remake(t){remove(t);tiles.delete(tkey(t.i,t.j))},ground,get missing(){return loading},set level(v){level=v},eye,go,aboard,starts,land,get loading(){return loading},get level(){return level},grab(){if(Live.on)Inp.lock();else if(mouse.want)mouse.grab()},controls,footing,deckAt,settle,nearestStreet,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':Operator.on?'driving a train':driving()?'driving':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),fill:p=>stream(true,p),get vine(){return vine}}
+ return {boot,indoors,inRiver,remake(t){remove(t);tiles.delete(tkey(t.i,t.j))},ground,get missing(){return loading},set level(v){level=v},eye,go,aboard,starts,land,get loading(){return loading},get level(){return level},grab(){if(Live.on)Inp.lock();else if(mouse.want)mouse.grab()},controls,footing,deckAt,settle,nearestStreet,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':Operator.on?'driving a train':driving()?'driving':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),fill:p=>stream(true,p),get vine(){return vine}}
 })();
