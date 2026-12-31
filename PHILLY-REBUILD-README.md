@@ -262,6 +262,7 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | Street details | `docs/street-details.md` | `js/street-details.js` |
 | Vehicles and driving | `docs/cars.md` | `js/driver.js`, `js/car-specs.js`, `js/drive-physics.js`, `js/car-models.js` |
 | PHL airport | `docs/airport.md` | `js/airport.js`, `map/airport/` |
+| Stadiums | `docs/stadiums.md` | `js/stadiums.js`, `js/stadium-*.js` |
 
 Generated map data is in `map/`, and the Python scripts that make it are in `raw/rebuild/`. On the road side, `under.py` opens underpasses (writes `map/under/`) and `markings.py` makes the crosswalks and lane lines (writes `map/markings/`).
 

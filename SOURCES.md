@@ -267,6 +267,14 @@ Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/c
 - [Yamaha Raptor 700R](https://www.slashgear.com/1643054/yamaha-raptor-700r-top-speed/)
 - PATCO from Camden to Lindenwold (raw/rebuild/suburb/patco.py, lindenwold.py): track, platforms, streets, buildings and land use from Overture Maps 2026-12-16 (© OpenStreetMap contributors, ODbL, and the providers Overture lists); ground from USGS 3DEP 1/3 arc second. Station names and order as on [nycsubway.org](https://nycsubway.org/wiki/PATCO_High-Speed_Line). Station roofs, steps and colors are estimates, not checked against photos.
 
+## Stadiums
+
+- Shapes and heights (js/stadium-*.js): [NOAA 2022 Philadelphia LiDAR point cloud](https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/entwine/geoid18/9848/ept.json), public domain.
+- Lincoln Financial Field: [Wikipedia](https://en.wikipedia.org/wiki/Lincoln_Financial_Field).
+- Citizens Bank Park: the club's [facts and figures](https://www.mlb.com/phillies/ballpark/information/facts-figures-fun-features), its design history page on mlb.com, and [Wikipedia](https://en.wikipedia.org/wiki/Citizens_Bank_Park).
+- Franklin Field: [SAH Archipedia](https://sah-archipedia.org/buildings/PA-02-PH200).
+- No photographs were used. Facades and colors follow written descriptions and are estimates.
+
 ## Time of day
 
 - People and cars on city streets: [DVRPC travel monitoring counts](https://www.dvrpc.org/traffic/), read through the public [counts API](https://cloud.dvrpc.org/api/traffic-counts/v1/docs) and the [count locations](https://arcgis.dvrpc.org/portal/rest/services/transportation/pedestriancounts/FeatureServer). Weekdays only: 1,010 pedestrian locations in Philadelphia (2010 to 2021; 356 of them in Center City, roughly river to river from South to Spring Garden) and 446 streets from a random sample of vehicle counts since 2022. js/crowd.js (`WALK`; people only so far) holds the share of the day in each hour, busiest places weighing most. Weekends look different (later, and livelier after midnight) but the game has no weekdays.
