@@ -15,6 +15,8 @@ from I-76 ended above the hole. Its survey heights come back, and under the
 highways' decks, where the survey saw only the deck, the street's own height.
 HEADS: that tunnel's roof stuck out of the avenue. [x, z] of each mouth, the
 height its lid ends at; ROOF is the headroom inside.
+BARE: ramps whose last pieces lie across the lanes of the street they reach.
+[x, z, r]: pieces with their middle in that circle lose their own lane lines.
 
 Run after under.py, bridges.py and unpit.py. Safe to run again.
 """
@@ -38,6 +40,7 @@ TUNNELS=[
 OPEN=[dict(way=49960923,p=[(1806.9,1.32,579.2),(1795.3,-.4,650.7)])]
 PITS={'Passyunk Avenue over 26th Street':(9.3,[(-2364,3405),(-2345,3390),(-2330,3366),(-2206,3366),(-2206,3410),(-2262,3425),(-2300,3425),(-2316,3441),(-2316,3457),(-2364,3448)])}
 HEADS=[(-2316.64,3359.88,9.05),(-2298.39,3377.39,9.05),(-2304.31,3427.55,9.05),(-2295.58,3428.25,9.05)];ROOF=4.6;DEEP=12
+BARE=[(-7510,7625,21),(-7640,7813,47),(1682,2364,25)]
 tile=lambda x,z:(math.floor(x/128),math.floor(z/128))
 page=lambda i,j:f'{i//8}_{j//8}'
 def curve(p,step=2.):
@@ -123,6 +126,11 @@ def main():
    if math.dist((r[0],r[2]),(x,z))<1:r[6:]=[round(y-r[1],2),DEEP,ROOF];raise_((x,z),r[3:5],DEEP,y,5.5)
  for i in(-18,-19):
   for r in under(i,26).get('bore',[]):r[5:]=[ROOF]
+ for x,z,r in BARE:
+  for i in range(math.floor((x-r)/128),math.floor((x+r)/128)+1):
+   for j in range(math.floor((z-r)/128),math.floor((z+r)/128)+1):
+    for s in way(i,j)['way']:
+     if s[5]=='motorway_link' and len(s)>9 and math.hypot((s[0][0]+s[1][0])/2-x,(s[0][2]+s[1][2])/2-z)<r:s[9]=0
  for B,at in((U,'under'),(T,'transit')):
   for n,p in B.items():
    # A tile that got nothing new keeps no empty list.
