@@ -7,3 +7,11 @@
 3. `python3 raw/live/pack.py part0.json part1.json part2.json`
 
 Widths come from the curb lines in the map pages, directions from the City of Philadelphia street centerlines in `Geography.graph` (sources in SOURCES.md).
+
+## Places
+
+`js/live-spots.js` says where every shop, hub, home and landmark of the game stands in the 1:1 city. Rebuild it when the city's buildings change.
+
+1. Open `/?logspots&nospots&start=love` and wait until it runs.
+2. Run `places.js` in the page, then `await BAKEPLACES(part, parts)`. One part of one gives the whole file as text.
+3. Save the text as `js/live-spots.js`. Look at the places afterwards; a few doors are set by hand in `LivePlaces.DOORS` (js/live-rooms.js).
