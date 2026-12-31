@@ -33,6 +33,8 @@ def city():
   for k,t in unpack(root/f'map/{u}_{v}.bin').items():
    k=int(k);i=(k+2048)//4096;out[i,k-i*4096]=np.array(t['h'],dtype=np.int32).reshape(33,33)
  return out
+# Pages past the original map, made by lindenwold.py alone.
+EXTRA=[[u,v] for u in(12,13,14) for v in(12,13)]
 @lru_cache
 def pages():
  """1024 m pages the original map had streets in, less those the city fills."""
