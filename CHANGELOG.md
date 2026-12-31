@@ -6,6 +6,8 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 - Dunk in the Big 5 Shootout at Cecil B. Moore: press Space or the DUNK button to drive in, then press again when the marker is in the gold. Two points, three for a perfect one.
 - Train your strength on the weight bench outside. From strength 7 of 10 a perfect dunk breaks the backboard for six points, at 10 every dunk does, and a new one comes down from the ceiling.
+- Express trains. Eight Regional Rail lines run them in the rush hours, on the real SEPTA timetable: the 5:08 PM to Thorndale goes nonstop from 30th Street to Wayne, and mornings run the other way. Platform boards show what comes next, a timetable hangs on the middle pillar, and an express runs straight through stations it skips, with a local behind it. The route guide tells you when an express passes your stop.
+- The Broad Street Express keeps its real hours, 5:47 to 10:30 AM and 1:32 to 6:51 PM. Outside them, take the local.
 - Pause now puts **Natural disasters** and **Skip tutorial** at the top of Settings during First stop. Choose an event and press **Start disaster** to launch it without skipping the lesson.
 - Six natural disasters can strike during solo street exploration. Start a tornado, volcano, tsunami, earthquake, hurricane or hailstorm from Pause or Sandbox. Change how often they happen, follow warnings on the minimap and earn $30 for surviving each kind for the first time.
 - The streets follow the clock. How many people and cars are out at each hour comes from real counts: 1,010 places on foot and 446 streets in Philadelphia. Busiest around five in the afternoon, a second peak at lunch downtown, and nearly empty at three in the morning.

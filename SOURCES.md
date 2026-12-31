@@ -139,6 +139,7 @@ Building footprints, heights, kinds and land use: Overture Maps Foundation, rele
 
 ### Bus frequency
 - js/timetable-data.js counts trips per hour from the [SEPTA GTFS release v202612200](https://github.com/septadev/GTFS/releases) (bus feed, weekday service on 13 January 2027, 150 routes). The game waits a quarter of the average real gap, between 20 seconds and 6 minutes. Rebuild with `python3 raw/gen/timetable.py`.
+- js/express-data.js, the trains that skip stations, comes from the same release (rail feed, and B2 in the bus feed), weekday service on 13 January 2027. No other line has expresses today: PATCO's own schedule feed (version 10, 21 May to 31 December 2026, read from the [Mobility Database](https://mobilitydatabase.org/feeds/gtfs/mdb-3035) copy) and M1 in the SEPTA feed list only trains that stop everywhere on weekdays. Rebuild with `python3 raw/gen/express.py`.
 
 ### Street signals and driver fares
 - Which corners have a signal: in Philadelphia, the Streets Department's [Intersection Controls](https://opendataphilly.org/datasets/intersection-controls/) (3,390 signalized junctions, edited September 2026, City of Philadelphia open data terms); in the Pennsylvania suburbs, PennDOT's Traffic Signal Asset Management System ([TSAMS map service](https://gis.penndot.gov/arcgis/rest/services/tsams/tsams/MapServer), signals marked Operational), split at PennDOT's county boundaries. Read on 2026-12-30. Of the 420 mapped signals in neither list, 110 are all-way stops in the city's data. They were left out.
