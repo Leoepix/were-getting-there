@@ -376,7 +376,7 @@ const Guns=(()=>{
   cv.addEventListener('mousedown',e=>{if(!m.locked())return;if(e.button===2)right=true;if(e.button===0&&onFoot()){left=hit=true}});
   addEventListener('mouseup',e=>{if(e.button===2)right=false;if(e.button===0)left=false});addEventListener('blur',()=>{left=right=hit=false});
   cv.addEventListener('contextmenu',e=>e.preventDefault());
-  let spun=0;cv.addEventListener('wheel',e=>{if(!m.locked()||!onFoot()||!equipped())return;e.preventDefault();const t=performance.now();if(t-spun<110||!e.deltaY)return;spun=t;const a=Game.arms(),n=a.length-1;equip(a[1+(Game.wpn-1+Math.sign(e.deltaY)+n)%n]);Snd.play('ui')},{passive:false});
+  let spun=0;cv.addEventListener('wheel',e=>{if(!m.locked()||!onFoot()||!Game.wpn)return;e.preventDefault();const t=performance.now();if(t-spun<110||!e.deltaY)return;spun=t;const a=Game.arms(),n=a.length-1;equip(a[1+(Game.wpn-1+Math.sign(e.deltaY)+n)%n]);Snd.play('ui')},{passive:false});
   // R belongs to the gun while one is out. B reports an issue either way.
   addEventListener('keydown',e=>{if(e.code!=='KeyR'||e.metaKey||e.ctrlKey||!equipped()||!onFoot()||document.querySelector('dialog[open],#wheel'))return;e.stopImmediatePropagation();e.preventDefault();if(!e.repeat)Arms.reload(equipped())},true);
   addEventListener('keydown',e=>{
@@ -396,5 +396,5 @@ const Guns=(()=>{
  }
  /* Shooting or loading brings a sprint down to a walk. Perks lift that (hook.sprints). */
  const steady=()=>{const w=equipped();return !!w&&(clock-fired<.45||Arms.rl>0&&Arms.rw===w)&&!hook.sprints?.(w,Arms.rl>0&&Arms.rw===w)};
- return {hook,grounded,BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
+ return {hook,grounded,hurt,inHand(w){inHand(w);return third},BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
 })();
