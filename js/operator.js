@@ -110,7 +110,7 @@ const Operator=(()=>{
    const o=on.o,st=on.at(),mph=Math.round(o.v*MPH);let w='',name=next&&on.label(next)||'',far='';
    if(phase==='run'&&next){
     const d=on.away(next),safe=Math.sqrt(Math.max(0,2*on.brk*.9*d));far=metres(d);
-    w=d<-1.2?'Past the mark: stop now':note&&o.v<1?note:o.v>safe*1.12?'Too fast: brake!':o.v>safe*.86?'Brake':note||(power>0?'Power':o.v<.5&&d>5.5?'W to pull out':'Coasting')
+    w=d<-1.2?'Past the mark: stop now':note&&o.v<1?note:o.v>safe*1.12?'Too fast: brake!':o.v>safe*.86?'Brake':note||(power>0?'Power':power<0?'Braking':o.v<.5&&d>5.5?'W to pull out':'Coasting')
    }else{name=st?on.label(st):name;far=phase==='closing'?'doors closing':'doors open';w='Hold on'}
    t=`<b>${mph}</b><i>mph</i><span><em>${esc(name)}</em>${far}</span><u class="${/^(Too|Past)/.test(w)?'bad':/^(Brake|Train)/.test(w)?'mid':''}">${w}</u>`
   }
