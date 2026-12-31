@@ -77,7 +77,7 @@ const Chopper = {
 };
 
 const Tank = {
-  e: null, t: 0, HP: 1400, SPEED: 6.5, LOAD: 4.5, SHELL: 42, HW: 1.75, HL: 3.4, shells: [],
+  e: null, t: 0, HP: 1400, SPEED: 6.5, LOAD: 4.5, NEAR: 14, SHELL: 42, HW: 1.75, HL: 3.4, shells: [],
   mesh() {
     const G = new T3.Group(), g = new GB(), o = '#55603f', k = '#22251f', d = '#3b442c';
     g.box(0, 1.02, 0, 2.7, .62, 6.3, o); g.box(0, 1.2, 2.6, 2.6, .5, 1.5, o, { rx: .3 }); g.box(0, 1.35, -2.5, 2.5, .22, 1.4, d); for (const s of [-1, 1]) { g.box(s * 1.45, .55, 0, .62, .95, 6.5, k); g.box(s * 1.45, 1.1, 0, .74, .1, 6.7, d); for (let i = 0; i < 6; i++) g.add('cyl24', s * 1.77, .46, -2.5 + i, .42, .08, .42, '#4a5138', { rz: Math.PI / 2 }); g.box(s * .95, 1.2, 3.12, .22, .16, .08, '#fff2c0', { glow: 3 }); }
@@ -97,7 +97,7 @@ const Tank = {
   },
   drive(e, dt, P) {
     const goal = Dispatch.last || P, d = Math.hypot(P.x - e.x, P.z - e.z); if ((e.rt = (e.rt || 0) - dt) < 0) { e.rt = .6; const g = d < 26 && e.los ? { x: P.x, z: P.z } : Heat.route(e, goal); e.goal = { x: g.x, z: g.z }; }
-    const want = Math.atan2(e.goal.x - e.x, e.goal.z - e.z), off = angDiff(e.a, want); let go = this.SPEED * clamp(1.15 - Math.abs(off) * .9); if (e.back > 0) { e.back -= dt; go = -3; } e.v = damp(e.v, go, 1.4, dt); e.a += clamp(off, -1, 1) * .95 * dt * (e.back > 0 ? .4 : 1);
+    const want = Math.atan2(e.goal.x - e.x, e.goal.z - e.z), off = angDiff(e.a, want); let go = this.SPEED * clamp(1.15 - Math.abs(off) * .9); /* close enough to shoot: it stands, and leaves room to run */ e.hold = e.los && d < (e.hold ? this.NEAR + 6 : this.NEAR); if (e.hold) go = 0; if (e.back > 0) { e.back -= dt; go = -3; } e.v = damp(e.v, go, 1.4, dt); if (!e.hold) e.a += clamp(off, -1, 1) * .95 * dt * (e.back > 0 ? .4 : 1);
     const ox = e.x, oz = e.z; e.x += Math.sin(e.a) * e.v * dt; e.z += Math.cos(e.a) * e.v * dt; Force.quietly(() => this.crush(e, dt)); let hit = false;
     for (const u of [1.9, -1.9]) { const x = e.x + Math.sin(e.a) * u, z = e.z + Math.cos(e.a) * u; for (const o of Wreck.near(x, z, 1.6)) if (o.tag !== 'car' && o.tag !== 'share' && !(o.tag === 'prop' && Math.max(o.w, o.d) < .6) && !(o.y0 > -1e8)) { const q = { x, z }; if (pushBox(q, 1.6, o)) { e.x += q.x - x; e.z += q.z - z; hit = true; } } }
     if (isWater(e.x, e.z) && !deckAt(e.x, e.z, e.y)) { e.x = ox; e.z = oz; hit = true; } e.stk = Math.hypot(e.x - ox, e.z - oz) < Math.abs(e.v) * dt * .3 && Math.abs(go) > 1 ? (e.stk || 0) + dt : 0; if (e.stk > 1.4) { e.stk = 0; e.back = 1.8; e.a += rnd(-.3, .3); }

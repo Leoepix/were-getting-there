@@ -29,3 +29,10 @@ test('the tank only fires in sight, after it has aimed, and then loads',()=>{
   const run=setup();run('let n=0;Tank.fire=()=>{n++};const e={x:0,y:0,z:40,a:Math.PI,ta:Math.PI,load:0};const go=t=>{for(let i=0;i<t*20;i++)Tank.gun(e,.05)};go(5)');assert.equal(run('n'),0,'a house between');
   run('e.x=40;e.z=0;e.a=e.ta=0;e.los=0;go(1)');assert.equal(run('n'),0,'still turning');run('go(8)');assert(run('n')>=1&&run('n')<=2,'shells '+run('n'));
 });
+test('the tank stops short of you, and comes on when it loses sight',()=>{
+  const run=setup();run('var deckAt=()=>0,isWater=()=>false,pushBox=()=>false,Dispatch={},Force={quietly(){}};Wreck.near=()=>[];Heat.route=()=>({x:0,z:0});const e={x:60,y:0,z:0,a:-Math.PI/2,ta:0,v:0,los:true};for(let i=0;i<900;i++)Tank.drive(e,1/30,Game.P)');
+  assert(run('e.x')>7&&run('e.x')<15,'stands at '+run('e.x'));run('e.los=false;for(let i=0;i<30;i++)Tank.drive(e,1/30,Game.P)');assert(run('e.v')>2,'rolls again');
+});
+test('a police car set alight by the police blows up quietly, one of yours does not',()=>{
+  const b=fs.readFileSync(require.resolve('../../js/sandbox.js'),'utf8');assert.match(b,/if \(c\.remoteFuse\)[^;]*Force\.quietly\(go\); else \{ go\(\); Law\.killed\(\); \}/);
+});
