@@ -13,6 +13,13 @@ Every surveyed outline gets a designed model: homes, landmarks, shops, offices, 
 
 `g.lod` is 0 close, 1 middle, 2 far. The same code draws all three, so a new part must handle each. Random choices that change a home's look have to come before any `g.lod` test, or the home changes as you walk up to it.
 
+## Store names
+- `map/shops.bin` (290 KB): 18,577 real stores on 13,224 outlines, up to 100 in each of 156 city neighborhoods and 108 towns. `raw/shops/match.py` writes it and prints the count for every area.
+- `js/shop-names.js` letters the boards the models offer (`ctx.sign`) and hangs more where a building has more stores than boards. Letters exist only within 240 m of the player, one tile a frame. `?noshopnames` brings the invented names back. Shops with no real name on record keep an invented one.
+- "Best known" is a score, not visitor numbers: how well recorded a place is, website and social pages, how many sources list it, chains, the kind of store, and a list of famous Philadelphia names (`KNOWN`). Nothing was checked store by store, so some may have closed or moved.
+- Where an area has under 50, that is what the map has: few stores, or no business outline within 45 m of them.
+- Rebuild with the game served on 8172: `python3 raw/shops/fetch.py WORK`, then `node raw/shops/dump.cjs WORK/b0.json 0/3` (and 1/3, 2/3), then `python3 raw/shops/match.py WORK`. Do it after `map/uses.bin`, `map/suburb` or the rules in `block-types.js` change.
+
 Tower setbacks and the split of Centre Square into two towers are drawn only: the collider is still the full outline.
 
 Survey colliders and the building count stay as they were, except where City Hall's archways open. Porches and steps are solid and cannot be climbed yet. The museum steps are drawn over the existing slope.

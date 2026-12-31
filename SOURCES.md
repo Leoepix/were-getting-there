@@ -161,7 +161,7 @@ How they are combined is in [docs/ground.md](docs/ground.md). Read 30 December 2
 - Towers: Wikipedia on the [Comcast Center](https://en.wikipedia.org/wiki/Comcast_Tower), [BNY Mellon Center](https://en.wikipedia.org/wiki/1735_Market), [PSFS Building](https://en.wikipedia.org/wiki/PSFS_Building), [Cira Centre](https://en.wikipedia.org/wiki/Cira_Centre) and [Two Liberty Place](https://en.wikipedia.org/wiki/Liberty_Place), and the [Skyscraper Center](https://www.skyscrapercenter.com/building/comcast-technology-center/16192) and [Dezeen](https://www.dezeen.com/2019/10/24/comcast-technology-center-foster-partners-philadelphia-pennsylvannia/) on the Comcast Technology Center, for heights and described shapes. Setback heights, cutout sizes, crowns and window grids are estimates.
 - [Independence Hall](https://home.nps.gov/inde/learn/historyculture/places-independencehall-architecture.htm) and [Christ Church](https://en.wikipedia.org/wiki/Christ_Church_(Philadelphia)): lengths, steeple heights and described features. Steeple stages are estimates.
 - Other towers: [tallest buildings in Philadelphia](https://en.wikipedia.org/wiki/Philadelphia_skyline) for names, years, heights and positions, matched to footprints by position. Facades from [Three Logan Square](https://en.wikipedia.org/wiki/Three_Logan_Square) (red granite) and [Commerce Square](https://en.wikipedia.org/wiki/Commerce_Square) (pale gray granite, setbacks, stone diamonds); [Centre Square](https://en.wikipedia.org/wiki/Centre_Square_(Building)) for its two concrete towers. Commerce Square's setbacks are not drawn. Every other tower's color, window pattern and setbacks are a judgment from its age and type.
-- Shops, offices, churches, gas stations and the other building types: the type follows the city's records above, which cover 99% of outlines, otherwise zoning, size and place. The designs and all shop names are invented.
+- Shops, offices, churches, gas stations and the other building types: the type follows the city's records above, which cover 99% of outlines, otherwise zoning, size and place. The designs are invented.
 
 ### Street markings
 
@@ -232,3 +232,9 @@ City of Philadelphia layers on services.arcgis.com (org fLeGjb7u4uXqeF9q): Bike_
 | SEPTA December 2026 schedule feed | routes and stop order | SEPTA |
 
 What was estimated rather than taken from a record is listed in `docs/suburb-homes.md`, `docs/suburb-rail.md` and `docs/suburb-atlas.md`.
+
+## Store names
+
+- Names and positions: [Overture Maps](https://overturemaps.org/) places, release 2026-12-16.0 (Meta, Microsoft, Foursquare, AllThePlaces and others; CDLA-Permissive-2.0 and Apache-2.0). Names only, no logos.
+- City neighborhood outlines, used for counting: [OpenDataPhilly](https://github.com/opendataphilly/open-geo-data) (Azavea).
+- Which stores are "best known" is an estimate from how well each is recorded, plus a hand-written list of famous names. Businesses may have closed or moved.
