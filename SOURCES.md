@@ -273,7 +273,8 @@ Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/c
 - Lincoln Financial Field: [Wikipedia](https://en.wikipedia.org/wiki/Lincoln_Financial_Field).
 - Citizens Bank Park: the club's [facts and figures](https://www.mlb.com/phillies/ballpark/information/facts-figures-fun-features), its design history page on mlb.com, and [Wikipedia](https://en.wikipedia.org/wiki/Citizens_Bank_Park).
 - Franklin Field: [SAH Archipedia](https://sah-archipedia.org/buildings/PA-02-PH200).
-- No photographs were used. Facades and colors follow written descriptions and are estimates.
+- Photographs, looked at for color and shape and not copied into the game: [aerial view of Lincoln Financial Field](https://commons.wikimedia.org/wiki/File:Lincoln_Financial_Field_(Aerial_view)_(cropped).jpg) (CC BY 2.0), and Creative Commons and public domain results on [Flickr](https://www.flickr.com/search/?license=4%2C5%2C9%2C10&text=citizens%20bank%20park) for each venue's name.
+- Facade details not visible in those pictures follow written descriptions and are estimates.
 
 ## Time of day
 

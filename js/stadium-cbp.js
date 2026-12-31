@@ -217,8 +217,13 @@ Stadiums.on&&(()=>{
   loc(g);const bell=[[5.33,20.4],[5.25,20.9],[4.75,22],[4.2,24],[3.85,27],[3.65,29.8],[3.2,31.6],[2.2,32.8],[0,33.2]],BA=30.5,BB=-155.6;
   for(const a of [24.8,36.2])for(const c of [-157.4,-153.8])g.box(a-.3,a+.3,4.8,35.2,c-.3,c+.3,RED,0,'u');
   for(const y of [15.5,19.6,34.8])g.box(24.5,36.5,y,y+.5,-157.7,-153.5,RED,0,'');g.box(BA-3.6,BA+3.6,33,34.6,BB-.7,BB+.7,0x5b3b28,0,'');
-  g.turn(BA,BB,bell,far?12:24,0x8b6a45,S.metal,{sd:.3});g.turn(BA,BB,[[.75,19.4],[.75,20.2],[.3,20.8]],8,0x4d3c2b,0);
-  if(!far)for(const s of [-1,1]){const d=BB+s*1.75,N=[0,0,s],l=(p,q,col,r=.11)=>{const x=q[0]-p[0],y=q[1]-p[1],m=Math.hypot(x,y),i=-y/m*r,j=x/m*r;g.poly([[p[0]+i,p[1]+j,d],[q[0]+i,q[1]+j,d],[q[0]-i,q[1]-j,d],[p[0]-i,p[1]-j,d]],N,col,S.lamp,[[.5,.5],[.5,.5],[.5,.5],[.5,.5]])};for(let i=1;i<bell.length;i++)for(const m of [-1,1])l([BA+m*bell[i-1][0],bell[i-1][1]],[BA+m*bell[i][0],bell[i][1]],0xffd9a0);l([BA-5.3,20.4],[BA+5.3,20.4],0xffd9a0);l([BA+1,20.6],[BA+.4,23.4],0xff5a4a,.09);l([BA+.4,23.4],[BA+.9,25.6],0xff5a4a,.09)}
+  // as in photographs: an open steel lattice with the bell, its yoke and its crack drawn in white light
+  {const l=(p,q,col,r=.2)=>{const x=q[0]-p[0],y=q[1]-p[1],m=Math.hypot(x,y),i=-y/m*r,j=x/m*r;for(const s of [-1,1]){const d=BB+s*1.75;g.poly([[p[0]+i,p[1]+j,d],[q[0]+i,q[1]+j,d],[q[0]-i,q[1]-j,d],[p[0]-i,p[1]-j,d]],[0,0,s],col,S.lamp,[[.5,.5],[.5,.5],[.5,.5],[.5,.5]])}},W=0xf4f6ff,O=bell.slice(0,-1),yoke=[[1.6,31.2],[1.6,32.4],[4.6,32.6],[5.2,33.6],[5,35],[3.4,35.2],[2.6,36],[0,36]];
+   for(const m of [-1,1]){for(const P of [O.slice(0,7),yoke])for(let i=1;i<P.length;i++)l([BA+m*P[i-1][0],P[i-1][1]],[BA+m*P[i][0],P[i][1]],W);
+    for(let y=20.6;y<33;y+=3.1)g.bar([BA-m*4.4,y,BB],[BA+m*4.4,y+3.1,BB],.08,0x4b3a36)}
+   l([BA-5.4,20.4],[BA+5.4,20.4],W);l([BA-3.2,31.6],[BA+3.2,31.6],W);l([BA+1.2,20.6],[BA+.5,23.2],W,.13);l([BA+.5,23.2],[BA+1.3,25],W,.13);l([BA+1.3,25],[BA+1,27.4],W,.13);
+   for(let y=20.6;y<33;y+=3.1)g.bar([BA-4.8,y,BB],[BA+4.8,y,BB],.1,0x4b3a36);
+   g.world();for(const s of [-1,1]){const p=L(BA,BB+s*1.9);K.board(t,[p[0],14.6,p[1]],[-SA*s,CA*s],12,4.4,(c,w,h)=>{c.fillStyle='#39d48a';c.textAlign='center';c.textBaseline='middle';c.font=`800 ${h*.46}px "Barlow Condensed",Arial,sans-serif`;c.fillText('CITIZENS BANK',w/2,h*.28,w*.96);c.fillText('PARK',w/2,h*.74)},{clear:true,glow:.9,px:40})}loc(g)}
   g.world();yield;
 
   /* ---- the blocks round the park ---- */

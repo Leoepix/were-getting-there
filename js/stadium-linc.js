@@ -1,10 +1,10 @@
 /* Lincoln Financial Field, 2003 (NBBJ), changed 2013-14. Every seating deck, wing,
    ramp and stair stands where the 2022 laser survey found it (metres, x east,
-   z south, absolute heights). Facade colours, steelwork below the wings, lettering
+   z south, absolute heights). Colours follow photographs; facade bays, lettering
    and the turbines' places are estimates. See docs/stadiums.md. */
 'use strict';
 Stadiums.on&&(()=>{
- const K=Stadiums,S=FINISH,GREEN=0x0d4a43,DEEP=0x0a3530,STEEL=0xd5d9da,PRE=0xcbc5b6,BRICK=0x8c4a3a,METAL=0xaab2b5,FIELD=3.4,MAIN=10.72,TOP=33.6;
+ const K=Stadiums,S=FINISH,GREEN=0x0d4a43,DEEP=0x0a3530,STEEL=0x4d5458,PRE=0x8f9492,BRICK=0x5b6366,RUST=0x96593b,METAL=0x7d8485,FIELD=3.4,MAIN=10.72,TOP=33.6;
  const C=[-329.6,5727],AX=[.1426,.9898],mid=(a,b,f=.5)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
  /* lower bowl: front of the first row, back of the last, going round clockwise from the west side */
  const BOWL=[[-374.2,5716,-399,5718],[-374.5,5705,-398.5,5707],[-374,5694,-396.7,5685],[-370,5674.5,-393,5663],[-363.5,5667.8,-383,5647],[-355,5666,-366,5642],[-330,5662.5,-331,5637.7],[-315,5660,-308,5636.5],[-304,5667.5,-296,5641.5],[-301.5,5673,-283,5659.5],[-292.5,5692,-268,5689],[-288,5718,-263.3,5719],[-284,5748,-260.2,5747],[-286.3,5765,-262,5762],[-289,5781,-266,5788],[-292.5,5787,-282,5807],[-298,5785.6,-299,5819.5],[-330,5790.2,-331.8,5824.5],[-347.5,5792.3,-351,5829],[-351,5791,-371,5813],[-352.5,5789.5,-374.5,5799.5],[-359.5,5776,-383.5,5783.7],[-367,5761,-391.5,5767],[-372,5738,-397,5742]];
@@ -70,7 +70,7 @@ Stadiums.on&&(()=>{
   K.slab(g,t,OR,MAIN,0xa9a59b,{thick:.7,holes:[BACK]});yield;
   // stairs: north-west, north-east and west gates, each with a landing
   const flight=(p,q,d,y0,run)=>{const o=(v,s)=>[v[0]+d[0]*s,v[1]+d[1]*s],Y=[y0,(y0+MAIN)/2,(y0+MAIN)/2,MAIN];for(let i=0;i<3;i++){const A=[o(p,run[i]),o(q,run[i])],D=[o(p,run[i+1]),o(q,run[i+1])];if(i===1){K.slab(g,t,[A[0],A[1],D[1],D[0]],Y[1],0xb5b0a4,{thick:.3});for(const k of [0,1])guard(A[k],D[k],Y[1])}else K.ramp(g,t,A,Y[i],D,Y[i+1],{steps:true,col:0xb5b0a4});
-    for(const k of [0,1]){const a=A[k],b=D[k];g.poly([[a[0],2,a[1]],[b[0],2,b[1]],[b[0],Y[i+1],b[1]],[a[0],Y[i],a[1]]],[p[0]-q[0],0,p[1]-q[1]].map(v=>k?-v:v),BRICK,S.brick);K.solid(t,a,b,0,Math.min(Y[i],Y[i+1]),.08)}
+    for(const k of [0,1]){const a=A[k],b=D[k];g.poly([[a[0],2,a[1]],[b[0],2,b[1]],[b[0],Y[i+1],b[1]],[a[0],Y[i],a[1]]],[p[0]-q[0],0,p[1]-q[1]].map(v=>k?-v:v),BRICK,S.metal);K.solid(t,a,b,0,Math.min(Y[i],Y[i+1]),.08)}
     if(!i){const w=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.floor(w/6);if(!far)for(let k=1;k<n;k++){const f=k/n,a=mid(A[0],A[1],f),b=mid(D[0],D[1],f);g.bar([a[0],Y[0]+.95,a[1]],[b[0],Y[1]+.95,b[1]],.03,METAL)}}}};
   flight([-424,5617],[-402,5614],[.105,.9945],4.6,[0,4.5,9,13.55]);
   flight([-300,5596],[-287,5590],[.41,.912],4.6,[0,6.2,9,15.05]);
@@ -80,21 +80,21 @@ Stadiums.on&&(()=>{
   const bay=(w,y0,y1)=>{ // one length of facade between two levels: brick piers, precast bands, glass and metal panels
    const n=Math.max(1,Math.round(w/8.5)),p=w/n;
    if(far){g.face(0,w,y0,y1,0,METAL,S.glazed,[[0,0],[n*4,0],[n*4,6],[0,6]]);for(const v of [y0,18.2,25.6,y1-.7])g.box(0,w,v,v+1.1,0,.35,PRE,0,'blr');return}
-   for(const [a,c,k] of [[y0+1.1,17.4,0],[19.3,25,1],[26.7,y1-.7,2]])for(let i=0;i<n;i++){const u=i*p+.6,v=(i+1)*p-.6,m=Math.max(1,Math.round((v-u)/1.9));if((k===1&&i%3===1)||(k===2&&i%2))g.face(u,v,a,c,.02,METAL,S.metal);else g.face(u,v,a,c,.02,0x6f8c92,S.glazed,[[0,0],[m,0],[m,2],[0,2]])}
+   for(const [a,c,k] of [[y0+1.1,17.4,0],[19.3,25,1],[26.7,y1-.7,2]])for(let i=0;i<n;i++){const u=i*p+.6,v=(i+1)*p-.6,m=Math.max(1,Math.round((v-u)/1.9));if((k===1&&i%3===1)||(k===2&&i%2)){g.face(u,v,a,c,.02,METAL,S.metal);g.bar([u,a,.15],[v,c,.15],.13,STEEL);g.bar([u,c,.15],[v,a,.15],.13,STEEL)}else g.face(u,v,a,c,.02,0x6f8c92,S.glazed,[[0,0],[m,0],[m,2],[0,2]])}
    for(const v of [y0,17.4,25,y1-.7])g.box(0,w,v,v+(v===y1-.7?1.3:1.7),0,.4,PRE,S.stone,'blr');
-   for(let i=0;i<=n;i++)g.box(clamp(i*p-.6,0,w-1.2),clamp(i*p+.6,1.2,w),y0,y1-.7,0,.55,BRICK,S.brick,'bt')
+   for(let i=0;i<=n;i++)g.box(clamp(i*p-.6,0,w-1.2),clamp(i*p+.6,1.2,w),y0,y1-.7,0,.55,i%3?BRICK:RUST,S.metal,'bt')
   };
   const n=OUT.length,cen=C;
   for(let i=0;i<n;i++){
    const [ax,az,kind]=OUT[i],a=[ax,az],b=OR[(i+1)%n],w=K.along(g,a,b,[2*(a[0]+b[0])/2-cen[0],(a[1]+b[1])-cen[1]]);
    const m=Math.max(1,Math.round(w/8.5)),p=w/m,low=1.6;
-   g.face(0,w,low,MAIN-.7,0,BRICK,S.brick);g.box(0,w,MAIN-.75,MAIN+.02,0,.25,PRE,S.stone,'b');
+   g.face(0,w,low,MAIN-.7,0,BRICK,S.metal);g.box(0,w,MAIN-.75,MAIN+.02,0,.25,PRE,S.stone,'b');
    if(kind!=='s'&&!far)for(let k=0;k<m;k++){const u=k*p+p*.22,v=(k+1)*p-p*.22;g.face(u,v,5.2,8.7,.03,k%4===2?0x59646a:0x2f3b40,k%4===2?S.metal:S.glass,[[.3,0],[.3,0],[.3,1],[.3,1]]);g.box(u-.2,v+.2,8.7,9.2,0,.2,PRE,0,'b')}
    if(kind!=='s')K.solid(t,a,b,0,MAIN);
    if(kind==='n'){
-    const L=w;g.box(0,L,MAIN,14.6,0,.5,BRICK,S.brick,'b');K.solid(t,a,b,MAIN-1,32);
+    const L=w;g.box(0,L,MAIN,14.6,0,.5,BRICK,S.metal,'b');K.solid(t,a,b,MAIN-1,32);
     if(far)g.face(0,L,14.6,31.7,0,0x6f8c92,S.glazed,[[0,0],[34,0],[34,5],[0,5]]);else for(let k=0;k<m;k++)g.face(k*p+.7,(k+1)*p-.7,14.6,27.2,.02,0x6f8c92,S.glazed,[[0,0],[4,0],[4,4],[0,4]]);
-    for(let k=0;k<=m;k++)g.box(clamp(k*p-.7,0,L-1.4),clamp(k*p+.7,1.4,L),14.6,27.2,0,.6,BRICK,S.brick,'bt');
+    for(let k=0;k<=m;k++)g.box(clamp(k*p-.7,0,L-1.4),clamp(k*p+.7,1.4,L),14.6,27.2,0,.6,RUST,S.metal,'bt');
     g.box(0,L,27.2,31.7,0,.8,PRE,S.stone,'b');g.box(0,L,31.7,32.6,-.3,.8,METAL,0,'b');g.box(4,L-4,8.9,9.9,0,5,0x4f5a5e,0,'b'); // the glass canopy over the doors
     if(!far)for(let u=8;u<L-6;u+=9)g.bar([u,9.9,4.6],[u,14,.5],.07,STEEL);
     if(t){const q=g.at(L/2,.9),N=[g.f[4],g.f[5]];K.board(t,[q[0],27.7,q[1]],N,46,3.4,K.text('LINCOLN FINANCIAL FIELD',{bg:null,ink:'#12403b'}),{px:24,glow:.35,clear:true})}
@@ -102,7 +102,7 @@ Stadiums.on&&(()=>{
    if(kind==='p'){g.world();guard(a,b,MAIN)}
    if(kind==='f'){bay(w,MAIN,TOP);K.solid(t,a,b,MAIN-1,TOP+1)}
    if(kind==='g'){g.box(0,w,16.4,18.2,0,.5,PRE,S.stone,'b');g.face(0,w,18.2,TOP,0,0x6f8c92,S.glazed,[[0,0],[15,0],[15,4],[0,4]]);g.poly([[0,16.4,0],[w,16.4,0],[w,16.4,.5],[0,16.4,.5]],[0,-1,0],PRE);
-    for(let k=0;k<=4;k++){const u=clamp(k*w/4,.6,w-.6);g.box(u-.6,u+.6,MAIN,16.4,-.6,.5,BRICK,S.brick,'');const q=g.at(u-.6,0),r=g.at(u+.6,0);K.solid(t,q,r,MAIN-1,16.5,.55)}
+    for(let k=0;k<=4;k++){const u=clamp(k*w/4,.6,w-.6);g.box(u-.6,u+.6,MAIN,16.4,-.6,.5,BRICK,S.metal,'');const q=g.at(u-.6,0),r=g.at(u+.6,0);K.solid(t,q,r,MAIN-1,16.5,.55)}
     g.box(0,w,TOP-.7,TOP+.6,0,.4,PRE,S.stone,'b');if(t){const q=g.at(w/2,.55);K.board(t,[q[0],16.55,q[1]],[g.f[4],g.f[5]],14,1.4,K.text('WEST GATE',{bg:null,ink:'#12403b'}),{glow:.3,clear:true})}}
    g.world();if(i%5===4)yield
   }
@@ -164,14 +164,14 @@ Stadiums.on&&(()=>{
   };
   // north-east: from the plaza to the top deck. Its foot stands on a brick base.
   tower([-275.2,5613.5],[-.409,-.912],[.912,-.409],30,10.8,MAIN,33.55,8,true,MAIN);
-  prism([[-280.9,5603.7],[-287.7,5586],[-277.6,5581.7],[-269.2,5598]],2,MAIN-.05,BRICK,S.brick,0xa9a59b);yield;
+  prism([[-280.9,5603.7],[-287.7,5586],[-277.6,5581.7],[-269.2,5598]],2,MAIN-.05,BRICK,S.metal,0xa9a59b);yield;
   tower([-443.2,5696],[-.12,-.9928],[-.9928,.12],38,10,4.6,TOP-3,9,false,2);
   tower([-361.5,5850.8],[-.991,.13],[.13,.991],32,9,4.6,TOP-6,8,false,2);yield;
   // lift and service towers beside the wings
-  for(const [R,y] of [[[[-452.5,5697],[-442.5,5695.5],[-441,5709.5],[-450,5710]],42.2],[[[-445.5,5668],[-437,5666],[-440,5694],[-442.5,5694]],37.7],[[[-440,5780],[-431,5779],[-427,5796],[-438,5797]],42.3],[[[-438,5797],[-427,5796],[-421.5,5809],[-436,5811]],37.6],[[[-436,5811],[-421,5809],[-421,5821],[-432,5823]],32.5],[[[-227.5,5673],[-216,5674],[-218,5700],[-224,5700]],33.6],[[[-216,5672],[-203,5673],[-203.5,5684.5],[-217.5,5682.5]],31.2],[[[-217.5,5682.5],[-203.5,5684.5],[-205.5,5700.5],[-219,5702.5]],37.9],[[[-219,5702.5],[-205.5,5700.5],[-209.5,5725],[-220,5724]],42.4]])prism(R,2,y,y>40?METAL:BRICK,y>40?S.metal:S.brick);
+  for(const [R,y] of [[[[-452.5,5697],[-442.5,5695.5],[-441,5709.5],[-450,5710]],42.2],[[[-445.5,5668],[-437,5666],[-440,5694],[-442.5,5694]],37.7],[[[-440,5780],[-431,5779],[-427,5796],[-438,5797]],42.3],[[[-438,5797],[-427,5796],[-421.5,5809],[-436,5811]],37.6],[[[-436,5811],[-421,5809],[-421,5821],[-432,5823]],32.5],[[[-227.5,5673],[-216,5674],[-218,5700],[-224,5700]],33.6],[[[-216,5672],[-203,5673],[-203.5,5684.5],[-217.5,5682.5]],31.2],[[[-217.5,5682.5],[-203.5,5684.5],[-205.5,5700.5],[-219,5702.5]],37.9],[[[-219,5702.5],[-205.5,5700.5],[-209.5,5725],[-220,5724]],42.4]])prism(R,2,y,y>40?METAL:BRICK,y>40?S.metal:S.metal);
   // the round corner of the north-west plaza and the lit frame on top
   g.turn(-386,5625.5,[[8,2],[8,27.5],[0,27.5]],far?12:24,0x7d9aa0,S.glazed);if(t)for(let i=0;i<10;i++){const a=i*TAU/10,b=a+TAU/10;K.solid(t,[-386+8*Math.cos(a),5625.5+8*Math.sin(a)],[-386+8*Math.cos(b),5625.5+8*Math.sin(b)],2,27)}
-  prism([[-385,5612.5],[-376,5611.5],[-375.5,5629.5],[-384,5630.5]],2,37,BRICK,S.brick);
+  prism([[-385,5612.5],[-376,5611.5],[-375.5,5629.5],[-384,5630.5]],2,37,BRICK,S.metal);
   for(const x of [-389.5,-384])for(const z of [5617,5630.5])g.bar([x,27.5,z],[x,47,z],.22,STEEL);for(const y of [31,36.5,42,47]){for(const x of [-389.5,-384])g.bar([x,y,5617],[x,y,5630.5],.15,STEEL);for(const z of [5617,5630.5])g.bar([-389.5,y,z],[-384,y,z],.15,STEEL)}
   if(t)K.board(t,[-390,33,5623.7],[-1,0],12.5,9.5,(c,w,h)=>{c.fillStyle='#0b3f39';c.fillRect(0,0,w,h);c.fillStyle='#e9eeee';c.textAlign='center';c.font=`800 ${h*.3}px Arial`;c.fillText('THE',w/2,h*.36);c.fillText('LINC',w/2,h*.74)},{glow:.5});
   yield;

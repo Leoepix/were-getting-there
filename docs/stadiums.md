@@ -8,7 +8,7 @@ Subaru Park is missing because Chester is outside the map. Smaller college gyms 
 
 ## What is measured and what is a guess
 
-Plan, seating decks and their slopes, roofs, towers, light banks and heights were read off the 2022 laser survey. Citizens Bank Park's field distances and wall heights are the club's published ones. No photographs were used, so facade bays, colours, steelwork details, lettering, food stands, scoreboard pictures and statues are estimates.
+Plan, seating decks and their slopes, roofs, towers, light banks and heights were read off the 2022 laser survey. Citizens Bank Park's field distances and wall heights are the club's published ones. Main colours, the Linc's steelwork and cross-braced panels, the arena's brown blocks and white walls, Liacouras Center's gable and the ballpark's bell were corrected against openly licensed photographs. Facade bay counts, most lettering, food stands, scoreboard pictures and statues are still estimates. No close photograph of the ballpark's outside walls was found.
 
 ## Code
 

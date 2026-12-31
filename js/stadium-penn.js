@@ -4,7 +4,7 @@
    from written descriptions and are estimates. See docs/stadiums.md. */
 'use strict';
 Stadiums.on&&(()=>{
- const K=Stadiums,S=FINISH,BRICK=0x8f5140,LIME=0xcfc7b4,DARK=0x231f1e,CONC=0xb3ada0,BENCH=0x9b9384,NAVY=0x2b4576,RED=0x9a2f30;
+ const K=Stadiums,S=FINISH,BRICK=0x7d5643,LIME=0xcfc7b4,DARK=0x231f1e,CONC=0xb3ada0,BENCH=0x9b9384,NAVY=0x2b4576,RED=0x9a2f30;
  /* a round-headed opening on the current wall frame: dark inside, stone or brick round it */
  function arch(g,m,w,y0,y1,{d=.03,k=.35,t=.18,col=LIME,fill=DARK,kind=0,seed=.2,bars=0}={}){
   const r=w/2,sp=y1-r,n=g.lod?4:12,P=(q,a,z)=>[m+Math.cos(a)*q,sp+Math.sin(a)*q,z],pts=[[m-r,y0,d],[m+r,y0,d]];

@@ -1,9 +1,9 @@
 /* The two indoor arenas: Xfinity Mobile Arena (1996) and Liacouras Center (1997).
    Outlines, roof curves and every roof height are from the 2022 laser survey;
-   facade patterns, colours and sign places are estimates. docs/stadiums.md */
+   colours follow photographs; facade patterns and sign places are estimates. docs/stadiums.md */
 'use strict';
 Stadiums.on&&(()=>{
- const K=Stadiums,S=FINISH,ROOF=0xe4e5e2,FLAT=0xb7b4ab,CREAM=0xd5cab4,BAND=0xe6dfcf,BRICK=0x8a4b3b,STEEL=0xc4c9cb,DARK=0x2b353c,TEAL=0x3b5560;
+ const K=Stadiums,S=FINISH,ROOF=0xe4e5e2,FLAT=0xb7b4ab,CREAM=0xdcd7cd,BROWN=0x745c4e,BAND=0xe6e1d6,BRICK=0x8a4b3b,STEEL=0xc4c9cb,DARK=0x2b353c,TEAL=0x3b5560;
  const glass=(g,u0,u1,y0,y1,d,bay=1.6,fl=3.6,tint=TEAL)=>{if(u1-u0>.3&&y1-y0>.3){const n=Math.max(1,Math.round((u1-u0)/bay)),m=Math.max(1,Math.round((y1-y0)/fl));g.face(u0,u1,y0,y1,d,tint,S.glazed,[[0,0],[n,0],[n,m],[0,m]])}};
  const middle=r=>r.reduce((a,p)=>[a[0]+p[0]/r.length,a[1]+p[1]/r.length],[0,0]);
  /* one mass of the building: walls by `face`(g,w,edge,y0,y1), then a flat roof inside a parapet */
@@ -29,10 +29,10 @@ Stadiums.on&&(()=>{
   SE=[[-667,5713.6],[-661.6,5715.4],[-666,5751.6],[-690,5748.6],[-693,5735],[-676,5718]];
  const BASE=12.6,LED=[0xff7a1c,0x2f74d8];
  function precast(o={}){return (g,w,e,y0,y1)=>{
-  if(w<1.2){g.face(0,w,y0,BASE,0,BRICK,S.brick);g.face(0,w,BASE,y1,0,CREAM,S.stone);return}
-  g.face(0,w,y0,BASE,0,BRICK,S.brick);g.face(0,w,BASE,y1,0,CREAM,S.stone);
-  for(const y of [BASE-.2,20.2,28.2])g.box(0,w,y,y+.55,0,.22,BAND,0,g.lod?'blr':'b');
-  if(w>7){const n=Math.max(1,Math.round(w/7.2)),p=w/n;
+  if(w<1.2){g.face(0,w,y0,BASE,0,BRICK,S.brick);g.face(0,w,BASE,y1,0,o.block?BROWN:CREAM,o.block?S.brick:S.stone);return}
+  g.face(0,w,y0,BASE,0,BRICK,S.brick);g.face(0,w,BASE,y1,0,o.block?BROWN:CREAM,o.block?S.brick:S.stone);
+  for(const y of [BASE-.2,20.2,28.2])g.box(0,w,y,y+.55,0,.22,o.block&&y>BASE?0x67503f:BAND,0,g.lod?'blr':'b');
+  if(w>7&&!o.block){const n=Math.max(1,Math.round(w/7.2)),p=w/n;
    for(let i=0;i<n;i++){const m=(i+.5)*p;if(!g.lod){g.box(i*p-.09,i*p+.09,BASE,y1-.4,0,.09,0xb5aa95,0,'b');glass(g,m-p*.3,m+p*.3,21.6,24.4,.04,1.4,2.8,DARK);for(const v of [22.95])g.box(m-p*.3,m+p*.3,v,v+.08,.04,.12,STEEL)}else glass(g,m-p*.3,m+p*.3,21.6,24.4,.06,1.4,2.8,DARK)}}
   if(!g.lod&&w>5)for(let i=0,n=Math.round(w/5);i<n;i++)g.box((i+.5)*w/n-.35,(i+.5)*w/n+.35,y0,BASE-.3,0,.25,0x7c4335,S.brick,'bu')
  }}
@@ -62,21 +62,19 @@ Stadiums.on&&(()=>{
    const wa=[w0[0],A[1]-2,w0[1]],wd=[w1[0],D[1]-2,w1[1]];
    const W=K.along(g,w0,w1,[a[0]+out[0],a[1]+out[2]]),l=(A[1]+D[1])/2-2;
    g.face(0,W,lo,BASE,0,BRICK,S.brick);
-   const north=(w0[1]+w1[1])/2<5626,south=(w0[1]+w1[1])/2>5745;
-   if(north||south){g.face(0,W,BASE,28.4,0,CREAM,S.stone);glass(g,0,W,28.4,l-.6,0,1.7,3.6);g.face(0,W,l-.6,l+.6,0,STEEL,S.metal)}
-   else{glass(g,0,W,BASE,l-.6,0,1.7,3.6);g.face(0,W,l-.6,l+.6,0,STEEL,S.metal)}
+   g.face(0,W,BASE,l-.6,0,CREAM,S.stone);for(const y of [20,28.2])g.box(0,W,y,y+.3,0,.12,BAND,0,'blr');g.face(0,W,l-.6,l+.6,0,STEEL,S.metal);
    g.face(0,W,l-.95,l-.7,.12,LED[0],S.lamp,[[.5,.5],[.5,.5],[.5,.5],[.5,.5]]);
-   if(!far)g.box(0,.16,BASE,l-.5,0,.28,STEEL,0,'bu');
+   if(!far)g.box(0,.07,BASE,l-.5,0,.05,0xb9b4aa,0,'bu');
    g.world();if(i%8===7)yield
   }
   /* north: the curved front stands 2 m further out up to 26 m */
   {const N=edge.filter(p=>p[1]<5621&&p[0]>-738&&p[0]<-684),O=shrink(N,-2.1);
-   for(let i=1;i<N.length;i++){const W=K.along(g,O[i-1],O[i],[MID[0],5500]);g.face(0,W,lo,8,0,BRICK,S.brick);glass(g,0,W,8,25.2,0,1.6,3.7);g.box(0,W,25.2,26.3,-.05,.3,STEEL,S.metal,'blr');for(const y of [11.6,19])g.box(0,W,y,y+.7,0,.2,BAND,0,'blr');if(!far)g.box(-.1,.1,lo,25.2,0,.4,STEEL,0,'bu');g.world();
+   for(let i=1;i<N.length;i++){const W=K.along(g,O[i-1],O[i],[MID[0],5500]);g.face(0,W,lo,8,0,BRICK,S.brick);glass(g,0,W,8,14,0,1.6,3);g.face(0,W,14,25.2,0,CREAM,S.stone);g.box(0,W,25.2,26.3,-.05,.3,STEEL,S.metal,'blr');for(const y of [14,19])g.box(0,W,y,y+.7,0,.2,BAND,0,'blr');if(!far)g.box(-.1,.1,lo,25.2,0,.4,STEEL,0,'bu');g.world();
     g.poly([[O[i-1][0],26.3,O[i-1][1]],[O[i][0],26.3,O[i][1]],[N[i][0]*.97+MID[0]*.03,26.3,N[i][1]*.97+MID[1]*.03],[N[i-1][0]*.97+MID[0]*.03,26.3,N[i-1][1]*.97+MID[1]*.03]],[0,1,0],FLAT)}}
   yield;
   /* four corner blocks */
   for(const [R,y] of [[NW,36.4],[NE,35.4],[SW,35.9],[SE,35.4]]){
-   mass(g,R,lo,y,precast(),{rim:1.1});yield;
+   mass(g,R,lo,y,precast({block:1}),{rim:1.1,cap:0x67503f});yield;
    // light struts: up every outer corner and along the top
    K.edges(g,R,(w,e)=>{const c=[(e.a[0]+e.b[0])/2+e.n[0],(e.a[1]+e.b[1])/2+e.n[1]];if(w<2||K.inside(OVAL,...c))return;const uv=[[.5,.5],[.5,.5],[.5,.5],[.5,.5]],col=R===NW||R===SE?LED[0]:LED[1];g.box(0,w,y-1.6,y-1.25,.2,.42,STEEL,0,'b');g.face(0,w,y-1.55,y-1.3,.45,col,S.lamp,uv);if(w>6)for(const u of [.5,w-.5]){g.box(u-.2,u+.2,BASE+.6,y-1.6,.2,.4,STEEL,0,'b');g.face(u-.12,u+.12,BASE+.6,y-1.6,.43,col,S.lamp,uv)}})
   }
@@ -138,7 +136,7 @@ Stadiums.on&&(()=>{
  const LA=9.25*Math.PI/180,LC=Math.cos(LA),LS=Math.sin(LA),L0=[426.4,-3047.3],site=g=>g.frame(L0[0],L0[1],LC,LS,-LS,LC);
  // height of the roof by distance from the ridge, from the survey
  const CURVE=[[-46.4,48.4],[-42.5,48.55],[-37.5,49.75],[-31.5,50.98],[-25.5,51.98],[-19.5,52.74],[-13.5,53.34],[-7.5,53.68],[0,53.86],[7.5,53.72],[13.5,53.44],[19.5,52.95],[25.5,52.2],[31.5,51.25],[37.5,50],[43.5,48.7],[46.8,48.4]];
- const HB=0x94503f,HC=0xd9cfba,GR=0x4c6d70;
+ const HB=0xa2694a,HC=0xd9cfba,GR=0x4c6d70;
  /* brick with pale bands and tall windows */
  const hall=(o={})=>(g,w,e,y0,y1)=>{
   g.face(0,w,y0,y1,0,HB,S.brick);g.box(0,w,y0,28.3,0,.2,0xa9a497,S.stone,g.lod?'blr':'bu');for(const y of [32.4,37.6,43.4])if(y<y1-1.4)g.box(0,w,y,y+.5,0,.15,HC,0,g.lod?'blr':'b');
@@ -152,8 +150,8 @@ Stadiums.on&&(()=>{
   const lo=b.bottom-1,U=44,W=(u,d)=>[L0[0]+u*LC-d*LS,L0[1]+u*LS+d*LC],R=(u0,u1,d0,d1)=>[W(u0,d0),W(u1,d0),W(u1,d1),W(u0,d1)];
   /* the hall: long brick sides, two arched end walls, one barrel roof */
   site(g);
-  for(let i=1;i<CURVE.length;i++){const [a,y]=CURVE[i-1],[c,z]=CURVE[i],k=i===1||i===CURVE.length-1;g.poly([[-U,y,a],[U,y,a],[U,z,c],[-U,z,c]],[0,c-a,-(z-y)],k?0xb9bcb8:0xccd2cf,k?0:S.metal,[[-U,a],[U,a],[U,c],[-U,c]]);
-   for(const s of [-1,1]){const x=s*U;g.poly([[x,41,a],[x,41,c],[x,z-.9,c],[x,y-.9,a]],[s,0,0],HB,S.brick);g.poly([[x+s*.3,y-1,a],[x+s*.3,z-1,c],[x+s*.3,z+.12,c],[x+s*.3,y+.12,a]],[s,0,0],HC);g.poly([[x+s*.3,y+.12,a],[x+s*.3,z+.12,c],[x-s*.4,z+.12,c],[x-s*.4,y+.12,a]],[0,1,0],HC);
+  for(let i=1;i<CURVE.length;i++){const [a,y]=CURVE[i-1],[c,z]=CURVE[i],k=i===1||i===CURVE.length-1;g.poly([[-U,y,a],[U,y,a],[U,z,c],[-U,z,c]],[0,c-a,-(z-y)],k?0x9f978e:0xbcb4a9,k?0:S.metal,[[-U,a],[U,a],[U,c],[-U,c]]);
+   for(const s of [-1,1]){const x=s*U;g.poly([[x,41,a],[x,41,c],[x,z-.9,c],[x,y-.9,a]],[s,0,0],0xa1988d,S.metal);g.poly([[x+s*.2,41,a],[x+s*.2,41,c],[x+s*.2,42.1,c],[x+s*.2,42.1,a]],[s,0,0],0xb3202c);g.poly([[x+s*.3,y-1,a],[x+s*.3,z-1,c],[x+s*.3,z+.12,c],[x+s*.3,y+.12,a]],[s,0,0],HC);g.poly([[x+s*.3,y+.12,a],[x+s*.3,z+.12,c],[x-s*.4,z+.12,c],[x-s*.4,y+.12,a]],[0,1,0],HC);
     if(!g.lod&&Math.abs(a+c)/2<34&&!k)g.box(x-.1,x+.1,41,Math.min(y,z)-1,a-.15,a+.15,HC,0,'tu');
     // the fan window over each front
     if(Math.abs(a)<27&&Math.abs(c)<27)g.poly([[x+s*.08,43.6,a+.4],[x+s*.08,43.6,c-.4],[x+s*.08,z-1.7,c-.4],[x+s*.08,y-1.7,a+.4]],[s,0,0],GR,S.glazed,[[0,0],[3,0],[3,(z-44)/2.6],[0,(y-44)/2.6]])}}
