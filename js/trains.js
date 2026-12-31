@@ -35,6 +35,7 @@ const Trains=(()=>{
  }
  /* The one train the player drives or has driven. While they do, `o` says where it is.
     After that it runs its timetable again, but late or early by `base`, until nobody is near. */
+ const blown=new Map(); // blown up in front of the player: not seen until then
  let own=null,ownCars=null;const cut=new Set();
  function mineAt(){
   if(own.o)return own.o;const o=RailPlan.state(own.q,clock-own.base);if(o)o.s+=own.ds;return o
@@ -72,6 +73,7 @@ const Trains=(()=>{
    limit:m=>{const l=q.limits[o.r];let i=Math.round((o.s+m)/5);if(q.ring)i%=l.length;return l[clamp(i,0,l.length-1)]},
    // Metres of free track before the train in front.
    ahead(far){
+    if(Operator.swift)return Infinity;
     const L=now.flatMap(p=>p.q===q&&p.k===r.k?[]:p.cars.map(c=>[c,p.q.spec.L/2]));if(!L.length)return Infinity;
     for(let m=q.half;m<q.half+far;m+=7){
      if(!q.ring&&o.s+m>run().L)break;const [x,y,z]=RailPlan.at(run(),o.s+m),b=RailPlan.at(run(),o.s+m+1),yaw=Math.atan2(x-b[0],z-b[2]),h={x,z,yaw};
@@ -137,7 +139,7 @@ const Trains=(()=>{
   const ground=Rebuild.surface(view.x,view.z);under=ride?kind(ride.q,ride.o.r,ride.o.s)===DARK:ground!==null&&ground!==undefined&&eye<ground-.9;
   tend(dt,view);now=[];const seen=new Set();
   for(const q of plans)for(const [k,o] of all(q)){
-   const mine=ride&&ride.q===q&&ride.k===k;
+   const mine=ride&&ride.q===q&&ride.k===k;if(!mine&&blown.get(q.id+':'+k)>clock)continue;
    const a=RailPlan.at(q.runs[o.r],o.s,_a),d=Math.hypot(a[0]-view.x,a[2]-view.z)-q.half;
    if(!mine){if(d>(q.mode==='T'?430:640))continue;if(kind(q,o.r,o.s)===DARK&&!under&&[-q.half-12,q.half+12].every(e=>kind(q,o.r,o.s+e)===DARK))continue}
    const id=q.id+':'+k,at=poses(q,o);if(ownCars&&!(own.q===q&&own.k===k)&&!mine&&meets(id,q,at))continue;
@@ -253,6 +255,10 @@ const Trains=(()=>{
   ride={q,k,i,w:0,u:0,r:o.r,o,pose:pose(q,o,i)};Stations.on=false;Metro.reset();settle();return true
  }
  function init(){root=new T.Group();root.name='Trains';W.scene.add(root)}
- function reset(){ride=null;now=[]}
- return {wheel,due,pick,aboard,load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
+ /** Blown up (js/clear-way.js): gone for half an hour of the timetable. */
+ function remove(p){const i=now.indexOf(p);if(i<0)return;now.splice(i,1);const id=p.q.id+':'+p.k;blown.set(id,clock+1800);const c=sets.get(id);if(c)c.grp.visible=false}
+ /** The way ahead of the train the player is on: how fast it goes, and the place m metres in front of its nose. */
+ function way(){if(!ride)return null;const q=ride.q,o=ride.o,r=q.runs[o.r];return {v:o.v||0,at:m=>{let s=o.s+q.half+m;if(s>r.L){if(!q.ring)return null;s-=r.L}return RailPlan.at(r,s,[0,0,0])}}}
+ function reset(){ride=null;now=[];blown.clear()}
+ return {wheel,way,remove,due,pick,aboard,load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
 })();
