@@ -3,10 +3,7 @@
 #devp{z-index:1002}
 #devh{z-index:1001}
 .devui #dev{max-width:min(440px,42vw)}
-/* The station boards are placed by their own style attribute. */
-.devui #rail-board,.devui #metro-board{left:calc(50vw - min(210px,23vw))!important}
-.devui #mini-city,.devui #hero-health{display:none}
-.devclean #navigator,.devclean #mini-city,.devclean #hero-health,.devclean #rail-board,.devclean #metro-board,.devclean #devh{display:none!important}
+.devclean #mini-city,.devclean #hero-health,.devclean #devh{display:none!important}
 #devp .seg button{flex:0 0 auto;white-space:nowrap}
 #devp img{display:block;width:100%;border-radius:6px;margin:-1px 0 10px;background:#05080c}
 @media(max-width:900px){#dev{left:6px;top:6px;font-size:11px}}
@@ -17,7 +14,3 @@
 #devp .car .do i{flex:1}
 #devp .car .paint{width:26px;height:22px;padding:0;background:var(--c);border:1px solid #ffffff55}
 #devp .car .paint.on{background:var(--c);outline:2px solid var(--gold);outline-offset:1px}
-/* The speedometer and the line about getting in stay clear of the panel. */
-.devui #dials{right:calc(min(420px,46vw) + 24px)!important}
-.devui #dials + div{left:calc(50vw - min(210px,23vw))!important}
-.devclean #dials,.devclean #dials + div{visibility:hidden}

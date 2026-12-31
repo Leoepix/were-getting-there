@@ -29,7 +29,7 @@ const parts={
   await p.keyboard.press('Escape');assert.equal(await p.locator('#devp').isVisible(),false);
   await p.keyboard.press('i');assert.match(await p.locator('#devt').innerText(),/tile -?\d+/);await shot(p,'details');
   await p.keyboard.press('u');assert.equal(await p.locator('#dev').isVisible(),false);await p.keyboard.press('u');assert(await p.locator('#dev').isVisible());
-  await p.keyboard.press('t');await tab(p,'World');await btn(p,'Hide everything, for pictures').click();assert.equal(await p.locator('#navigator').isVisible(),false);await p.keyboard.press('u');assert(await p.locator('#navigator').isVisible());
+  await p.keyboard.press('t');await tab(p,'World');await btn(p,'Hide everything, for pictures').click();assert.equal(await p.locator('#where').isVisible(),false);await p.keyboard.press('u');assert(await p.locator('#where').isVisible());
   // Leaving puts it all back; with "Keep them" it stays.
   await p.keyboard.press('Backquote');
   assert.deepEqual(await p.evaluate(()=>[Dev.on,W.weather,Game.save.look,Hero.stat('walk'),Hero.god,Inp.free,Game.noSave||0,W.day]),[0,'clear',0,5,0,0,0,.48]);

@@ -314,7 +314,7 @@ const Buses=(()=>{
  }
  function control(b){const o=own.o;b.brake=o.v<b.v-.001||o.v===0;b.s=o.s;b.v=o.v;b.open=b.want=o.open;b.car.open(o.open);b.car.kneel(o.open);if(o.stop&&b.told!==o.stop){b.told=o.stop;b.next=b.R.stops.indexOf(o.stop)+1;if(b.next>=b.R.stops.length&&!b.R.ring)b.next=-1;sign(b);b.stop=o.stop;b.traded=null}if(!o.stop)b.stop=null;else if(o.open>.95)trade(b)}
  /* ---- what the player is told ---- */
- let panel,text='',said='',until=0,tick=0;const say=t=>{said=t;until=U.time.value+4;tick=0};
+ let said='',until=0,tick=0;const say=t=>{said=t;until=U.time.value+4;tick=0};
  function arrivals(id){
   const o=[];for(const R of new Set(calls.get(id)||[])){
    if(!R.built)build(R);const q=R.stops.filter(s=>s.id===id);for(const p of q){
@@ -326,11 +326,10 @@ const Buses=(()=>{
  }
  function inform(dt){
   if((tick-=dt)>0)return;tick=.3;
-  if(!panel){panel=document.createElement('div');panel.id='bus-board';panel.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);padding:9px 18px;border-radius:9px;background:#0d1217d9;color:#fff;font:600 17px "Barlow Condensed",Arial,sans-serif;letter-spacing:.3px;border-left:6px solid #1c4c9c;pointer-events:none;display:none;z-index:9;width:max-content;max-width:80vw';document.body.append(panel)}
-  let t='';
-  if(own)t='';else if(ride){const b=ride.b,q=b.stop||stopAt(b.R,b.next),n=q&&BusStops.get(q.id)?.name;t=label(b.R.id)+' to '+tidy(ends(b.R.id)[b.dir])+(n?(b.stop?' · ':' · next ')+tidy(n):' · last stop')+(b.stop?'':b.ask?' · stop requested':' · E rings for the stop')}
-  else if(!Rebuild.flight&&!Stations.on&&!(typeof Driver!=='undefined'&&Driver.on)){const s=BusStops.at(P);if(s&&calls.has(s.id)){const l=arrivals(s.id);t=[tidy(s.name),...l.slice(0,4).map(a=>a.label+' '+a.to+' '+a.say)].join(' · ')||'';if(!l.length)t+=' · no more buses at this hour'}}
-  if(U.time.value<until)t=said;if(t!==text){text=t;panel.textContent=t;panel.style.display=t?'':'none'}
+  let t=null;const blue='#2f63b8';
+  if(own);else if(ride){const b=ride.b,q=b.stop||stopAt(b.R,b.next),n=q&&BusStops.get(q.id)?.name;t={tag:label(b.R.id),tone:blue,title:n?(b.stop?'':'Next stop ')+tidy(n):'Last stop',sub:'To '+tidy(ends(b.R.id)[b.dir])+(b.stop?'':b.ask?', stop requested':', E rings for the stop')}}
+  else if(!Rebuild.flight&&!Stations.on&&!(typeof Driver!=='undefined'&&Driver.on)){const s=BusStops.at(P);if(s&&calls.has(s.id)){const l=arrivals(s.id);t={title:tidy(s.name),sub:l.length?'':'No more buses at this hour',rows:l.slice(0,4).map(a=>({tag:a.label,tone:blue,to:a.to,say:a.say}))}}}
+  if(U.time.value<until)t={title:said};Hud.board('bus-board',t)
  }
  /* ---- for dev mode and other systems ---- */
  /** Every street a bus takes, once, in squares of two kilometres for the city map: [{box,path}]. */

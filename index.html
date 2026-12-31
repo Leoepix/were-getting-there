@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="css/dev-rebuild.css">
 <link rel="stylesheet" href="css/guns.css">
 <link rel="stylesheet" href="css/skills.css">
+<link rel="stylesheet" href="css/hud.css">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -72,8 +73,8 @@
 
 <div id="menu">
   <div class="title">
-    <h1><span>We’re</span><span>Getting</span><span>There</span></h1>
-    <p>Philadelphia 1:1 · Citywide map rebuild</p>
+    <h1>We’re Getting There</h1>
+    <p>All of Philadelphia, at real size</p>
     <div id="load" role="status"><div class="track"><i id="bar"></i></div><span id="lmsg">Opening the doors</span></div>
     <div id="ride-summary" hidden><b id="ride-level"></b><span id="ride-stamps"></span><span id="ride-time"></span></div>
     <label id="lan-name" hidden><span id="lan-room">Join as</span><input id="lan-rider" placeholder="Your name" maxlength="16" autocomplete="off"></label>
@@ -292,6 +293,7 @@
 <script src="js/walkways.js"></script><script src="js/crowd.js"></script><script src="js/police.js"></script><script src="js/heavy-rebuild.js"></script><script src="js/trouble.js"></script>
 <script src="js/dev-rebuild.js"></script>
 <script src="js/dev-cars.js"></script>
+<script src="js/hud.js"></script>
 <script>Rebuild.boot().catch(e=>{console.error(e);$('lmsg').textContent=e.message})</script>
 </body>
 </html>

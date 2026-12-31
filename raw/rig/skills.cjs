@@ -130,8 +130,7 @@ async function screen(b){
  await p.locator('#skill-map svg .st[data-i="3"][data-s="1-2"]').click();assert.match(await p.locator('#skill-map h3').innerText(),/Rifles 10/);assert.match(await p.locator('#skill-map .sel h4').innerText(),/Long Block/);
  await p.locator('#skill-map .names button').first().focus();await p.keyboard.press('ArrowDown');assert.match(await p.locator('#skill-map .soon').innerText(),/Opens with/);
  const x=await p.evaluate(()=>Game.P.x+Game.P.z);await p.keyboard.press('k');await up(false);assert.equal(await p.evaluate(()=>Game.P.x+Game.P.z),x,'no walking while it is open');
- await p.locator('#navigator button',{hasText:'Skills'}).click({force:true}).catch(()=>{});
- if(!await p.evaluate(()=>document.querySelector('#skill-map').open)){await p.keyboard.press('k')}await up(true);await p.keyboard.press('Escape');await up(false);
+ await p.evaluate(()=>Hud.open());await p.locator('#navigator button',{hasText:'Skills'}).click();await up(true);await p.keyboard.press('Escape');await up(false);
  // R still reports when the map is shut, and K stays out of the note.
  await p.keyboard.press('r');await p.waitForFunction(()=>document.querySelector('#report').open);await p.keyboard.type('kk');assert.equal(await p.evaluate(()=>document.querySelector('#skill-map').open),false);
  assert.deepEqual(p.errors,[]);console.log('map passed');await p.close()

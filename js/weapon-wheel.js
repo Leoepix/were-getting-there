@@ -11,7 +11,7 @@ Loadout.open=function(){
  let at=Math.max(0,Game.wpn),x=50,y=50,aimed=false;
  // Opening a card normally lets go of the mouse.
  const unlock=Game.unlock;Game.unlock=()=>{};
- try{UI.card(`<div id="wheel" role="group" aria-label="Weapons">${list.map((w,i)=>`<button aria-label="${this.name(w)}" style="width:${size}%;left:${spots[i][0]}%;top:${spots[i][1]}%">${this.icon(w)}${i<10?`<small>${(i+1)%10}</small>`:''}</button>`).join('')}<div id="choice" class="${split?'compact':''}"></div><i id="wheel-dot"></i></div><button id="stow">Cancel · Z</button>`)}
+ try{UI.card(`<div id="wheel" role="group" aria-label="Weapons">${list.map((w,i)=>`<button aria-label="${this.name(w)}" style="width:${size}%;left:${spots[i][0]}%;top:${spots[i][1]}%">${this.icon(w)}${i<10?`<small>${(i+1)%10}</small>`:''}</button>`).join('')}<div id="choice" class="${split?'compact':''}"></div><i id="wheel-dot"></i></div><button id="stow">Cancel <kbd>Z</kbd></button>`)}
  finally{Game.unlock=unlock}
  const wheel=$('wheel'),dot=$('wheel-dot'),buttons=[...wheel.querySelectorAll('button')],locked=()=>!!document.pointerLockElement;
  wheel.classList.toggle('held',locked());
@@ -20,7 +20,7 @@ Loadout.open=function(){
   $('choice').innerHTML=`<small>${i===Game.wpn?'Equipped':'Equip'}</small>${this.icon(w)}<strong>${this.name(w)}</strong><b>${this.ammo(w)}</b>`
  };
  const point=()=>{
-  dot.style.left=x+'%';dot.style.top=y+'%';if(Math.hypot(x-50,y-50)<(split?15:20))return;
+  dot.style.left=x+'%';dot.style.top=y+'%';dot.style.opacity=Math.hypot(x-50,y-50)<5?0:1;if(Math.hypot(x-50,y-50)<(split?15:20))return;
   aimed=true;let best=0,near=1e9;spots.forEach(([a,b],i)=>{const d=Math.hypot(a-x,b-y);if(d<near){near=d;best=i}});if(best!==at)show(best)
  };
  const real=e=>{const r=wheel.getBoundingClientRect();x=(e.clientX-r.left)/r.width*100;y=(e.clientY-r.top)/r.height*100;point()};
@@ -37,7 +37,7 @@ Loadout.open=function(){
   wheel(e){if(e.deltaY)show((at+Math.sign(e.deltaY)+n)%n)},
   keyup(e){if(e.code==='KeyZ'&&performance.now()-opened>260&&aimed)close(at)},
   // Esc gives the mouse back to the browser.
-  pointerlockchange(){if(!locked())close()}
+  pointerlockchange(){if(!locked()){Hud.hold();close()}}
  };
  const listen=(k,e)=>{if(!wheel.isConnected)return stop();if(k!=='keyup'&&k!=='pointerlockchange'){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()}events[k](e)},bound=Object.keys(events).map(k=>[k,e=>listen(k,e)]);
  const stop=()=>{for(const [k,f] of bound)removeEventListener(k,f,true)};

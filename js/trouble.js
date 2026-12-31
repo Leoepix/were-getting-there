@@ -378,13 +378,12 @@ const Trouble=(()=>{
  const hand=()=>{if(driving()||Hero.down||Hero.inside()||Rebuild.flight)return null;if(bag&&dist(bag,P)<2.4)return ['Pick up the bag',unbag];const e=thief;return e?.took&&dist(where(e.a),P)<2.6?['Grab the pickpocket',()=>off('')]:null};
  function board(){
   const h=hand(),e=thief,t=e?.took?`<b>Pickpocket</b> 0:${String(Math.min(59,Math.ceil(e.left))).padStart(2,'0')}<br>Black backpack, ${Math.round(dist(where(e.a),P))} m away`:'',k=t+'|'+(h?h[0]:'');if(k===shown)return;shown=k;
-  box.innerHTML=t;box.style.display=t?'block':'none';ask.textContent=h?'E  ·  '+h[0]:'';ask.style.display=h?'block':'none'
+  box.innerHTML=t;box.style.display=t?'block':'none';Hud.ask(ask,h?'E  ·  '+h[0]:'')
  }
  /* ---- every frame ---- */
  const roll=[dice(EVERY,KNIFE,()=>start(Math.random()<SPREE?spree():1)),dice(EVERY,GUNS_,()=>start(many(),{gun:1})),dice(240,.35,()=>lift())],many=()=>Math.random()<MORE?2+Math.floor(Math.random()*(GUNMOST-1)):1;
  function init(){
-  ready=true;const div=css=>{const e=document.createElement('div');e.style.cssText='position:fixed;z-index:1000;color:#fff;font:14px/1.3 system-ui;pointer-events:none;background:#10252bdd;border-radius:9px;padding:9px 16px;display:none;left:50%;transform:translateX(-50%);'+css;document.body.append(e);return e};
-  box=div('top:22px;text-align:center');box.id='thief';ask=div('bottom:22%');
+  ready=true;box=Hud.line('high');box.id='thief';ask=Hud.line('high');
   Crowd.excuse=excuse;Guns.people.push(()=>men);Guns.on('hit',e=>{if(men.includes(e.target))turn()});
   Crowd.on('shot',()=>look(1));
   for(const k of['hurt','down'])Crowd.on(k,(p,e)=>{if(p.own?.foe)p.own.foe=null;look(!e?.car);if(k==='hurt'&&e?.car&&p.civ&&!p.cop&&has(p)&&!down.some(o=>o.p===p))down.push({p,t:0})});
