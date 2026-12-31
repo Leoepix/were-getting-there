@@ -68,7 +68,7 @@ for (const name of ['Last train', 'Over the bridge', 'After hours']) {
   Mini.finish();
   $('mok').click();
   check(Inn.on && Inn.k === 'pulse' && Game.mode === 'street', name + ' return');
-  check(JSON.parse(localStorage.getItem('wgt')).best[Mini.id] >= Mini.D.star[0], name + ' saved score');
+  check(JSON.parse(localStorage.getItem(CityScale.save)).best[Mini.id] >= Mini.D.star[0], name + ' saved score');
 }
 leave('pulse');
 check(!S.items.key85, 'Extra landmarks awarded city key');
@@ -89,7 +89,7 @@ $('cr-back').click();
 check($('cr-open'), 'Back to Pause');
 $('p-go').click();
 check(!UI.open, 'Resume');
-const saved = JSON.parse(localStorage.getItem('wgt'));
+const saved = JSON.parse(localStorage.getItem(CityScale.save));
 check(saved.career.worn === 'pulse' && saved.career.stamina === 1, 'Persisted upgrades');
 // A randomly selected shift goal can award separate cash during Work.pay.
 const goals=six().g;

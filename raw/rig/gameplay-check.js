@@ -1,16 +1,16 @@
 // Fresh, disposable rig profile only. Requires raw/t2.js.
 const check = (ok, label) => { if (!ok) throw Error(label); };
 Game.hold = true;
-localStorage.setItem('wgt', '{');
+localStorage.setItem(CityScale.save, '{');
 readRide(); showRides();
 check(!Game.saved && $('ride-warning').textContent, 'damaged save warning');
-localStorage.setItem('wgt', JSON.stringify({ v: 1, cash: 37, stats: { rides: 0, time: 85 } }));
+localStorage.setItem(CityScale.save, JSON.stringify({ v: 1, cash: 37, stats: { rides: 0, time: 85 } }));
 readRide(); showRides();
 check($('go2').style.display === '' && $('ride-time').textContent === '1m', 'pre-stamp resume');
 $('go').click();
 check(!$('cancel-ride').hidden && Game.mode === 'title', 'replace confirmation');
 $('cancel-ride').click();
-check($('cancel-ride').hidden && JSON.parse(localStorage.getItem('wgt')).cash === 37, 'cancel keeps save');
+check($('cancel-ride').hidden && JSON.parse(localStorage.getItem(CityScale.save)).cash === 37, 'cancel keeps save');
 UI.fade = f => f();
 $('go2').click();
 check(Game.save.cash === 37 && Game.mode === 'platform', 'legacy continue');

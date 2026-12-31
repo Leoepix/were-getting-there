@@ -40,8 +40,8 @@ const Bank = (() => {
   }
   function nearby(site) {
     const G = Game, P = G.P;
-    return site && G.mode === 'street' && !G.veh && !Under() && !Home.in && !Inn.deck && !Combat.on &&
-      Math.hypot(P.x - site.x, P.z - site.z) < 2.2 && Math.abs(P.y - site.y) < 2;
+    return site && G.mode === 'street' && !G.veh && (!Under() || Inn.k === 'room') && !Home.in && !Inn.deck && !Combat.on &&
+      Math.hypot(P.x - site.x, P.z - site.z) < 2.2 && Math.abs(P.y - site.y) < 3; // the street can run well above or below the floor of the bank
   }
   function transfer(site, n, deposit) {
     const b = state(), S = Game.save;

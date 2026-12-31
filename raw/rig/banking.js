@@ -50,7 +50,9 @@ $('bk').querySelector('[data-rate="10"]').click();
 $('bk-exit').click();
 Work.pay('dogs', 3);
 check(b.contributions > 0 && b.match > 0, 'Paycheck');
-visit(x);
+const hall = PLACES.find(p => p.sites?.some(q => q[0] === x)); // in the 1:1 city the trading floor is indoors
+if (hall) { Game.toStreet(x.x, x.z, x.ry); LivePlaces.enter(hall); for (let i = 0; i < 40 && (UI.fading || !Inn.on); i++) await wait(100); Object.assign(Game.P, { x: x.x, z: x.z, y: x.y }); Game.inter(); Game.act?.(); check($('bk'), 'Cannot use the floor · ' + $('prompt').textContent); }
+else visit(x);
 const before = b.balance;
 $('bk').querySelector('[data-buy="0"]').click();
 check(b.shares[0] === 1 && b.balance < before, 'Purchase on the trading floor');
@@ -61,6 +63,6 @@ check($('bk').querySelectorAll('.bk-list li').length === b.log.length, 'History'
 $('bk').querySelector('[data-tab="find"]').click();
 $('bk').querySelector('[data-pin="0"]').click();
 check(S.wp?.n === sites[0].name, 'Set destination from banking');
-const persisted = JSON.parse(localStorage.getItem('wgt'));
+const persisted = JSON.parse(localStorage.getItem(CityScale.save));
 check(persisted.bank.balance === b.balance && persisted.bank.match === b.match, 'Persisted balances');
 return 'PASS ' + atms.length + ' ATMs, debit at gear and food shops, payroll, exchange, history, route and save';

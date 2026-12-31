@@ -81,7 +81,7 @@ Object.assign(LivePlaces, {
       const at = L2W(P, 0, .9), spot = { x: at.x, z: at.z, y: P.y }; if (P.h) { P.h.pos = V3(at.x, P.y, at.z); if (P.h.disc) P.h.disc.position.set(at.x, P.y + .04, at.z); } if (P.store) P.store.pos = V3(at.x, P.y, at.z); if (P.inn && INN[P.inn]) INN[P.inn].pos = { x: at.x, z: at.z, ry: P.ry };
       if (P.six) { let k = 0; for (const u of VENUES) if (u.P === P) { u.pos = L2W(P, (k & 1 ? 2.2 : 0) * (k > 1 ? -1 : 1), 1); k++; } }
       const real = P.inside; P.sites = [];
-      if (P.w) for (const q of pins) if (typeof q.x === 'number' && Math.hypot(q.x - P.x, q.z - P.z) < 30 && !q.got) { const [u, v] = near(P, q); if (Math.abs(u) < P.w / 2 + .5 && v > -P.d - .5 && v < 2.6 && q.k !== 'inn') { q.got = 1; if (v < -.8) P.sites.push([q, u, v]); q.x = at.x; q.z = at.z; } }
+      if (P.w) for (const q of pins) if (typeof q.x === 'number' && Math.hypot(q.x - P.x, q.z - P.z) < 30 && !q.got) { const [u, v] = near(P, q); if (Math.abs(u) < P.w / 2 + .5 && v > -P.d - .5 && v < 2.6 && q.k !== 'inn' && q.k !== 'lead') { q.got = 1; if (v < -.8) P.sites.push([q, u, v]); if (q.k !== 'atm' || v < -.8) { q.x = at.x; q.z = at.z; } /* a cash machine is outside, where you see it */ } }
       P.hall = this.HALL[P.h?.id || P.six?.id]; P.walk = !P.body && !!(P.hall || real?.counter || P.sites.length); if (P.walk) P.name9 = LIVE_SPOTS.name?.[P.baked[3]]?.[0] || P.h?.name || P.name || 'The shop';
     }
     for (const q of pins) delete q.got;

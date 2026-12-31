@@ -29,7 +29,7 @@ for (let i = 0; i < 2500 && Mini.cur; i++) {
 }
 check(!Mini.cur && UI.open && Game.mode === 'street', 'No debrief');
 const outcome = win ? 'won' : 'lost';
-check(JSON.parse(localStorage.wgt).river.phase === outcome, 'Wrong result in storage');
+check(JSON.parse(localStorage[CityScale.save]).river.phase === outcome, 'Wrong result in storage');
 const cash = Game.save.cash;
 $('riverReplay').click();
 steps(win ? 250 : 45);
@@ -46,6 +46,7 @@ RiverQuest.sync();
 check(sites.every(q => !!q.G.parent === win && q.solids.every(o => !!solid(o) === win)), 'Stadium or collision mismatch');
 check(h.P.landmark.visible === win, 'Ballpark entrance mismatch');
 check(cityPins().some(q => q.name === 'The Pretzel Marshal') === !win, 'Monument pin mismatch');
+if (h.P.walk) return { outcome, hub: h.name }; // 1:1 city: the derby is played indoors
 Game.toStreet(h.pos.x, h.pos.z); Game.inter(); Game.onKey('e');
 check(Mini.id === 'derby' && $('mgo'), 'Derby locked');
 $('mno').click();

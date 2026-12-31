@@ -16,7 +16,7 @@ $('p-disasters').click();
 const selector = $('disaster-rate');
 selector.value = 'off';
 selector.dispatchEvent(new Event('change'));
-check(JSON.parse(localStorage.getItem('wgt')).disasters.rate === 'off', 'rate not saved');
+check(JSON.parse(localStorage.getItem(CityScale.save)).disasters.rate === 'off', 'rate not saved');
 $('disaster-back').click();
 $('p-go').click();
 Sand.menu();
@@ -62,7 +62,7 @@ for (const id of ids) {
   UI.pause();
   $('p-disasters').click();
 }
-check(Object.keys(JSON.parse(localStorage.getItem('wgt')).disasters.survived).length===6, 'survival save');
+check(Object.keys(JSON.parse(localStorage.getItem(CityScale.save)).disasters.survived).length===6, 'survival save');
 check(result.earthquake.hp < Game.maxHp(), 'quake did no damage');
 $('disaster-resume').click();
 // A new ride starts inside the First stop mission. Manual launches must work
@@ -82,7 +82,7 @@ check(Combat.on && Combat.o.learn, 'practice fight');
 UI.pause();
 $('p-skip-tutorial').click();
 check(!Combat.on && !Miss.on && !Learn.m && !Learn.sg && !UI.open, 'tutorial cleanup');
-check(JSON.parse(localStorage.getItem('wgt')).open9.step === 9, 'skip not saved');
+check(JSON.parse(localStorage.getItem(CityScale.save)).open9.step === 9, 'skip not saved');
 UI.pause();
 check(!$('p-skip-tutorial'), 'tutorial skip still visible');
 $('p-go').click();

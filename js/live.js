@@ -152,7 +152,7 @@
       P.yaw -= Inp.dx * .0023 * sens; P.pitch = clamp(P.pitch - Inp.dy * .0021 * sens, -1.35, 1.35); if (k.has('arrowleft')) P.yaw += 2.2 * dt; if (k.has('arrowright')) P.yaw -= 2.2 * dt;
       const f = (k.has('w') || k.has('arrowup') ? 1 : 0) - (k.has('s') || k.has('arrowdown') ? 1 : 0) - Inp.stick.y, r = (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0) + Inp.stick.x, run = !G.blk && (k.has('shift') || Inp.touch && Math.hypot(Inp.stick.x, Inp.stick.y) > .92);
       Hero.bonus.walk = Hero.bonus.platform = Hero.bonus.car = (G.blk ? .5 : 1) * (G.save.items.shoes ? 1.12 : 1) * (G.perk('speed') ? 1.15 : 1) * (G.buff.speed > 0 ? 1.25 : 1) * (G.slow > 0 ? .4 : 1) * (G.pace || 1) * (G.cam ? .5 : 1);
-      Hero.begin(); const hop = k.has(' '); if (hop && !hopHeld) Hero.jump(); hopHeld = hop; if (P.vy > 1) Hero.launch(P.vy); P.vy = 0; if (G.dash > 0 && !dashed) Hero.dodge(f, r); dashed = G.dash > 0;
+      Hero.begin(); const hop = k.has(' ') || Inp.t.has(' '); /* a tap can be over before the next picture */ if (hop && !hopHeld) Hero.jump(); hopHeld = hop; if (P.vy > 1) Hero.launch(P.vy); P.vy = 0; if (G.dash > 0 && !dashed) Hero.dodge(f, r); dashed = G.dash > 0;
       const swift = dt * LiveRail.pace(dt); LiveRail.walk(dt, f, r, run); Metro.update(swift, P); Trains.update(swift, P); this.trains = 1; Hero.end(); if (W.cam.parent !== W.scene) W.scene.add(W.cam); if (Operator.on) Operator.camera(W.cam, dt); else Hero.camera(dt); W.cam.updateMatrixWorld(); (G.head || (G.head = V3())).set(P.x, P.y + CityScale.eye, P.z); Me.back = Hero.first ? 0 : 1;
     },
     frame(dt) {

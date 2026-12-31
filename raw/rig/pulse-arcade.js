@@ -70,7 +70,7 @@ try {
     check($('card').textContent.includes(Pulse.modes[id].name), id + ' results');
     $('mok').click();
     check(Inn.on && Inn.k === 'pulse' && S.events.signal.aborted, id + ' back in arcade');
-    const saved = JSON.parse(localStorage.getItem('wgt'));
+    const saved = JSON.parse(localStorage.getItem(CityScale.save));
     check(saved.best.pulseEl === 100 && saved.beat.best[Beat.record('lastel', 1, id)] === 100, id + ' save');
     check(saved.beat.best.lastel1 === 81 && !s85().inn.pulse.sig, 'one cabinet counts once');
   }

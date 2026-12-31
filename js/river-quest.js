@@ -54,15 +54,15 @@ const RiverQuest = (() => {
   function wreckage() {
     const root = new T3.Group(), rng = new RNG(713);
     for (const [i, p] of lots.entries()) {
-      const g = new GB(), size = i === 2 ? 21 : 29, base = groundY(p.x,p.z);
-      for (let j = 0; j < 146; j++) {
+      const g = new GB(), k = p.big?.k || 1, big = k > 1 ? 2.2 : 1, size = (i === 2 ? 21 : 29) * k, base = groundY(p.x,p.z);
+      for (let j = 0; j < (k > 1 ? 420 : 146); j++) {
         const a = rng.f()*TAU, r = Math.sqrt(rng.f()) * size;
         if (!i && r < 9) continue;
         const x = Math.cos(a)*r, z = Math.sin(a)*r;
         const y = terr(p.x+x,p.z+z)-base;
-        g.box(x,y+.09,z, rng.r(.6,4.2),rng.r(.16,.68),rng.r(.6,2.63),
+        g.box(x,y+.09,z, rng.r(.6,4.2)*big,rng.r(.16,.68)*big,rng.r(.6,2.63)*big,
           rng.pick(['#423c3b','#594e49','#726e67','#5f4539']), { ry:a, rx:rng.r(-.18,.18) });
-        if (j%10 === 0 && r > 15) g.rod(V3(x,y,z),V3(x+3,y+rng.r(1.7,5.2),z-1),.21,'#413f3f',{t:'box'});
+        if (j%10 === 0 && r > 15 * k) g.rod(V3(x,y,z),V3(x+3,y+rng.r(1.7,5.2),z-1),.21,'#413f3f',{t:'box'});
       }
       if (!i) {
         monument(g);
@@ -239,5 +239,5 @@ const RiverQuest = (() => {
       fin: () => set('won'), reset: () => set('quiet') });
     return a;
   };
-  return { prompt, resolve, sync, state };
+  return { prompt, resolve, sync, state, booth: () => booth };
 })();
