@@ -513,7 +513,8 @@ const Transfers={
     const list=[];
     for(const p of PLACES)if(p.h?.pos&&p.B?.door&&p.dist<60)list.push({out:p.h.pos});
     const i=Math.floor(P.x/TILE),j=Math.floor(P.z/TILE);
-    for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const L of Tiles.get(tkey(a,b))?.lots||[]){
+    const tiles=typeof Live!=='undefined'&&Live.on?LiveLots.near(P,62):[0,1,2,3,4,5,6,7,8].map(k=>Tiles.get(tkey(i-1+(k/3|0),j-1+k%3)));
+    for(const T of tiles)for(const L of T?.lots||[]){
       if(L.st!==1||L.gone||Math.abs(L.x-P.x)>62||Math.abs(L.z-P.z)>62)continue;
       const f=L.d/2,u=Math.sin(L.ry),v=Math.cos(L.ry);
       list.push({out:{x:L.x+u*(f+.55),z:L.z+v*(f+.55)},in:{x:L.x+u*(f-.55),z:L.z+v*(f-.55),fixed:true,last:true}});

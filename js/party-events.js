@@ -27,15 +27,16 @@ const PartyEvents=(()=>{
   }
   function candidates(P,kind,tiles=Tiles,manual=false){
     const out=[],max=manual?290:Math.min(defs[kind].radius+45,185);
-    for(const T of tiles.values()){
+    const metric=typeof Live!=='undefined'&&Live.on;
+    for(const T of metric?LiveLots.near(P,max):tiles.values()){
       // Only use existing loaded lots; no rebuilding or changing collision.
-      if(!T.g0||dist(P,{x:(T.i+.5)*TILE,z:(T.j+.5)*TILE})>max+TILE)continue;
+      if(!T.near&&(!T.g0||dist(P,{x:(T.i+.5)*TILE,z:(T.j+.5)*TILE})>max+TILE))continue;
       for(const L of T.lots){
         const house=L.k==='house'||L.k==='row'&&(L.shop==null||L.shop<0);
         const warehouse=L.k==='big'&&L.st===2&&!L.church&&!L.nm;
         if(kind==='house'?!house:!warehouse)continue;
         if(![L.x,L.z,L.y,L.ry,L.w,L.d].every(Number.isFinite))continue;
-        const p=point(L,0,L.d/2+.35),d=dist(p,P),r=ROADS[L.r];
+        const p=point(L,0,L.d/2+.35),d=dist(p,P),r=L.road||ROADS[L.r];
         if(d>max||!manual&&d<30||!r||r.gone||r.c===0||r.ramp||r.lifted(L.s))continue;
         if(!manual&&last&&dist(p,last)<45)continue;
         const takeover=typeof Takeovers!=='undefined'&&Takeovers.active;
@@ -290,7 +291,7 @@ const PartyEvents=(()=>{
     clock+=dt;
     if(!event){if((timer-=dt)<=0)start();return;}
     const e=event,d=dist(Game.P,e);
-    if((e.left-=dt)<=0||d>350||!e.tile.g0||e.tile.g0.parent!==W.city||e.root.parent!==W.city){stop();return;}
+    if((e.left-=dt)<=0||d>350||(e.tile.near?!Rebuild.tiles.has(tkey(e.tile.i,e.tile.j)):!e.tile.g0||e.tile.g0.parent!==W.city)||e.root.parent!==W.city){stop();return;}
     e.root.visible=d<160;
     if(d<34&&!e.discovered){e.discovered=true;UI.toast(defs[e.kind].name,e.street+' · '+e.hood,3);}
     danceTick-=dt;if(d<100&&danceTick<=0){danceTick=.055;dance(e);}
