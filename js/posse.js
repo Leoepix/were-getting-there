@@ -60,10 +60,10 @@ const Posse = {
     o.at = b.k; return b;
   },
   pace: (o, c) => Math.hypot(o.x - c.x, o.z - c.z) > 20 ? 4.6 : 2.8,
-  /* Somebody who has killed that many gets no more warnings: they stop, aim and fire until the knife is on the ground. Then it is cuffs like for anybody else. */
+  /* Somebody who has killed that many, or has a gun (e.gun, shootings.js), gets no more warnings: they stop, aim and fire until the knife is on the ground. Then it is cuffs like for anybody else. */
   shoot(o, e, q, dt) {
-    const p = e.a, d = Math.hypot(q.x - o.x, q.z - o.z); o.cd -= dt; if (e.n <= this.SHOOT || p.rag || p.out || d > 24 || d < 1.5 || Math.abs(q.y - o.y) > 3 || !Heat.see(o.x, o.z, q.x, q.z)) return false;
-    if (!e.told2) { e.told2 = 1; Dispatch.shout('Drop the knife! Drop it!'); }
+    const p = e.a, d = Math.hypot(q.x - o.x, q.z - o.z); o.cd -= dt; if (e.n <= this.SHOOT && !e.gun || p.rag || p.out || d > 24 || d < 1.5 || Math.abs(q.y - o.y) > 3 || !Heat.see(o.x, o.z, q.x, q.z)) return false;
+    if (!e.told2) { e.told2 = 1; Dispatch.shout(`Drop the ${e.gun ? 'gun' : 'knife'}! Drop it!`); }
     o.a += angDiff(o.a, Math.atan2(q.x - o.x, q.z - o.z)) * Math.min(1, dt * 9); o.v = damp(o.v || 0, 0, 10, dt); o.y = damp(o.y, groundY(o.x, o.z, o.y + .5), 14, dt); o.m.position.set(o.x, o.y + .03, o.z); o.m.rotation.y = o.a; o.m.userData.walk(0, 1);
     if (o.cd > 0 || Math.abs(angDiff(o.a, Math.atan2(q.x - o.x, q.z - o.z))) > .15) return true; o.cd = rnd(.6, 1.1);
     const from = V3(o.x + Math.sin(o.a) * .6, o.y + 1.38, o.z + Math.cos(o.a) * .6), D = V3(q.x, q.y + 1.15, q.z).sub(from).normalize(), hit = Math.random() < clamp(1 - d / 36, .3, .8); if (!hit) { D.x += rnd(-.07, .07); D.z += rnd(-.07, .07); }
@@ -74,7 +74,7 @@ const Posse = {
   arrest(e, o) {
     const p = e.a, b = p.rag; if (b) { const q = b.P[0]; p.rag = null; Object.assign(p, { x: q.x, z: q.z, y: groundY(q.x, q.z, q.y), h: -1, gv: 0 }); Phys.gone(b); }
     Knife.release(e); Object.assign(p, { fl: 0, flee: 0, run: 0, trip: null, cross: null, out: 0, f: 1 }); p.act = (q, dt) => Knife.act(q, dt); e.phase = 'held'; e.by = o; e.ht = 0;
-    if (Math.hypot(p.x - Game.P.x, p.z - Game.P.z) < 70) { Snd.play('good'); UI.toast('Arrested', e.n > 1 ? `The police have them, after ${e.n} people.` : 'The police have the one with the knife.', 3.4); }
+    if (Math.hypot(p.x - Game.P.x, p.z - Game.P.z) < 70) { Snd.play('good'); UI.toast('Arrested', e.n > 1 ? `The police have them, after ${e.n} people.` : `The police have the one with the ${e.gun ? 'gun' : 'knife'}.`, 3.4); }
   },
   /* in cuffs: stands there for a moment, then goes along to the car */
   held(e, dt) {
