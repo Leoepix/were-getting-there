@@ -214,11 +214,12 @@ const Rebuild=(()=>{
   ['Parking deck · 10th Street',984,196,0,-1.4,,.1]
  ];
  let journey=0,loading=false,flight=null,sprint=false,flyButton,runButton,hint;
+ const driving=()=>typeof Driver!=='undefined'&&!!Driver.on;
  function controls(){
   flyButton.setAttribute('aria-pressed',String(!!flight));
   runButton.setAttribute('aria-pressed',String(sprint));
   const look=mouse.locked()?'Mouse looks · Esc frees the cursor':mouse.refused>2?'Drag to look':'Click the city to look with the mouse';
-  hint.textContent=(flight?'WASD fly · E up · Q down · Shift boost · F land here':'WASD walk · Shift sprint · M aerial view')+' · '+look
+  hint.textContent=(flight?'WASD fly · E up · Q down · Shift boost · F land here':driving()?Driver.help:'E drive a car · C call one · WASD walk · Shift sprint · M aerial view')+' · '+look
  }
  /* The mouse looks around by itself once the browser hands it over, which it
     only does on a click or key press. Esc gives the cursor back, and it then
@@ -271,11 +272,11 @@ const Rebuild=(()=>{
    for(let j=1;j<p.length;j++){
     const [a,b]=p[j-1],dx=p[j][0]-a,dz=p[j][1]-b,t=clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1));
     const u=a+t*dx,v=b+t*dz,d=Math.hypot(x-u,z-v);
-    if(d<best){best=d;place=[name||'Philadelphia',u,v]}
+    if(d<best){best=d;place=[name||'Philadelphia',u,v,Math.atan2(-dx,-dz)]}
    }
   }
   // Past the city line: the pages in memory first, then the whole map.
-  const past=OuterMap.street(x,z)||OuterMap.nearest(x,z,best);if(past&&past[0]<best)place=past.slice(1,4);
+  const past=OuterMap.street(x,z)||OuterMap.nearest(x,z,best);if(past&&past[0]<best)place=past.slice(1,5);
   return place
  }
  // Walls are thin, so a spot inside a building has to be found from its outline.
@@ -356,6 +357,7 @@ const Rebuild=(()=>{
     flight=null;stream(true)
    }finally{if(current===journey)loading=false}
   }else{
+   if(driving())Driver.leave();
    flight={x:P.x,y:P.y+CityScale.eye,z:P.z,yaw:P.yaw,pitch:P.pitch};
    if(overview)Object.assign(flight,{y:P.y+150,z:P.z+70,yaw:0,pitch:-Math.atan2(150,96)});
    flight.from={x:flight.x,y:flight.y,z:flight.z,aerial:overview};overview=false
@@ -368,8 +370,21 @@ const Rebuild=(()=>{
   const [name,x,z,l,yaw]=place;
   await Geography.near(x,z);if(current!==journey)return;
   const ground=sample(x,z,l),y=place[5]??(typeof Industry!=='undefined'&&!l?Industry.floor(x,z):null)??ground;if(y===null)throw Error('Start outside surface');
+  if(driving())Driver.leave(false);
   flight=null;controls();home=name;level=l;Metro.reset();Stations.reset();Trains.reset();Game.setSpace({parent:W.scene},[x,y,z],yaw,place[6]??-.055);stream(true);Game.mode='street'
   }finally{if(current===journey)loading=false}
+ }
+ /* What holds up something at height y over x, z: a deck, or the street. null where nothing does. */
+ function ground(x,z,y,level,far=false){
+  const portal=x<=-1094||x>=822||(Math.abs(x+996)<2&&Math.abs(z+829)<4);
+  const low=level||portal?sample(x,z,1):null;
+  const below=level?low!==null:low!==null&&Math.abs(low-y)<=.42;
+  if(level&&!below&&!portal)return null;
+  const deck=below?low:Rails.floor(x,z,y)??East.floor(x,z,y)??West.floor(x,z,y)??HighwayPhase.floor(x,z,y)??(typeof Parks!=='undefined'?Parks.floor(x,z,y)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,y):null):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,y):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null);
+  if(deck==null&&inRiver(x,z))return null;
+  const land=deck??sample(x,z)??(far?Outer.height(x,z):null);
+  if(land===null)return null;
+  return {h:deck==null&&Survey.at(x,z)?.banks?quay(x,z,land):land,level:below?1:0,deck:deck!=null}
  }
  function move(dx,dz){
   const step=Stations.on?.62:.42; // off a low platform onto the ground
@@ -379,18 +394,11 @@ const Rebuild=(()=>{
   // Camden is land past the surveyed city that trains still stop in.
   const far=!Survey.at(q.x,q.z);if(far&&!(q.x>3150&&Stations.list.some(s=>s.c[0]>3000&&Math.hypot(s.c[0]-q.x,s.c[1]-q.z)<170)))return false;
   collide(q,.32);
-  const portal=q.x<=-1094||q.x>=822||(Math.abs(q.x+996)<2&&Math.abs(q.z+829)<4);
-  const low=level||portal?sample(q.x,q.z,1):null;
-  const below=level?low!==null:low!==null&&Math.abs(low-P.y)<=.42;
-  if(level&&!below&&!portal)return false;
-  const deck=below?low:Rails.floor(q.x,q.z,P.y)??East.floor(q.x,q.z,P.y)??West.floor(q.x,q.z,P.y)??HighwayPhase.floor(q.x,q.z,P.y)??(typeof Parks!=='undefined'?Parks.floor(q.x,q.z,P.y)??(typeof CityParks!=='undefined'?CityParks.floor(q.x,q.z,P.y):null):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(q.x,q.z,P.y):null)??(typeof Industry!=='undefined'?Industry.floor(q.x,q.z):null);
-  if(deck==null&&inRiver(q.x,q.z))return false;
-  const ground=deck??sample(q.x,q.z)??(far?Outer.height(q.x,q.z):null);
-  const h=deck==null&&ground!==null&&Survey.at(q.x,q.z)?.banks?quay(q.x,q.z,ground):ground;
+  const to=ground(q.x,q.z,P.y,level,far);
   // A deck found within reach can always be stepped onto.
-  if(h===null||Math.abs(h-P.y)>(deck==null?step:Math.max(step,.46)))return false;
-  level=below?1:0;
-  P.x=q.x;P.z=q.z;P.y=h;return true
+  if(!to||Math.abs(to.h-P.y)>(to.deck?Math.max(step,.46):step))return false;
+  level=to.level;
+  P.x=q.x;P.z=q.z;P.y=to.h;return true
  }
  function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -407,19 +415,22 @@ const Rebuild=(()=>{
     const dy=up+f*Math.sin(view.pitch);
     const d=dt*(fast?110:22)/Math.max(1,Math.hypot(forward,r,dy));
     view.x+=d*(c*r-s*forward);view.z-=d*(s*r+c*forward);view.y+=d*dy
-   }else if(f||r){
+   }else if(driving())Driver.update(dt,keys);
+   else if(f||r){
     const d=dt*(fast?8:3.6)/Math.max(1,Math.hypot(f,r));
     move(d*(c*r-s*f),d*(-s*r-c*f))
    }
    Geography.near(view.x,view.z);stream(false,view)
   }
+  if(typeof Driver!=='undefined')Driver.prompt(dt,!flight&&!overview&&!loading);
   Metro.update(dt,view);Trains.update(dt,view);
   cam.position.set(view.x,view.y+(flight?0:CityScale.eye),view.z);
   cam.rotation.set(view.pitch,view.yaw,0,'YXZ');
+  if(driving()&&!flight&&!overview)Driver.camera(cam,dt);
   if(overview){cam.position.set(P.x,P.y+150,P.z+70);cam.lookAt(P.x,P.y,P.z-26)}
   updateWorld(dt);W.scene.fog.density=overview?.002:.0031;updateShadow(cam.position);renderFrame();
   mapUpdate(P,view);
-  readout.textContent=(flight?'Freecam':home)+'   /   '+CityScale.inverse(view.x,view.z).map(x=>x.toFixed(5)).join(', ')+'   /   '+view.y.toFixed(1)+' m';
+  readout.textContent=(flight?'Freecam':driving()?Driver.on.name:home)+'   /   '+CityScale.inverse(view.x,view.z).map(x=>x.toFixed(5)).join(', ')+'   /   '+view.y.toFixed(1)+' m';
   requestAnimationFrame(frame)
  }
  async function boot(){
@@ -451,6 +462,7 @@ const Rebuild=(()=>{
    if(document.querySelector('dialog[open]'))return;
    keys.add(e.code);if(e.repeat)return;
    mouse.key(e);
+   if(!flight&&!loading&&typeof Driver!=='undefined')Driver.key(e.code);
    if(e.code==='KeyF')toggleFlight();
    if(e.code==='KeyG'||e.code==='KeyR')keys.clear();
    if(e.code==='KeyM'&&!flight)overview=!overview;
@@ -493,5 +505,5 @@ const Rebuild=(()=>{
   await Geography.near(x,z);overview=false;
   flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(b-y,Math.hypot(a-x,c-z))};stream(true,flight);controls()
  }
- return {boot,eye,land,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),get vine(){return vine}}
+ return {boot,eye,land,ground,nearestStreet,controls,get level(){return level},set level(v){level=v},toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':driving()?'driving':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),get vine(){return vine}}
 })();

@@ -200,7 +200,7 @@ const ParkingDecks=(()=>{
   return D.spots=out
  }
  function fleet(D){
-  if(CarModels.ready){const F=CarModels.field(parked(D).map(([u,y,d,f,c,k])=>{const w=D.world(u,d);return {k,x:w[0],y,z:w[1],a:-(D.L.a-f*Math.PI/2)-Math.PI/2,c}}));stats.cars+=F.count;return F}
+  if(CarModels.ready){const F=CarModels.field(parked(D).map(q=>{const [u,y,d,f,c,k]=q,w=D.world(u,d);return {k,taken(){D.spots=D.spots.filter(o=>o!==q);if(D.solid){harden(D,false);harden(D,true)}},x:w[0],y,z:w[1],a:-(D.L.a-f*Math.PI/2)-Math.PI/2,c}}));stats.cars+=F.count;return F}
   geo??=shape();const l=parked(D),m=new T.InstancedMesh(geo,flatMat(),Math.max(1,l.length)),M=new T.Matrix4(),K=new T.Color(),q=new T.Quaternion(),UP=new T.Vector3(0,1,0),V=new T.Vector3(),one=new T.Vector3(1,1,1);m.count=l.length;m.name='Parked cars';
   l.forEach(([u,y,d,f,c],i)=>{const w=D.world(u,d);q.setFromAxisAngle(UP,-(D.L.a-f*Math.PI/2));m.setMatrixAt(i,M.compose(V.set(w[0],y,w[1]),q,one));m.setColorAt(i,K.setHex(c))});m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();stats.cars+=l.length;return {root:m,count:l.length,update(){},drop(){m.removeFromParent();m.dispose()}}
  }

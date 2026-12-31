@@ -34,7 +34,9 @@ const CarModels=(()=>{
    if(!m){m=new T.InstancedMesh(geo(k,lod),MAT.car,lod===2?room[k]:lod?count[k]:Math.min(MOST,count[k]));m.castShadow=lod<2;m.receiveShadow=true;m.count=0;m.setColorAt(0,K.set('#fff'));m.name='Parked '+k;sets.set(id,m);root.add(m)}
    return m
   };
+  fields.add(list);
   function update(p){
+   if(list.moved){seen=null;list.moved=false}
    const y=p.y??0;if(seen&&Math.hypot(p.x-seen[0],y-seen[1],p.z-seen[2])<3)return;seen=[p.x,y,p.z];
    for(const m of sets.values())m.count=0;
    // Height counts more: a car a floor up or down is mostly hidden.
@@ -45,8 +47,12 @@ const CarModels=(()=>{
    });
    for(const m of sets.values()){m.visible=m.count>0;if(!m.count)continue;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;m.computeBoundingSphere();m.computeBoundingBox()}
   }
-  return {root,update,count:list.length,drop(){root.removeFromParent();for(const m of sets.values())m.dispose();sets.clear()}}
+  return {root,update,count:list.length,drop(){fields.delete(list);root.removeFromParent();for(const m of sets.values())m.dispose();sets.clear()}}
  }
+ /** The parked car closest to a spot, and taking it away so it can be driven. */
+ const fields=new Set();
+ function nearest(x,y,z,reach){let best=null;for(const list of fields)for(const o of list){const d=Math.hypot(o.x-x,o.z-z);if(d<reach&&Math.abs(o.y-y)<1.6){reach=d;best={o,list,d}}}return best}
+ function take({o,list}){list.splice(list.indexOf(o),1);list.moved=true;o.taken?.()}
  /* ---------- every model in two rows, only when asked for ---------- */
  const LOT=[125,5450];let show=null;
  async function showroom(){
@@ -58,11 +64,11 @@ const CarModels=(()=>{
   const put=(i,name,w,L,h)=>{const [x,z,a]=at(i),d=a?1:-1,y0=Rebuild.surface(x,z-L*.6),y1=Rebuild.surface(x,z+L*.6),y=(y0+y1)/2;
    const o=addCol(x,z,w,L,0,'car');o.y0=y-.3;o.y1=y+h;
    const s=panel(signTex(name,{center:true,w:512,h:72}),2.6,.37,.5,{double:true});s.position.set(x,y+h+.45,z);if(!a)s.rotation.y=Math.PI;root.add(s);
-   return {x,y,z,a,p:Math.atan2(y0-y1,L*1.2)*d}};
+   return {x,y,z,a,taken(){rmCol(o)},p:Math.atan2(y0-y1,L*1.2)*d}};
   kinds.forEach(([k,m],i)=>{const s=Coachwork.shapes.get(k);list.push({k,c:m.cols[0],...put(i,m.n,s.w,s.L,s.H)})});
-  const o=put(kinds.length,'Patrol car',1.05,2.5,1.8),police=Patrol.mesh();police.position.set(o.x,o.y,o.z);police.rotation.set(o.p,o.a,0,'YXZ');root.add(police);
-  show=field(list);root.add(show.root);W.city.add(root);
+  const o=put(kinds.length,'Patrol car',1.05,2.5,1.8);
+  show=field(list);root.add(show.root);W.city.add(root);o.taken();Driver.spawn('patrol',{x:o.x,z:o.z,y:o.y,yaw:o.a});
   await Rebuild.start(0,['Every vehicle',X-(half/2)*3.7-3,Z,0,-Math.PI/2,,-.08]);return true
  }
- return {load,field,pickKind,geo,showroom,STREET,LOT,update(p){show?.update(p)},get ready(){return ready},get show(){return show}}
+ return {load,field,nearest,take,pickKind,geo,showroom,STREET,LOT,update(p){show?.update(p)},get ready(){return ready},get show(){return show}}
 })();
