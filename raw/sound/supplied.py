@@ -17,10 +17,18 @@ CUTS = {
         'rack-barrett': [(1.88, 2.15, 0, 2), (7.95, 8.03, .3, 1), (8.21, 8.72, .4, 1)],
         'reload-barrett': [(41.15, 43.7, 0, 1)],
     },
-    'Revolver': {
-        'revolver-1': [(4.05, 5.15, 0, 1)], 'revolver-2': [(6.85, 7.85, 0, 1)],
-        'rack-revolver': [(1.78, 2.12, 0, 2), (18.91, 19.1, .3, 1)],
-        'reload-revolver': [(16.59, 16.88, 0, 1), (17.31, 17.82, .36, 1.3), (18.22, 18.47, .93, 1), (18.91, 19.12, 1.26, 1)],
+    # The game's one revolver. The recording of the plain revolver isn't used.
+    'Python': {
+        'revolver-1': [(5.05, 6.45, 0, 1)], 'revolver-2': [(7.69, 9.09, 0, 1)],
+        'rack-revolver': [(2.12, 2.83, 0, 1)],
+        # Cylinder open, shells out, rounds in, cylinder shut.
+        'reload-revolver': [(18.8, 18.97, 0, 1), (19.59, 19.85, .19, 1), (20.04, 20.34, .45, 1), (20.55, 20.88, .75, 1), (21.02, 21.2, 1.09, 1), (21.6, 21.79, 1.39, 1)],
+    },
+    'Eoka': {
+        # The blast starts with the stone that sets it off.
+        'eoka-1': [(5.24, 6.14, 0, 1)], 'eoka-2': [(14.5, 15.4, 0, 1)],
+        'rack-eoka': [(2.45, 2.95, 0, 2), (4.27, 4.42, .42, 1)],
+        'reload-eoka': [(11.64, 12.14, 0, 1), (17.64, 18.12, .62, 1), (18.36, 18.5, 1.36, 1)],
     },
     'Thompson': {
         'thompson-1': [(4.4, 5.3, 0, 1)], 'thompson-2': [(6.85, 7.75, 0, 1)],
@@ -55,7 +63,7 @@ CUTS = {
     'Semi_Automatic_Pistol': {
         'pistol-1': [(4.2, 5.2, 0, 1)], 'pistol-2': [(6.76, 7.76, 0, 1)],
         'rack-pistol': [(1.93, 2.22, 0, 2), (23.12, 23.39, .26, 1)],
-        # Magazine out, magazine in, slide. The Eoka and the flare gun keep reload-pistol.
+        # Magazine out, magazine in, slide. The flare gun keeps reload-pistol.
         'reload-nine': [(21.54, 21.9, 0, 1), (22.49, 22.62, .4, 1), (22.9, 23.39, .56, 1)],
     },
     'Pump': {
