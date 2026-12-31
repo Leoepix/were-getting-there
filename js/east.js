@@ -44,20 +44,20 @@ const East=(()=>{
     for(const q of [-1,1]){
      const l=SPLIT+q*.27,r=q*.18,at=(x,o,h)=>p(x,l+o,h),col='#b9b6aa';
      strip(SPLIT+q*.72-.075,SPLIT+q*.72+.075,.024,yellow);
-     g.quad(at(a,-.27,0),at(a,-.09,.85),at(b,-.09,.85),at(b,-.27,0),col);g.quad(at(a,.09,.85),at(a,.27,0),at(b,.27,0),at(b,.09,.85),col);
-     strip(l-.09,l+.09,.85,'#cfcbbf');
-     if(!shut){g.quad(at(a,-.27,0),at(a,.27,0),at(a,.09,.85),at(a,-.09,.85),col)}
+     g.quad(at(a,-.27,0),at(a,-.09,1),at(b,-.09,1),at(b,-.27,0),col);g.quad(at(a,.09,1),at(a,.27,0),at(b,.27,0),at(b,.09,1),col);
+     strip(l-.09,l+.09,1,'#cfcbbf');
+     if(!shut){g.quad(at(a,-.27,0),at(a,.27,0),at(a,.09,1),at(a,-.09,1),col)}
     }
     shut=true;
     const A=p(a,SPLIT),B=p(b,SPLIT),wall=addCol((a+b)/2,(A[2]+B[2])/2,Math.hypot(b-a,B[2]-A[2])/2,.5,Math.atan2(A[2]-B[2],b-a),'barrier');
-    wall.y0=Math.min(A[1],B[1]);wall.y1=Math.max(A[1],B[1])+.85
+    wall.y0=Math.min(A[1],B[1]);wall.y1=Math.max(A[1],B[1])+1
    }
    for(const side of [-1,1]){
     const o=side*12.25;
     const A=p(a,o),B=p(b,o);
-    rod(p(a,o,.85),p(b,o,.85),.12,light);
+    rod(p(a,o,1),p(b,o,1),.12,light);
     rod(p(a,o,-.55),p(b,o,-.55),.73,blue);
-    rod(A,p(a,o,.85),.06,blue);
+    rod(A,p(a,o,1),.06,blue);
     if(a>=1890){
      const high=x=>[x,cable(x),center(x)+o];
      rod(high(a),high(b),.38,blue);

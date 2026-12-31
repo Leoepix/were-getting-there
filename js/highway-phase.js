@@ -1,6 +1,7 @@
 /* Elevated roads use shared end sections at matched XYZ nodes, including
    tile boundaries. Grade-separated crossings never share a section. */
 const HighwayPhase=(()=>{
+ const BARRIER=1.075; // barriers stand 1 m above the pavement, which lies at .075
  const spans=new Map(), asphalt=ROAD,white='#f2eee1',yellow='#efb431';
  const tile=(i,j)=>Survey.data.tiles[tkey(i,j)];
  const major=mode=>mode==='motorway'||mode==='motorway_link'||mode==='trunk_link';
@@ -534,11 +535,11 @@ const HighwayPhase=(()=>{
     if(p[1]-Math.min(l[1],r[1])>.6){const u=pt(f,-edge,.075),v=pt(f,edge,.075);if(f)g.quad(l,r,v,u,'#aeaba2');else g.quad(r,l,u,v,'#aeaba2')}
    }
    if(median)for(const [f,F] of clearOf(seg,pt,-edge+.23,nearby)){
-    const l=-edge-.04,r=-edge+.5,m=(l+r)/2,h=.075,H=.9;
+    const l=-edge-.04,r=-edge+.5,m=(l+r)/2,h=.075,H=BARRIER;
     const side=(o,O,u,U)=>g.quad(pt(f,o,u),pt(f,O,U),pt(F,O,U),pt(F,o,u),'#b9b6aa');
     side(m-.09,l,H,h);side(r,m+.09,h,H);strip(m-.09,m+.09,H,'#cfcbbf',f,F);stop(m-.17,m+.17,H,f,F,'#b9b6aa');
     const p=pt(f,m,0),q=pt(F,m,0),wall=addCol((p[0]+q[0])/2,(p[2]+q[2])/2,Math.hypot(q[0]-p[0],q[2]-p[2])/2,.2,Math.atan2(p[2]-q[2],q[0]-p[0]),'barrier');
-    wall.y0=Math.min(a[1],b[1]);wall.y1=Math.max(a[1],b[1])+.9;t.colO.push(wall)
+    wall.y0=Math.min(a[1],b[1]);wall.y1=Math.max(a[1],b[1])+BARRIER;t.colO.push(wall)
    }
    const kept=mode==='motorway'&&Cuts.guard(a[0],a[2]);
    if(clearance<.15&&!kept&&!walks?.rail)continue;
@@ -551,11 +552,11 @@ const HighwayPhase=(()=>{
     if(walks&&(side<0?walks.pl:walks.pr)<1||side<0&&median||!kept&&!walks?.rail&&(clearance<(fill?1.2:.5)||level(o+side*1.2))||(walks?false:edges?beside(seg,pt,o,nearby):crossesLane(seg,pt,o,nearby)))continue;
     const inward=o-side*.25;
     for(const [f,F] of clearOf(seg,pt,(o+inward)/2,nearby)){
-     face(o,.075,.91,'#aaa99f',f,F);face(inward,.075,.91,'#b6b4a8',f,F);
-     strip(o,inward,.91,'#cac7bb',f,F);stop(o,inward,.91,f,F,'#aaa99f');
+     face(o,.075,BARRIER,'#aaa99f',f,F);face(inward,.075,BARRIER,'#b6b4a8',f,F);
+     strip(o,inward,BARRIER,'#cac7bb',f,F);stop(o,inward,BARRIER,f,F,'#aaa99f');
      const p=pt(f,(o+inward)/2,0),q=pt(F,(o+inward)/2,0);
      const wall=addCol((p[0]+q[0])/2,(p[2]+q[2])/2,Math.hypot(q[0]-p[0],q[2]-p[2])/2,.125,Math.atan2(p[2]-q[2],q[0]-p[0]),'barrier');
-     wall.y0=Math.min(a[1],b[1]);wall.y1=Math.max(a[1],b[1])+.91;t.colO.push(wall)
+     wall.y0=Math.min(a[1],b[1]);wall.y1=Math.max(a[1],b[1])+BARRIER;t.colO.push(wall)
     }
    }
    if(fill||clearance<4)continue;

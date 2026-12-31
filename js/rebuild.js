@@ -99,8 +99,8 @@ const Rebuild=(()=>{
   }
   for(const [a,b] of lips){
    const lift=([x,y,z],h)=>[x,y+h,z];
-   quad(concrete,lift(a,-.66),lift(b,-.66),lift(b,.79),lift(a,.79));
-   quad(cap,lift(a,.79),lift(b,.79),lift(b,.94),lift(a,.94));
+   quad(concrete,lift(a,-.66),lift(b,-.66),lift(b,.85),lift(a,.85));
+   quad(cap,lift(a,.85),lift(b,.85),lift(b,1),lift(a,1));
    barrier(a,b,Math.min(a[1],b[1])-.68,Math.max(a[1],b[1])+1)
   }
   if(soffit.length)mesh(soffit,0x776f65).castShadow=true;

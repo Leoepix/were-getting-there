@@ -113,7 +113,7 @@ const StationRoads=(()=>{
     }
     if(guard===true||guard===side){
      const k=side*(1-.22/w);
-     face(k,0,.86,stone);face(side,0,.86,stone);strip(k,side,.86,'#c6c3b6');
+     face(k,0,1,stone);face(side,0,1,stone);strip(k,side,1,'#c6c3b6');
      list.push({barrier:true,a:pt(0,k,0),b:pt(1,k,0)})
     }
     if(opt.curb&&guard){
@@ -343,7 +343,7 @@ const StationRoads=(()=>{
   for(const item of records){
    if(item.barrier){
     const {a,b}=item,o=addCol((a[0]+b[0])/2,(a[2]+b[2])/2,Math.hypot(a[0]-b[0],a[2]-b[2])/2,.11,Math.atan2(a[2]-b[2],b[0]-a[0]),'parapet');
-    o.y0=Math.min(a[1],b[1]);o.y1=Math.max(a[1],b[1])+.9;t.colO.push(o)
+    o.y0=Math.min(a[1],b[1]);o.y1=Math.max(a[1],b[1])+1;t.colO.push(o)
    }else if(item.post){
     const {x,y,z}=item;
     g.bx(x,-1.4,z,.95,y+1.5,1.12,stone);
