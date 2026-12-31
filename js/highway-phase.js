@@ -201,14 +201,16 @@ const HighwayPhase=(()=>{
  // Half of a divided road: another big road runs the other way beside it.
  function divided(seg,nearby){
   if(seg[5]!=='trunk'&&seg[5]!=='primary')return major(seg[5]);
-  if(seg.half!==undefined)return seg.half;
+  // Kept for one tile: the roads around a piece further out are not all known.
+  const known=nearby.half??=new Map(),big=nearby.big??=nearby.filter(o=>o[5]==='trunk'||o[5]==='primary'||o[5]==='motorway');
+  if(known.has(seg))return known.get(seg);
   const [a,b]=seg,L=run(seg)||1,ux=(b[0]-a[0])/L,uz=(b[2]-a[2])/L,reach=seg[5]==='trunk'?45:22;
-  return seg.half=nearby.some(o=>{
-   if(o[5]!=='trunk'&&o[5]!=='primary'&&o[5]!=='motorway')return false;
+  const half=big.some(o=>{
    const x=(o[0][0]+o[1][0]-a[0]-b[0])/2,z=(o[0][2]+o[1][2]-a[2]-b[2])/2;
    if(Math.abs(x)>47||Math.abs(z)>47||Math.abs(x*ux+z*uz)>9||x*x+z*z>reach*reach)return false;
    return (o[1][0]-o[0][0])*ux+(o[1][2]-o[0][2])*uz<-.8*run(o)
-  })
+  });
+  known.set(seg,half);return half
  }
  // lay.py widens the deck over 45 m where a road gains a lane, half on either
  // side, so the lanes would jump sideways there. The lanes that go on keep to
@@ -230,7 +232,7 @@ const HighwayPhase=(()=>{
   fade(A.q,A.e,a);fade(B.q,B.e,b);
   fade(B.q,B.e,S.mid-S.half+2*S.half*A.n/S.n-B.left,2)
  }
- function tapers(nodes,nearby){
+ function tapers(nodes,nearby,X,Z){
   const moves=new Map(),ease=t=>t>=1?0:1-t*t*(3-2*t);
   const walk=(seg,near,limit)=>{
    const out=[];let s=0;
@@ -250,6 +252,7 @@ const HighwayPhase=(()=>{
    }
   };
   for(const joint of nodes.values()){
+   const [[p,n]]=joint;if(joint.length<2||Math.abs(p[n][0]-X)>115||Math.abs(p[n][2]-Z)>115)continue;
    if(joint.length===3)fork(joint,fade,nearby);
    if(joint.length!==2)continue;
    let [[a,i],[b,j]]=joint;
@@ -436,7 +439,7 @@ const HighwayPhase=(()=>{
     nodes.get(id).push([piece,n])
    }
   }
-  const moves=tapers(nodes,nearby);
+  const moves=tapers(nodes,nearby,t.i*128+64,t.j*128+64);
   for(const seg of ways){
    const [,,own,bridge,s,mode]=seg,[a,b,w]=body(seg),len=Math.hypot(b[0]-a[0],b[2]-a[2]);
    if(!bridge||len<.03)continue;
