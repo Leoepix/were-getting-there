@@ -63,6 +63,7 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - Street stops: play.js `Hail` sends three vehicles at a time, the line that waited longest next and the guided ride first; `Hail.go` ends a standoff between buses. places.js `stopPos` and `shelterSpot` keep poles and shelters off every roadway (`onRoadway`). Tests: raw/rig/{curb-service,open-ways}.test.cjs.
 - inside85.js `Rooms`: `escalator()` carries the player (`Inn.esc`), `walker()` is a person on a round, `m()` gives a model its own collider unless `solid` is 0.
 - Adding cars, cops or other models: put a car in `MOTORS` with a `car_*` kit model facing -z, and it gets the look, theft, driving and multiplayer without more code. Anything with its own `MeshStandardMaterial` needs `Gfx.adopt(mesh, kind)` once. Plain `MeshBasicMaterial` will look flat beside the rest.
+- operator.js (1:1 map): the driver's seat of trains and trolleys, and super speed on F. See docs/driving-trains.md.
 - ui.js: `Inp.wants()` is the only rule for capturing the pointer. game.js, play.js, nav.js.
 
 World is 0.3 map scale in every direction including height, x east, z south, City Hall at the origin. Save key is `wgt` in localStorage; old saves must keep loading. New fields go in SAVE0_EXTRA.
