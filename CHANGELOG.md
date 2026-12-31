@@ -4,6 +4,7 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- **mighty old x wise dox**, a fortune teller who knows all, turns up in 12 weird places: a dumpster in Chinatown, a lifeguard chair near Germantown and Erie, the air above Ridge Avenue and more. Leads on the phone has his latest riddle. He tells you true things about you and the street, pins what you're missing on the map, and sells fortunes that really happen. Talk, walk away, and he's somewhere else. Find him everywhere and he gives you his third eye.
 - Pause now puts **Natural disasters** and **Skip tutorial** at the top of Settings during First stop. Choose an event and press **Start disaster** to launch it without skipping the lesson.
 - Six natural disasters can strike during solo street exploration. Start a tornado, volcano, tsunami, earthquake, hurricane or hailstorm from Pause or Sandbox. Change how often they happen, follow warnings on the minimap and earn $30 for surviving each kind for the first time.
 - The streets follow the clock. How many people and cars are out at each hour comes from real counts: 1,010 places on foot and 446 streets in Philadelphia. Busiest around five in the afternoon, a second peak at lunch downtown, and nearly empty at three in the morning.
