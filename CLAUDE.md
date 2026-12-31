@@ -67,6 +67,7 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - Adding cars, cops or other models: put a car in `MOTORS` with a `car_*` kit model facing -z, and it gets the look, theft, driving and multiplayer without more code. Anything with its own `MeshStandardMaterial` needs `Gfx.adopt(mesh, kind)` once. Plain `MeshBasicMaterial` will look flat beside the rest.
 - events.js, events-party.js, disasters-city.js, css/events.css (1:1 map, after trouble.js): random events. `Events.LEVEL` is the only place that says from which XP level each starts; each kind is a part in `Events.parts` (`update`, `hand`, `pins`, `clear`). `Tunes` plays party-catalog.js. `Traffic.shut` closes a street. The older party-events.js, takeovers.js and streetlife.js do not run on this map. See docs/events.md.
 - friend-kit.js and friend-quests.js (1:1 map): the twelve friends' quests and gifts. They replace Talk, Marks, Mates, Cast, Miss and Game.streetFight with ones that know this map. See docs/friend-quests.md.
+- city-jobs.js (1:1 map, after friend-quests.js): `CityJobs`, the jobs, driving shifts, food deliveries and races. See docs/jobs.md.
 - hud.js and css/hud.css (1:1 map, loaded last): everything on screen, the Esc menu and the shared look (`--u-*` colors). See docs/hud.md.
 - mini-host.js and stamps.js (1:1 map): the 30 stamp minigames, any `UI.card`, and the XP boost a stamp gives. See docs/minigames.md.
 - operator.js (1:1 map): the driver's seat of trains and trolleys, and super speed on F. See docs/driving-trains.md.

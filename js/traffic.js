@@ -377,5 +377,8 @@ const Traffic=(()=>{
  /* Police cars drive as if the others had made room. */
  function part(f){const l=[];for(const c of a)if(c.box){l.push(c.box,c.box.y1);c.box.y1=-1e8}try{return f()}finally{for(let i=0;i<l.length;i+=2)l[i].y1=l[i+1]}}
  if(on){Walkways.traffic.push(add=>{for(const c of a)if(c.v>.3&&Math.abs(c.x-last.x)<140&&Math.abs(c.z-last.z)<140)add(c.x,c.z,Math.sin(c.a)*c.v,Math.cos(c.a)*c.v)})}
- return {a,shut,update,clear,nearest,take,loosen,part,edge,rule,at,density,HOURS,get want(){return want},get ready(){return ready},get slots(){return slots},get amount(){return amount},set amount(v){amount=v;if(!v)clear();else fill=0}}
+ /* For the jobs (city-jobs.js): the streets with a lane within r metres, and where one can drive on to from the end of one. */
+ function near(x,z,r){const s=new Set();if(ready)for(let i=x-r;i<x+r+128;i+=128)for(let j=z-r;j<z+r+128;j+=128)for(const e of cells.get(cell(Math.min(i,x+r),Math.min(j,z+r)))||[])s.add(e);return [...s]}
+ const onward=e=>(out.get(e.b)||[]).filter(i=>(D.id[i]>>1)!==e.id>>1).map(edge);
+ return {near,onward,a,shut,update,clear,nearest,take,loosen,part,edge,rule,at,density,HOURS,get want(){return want},get ready(){return ready},get slots(){return slots},get amount(){return amount},set amount(v){amount=v;if(!v)clear();else fill=0}}
 })();

@@ -343,5 +343,5 @@ const FriendQuests=(()=>{
  {const f=Marks.add;Marks.add=function(x,z,o){if(o.tag==='leo')o.snap='ground';return f.call(this,x,z,o)}}
  /* Random events (events.js) wait while a story is on. */
  const busy=()=>!!K.fight||!!Miss.on||Room.on||K.open();
- return {busy,init,update,gifts,talk,Run,Room,lyle,race,party,staff,take,place,along,where,way,get nerve(){return nerve},set nerve(v){nerve=v},get gate(){return gate}}
+ return {busy,number,init,update,gifts,talk,Run,Room,lyle,race,party,staff,take,place,along,where,way,get nerve(){return nerve},set nerve(v){nerve=v},get gate(){return gate}}
 })();

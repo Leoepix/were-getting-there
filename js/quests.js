@@ -13,10 +13,10 @@
    #goal, and a pin on both maps. Quests.add({...}) puts in another. */
 'use strict';
 const Quests=(()=>{
- const P=Game.P,SEE=150,GONE=190,NEAR=2.7,KIND={food:['Food','#ff9b3d'],fun:['Food and a game','#ffd23f'],friend:['Friend','#ff7ac0'],shop:['Shop','#5cd6ff']};
+ const P=Game.P,SEE=150,GONE=190,NEAR=2.7,KIND={food:['Food','#ff9b3d'],fun:['Food and a game','#ffd23f'],friend:['Friend','#ff7ac0'],shop:['Shop','#5cd6ff'],job:['Job','#5cffb0'],race:['Race','#ff5a4e']};
  // Places the first game set by hand instead of by coordinates.
  const AT={dilworth:[39.9524,-75.1652],chinatown:[39.9538,-75.1566],eastern:[39.9683,-75.1727],fishing:[39.9660,-75.1287],charlie:[40.0541,-75.3247]};
- const list=[],by={};let near=null,line=null,beam=null,text='',told='',ask,wait=0,turn=0,todo=null;
+ const list=[],by={};let near=null,errand=null,line=null,beam=null,text='',told='',ask,wait=0,turn=0,todo=null;
  const S=()=>Game.save,dist=q=>Math.hypot(q.x-P.x,q.z-P.z);
  /* ---- the places ---- */
  function add(o){const q={spot:null,g:null,...o};list.push(q);by[q.id]=q;return q}
@@ -85,12 +85,13 @@ const Quests=(()=>{
  function show(q){
   const o=q.spot,G=q.g=new T3.Group();G.name='Quest';G.position.set(o.x,o.y+.02,o.z);G.rotation.y=o.a;
   if(q.kind==='friend'){q.m=friendMesh(q.id);G.add(q.m)}
+  else if(q.build){const b=q.build(q);G.add(...b.m);if(b.col){const [w,d]=b.col;q.col=addCol(o.x,o.z,w,d,o.a,'prop');q.col.y0=o.y-1;q.col.y1=o.y+1.05}}
   else{for(const m of stall(q))G.add(m);if(q.game)G.add(Stamps.sign(q));q.col=addCol(o.x,o.z,.8,.42,o.a,'prop');q.col.y0=o.y-1;q.col.y1=o.y+1.05}
   const g=new GB();g.add('cyl',0,.22,0,.07,.3,.07,KIND[q.kind][1],{glow:1.6});g.sph(0,0,0,.075,KIND[q.kind][1],{glow:1.6});q.bob=g.mesh(MAT.vc,false);G.add(q.bob);W.scene.add(G)
  }
  function hide(q){if(q.g)disposeTree(q.g);if(q.col)rmCol(q.col);q.g=q.m=q.bob=q.col=null}
  /* ---- what they do ---- */
- const done=q=>q.kind==='friend'?(S().q[q.id]||0)>=99:q.kind==='shop'?false:!!S().stamps[q.id];
+ const done=q=>q.fin?q.fin():q.kind==='friend'?(S().q[q.id]||0)>=99:q.kind==='shop'?false:!!S().stamps[q.id];
  const label=q=>q.run?q.act||'Start':q.kind==='friend'?(line?.q===q?'Next':'Talk to '+q.n):q.food?q.act||'Buy food':'Look through the rack';
  function use(q){
   if(q.run)return q.run(q);if(q.kind!=='friend')return Bag.stand(q);
@@ -112,6 +113,7 @@ const Quests=(()=>{
  }
  /* ---- following one ---- */
  function track(id){
+  if(id==='errand')return errand?errand.n:'';
   S().track=S().track===id?null:id;const q=by[S().track];Snd.play('sel');Ride.store();if(typeof CityMap!=='undefined')CityMap.ask();
   return q?'Following '+q.n:'Not following anything'
  }
@@ -143,19 +145,19 @@ const Quests=(()=>{
   }
   if(todo&&settle(todo)){show(todo);todo=null}
   for(const q of list)if(q.g){
-   const d=dist(q.spot);q.bob.visible=!done(q)&&(q.hint?!S().q[q.id]:!S().met[q.id]);q.bob.position.y=(q.kind==='friend'?2.15:2.45)+Math.sin(t*3)*.08;q.bob.rotation.y=t*2;
+   const d=dist(q.spot);q.bob.visible=!done(q)&&(q.fin?true:q.hint?!S().q[q.id]:!S().met[q.id]);q.bob.position.y=(q.kind==='friend'?2.15:2.45)+Math.sin(t*3)*.08;q.bob.rotation.y=t*2;
    if(q.m)q.g.rotation.y+=angDiff(q.g.rotation.y,d<7?Math.atan2(P.x-q.spot.x,P.z-q.spot.z):q.spot.a)*Math.min(1,dt*4)
   }
-  guide(by[S().track]||null)
+  guide(errand||by[S().track]||null)
  }
  /* ---- maps ---- */
  /* The round one: canvas of 2c pixels, k of them a metre, x z in its middle. The followed one stays on its edge. */
  function mini(g,x,z,k,c){
-  const f=S().track;for(const q of open()){const o=q.id===f?aim(q):at(q);let u=(o.x-x)*k,v=(o.z-z)*k;const d=Math.hypot(u,v),me=q.id===f;if(d>c-16){if(!me)continue;u*=(c-16)/d;v*=(c-16)/d}pin(g,c+u,c+v,me?13:7,color(q),done(q)&&!me)}
+  const f=errand?errand.id:S().track;for(const q of errand?[...open(),errand]:open()){const o=q.id===f?aim(q):at(q);let u=(o.x-x)*k,v=(o.z-z)*k;const d=Math.hypot(u,v),me=q.id===f;if(d>c-16){if(!me)continue;u*=(c-16)/d;v*=(c-16)/d}pin(g,c+u,c+v,me?13:7,color(q),done(q)&&!me)}
  }
  function pin(g,u,v,r,c,off){g.save();g.globalAlpha=off?.45:1;g.translate(u,v);g.rotate(Math.PI/4);g.fillStyle=c;g.strokeStyle='#0a2635';g.lineWidth=r*.4;g.beginPath();g.rect(-r*.72,-r*.72,r*1.44,r*1.44);g.stroke();g.fill();g.restore()}
  /* For the city map: its spots, in the form it uses for stations. */
- const pins=()=>open().map(q=>({quest:q.id,name:q.n,lines:[KIND[q.kind][0]],x:(S().track===q.id?aim(q):at(q)).x,z:(S().track===q.id?aim(q):at(q)).z,color:color(q),done:done(q),me:S().track===q.id}));
+ const pins=()=>{const l=open().map(q=>({quest:q.id,name:q.n,lines:[KIND[q.kind][0]],x:(S().track===q.id?aim(q):at(q)).x,z:(S().track===q.id?aim(q):at(q)).z,color:color(q),done:done(q),me:!errand&&S().track===q.id}));if(errand)l.push({quest:'errand',name:errand.n,lines:['Your job'],x:errand.x,z:errand.z,color:color(errand),me:true});return l};
  async function go(id){const q=by[id];if(!q)return false;const o=q.spot;return Rebuild.go(o?{n:q.n,x:o.x+Math.sin(o.a)*1.8,z:o.z+Math.cos(o.a)*1.8,a:o.a}:{n:q.n,x:q.x,z:q.z,street:1})}
- return {init,add,settle,list,by,KIND,WEAR,open,update,track,ate,mini,pins,pin,go,done,use,words,wear,get near(){return near}}
+ return {init,add,settle,list,by,KIND,WEAR,open,update,track,ate,mini,pins,pin,go,done,use,words,wear,get near(){return near},get errand(){return errand},set errand(v){errand=v}}
 })();

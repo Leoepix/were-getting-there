@@ -16,3 +16,8 @@ body.paused>#mis{visibility:hidden}
 @media(max-width:700px){#friend.talk{margin-bottom:12px}}
 /* What somebody says stands above the E prompt. */
 body #say{bottom:176px}
+/* Race medals, and the long answers of the Old City tour, one under the other. */
+#friend .medals{border-collapse:collapse;margin-top:14px;font-variant-numeric:tabular-nums}
+#friend .medals td{padding:3px 26px 3px 0}
+#friend.tour .row{flex-direction:column}
+#friend.tour .row button{text-align:left;white-space:normal;background:#ffffff14;color:var(--u-text)}

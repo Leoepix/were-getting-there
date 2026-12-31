@@ -103,7 +103,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | Neighborhood minigames | 13 | 0 |
 | City challenges | 200 (10 games, 20 levels each) | 0 |
 | Other minigames | 5 | 0 |
-| Jobs, shifts, courier runs and races | 21 | 0 |
+| Jobs, shifts, courier runs and races | 21 | 21 |
 | Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 0 |
 | Random events | 34 | 34 |
 | Places to go inside | 25, plus 19 homes | 0 |
@@ -289,34 +289,36 @@ Ten games, 20 levels each, spread over the whole map as gold G markers.
 
 #### Street jobs
 
-- [ ] Pretzels on the Boulevard, Oxford Circle: sell at the red light and get off the road
-- [ ] Pump gas in New Jersey, Cherry Hill
-- [ ] Run a crane at Packer Avenue
-- [ ] Paint a mural, Callowhill
-- [ ] Sort scrap in Kensington
-- [ ] Busk on South Street: rhythm game
-- [ ] Walk dogs in Rittenhouse: four dogs around the square
-- [ ] Guide a tour of Old City: four real places with true stories
-- [ ] Haul crates on 9th Street: five deliveries, no running
+Jobs, shifts, deliveries and races are in ([jobs.md](docs/jobs.md)), checked by script only.
+
+- [x] Pretzels on the Boulevard, Oxford Circle: sell at the red light and get off the road
+- [x] Pump gas in New Jersey, Cherry Hill
+- [x] Run a crane at Packer Avenue
+- [x] Paint a mural, Callowhill
+- [x] Sort scrap in Kensington
+- [x] Busk on South Street: rhythm game
+- [x] Walk dogs in Rittenhouse: four dogs around the square
+- [x] Guide a tour of Old City: four real places with true stories
+- [x] Haul crates on 9th Street: five deliveries, no running
 
 #### Driving shifts and deliveries
 
-- [ ] Cab shift, 30th Street: four fares
-- [ ] Ice cream route, Havertown: six stops
-- [ ] School run, Springfield: seven stops in a school bus
-- [ ] Snack cake route, Navy Yard: five stores without crushing the cakes
-- [ ] Courier: Neighborhood rookie, one stop
-- [ ] Courier: Cross-town rush, one long stop
-- [ ] Courier: Dinner rush, three stops
-- [ ] Food deliveries from any food spot, without limit
+- [x] Cab shift, 30th Street: four fares
+- [x] Ice cream route, Havertown: six stops
+- [x] School run, Springfield: seven stops in a school bus
+- [x] Snack cake route, Navy Yard: five stores without crushing the cakes
+- [x] Courier: Neighborhood rookie, one stop
+- [x] Courier: Cross-town rush, one long stop
+- [x] Courier: Dinner rush, three stops
+- [x] Food deliveries from any food spot, without limit
 
 #### Races
 
-- [ ] Kelly Drive Dash
-- [ ] Columbus Boulevard Sprint
-- [ ] Broad Street, Top to Bottom
-- [ ] Main Line Midnight
-- [ ] The Boulevard Dozen
+- [x] Kelly Drive Dash
+- [x] Columbus Boulevard Sprint
+- [x] Broad Street, Top to Bottom
+- [x] Main Line Midnight
+- [x] The Boulevard Dozen
 
 #### Crime and street work
 

@@ -254,6 +254,6 @@ const Driver=(()=>{
  function thump(k){const a=A;if(!a)return;const t=a.c.currentTime,n=a.c.createBufferSource(),f=a.c.createBiquadFilter(),g=a.c.createGain();n.buffer=a.buf;f.type='lowpass';f.frequency.value=260+k*900;g.gain.setValueAtTime(.35*k,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);n.connect(f);f.connect(g);g.connect(a.out);n.start(t,Math.random(),.4)}
  addEventListener('blur',()=>{if(A)A.out.gain.setTargetAtTime(0,A.c.currentTime,.1)});addEventListener('focus',()=>{if(A&&on)A.out.gain.setTargetAtTime(1,A.c.currentTime,.1)});
  return {loud(k){if(A)A.top.gain.value=k},spawn,remove,enter,leave,call,place,swap,idOf,endless:false,update,camera,key,prompt,closest,board,cars,get on(){return on},
-  get last(){return last},kinds:()=>Object.keys(MOTORS).filter(id=>!MOTORS[id].animal).map(id=>[id,MOTORS[id].n]),
+  get last(){return last},set last(k){if(MOTORS[k])last=k},kinds:()=>Object.keys(MOTORS).filter(id=>!MOTORS[id].animal).map(id=>[id,MOTORS[id].n]),
   help:'WASD drive · Space handbrake · Shift boost · V camera · H horn · E get out'}
 })();
