@@ -79,7 +79,8 @@
     frame(dt) {
       this.trains = 0; Geography.near(P.x, P.z, false); if (Game.mode === 'street' && !SceneSpace.at(P.x, P.z) || Game.mode === 'train' || Game.mode === 'platform') { const p = Game.mode === 'street' ? P : W.cam.getWorldPosition(_live3); Geography.scout(p); Rebuild.streamTest(p); }
       const rail = this.rail(Game.line) && Game.mode !== 'street'; for (const o of scenery) o.visible = !rail;
-      if (!this.hold) Wake.run(() => Game.step(dt)); if (!this.trains) { Metro.update(dt, P); Trains.update(dt, P); }
+      if (!this.hold) Wake.run(() => Game.step(dt)); // aboard a bus the seat is not the place in the city; indoors and on the rails the city's own trains stay out of it
+      if (!this.trains) { const away = rail || SceneSpace.at(P.x, P.z) || Home.in || Under(); if (away) W.city.visible = true; else { const c = W.cam.getWorldPosition(_live3), v = { x: c.x, y: c.y - CityScale.eye, z: c.z, yaw: P.yaw }; Metro.update(dt, v); Trains.update(dt, v); } }
       W.scene.fog.density = Math.min(W.scene.fog.density, .0031); Game.draw(dt);
     }
   });

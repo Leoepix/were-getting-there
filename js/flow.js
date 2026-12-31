@@ -16,7 +16,7 @@ const Flow = {
     return sum/Math.max(.25,weights);
   },
   density(p) {
-    const x=p.x/100,z=p.z/100;
+    const cell=typeof CityScale!=='undefined'&&CityScale.metric?1000/3:100, x=p.x/cell,z=p.z/cell;
     if(this.last && Math.hypot(x-this.last.x,z-this.last.z)<.15) return this.last;
     const pop=clamp((this.sample('pop',x,z)-2200)/10500);
     const foot=clamp((this.sample('ped',x,z)-270)/4300);

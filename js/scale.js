@@ -18,5 +18,7 @@ const CityScale = (() => {
     dev:metric ? 'wgt-dev-rebuild' : 'wgt-dev'});
 })();
 /* Live.on: the original game runs in the 1:1 city (js/live.js). ?maponly leaves it out. */
-var Live = {on: false, want: typeof window !== 'undefined' && !!window.PHL_REBUILD && !/[?&]maponly/.test(location.search)};
+var Live = {on: false, want: typeof window !== 'undefined' && !!window.PHL_REBUILD && !/[?&]maponly/.test(location.search),
+  /* Streets here are three times as long, so people are out over a wider stretch of them (SPAN times as far) and there are MORE times as many. POOL is the most of each of the twelve looks. */
+  SPAN: 1.6, MORE: 2.6, POOL: 110};
 if (typeof module !== 'undefined') module.exports = CityScale;

@@ -210,7 +210,7 @@ function updateCars(dt, P, py) {
 /* ---------------- people on foot ---------------- */
 /* how many people you would really meet on foot: by neighbourhood, time of day and weather */
 const CROWD = { cc: 18, campus: 13, old: 11, fish: 9, south: 9, yunk: 7, west: 6, north: 6, twin: 4, stone: 3, ne: 2, ind: 1, sub: 1, line: 1 };
-const Peds = { v: 12, k: 62, close: 24, a: [], m: [], say: 0, want: 0, t: 0 };
+const Peds = { v: 12, k: Live.want ? Live.POOL : 62, span: Live.want ? Live.SPAN : 1, close: 24, a: [], m: [], say: 0, want: 0, t: 0 };
 function initPeds() {
   MAT.ped = limbMat(); const g1 = new Set(); for (let i = 0; i < Peds.v; i++) { const w = whois({ seed: i * 37 + 11, body: ['m','f','h','f','m','f','m','f','h','f','m','m'][i], skin: SKIN[i * 5 % 7] });
     w.top=['beanie','bun','capb','braids','fro','bob','crop','pony','side','long','short','beanie'][i];
@@ -225,7 +225,7 @@ function crowdAt(P) { const h = hoodAt(P.x, P.z).k, tm = Hours.walk(W.day, h); l
   if(nearbyStops(P.x,P.z,45,'curb').some(st=>!st.closed))n+=4;
   if(q?.r.c && !lawn)n+=2;
   const mega = DENSITY[Game.save?.density]?.crowd, people = (n + (lawn?12:94)*Math.pow(Flow.density(P).walk,1.4)) * 3 * Traffic.scale() / (mega ? Traffic.density() : 1) * tm * (1 - .45 * (W.wetT || 0));
-  return Math.min((Net.id ? 12 * Peds.v : Peds.a.length)-24, Math.round(mega ? Traffic.mega(people) : people)); }
+  return Math.min((Net.id ? 12 * Peds.v : Peds.a.length)-24, Math.round((mega ? Traffic.mega(people) : people) * (Live.want ? Live.MORE : 1))); }
 // A pair shares its pace until a turn or obstruction separates them.
 function walkingPartner(p){
   if(p.st || p.r.kind || p.r.len<20 || Math.random()>.22)return false;
@@ -254,13 +254,13 @@ function updatePeds(step, P, vehV) {
     if (p.act && p.r && p.act(p, dt)) continue; // in the middle of something (street-drama.js)
     if (p.trip && p.r && Transfers.move(p,dt)) continue;
     if (!p.r) {
-      if (live >= Peds.want || births > 7) continue; births++; for (let k = 0; k < 4 && !p.r; k++) { const a = Math.random() * TAU, q = rnd(p.x > 9e5 && !Peds.seen ? 10 : 24, 78), f = LocalRouting.nearest(P.x + Math.cos(a) * q, P.z + Math.sin(a) * q, 20,true); if (!f || !f.r.c || f.r.bfb || f.r.xt || f.r.len < 16) continue; const sd = Math.random() < .5 ? 1 : -1, o = f.r.kind?.32:rnd(.7, 1.9), c = f.r.pos(f.s, sd * (f.r.kind==="walk"?.26:f.r.w + o)), d = Math.hypot(c.x - P.x, c.z - P.z); const road=f.r, station=f.s;
+      if (live >= Peds.want || births > (Live.want ? 15 : 7)) continue; births++; for (let k = 0; k < 4 && !p.r; k++) { const a = Math.random() * TAU, q = rnd(p.x > 9e5 && !Peds.seen ? 10 : 24, 78 * Peds.span), f = LocalRouting.nearest(P.x + Math.cos(a) * q, P.z + Math.sin(a) * q, 20,true); if (!f || !f.r.c || f.r.bfb || f.r.xt || f.r.len < 16) continue; const sd = Math.random() < .5 ? 1 : -1, o = f.r.kind?.32:rnd(.7, 1.9), c = f.r.pos(f.s, sd * (f.r.kind==="walk"?.26:f.r.w + o)), d = Math.hypot(c.x - P.x, c.z - P.z); const road=f.r, station=f.s;
       const cross=walkRoad(c.x,c.z,road.i);
       if (cross && cross.d<cross.r.w+.35 || isWater(c.x, c.z) || inView(c.x, c.z) && d < 34 || d < 9 || walkerBlocked(c.x,c.z,terr(c.x,c.z)) || solidAt(c.x, c.z, .3) || cutAt(c.x, c.z, .4)) continue; const h = hoodAt(c.x, c.z).k; if (CROWD[h] < 2 && Math.random() < .6) continue; Object.assign(p, { spawnId: (p.spawnId || 0) + 1, hp:undefined, cross:null, go:0, bl:0, joining:false, r: road, s: station, sd, o, d: Math.random() < .5 ? 1 : -1, sp: rnd(1.05, 1.65), st: Math.random() < .14 ? 9e9 : 0, fl: 0, x: c.x, z: c.z, y: roadY(c.x, c.z, road, station), f: 0, out: 0, a: 0, ck: 0, xg: 0, age: 0 }); p.a = p.r.ang(p.s) + (p.d < 0 ? Math.PI : 0); live++;
       if(live<Peds.want && births<8 && walkingPartner(p)){live++;births++;}
     } if (!p.r) continue;
     }
-    const d = Math.hypot(p.x - P.x, p.z - P.z); p.age += dt; if (d > 88 || !p.alighted && !p.stay && !(p.flee > 0 && inView(p.x, p.z)) && live > Peds.want + 1 && (d > 60 || !inView(p.x, p.z) && d > 16)) { if (!p.out) { p.out = 1; live--; } } if (p.out) { p.f -= dt * 1.1; if (p.f <= 0 || !inView(p.x, p.z) && d > 14) { hidePed(p); continue; } } else p.f = Math.min(1, p.f + dt * .9);
+    const d = Math.hypot(p.x - P.x, p.z - P.z); p.age += dt; if (d > 88 * Peds.span || !p.alighted && !p.stay && !(p.flee > 0 && inView(p.x, p.z)) && live > Peds.want + 1 && (d > 60 * Peds.span || !inView(p.x, p.z) && d > 16)) { if (!p.out) { p.out = 1; live--; } } if (p.out) { p.f -= dt * 1.1; if (p.f <= 0 || !inView(p.x, p.z) && d > 14) { hidePed(p); continue; } } else p.f = Math.min(1, p.f + dt * .9);
     if (p.flee > 0) { p.fl = Math.max(p.fl, .5); if ((p.flee -= dt) <= 0) { p.run = 0; p.fear = null; } else if (p.fear) Panic.run(p, dt); } // running from something (panic.js) until they are out of the picture: past 88 above
     let sp = p.st ? 0 : p.sp; if (d < 2.4 && vehV > 3 && !p.fl) { p.fl = 1.6; Peds.say = Math.random() < .6 ? pick(YO) : 0; } if (p.fl > 0) { p.fl -= dt; sp = p.run || 4; p.o = damp(p.o, 2.2, 4, dt); }
     /* wait at the kerb for the light, or for a gap where there is none */
@@ -275,7 +275,7 @@ function updatePeds(step, P, vehV) {
       if (p.fl > 0) p.cross = null;
       else if (typeof Dare !== 'undefined' && Dare.go(p, c, dt)) p.cross = null;
       else if ((c.ck -= dt) < 0) { c.ck = .25 + Math.random() * .2; /* a wide street needs a brisk step to be over before the light changes */ const pace = clamp(c.len / 12, p.sp, 1.9); if (RightOfWay.walk(c.x, c.z, p.y, c.a, c.w, c.t, c.len / pace)) if (Foot.shut(p, c)) { /* a car or a bus stands across the way over: stay on the kerb, and go another way if it doesn't move */ if ((c.shut = (c.shut || 0) + .35) > 9) { p.cross = null; walkTurn(p); } } else { p.cross = null; p.go = c.len / pace + .5; p.pace = pace; } }
-      if (p.cross) { if (d > 88 || p.out) { p.out = 1; } p.gv = damp(p.gv || 0, 0, 10, dt); p.a += clamp(angDiff(p.a, Math.atan2(c.x - p.x, c.z - p.z)), -4 * dt, 4 * dt); drawStreetPed(p); continue; }
+      if (p.cross) { if (d > 88 * Peds.span || p.out) { p.out = 1; } p.gv = damp(p.gv || 0, 0, 10, dt); p.a += clamp(angDiff(p.a, Math.atan2(c.x - p.x, c.z - p.z)), -4 * dt, 4 * dt); drawStreetPed(p); continue; }
     }
     if (!(p.fl > 0) && typeof Gates !== 'undefined' && Gates.foot(p)) { p.gv = damp(p.gv || 0, 0, 10, dt); drawStreetPed(p); continue; } // a train is coming
     if (p.go > 0 && !(p.fl > 0)) sp = p.dare ? Dare.pace(p) : Math.max(sp, p.pace);
