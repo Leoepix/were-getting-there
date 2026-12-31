@@ -304,9 +304,9 @@ kelly:{len:5559,w:18,v:1,a:-1.73,p:[[-1984,-1924],[-2482,-2672],[-3164,-3788],[-
   for(const k of['work','races'])S()[k]??={};if(!S().courier?.done)S().courier={done:{},orders:0};
   const add=(id,J,kind,at)=>{const [x,z]=at,area=hoodAt(x,z)?.n||J.hood;return Quests.add({id,kind,n:J.n,area:J.hood||area,say:J.say||J.d,x,z,build:build(id,J)})};
   // The terminal's own address lands under the Walt Whitman Bridge; its gate is on Columbus Boulevard.
-  for(const id in JOB85){const J=JOB85[id],q=add(id,J,'job',id==='crane'?[2178,4650]:ll(J.ll));Object.assign(q,{act:J.n,fin:()=>best(id)>=3,hint:()=>(best(id)?stars(best(id))+' · ':'')+J.say,run:()=>talk(id,J,()=>start(id))})}
-  for(const id in SHIFTS){const D=SHIFTS[id],q=add(id,D,'job',ll(D.ll));Object.assign(q,{area:D.where,act:D.n,fin:()=>best(id)>=3,hint:()=>(best(id)?stars(best(id))+' · ':'')+D.d,run:()=>talk(id,D,()=>start(id))})}
-  for(const R of RACES){const t=track(R);if(!t)continue;const q=add(R.id,R,'race',t.p[0]);Object.assign(q,{act:'Race: '+R.n,fin:()=>medal(R.id)>=3,hint:()=>`${medal(R.id)?['','Bronze','Silver','Gold'][medal(R.id)]+' · ':''}${(t.len/1000).toFixed(1)} km. Come by car or on foot`,run:()=>ask(R)})}
+  for(const id in JOB85){const J=JOB85[id],q=add(id,J,'job',id==='crane'?[2178,4650]:ll(J.ll));Object.assign(q,{act:J.n,over:()=>best(id)>=3,hint:()=>(best(id)?stars(best(id))+' · ':'')+J.say,run:()=>talk(id,J,()=>start(id))})}
+  for(const id in SHIFTS){const D=SHIFTS[id],q=add(id,D,'job',ll(D.ll));Object.assign(q,{area:D.where,act:D.n,over:()=>best(id)>=3,hint:()=>(best(id)?stars(best(id))+' · ':'')+D.d,run:()=>talk(id,D,()=>start(id))})}
+  for(const R of RACES){const t=track(R);if(!t)continue;const q=add(R.id,R,'race',t.p[0]);Object.assign(q,{act:'Race: '+R.n,over:()=>medal(R.id)>=3,hint:()=>`${medal(R.id)?['','Bronze','Silver','Gold'][medal(R.id)]+' · ':''}${(t.len/1000).toFixed(1)} km. Come by car or on foot`,run:()=>ask(R)})}
   line=Hud.line();
   // In a car, E at the start line is the race. "Not now" gives E back until you leave.
   addEventListener('keydown',e=>{if(e.code!=='KeyE'||e.repeat||e.metaKey||e.ctrlKey||e.altKey||!near||K.open()||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;look();if(!near)return;e.stopImmediatePropagation();e.preventDefault();ask(near)},true);

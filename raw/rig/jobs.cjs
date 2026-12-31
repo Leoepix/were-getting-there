@@ -31,7 +31,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),[,,p
      o=[];for(const k of['bag','local','rush','round'])o.push(await p.evaluate(k=>play(()=>CityJobs.deliver(Quests.list.find(q=>q.kind==='food'&&q.spot)||Quests.list.find(q=>q.kind==='food'),k)),k));
      for(const q of o)assert.ok(!q.left&&!q.fail&&q.paid>0,JSON.stringify(q))
     }else{
-     const spot=await p.evaluate(async id=>{const ok=await Quests.go(id);for(let i=0;i<60&&!Quests.by[id].g;i++){tick(6);await rest(20)}const q=Quests.by[id];if(q.spot){const s=q.spot;await put(s.x+Math.sin(s.a)*2.4,s.z+Math.cos(s.a)*2.4);Game.P.yaw=s.a;tick(8)}return{ok,seen:!!q.g,near:Quests.near?.id,off:q.spot?Math.round(Math.hypot(q.spot.x-q.x,q.spot.z-q.z)):null}},id);
+     const spot=await p.evaluate(async id=>{const ok=await Quests.go(id);for(let i=0;i<60&&!Quests.by[id].g;i++){if(Hud.paused)document.getElementById('pause').close();tick(6);await rest(20)}const q=Quests.by[id];if(q.spot){const s=q.spot;await put(s.x+Math.sin(s.a)*2.4,s.z+Math.cos(s.a)*2.4);Game.P.yaw=s.a;tick(8)}return{ok,seen:!!q.g,near:Quests.near?.id,off:q.spot?Math.round(Math.hypot(q.spot.x-q.x,q.spot.z-q.z)):null}},id);
      assert.ok(spot.ok&&spot.seen,'not on the street '+JSON.stringify(spot));
      if(shots){await p.evaluate(()=>{window.renderFrame=draws;tick(2);window.renderFrame=()=>{}});await p.screenshot({path:`${shots}/${id}.png`})}
      const mini=await p.evaluate(id=>JOB85[id]?.mg,id);

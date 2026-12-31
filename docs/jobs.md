@@ -4,7 +4,7 @@
 
 ## Playing it
 
-- Every job and race is in the quest list (L) under Jobs and Races, and on both maps: green for a job, red for a race. Go there and press E.
+- Every job and race is in the quest list (L) under Jobs and Races, and on both maps: green for a job, purple for a race. Go there and press E.
 - **Six minigames:** pretzels on the Boulevard, gas in New Jersey, the crane, the mural, scrap, busking.
 - **Three on foot:** dogs round Rittenhouse, a tour of Old City, crates on 9th Street. Getting in a car or on a train ends them.
 - **Four driving shifts:** cab, ice cream, school bus, snack cakes. The vehicle is lent. Stop at the mark and hold still. Knocks, hard corners and hard braking spoil the ride. Leaving the vehicle for 15 seconds ends the shift.
@@ -24,7 +24,7 @@
 
 - `stop(x,z,r0,r1,used)` finds a place to pull up on the lanes of map/traffic.bin. `road()` measures the way there by street, so nobody orders from across the river. With `/?notraffic` it takes the nearest street instead.
 - One job runs at a time, as a `Miss` (friend-kit.js). `Quests.errand` is where its beam and map pin point; it goes ahead of the place you follow and doesn't change it.
-- A place in quests.js can have `build`, which returns what stands there, and `fin`, whether it is all done.
+- A place in quests.js can have `build`, which returns what stands there, and `over`, whether it is all done.
 - Saved in `Game.save`: `work`, `races`, `courier`.
 - Race gates (`LANES`) are measured. After map/traffic.bin changes run `node raw/rig/races.cjs PORT` and paste what it prints.
 - Dev mode, tab You, starts any of them.

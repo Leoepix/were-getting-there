@@ -39,7 +39,7 @@
 #inventory .dot.friend{background:#ff7ac0}
 #inventory .dot.shop{background:#5cd6ff}
 #inventory .dot.job{background:#5cffb0}
-#inventory .dot.race{background:#ff5a4e}
+#inventory .dot.race{background:#b98cff}
 #inventory .pick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 #inventory dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 22px;margin:14px 0}
 #inventory dd{margin:0;font-weight:700}

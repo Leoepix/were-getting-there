@@ -46,7 +46,7 @@ A suggestion, not the owner's decision.
 - [ ] The other seven skills. They need enemies, stamina, crouching or shops
 - [x] Friend quests that pay XP instead of a stamp, so players explore freely ([friend-quests.md](docs/friend-quests.md))
 - [x] Tie the 30 stamps into leveling and progression: every star is 100 XP for a skill the player picks, and a stamp is 100 XP toward the character level (docs/minigames.md)
-- [ ] Decide what opens the bosses. In the main game the stamp count opens line bosses, lieutenants and many events, so paying XP instead changes when they appear
+- [x] Decide what opens the bosses: the XP level. The levels are a first guess in one table ([bosses.md](docs/bosses.md))
 
 ### Police and people
 
@@ -96,7 +96,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 
 | Kind | In the original | Works in the 1:1 build |
 | --- | --- | --- |
-| Story bosses and dungeon floors | 5 line bosses, 6 lieutenants, 7 floors, 4 Gridlock fights | 0 |
+| Story bosses and dungeon floors | 5 line bosses, 6 lieutenants, 7 floors, 4 Gridlock fights | 11 bosses |
 | Stamp minigames | 30 | 30 |
 | Friend quests | 12 | 12. Keepsakes are still missing |
 | Musician missions and side stories | 7 | 0 |
@@ -119,22 +119,22 @@ The story runs in four acts, told by Dot over the radio and pushed forward by st
 
 #### Line bosses, fought on a moving train
 
-- [ ] Signal Problem: the El, at 4 stamps
-- [ ] Big Boot: Broad Street Line, at 7
-- [ ] Double-Parked Derrick: the G trolley, at 10
-- [ ] The Jersey Devil: PATCO, at 13
-- [ ] The Phantom Express: the M (Norristown), at 16
+- [x] Signal Problem: the El, at level 3
+- [x] Big Boot: Broad Street Line, at level 5
+- [x] Double-Parked Derrick: the G trolley, at level 8
+- [x] The Jersey Devil: PATCO, at level 11
+- [x] The Phantom Express: the M (Norristown), at level 14
 
-Finishing every stamp on a line also opens its boss.
+XP level opens all eleven here, instead of the first game's stamp counts.
 
 #### The six lieutenants, fought on the street
 
-- [ ] Expired: parking meters by Rittenhouse, at 8 stamps
-- [ ] Pothole Pete: Olney, at 10
-- [ ] The Rotary: Logan Circle, at 13
-- [ ] Lady Detour: Manayunk, at 16
-- [ ] The Toll: foot of the Ben Franklin Bridge, at 19
-- [ ] Rush Hour: South Philly, at 22
+- [x] Expired: parking meters by Rittenhouse, at level 6
+- [x] Pothole Pete: Olney, at level 9
+- [x] The Rotary: Logan Circle, at level 12
+- [x] Lady Detour: Manayunk, at level 15
+- [x] The Toll: foot of the Ben Franklin Bridge, at level 17
+- [x] Rush Hour: South Philly, at level 20
 
 #### Gridlock
 
