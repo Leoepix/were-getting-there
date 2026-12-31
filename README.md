@@ -32,14 +32,16 @@ The launcher stages browser files in `runtime/releases` and checks each file aga
 
 Find **Tailgate radio** on the map just north of the Sports Complex game marker near NRG Station. Walk up, press **E** and send the chant. At the river, broadcast on all three channels to bring in the neighborhood crews.
 
-Protect the **Pennsport** through three waves. If it sinks, the three stadiums are permanently replaced by ruins and the Pretzel Marshal on that save. The home run derby and passport stamp stay available. Leaving a live battle through the pause menu lets you return to the radio and try again.
+Protect the **Pennsport** through three waves. Move clear of the red impact circles, divert incoming missiles and focus fire on the flagship during its countdown to interrupt the barrage. If the Pennsport sinks, the three stadiums are permanently replaced by ruins and the Pretzel Marshal on that save. The home run derby and passport stamp stay available. Leaving a live battle through the pause menu lets you return to the radio and try again.
 
 | Station | Controls |
 | --- | --- |
-| **1** Battleship | **W/S** ahead and reverse, **A/D** rudder. The guns track your selected target. |
-| **2** Shore battery | Aim at groups for splash damage. Allow time for shells to land. |
-| **3** Fighter | **W/S** throttle, **A/D** bank, **↑/↓** climb and dive, **Q/E** yaw, **Shift** boost. Point the nose toward the target. The jet turns back at the edge of the fight. |
-| Any station | **Tab** cycles targets. Hold **Space** or click to fire. **R** or right-click launches a missile. **F** deploys decoys. **Esc** pauses. Touch controls appear on the battle screen. |
+| **1** Battleship | **W/S** ahead and reverse, **A/D** rudder. Hold **Shift** to zoom. Guns track your selected target. |
+| **2** Shore battery | Hold **Shift** to zoom. Aim shells at groups of ships for splash damage. Use missiles against fighters. |
+| **3** Fighter | **W/S** throttle, **A/D** bank, **↑/↓** climb and dive, **Q/E** yaw, **Shift** boost, **B** airbrake. Toggle mouse steering with **M** and cockpit view with **V**. Hold **C** to pursue a target and line up another pass. |
+| Any station | **Tab** cycles targets. Hold **Space** or click to fire. **R** or right-click launches a missile once locked. **F** deploys decoys. **G** repairs up to 32 hull points once per battle. **Esc** pauses. Touch controls include a flight stick. |
+
+Both endings include a bright flash. Press **Enter** or tap **Skip** to go straight to the debrief. Replay your ending there or return to the radio after a win or the bronze plaque after a loss. Replays preserve your result and rewards.
 
 ## Losing the police
 

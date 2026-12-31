@@ -122,90 +122,81 @@ const RiverQuest = (() => {
   }
   function close() { UI.card(null); }
   function prompt() {
-    if (state().phase === 'won') { UI.say('Pennsport', 'We’re keeping the radio unplugged for the rest of the season.'); return; }
-    if (state().phase === 'lost' || Miss.busy()) return;
+    if (Miss.busy()) return;
+    if (state().phase === 'won' || state().phase === 'lost') {
+      const won = state().phase === 'won';
+      const sign = won ? 'Pennsport' : 'The Pretzel Marshal';
+      const text = won ? 'We’re keeping the radio unplugged for the rest of the season.' : 'Here stood Citizens Bank Park. The fans have declined to retire the number 1.';
+      return replayCard(sign, text, 'Leave');
+    }
     if (state().phase === 'quiet') {
       UI.card('<h2>Tailgate radio</h2><p class="lead">One microphone. Every stadium speaker. Somebody taped over the channel labels.</p><p>The red button says “Send visiting team a challenge.” There’s a little anchor next to it.</p><div class="row"><button class="big" id="riverSend">Send the chant</button><button id="mno">Walk away</button></div>');
       $('riverSend').onclick = () => { state().phase = 'alert'; Game.store(); Snd.play('alarm'); prompt(); };
     } else {
-      UI.card('<h2>' + title + '</h2><p class="lead">You sent “Come get some” over an international marine channel. Russia answered with a fleet. They’re coming up the Schuylkill.</p><p>Call every neighborhood. Keep the <b>Pennsport</b> afloat through three waves and sink the invasion fleet.</p><p class="perk">If the ship sinks, all three stadiums are permanently destroyed on this save. The derby and stamp stay available.</p><p>Switch stations any time. Hold fire for salvos, send missiles at fighters and release decoys when warned. Esc pauses the battle.</p><div class="row"><button class="big" id="riverGo">Take command</button><button id="mno">Come back later</button></div>', 1);
-      $('riverGo').onclick = begin;
+      UI.card('<h2>' + title + '</h2><p class="lead">You sent “Come get some” over an international marine channel. Russia answered with a fleet. They’re coming up the Schuylkill.</p><p>Call every neighborhood. Keep the <b>Pennsport</b> afloat through three waves. Dodge the red circles, use decoys against missiles and interrupt the flagship’s barrage. The crew can repair your hull once.</p><p class="perk">If the ship sinks, all three stadiums are permanently destroyed on this save. The derby and stamp stay available.</p><p>Switch stations anytime. Hold Pursue in the jet to follow a target. Both endings include a bright explosion. You can skip them.</p><div class="row"><button class="big" id="riverGo">Take command</button><button id="mno">Come back later</button></div>', 1);
+      $('riverGo').onclick = () => begin();
     }
     $('mno').onclick = close;
   }
-  function report(win) {
+  function replayCard(heading, message, back, stats = '') {
+    UI.card('<h2>' + heading + '</h2><p class="lead">' + message + '</p>' +
+      (stats ? '<p class="perk">' + stats + '</p>' : '') +
+      '<p class="dim">The replay includes a bright flash. Press Enter or tap Skip to exit.</p><div class="row"><button class="big" id="mno">' + back + '</button><button id="riverReplay">Replay ending</button></div>');
+    $('mno').onclick = close;
+    $('riverReplay').onclick = () => begin(true, stats);
+  }
+  function report(win, S) {
     const heading = win ? 'Broad & Pattison still stands' : 'The Sports Complex is gone';
-    const message = win ? 'Every neighborhood made it home. The stadium crew has changed the radio label to “DO NOT TOUCH.”' :
+    const message = win ? 'The fleet is gone. The stadium lights are still on. After the nuclear launch from Philadelphia, the radio went silent over Moscow.' :
       'The last barrage leveled all three venues. The Pretzel Marshal now stands on the old ballfield. The fans moved the derby to the parking lot.';
-    UI.card('<h2>' + heading + '</h2><p class="lead">' + message + '</p><div class="row"><button class="big" id="mno">Back to South Philly</button></div>');
-    $('mno').onclick = close;
-  }
-  // The save has already been written. Bring each building back for its
-  // last shot only, without re-registering any of its street barriers.
-  function aftermath(S, dt) {
-    if (S.win || S.over > 5.6) { RiverBattle.animate(S, dt); return; }
-    if (!S.impact) {
-      for (const m of S.g.children) m.visible = m === S.particles;
-      S.g.position.set(0,0,0); S.g.rotation.y = 0;
-      S.puffs.length = 0;
-      const p = lots[0];
-      streamWorld(null, 0, p, true); streamNear(p);
-      S.impact = [lots[1],lots[2],p].map((q,i) => {
-        W.city.add(q.G);
-        const missile = S.missile.clone(); missile.scale.setScalar(3);
-        S.g.add(missile);
-        const end = V3(q.x, q.y + 6, q.z), start = end.clone().add(V3(-110, 135, 78));
-        return { q, end, start, missile, at: 1.1 + i * .45 };
-      });
-    }
-    const t = 5.6 - S.over, p = lots[0];
-    for (const r of S.impact) {
-      if (r.hit) continue;
-      r.missile.position.copy(r.start).lerp(r.end, clamp(1 + (t-r.at)/1.1));
-      r.missile.lookAt(r.end); r.missile.rotateY(Math.PI);
-      if (t < r.at) continue;
-      r.hit = true; r.missile.visible = false;
-      r.q.G.removeFromParent();
-      RiverBattle.spark(S, r.end, 96, 8.4);
-      Snd.nz(1.4, 189, { v:.65, to:40 }); Snd.tone(112, .96, { to:25, v:.46 });
-    }
-    const move = smooth(1.25, 5.25, t);
-    W.cam.position.set(p.x + lerp(126,21,move), lerp(167,15,move), p.z + lerp(274,41,move));
-    W.cam.lookAt(p.x - 59 * (1-move), lerp(0,14,move), p.z + 93 * (1-move));
-    W.cam.updateMatrixWorld(); updateShadow(W.cam.position);
-    RiverBattle.clouds(S,dt);
+    const stats = S.replayStats ?? [S.score+' defeated',S.evaded+' salvos dodged',S.diverted+' missiles diverted',S.intercepts+' barrages stopped'].join(' · ');
+    replayCard(heading, message, 'Back to South Philly', stats);
   }
   const sortie = {
     title, three: true, nohud: true, cursor: 'crosshair',
     init(S) {
+      S.quit = $('mq').onclick;
+      $('mq').onclick = () => { if (S.over) S.skip = true; else Mini.quit(); };
       S.quitLabel = $('mq').textContent; $('mq').textContent = 'Pause';
+      addEventListener('touchmove',RiverHUD.drag,{passive:true});
       RiverBattle.init(S); RiverModels.volunteers(S);
     },
     update: RiverHUD.update, draw: RiverHUD.draw, touch: RiverHUD.touch,
     still(S,dt) { RiverBattle.animate(S,dt); },
-    after: aftermath,
-    pause(S) { S.buttons.clear(); S.fingers.clear(); S.action = null; },
+    after(S,dt) { RiverFinale.tick(S,dt,lots,rubble); },
+    pause(S) { S.buttons.clear(); S.fingers.clear(); S.action = S.stick = null; S.mouse = false; },
     end(S) {
+      removeEventListener('touchmove',RiverHUD.drag);
       $('mq').textContent = S.quitLabel;
-      if (S.impact) for (const r of S.impact) r.q.G.removeFromParent();
+      $('mq').onclick = S.quit;
+      RiverFinale.end(S,rubble);
       RiverBattle.end(S);
     }
   };
-  function begin() {
-    if (Mini.cur || state().phase !== 'alert' || Game.mode !== 'street') return;
-    Game.cam = false; Game.store();
+  function begin(replay = false, stats = '') {
+    const phase = state().phase;
+    if (Mini.cur || Game.mode !== 'street') return;
+    if (replay ? phase !== 'won' && phase !== 'lost' : phase !== 'alert') return;
+    Game.cam = false;
+    if (!replay) Game.store();
     Mini.D = sortie; Mini.id = 'schuylkill'; Mini.name = title;
     Mini.done = () => { Game.afterMini(); Mini.S = null; Inp.lock(); };
     Mini.begin();
+    if (replay) {
+      Mini.count = 0;
+      Mini.S.win = phase === 'won';
+      Mini.S.over = RiverFinale.duration(Mini.S.win);
+      Mini.S.replayStats = stats;
+    }
   }
   // One result per save. Do not offer the arcade retry button after a defeat.
   const finish = Mini.finish;
   Mini.finish = function () {
     if (this.cur !== sortie) return finish.call(this);
-    const win = this.S.win;
+    const S = this.S, win = S.win;
     this.stop(); Game.afterMini(); this.S = null;
     Snd.play(win ? 'win' : 'lose');
-    report(win);
+    report(win,S);
   };
   const init = initPlaces;
   initPlaces = function () { init(); place(); };
@@ -216,8 +207,9 @@ const RiverQuest = (() => {
     if (mode !== 'street' || Under() || Home.in || Game.veh || Combat.on || Miss.on || !entrance) return;
     if (ruined) {
       const p = lots[0];
-      add(p.x, p.z + 7, 3, 'Read the bronze plaque', () => UI.say('The Pretzel Marshal', 'Here stood Citizens Bank Park. The fans have declined to retire the number 1.'));
-    } else add(entrance.x, entrance.z, 3.5, state().phase === 'alert' ? 'Rally Philadelphia' : 'Try the tailgate radio', prompt, -3);
+      add(p.x, p.z + 7, 3, 'Read the bronze plaque', prompt);
+    } else add(entrance.x, entrance.z, 3.5, state().phase === 'alert' ? 'Rally Philadelphia' :
+      state().phase === 'won' ? 'Replay the victory' : 'Try the tailgate radio', prompt, -3);
   });
   const pins = cityPins;
   let src, phase, out;
