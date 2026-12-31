@@ -189,11 +189,12 @@ City of Philadelphia layers on services.arcgis.com (org fLeGjb7u4uXqeF9q): Bike_
 
 - Places of the statues, cave, steps and trails: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, through Overture Maps.
 - Teedyuscung (John Massey Rhind, 1902): pose and ledge judged from [a photo on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Teedyuscung_Statue_in_Wissahickon_Park.jpg), CC BY-SA 4.0. Height, 15 ft: [That's Near Philly](https://thatsnearphilly.com/wissahickon-valley-park-features/).
-- Toleration (Herman Kirn, 1883): 9.5 ft figure on a base of 4 ft 3 in, with its one-word inscription, same page. Marble and Quaker dress: [Wikipedia](https://en.wikipedia.org/wiki/Mom_Rinker%27s_Rock). Its pose is a guess, not checked against a photo.
+- Toleration (Herman Kirn, 1883): pose, dress, stump, base and lettering judged from three photos at [Philadelphia Public Art](https://www.philart.net/art/Toleration/391.html), looked at, not copied. 9.5 ft figure on a base of 4 ft 3 in: That's Near Philly, above.
 - Gorgas Cave: a tunnel about 20 ft into a 20 ft outcrop, probably dug by the Roxborough Mining Company in 1763 and 1764: [Hidden City](https://hiddencityphila.org/2012/07/lost-goldmine-of-the-wissahickon/). The way it faces is OpenStreetMap's. Its width and height are estimates.
 - The rocks' beds, cracks and outlines are made by rule on the surveyed ground.
 - RittenhouseTown homestead: [HABS PA-16 measured drawings](https://commons.wikimedia.org/wiki/Category:Historic_RittenhouseTown), public domain. Colours, and the whole bake house, judged from CC BY-SA 4.0 photographs there.
 - RittenhouseTown's other houses and barn: the written descriptions in the [National Historic Landmark nomination](https://npgallery.nps.gov/AssetDetail/NRIS/92001878), and [the Abraham Rittenhouse home page](https://rittenhousetown.org/abraham-rittenhouse-home) for 206. Wall colours of 208, 209, 210 and the barn, and most of their heights, are estimates.
+- Wissahickon Environmental Center (300 Northwestern Avenue): walls, doors, windows, trim and stucco base of the porch side, and the porch's planted roof, skylight and tree-shaped rail, judged from photos by Friends of the Wissahickon, [2016](https://fow.org/846-2/) and [2015](https://fow.org/tree-house-porch-goes-green/), looked at, not copied. The ends, the back, the porch posts and the steps are estimates.
 <!-- end wissahickon landmarks -->
 
 ### Outdoor stations

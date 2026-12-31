@@ -51,9 +51,10 @@ const Wild=(()=>{
     level across, but never more than a step above its middle. */
  function bench(s,i){
   const c=s.p.lift??=[];if(c[i])return c[i];
-  const [x,z]=s.p[i],[u,v]=normal(s.p,i),h=s.w/2,one=(x,z)=>{const m=ground(x,z);return Math.min(Math.max(m,ground(x+u*h,z+v*h),ground(x-u*h,z-v*h)),m+.3)};
+  const [x,z]=s.p[i],[u,v]=normal(s.p,i),h=s.w/2,last=i===0||i===s.p.length-1,one=(x,z)=>{const m=ground(x,z);if(last)return m;return Math.min(Math.max(m,ground(x+u*h,z+v*h),ground(x-u*h,z-v*h)),m+.3)};
   let y=0;for(let k=-1;k<2;k++){const q=s.p[Math.max(0,Math.min(s.p.length-1,i+k))];y+=one(...q)/3}
-  const edge=o=>Math.max(y,ground(x+u*o,z+v*o))+.06;
+  // an open end comes down to the ground instead of stopping as a step
+  const edge=o=>last?ground(x+u*o,z+v*o)+.06:Math.max(y,ground(x+u*o,z+v*o))+.06;
   return c[i]=[x-u*h,edge(-h),z-v*h,x,Math.max(y,ground(x,z))+.06,z,x+u*h,edge(h),z+v*h,u,v]
  }
  function trails(c,g){
@@ -75,6 +76,7 @@ const Wild=(()=>{
   const c=chunks.get(key(Math.floor(x/128),Math.floor(z/128)));if(!c?.grid)return null;
   let best=null;const reach=v=>Math.abs(v-y)<=.45;
   for(const s of c.grid.get(Math.floor(x/6)*4096+Math.floor(z/6))||[]){
+   if(s.k===0||s.k===4)continue; // these lie on the ground itself
    const a=bench(s,s.i-1),b=bench(s,s.i),dx=b[3]-a[3],dz=b[5]-a[5],q=dx*dx+dz*dz;if(q<1e-6)continue;
    const f=((x-a[3])*dx+(z-a[5])*dz)/q;if(f<-.02||f>1.02)continue;
    const m=clamp(f),o=(x-(a[3]+dx*m))*a[9]+(z-(a[5]+dz*m))*a[10],h=s.w/2,k=clamp(Math.abs(o)/h),e=o<0?1:7;
@@ -85,7 +87,7 @@ const Wild=(()=>{
   }
   // Where another trail's bank is too high to step on, you pass on the ground.
   if(best===null||reach(best))return best;const g=ground(x,z);
-  return Math.abs(g-y)<.42?null:Math.abs(best-y)<1.1?Math.max(g,y+Math.sign(best-y)*.44):best
+  return Math.abs(g-y)<.42?null:Math.abs(best-y)<1.8?y+Math.sign(best-y)*.44:best
  }
 
  /* ---------- one tile ---------- */

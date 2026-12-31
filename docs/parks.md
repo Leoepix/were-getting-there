@@ -1,6 +1,6 @@
 # Parks in the 1:1 map
 
-Two parks are in: Rittenhouse Square in full, and the whole Wissahickon valley from the Schuylkill to the city line: all of Forbidden Drive, 828 trails (115 km), 52 bridges, creek, dams and woods. Starts: `?start=rittenhousesq`, `valleygreen`, `forbidden`, `devilspool`. `?noparks` turns everything off, for comparing speed.
+Two parks are in: Rittenhouse Square in full, and the whole Wissahickon valley from the Schuylkill to the city line: all of Forbidden Drive, 828 trails (115 km), 49 bridges, creek, dams and woods. Starts: `?start=rittenhousesq`, `valleygreen`, `forbidden`, `devilspool`. `?noparks` turns everything off, for comparing speed.
 
 | File | What it does |
 | --- | --- |

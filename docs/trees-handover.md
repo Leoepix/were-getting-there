@@ -4,16 +4,18 @@ For whoever continues this. Each piece of work has its own section. How the park
 
 ## Wissahickon trails, bridges and woods
 
-**Done (2026-12-30).** The whole valley, x -6656 to -1792, z -14848 to -6784: Forbidden Drive (8.3 km), 828 trails, 52 bridges, creek, dams, fences, benches, lamps, and woods whose trees stand where the 2022 laser survey found them.
+**Done (2026-12-30).** The whole valley, x -6656 to -1792, z -14848 to -6784: Forbidden Drive (8.3 km), 828 trails, 49 bridges (three more were already in the city map), creek, dams, fences, benches, lamps, and woods whose trees stand where the 2022 laser survey found them.
 
 **Files.** `js/wild.js` (ground, trails, trees, far woods), `js/wild-places.js` (bridges), `raw/parks/wissahickon.py` (makes `map/parks/wissahickon.bin`), `raw/trees/lidar.py` (finds trees in the survey), `raw/rig/wissahickon.cjs` (walk test).
 
-**Checked by script.** Forbidden Drive walked end to end both ways with nothing in the way and no holes. All 52 bridges walked both ways. Every trail longer than 25 m (about 100 km) walked once.
+**Checked by script.** Forbidden Drive walked end to end both ways with nothing in the way and no holes. All 49 bridges walked both ways. Every trail longer than 25 m (about 100 km) walked once, and the ones that had blocked spots again after the fixes.
+
+**Settled from the City's 2025 air photos** (`GONE` in wissahickon.py). Two outlines in the city's building file are open walled places with a path through them, not buildings, and are left out: file id 121 beside Forbidden Drive at (-5830,-14502), and 11206 at the Lincoln Drive parking lot, (-2483,-8355). Their low walls are not modelled.
 
 **Left.**
-- Buildings from the city's file that stand on a mapped path: (-5836,-14504), (-5825,-14496), (-2487,-8354). Decide whether the building or the path is wrong.
-- A power pole stands on the Lincoln Drive Trail at (-3680,-7006); it comes from the train wires.
-- One bridge end by the Schuylkill, (-3666,-6943), and trails at (-4607,-10098), (-3340,-7021), (-3037,-8938) and (-4156,-10091), still stop the player.
+- A spike in the terrain at (-4604,-10102), about 15 m wide and 65 m high where the ground is 43 m, blocks the trail under the Henry Avenue Bridge. It looks like a bridge pier left in the ground heights. For whoever does the terrain.
+- The trail ending at (-3037,-8938) meets a raised road there; the walk test reports it, but you can carry on along the road.
+- A train wire pole stands on the Lincoln Drive Trail at (-3680,-7006). You can walk round it. In the photo there is no pole on the trail. For whoever does the railways.
 - Landmarks have their own section below. `wissahickon.py` keeps trees and rocks out of the rings in `raw/parks/landmarks.json`; run it again after changing the file.
 - Speed on a software renderer, against 60e078a at two spots on Forbidden Drive: an ordinary frame costs the same (about 0.2 s both), a frame that redraws the shadows about twice as much (0.96 s against 0.49 s). Probably because the surveyed trees are taller; not looked into. Not measured on a real graphics card, not checked in Safari.
 
@@ -24,10 +26,10 @@ For whoever continues this. Each piece of work has its own section. How the park
 
 Files and camera links: [wissahickon-landmarks.md](wissahickon-landmarks.md).
 
-- **Done:** Teedyuscung on Council Rock (-4841, -12856), Toleration on Mom Rinker's Rock (-3085, -9188), Gorgas Cave with a walk-in tunnel (-4212, -10109). Historic RittenhouseTown, seven buildings around (-2300, -8560).
-- **Next:** the Environmental Center, survey outline 467510 at (-6000, -14295).
-- **Not checked:** Safari. A real graphics card. Toleration's pose against a photo. Wall colours of RittenhouseTown's 208, 209, 210 and barn (estimates).
-- **How to continue:** the buildings go in `js/wild-houses.js`, one entry each in `Landmarks.BY_ID`. The homestead follows its 1990s survey drawings (HABS PA-16, on Wikimedia Commons).
+- **Done:** Teedyuscung on Council Rock (-4841, -12856), Toleration on Mom Rinker's Rock (-3085, -9188), Gorgas Cave with a walk-in tunnel (-4212, -10109), Historic RittenhouseTown's seven buildings around (-2300, -8560), and the Environmental Center (-6000, -14295).
+- **Left, all small:** porches and front steps can't be climbed, because walls block the player by the survey outline. The Center's shed (outline 417562) is still the plain model.
+- **Not checked:** Safari. A real graphics card. Wall colours of RittenhouseTown's 208, 209, 210 and barn are estimates, and so are the Center's back and ends.
+- **How to continue:** add a builder to `HOUSE` in `js/wild-houses.js` and its outline id to `AT`. Statues and rocks come from `raw/parks/landmarks.py`.
 <!-- end wissahickon landmarks -->
 
 <!-- street trees -->
