@@ -26,10 +26,10 @@ For whoever continues this. Each piece of work has its own section. How the park
 
 Files and camera links: [wissahickon-landmarks.md](wissahickon-landmarks.md).
 
-- **Done:** Teedyuscung on Council Rock (-4841, -12856), Toleration on Mom Rinker's Rock (-3085, -9188), Gorgas Cave with a walk-in tunnel (-4212, -10109). Historic RittenhouseTown, seven buildings around (-2300, -8560).
-- **Next:** the Environmental Center, survey outline 467510 at (-6000, -14295).
-- **Not checked:** Safari. A real graphics card. Toleration's pose against a photo. Wall colours of RittenhouseTown's 208, 209, 210 and barn (estimates).
-- **How to continue:** the buildings go in `js/wild-houses.js`, one entry each in `Landmarks.BY_ID`. The homestead follows its 1990s survey drawings (HABS PA-16, on Wikimedia Commons).
+- **Done:** Teedyuscung on Council Rock (-4841, -12856), Toleration on Mom Rinker's Rock (-3085, -9188), Gorgas Cave with a walk-in tunnel (-4212, -10109), Historic RittenhouseTown's seven buildings around (-2300, -8560), and the Environmental Center (-6000, -14295).
+- **Left, all small:** porches and front steps can't be climbed, because walls block the player by the survey outline. The Center's shed (outline 417562) is still the plain model.
+- **Not checked:** Safari. A real graphics card. Wall colours of RittenhouseTown's 208, 209, 210 and barn are estimates, and so are the Center's back and ends.
+- **How to continue:** add a builder to `HOUSE` in `js/wild-houses.js` and its outline id to `AT`. Statues and rocks come from `raw/parks/landmarks.py`.
 <!-- end wissahickon landmarks -->
 
 <!-- street trees -->

@@ -7,7 +7,7 @@
 'use strict';
 const WildLandmarks=(()=>{
  const ROCKS={council:'Teedyuscung',rinker:'Toleration Statue',gorgas:'Gorgas Cave'},S=FINISH,on=typeof Wild!=='undefined'&&typeof WildPlaces!=='undefined'&&typeof Parks!=='undefined';
- const LIME=0xd8d2c2,MARBLE=0xdedcd3,GRANITE=0x97948c,SCHIST=[0x7c7365,0x6b665c,0x86796a,0x5f5d57];
+ const LIME=0xd8d2c2,AGED=0xc2baa9,GRANITE=0x97948c,SCHIST=[0x7c7365,0x6b665c,0x86796a,0x5f5d57];
  let D=null;
  const load=Parks.load;
  if(on)Parks.load=async()=>{
@@ -83,9 +83,9 @@ const WildLandmarks=(()=>{
    const m=D?.rinker;if(!m)return;rock(g,m);
    const y=(top(m,x,z)??ground(x,z))-.12,f=m.f,e=[f[1],-f[0]];g.frame(x,z,e[0],e[1],f[0],f[1]);
    // a block 4 ft 3 in high under the 9 ft 6 in figure
-   g.box(-.86,.86,y-.7,y+.2,-.8,.8,GRANITE,S.stone,'u');g.hip(-.7,.7,-.64,.64,[[0,y+.2],[.07,y+.3],[.09,y+1.16],[.02,y+1.24],[0,y+1.4]],MARBLE,S.plain,MARBLE);
-   letters(g,'TOLERATION',.665,y+.68,.12);
-   g.world();shape(g,D.toleration,x,y+1.4,z,e,f,pale(MARBLE,.1));c.solid.push([x,z,.88,.82,Math.atan2(f[0],f[1]),4.3,y])
+   g.box(-.86,.86,y-.7,y+.2,-.8,.8,GRANITE,S.stone,'u');g.hip(-.74,.74,-.72,.72,[[0,y+.2],[.02,y+.46],[.07,y+.5],[.07,y+1.12],[.2,y+1.28],[.22,y+1.4]],AGED,S.plain,AGED);
+   letters(g,'TOLERATION',.66,y+.78,.15);
+   g.world();shape(g,D.toleration,x,y+1.4,z,e,f,pale(AGED,.12));c.solid.push([x,z,.88,.82,Math.atan2(f[0],f[1]),4.3,y])
   },
   'Gorgas Cave'(c,g){
    const m=D?.gorgas;if(!m)return;rock(g,m);
