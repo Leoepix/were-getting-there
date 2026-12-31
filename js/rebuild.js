@@ -520,7 +520,7 @@ const Rebuild=(()=>{
   runButton.onclick=()=>{sprint=!sprint;controls()};
   controls();
   addEventListener('keydown',e=>{
-   if(document.querySelector('dialog[open],#wheel')||Live.on&&(!flight&&!(e.code==='KeyF'&&Dev.on)||UI.open))return;
+   if(document.querySelector('dialog[open],#wheel')||Live.on)return;
    // Space jumps. It must not press the button that was clicked last.
    if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.()}
    keys.add(e.code);if(e.repeat)return;
@@ -578,5 +578,5 @@ const Rebuild=(()=>{
    flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(b-y,Math.hypot(a-x,c-z))};stream(true,flight);controls()
   }finally{if(current===journey)loading=false}
  }
- return {boot,inRiver,ground,get missing(){return loading},set level(v){level=v},eye,go,aboard,starts,land,get loading(){return loading},get level(){return level},grab(){if(mouse.want)mouse.grab()},controls,footing,settle,nearestStreet,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':driving()?'driving':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),fill:p=>stream(true,p),get vine(){return vine}}
+ return {boot,inRiver,ground,get missing(){return loading},set level(v){level=v},eye,go,aboard,starts,land,get loading(){return loading},get level(){return level},grab(){if(Live.on)Inp.lock();else if(mouse.want)mouse.grab()},controls,footing,settle,nearestStreet,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':driving()?'driving':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),fill:p=>stream(true,p),get vine(){return vine}}
 })();

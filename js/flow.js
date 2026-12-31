@@ -179,15 +179,16 @@ function kerbAhead(p,step) {
 function walkTarget(p) {
   const s=clamp(p.s,0,p.r.len);
   if(p.r.kind==="walk")return p.r.pos(s,p.sd*.26);
+  const w=p.r.w+(Live.on?Live.out(p.r,s,p.sd):0);
   // Move around trees, poles and shop furniture within the sidewalk first.
   // On a crossing they keep to the inside, clear of the cars at the line.
   for (const offset of [p.go>0||p.cross?Math.min(p.o,1):p.o,1.15,.5,1.95]) {
-    const q=p.r.pos(s,p.sd*(p.r.w+offset));
+    const q=p.r.pos(s,p.sd*(w+offset));
     if (!solidAt(q.x,q.z,.3)) return q;
   }
   // A missing stretch of pavement may require a short detour at the kerb.
   const edge=p.r.pos(s,p.sd*(p.r.w-.35));
   if (!solidAt(edge.x,edge.z,.35)) return edge;
   p.d*=-1; p.joining=false;
-  return p.r.pos(clamp(s+p.d,0,p.r.len),p.sd*(p.r.w+p.o));
+  return p.r.pos(clamp(s+p.d,0,p.r.len),p.sd*(w+p.o));
 }

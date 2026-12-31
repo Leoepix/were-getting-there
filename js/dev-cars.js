@@ -3,6 +3,7 @@
    and the cars that are out in the city. Driving itself is driver.js. */
 'use strict';
 (()=>{
+ if(Live.want)return; // the whole game is running (js/live.js), with its own dev mode
  const P=Game.P,GROUPS=[
   ['Real models',['corvette_c8','trackhawk','challenger20','charger20','bmw_m3_f80','altima18','slingshot']],
   ['Fast',['comet','gt','kelpius','rose','muscle','roadster','wiss']],

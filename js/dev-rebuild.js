@@ -6,6 +6,7 @@
    Other systems add a section with DevUI.add('you', () => html). */
 'use strict';
 (()=>{
+ if(Live.want)return; // the whole game is running (js/live.js), with its own dev mode
  const P=Game.P,T=T3,view=()=>Rebuild.flight||P,typing=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&e.target.type!=='range',dialog=()=>document.querySelector('dialog[open]');
  const KIND={EXPY:['highway','#ff9a2a'],RAMP:['ramp','#ff9a2a']},CARD=['N','NE','E','SE','S','SW','W','NW'];
  const title=s=>s.toLowerCase().replace(/(^|[\s-])([a-z])/g,(m,a,b)=>a+b.toUpperCase());

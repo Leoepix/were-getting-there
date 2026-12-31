@@ -42,7 +42,7 @@
         M2.fac = facadeMat(true); M2.sky = facadeMat(false); assemblingLegacy = true; buildMask(); buildLines(); linkStops(); HUBS.forEach(h => h.kind = h.kind || 'fun'); buildMurals();
         await msg('Opening the streets to traffic');
         try { buildRoads(); } finally { assemblingLegacy = false; }
-        W.bridge = { s0: 2600, s1: 4667, mid: 3600, T: [3200, 4000] }; this.lines(); CH2.clear(); CUTS.length = 0; DECK.clear(); Sets.claim();
+        W.bridge = { s0: 2600, s1: 4667, mid: 3600, T: [3200, 4000] }; this.lines(); this.streetsAsBuilt(); CH2.clear(); CUTS.length = 0; DECK.clear(); Sets.claim();
         await msg('Unlocking the shops'); M2.boot = 1; initPlaces(); Pals.init(); Sights.init(); initCity(); initTraffic(); initPeds();
       } finally { addCol = add; }
       // the old buildings' walls are not here
@@ -62,6 +62,28 @@
         l.y = l.street ? s => Live.on ? Live.level(l, clamp(s, 0, l.len), Math.ceil(l.len / 2), u => l.pos(u, 0, _live), old) : old(s) : s => Live.on ? Live.track(l, s, old) : old(s);
       }
     },
+    /* The city's own curbs and one-way streets (js/live-roads.js, measured by raw/live/roads.js). Buses use most streets both ways here, so a street with a line stays two-way. */
+    streetsAsBuilt() {
+      if (typeof LIVE_ROADS === 'undefined' || LIVE_ROADS.n !== ROADS.length) { console.warn('js/live-roads.js does not fit these streets'); return; }
+      const bus = new Set(); for (const id in LN) { const l = LN[id]; if (l.street) for (let s = 0; s < l.len; s += 24) { const p = l.pos(s, 0, _live), q = roadAt(p.x, p.z, 8), t = q && q.r.ang(q.s), u = l.tan(s); if (q && Math.abs(Math.sin(t) * u.x + Math.cos(t) * u.z) > .8) bus.add(q.r.i); } }
+      ROADS.forEach((r, i) => { const w = LIVE_ROADS.w[i] / 10, d = LIVE_ROADS.d[i]; if (!w) return; r.w = clamp(w, 2.2, 14); if (!r.c || r.ramp || r.ow1) return; if (d && !bus.has(i) && !/noow/.test(location.search)) r.ow1 = d; else r.two = 1; r.asBuilt = 1; });
+    },
+    /* is this spot between the curbs? */
+    paved(x, z) {
+      for (const q of Survey.data.tiles[key(x, z)]?.pave || []) {
+        let hit = false; for (const r of q) for (let n = 0, m = r.length - 1; n < r.length; m = n++) { const [a, b] = r[n], [u, v] = r[m]; if ((b > z) !== (v > z) && x < (u - a) * (z - b) / (v - b) + a) hit = !hit; }
+        if (hit) return true;
+      }
+      return false;
+    },
+    /* how much further out than the street's usual curb the pavement starts here. 0 where another street comes in */
+    out(r, s, sd) {
+      const e = r.liveE || (r.liveE = new Map()), k = Math.floor(s / 3) * 2 + (sd > 0 ? 1 : 0); if (e.has(k)) return e.get(k);
+      const u = clamp(Math.floor(s / 3) * 3 + 1.5, 0, r.len), p = r.pos(u, 0, _live); if (!built(p.x, p.z)) return 0;
+      let d = 0; for (; d < 6; d += .3) { const q = r.pos(u, sd * (r.w + d + .15), _live2); if (!this.paved(q.x, q.z)) break; } d = d < 6 ? d : 0; e.set(k, d); return d;
+    },
+    /* the nearest free spot on the pavement, for something that stands there */
+    curb(o) { const q = StreetPlace.roadside(Math.floor(o.x / 128), Math.floor(o.z / 128)).settle(o.x, o.z, 1, 1.6); if (q) { o.x = q[0]; o.z = q[1]; } return !!q; },
     track(l, s, old) {
       const D = 24, a = l.liveY || (l.liveY = new Map()), raw = j => {
         if (a.has(j)) return a.get(j); const u = clamp(j * D, 0, l.len), p = l.pos(u, 0, _live), known = !!Survey.at(p.x, p.z), base = bakedTerr(p.x, p.z), v = (known ? Rebuild.surface(p.x, p.z) : base) + (old(u) - base) / CityScale.factor; if (known) a.set(j, v); return v;
@@ -76,7 +98,7 @@
       try {
         await Geography.near(x, z); if (n !== this.hold) return; Rebuild.fill({ x, y: 0, z }); if (rail) return;
         const spot = Rebuild.land(x, Live.ground(x, z) + .5, z); if (spot) { P.x = spot.x; P.y = spot.y; P.z = spot.z; P.vy = P.kx = P.kz = 0; Rebuild.settle(spot); }
-        Hero.begin(); Hero.end(); streamNear(P, 90);
+        Hero.begin(); Hero.end(); for (let i = 0; i < 12; i++) streamNear(P, 90);
       } finally { if (n === this.hold) this.hold = 0; }
     },
     /* on foot out in the city the new player code moves you: it knows the stations, trains and bridges */
@@ -104,7 +126,14 @@
   /* the places were set on the old ground. Each moves onto the city's when that is built */
   const near = streamNear; streamNear = function (p, ...a) {
     if (Live.on && !SceneSpace.at(p.x, p.z)) for (const Q of PLACES) if (!Q.live && Math.abs(Q.x - p.x) < 250 && Math.abs(Q.z - p.z) < 250) { const f = L2W(Q, 0, Q.off ? 0 : 1); if (!built(f.x, f.z)) continue; Q.live = 1; const y = Live.terr(f.x, f.z), d = y - Q.y; Q.y = y; if (Q.G) Q.G.position.y += d; for (const n of Q.npcs || []) if (n.y !== undefined) n.y += d; }
+    if (Live.on && !SceneSpace.at(p.x, p.z)) {
+      const R = 175, by = q => !q.liveC && Math.abs(q.x - p.x) < R && Math.abs(q.z - p.z) < R && built(q.x, q.z), fix = q => { q.liveC = 1; if (Live.paved(q.x, q.z)) Live.curb(q); };
+      let n = 0; const go = l => { for (const q of l) if (n < 6 && by(q)) { fix(q); n++; } }; go(ENTS); go(DOCKS); for (const s of nearbyStops(p.x, p.z, R, 'curb')) if (s.sp) go(s.sp);
+      if (n > 5 && a[0] !== 90) return; // the rest first, then their models
+    }
     return near.call(this, p, ...a);
   };
+  /* dev mode: the new city's own places beside the game's */
+  if (Live.want) { const pl = DevUI.places; let done = null; DevUI.places = function (...a) { const l = pl.apply(this, a); if (!Live.on || done === l) return l; done = l; for (const q of Rebuild.starts) if (!(q[5] > 100) && !l.some(p => p.n === q[0])) l.push({ c: 'New city', n: q[0], s: '', x: q[1], z: q[2], a: q[4], f: q[0].toLowerCase() }); return l; }; }
   const hurt = Hero.hurt; Hero.hurt = n => Live.on ? Game.hurt(n, 1) : hurt(n);
 }
