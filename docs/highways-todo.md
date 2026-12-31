@@ -75,6 +75,8 @@ Scan (`python3 raw/rebuild/suburb/clips.py`, add `plain` for the state before), 
 
 `bank` lists 2,853 pieces where the road stands above the land beside it. It was 2,846 before; most are raised roads and right.
 
+Trains: all 906 places where a service passes over, under or beside these highways were scanned; none is blocked by a road (one tree at (-17068, 5455)). **Not tested in Safari**: everything ran in headless Chromium.
+
 Still open:
 - Ramps through each other near (5238, 8749), (5225, 8827), (5594, 8686) and (4891, 9668), the interchange with the least room.
 - Steep: (-12168, -12820) 45% and (-8140, -3703) 35%, both a few metres long.
