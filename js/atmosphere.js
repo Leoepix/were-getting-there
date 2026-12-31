@@ -173,7 +173,7 @@ const Atmosphere=(()=>{
     return !!((typeof Voice!=='undefined'&&Voice.busy)||(typeof Radio!=='undefined'&&Radio.cur)||(typeof speechSynthesis!=='undefined'&&speechSynthesis.speaking));
   }
   function personalAudio(){
-    return !!((typeof CarRadio!=='undefined'&&CarRadio.playing)||(typeof Portable!=='undefined'&&Portable.playing)||(typeof PartyEvents!=='undefined'&&PartyEvents.audibility>.08));
+    return !!((typeof CarRadio!=='undefined'&&CarRadio.playing)||(typeof Portable!=='undefined'&&Portable.playing)||(typeof PartyEvents!=='undefined'&&PartyEvents.audibility>.08)||(typeof FriendSongs!=='undefined'&&FriendSongs.playing));
   }
   function paused(){return !!(UI.open||UI.fading||(typeof document!=='undefined'&&document.hidden));}
   function special(){return !!(Snd.quiet||Snd.score||Snd.beatSession||Snd.combat||Snd.rhythmPaused||(typeof Combat!=='undefined'&&Combat.on)||(typeof Final!=='undefined'&&Final.on)||(typeof Open9!=='undefined'&&Open9.on));}

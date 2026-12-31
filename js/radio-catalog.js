@@ -3,6 +3,7 @@
 const RADIO_CATALOG = [
   {
     "id": "bundle:69th-street-notebook",
+    "place": "69th St",
     "title": "69th Street Notebook",
     "station": "routes",
     "url": "audio/radio/69th-street-notebook.mp3",
@@ -11,6 +12,7 @@ const RADIO_CATALOG = [
   },
   {
     "id": "bundle:cj-california",
+    "friend": "cj",
     "title": "CJ, California",
     "station": "local",
     "url": "audio/radio/cj-california.mp3",
@@ -19,6 +21,7 @@ const RADIO_CATALOG = [
   },
   {
     "id": "bundle:dark-theo-d",
+    "friend": "theo",
     "title": "Dark Theo D",
     "station": "night",
     "url": "audio/radio/dark-theo-d.mp3",
@@ -35,6 +38,7 @@ const RADIO_CATALOG = [
   },
   {
     "id": "bundle:heroes-of-philadelphia",
+    "moment": "finale",
     "title": "Heroes of Philadelphia",
     "station": "local",
     "url": "audio/radio/heroes-of-philadelphia.mp3",
@@ -51,6 +55,7 @@ const RADIO_CATALOG = [
   },
   {
     "id": "bundle:leo-kaufman",
+    "friend": "leo",
     "title": "Leo Kaufman",
     "station": "local",
     "url": "audio/radio/leo-kaufman.mp3",
@@ -59,6 +64,7 @@ const RADIO_CATALOG = [
   },
   {
     "id": "bundle:lyle-goldader-code-runs",
+    "friend": "lyle",
     "title": "Lyle Goldader, Code Runs",
     "station": "local",
     "url": "audio/radio/lyle-goldader-code-runs.mp3",
@@ -67,6 +73,7 @@ const RADIO_CATALOG = [
   },
   {
     "id": "bundle:lyle-goldader-lord-of-the-1",
+    "friend": "lyle",
     "title": "Lyle Goldader, Lord of the (1)",
     "station": "local",
     "url": "audio/radio/lyle-goldader-lord-of-the-1.mp3",
@@ -91,6 +98,7 @@ const RADIO_CATALOG = [
   },
   {
     "id": "bundle:septa-route-95",
+    "ride": "95",
     "title": "SEPTA Route 95",
     "station": "routes",
     "url": "audio/radio/septa-route-95.mp3",
@@ -107,6 +115,7 @@ const RADIO_CATALOG = [
   },
   {
     "id": "bundle:theo-dankoff",
+    "friend": "theo",
     "title": "Theo Dankoff",
     "station": "local",
     "url": "audio/radio/theo-dankoff.mp3",
