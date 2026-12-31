@@ -51,6 +51,8 @@ const Outdoor=(()=>{
   'R|Mount Airy':{...RDG,gable:'#cbb98e',bank:'#a29a88'},'R|Wyndmoor':RDG,
   'R|Gravers':{...RDG,post:'#4a3830',roof:'#5b5350',soffit:'#6b5648',gable:'#4a3830',floor:'#6b5a55',fence:TEAL,bank:'#8c8779'},
   'R|Chestnut Hill East':{...PLAIN,post:GREEN,roof:'#3e4644',soffit:'#6b6a60',floor:'#b5afa1',fence:GREEN},
+  // PATCO in New Jersey: plain 1969 stations, flat concrete roofs over island platforms. An estimate, from descriptions.
+  ...Object.fromEntries([['Ferry Av',.45],['Collingswood',.6],['Westmont',.6],['Haddonfield',.8],['Woodcrest',.6],['Ashland',.6],['Lindenwold',.7]].map(([n,canopy])=>['S|'+n,{...PLAIN,style:'concrete',roof:'#cfcabd',post:'#aeaaa0',floor:CONC,bench:'#8f3a34',fence:'#8b9296',lamp:'shoe',canopy}])),
   // Fox Chase, Trenton, Media and Cynwyd.
   'R|Olney':{...PLAIN,post:'#4a5049',fence:'#737a7c'},'R|Lawndale':{...PLAIN,track:'link'},'R|Cheltenham':HIGHLEVEL,
   'R|Ryers':{...HIGHLEVEL,post:'#26352f',roof:'#33413c',closed:['#2f4038','#4a5a55','#26352f'],piers:0},

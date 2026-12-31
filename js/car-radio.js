@@ -79,7 +79,8 @@ const CarRadio = (() => {
   function mix(force=false){
     const spoken=typeof Voice!=='undefined'&&Voice.busy,narrative=spoken||(typeof Radio!=='undefined'&&Radio.cur)||(typeof speechSynthesis!=='undefined'&&speechSynthesis.speaking);
     const personal=portable?.mix(narrative);
-    const live=playing()||personal;
+    const moment=typeof FriendSongs!=='undefined'&&FriendSongs.mix(narrative);
+    const live=playing()||personal||moment;
     const nearby=streetMix(live,narrative);
     // Duck only the game soundtrack, never engines, dialogue, or sound effects.
     if(Snd.ctx&&Snd.mus){

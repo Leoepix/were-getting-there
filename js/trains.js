@@ -33,6 +33,59 @@ const Trains=(()=>{
    }
   }
  }
+ /* The one train the player drives or has driven. While they do, `o` says where it is.
+    After that it runs its timetable again, but late or early by `base`, until nobody is near. */
+ let own=null,ownCars=null;const cut=new Set();
+ function mineAt(){
+  if(own.o)return own.o;const o=RailPlan.state(own.q,clock-own.base);if(o)o.s+=own.ds;return o
+ }
+ function* all(q){
+  const m=own?.q===q;if(m){const o=mineAt();if(o)yield[own.k,o]}
+  for(const e of running(q))if(!m||e[0]!==own.k)yield e
+ }
+ const poses=(q,o)=>Array.from({length:q.cars},(_,i)=>pose(q,o,i));
+ // Off its timetable it can meet others on its track. Those make way: they are not drawn.
+ function meets(id,q,cars){
+  const more=cut.has(id)?30:2,L=(own.q.spec.L+q.spec.L)/2+more;
+  const hit=ownCars.some(a=>cars.some(b=>{if(Math.abs(a.y-b.y)>2.5)return false;const [w,u]=local(a,b.x,b.z);return Math.abs(u)<L&&Math.abs(w)<1.9+Math.abs(u)*.02}));
+  if(hit)cut.add(id);else cut.delete(id);return hit
+ }
+ function tend(dt,view){
+  ownCars=null;if(!own)return;
+  if(!own.o){own.base+=dt*(1-own.f);own.f+=(1-own.f)*-Math.expm1(-dt*.7);own.ds*=Math.exp(-dt*.25)}
+  const o=mineAt(),near=(q,o)=>{if(!o)return false;const a=RailPlan.at(q.runs[o.r],o.s);return Math.hypot(a[0]-view.x,a[2]-view.z)<900};
+  if(!own.o&&!(ride&&ride.q===own.q&&ride.k===own.k)){let due=null;for(const [k,v] of running(own.q))if(k===own.k)due=v;if(!near(own.q,o)&&!near(own.q,due)){own=null;cut.clear();return}}
+  if(o)ownCars=poses(own.q,o)
+ }
+ /** Hands the player the controls of the train they ride, if they are in its first car. For js/operator.js. */
+ function wheel(){
+  const r=ride;if(!r||r.i)return null;const q=r.q,p=r.o,o={r:p.r,s:p.s,v:p.v,stop:p.stop,open:p.open,left:1e3,t:0},s=q.spec,art=q.art==='B',me={q,k:r.k,o};
+  own=me;cut.clear();const run=()=>q.runs[o.r],list=()=>q.stops.filter(p=>p.run===o.r);
+  const sit=()=>{ride.i=0;ride.r=o.r;ride.o=o;ride.w=art?.9:-.42*(s.W/2-s.taper);ride.u=art?-8.8:-s.L/2+s.nose+1.05;ride.pose=pose(q,o,0);settle()};sit();
+  return {o,name:q.mode==='T'?'trolley':'train',eye:art?1.5:1.42,color:COLOR[q.art],acc:q.mode==='R'?1:1.35,brk:q.mode==='R'?1.1:1.35,dwell:q.mode==='R'?14:q.mode==='T'?6:10,
+   get valid(){return own===me&&ride?.q===q&&ride.k===r.k&&ride.i===0},get yaw(){return ride.pose.yaw},
+   label:p=>tidy(p.name),at:()=>o.stop,halt:p=>{o.stop=p},
+   first:()=>list().find(p=>p.s>o.s-.5)||(q.ring?list()[0]:null),
+   after:p=>{const l=list();return l[l.indexOf(p)+1]||(q.ring?l[0]:null)},
+   away:p=>{let d=p.s-o.s;if(q.ring){const L=run().L;if(d<-50)d+=L;else if(d>L-50)d-=L}return d},
+   move:m=>{o.s+=m;if(q.ring&&o.s>=run().L)o.s-=run().L},
+   limit:m=>{const l=q.limits[o.r];let i=Math.round((o.s+m)/5);if(q.ring)i%=l.length;return l[clamp(i,0,l.length-1)]},
+   // Metres of free track before the train in front.
+   ahead(far){
+    const L=now.flatMap(p=>p.q===q&&p.k===r.k?[]:p.cars.map(c=>[c,p.q.spec.L/2]));if(!L.length)return Infinity;
+    for(let m=q.half;m<q.half+far;m+=7){
+     if(!q.ring&&o.s+m>run().L)break;const [x,y,z]=RailPlan.at(run(),o.s+m),b=RailPlan.at(run(),o.s+m+1),yaw=Math.atan2(x-b[0],z-b[2]),h={x,z,yaw};
+     for(const [c,l] of L){if(Math.hypot(c.x-x,c.z-z)>l+2||Math.abs(c.y-y)>3||Math.cos(c.yaw-yaw)<.5)continue;const [w,u]=local(h,c.x,c.z);if(Math.abs(w)<1.9&&Math.abs(u)<l)return Math.max(0,m-q.half-12)}
+    }
+    return Infinity
+   },
+   turn(){if(q.two)o.r=1-o.r;const p=list()[0];o.s=p.s;o.v=0;o.stop=p;cut.clear();sit();P.yaw=ride.pose.yaw},
+   /** Back to the operator: the timetable goes on from here. */
+   release(){
+    if(own!==me)return;const p=o.stop,t=RailPlan.when(q,o.r,o.s,p),v=RailPlan.state(q,t);own={q,k:r.k,o:null,base:clock-t,ds:v&&v.r===o.r&&Math.abs(o.s-v.s)<9?o.s-v.s:0,f:p?1:clamp(o.v/Math.max(1,v?.v||1),0,1.6)};
+    if(ride?.q===q&&ride.k===r.k&&!ride.i){ride.w=0;ride.u=-s.L/2+2.6;settle()}
+   }}
+ }
  const toward=(q,o)=>q.sv.to[q.two?o.r:(o.s<q.split)!==q.first?0:1];
  const tidy=n=>n.replace(/ - (MB|FS|NS|BS|MBFS|MBNS).*$/,'').replace(/ Transportation Center| Transit Center/,' T.C.').replace(/ - B1$/,'').replace(/^Gray /,'').replace(/ Septa$| Amtrak$/,'').replace(/\bAv\b/g,'Ave');
  const kind=(q,r,s)=>{const p=q.runs[r],i=clamp(Math.round(s/8),0,q.kinds[r].length-1);let k=q.kinds[r][i];if(k<0){const a=RailPlan.at(p,Math.min(i*8,p.L));k=q.kinds[r][i]=Rails.kindAt(a[0],a[2],a[1])}return k};
@@ -82,17 +135,18 @@ const Trains=(()=>{
   if(!ready)return;clock+=dt;
   const eye=view===P?P.y+1.6:view.y,old=ride&&{...ride.pose};
   const ground=Rebuild.surface(view.x,view.z);under=ride?kind(ride.q,ride.o.r,ride.o.s)===DARK:ground!==null&&ground!==undefined&&eye<ground-.9;
-  now=[];const seen=new Set();
-  for(const q of plans)for(const [k,o] of running(q)){
+  tend(dt,view);now=[];const seen=new Set();
+  for(const q of plans)for(const [k,o] of all(q)){
    const mine=ride&&ride.q===q&&ride.k===k;
    const a=RailPlan.at(q.runs[o.r],o.s,_a),d=Math.hypot(a[0]-view.x,a[2]-view.z)-q.half;
    if(!mine){if(d>(q.mode==='T'?430:640))continue;if(kind(q,o.r,o.s)===DARK&&!under&&[-q.half-12,q.half+12].every(e=>kind(q,o.r,o.s+e)===DARK))continue}
-   const c=consist(q,k),id=q.id+':'+k;seen.add(id);c.grp.visible=true;c.used=clock;
+   const id=q.id+':'+k,at=poses(q,o);if(ownCars&&!(own.q===q&&own.k===k)&&!mine&&meets(id,q,at))continue;
+   const c=consist(q,k);seen.add(id);c.grp.visible=true;c.used=clock;
    const p={q,k,o,cars:[],sx:0,to:toward(q,o)};now.push(p);p.sx=o.stop?(o.stop.side||1):0;
    board(c,q,(q.mode==='R'?'':q.art==='P'?'':q.id+' ')+tidy(p.to));
    const e=o.open*o.open*(3-2*o.open);
    c.cars.forEach((v,i)=>{
-    const w=pose(q,o,i);p.cars.push(w);v.car.position.set(w.x,w.y,w.z);v.car.rotation.set(w.pitch,w.yaw,0);
+    const w=at[i];p.cars.push(w);v.car.position.set(w.x,w.y,w.z);v.car.rotation.set(w.pitch,w.yaw,0);
     const close=Math.hypot(w.x-view.x,w.z-view.z)<(v.on?78:62);if(close!==v.on){v.near(close);v.on=close}
     if(close)v.open(p.sx*(v.turned?-1:1),e);
     if(v.arm){const dark=kind(q,o.r,w.s)===DARK,h=q.mode==='T'?dark?4.16:5.5:dark?4.7:5.97;v.wire=v.wire===undefined?h:v.wire+(h-v.wire)*Math.min(1,dt*3);v.arm(v.wire+(q.mode==='T'?-.1:0))}
@@ -185,14 +239,14 @@ const Trains=(()=>{
   return out.sort((a,b)=>a.d-b.d)
  }
  /* ---- for dev mode, as in js/metro.js ---- */
- const at=(q,k)=>{for(const [i,o] of running(q))if(i===k)return o};
+ const at=(q,k)=>{for(const [i,o] of all(q))if(i===k)return o};
  function due(){
   if(ride){const id=o=>o?.stop&&o.r+'/'+o.stop.k,was=id(at(ride.q,ride.k)),from=clock;try{for(let t=1;t<1200;t++){clock=from+t;const o=at(ride.q,ride.k);if(!o)return null;if(o.stop&&id(o)!==was)return t}}finally{clock=from}return null}
   const l=Stations.on&&!Stations.on.extra?arrivals(Stations.on.id):[];return l.length?Math.max(0,l[0].d):null
  }
  function pick(id){
   // The fastest one is well away from both of its stops.
-  const q=plans.find(q=>q.id===id),all=q?[...running(q)].filter(([,o])=>!o.stop&&!o.last).sort((a,b)=>b[1].v-a[1].v):[],v=all.find(([,o])=>kind(q,o.r,o.s)!==DARK)||all[0];
+  const q=plans.find(q=>q.id===id),all_=q?[...all(q)].filter(([,o])=>!o.stop&&!o.last).sort((a,b)=>b[1].v-a[1].v):[],v=all_.find(([,o])=>kind(q,o.r,o.s)!==DARK)||all_[0];
   return v?{k:v[0],...pose(q,v[1],q.cars>>1)}:null
  }
  function aboard(id,k){
@@ -201,5 +255,5 @@ const Trains=(()=>{
  }
  function init(){root=new T.Group();root.name='Trains';W.scene.add(root)}
  function reset(){ride=null;now=[]}
- return {due,pick,aboard,load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
+ return {wheel,due,pick,aboard,load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
 })();

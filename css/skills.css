@@ -1,0 +1,69 @@
+/* The skill map (K), the bar that shows a skill filling up, and perks at work. */
+#skill-map{width:min(1280px,calc(100vw - 24px));max-width:none;height:min(860px,calc(100dvh - 24px));max-height:none;margin:auto;border:0;border-radius:14px;padding:0;background:#15171c;color:#f3f3f0;font:500 16px/1.4 var(--b);overflow:hidden;box-shadow:0 24px 80px #000b}
+#skill-map[open]{display:flex;flex-direction:column}
+#skill-map::backdrop{background:#080a10a8}
+#skill-map *{box-sizing:border-box}
+#skill-map header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:12px 18px;background:#ffd23f;color:#15171c;flex:none}
+#skill-map .lvl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font:700 18px/1.2 var(--d);font-variant-numeric:tabular-nums}
+#skill-map .lvl strong{font:800 32px/1 var(--d)}
+#skill-map .lvl i{width:150px;height:9px;border-radius:9px;background:#15171c33;overflow:hidden}
+#skill-map .lvl u{display:block;height:100%;background:#15171c}
+#skill-map .lvl b{padding:5px 11px;border:2px solid #15171c;border-radius:6px}
+#skill-map .lvl b.some{background:#15171c;color:#ffd23f}
+#skill-map .pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:700 17px/1.2 var(--d)}
+#skill-map button{font:700 16px/1.1 var(--d);min-height:38px;padding:6px 12px;border-radius:6px;cursor:pointer}
+#skill-map header button{background:#15171c;color:#fff}
+#skill-map header button:disabled{background:none;color:#15171c;box-shadow:inset 0 0 0 1px #15171c55;cursor:default}
+#skill-map .shut{margin-left:auto}
+#skill-map :focus-visible{outline:3px solid #fff;outline-offset:1px}
+#skill-map .work{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+#skill-map .map{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;padding:12px 14px 0 12px;overflow:auto;align-content:start}
+#skill-map{--h:clamp(38px,calc((100dvh - 200px)/13.6),52px)}
+#skill-map .names{padding-top:26px}
+#skill-map .names button,#skill-map .names span{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:var(--h);min-height:0;padding:0 10px;background:none;color:#f3f3f0;font:700 17px/1 var(--d);border-radius:6px 0 0 6px;text-align:left;transform:none}
+#skill-map .names .off,#skill-map .names span{color:#a9aeb8;font-weight:500}
+#skill-map .names em{font-style:normal;font-variant-numeric:tabular-nums;color:#ffd23f}
+#skill-map .names button:hover{background:#ffffff14}
+#skill-map .names [aria-pressed=true]{background:var(--c);color:var(--on)}
+#skill-map .names [aria-pressed=true] em{color:inherit}
+#skill-map svg{display:block;width:100%;overflow:visible}
+#skill-map svg text{font:700 14px var(--d);fill:#a9aeb8}
+#skill-map svg .n{fill:#15171c;font-size:14px}
+#skill-map .st{cursor:pointer}
+#skill-map .line{overflow:auto;background:#1f222a;border-top:8px solid var(--c);padding:16px 18px 20px}
+#skill-map h3{font:800 32px/1 var(--d);margin:0 0 10px}
+#skill-map h3 small{font:600 16px/1 var(--d);color:#ffd23f}
+#skill-map h4{font:700 19px/1.15 var(--d);margin:0}
+#skill-map h5{font:600 16px/1.2 var(--d);color:#a9aeb8;margin:14px 0 4px}
+#skill-map .line p{margin:0 0 10px;font-size:15px}
+#skill-map .soon{color:#ffd23f}
+#skill-map .fill{display:block;height:7px;border-radius:7px;background:#ffffff1f;margin:0 0 12px;overflow:hidden}
+#skill-map .fill u{display:block;height:100%;background:var(--c)}
+#skill-map .stop{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 10px;align-items:center;border-top:1px solid #363a44;padding:8px 0}
+#skill-map .stop>b{font:800 21px/1 var(--d);font-variant-numeric:tabular-nums}
+#skill-map .stop p{margin:2px 0 0;font-size:14.5px;line-height:1.35;color:#d5d8de}
+#skill-map .stop button,#skill-map footer button,#skill-map .retire{min-width:74px;max-width:150px;background:none;color:#f3f3f0;box-shadow:inset 0 0 0 2px #f3f3f0}
+#skill-map .retire{max-width:none}
+#skill-map .stop button:not(:disabled):hover{background:#3c4655}
+#skill-map .stop.have button{background:#f3f3f0;color:#15171c}
+#skill-map .stop button:disabled{box-shadow:none;color:#a9aeb8;cursor:default;transform:none;font-weight:600;font-size:15px}
+#skill-map .stop.sel{background:#ffffff12;box-shadow:-8px 0 #282b33,8px 0 #282b33}
+#skill-map footer{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 18px;color:#a9aeb8;font-size:14px;min-height:48px}
+@media(max-width:820px){#skill-map .work{grid-template-columns:minmax(0,1fr);overflow:auto;display:block}#skill-map .map,#skill-map .line{overflow:visible}}
+#navigator button.new{background:#ffd23f;color:#15171c}
+
+#skill-bar{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9;width:240px;pointer-events:none;opacity:0;transition:opacity .3s;color:#fff;background:#101623e0;border-left:6px solid var(--c);border-radius:6px;padding:8px 12px;font:700 18px/1.1 var(--d);font-variant-numeric:tabular-nums}
+#skill-bar.on{opacity:1}
+#skill-bar b{display:block}
+#skill-bar i{display:block;height:6px;border-radius:6px;background:#ffffff30;margin:6px 0 5px;overflow:hidden}
+#skill-bar u{display:block;height:100%;background:var(--c);filter:brightness(1.3)}
+#skill-bar span{display:block;min-height:16px;font:600 15px/1.1 var(--d);color:#ffd23f}
+#skill-bar.up b{color:#ffd23f}
+body>#toasts{z-index:9}
+#perks-now{position:absolute;right:208px;bottom:152px}
+#guns:not(.out) #perks-now{display:none}
+#perks-now div{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#perks-now b{background:#ffd23f;color:#15171c;text-shadow:none;border-radius:5px;padding:4px 8px;font:700 15px/1 var(--d)}
+#breath{position:absolute;left:50%;top:calc(50% + 46px);width:110px;height:5px;margin-left:-55px;border-radius:5px;background:#0008;opacity:0;transition:opacity .2s;overflow:hidden}
+#breath i{display:block;height:100%;background:#fff}
+#breath.out i{background:#ff877d}
