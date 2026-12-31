@@ -47,7 +47,7 @@ def icon(png):
 
 def files(rev):
     """Only committed files: no saves, settings or anything else that lies around."""
-    tar = subprocess.run(['git', 'archive', rev, '--', *PARTS], cwd=ROOT, check=True, stdout=subprocess.PIPE).stdout
+    tar = subprocess.run(['git', '-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive', rev, '--', *PARTS], cwd=ROOT, check=True, stdout=subprocess.PIPE).stdout
     with tarfile.open(fileobj=io.BytesIO(tar)) as t:
         for m in t:
             if m.isfile():
