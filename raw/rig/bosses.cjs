@@ -11,7 +11,7 @@ const {chromium}=require('playwright'),assert=require('assert'),port=process.arg
   await p.evaluate(()=>{window.held=true;window.renderFrame=()=>{};let add=0;const real=performance.now.bind(performance);performance.now=()=>real()+add;window.tick=n=>{for(let i=0;i<n;i++){add+=33;frame(performance.now())}};tick(3)});
   const E=(f,a)=>p.evaluate(f,a),step=async(f,n=40)=>{for(let i=0;i<n;i++){if(await E(f))return true;await E(()=>tick(8));await p.waitForTimeout(30)}return false};
   // Too low a level: nobody shows up.
-  const low=await E(()=>{Bosses.ride('L');tick(120);return {on:!!Bosses.on,hint:Quests.by['boss-L'].hint(),n:Quests.by['boss-rush'].n,goal:Quests.by['boss-L'].goal().n,all:Quests.open().filter(q=>q.kind==='boss').length}});
+  const low=await E(()=>{Bosses.ride('L');tick(120);return {on:!!Bosses.on,hint:Quests.by['boss-L'].hint(),n:Quests.by['boss-rush'].n,goal:Quests.by['boss-L'].goal().n,all:Quests.open().filter(q=>q.kind==='boss'&&!['under','gridlock'].includes(q.id)).length}});
   assert(!low.on);assert.equal(low.hint,'Opens at level 3');assert.equal(low.all,11);console.log('locked',low);
   // Level 3 on the El: a fight, a jump that clears a charge, and a knock-out that ends it.
   await E(()=>{Game.save.levels.xp=100+125;tick(20);Bosses.ride('L')});assert(await step(()=>Combat.on),'no fight on the El');

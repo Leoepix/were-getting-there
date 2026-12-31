@@ -32,7 +32,7 @@ const Ride=(()=>{
   guns:v=>Array.isArray(v)?v.filter(w=>GUN[w]):null,
   modes:counts(1,1),parts:some(3),bryce:some(3),dox:int(0,3,0),treyN:int(0,3,0),friends:int(0,99,0),gabeChoice:v=>v==='stay'||v==='leave'?v:null};
  let old=null,was='',t=0,said=false,shown='',safe=null,when=0,warned=false,box;
- const S=()=>Game.save,on=()=>Rebuild.mode()==='on foot'&&!Rebuild.loading;
+ const S=()=>Game.save,on=()=>Rebuild.mode()==='on foot'&&!Rebuild.loading&&!(typeof Depths!=='undefined'&&Depths.on);
  function read(){
   let raw;try{raw=localStorage.getItem(KEEP)}catch(e){return null}
   if(!raw)return null;

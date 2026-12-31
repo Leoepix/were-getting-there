@@ -205,6 +205,8 @@ const Crowd=(()=>{
   }
  }
  /* ---- every frame ---- */
+ /* still: the night everything stops (story8.js). People are there and don't move. */
+ let still=false;
  function update(dt,view){
   if(!ready)init();eye=view;eyeSync();beat++;quiet-=dt;
   // somewhere else all of a sudden: start over
@@ -219,7 +221,7 @@ const Crowd=(()=>{
    const d=Math.hypot(p.x-view.x,p.z-view.z);if(p.yo>0)p.yo-=dt;p.jolt=Math.max(0,p.jolt-dt*5);if(p.burn)Guns.burning(p,dt);
    if(!p.held&&!p.keep&&(d>GONE||p.lost>9&&(d>90||!inView(p.x,p.z))||a.length>want+8&&d>50&&!inView(p.x,p.z))){drop(p);continue}
    if(!p.up){if(p.flat)rise(p,dt);else drop(p);continue}
-   p.f0=Math.min(1,p.f0+dt*(first?4:1.1));if(p.held)continue;
+   p.f0=Math.min(1,p.f0+dt*(first?4:1.1));if(p.held||still&&p.set)continue;p.set=1;
    // whoever nobody sees moves every third frame
    p.lag=(p.lag||0)+dt;if(d>18&&!inView(p.x,p.z,5)&&(beat+p.ph*7|0)%3&&p.lag<.2)continue;const t=p.lag;p.lag=0;step(p,Math.min(t,.25),d)
   }
@@ -238,5 +240,5 @@ const Crowd=(()=>{
   for(const l of looks)for(const m of l.L){m.visible=m.count>0;if(m.count){m.instanceMatrix.needsUpdate=true;m.userData.ph.needsUpdate=true}}
  }
  function clear(){for(const p of [...a])drop(p);fresh=0}
- return {a,update,alarm,scare,strike,drop,person,clear,talk,badge,LOOK,on(k,f){(calls[k]??=[]).push(f)},get want(){return want},get amount(){return amount},set amount(v){amount=v;fresh=0;want=wanted();for(const p of [...a])if(a.length>want)drop(p)}}
+ return {a,update,alarm,scare,strike,drop,person,clear,talk,badge,LOOK,on(k,f){(calls[k]??=[]).push(f)},set still(v){still=!!v},get want(){return want},get amount(){return amount},set amount(v){amount=v;fresh=0;want=wanted();for(const p of [...a])if(a.length>want)drop(p)}}
 })();

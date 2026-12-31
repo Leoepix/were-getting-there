@@ -5,6 +5,7 @@
 
    LEVEL   the XP level that opens each boss. The only place that says so
    HP      how much each can take
+   grid    Gridlock himself, on the elevated ends of the El, once Depths.ready()
    A line's boss turns up on any train of that line once the doors have closed.
    The boss keeps the train running past its stops until one of you is down.
    A street boss stands under a beam: walk in and press E.
@@ -16,15 +17,17 @@ const Bosses=(()=>{
  const LINES={L:'the Market-Frankford Line',B:'the Broad Street Line',G:'the Girard Avenue trolley',P:'PATCO',M:'the Norristown High Speed Line'};
  // Where the six wait: middle and direction of the fight on the 1:1 map, and half the street's width.
  const AT={expired:[-704.7,244.2,1.402,5],pete:[1621.4,-9618.9,-.18,9],rotary:[-631.5,-644.8,0,6],detour:[-5190.5,-8181.1,-.5,5],toll:[1303.3,-160.4,-.16,7],rush:[-870.4,5211.5,3.05,9]};
- const P=Game.P,K=FriendKit,S=()=>Game.save,street=id=>!LINES[id],xp=id=>300+LEVEL[id]*20;
+ const P=Game.P,K=FriendKit,S=()=>Game.save,street=id=>id!=='grid'&&!LINES[id],xp=id=>300+LEVEL[id]*20;
  const beaten=id=>street(id)?s8().lt.includes(id):S().bosses.includes(id),met=id=>beaten(id)||s8().met.includes(id);
- const def=id=>EN[BOSSKEY[LBOSS[id]||id]],keys=()=>S().bosses.length+s8().lt.length;
+ const def=id=>id==='grid'?{name:'Gridlock'}:EN[BOSSKEY[LBOSS[id]||id]],keys=()=>S().bosses.length+s8().lt.length;
  let on=null,level=0,music=0,again=false,pause=0;const lost={},lairs={};
  const open=id=>again===id||Skills.me()>=LEVEL[id]&&!beaten(id);
  /* ---- saved ---- */
  const some=(v,ok)=>Array.isArray(v)?[...new Set(v)].filter(k=>ok.includes(k)):[];
+ const whole=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
  Ride.FIELDS.bosses=v=>some(v,Object.keys(LINES));
- Ride.FIELDS.s8=v=>({...JSON.parse(JSON.stringify(SAVE0_EXTRA.s8)),lt:some(v?.lt,Object.keys(LTS)),met:some(v?.met,Object.keys(LEVEL))});
+ Ride.FIELDS.s8=v=>({...JSON.parse(JSON.stringify(SAVE0_EXTRA.s8)),lt:some(v?.lt,Object.keys(LTS)),met:some(v?.met,Object.keys(LEVEL)),
+  act:whole(v?.act,1,4,1),heard:some(v?.heard,Story.BEATS.map(b=>b.id)),shell:v?.shell?1:0,lv:whole(v?.lv,0,6,0),top:whole(v?.top,0,6,0),tapes:some(v?.tapes,[0,1,2,3,4,5,6]),freed:v?.freed?1:0,end:whole(v?.end,0,2,0)});
  /* ---- both kinds of fight ---- */
  function tune(v){
   clearInterval(music);music=0;if(!Snd.ctx)return;if(!v){Snd.combat=false;return}
@@ -55,6 +58,14 @@ const Bosses=(()=>{
  // Two of the perks work a little differently here.
  const TXT={detour:'Your map says what is going on around you before you get there.',expired:'Nobody can ticket you again. Paper attacks take no cash.'};
  /* ---- the five, on their trains ---- */
+ /* Gridlock needs the open sky, so his fight stays on one of the elevated ends of the El: metres left before the tunnel. */
+ const stop_=n=>Metro.stations.find(s=>s.name.startsWith(n)).s;
+ function sky(o){
+  const a=stop_('46th'),b=stop_('Spring Garden'),up=Math.sign(b-a),s=o.s;
+  if((s-a)*up>40&&(b-s)*up>40)return 0; // under Market Street
+  return (s-a)*up<=40?o.dir===up?Math.max(0,(a-s)*up):Infinity:o.dir===-up?Math.max(0,(s-b)*up):Infinity
+ }
+ const room=(id,w)=>id==='grid'?Math.min(left(w),sky(w.o)):left(w);
  const car=()=>Trains.ride||Metro.ride,vehicle=()=>Trains.ride?Trains:Metro;
  const lineOf=r=>r===Metro.ride?'L':r.q.id==='PATCO'?'P':{B:'B',G:'G',N:'M'}[r.q.art];
  const motion=r=>r===Metro.ride?Metro.states().find(q=>q.k===r.k):r.o;
@@ -67,16 +78,16 @@ const Bosses=(()=>{
  function boards(id,r){
   if(Operator.on)Operator.leave();if(Operator.speed>1){Operator.press();Operator.lift()}
   const w=vehicle().wheel(true);if(!w)return;
-  if(left(w)<450){w.release();pause=25;return} // not enough track left for a fight
+  if(room(id,w)<450){w.release();pause=25;return} // not enough track left for a fight
   const L=r===Metro.ride?7.9:r.q.spec.L/2,W=r===Metro.ride?1.12:r.q.spec.W/2-.36;w.halt(null);w.o.open=0;
-  on={id,wheel:w,t:1.6,r,i:r.i,L,W};if(!s8().met.includes(id))s8().met.push(id);
+  on={id,wheel:w,t:1.6,r,i:r.i,L,W};if(id!=='grid'&&!s8().met.includes(id))s8().met.push(id);
   Snd.play('alarm');Snd.say('Attention passengers. There is a problem.',{pitch:.6,rate:.85});UI.toast('Attention passengers','There is a problem.',2.4)
  }
  /* The boss's hand on the throttle: past every stop, slow, and never quite to the last one. */
  function drive(dt){
   const w=on.wheel,o=w.o,n=Math.ceil(dt/.05);o.open=0;w.halt(null);
   for(let i=0;i<n;i++){
-   const h=dt/n,b=w.brk,far=o.v*o.v/(2*b)+40;let v=Math.min(15,Math.sqrt(2*b*Math.max(0,left(w)-42)),Math.sqrt(2*b*Math.max(0,w.ahead(far+40))));
+   const h=dt/n,b=w.brk,far=o.v*o.v/(2*b)+40;let v=Math.min(15,Math.sqrt(2*b*Math.max(0,room(on.id,w)-42)),Math.sqrt(2*b*Math.max(0,w.ahead(far+40))));
    for(let m=0;m<far;m+=8)v=Math.min(v,Math.sqrt(w.limit(m)**2+2*b*m));
    o.v=o.v>v?Math.max(v,o.v-3*h):Math.min(v,o.v+w.acc*h*.7);w.move(o.v*h)
   }
@@ -85,6 +96,7 @@ const Bosses=(()=>{
  function follow(r){const o=r.pose;on.G.position.set(o.x,o.y,o.z);on.G.rotation.set(o.pitch||0,o.yaw,0,'YXZ');on.G.updateMatrixWorld(true)}
  function fightCar(){
   const {id,L,W}=on,r=car();on.G=new T3.Group();on.G.name='Boss car';W_().add(on.G);follow(r);
+  if(id==='grid'){document.body.classList.add('bossfight');Hero.bonus.hop=1.95;tune(1);Depths.king(on.G,()=>{const r=same();return r&&{x:r.w,y:Hero.lift*2.3,z:r.u}});return}
   // In a car the ceiling is low: a jump counts for more than it looks, or nobody could clear a charge.
   const me=()=>{const r=same();return r&&{x:r.w,y:Hero.lift*2.3,z:r.u}};Hero.bonus.hop=1.95;
   const cab=r.i===0?2.1:.6,z0=-L+cab,z1=L-.7,side=r.u>(z0+z1)/2?z0:z1;
@@ -147,7 +159,7 @@ const Bosses=(()=>{
   // #hud is the first game's and stays hidden here.
   document.body.append($('boss'));
   // For half a second after a blow, and while dodging, nothing else lands: some of them touch you every frame.
-  const hurt=Game.hurt;Game.hurt=function(d,env){if(on){if(Game.inv>0)return;Game.inv=.55;Game.shake(.25);d*=(1+.02*(LEVEL[on.id]-1))*(on.wheel?.7:1)}hurt.call(this,d,env)};
+  const hurt=Game.hurt;Game.hurt=function(d,env){if(on){if(Game.inv>0)return;Game.inv=.55;Game.shake(.25);d*=(1+.02*((LEVEL[on.id]||20)-1))*(on.wheel?.7:1)}hurt.call(this,d,env)};
   Hero.on('dash',()=>{if(on)Game.inv=Math.max(Game.inv||0,.36)});
   // Slowed by an attack, and the round key's quicker dodge.
   Quests.WEAR.boss=()=>{const s=Game.slow>0?.5:1;Hero.bonus.car=s;if(s<1){Hero.bonus.walk*=s;Hero.bonus.platform*=s}Hero.bonus.dashEvery=s8().lt.includes('rotary')?.56:1};
@@ -167,16 +179,16 @@ const Bosses=(()=>{
   if(!(dt>0))return;const talk=K.open();
   if(!talk){Game.inv=Math.max(0,(Game.inv||0)-dt);Game.slow=Math.max(0,(Game.slow||0)-dt);K.world(()=>Bits.update(dt))}
   Radio.update(dt);corner(dt);if(pause>0)pause-=dt;
-  const n=Skills.me();if(n>level){for(const id in LEVEL)if(LEVEL[id]>level&&LEVEL[id]<=n&&!beaten(id))UI.toast(street(id)?LTS[id].hint:'Trouble on '+LINES[id],street(id)?'There is a new mark on your map.':'Somebody is waiting on those trains.',6)}level=n;
+  const n=Skills.me(),below=typeof Depths!=='undefined'&&Depths.on;if(n>level&&!below){for(const id in LEVEL)if(LEVEL[id]>level&&LEVEL[id]<=n&&!beaten(id))UI.toast(street(id)?LTS[id].hint:'Trouble on '+LINES[id],street(id)?'There is a new mark on your map.':'Somebody is waiting on those trains.',6)}if(!below)level=n;
   if(!on){
-   const r=car(),id=r&&lineOf(r);if(!r||Rebuild.flight||pause>0||!id||!open(id)||K.fight||Miss.busy()||talk||Events.fight||Hero.down){since=0;return}
+   const r=car(),id=r&&(r===Metro.ride&&Depths.ready()?'grid':lineOf(r));if(!r||Rebuild.flight||pause>0||!id||id!=='grid'&&!open(id)||K.fight||Miss.busy()||talk||Events.fight||Hero.down){since=0;return}
    const m=motion(r);since=m&&!(m.open>.02)&&m.v>3?since+dt:0;if(since>1.6){since=0;boards(id,r)}return
   }
   if(on.wheel){
-   if(!same()){if(K.fight)K.lose();else over(on.id,false);return}
+   if(!same()){if(on.id==='grid'){Depths.gone();if(K.fight)K.lose();over('grid',false)}else if(K.fight)K.lose();else over(on.id,false);return}
    if(!talk)drive(dt);if(on.G)follow(car())
   }else if(on.t>0&&(Hero.down||Hero.inside()||Math.hypot(on.x-P.x,on.z-P.z)>40)){over(on.id,false);return}
   if(on.t>0&&!talk&&(on.t-=dt)<=0)on.wheel?fightCar():fightStreet()
  }
- return {LEVEL,HP,AT,init,update,open,beaten,met,step,ride,keys,stop,get on(){return on},set again(v){again=v}}
+ return {LEVEL,HP,AT,over,init,update,open,beaten,met,step,ride,keys,stop,get on(){return on},set again(v){again=v}}
 })();
