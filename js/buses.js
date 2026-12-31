@@ -127,10 +127,11 @@ const Buses=(()=>{
   if(!ride&&!Rebuild.flight){const d=typeof Driver!=='undefined'&&Driver.on;if(!d)add(P.x,P.z,.35,P.y)}
   if(typeof Driver!=='undefined')for(const v of Driver.cars){const s=CarCrash.size(v.K),n=Math.sin(v.h),c=Math.cos(v.h);for(const m of[-s.L*.7,0,s.L*.7])add(v.x+n*m,v.z+c*m,s.w,v.h0)}
   if(typeof Police!=='undefined'){for(const v of Police.cars)add(v.x,v.z,1.3,v.y??v.h0??b.p.y);for(const v of Police.men)add(v.x,v.z,.35,v.y)}
-  if(typeof Crowd!=='undefined')for(const p of Crowd.a)if(!p.held&&(p.mode==='cross'&&p.kerb||p.fear))add(p.x,p.z,.3,p.y);
+  if(typeof Crowd!=='undefined')for(const p of Crowd.a)if(!p.held&&!p.dare&&(p.mode==='cross'&&p.kerb||p.fear))add(p.x,p.z,.3,p.y);
   // Cars: those that come towards it have their own side, and it won't wait for ever for one across its way.
   if(typeof Traffic!=='undefined')for(const o of Traffic.a){if(Math.abs(o.x-b.p.x)+Math.abs(o.z-b.p.z)>far+45)continue;const c=-Math.cos(o.a-b.p.yaw);if(c<-.5||c<.6&&b.block>7)continue;const s=Math.sin(o.a),k=Math.cos(o.a);for(const m of[-o.L+.8,0,o.L-.8])add(o.x+s*m,o.z+k*m,.85,o.y)}
   for(const t of Trains.now)if(t.q.mode==='T'||t.q.mode==='G')for(const c of t.cars)for(const m of[-5,0,5])add(c.x+Math.sin(c.yaw)*m,c.z+Math.cos(c.yaw)*m,1.25,c.y);
+  if(typeof Traffic!=='undefined')for(const h of Traffic.shut)if(Math.hypot(h.x-b.p.x,h.z-b.p.z)>h.r+q.front)add(h.x,h.z,h.r,h.y);
   for(const o of live)if(o!==b){
    const c=Math.cos(o.p.yaw-b.p.yaw);if(c<-.5)continue;
    // Where two cross, the one that has waited goes; the other holds for a while and then squeezes by.
@@ -170,6 +171,7 @@ const Buses=(()=>{
    if((b.look=(b.look||0)-dt)<0){b.look=.12+Math.random()*.06;b.free=clearAhead(b,Math.max(10,b.v*b.v/1.8+7))-b.v*.1}
    v=Math.min(v,room(b.free-1.6));if(b.free<2.4&&b.v<.3){b.block+=dt;if(b.block>6&&(b.honk-=dt)<0&&b.near){b.honk=9+Math.random()*8;Snd.play('honk')}}else b.block=Math.max(0,b.block-dt*3)
   }
+  if(b.rage>0){v=12;b.v=Math.min(12,b.v+12*dt)}
   const old=b.v;b.v=v<b.v?Math.max(v,b.v-(v<b.v-2.5?4.5:2.2)*dt,0):Math.min(v,b.v+ACC*dt);if(b.v<.05&&v<.3)b.v=0;b.brake=b.v<old-.001||b.v===0;
   b.s+=b.v*dt;if(R.ring){if(b.s>=R.L)b.s-=R.L}else if(b.s>R.L-b.spec.front-1){if(ride?.b===b){leave();say('The map ends here for this bus')}end(b)}
   if(R.ring&&b.next>=R.stops.length*2)b.next-=R.stops.length

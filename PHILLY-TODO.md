@@ -331,70 +331,70 @@ Ten games, 20 levels each, spread over the whole map as gold G markers.
 
 ### Random world events
 
-Most need the player on the street, playing solo, with no mission running. The times are the original's own settings.
+Most need the player on the street, playing solo, with no mission running. The times are the original's own settings. Ported on 2026-12-31 but not played yet: see [docs/events.md](docs/events.md) for what differs. Acts and stamps are XP levels now, all in `LEVEL` at the top of `js/events.js`.
 
 #### Neighbors in trouble
 
-One at a time, about every 3 to 5 minutes, from 2 stamps on.
+One at a time, about every 3 to 5 minutes, from XP level 1 (was 2 stamps).
 
-- [ ] Loose turkey: catch it
-- [ ] Flat tire: tighten the lug nuts
-- [ ] Free hoagies: full health and extra speed
-- [ ] String band practice: do the strut
-- [ ] Runaway stroller full of groceries
+- [x] Loose turkey: catch it
+- [x] Flat tire: tighten the lug nuts
+- [x] Free hoagies: full health and extra speed
+- [x] String band practice: do the strut
+- [x] Runaway stroller full of groceries
 
 #### Orange map marks
 
 Up to five on the map at once, from the first stamp on.
 
-- [ ] Shakedown: Cone Heads charging people to cross
-- [ ] Block party: free food, health and speed
-- [ ] Hot delivery: roast pork against the clock
-- [ ] Corner crowd: do a wheelie or five close passes
-- [ ] A minute leak: grab stolen minutes from a grate (Act 2)
-- [ ] Runaway meter: chase it down (Act 2)
-- [ ] Chrome convoy: fight Gridlock's best goons (Act 3)
+- [x] Shakedown: Cone Heads charging people to cross
+- [x] Block party: free food, health and speed
+- [x] Hot delivery: roast pork against the clock
+- [x] Corner crowd: hold a drift, donut or burnout for 4 seconds
+- [x] A minute leak: grab stolen minutes from a grate (Act 2)
+- [x] Runaway meter: chase it down (Act 2)
+- [x] Chrome convoy: fight Gridlock's best goons (Act 3)
 
 #### Crimes to photograph and report
 
 A scene about every 1 to 3 minutes: 72% crimes, 28% harassment.
 
-- [ ] Vandal spraying over a mural
-- [ ] Porch pirate
-- [ ] Car break-in
-- [ ] Catalytic converter thief
-- [ ] Tire dumper
-- [ ] Somebody being harassed: step in with words or fists. Five different victims
+- [x] Vandal spraying over a mural
+- [x] Porch pirate
+- [x] Car break-in
+- [x] Catalytic converter thief
+- [x] Tire dumper
+- [x] Somebody being harassed: step in with words or fists. Five different victims
 
 #### Natural disasters
 
 Every 8 to 14 minutes by default. Players can start one or turn them off. Each has a warning, a path on the minimap and its own way to survive, and pays $30 the first time.
 
-- [ ] Tornado
-- [ ] Volcano
-- [ ] Tsunami
-- [ ] Earthquake
-- [ ] Hurricane
-- [ ] Hailstorm
+- [x] Tornado
+- [x] Volcano
+- [x] Tsunami
+- [x] Earthquake
+- [x] Hurricane
+- [x] Hailstorm
 
 #### Parties and car meets
 
-- [ ] House party: music from a real house nearby, about every 3 to 5 minutes
-- [ ] Warehouse rave: the same, at night
-- [ ] Street takeover: about every 3 to 5 minutes. Drift in the circle for up to $300; the crowd scatters if a bus or car hits someone
+- [x] House party: music from a real house nearby, about every 3 to 5 minutes
+- [x] Warehouse rave: the same, at night
+- [x] Street takeover: about every 3 to 5 minutes. Drift in the circle for up to $300; the crowd scatters if a bus or car hits someone
 
 #### Attacks
 
-- [ ] Street ambush: goons find you every 2 to 3 minutes, from the first stamp on
-- [ ] Train fight: goons board while you ride, at least 30% per leg after two quiet legs
+- [x] Street ambush: goons find you every 2 to 3 minutes, from the first stamp on
+- [x] Train fight: goons board while you ride, at least 30% per leg after two quiet legs
 - [x] Knife attacker: 30% chance every 5 minutes
 - [x] Shooter: 3% chance every 5 minutes
 - [x] Pickpocket: 35% chance every 4 minutes. They take 1 to 20 percent of your cash, and you have a minute to get it back
 
 #### Traffic gone wrong
 
-- [ ] Daredevil: 1 in 100 people steps out on a green light
-- [ ] Fed-up driver: block a car for 30 seconds, or a bus for 60, and they ram you
+- [x] Daredevil: 1 in 100 people steps out on a green light
+- [x] Fed-up driver: block a car for 30 seconds, or a bus for 60, and they ram you
 
 #### Always running in the background
 
@@ -404,8 +404,8 @@ These are not in the count of 34, but the city needs them to feel the same.
 - [x] Bystanders with guns, and panic that spreads
 - [x] Crowds that follow the hour
 - [x] Car traffic that turns, queues and makes room for police (inside the city line)
-- [ ] 31 railroad crossings with gates, where trains hit whoever stays on the track
-- [ ] Goon types: Cone-Head, Boot Crab, Rogue Pigeon, Road Rager, Delay Phantom, Ticket Bandit, Out-of-Town Fan, Repo Man, Red Light Camera, Riot Plate and the Tow Crew
+- [x] 31 railroad crossings with gates, where trains hit whoever stays on the track
+- [x] Goon types: Cone-Head, Boot Crab, Rogue Pigeon, Road Rager, Delay Phantom, Ticket Bandit, Out-of-Town Fan, Repo Man, Red Light Camera, Riot Plate and the Tow Crew
 
 ### Everything else to do
 
