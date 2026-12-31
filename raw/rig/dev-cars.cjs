@@ -37,8 +37,8 @@ const port=process.argv[2]||8172,out=process.env.SHOTS;
   await click('m away','Remove');assert.equal(await ev(()=>Driver.cars.length),2);
   await row(/Bus 14.*m away/).getByRole('button',{name:'Drive'}).click();await idle();await p.waitForFunction(()=>Driver.on?.id==='schoolbus');assert(await ev(([x,z])=>Math.hypot(Game.P.x-x,Game.P.z-z)<1,two[1].slice(3,5)));
   await p.locator('#devp').getByRole('button',{name:'Remove them all'}).click();assert.deepEqual(await ev(()=>Driver.cars.map(v=>v.id)),['schoolbus']);
-  // Flying: a car goes where the camera points, Drive lands at the wheel.
-  await ev(()=>Rebuild.eye([-6.3,16,2822],[-6.3,Rebuild.surface(-6.3,2800),2800]));await p.waitForTimeout(300);await ev(()=>DevUI.draw());await click('Penn Comet','Park');
+  // Flying: the bus stays behind, right there, so it goes first. Then a car goes where the camera points, Drive lands at the wheel.
+  await ev(()=>Rebuild.eye([-6.3,16,2822],[-6.3,Rebuild.surface(-6.3,2800),2800]));await p.waitForTimeout(300);await ev(()=>{for(const v of [...Driver.cars])Driver.remove(v);DevUI.draw()});await click('Penn Comet','Park');
   const f=await ev(()=>{const v=Driver.cars.find(v=>v.id==='comet');return v&&[!!Rebuild.flight,Math.hypot(v.x+6.3,v.z-2800)]});assert(f&&f[0]&&f[1]<3,'aimed '+f);await shot('flying');
   await click('Patrol car','Drive');await idle();await p.waitForFunction(()=>Driver.on?.id==='patrol');assert.equal(await ev(()=>!!Rebuild.flight),false);
   // The search box finds them, and leaving dev mode keeps the car but not the boost.
