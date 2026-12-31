@@ -88,7 +88,7 @@ async function perks(b){
   q=scene('barrett',[...R,...line('ri',2,3),['ri',3,1]],50,20);face(q);one();o.seat=[q.hp<=0,GunPerks.state.double];
   q=scene('ak47',[...R,...line('ri',1,1)]);Guns.press('aim');step(10);dispatchEvent(new KeyboardEvent('keydown',{code:'ShiftLeft'}));step(20);o.breath=[GunPerks.state.time];step(60);o.breath.push(GunPerks.state.holding);dispatchEvent(new KeyboardEvent('keyup',{code:'ShiftLeft'}));Guns.press('aim',false);step(30);o.breath.push(GunPerks.state.time);
   // SMGs
-  q=scene('mp5',[...M,...line('sm',1,3)],5);o.mag=[S.mag.mp5,GUN.smg.mag];Guns.press('fire');step(60);Guns.press('fire',false);o.express=[GunPerks.state.streak,GUN.mp5.rate/Guns.BASE.mp5.rate,GUN.mp5.sp/Guns.BASE.mp5.sp];
+  q=scene('mp5',[...M,...line('sm',1,3)],5);o.mag=[S.mag.mp5,GUN.smg.mag];face(q,.9);Guns.press('fire');step(60);Guns.press('fire',false);o.express=[GunPerks.state.streak,GUN.mp5.rate/Guns.BASE.mp5.rate,GUN.mp5.sp/Guns.BASE.mp5.sp];
   const jog=(w,...a)=>{scene(w,a);Guns.press('fire');step(20,1/30,1,1);const v=Math.hypot(P.kx,P.kz);Guns.press('fire',false);P.kx=P.kz=0;return v};const home=[P.x,P.y,P.z];o.run=[jog('mp5',...M)];Object.assign(P,{x:home[0],y:home[1],z:home[2]});o.run.push(jog('mp5',...M,['sm',2,1]));Object.assign(P,{x:home[0],y:home[1],z:home[2]});step(3);
   q=scene('mp5',[...M,...line('sm',2,2)]);S.mag.mp5=2;Hero.dodge(0,1);o.roll=S.mag.mp5;step(40);Object.assign(P,{x:home[0],y:home[1],z:home[2]});step(3);
   q=scene('mp5',[...M,...line('sm',2,3)],6);{const y=P.yaw;P.yaw+=1.25;P.pitch=0;step(4);o.bounce=0;for(let i=0;i<8;i++){step(4);one();o.bounce+=hits().length?1:0}P.yaw=y}

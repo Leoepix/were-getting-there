@@ -139,7 +139,8 @@ const Stations=(()=>{
  }
  function solid(c,a,b,t,y0,y1,tag){const o=addCol((a[0]+b[0])/2,(a[2]+b[2])/2,Math.hypot(a[0]-b[0],a[2]-b[2])/2,t,Math.atan2(-(b[2]-a[2]),b[0]-a[0]),tag);o.y0=y0;o.y1=y1;c.col.push(o)}
  const face=(g,rings,h,c,k)=>{for(const t of rings){const [a,b,d]=t.map(p=>[p[0],p[1]+h,p[2]]);g.quad(a,b,d,d,c);if(k!==1)shade(g,k)}};
- function build(st){
+ // A generator: stream() does a little of it a frame.
+ function* build(st){
   const c={grp:new T.Group(),col:[]},g=new GB(),up=new GB(),f=st.fact,U=!!st.u,k=U?.88:1,tile=col(f.tile||(st.m==='R'?'white':st.m==='T'?'white':'cream')),band=col(f.band||'#b4602e'),lookup=look(st);
   c.grp.name='Station · '+st.n;
   const L=Tilework.of(st),skin=new Tilework.Skin(),axis=near(st,st.c[0],st.c[1])?.ry??0;
@@ -151,6 +152,7 @@ const Stations=(()=>{
    if(kind==='m')face(g,t,0,f.mezzFloor||'#a39d90',k*.98);
    if(kind==='c')face(g,t,0,(t[0][0][1]>st.y+H+.3?L?.mezzCeiling:L?.ceiling)||f.ceiling||'#cbc6b9',.66)
   }
+  yield;
   // Planks across a timber platform.
   if(f.boards)for(const p of st.P)for(let i=1;i<p.c.length;i++){const a=p.c[i-1],b=p.c[i],n=side(p,i),d=[(b[0]-a[0])/6*.03,(b[1]-a[1])/6*.03];for(let t=0;t<1;t+=.05){const x=lerp(a[0],b[0],t),z=lerp(a[1],b[1],t),y=lerp(a[2],b[2],t)+p.up+.004,u=-p.w[i]/2+.65,v=p.w[i]/2-.02;g.quad([x+n[0]*u,y,z+n[1]*u],[x+n[0]*v,y,z+n[1]*v],[x+n[0]*v+d[0],y,z+n[1]*v+d[1]],[x+n[0]*u+d[0],y,z+n[1]*u+d[1]],'#4d4438')}}
   // Platform edges: a face to the track bed, a warning strip and a nosing.
@@ -165,8 +167,8 @@ const Stations=(()=>{
    g.quad([a[0],a[1]+LIFT,a[2]],[b[0],b[1]+LIFT,b[2]],[b[0]+m[0]*w,b[1]+LIFT,b[2]+m[1]*w],[a[0]+m[0]*w,a[1]+LIFT,a[2]+m[1]*w],f.edge||'#e2ba34');if(k!==1)shade(g,k);
    g.quad([a[0],a[1]+LIFT+.004,a[2]],[b[0],b[1]+LIFT+.004,b[2]],[b[0]+m[0]*.07,b[1]+LIFT+.004,b[2]+m[1]*.07],[a[0]+m[0]*.07,a[1]+LIFT+.004,a[2]+m[1]*.07],'#d7d4ca');if(k!==1)shade(g,k)
   }
-  let sinceName=0;
-  for(const [kind,h,line] of st.W){const pts=kind==='t'?clear(st,line):kind==='f'&&!U?short(line):line;if(kind==='t'&&L)Tilework.run(skin,L,L.name||nameOf(st),pts,h,h<=3,(a,b)=>inward(st,a,b),k);
+  yield;let sinceName=0;
+  for(const [kind,h,line] of st.W){yield;const pts=kind==='t'?clear(st,line):kind==='f'&&!U?short(line):line;if(kind==='t'&&L)Tilework.run(skin,L,L.name||nameOf(st),pts,h,h<=3,(a,b)=>inward(st,a,b),k);
   else for(let i=1;i<pts.length;i++){
    const a=pts[i-1],b=pts[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l<.02)continue;
    if(kind==='t'){
@@ -185,10 +187,11 @@ const Stations=(()=>{
    else if(kind==='r')railing(g,a,b,h,'#55706f');
    else if(kind==='f')fence(g,a,b,f)
   }}
-  for(const [x,y,z,h,isl] of st.C)if(U)column(g,st,x,y,z,h,isl,band,k,L,skin);
-  for(const q of st.st)stair(c,g,up,st,q,k,tile,skin,L);
-  if(U)below(c,g,st,k,lookup);else {above(c,g,st,lookup);bank(g,st)}
-  skin.add(c.grp);
+  yield;for(const [x,y,z,h,isl] of st.C)if(U)column(g,st,x,y,z,h,isl,band,k,L,skin);
+  for(const q of st.st){yield;stair(c,g,up,st,q,k,tile,skin,L)}
+  yield;
+  if(U)below(c,g,st,k,lookup);else {above(c,g,st,lookup);yield;bank(g,st)}
+  yield;skin.add(c.grp);yield;
   const mat=U?Rails.lit:MAT.vc;
   if(g.p.length){const m=new T.Mesh(g.geo(),mat);if(!U)m.castShadow=m.receiveShadow=true;m.name='Station';c.grp.add(m)}
   c.top=new T.Group();if(up.p.length){const m=up.mesh(MAT.vc);m.name='Station entrance';c.top.add(m)}
@@ -490,8 +493,13 @@ const Stations=(()=>{
   if(typeof StationDetail!=='undefined')StationDetail.build(c,g,st)
  }
  /* ---- streaming ---- */
+ let job=null;
+ const standing=(st,c)=>{c.grp.traverse(m=>{m.matrixAutoUpdate=false;m.updateMatrix()});root.add(c.grp);built.set(st.id,c)};
+ // Nearest first; one started is finished before the next, unless a jump needs them all.
+ function work(ms){const end=performance.now()+ms;do{const r=job.it.next();if(r.done){standing(job.st,r.value);job=null;return}}while(performance.now()<end)}
  function stream(view,all){
   if(!ready)return;
+  if(job)work(all?1e9:2);if(job)return;
   let todo=[];
   const landed=q=>{const i=Math.floor(q[0]/128),j=Math.floor(q[1]/128);return Rebuild.tiles.has(tkey(i,j))||!Survey.at(q[0],q[1])};
   for(const st of list){
@@ -499,7 +507,7 @@ const Stations=(()=>{
    if(!c&&d<reach)todo.push([d,st]);else if(c&&d>reach+110){disposeTree(c.grp);c.col.forEach(rmCol);built.delete(st.id)}
   }
   todo.sort((a,b)=>a[0]-b[0]);
-  for(const [,st] of all?todo:todo.slice(0,1)){if(!st.u&&!all&&!st.P.every(p=>landed(p.c[0])&&landed(p.c.at(-1))))continue;if(!(Rebuild.tiles.has(tkey(Math.floor(st.c[0]/128),Math.floor(st.c[1]/128)))||Outer.has(Math.floor(st.c[0]/128),Math.floor(st.c[1]/128)))&&!all)continue;const c=build(st);c.grp.traverse(m=>{m.matrixAutoUpdate=false;m.updateMatrix()});root.add(c.grp);built.set(st.id,c)}
+  for(const [,st] of all?todo:todo.slice(0,1)){if(!st.u&&!all&&!st.P.every(p=>landed(p.c[0])&&landed(p.c.at(-1))))continue;if(!(Rebuild.tiles.has(tkey(Math.floor(st.c[0]/128),Math.floor(st.c[1]/128)))||Outer.has(Math.floor(st.c[0]/128),Math.floor(st.c[1]/128)))&&!all)continue;job={st,it:build(st)};work(all?1e9:2)}
  }
  function init(){root=new T.Group();root.name='Stations';W.scene.add(root)}
  function reset(){on=false}

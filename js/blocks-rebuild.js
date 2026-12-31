@@ -10,12 +10,13 @@ const Survey=(()=>{
  }
  const at=(x,z)=>enabled&&data.tiles[Math.floor(x/128)*4096+Math.floor(z/128)];
  const tile=t=>enabled&&data.tiles[tkey(t.i,t.j)];
- function pavement(t,D,mesh,lower=false){
+ // A generator, like the paint it calls: Rebuild.build does a piece of it a frame.
+ function* pavement(t,D,mesh,lower=false){
   const resolution=3;
   const canvas=document.createElement('canvas');canvas.width=canvas.height=128*resolution;
   const g=canvas.getContext('2d'),x=t.i*128,z=t.j*128;
   g.scale(resolution,resolution);g.translate(-x,-z);g.lineJoin=g.lineCap='round';
-  const ground=!lower&&GroundCover.base(t,D,g);
+  const ground=!lower&&(yield* GroundCover.base(t,D,g));
   if(!ground){g.fillStyle='#b4afa3';g.fillRect(x,z,128,128)}
   if(!lower&&typeof Industry!=='undefined')Industry.paint(t,g);
   function line(pts,width,col){
@@ -78,10 +79,10 @@ const Survey=(()=>{
   if(!ground)fill('park','#869967');if(!D.banks&&!D.wild)fill('water','#56818e');if(!D.wild)fill('river','#407c90');
   // The survey knows the sidewalk better than a halo round each centreline.
   const lay=(p,w,c)=>ground&&c==='#c8bfb0'||road.line(p,w,c);
-  StreetsPhase.pavement(t,D,road,lay);road.pass++;
-  HighwayPhase.paint(road,D,lay);road.pass++;
-  if(typeof Winter!=="undefined")Winter.paint(t,D,road,lay);road.pass++;
-  StreetsPhase.bikePaint(road,D,lay);
+  yield* StreetsPhase.pavement(t,D,road,lay);road.pass++;yield;
+  HighwayPhase.paint(road,D,lay);road.pass++;yield;
+  if(typeof Winter!=="undefined")Winter.paint(t,D,road,lay);road.pass++;yield;
+  yield* StreetsPhase.bikePaint(road,D,lay);yield;
   for(let [p] of D.a){line(p,2,'#837973');line(p,.32,'#494745')}
   }
   const map=new T3.CanvasTexture(canvas);map.colorSpace=T3.SRGBColorSpace;map.anisotropy=4;

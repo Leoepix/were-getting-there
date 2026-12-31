@@ -162,7 +162,7 @@ The numbers are the owner's phase order.
 5. **Street details.** Take the 18th & Walnut demo citywide: signals, lights, and a name sign for each road.
 6. **Vehicles, people and transit.**
    - Buses, **on hold until the roads are free of clipping** (spec below).
-   - The car models from `main` are in and stand in the parking garages; `?start=cars` shows them all (`docs/cars.md`). They don't drive yet.
+   - The car models from `main` are in and stand in the parking garages; `?start=cars` shows them all (`docs/cars.md`). All of them drive, with real top speeds: E gets in, C calls one, or the Vehicles tab of dev mode.
    - Traffic and pedestrians.
    - Time skipping. "lets get a working 1 to 1 build with real times, but eventually we will need to speed everything up to like much faster intervals."
 7. **Bring back the original gameplay,** quests and interiors.
@@ -227,6 +227,7 @@ Detail follows where people walk: full models at landmarks, rich detail along Fo
 | `node raw/rig/rails.cjs` | Every platform can be walked to the street. `PART=0/3` splits it up |
 | `node raw/rig/railclip.cjs` | Nothing stands in a train's way. `PART=0/4` splits it up |
 | `node raw/rig/metro.cjs` | The El |
+| `node raw/rig/streaming.cjs` | The map keeps up with a car at 95 m/s |
 | `node raw/rig/guns.cjs` | Every gun hits, walls stop bullets, reloads, keys |
 | `node raw/rig/skills.cjs` | XP, perks, the skill map, its dev buttons |
 | `node raw/rig/player.cjs` | Running, jumping and dodging against walls, falls, health |
@@ -247,16 +248,17 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | Overall build | `docs/rebuild.md` | `js/rebuild.js`, `js/geography.js` |
 | Streets, markings, bike lanes | `docs/roads.md` | `js/road-surface.js`, `js/roads.js` |
 | Highways, bridges, heights | `docs/highway-phase.md` | `js/highway-phase.js`, `js/interchange.js` |
+| Loading at car speed | `docs/streaming.md` | `js/pace.js`, `js/rebuild.js`, `js/geography.js` |
 | Ground surfaces | `docs/ground.md` | `js/ground-cover.js`, `js/surface-detail.js` |
 | Buildings | `docs/buildings.md` | `js/model-stream.js`, `js/block-types.js`, `js/home-types.js`, `js/landmarks-real.js` |
 | Trains, trolleys, stations | `docs/rail.md` | `js/rails.js`, `js/stations.js`, `js/trains.js` |
 | The El | `docs/metro.md` | `js/metro.js` |
 | The player, movement, health | `docs/player.md` | `js/hero.js`, `js/player.js` |
-| Guns | `docs/guns.md` | `js/guns.js`, `js/arms.js` |
+| Guns | `docs/guns.md` | `js/guns.js`, `js/arms.js`, `js/gun-sounds.js`, `js/gun-effects.js`, `js/weapon-wheel.js` |
 | Skills | `docs/skills.md` | `js/skills.js`, `js/gun-perks.js`, `js/skill-map.js` |
 | Parks | `docs/parks.md` | `js/parks.js`, `js/wild.js` |
 | Street details | `docs/street-details.md` | `js/street-details.js` |
-| Vehicles | `docs/cars.md` | `js/car-models.js` |
+| Vehicles and driving | `docs/cars.md` | `js/driver.js`, `js/car-specs.js`, `js/drive-physics.js`, `js/car-models.js` |
 | PHL airport | `docs/airport.md` | `js/airport.js`, `map/airport/` |
 
 Generated map data is in `map/`, and the Python scripts that make it are in `raw/rebuild/`. On the road side, `under.py` opens underpasses (writes `map/under/`) and `markings.py` makes the crosswalks and lane lines (writes `map/markings/`).

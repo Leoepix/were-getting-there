@@ -13,7 +13,7 @@ const Guns=(()=>{
  const P=Game.P,KEEP=CityScale.save+'-guns',hook={},marks=[],soon=[],flying=[],calls={},tell=(k,v)=>{for(const f of calls[k]||[])f(v)};
  const KIND={handgun:['pistol','revolver','eoka'],shotgun:['shotgun','twin'],smg:['smg','mp5','custom','thompson','nailer'],rifle:['rifle','ak47','m4','sar','lr300','barrett'],bow:['bow','longbow'],heavy:['rocket','flare','flamer']};
  const kind=w=>Object.keys(KIND).find(k=>KIND[k].includes(w)),BASE=JSON.parse(JSON.stringify(GUN));
- let ready=false,said=()=>{},fired=-1e9,clock=0,third,flash,held='',last=1,left=false,hit=false,right=false,mark,muzzle=V3(),cells=new Map();
+ let ready=false,said=()=>{},fired=-1e9,clock=0,third,flash,held='',last=1,left=false,hit=false,right=false,mark,muzzle=V3(),cells=new Map(),airborne=false,flame=null;const streaks=[];
  const equipped=()=>{const w=Game.arms()[Game.wpn];return GUN[w]?w:null};
  /* ---- what is out there ---- */
  // The old city's ground is gone. Bodies, blood and blast marks ask here instead,
@@ -46,15 +46,45 @@ const Guns=(()=>{
  }
  /* The ground, a deck underfoot or a hill ahead. Not when the street is overhead. */
  function earth(o,d,max){
+  if(airborne)return max; // rockets look for every floor themselves, see floorHit
   if(Hero.inside()){const t=d.y<-.001?(Hero.floor-o.y)/d.y:max;return t>0?Math.min(t,max):max}
   const top=Rebuild.sample(P.x,P.z),under=top!==null&&top>Hero.floor+2,deck=top===null||top<Hero.floor-1;
   let far=max;if(under||deck){const t=d.y<-.001?(Hero.floor-o.y)/d.y:max;if(t>0&&t<max&&(under||Rebuild.footing(o.x+d.x*t,o.z+d.z*t,Hero.floor,1)?.y>Hero.floor-.6))far=t}
   if(under)return far;
-  for(let u=.5,was=0;u<far;was=u,u+=u<40?1:3){
+  for(let was=0,u=0;u<far;was=u){
+   u=Math.min(far,u+(u?u<40?1:3:.5));
    const h=y=>{const g=Rebuild.sample(o.x+d.x*y,o.z+d.z*y);return g===null?1:o.y+d.y*y-g};
    if(h(u)>0)continue;let a=was,b=u;for(let i=0;i<6;i++){const m=(a+b)/2;h(m)>0?a=m:b=m}return b
   }
   return far
+ }
+ /* In a station the walls, tracks and roof are only drawn, so look along the flight for
+    them, 15 m at a time. A platform's edge is no wall: past it are the tracks. */
+ const looker=new T3.Raycaster();
+ function shell(r,d,L){
+  if(!(r.clear>L)){looker.camera=W.cam;looker.set(r.p,d);looker.far=L+15;const h=looker.intersectObjects([Stations.root,Metro.root,Rails.root].filter(Boolean)).find(q=>q.object.visible);if(h&&h.distance<=L)return h.distance;r.clear=h?h.distance:L+15}
+  r.clear-=L;return null
+ }
+ /* What a slow, falling thing lands on: streets, the road below an underpass, bridges,
+    platforms, decks, wherever the player is. r.p is where it is, r.over which of the
+    two ground levels it is still above. Bullets are too many for this. */
+ function floorHit(r,d,L){
+  if(Hero.inside()&&!Hero.riding()){const t=shell(r,d,L);if(t!==null)return t}
+  const n=Math.max(1,Math.ceil(L/.3)),level=(x,z,l)=>l?Rebuild.sample(x,z,1):Rebuild.sample(x,z)??Rebuild.surface(x,z);
+  r.over??=[0,1].map(l=>{const g=level(r.p.x,r.p.z,l);return g===null||r.p.y>=g-.05});
+  for(let i=1,y=r.p.y;i<=n;i++){
+   const u=L*i/n,q=at(r.p,d,u),g=[0,1].map(l=>level(q.x,q.z,l));
+   for(const l of[0,1]){
+    if(g[l]===null)continue;if(q.y>=g[l]){r.over[l]=true;continue}
+    // In under a street: its road below is the ground now.
+    if(!l&&g[1]!==null&&q.y>=g[1]&&g[0]-q.y>1.2)r.over[0]=false;
+    if(r.over[l])return u
+   }
+   const decks=[Rebuild.deckAt(q.x,q.z,q.y),Stations.floor(q.x,q.z,q.y)?.y],m=Metro.locate(q.x,q.z);if(m)decks.push(Metro.floor(m.s,m.v,q.y)?.f);
+   if(decks.some(h=>h!=null&&q.y<=h&&y>=h-.02))return u;
+   y=q.y
+  }
+  return null
  }
  /* One line through the world: how far, and whoever it met. */
  function trace(o,d,max,skip){
@@ -110,26 +140,48 @@ const Guns=(()=>{
   const to=h.what==='wall'&&!Hero.riding()&&hook.bounce?.(w,at(o,d,h.t-.06));
   if(to){const b=at(o,d,h.t-.06),k=trace(b,to,G.r);if(k.q)strike(k,to);streak(b,at(b,to,k.t))}
   if(i===(G.n2||1)-1&&cue){Snd.sample(cue,.7);flag(fell?'down':cue==='headshot'?'head':'')}
-  if(G===GUN.flamer){for(let u=.6;u<h.t;u+=.55)FX8.emit(2,at(o,d,u),{c:u<2?'#ffdf63':'#ff5722',s:.18+u*.055,sp:1.4,life:.18,g:-3});return}
-  if(w==='bow'||w==='longbow'||h.t<1.6)return;
-  streak(Hero.first?at(o,d,.8):muzzle.clone(),end)
+  if(G===GUN.flamer){if(i===0)flame={end,t:G.rate+.07};if(h.what&&!Hero.riding()&&Math.random()<.4)Flames.light(end);return}
+  streak(null,end,w,h.what==='ground'||h.what==='wall')
  };
- function streak(from,end){
-  const v=end.clone().sub(from),L=v.length();if(L<.8)return;
-  const m=new T3.Mesh(tracerGeo,MAT.vc);m.frustumCulled=false;m.position.copy(from);W.scene.add(m);m.lookAt(from.clone().sub(v));m.scale.z=Math.min(L,26);Arms.tr.push({m,t:.06})
+ /* A bullet on its way, seen from the muzzle. What it hits was decided from the eyes.
+    Drawn in show(), once the gun is where this frame puts it. */
+ function streak(from,end,w,stick){streaks.push({from,end,w,stick})}
+ function fly1(s,dt){
+  s.u+=dt*320;const L=s.L,a=Math.min(s.u,L),b=Math.max(0,s.u-9);if(b>=L){s.m.removeFromParent();return false}
+  s.m.position.copy(s.from).addScaledVector(s.d,b);s.m.scale.set(s.k,s.k,Math.max(.05,a-b));return true
+ }
+ const inAir=[];
+ function bullets(dt){
+  for(let i=inAir.length;i--;)if(!fly1(inAir[i],dt))inAir.splice(i,1);
+  for(const {from,end,w,stick} of streaks.splice(0)){
+   const a=from||barrel(),v=end.clone().sub(a),L=v.length();if(Bows.has(w)){Bows.loose(w,a,end,stick);continue}if(L<.5)continue;
+   const m=new T3.Mesh(tracerGeo,MAT.vc),s={m,from:a,d:v.divideScalar(L),L,u:3,k:L>25?1.8:1.2};m.frustumCulled=false;W.scene.add(m);m.position.copy(a);m.lookAt(a.clone().sub(s.d));inAir.push(s);fly1(s,0)
+  }
+ }
+ /* The end of the barrel in the world, in either view. */
+ function barrel(){
+  const w=equipped(),cam=W.cam;if(!Hero.first||!w)return muzzle.clone();
+  // Behind a scope the gun is out of the picture, below the middle.
+  if(Arms.sc){cam.updateMatrixWorld();return cam.localToWorld(V3(0,-.12,-.7))}
+  const h=Game.hands[w];h.updateWorldMatrix(true,false);return h.localToWorld(V3(0,w==='rocket'?.06:.045,MUZZLE[w]))
+ }
+ /* Rockets and flares start at the muzzle too, toward what the eyes aim at. */
+ function launch(o,d,range){
+  const p=barrel(),v=p.clone().sub(o),L=v.length();if(L>2.5||L>.01&&trace(o,v.divideScalar(L),L).what)return{p:o.clone(),d};
+  const v2=at(o,d,Math.max(1.5,trace(o,d,range).t)).sub(p);return v2.dot(d)>.3?{p,d:v2.normalize()}:{p:o.clone(),d}
  }
  Arms.flare=function(o,d,pw){
-  const g=new GB();g.sph(0,0,0,.09,'#ff5a3a',{glow:6});g.sph(0,0,.12,.06,'#ffd23f',{glow:6});const m=g.mesh(MAT.vc,false);W.scene.add(m);
+  const g=new GB();g.sph(0,0,0,.09,'#ff5a3a',{glow:6});g.sph(0,0,.12,.06,'#ffd23f',{glow:6});const m=g.mesh(MAT.vc,false);W.scene.add(m);({p:o,d}=launch(o,d,60));
   flying.push({m,p:o.clone(),v:d.clone().multiplyScalar(30).add(V3(0,1,0)),t:0,g:5.5/13,R:GUN.flare.boom,dmg:GUN.flare.d*pw,w:'flare'})
  };
  Boom.launch=function(o,d,pw){
-  const sound=Snd.rocketSound(),g=new GB();g.add('cyl24',0,0,.1,.03,.5,.03,'#6a6f5a',{rx:Math.PI/2});g.cone(0,0,-.14,.062,.26,'#4c5638',{rx:-Math.PI/2});for(const a of[0,1.57])g.box(0,0,.32,a?.02:.22,a?.22:.02,.1,'#33383a');g.sph(0,0,.4,.07,'#ffb347',{glow:8});
+  ({p:o,d}=launch(o,d,200));const sound=Snd.rocketSound(),g=new GB();g.add('cyl24',0,0,.1,.03,.5,.03,'#6a6f5a',{rx:Math.PI/2});g.cone(0,0,-.14,.062,.26,'#4c5638',{rx:-Math.PI/2});for(const a of[0,1.57])g.box(0,0,.32,a?.02:.22,a?.22:.02,.1,'#33383a');g.sph(0,0,.4,.07,'#ffb347',{glow:8});
   const m=g.mesh();W.scene.add(m);if(!sound.flight)Snd.nz(1.2,700,{v:.5,to:2600});FX8.emit(16,o.clone().addScaledVector(d,-1.2),{k:1,c:'#cfcac2',sp:2.5,life:1.4,s:.5,g:0});
   flying.push({m,sound,p:o.clone(),v:d.clone().multiplyScalar(26),t:0,g:.12,motor:1,R:GUN.rocket.boom,dmg:GUN.rocket.d*pw,w:'rocket'})
  };
  function fly(r,dt){
   r.t+=dt;if(r.motor)r.v.setLength(Math.min(78,r.v.length()+70*dt));r.v.y-=Phys.g*r.g*dt;
-  const L=r.v.length()*dt,d=r.v.clone().normalize(),h=trace(r.p,d,L),end=h.what||r.t>4;r.p.addScaledVector(d,Math.max(0,h.t-(h.what?.15:0)));
+  const L=r.v.length()*dt,d=r.v.clone().normalize(),h=(airborne=true,trace(r.p,d,L));airborne=false;const g=floorHit(r,d,h.t);if(g!==null){h.t=g;h.what='ground'}const end=h.what||r.t>6;r.p.addScaledVector(d,Math.max(0,h.t-(h.what?.15:0)));
   r.m.position.copy(r.p);r.m.lookAt(r.p.clone().sub(d));const tail=r.p.clone().addScaledVector(d,-.5);
   if(r.motor)FX8.emit(2,tail,{k:1,c:'#d8d2c8',sp:.5,life:1.6,s:.34,g:-.3});FX8.emit(2,tail,{c:'#ffb04a',sp:1.5,life:.2,s:.12,g:0});
   if(end){disposeTree(r.m);r.dead=1;blast(r)}
@@ -236,12 +288,13 @@ const Guns=(()=>{
  // Third person. aim: 0 held low, 1 up at the target. Both hands on long guns.
  function brace(q){const w=equipped();if(GUN[w].two){q.cross=.3;q.sh[0]=-1.2-P.pitch;q.el[0]=-.34}else{q.cross=.36;q.sh[0]=-1.33-P.pitch;q.el[0]=-.12}
   const r=Arms.rl>0&&Arms.rw===w?Math.sin(clamp(Arms.rl/GUN[w].rl)*Math.PI):0;if(r){q.sh[1]+=r*.75;q.el[1]-=r*.7;q.sh[0]+=r*(.75+Math.sin(Arms.rl*9)*.12);q.el[0]-=r*.9}q.sh[1]-=Arms.kk*GUN[w].kick*3}
- function carry(q){const w=equipped();if(!w||P.y-Hero.floor>.12)return false;q.sh[1]=q.sh[1]*.16-.08;q.el[1]=-1.22;if(GUN[w].two){q.cross=.2;q.sh[0]=-.5;q.el[0]=-1.02}return true}
+ function carry(q){const w=equipped();if(!w||P.y-Hero.floor>.12)return false;q.sh[1]=q.sh[1]*.16-.08;q.el[1]=-1.22;if(GUN[w].two){q.cross=.2;q.sh[0]=-.5;q.el[0]=-1.02}const k=GunSounds.pull();q.sh[1]-=k*.45;q.sh[0]-=k*.25;q.el[0]-=k*.35;return true}
  function inHand(w){
   if(!third){third=new T3.Group();third.matrixAutoUpdate=false;flash=new T3.Mesh(flashGeo,MAT.vc);flash.scale.setScalar(1.6);third.add(flash);third.guns={}}
   if(third.parent!==Me.m)Me.m.add(third);
   for(const k in third.guns)third.guns[k].visible=k===w;
-  if(!third.guns[w]){const g=new GB();GUNM[w](g);const m=g.mesh(MAT.vc);m.frustumCulled=false;third.add(third.guns[w]=m)}
+  if(!third.guns[w]){let m;if(Bows.has(w))m=Bows.make(w);else{const g=new GB();GUNM[w](g);m=g.mesh(MAT.vc);m.frustumCulled=false}third.add(third.guns[w]=m)}
+  if(Bows.has(w))Bows.set(third.guns[w],Bows.state(w));
   // The same bends as Me.pose, on the right arm: the barrel lies along the forearm.
   const q=Me.q,turn=(y,a)=>new T3.Matrix4().makeTranslation(0,y,0).multiply(new T3.Matrix4().makeRotationX(a)).multiply(new T3.Matrix4().makeTranslation(0,-y,0));
   const out=q.out?q.out[1]:0,M=new T3.Matrix4().makeTranslation(-.2,JOINT.sh,0).multiply(new T3.Matrix4().makeRotationZ(-out)).multiply(new T3.Matrix4().makeTranslation(.2,-JOINT.sh,0));
@@ -261,8 +314,8 @@ const Guns=(()=>{
   if(!w){Game.ads=0;hit=false;return}
   // Reserves never run dry until shops and pickups are back. Magazines do.
   Game.save.ammo[w]=Math.max(Game.save.ammo[w]||0,GUN[w].cap);
-  // Aim at what the crosshair covers, from the player instead of the camera.
-  const cam=W.cam,dir0=V3(0,0,-1).applyEuler(cam.rotation),s=Math.sin(P.yaw),c=Math.cos(P.yaw),o=V3(P.x,P.y+(Hero.first?CityScale.eye-.1:1.42),P.z);if(!Hero.first){o.x+=c*.2;o.z-=s*.2}
+  // Aim at what the crosshair covers, from the player's eyes in either view.
+  const cam=W.cam,dir0=V3(0,0,-1).applyEuler(cam.rotation),o=V3(P.x,P.y+CityScale.eye,P.z);
   const from=Hero.first?cam.position.clone():at(cam.position,dir0,Hero.back+.4);let d=null;
   const dir=()=>{if(!d)d=at(from,dir0,Math.max(2.5,trace(from,dir0,GUN[w].r).t)).sub(o).normalize();return d.clone()};
   const mag=Game.save.mag;
@@ -296,11 +349,20 @@ const Guns=(()=>{
   }
   else if(Arms.sc){Arms.sc=false;$('scope').style.display='none';$('cross').style.visibility=''}
   if(w&&seen)inHand(w);else if(third)third.visible=false;if(third&&w&&seen)third.visible=true
+  const pull=GunSounds.pull();
+  if(pull&&w&&Hero.first){const H=Game.hand;H.position.z+=pull*.055;H.position.y+=pull*.03*(1-Arms.ax);H.rotation.x+=pull*.16;H.rotation.z+=pull*.38}
+  if(Bows.has(w)&&Hero.first){
+   // Up where the stringing can be seen, instead of the dip that hides a magazine change.
+   const H=Game.hand,k=Arms.rl>0&&Arms.rw===w?Math.sin(clamp(Arms.rl/GUN[w].rl)*Math.PI):0;H.position.y+=k*.1;H.rotation.x+=k*.55;H.rotation.z-=k*.3;Bows.set(Game.hands[w].rig,Bows.state(w))
+  }
+  bullets(dt);Bows.tick(dt);
+  if(flame&&(flame.t-=dt)>0&&w==='flamer'){const a=barrel(),v=flame.end.clone().sub(a),L=v.length();Flames.stream(a,v.divideScalar(L||1),L,dt)}else flame=null;
+  Flames.tick(dt)
  }
  async function init(){
   Game.save={...SAVE0(),...Game.save};for(const w of GUNS)give(w);
   Game.arms=()=>['hands',...Arms.mine()];Loadout.names.hands='Empty hands';Loadout.paths.hands='M13 27V13Q13 10 15 10T17 13V5Q17 3 19 3T21 5V12V4Q21 2 23 2T25 4V13V7Q25 5 27 5T29 7V19Q29 27 21 27Z';
-  await unpackKit(MESHDYard);const old=W.cam.children.length;Game.buildHand();for(const o of W.cam.children.slice(old))o.visible=false;Game.hand.visible=false;
+  await unpackKit(MESHDYard);const old=W.cam.children.length;Game.buildHand();for(const o of W.cam.children.slice(old))o.visible=false;Game.hand.visible=false;Bows.hands();
   const box=document.createElement('div');box.id='guns';mark=document.createElement('div');mark.id='hitmark';mark.innerHTML='<i></i><i></i><i></i><i></i>';box.append($('scope'),$('cross'),mark,$('loadout'));document.body.append(box);
   let was;try{was=JSON.parse(localStorage.getItem(KEEP))?.gun}catch(e){}
   Game.wpn=Math.max(0,Game.arms().indexOf(was));if(Game.wpn)last=Game.wpn
@@ -331,5 +393,5 @@ const Guns=(()=>{
  }
  /* Shooting or loading brings a sprint down to a walk. Perks lift that (hook.sprints). */
  const steady=()=>{const w=equipped();return !!w&&(clock-fired<.45||Arms.rl>0&&Arms.rw===w)&&!hook.sprints?.(w,Arms.rl>0&&Arms.rw===w)};
- return {hook,BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,holster,targets,clear,trace,bonus,kind,marks,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
+ return {hook,BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,holster,targets,clear,trace,bonus,kind,marks,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
 })();

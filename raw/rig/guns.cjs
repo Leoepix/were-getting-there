@@ -59,7 +59,7 @@ const keys=async b=>{
  await p.waitForFunction(()=>document.pointerLockElement);await p.waitForTimeout(700);await p.mouse.move(160,60);await p.mouse.down();await p.waitForFunction(()=>Game.save.mag.pistol===4);await p.mouse.up();
  await p.mouse.down({button:'right'});await p.waitForFunction(()=>Game.ads&&Hero.first);await p.mouse.up({button:'right'});await p.waitForFunction(()=>!Game.ads);
  await p.keyboard.press('r');await p.waitForFunction(()=>Game.save.mag.pistol===12);assert.equal((await gun())[2],false,'R reloads instead of reporting');
- await p.keyboard.press('z');await p.waitForFunction(()=>document.querySelector('#wheel')&&!document.pointerLockElement);await p.keyboard.press('7');await p.waitForFunction(()=>Guns.gun&&Guns.gun!=='pistol'&&!document.querySelector('#wheel'));
+ await p.keyboard.press('z');await p.waitForFunction(()=>document.querySelector('#wheel'));assert.ok(await p.evaluate(()=>!!document.pointerLockElement),'the wheel keeps the mouse');await p.keyboard.press('7');await p.waitForFunction(()=>Guns.gun&&Guns.gun!=='pistol'&&!document.querySelector('#wheel'));
  await p.waitForFunction(()=>document.pointerLockElement);await p.mouse.wheel(0,100);const was=(await gun())[0];await p.waitForTimeout(400);
  await p.keyboard.press('b');await p.waitForFunction(()=>document.querySelector('dialog[open]'));await p.evaluate(()=>document.querySelector('dialog[open]').close());
  await p.keyboard.press('h');await p.waitForFunction(()=>!Guns.gun);await p.keyboard.press('r');await p.waitForFunction(()=>document.querySelector('dialog[open]'));

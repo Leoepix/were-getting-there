@@ -427,7 +427,7 @@ const HighwayPhase=(()=>{
    D.h[k]=y
   }
  }
- function build(t,D){
+ function* build(t,D){
   // Past the city line a tile can hold ribbons of both: its own and map/outer's.
   const local=(i,j,source=(tile(i,j)?.transit?.way||[]).concat(Outer.ways(i,j)))=>typeof Interchange==='undefined'?source:Interchange.ways(i,j,source);
   const ways=local(t.i,t.j,D.transit?.way||[]);
@@ -443,10 +443,10 @@ const HighwayPhase=(()=>{
     nodes.get(id).push([piece,n])
    }
   }
-  const moves=tapers(nodes,nearby,t.i*128+64,t.j*128+64);
+  yield;const moves=tapers(nodes,nearby,t.i*128+64,t.j*128+64);yield;
   for(const seg of ways){
    const [,,own,bridge,s,mode]=seg,[a,b,w]=body(seg),len=Math.hypot(b[0]-a[0],b[2]-a[2]);
-   if(!bridge||len<.03)continue;
+   if(!bridge||len<.03)continue;yield;
    const dx=b[0]-a[0],dz=b[2]-a[2],edge=w/2,edges=seg[8];
    const normalAt=i=>seg.cityId?Interchange.section(seg,seg[i],normal(seg,i,nodes)):normal(seg,i,nodes);
    const A=edges?[0,0]:normalAt(0),B=edges?A:normalAt(1);
@@ -686,7 +686,9 @@ const HighwayPhase=(()=>{
  // roof over the lanes. Walt Whitman Bridge, 14 lanes (OpenStreetMap 1044593728).
  // Booths, columns and lane spacing are a guess.
  const PLAZAS=new Set([191]);
+ const PIERS=new Set([5780]);   // a pier of the Market St bridge the City files as a building
  function plaza(t,fid,ring,h){
+  if(PIERS.has(fid))return true;
   if(!PLAZAS.has(fid))return false;
   let e=[0,0,0];ring.forEach(([a,b],i)=>{const [c,d]=ring[(i+1)%ring.length],l=Math.hypot(c-a,d-b);if(l>e[2])e=[Math.atan2(d-b,c-a),i,l]});
   const [q,,L]=e,ux=Math.cos(q),uz=Math.sin(q),along=ring.map(p=>p[0]*ux+p[1]*uz),across=ring.map(p=>p[1]*ux-p[0]*uz);

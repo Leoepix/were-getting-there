@@ -8,6 +8,8 @@ Reads raw/rebuild/hand/NAME.json, each a list of places:
   "add":    [record, ...],            new road pieces, as map/transit stores them
   "set":    [[x, z, mode, {"y0":..,"y1":..,"tag":..,"lines":..}], ...],
   "ride":   [[x, z, {"2":y, "5":y}], ...]}   street decks of map/under by middle, fields by number
+  "undig":  [[x,z], ...],             grid points map/highway lowered that keep the survey's height
+  "past":   [[[x,y,z], [x,y,z]], ...]}   a bridge of map/highway (past the city line) by its middle: its new ends
 Runs after bridgefix.py, before lanes.py. Running it twice is fine."""
 import json,math,sys
 from pathlib import Path
@@ -50,6 +52,21 @@ def main(names):
       q=((gx*4-a[0])*dx+(gz*4-a[1])*dz)/L
       if 0<=q<=1 and math.hypot(a[0]+dx*q-gx*4,a[1]+dz*q-gz*4)<=half:ground(gx,gz,a[2]+(b[2]-a[2])*q)
    for x,z,y in m.get('ground',[]):ground(round(x/4),round(z/4),y)
+   for x,z in m.get('undig',[]):
+    gx,gz=round(x/4),round(z/4)
+    for i in{gx>>5,(gx-1)>>5}:
+     for j in{gz>>5,(gz-1)>>5}:
+      f=root/f'map/highway/{page(i,j)}.bin';D=unpack(f);t=D.get('tiles',{}).get(str(i*4096+j),{});h=pairs(t.get('h',[]))
+      if h.pop(gx-i*32+33*(gz-j*32),None) is not None:t['h']=[v for k in h for v in(k,h[k])];f.write_bytes(pack(D))
+   for a,b in m.get('past',[]):
+    x,z=(a[0]+b[0])/2,(a[2]+b[2])/2;i,j=math.floor(x/128),math.floor(z/128);f=root/f'map/highway/{page(i,j)}.bin';D=unpack(f);l=math.hypot(b[0]-a[0],b[2]-a[2])
+    for r in D['tiles'][str(i*4096+j)].get('way',[]):
+     if isinstance(r[0],list) or math.hypot((r[5]+r[8])/200-x,(r[7]+r[10])/200-z)>3:continue
+     o=r[1]/2;e=[(b[2]-a[2])/l*o,(a[0]-b[0])/l*o];w=[*a,*b]
+     for q in(a,b):w+=[q[0]+e[0],q[2]+e[1],q[0]-e[0],q[2]-e[1],q[0],q[2]]
+     r[5:]=[round(v*100) for v in w]
+    v=pack(D)
+    if v!=f.read_bytes():f.write_bytes(v);print('changed',f.name)
    for x,z,mode in m.get('drop',[]):
     for u,v,t,r in list(ways(x,z,mode)):t['way'].remove(r);dirty.add(('transit',page(u,v)))
    for r in m.get('add',[]):

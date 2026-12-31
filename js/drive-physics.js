@@ -1,5 +1,6 @@
 /* drive-physics.js — arcade road-car handling; bikes and SEPTA vehicles keep
-   their original controllers. Horizontal velocities are game metres/second;
+   their original controllers. js/driver.js uses step, rollWheels and suspension
+   for the 1:1 city, with real figures in the profile (aero, scale, over, push, bite, calm). Horizontal velocities are game metres/second;
    engine forces use kg, Nm, gear ratios, and a game-scale speed conversion. */
 'use strict';
 const RoadDrive = (() => {
@@ -38,7 +39,7 @@ const RoadDrive = (() => {
     if(reverse)s.gear=-1;else if(s.gear<1)s.gear=1;
     const ratio=()=>s.gear===-1?3.45:p.gears[s.gear-1];
     const drivePedal=reverse?s.brake:s.gas, brakePedal=burnout?1:reverse?s.gas:s.brake;
-    const wheelRPM=Math.abs(f)*SCALE/p.radius*60/(Math.PI*2);
+    const wheelRPM=Math.abs(f)*(p.scale||SCALE)/p.radius*60/(Math.PI*2);
     const engineRPM=wheelRPM*ratio()*p.final;
     const launch=drivePedal>0.04? p.idle+(p.red-p.idle)*drivePedal*(1-limit(spd/8,0,1))*.40:p.idle;
     s.shift=Math.max(0,s.shift-dt);
@@ -56,21 +57,21 @@ const RoadDrive = (() => {
     // chassis unloads its front tyres sooner than a low, long one.
     s.frontLoad=limit(body.front-s.ax*body.cg/(Math.max(G,1)*p.wb),.27,.79);
     const axleLoad=p.drive==='AWD'?.96:p.drive==='RWD'?1-s.frontLoad:s.frontLoad;
-    const driveGrip=p.mass*G*grip*axleLoad;
+    const driveGrip=p.mass*G*grip*axleLoad*(p.bite||1);
     const lateralUse=limit(Math.abs(s.ay)/Math.max(1,G*grip)*.68+Math.abs(l)*.035,0,.86);
     const available=driveGrip*Math.sqrt(1-lateralUse*lateralUse)*(hand?.62:1);
     const over=Math.max(0,force-available)/Math.max(1,driveGrip);
     s.wspin=blend(s.wspin,ground?limit(over+(burnout?1.7:0),0,2.7):drivePedal*.75,ground?12:6,dt);
     const maxF=ground?Math.min(force,available):0;
-    const cap=p.max*(input.boost?1.4:1)*(health<=.2?.16:health<.7?.78:1);
+    const cap=p.max*(input.boost?p.over||1.4:1)*(health<=.2?.16:health<.7?.78:1);
     const limitPower=direction>0?limit((cap-Math.max(0,f))/Math.max(1.5,cap*.10),0,1):limit((8+f)/2,0,1);
     // Rolling and aero drag, engine braking, brake force within contact grip.
-    const drag=.22+.0027*spd*spd*limit(1550/p.mass,.72,1.2)+(drivePedal<.08?.43:0);
+    const drag=(p.aero!==undefined?.12+p.aero*spd*spd:.22+.0027*spd*spd*limit(1550/p.mass,.72,1.2))+(drivePedal<.08?.43:0);
     const acc=direction*maxF/p.mass*limitPower;
     const brakeA=Math.min(p.brk*.72*limit(1650/p.mass,.75,1.15),grip*G*1.12)*brakePedal;
     const before=f;
     if(ground){
-      if(input.boost&&f>-.25&&!burnout)f+=15*limit((cap-f)/cap*1.6,0,1)*limit(grip,.42,1)*health*dt;
+      if(input.boost&&f>-.25&&!burnout)f+=(p.push||15)*limit((cap-f)/cap*1.6,0,1)*limit(grip,.42,1)*health*dt;
       if(!burnout) f+=acc*dt;
       const handA=hand&&!donut?grip*3.4:0;
       f=approach(f,0,(drag+(donut?0:brakeA)+handA)*dt);
@@ -97,7 +98,7 @@ const RoadDrive = (() => {
     const steerYaw=f*Math.tan(steerAngle)/p.wb*1.12;
     const braking=limit(brakeA/Math.max(1,grip*G),0,1);
     const sideGrip=grip*G*Math.sqrt(1-.62*braking*braking);
-    const maxYaw=Math.min(1.42,sideGrip/Math.max(6,Math.abs(f))*(1.02+.70*s.drift));
+    const maxYaw=Math.min(1.42,sideGrip/Math.max(6,Math.abs(f))*(1.02+.70*s.drift)*(p.calm?1-p.calm*limit((spd-18)/40,0,1)*(1-s.drift):1));
     const driftYaw=slipNow*.28;
     const targetYaw=ground?(donut?s.steer*1.35:limit(steerYaw*(1+.22*s.drift)+driftYaw*s.drift,-maxYaw,maxYaw)*(1-overAngle*.80)):s.yaw*.94;
     s.yaw=blend(s.yaw,targetYaw,ground?(1-.38*s.drift)/body.yawTime:.8,dt);
@@ -173,6 +174,7 @@ const RoadDrive = (() => {
   }
   // Project each hub's signed travel onto its rolling direction after collision
   // correction. The inner front wheel turns farther and travels a shorter arc.
+  const globalGround=(x,z,y)=>groundY(x,z,y);
   function rollWheels(v,s,forward,side,dt){
     const wheels=v.m.userData.roadWheels;
     if(!wheels)return;
@@ -228,7 +230,7 @@ const RoadDrive = (() => {
     }
     s[velocity]=speed;
   }
-  function suspension(v,s,dt){
+  function suspension(v,s,dt,groundY=globalGround){
     const P=Game.P,body=s.chassis,wheels=v.m.userData.roadWheels||[];
     const sin=Math.sin(s.h),cos=Math.cos(s.h);
     let slope=0,bank=0,lift=0;
@@ -352,7 +354,7 @@ const RoadDrive = (() => {
     for(let i=0;i<n;i++){step(s,{gas,brake,steer,hand:I.has(' '),boost},surface.mu*(v.K?.offroad&&!surface.paved?1.35:1),s.grade,d,health);sweep(v,s,d);}
     draw(v,s,h);
   }
-  return {config,state,step,vertical,update,sync};
+  return {config,state,step,vertical,update,sync,rollWheels,suspension};
 })();
 
 // Scale only the blur the player and graphics preset already allow. Gfx

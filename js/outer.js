@@ -29,7 +29,7 @@ const Outer=(()=>{
   const n=side(c[0]);
   return c[1][Math.floor((x/128-i)*n)+n*Math.floor((z/128-j)*n)]==='w'
  }
- function build(k,page){
+ function* build(k,page){
   const pos=[],col=[],nor=[],t={i:0,j:0,colO:[],group:new T.Group()},decks=[];
   const tri=(a,b,c,rgb)=>{
    const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
@@ -44,7 +44,7 @@ const Outer=(()=>{
   for(const [i,j,id] of page.cells){
    // js/suburbs.js has the real land here. Only the city's bridges go on.
    if(Suburbs.covers(i,j)){if(data.way[id])decks.push([i,j,Suburbs.open(id,data.way[id])]);continue}
-   const [h,cover]=data.cell[id],n=side(h),s=128/n;
+   yield;const [h,cover]=data.cell[id],n=side(h),s=128/n;
    const p=(a,b)=>[i*128+a*s,h[a+(n+1)*b]/100,j*128+b*s];
    for(let b=0;b<n;b++)for(let a=0;a<n;a++){
     const c=rgb[cover[a+n*b]];
@@ -68,7 +68,7 @@ const Outer=(()=>{
     }
    }
    for(const [x,z,X,Z,w] of data.road[id]||[]){
-    const L=Math.hypot(X-x,Z-z),m=Math.ceil(L/8),ox=-(Z-z)/L*w/2,oz=(X-x)/L*w/2;
+    yield;const L=Math.hypot(X-x,Z-z),m=Math.ceil(L/8),ox=-(Z-z)/L*w/2,oz=(X-x)/L*w/2;
     const p=(f,o)=>{const u=x+(X-x)*f+ox*o,v=z+(Z-z)*f+oz*o;return [u,Rebuild.surface(u,v)+.3,v]};
     // A highway is a ribbon with its own lines here. Don't cover it.
     const ribbon=f=>{
@@ -81,14 +81,15 @@ const Outer=(()=>{
    }
    if(data.way[id])decks.push([i,j,data.way[id]])
   }
-  const g=new T.BufferGeometry();
+  yield;const g=new T.BufferGeometry();
   for(const [name,v] of [['position',pos],['color',col],['normal',nor]])g.setAttribute(name,new T.Float32BufferAttribute(v,3));
   mat??=GroundCover.beyond(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   const m=new T.Mesh(g,mat);m.name='Beyond the city limit';m.receiveShadow=true;t.group.add(m);
-  t.parts=decks.map(([i,j,way])=>{const d={i,j,colO:[],group:t.group};HighwayPhase.build(d,{transit:{way}});return d});
-  GroundCover.finish(t.group);Rails.clip(t,page.cells);
+  t.parts=[];for(const [i,j,way] of decks){const d={i,j,colO:[],group:t.group};t.parts.push(d);yield* HighwayPhase.build(d,{transit:{way}})}
+  GroundCover.finish(t.group);yield* Rails.clip(t,page.cells);
   W.city.add(t.group);built.set(k,t)
  }
+ let job=null;
  function stream(focus,all){
   const todo=[];
   for(const [k,p] of pages){
@@ -100,8 +101,11 @@ const Outer=(()=>{
     t.group.removeFromParent();t.group.traverse(o=>{if(o.isMesh)o.geometry.dispose()})
    }
   }
-  todo.sort((a,b)=>a[0]-b[0]);
-  for(const [,k,p] of all?todo:todo.slice(0,1))build(k,p)
+  // One started is always finished: it owns decks and walls already.
+  if(all&&job){Pace.whole(job);job=null}
+  if(!job&&!all&&todo.length){const [,k,p]=todo.reduce((a,b)=>b[0]<a[0]?b:a);job=build(k,p)}
+  if(job&&Pace.slice(job,1.5))job=null;
+  if(all)for(const [,k,p] of todo.sort((a,b)=>a[0]-b[0]))if(!built.has(k))Pace.whole(build(k,p))
  }
  return {load,height,wet,stream,has:(i,j)=>!!cell(i,j),ways:(i,j)=>data.way[tkey(i,j)]||[]}
 })();
