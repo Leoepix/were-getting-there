@@ -167,6 +167,10 @@ The numbers are the owner's phase order.
    - The map past the city line is in place now. 23 of the 71 original landmarks are out there, and "large parts of gameplay relied on these outer regions too." D1, D2 and M1 also need it.
 8. **Citywide inspection.** Includes an optimization update and a graphics update.
 
+**Later, not placed in the order yet:**
+
+- **Transit station overhaul.** Added by the owner on December 31, 2026. Go through every small station, compare it with reference photos of the real one, and match how it takes up space in the city: "some are in buildings, some are separate buildings, and some are just simple stairs downward." Not started, and the owner hasn't said when it should start.
+
 ### Bus spec, for when the hold ends
 
 - Every stop modeled after the real one, with signs.
