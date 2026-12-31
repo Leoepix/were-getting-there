@@ -2,7 +2,8 @@
 
     python bridgefix.py
 
-Works on map/under after under.py, bridges.py, patch.py and unpit.py. Every
+Works on map/under after under.py, bridges.py, patch.py and unpit.py, and on
+map/transit for MEDIAN. Every
 entry sets fixed values, so it is safe to run again and on newer files.
 """
 import math
@@ -43,6 +44,8 @@ FLAT=[
  (-1626.3,-6623.21,-1623.73,-6620.29),(-1623.73,-6620.29,-1619.44,-6615.41),
  # Broad Street at Roosevelt Boulevard, across the crosswalk.
  (1246.93,-7458.39,1250.22,-7457.84),(1250.22,-7457.84,1250.78,-7460.42),
+ # A lane that left the street at Knights Road and ended in the grass.
+ (15468.64,-11212.62,15465.55,-11210.65),(15465.55,-11210.65,15462.46,-11208.67),(15462.46,-11208.67,15459.37,-11206.7),(15459.37,-11206.7,15456.28,-11204.72),
 ]
 # Single approach slabs: [x, z of the middle], then left, right and the
 # sidewalks as above, and left and right at the far end.
@@ -68,7 +71,46 @@ GROUND=[
  (-944,-280,11.28), # JFK Boulevard over 21st Street: the land falls away under the sidewalk's edge
  (-4644,-11432,30.35), # a gap beside the deck's end, Valley Green Road
 ]
+# Highways whose two halves overlap along the median, so that both barriers
+# crossed each other: box x0, z0, x1, z1. Each inner edge moves to the middle.
+MEDIAN=[
+ (-548,-7312,-508,-7286), # Roosevelt Boulevard at Wissahickon Avenue
+]
+# One such end by hand: centre x, z of the cross line, then its inner end.
+INNER={(-549.83,-7303.89):[-548.93,-7298.89]}
+def medians():
+ pages={}
+ for f in (root/'map/transit').glob('*_*.bin'):
+  a,b=map(int,f.stem.split('_'))
+  if any(a*1024<X+150 and a*1024+1024>x-150 and b*1024<Z+150 and b*1024+1024>z-150 for x,z,X,Z in MEDIAN):pages[f]=unpack(f)
+ for x,z,X,Z in MEDIAN:
+  # inner edge of each half, node by node: the left end of every cross line
+  side=({},{})
+  for P in pages.values():
+   for t in P.values():
+    for w in t['way']:
+     if w[5]!='motorway' or not w[8]:continue
+     for p,e in zip(w[:2],w[8]):
+      if x-20<p[0]<X+20 and z-20<p[2]<Z+20:side[w[1][0]>w[0][0]][p[0],p[2]]=(e[0],e[1])
+  new=dict(INNER)
+  for own,other in(side,side[::-1]):
+   Q=sorted(other.values())
+   for k,(u,v) in own.items():
+    i=next((i for i in range(1,len(Q)) if Q[i-1][0]<=u<=Q[i][0]),0)
+    if not i or not x<k[0]<X:continue
+    (a,b),(c,d)=Q[i-1:i+1];y=b+(d-b)*(u-a)/((c-a) or 1);sg=1 if v>k[1] else -1
+    if (v-y)*sg>-.2:new[k]=[round(u,2),round((v+y)/2-.1*sg,2)]
+  for f,P in pages.items():
+   n=0
+   for t in P.values():
+    for w in t['way']:
+     if w[5]=='motorway' and w[8]:
+      for p,e in zip(w[:2],w[8]):
+       q=new.get((p[0],p[2]))
+       if q and math.dist(e[:2],q)>.03:e[:2]=q;n+=1
+   if n:f.write_bytes(pack(P));print('transit',f.stem,n,'edges moved')
 def main():
+ medians()
  for f in sorted((root/'map/under').glob('*_*.bin')):
   P=unpack(f);n=0
   for id,t in P.items():
