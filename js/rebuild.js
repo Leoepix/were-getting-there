@@ -259,7 +259,7 @@ const Rebuild=(()=>{
    for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{if(this.want)this.grab()})
   },
   key(e){
-   if(this.want&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!['Escape','KeyG','KeyR','KeyB','KeyZ'].includes(e.code))this.grab()
+   if(this.want&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!['Escape','KeyG','KeyR','KeyB','KeyZ','KeyK'].includes(e.code))this.grab()
   },
   // Runs every frame, so any dialog gets a cursor however it was opened.
   check(){if(this.locked()&&document.querySelector('dialog[open],#wheel'))document.exitPointerLock()}
@@ -423,7 +423,7 @@ const Rebuild=(()=>{
   updateWorld(dt);W.scene.fog.density=overview?.002:.0031;updateShadow(cam.position);renderFrame();
   mapUpdate(P,view);
   readout.textContent=(flight?'Freecam':home)+'   /   '+CityScale.inverse(view.x,view.z).map(x=>x.toFixed(5)).join(', ')+'   /   '+view.y.toFixed(1)+' m';
-  requestAnimationFrame(frame)
+  requestAnimationFrame(t=>frame(GunPerks.clock(t)))
  }
  async function boot(){
   $('lmsg').textContent='Loading Philadelphia';
@@ -436,7 +436,7 @@ const Rebuild=(()=>{
   }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
   W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Guns.init();await Hero.init();
+  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Guns.init();Skills.init();await Hero.init();
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();if(typeof Parks!=='undefined')await Parks.load();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
   panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small></small>';
@@ -497,7 +497,7 @@ const Rebuild=(()=>{
    await Geography.near(x,z);
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
-  Report.init();mouse.init(canvas);Guns.start(canvas,mouse,controls);
+  Report.init();SkillMap.init(section);GunPerks.init();mouse.init(canvas);Guns.start(canvas,mouse,controls);
   $('menu').style.display='none';$('fade').style.display='none';frame(performance.now())
  }
  /** Hold the free camera at one point, looking at another. */

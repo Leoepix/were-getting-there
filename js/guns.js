@@ -4,24 +4,26 @@
    is replaced here: what a bullet meets, what a rocket does, and who is there
    to hit (three Tow Crew stand-ins, until enemies are back).
 
-   Later systems: Guns.on('shot'|'hit'|'down', f) reports what happened,
-   Guns.bonus('reload', .8, 'handgun') scales a number for one kind of gun, and
-   anything with a person's shape can be shot once it is in Guns.marks. */
+   Other systems: Guns.on('shot'|'hit'|'down', f) reports what happened,
+   Guns.bonus('reload', .8, 'handgun') scales a number for one kind of gun or one
+   gun, Guns.hook is where perks step in (gun-perks.js), and anything with a
+   person's shape can be shot once it is in Guns.marks. */
 'use strict';
 const Guns=(()=>{
- const P=Game.P,KEEP=CityScale.save+'-guns',marks=[],flying=[],calls={},tell=(k,v)=>{for(const f of calls[k]||[])f(v)};
- const KIND={handgun:['pistol','revolver','eoka','flare'],shotgun:['shotgun','twin'],smg:['smg','mp5','custom','thompson','nailer'],rifle:['rifle','ak47','m4','sar','lr300','barrett'],bow:['bow','longbow'],heavy:['rocket','flamer']};
+ const P=Game.P,KEEP=CityScale.save+'-guns',hook={},marks=[],soon=[],flying=[],calls={},tell=(k,v)=>{for(const f of calls[k]||[])f(v)};
+ const KIND={handgun:['pistol','revolver','eoka'],shotgun:['shotgun','twin'],smg:['smg','mp5','custom','thompson','nailer'],rifle:['rifle','ak47','m4','sar','lr300','barrett'],bow:['bow','longbow'],heavy:['rocket','flare','flamer']};
  const kind=w=>Object.keys(KIND).find(k=>KIND[k].includes(w)),BASE=JSON.parse(JSON.stringify(GUN));
- let ready=false,said=()=>{},third,flash,held='',last=1,left=false,hit=false,right=false,mark,muzzle=V3(),cells=new Map();
+ let ready=false,said=()=>{},fired=-1e9,clock=0,third,flash,held='',last=1,left=false,hit=false,right=false,mark,muzzle=V3(),cells=new Map();
  const equipped=()=>{const w=Game.arms()[Game.wpn];return GUN[w]?w:null};
  /* ---- what is out there ---- */
- // The old city's ground is gone. Bodies, blood and blast marks ask here instead.
+ // The old city's ground is gone. Bodies, blood and blast marks ask here instead,
+ // and loose things find no water rather than a missing map.
  function floorAt(x,z,y=P.y+1){
   const k=Math.round(x*2)+','+Math.round(z*2)+','+Math.round(y/2.5);let h=cells.get(k);
   if(h===undefined){if(cells.size>6000)cells.clear();h=Rebuild.footing(x,z,y,3)?.y??Rebuild.sample(x,z)??Hero.floor;if(h>y+1.5)h=Hero.floor;cells.set(k,h)}
   return h
  }
- const grounded=f=>{const g=groundY;groundY=floorAt;try{return f()}finally{groundY=g}};
+ const grounded=f=>{const g=groundY,w=MK.data;groundY=floorAt;MK.data??={};try{return f()}finally{groundY=g;MK.data=w}};
  /* The nearest wall on a line: every solid has a box and a height range. */
  function wall(o,d,max){
   let best=max,seen=new Set();const L=Math.hypot(d.x,d.z);
@@ -55,11 +57,11 @@ const Guns=(()=>{
   return far
  }
  /* One line through the world: how far, and whoever it met. */
- function trace(o,d,max){
+ function trace(o,d,max,skip){
   let t=earth(o,d,max),what=t<max?'ground':null;const riding=Hero.riding();
   if(riding){for(let u=.2;u<t;u+=.2)if(!Hero.free(o.x+d.x*u,o.y,o.z+d.z*u)){t=u;what='wall';break}}
   else{const w=wall(o,d,t);if(w<t){t=w;what='wall'}}
-  let who=null;for(const q of marks)if(q.up)who=Hit.one(o,d,who?who.t:t,{kind:'mark',q,x:q.x,y:q.y,z:q.z,s:1},who);
+  let who=null;for(const q of marks)if(q.up&&!skip?.has(q))who=Hit.one(o,d,who?who.t:t,{kind:'mark',q,x:q.x,y:q.y,z:q.z,s:q.duck>0?.72:1},who);
   return who?{t:who.t,what:'mark',q:who.q,part:who.part,m:who.m}:{t,what}
  }
  const at=(o,d,t)=>V3(o.x+d.x*t,o.y+d.y*t,o.z+d.z*t);
@@ -68,28 +70,54 @@ const Guns=(()=>{
   FX8.emit(4,p.clone().addScaledVector(d,-.08),{k:1,c:what==='ground'?'#a59a82':'#c8bda6',sp:.8,life:.7,s:.14,g:-.2})
  }
  /* ---- shooting: arms.js pulls the trigger, these are its bullets ---- */
- function hurt(q,dmg,part,d,f,w){
-  if(!q.up)return;dmg*=part==='head'?4:part==='chest'?1:/Arm/.test(part)?.75:.6;q.hp-=dmg;q.jolt=1;
-  Game.popW(V3(q.x,q.y+1.95,q.z),part==='head'?'Head! '+Math.round(dmg):String(Math.round(dmg)),part==='head'?'#ffd23f':'#fff');
-  Snd.play('hit');Impact.hit(q.x,q.y,q.z,part,dmg,d);tell('hit',{gun:w,kind:kind(w),part,damage:dmg,target:q});
+ /* o.burn: fire on somebody already hit. o.up: how hard they are thrown upward. */
+ function hurt(q,dmg,part,d,f,w,o={}){
+  if(!q.up&&!q.flat)return;
+  dmg*=part==='head'?q.head||4:part==='chest'?1:/Arm/.test(part)?.75:.6;
+  const e={q,dmg,part,d,f,gun:w,kind:kind(w),distance:Math.hypot(q.x-P.x,q.y-P.y,q.z-P.z),up:f*.3,burn:!!o.burn,blast:!!o.blast};
+  hook.damage?.(e);dmg=e.dmg;const took=Math.min(dmg,q.hp);q.hp-=dmg;q.jolt=1;
+  Game.popW(V3(q.x,q.y+1.95,q.z),part==='head'?'Head! '+Math.round(dmg):String(Math.round(dmg)),o.burn?'#ff9a4a':part==='head'?'#ffd23f':'#fff');
+  if(!o.burn)Snd.play('hit');Impact.hit(q.x,q.y,q.z,part,o.burn?0:dmg,d);tell('hit',{gun:w,kind:e.kind,part,damage:dmg,took,target:q,distance:e.distance});
   if(q.hp>0)return;
-  q.up=false;q.wait=6;q.m.visible=false;grounded(()=>q.body=Folk.body(q.w,'mark'+q.i,q.x,q.y,q.z,q.a,d,f,{up:f*.3,cut:Impact.cut(part,dmg,d,q.a)}));
-  tell('down',{gun:w,kind:kind(w),part,target:q,distance:Math.hypot(q.x-P.x,q.z-P.z)})
+  if(q.flat)q.flat=false;else fall(q,part,dmg,d,e.f,e.up);
+  q.wait=6;q.burn=null;tell('down',{gun:w,kind:e.kind,part,target:q,distance:e.distance})
  }
+ function fall(q,part,dmg,d,f,up){
+  q.up=false;q.m.visible=false;grounded(()=>q.body=Folk.body(q.w,'mark'+q.i,q.x,q.y,q.z,q.a,d,f,{up,cut:dmg?Impact.cut(part,dmg,d,q.a):null}))
+ }
+ /* Off their feet for a while, still alive. */
+ function knock(q,t,d,f=4,up=1.4){if(!q.up||q.boss)return;fall(q,'chest',0,d,f,up);q.flat=true;q.wait=t}
+ /* Pushed along the ground, unless something solid is there. */
+ function shove(q,x,z){
+  if(!q.up)return;const n={x:q.x+x,z:q.z+z,y:q.y+.5};collide(n,.35);const h=Rebuild.footing(n.x,n.z,q.y+.6,2);
+  if(!h||Math.abs(h.y-q.y)>.5)return;q.x=n.x;q.z=n.z;q.y=h.y;q.m.position.set(q.x,q.y,q.z)
+ }
+ function ignite(q,w,t=2){if(q.hp<=0)return;const b=q.burn;q.burn={t:Math.max(t,b?.t||0),w,tick:b?.tick??.5}}
  function flag(k){mark.className=k;mark.style.transition='none';mark.style.opacity=1;mark.style.transform=`scale(${k?1.25:1})`;void mark.offsetWidth;mark.style.transition='opacity .22s .06s,transform .12s';mark.style.opacity=0;mark.style.transform='scale(.85)'}
- let cue=null,fell=false;
+ let cue=null,fell=false,shot=null;
  Arms.ray=function(o,d,G,pw,i){
-  const w=equipped(),h=trace(o,d,G.r),end=at(o,d,h.t);if(i===0){cue=null;fell=false}
-  if(h.q){
-   hurt(h.q,G.d*pw,h.part,d,3+G.d*(G.n2?2:1)*.05,w);if(!h.q.up)fell=true;
+  const w=equipped();if(i===0){cue=null;fell=false}
+  const strike=(h,v)=>{
+   hurt(h.q,G.d*pw,h.part,v,3+G.d*(G.n2?2:1)*.05,w);if(!h.q.up)fell=true;shot?.hits.add(h.q);
    if(G!==GUN.flamer)cue=h.part==='head'?'headshot':cue||'hitmarker';else flag('')
-  }else if(h.what&&i<5&&G!==GUN.flamer&&!Hero.riding())puff(end,d,h.what);
+  };
+  const past=new Set();let h=trace(o,d,G.r);
+  while(h.q){strike(h,d);if(!hook.pierce?.(w))break;past.add(h.q);h=trace(o,d,G.r,past)}
+  const end=at(o,d,h.t);
+  if(!h.q&&h.what&&i<5&&G!==GUN.flamer&&!Hero.riding())puff(end,d,h.what);
+  hook.passed?.(w,o,d,h.t);
+  // Off a wall and on toward somebody.
+  const to=h.what==='wall'&&!Hero.riding()&&hook.bounce?.(w,at(o,d,h.t-.06));
+  if(to){const b=at(o,d,h.t-.06),k=trace(b,to,G.r);if(k.q)strike(k,to);streak(b,at(b,to,k.t))}
   if(i===(G.n2||1)-1&&cue){Snd.sample(cue,.7);flag(fell?'down':cue==='headshot'?'head':'')}
   if(G===GUN.flamer){for(let u=.6;u<h.t;u+=.55)FX8.emit(2,at(o,d,u),{c:u<2?'#ffdf63':'#ff5722',s:.18+u*.055,sp:1.4,life:.18,g:-3});return}
   if(w==='bow'||w==='longbow'||h.t<1.6)return;
-  const from=Hero.first?at(o,d,.8):muzzle.clone(),v=end.clone().sub(from),L=v.length();if(L<.8)return;
-  const m=new T3.Mesh(tracerGeo,MAT.vc);m.frustumCulled=false;m.position.copy(from);W.scene.add(m);m.lookAt(from.clone().sub(v));m.scale.z=Math.min(L,26);this.tr.push({m,t:.06})
+  streak(Hero.first?at(o,d,.8):muzzle.clone(),end)
  };
+ function streak(from,end){
+  const v=end.clone().sub(from),L=v.length();if(L<.8)return;
+  const m=new T3.Mesh(tracerGeo,MAT.vc);m.frustumCulled=false;m.position.copy(from);W.scene.add(m);m.lookAt(from.clone().sub(v));m.scale.z=Math.min(L,26);Arms.tr.push({m,t:.06})
+ }
  Arms.flare=function(o,d,pw){
   const g=new GB();g.sph(0,0,0,.09,'#ff5a3a',{glow:6});g.sph(0,0,.12,.06,'#ffd23f',{glow:6});const m=g.mesh(MAT.vc,false);W.scene.add(m);
   flying.push({m,p:o.clone(),v:d.clone().multiplyScalar(30).add(V3(0,1,0)),t:0,g:5.5/13,R:GUN.flare.boom,dmg:GUN.flare.d*pw,w:'flare'})
@@ -106,23 +134,53 @@ const Guns=(()=>{
   if(r.motor)FX8.emit(2,tail,{k:1,c:'#d8d2c8',sp:.5,life:1.6,s:.34,g:-.3});FX8.emit(2,tail,{c:'#ffb04a',sp:1.5,life:.2,s:.12,g:0});
   if(end){disposeTree(r.m);r.dead=1;blast(r)}
  }
- function blast({p,R,dmg,w,sound}){
+ function blast({p,R,dmg,w,sound,child}){
+  if(!child)R*=hook.reach?.()||1;
   const far=Math.hypot(P.x-p.x,P.y+.9-p.y,P.z-p.z),k=(x,y,z)=>clamp(1.15-Math.hypot(x-p.x,(y-p.y)*.7,z-p.z)/R),dir=(x,z)=>{const l=Math.hypot(x-p.x,z-p.z)||1;return V3((x-p.x)/l,.7,(z-p.z)/l)};
   const sampled=Snd.endRocket(sound,true,far);if(!sampled){Snd.play(w==='rocket'?'boom':'pop');if(w==='rocket')Snd.nz(.9,260,{v:.6*(1-Math.min(1,far/160)),to:40,type:'lowpass'})}
   if(w==='rocket'){grounded(()=>{Boom.show(p.x,p.y,p.z,R);const g=floorAt(p.x,p.z,p.y+1);if(p.y-g<R*.5&&!Hero.riding())Boom.mark(p.x,g,p.z,R*1.1)});Game.shake(clamp(1.1-far/45,.05,.9))}
   else{FX8.emit(46,p,{c:'#ffcf2a',sp:7,life:.7,s:.12,g:9});Game.shake(.12)}
-  let any=0,down=0;for(const q of marks){const f=q.up?k(q.x,q.y+1,q.z):0;if(f>0){any=1;hurt(q,dmg*f,'chest',dir(q.x,q.z),8*f,w);if(!q.up)down=1}}
+  let any=0,down=0;for(const q of marks){const f=q.up||q.flat?k(q.x,q.y+1,q.z):0;if(f>0){any=1;hurt(q,dmg*f,'chest',dir(q.x,q.z),8*f,w,{blast:1});if(q.hp<=0)down=1;else if(w==='flare')ignite(q,w)}}
   if(any)flag(down?'down':'');
   Phys.blast(p.x,p.y,p.z,R,w==='rocket'?9:5);
-  const f=k(P.x,P.y+.9,P.z);if(f>0){const d=dir(P.x,P.z);P.kx+=d.x*14*f;P.kz+=d.z*14*f;Hero.hurt(dmg*f*.42)}
+  const f=k(P.x,P.y+.9,P.z);if(f>0){const d=dir(P.x,P.z);P.kx+=d.x*14*f;P.kz+=d.z*14*f;Hero.hurt(dmg*f*.42*(hook.own?.()??1))}
+  hook.blast?.({p,R,dmg,w,child})
  }
  /* ---- practice targets ---- */
  function target(i,x,y,z){
+  const runs=i===2,armed=i===1;
   const w={...whois({seed:911+i*37,plain:1,body:i%2?'f':'m'}),shirt:'#d9701a',pants:'#2b2e35',shoe:'#3a2a1c',acc:'#f2c21e',x:[],long:true,shorts:false,top:'beanie',h:1};
-  const m=kitPerson({...w,seed:911+i*37}),a=Math.atan2(P.x-x,P.z-z);m.position.set(x,y,z);m.rotation.y=a;m.name='Practice target';W.scene.add(m);
-  return {i,w,m,x,y,z,a,hp:60,up:true,jolt:0}
+  const m=runs?jogger(w):kitPerson({...w,seed:911+i*37}),a=Math.atan2(P.x-x,P.z-z);m.position.set(x,y,z);m.rotation.y=a;m.name='Practice target';W.scene.add(m);
+  const q={i,w,m,x,y,z,a,drill:true,head:1.8,armed,up:true};if(runs)course(q);revive(q);return q
  }
- function clear(){for(const q of marks.splice(0)){disposeTree(q.m);if(q.body&&Phys.a.includes(q.body))Phys.gone(q.body)}}
+ /* As an enemy of the player's own level: 62 health at level 1, 5% more each level. */
+ function revive(q){
+  q.level=Skills.me();q.hp=q.max=62*Skills.foe(q.level).hp;q.up=true;q.flat=false;q.jolt=q.duck=q.blind=0;q.burn=q.paid=null;q.m.visible=true;
+  if(q.armed&&!q.gun){const g=new GB();GUNM.pistol(g);q.gun=g.mesh(MAT.vc);q.gun.applyMatrix4(new T3.Matrix4().makeBasis(V3(-1,0,0),V3(0,0,1),V3(0,1,0)).setPosition(-.25,.8,.05));q.m.add(q.gun)}
+ }
+ /* The third stand-in jogs from side to side, with the crowd's own legs. */
+ function jogger(w){
+  const g=fuse(personParts(w,false),{limb:1,shared:false}),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3+1]=1.25;a[i*3+2]=1}
+  g.setAttribute('aPh',new T3.BufferAttribute(a,3));const m=new T3.Mesh(g,MAT.walk??=walkMat());m.castShadow=m.receiveShadow=true;return m
+ }
+ function course(q){
+  const c=Math.cos(q.a),s=-Math.sin(q.a),reach=k=>{let l=0;for(let u=.4;u<=3.2;u+=.4){const n={x:q.x+c*u*k,z:q.z+s*u*k,y:q.y+.5},x=n.x,z=n.z;collide(n,.45);const f=Rebuild.footing(x,z,q.y+.6,2);if(Math.hypot(n.x-x,n.z-z)>.01||!f||Math.abs(f.y-q.y)>.3)break;l=u}return l};
+  q.run={x:q.x,z:q.z,c,s,lo:-reach(-1),hi:reach(1),u:0,k:1};if(q.run.hi-q.run.lo<1)q.run=null
+ }
+ function jog(q,dt){
+  const r=q.run,go=!!r&&!(q.duck>0||q.blind>0||q.jolt>.4);
+  // Legs stop when they do.
+  if(q.i===2&&q.going!==go){q.going=go;const g=q.m.geometry.attributes.aPh;for(let i=1;i<g.array.length;i+=3)g.array[i]=go?1.25:0;g.needsUpdate=true}
+  if(!go)return;
+  r.u+=r.k*2.7*dt;if(r.u>r.hi){r.u=r.hi;r.k=-1}else if(r.u<r.lo){r.u=r.lo;r.k=1}
+  q.x=r.x+r.c*r.u;q.z=r.z+r.s*r.u;q.y=Rebuild.footing(q.x,q.z,q.y+.6,2)?.y??q.y;q.a=Math.atan2(r.c*r.k,r.s*r.k);q.m.position.x=q.x;q.m.position.z=q.z
+ }
+ /* Shot in the arm: whatever they held is on the ground. */
+ function disarm(q){
+  if(!q.gun)return false;const g=q.gun;q.gun=null;g.removeFromParent();g.position.set(0,0,0);g.rotation.set(0,0,0);g.scale.setScalar(1);
+  grounded(()=>Phys.piece(g,q.x,q.y+1,q.z,{vx:rnd(-1.5,1.5),vy:2.6,vz:rnd(-1.5,1.5),wx:rnd(-6,6),wy:rnd(-6,6),r:.1,h:.04,life:8}));return true
+ }
+ function clear(){for(const q of marks.splice(0)){disposeTree(q.m);if(q.sign)disposeTree(q.sign);if(q.body&&Phys.a.includes(q.body))Phys.gone(q.body)}}
  function targets(){
   if(marks.length){clear();said();return 0}
   if(Hero.riding()){UI.toast('Not on the train','Get off first, then set up targets.',2.4);return 0}
@@ -134,15 +192,39 @@ const Guns=(()=>{
    const o=V3(P.x,P.y+1.5,P.z),d=V3(x,f.y+1.2,z).sub(o),L=d.length();if(wall(o,d.normalize(),L)<L)continue;
    marks.push(target(marks.length,x,f.y,z));n=marks.length;break
   }
-  UI.toast(marks.length?'Practice targets':'No room for targets here',marks.length?'Tow Crew stand-ins. They get back up. J clears them.':'Try a wider street.',2.6);
+  UI.toast(marks.length?'Practice targets':'No room for targets here',marks.length?'Tow Crew stand-ins at your level: one stands, one holds a gun, one runs. J clears them.':'Try a wider street.',2.6);
   if(marks.length&&!equipped())equip(GUNS[last-1]||'pistol');said();return marks.length
  }
  function stand(dt){
   for(const q of marks){
-   if(!q.up){if((q.wait-=dt)<=0){if(q.body&&Phys.a.includes(q.body))Phys.gone(q.body);q.body=null;q.up=true;q.hp=60;q.jolt=0;q.m.visible=true;FX8.emit(10,V3(q.x,q.y+.9,q.z),{k:1,c:'#d8d2c8',sp:1,life:.8,s:.5,g:-.3})}continue}
-   q.jolt=Math.max(0,q.jolt-dt*5);q.m.rotation.x=-.16*q.jolt;q.m.position.y=q.y+Math.sin(U.time.value*1.8+q.i)*.004;
+   if(q.burn)burning(q,dt);
+   for(const k of['duck','blind','seen'])q[k]=Math.max(0,(q[k]||0)-dt);sign(q);
+   if(!q.up){
+    if((q.wait-=dt)<=0){
+     // Somebody knocked down gets up where they landed.
+     if(q.flat&&q.body?.P&&!q.run){const b=q.body.P[0],n={x:b.x,z:b.z,y:q.y+.5};collide(n,.35);const f=Rebuild.footing(n.x,n.z,q.y+1,2);if(f&&Math.abs(f.y-q.y)<1.2){q.x=n.x;q.z=n.z;q.y=f.y;q.m.position.set(q.x,q.y,q.z)}}
+     if(q.body&&Phys.a.includes(q.body))Phys.gone(q.body);q.body=null;
+     if(q.flat){q.flat=false;q.up=true;q.jolt=0;q.m.visible=true}
+     else{revive(q);FX8.emit(10,V3(q.x,q.y+.9,q.z),{k:1,c:'#d8d2c8',sp:1,life:.8,s:.5,g:-.3})}
+    }
+    continue
+   }
+   q.jolt=Math.max(0,q.jolt-dt*5);jog(q,dt);
+   q.m.scale.y=damp(q.m.scale.y,q.duck>0?.72:1,14,dt);q.m.rotation.set(-.16*q.jolt+(q.duck>0?.3:0),q.a,q.blind>0?Math.sin(U.time.value*5+q.i)*.16:0);q.m.position.y=q.y+Math.sin(U.time.value*1.8+q.i)*.004;
    if(Math.hypot(q.x-P.x,q.z-P.z)>150){clear();said();break}
   }
+ }
+ function burning(q,dt){
+  const b=q.burn,y=q.flat&&q.body?.P?q.body.P[0]:null;b.t-=dt;b.tick-=dt;
+  FX8.emit(1,V3((y?.x??q.x)+rnd(-.2,.2),(y?.y??q.y+rnd(.5,1.5)),(y?.z??q.z)+rnd(-.2,.2)),{c:Math.random()<.4?'#ffdf63':'#ff5722',sp:.6,life:.4,s:.16,g:-3});
+  if(b.tick<=0){b.tick+=.5;hurt(q,4,'chest',V3(0,.1,0),1,b.w,{burn:1});if(q.burn)hook.burning?.(q)}
+  if(q.burn&&q.burn.t<=0)q.burn=null
+ }
+ /* A mark over somebody's head that shows through walls while q.seen lasts. */
+ function sign(q){
+  if(!(q.seen>0&&q.hp>0)){if(q.sign)q.sign.visible=false;return}
+  if(!q.sign){q.sign=new T3.Mesh(new T3.OctahedronGeometry(.13),new T3.MeshBasicMaterial({color:'#ff6a3a',depthTest:false,transparent:true}));q.sign.renderOrder=50;W.scene.add(q.sign)}
+  q.sign.visible=true;q.sign.position.set(q.x,q.y+2.15,q.z);q.sign.rotation.y+=.05;q.sign.scale.setScalar(Math.max(1,Math.hypot(q.x-P.x,q.z-P.z)/14))
  }
  /* ---- the gun in your hands ---- */
  function equip(w){
@@ -170,6 +252,7 @@ const Guns=(()=>{
  function update(dt,foot){
   if(!ready)return;
   grounded(()=>{Phys.tick(dt);Impact.tick(dt)});
+  clock+=dt;for(let i=soon.length;i--;)if((soon[i].t-=dt)<=0)soon.splice(i,1)[0].f();
   for(const r of flying)fly(r,dt);for(let i=flying.length;i--;)if(flying[i].dead)flying.splice(i,1);
   const r=Boom.r;Boom.r=[];boom(dt);Boom.r=r;stand(dt);
   const w=equipped(),on=!!w&&foot&&!busy();
@@ -182,8 +265,14 @@ const Guns=(()=>{
   const cam=W.cam,dir0=V3(0,0,-1).applyEuler(cam.rotation),s=Math.sin(P.yaw),c=Math.cos(P.yaw),o=V3(P.x,P.y+(Hero.first?CityScale.eye-.1:1.42),P.z);if(!Hero.first){o.x+=c*.2;o.z-=s*.2}
   const from=Hero.first?cam.position.clone():at(cam.position,dir0,Hero.back+.4);let d=null;
   const dir=()=>{if(!d)d=at(from,dir0,Math.max(2.5,trace(from,dir0,GUN[w].r).t)).sub(o).normalize();return d.clone()};
-  const shots=Game.save.mag[w];Arms.use(Game,w,on,hit,left&&on,1,dir,()=>o.clone(),dt);hit=false;
-  if(Game.save.mag[w]<shots)tell('shot',{gun:w,kind:kind(w)});
+  const mag=Game.save.mag;
+  const pull=(click,held)=>{
+   const ready=mag[w]>0&&Game.cd<=0;shot={gun:w,hits:new Set()};Arms.use(Game,w,on,click,held,1,dir,()=>o.clone(),dt);
+   const went=ready&&Game.cd>0; // a perk may have filled the magazine again
+   if(went){fired=clock;tell('shot',{gun:w,kind:kind(w)});hook.after?.(w,shot)}shot=null;return went
+  };
+  hook.before?.(w,{click:hit,held:left&&on,on,dt});
+  if(pull(hit,left&&on)&&mag[w]>0&&hook.again?.(w)){Game.cd=0;pull(true,false)}hit=false
  }
  /* The explosion pictures from sandbox.js, without its cars and police. */
  function boom(dt){
@@ -201,7 +290,7 @@ const Guns=(()=>{
   $('guns').classList.toggle('out',!!w&&!Rebuild.flight&&Rebuild.mode()==='on foot');
   Game.hand.visible=!!w&&Hero.first;for(const k in Game.hands)Game.hands[k].visible=k===w;
   if(w&&Hero.first){
-   Arms.hold(Game.hand,w,dt);
+   Arms.hold(Game.hand,w,dt*(Hero.quick||1));
    // Raise or lower the gun until the crosshair rests on its sights.
    const H=Game.hand,a=Arms.ax,y=sight(w);if(y&&!Arms.sc)H.position.y+=a*a*(-y*H.scale.y-.003-H.position.y)*(Arms.rl>0?0:1)
   }
@@ -231,14 +320,16 @@ const Guns=(()=>{
    if(e.code==='KeyH')holster();if(e.code==='KeyJ')targets()
   });
   // Picking on the wheel changes the gun without going through equip.
-  const f=UI.weapons;UI.weapons=function(){f.apply(this,arguments);const w=equipped();if(w!==held){held=w;if(Game.wpn)last=Game.wpn;save();said()}};
+  const f=UI.weapons;UI.weapons=function(){f.apply(this,arguments);const w=equipped();if(w!==held){held=w;if(Game.wpn)last=Game.wpn;hook.drawn?.(w);save();said()}};
   const b=document.createElement('button');b.textContent='Targets · J';b.onclick=()=>{b.blur();targets()};document.querySelector('#navigator section')?.append(b);controls()
  }
- const hint=()=>!ready?'':equipped()?' · Click shoot · Right click aim · R reload · Z or scroll changes gun · H puts it away · B report':' · Z guns';
- /* what: 'damage', 'reload', 'spread', 'recoil', 'magazine'; k multiplies the original number. */
- const FIELD={damage:'d',reload:'rl',spread:'sp',recoil:'kick',magazine:'mag',rate:'rate'},bonuses={};
+ const hint=()=>(!ready?'':equipped()?' · Click shoot · Right click aim · R reload · Z or scroll changes gun · H puts it away · B report':' · Z guns')+(ready?' · K skills':'');
+ /* what: a name in FIELD; k multiplies the original number; only: a kind of gun, ['ak47'] for one gun, or all. */
+ const FIELD={damage:'d',reload:'rl',spread:'sp',recoil:'kick',magazine:'mag',rate:'rate',range:'r',reserve:'cap'},bonuses={};
  function bonus(what,k,only='all'){
-  (bonuses[what]??={})[only]=k;for(const w of GUNS){const f=FIELD[what];let v=BASE[w][f]*(bonuses[what].all||1)*(bonuses[what][kind(w)]||1);GUN[w][f]=what==='magazine'?Math.round(v):v}
+  (bonuses[what]??={})[Array.isArray(only)?'only '+only[0]:only]=k;for(const w of GUNS){const f=FIELD[what];let v=BASE[w][f]*(bonuses[what].all||1)*(bonuses[what][kind(w)]||1)*(bonuses[what]['only '+w]||1);GUN[w][f]=what==='magazine'||what==='reserve'?Math.round(v):v;if(what==='magazine'&&Game.save.mag?.[w]>GUN[w].mag)Game.save.mag[w]=GUN[w].mag}
  }
- return {init,start,update,show,hint,brace,carry,equip,give,holster,targets,clear,trace,bonus,kind,marks,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
+ /* Shooting or loading brings a sprint down to a walk. Perks lift that (hook.sprints). */
+ const steady=()=>{const w=equipped();return !!w&&(clock-fired<.45||Arms.rl>0&&Arms.rw===w)&&!hook.sprints?.(w,Arms.rl>0&&Arms.rw===w)};
+ return {hook,BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,holster,targets,clear,trace,bonus,kind,marks,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
 })();

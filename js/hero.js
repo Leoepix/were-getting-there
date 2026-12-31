@@ -82,6 +82,7 @@ const Hero=(()=>{
  }
  function walk(dt,f,r,run){
   if(down)f=r=0;
+  if(run&&Guns.steady())run=0;
   const l=Math.max(1,Math.hypot(f,r)),on=riding(),wait=inside(),base=stat(on?'car':wait?'platform':'walk'),sp=base*(run?stat('sprint'):1);
   const s=Math.sin(P.yaw),c=Math.cos(P.yaw),vx=(c*r-s*f)/l*sp,vz=(-s*r-c*f)/l*sp;
   const ground=lift<=perch+.03&&vy<=0,h=BunnyHop.update(hop,P,{dt,grounded:ground,eligible:!wait&&dash<=0&&!down,tap:tap&&!down,vx,vz,speed:sp});tap=false;
@@ -101,7 +102,7 @@ const Hero=(()=>{
   if(v>.6&&lift<=perch+.01){P.bob+=dt*v*2.1;const n=Math.floor(P.bob/Math.PI);if(n!==P.sn){P.sn=n;Snd.play('step')}}
   // Food will do the healing once it is back. Until then rest does.
   if((calm+=dt)>6&&!down&&Game.save.hp<stat('health')){Game.save.hp=Math.min(stat('health'),Game.save.hp+5*dt);UI.health(Game.save.hp,stat('health'))}
-  fov=damp(fov,Game.ads||72+(run&&v>2?3:0),Game.ads?18:12,dt);flash=Math.max(0,flash-dt*1.6);$('flash').style.opacity=flash*.55
+  fov=damp(fov,Game.ads||72+(run&&v>2?3:0),Game.ads?18*(Hero.quick||1):12,dt);flash=Math.max(0,flash-dt*1.6);$('flash').style.opacity=flash*.55
  }
  function dodge(f,r){
   if(dashCd>0||down)return;if(!f&&!r)f=-1;
@@ -109,6 +110,7 @@ const Hero=(()=>{
   dashDir=[(c*r-s*f)*v,(-s*r-c*f)*v];dash=.22;dashCd=stat('dashEvery');Snd.play('swish');tell('dash')
  }
  function hurt(n){
+  n*=bonus.hurt||1; // perks: less than 1 is tougher
   if(down)return;Game.save.hp=Math.max(0,Game.save.hp-n);calm=0;flash=1;Snd.play('hurt');UI.health(Game.save.hp,stat('health'));tell('hurt',n);
   if(Game.save.hp>0)return;
   down=true;Snd.play('lose');tell('ko');
