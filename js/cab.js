@@ -1,5 +1,7 @@
 /* cab.js — the operator's seat: driving any train, trolley or bus you are riding, and SEPTA buses you can take out on the road */
 'use strict';
+/* what the display multiplies speeds and distances by */
+const MPH9 = CityScale.metric ? CityScale.mph : 2.9, M9 = 1 / CityScale.units;
 const Cab = {
   on: 0, best: 0,
   /* where the operator sits, in the car's own space (+x is right, −z is forward) */
@@ -29,8 +31,8 @@ const Cab = {
     Game.earn(pay, e < 1.2 ? (this.str > 1 ? `Perfect stop ×${this.str}` : 'Perfect stop, right on the mark') : e < 3 ? 'Good stop' : 'Close enough. Doors open'); return true;
   },
   hud() {
-    const T = Game.T, V = Game.veh; let t = ''; if (this.on && T) { const mph = Math.round(T.v * 2.9), n = T.next; if (T.state === 'run' && n) { const d = ((n.curb ? Hail.dock(n,T.dir) : n.s) - T.s) * T.dir, safe = Math.sqrt(Math.max(0, 2 * 3.1 * (T.line.brk || 3) / 3 * d)), w = d < 0 ? 'Past the mark: stop now' : T.v > safe * 1.12 ? 'Too fast: brake!' : T.v > safe * .86 ? 'Brake' : this.p > 0 ? 'Power' : T.v < .5 && d > 5.5 ? 'W to pull out' : 'Coasting'; t = `<b>${mph}</b><i>mph</i><span><em>${esc(n.name)}</em>${d < 0 ? '−' : ''}${Math.abs(d * 3.3) < 100 ? Math.abs(d * 3.3).toFixed(0) : Math.round(Math.abs(d * 3.3) / 10) * 10} m</span><u class="${w[0] === 'T' || w[0] === 'P' && d < 0 ? 'bad' : w === 'Brake' ? 'mid' : ''}">${w}</u>`; } else t = `<b>0</b><i>mph</i><span><em>${esc((T.at || {}).name || '')}</em>${T.state === 'closing' ? 'doors closing' : 'doors open'}</span><u>Hold on</u>`; }
-    else if (V && V.type === 'bus') { const r = V.run, n = r && r.st, d = n ? Math.hypot(r.x - Game.P.x, r.z - Game.P.z) * 3.3 : 0; t = `<b>${Math.round(Math.abs(V.v) * 2.9)}</b><i>mph</i><span><em>${n ? esc(n.name) : 'Off route'}</em>${n ? Math.round(d / 10) * 10 + ' m' : ''}</span><u class="${V.dw > 0 ? 'mid' : ''}">${V.dw > 0 ? 'Loading' : V.T.riders.length + ' aboard'}</u>`; }
+    const T = Game.T, V = Game.veh; let t = ''; if (this.on && T) { const mph = Math.round(T.v * MPH9), n = T.next; if (T.state === 'run' && n) { const d = ((n.curb ? Hail.dock(n,T.dir) : n.s) - T.s) * T.dir, safe = Math.sqrt(Math.max(0, 2 * 3.1 * (T.line.brk || 3) / 3 * d)), w = d < 0 ? 'Past the mark: stop now' : T.v > safe * 1.12 ? 'Too fast: brake!' : T.v > safe * .86 ? 'Brake' : this.p > 0 ? 'Power' : T.v < .5 && d > 5.5 ? 'W to pull out' : 'Coasting'; t = `<b>${mph}</b><i>mph</i><span><em>${esc(n.name)}</em>${d < 0 ? '−' : ''}${Math.abs(d * M9) < 100 ? Math.abs(d * M9).toFixed(0) : Math.round(Math.abs(d * M9) / 10) * 10} m</span><u class="${w[0] === 'T' || w[0] === 'P' && d < 0 ? 'bad' : w === 'Brake' ? 'mid' : ''}">${w}</u>`; } else t = `<b>0</b><i>mph</i><span><em>${esc((T.at || {}).name || '')}</em>${T.state === 'closing' ? 'doors closing' : 'doors open'}</span><u>Hold on</u>`; }
+    else if (V && V.type === 'bus') { const r = V.run, n = r && r.st, d = n ? Math.hypot(r.x - Game.P.x, r.z - Game.P.z) * M9 : 0; t = `<b>${Math.round(Math.abs(V.v) * MPH9)}</b><i>mph</i><span><em>${n ? esc(n.name) : 'Off route'}</em>${n ? Math.round(d / 10) * 10 + ' m' : ''}</span><u class="${V.dw > 0 ? 'mid' : ''}">${V.dw > 0 ? 'Loading' : V.T.riders.length + ' aboard'}</u>`; }
     if (t !== UI._cab) { UI._cab = t; const e = $('cab'); e.innerHTML = t; e.style.display = t ? 'flex' : 'none'; } if (UI._cabOn !== !!t) { UI._cabOn = !!t; document.body.classList.toggle('cab', !!t); }
   }
 };
