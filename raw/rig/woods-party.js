@@ -1,0 +1,34 @@
+/* The Woods Party from the first talk to the last card, on foot, with every prompt within reach when it is used.
+   Fresh disposable profile, page loaded by drv.js (it brings t2.js). Returns a list of what failed, or "ok". */
+const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, G = Game, Y = WoodsParty, wait = ms => new Promise(r => setTimeout(r, ms));
+TT.start(); G.save.hp = 100; const hp0 = G.maxHp();
+const prompts = () => { const a = []; const add = (x, z, r, t, f) => { if (Math.hypot(G.P.x - x, G.P.z - z) < r) a.push({ t, f, d: Math.hypot(G.P.x - x, G.P.z - z) }); }; for (const f of INTER) try { f(add, { push() {} }, G.mode, G.P); } catch (e) { bad.push('INTER ' + e.message); } return a.sort((p, q) => p.d - q.d); };
+const press = re => { const p = prompts().find(q => re.test(q.t)); ok(p, 'no prompt ' + re + ' at ' + [G.P.x | 0, G.P.z | 0] + ', have ' + prompts().map(q => q.t) + ' ' + JSON.stringify({ mode: G.mode, fight: !!Combat.on, car: !!G.veh, ui: UI.open, miss: Miss.on && Miss.on.txt, f: Y.fol.map(f => f.F.id + f.s + Math.round(gap10(f, G.P))) })); if (p) p.f(); return !!p; };
+/* walk, sliding round trees, through what stands in the way after two seconds */
+/* most ticks run only the mission, a whole game tick is slow without a graphics card */
+const walk = (x, z, near = 1.2, v = Y.fol.some(f => f.s === 'go') ? 4.6 : 14) => { let last = 1e9, st = 0, ghost = 0; for (let i = 0; i < 9000; i++) { const P = G.P, d = Math.hypot(x - P.x, z - P.z); if (d < near) return true; const q = { x: P.x + (x - P.x) / d * v / 20, z: P.z + (z - P.z) / d * v / 20, y: P.y }; if (ghost <= 0) collide(q, .35); else ghost--; P.x = q.x; P.z = q.z; P.y = groundY(q.x, q.z, P.y); P.yaw = Math.atan2(P.x - x, P.z - z); if (d > last - .05) { if (++st > 40) { ghost = 160; st = 0; last = 1e9; } } else { st = 0; last = d; } if (i % 6) { Miss.update(.05); Y.t += .05; if (Miss.on && Y.fol.length === 0 && woods().st === 1) return true; } else G.step(.05); } return false; };
+/* read a conversation to the end, taking the answer that contains pick */
+const talk = async want => { for (let i = 0; i < 40 && Talk.on; i++) { const b = [...$('talk').querySelectorAll('button')], q = want.map(w => b.find(e => e.textContent.includes(w))).find(Boolean) || (b[0].dataset.i === 'n' ? b[0] : null); if (!q) { bad.push('no answer among ' + b.map(e => e.textContent)); Talk.end(1); return; } q.click(); await wait(0); } };
+const t0 = performance.now(), log = [], mark = t => log.push(t + ' ' + ((performance.now() - t0) / 1000).toFixed(1)); window.WPLOG = log;
+const T = Y.trail; TT.at(T.x + Math.sin(T.ry) * .6, T.z + Math.cos(T.ry) * .6, T.ry, .6);
+press(/Talk to Dox/); await talk(['round them up']); ok(woods().st === 1 && Miss.on, 'round-up did not start'); ok(Y.fol.length === 7, 'friends ' + Y.fol.length);
+const where = Y.fol.map(f => `${f.F.id} ${Math.round(f.x)},${Math.round(f.z)} ${(q => q && q.d < q.r.w ? 'ON ROAD' : '')(roadAt(f.x, f.z, 12))}`); let off = 0, jumps = 0; /* jumps: a house in the way that the straight-line walker can't get round */
+const bring = () => { for (let k = 0; k < 12; k++) { const o = Y.fol.find(f => f.s === 'off'); if (!o) return; off++; ok(!solidAt(o.x, o.z, .2), o.F.id + ' stopped inside something'); if (!walk(o.x, o.z, 2)) { G.P.x = o.x; G.P.z = o.z; jumps++; } if (o.s === 'off') { press(/Bring back/); if (o.s === 'off') return; } } };
+/* a wrong answer first */
+{ const f = Y.fol[0]; walk(f.x, f.z, 2.4); press(/Talk to/); await talk([f.F.no[0][0]]); ok(f.s === 'wait', 'a wrong answer moved them'); }
+for (const id of ['jameo', 'isaac', 'luca', 'theo', 'james', 'lyle', 'bryce']) { const f = Y.fol.find(q => q.F.id === id); bring(); ok(walk(f.x, f.z, 2.4), 'could not reach ' + id); mark(id); press(/Talk to/); await talk([f.F.yes[0]]); ok(f.s === 'go', id + ' did not follow'); if (id === 'luca' || id === 'james' || id === 'bryce') { for (let k = 0; k < 20 && woods().st === 1 && Y.fol.some(q => q.s !== 'wait'); k++) { bring(); const p = Y.path[4]; if (gap10(G.P, Y.C) > 40) walk(p.x, p.z, 3); bring(); walk(Y.C.x, Y.C.z, 2); for (let i = 0; i < 200 && Y.fol.some(q => q.s === 'go'); i++) { G.step(.05); if (Y.fol.some(q => q.s === 'off')) break; } } } }
+ok(woods().got === 127, 'got ' + woods().got.toString(2)); ok(woods().st === 2, 'setup did not follow, step ' + woods().st); await talk([]); ok(Miss.on && Y.logs, 'setup did not start');
+/* leaving in the middle keeps what is done */
+const at = q => { const p = Y.w(q); return walk(p.x, p.z, .9); };
+const carry = i => { at([Y.GEAR[0] + 1, Y.GEAR[1]]); press(/speaker/); ok(Y.hold, 'nothing in hand'); at([Y.SPK[i][0], Y.SPK[i][1] - 1.2]); press(/Set the speaker/); };
+carry(0); Miss.end(); ok(woods().up.sp === 1 && !Miss.on, 'break'); at([0, 6]); press(/Talk to (Dox|Leo)/); await talk(['set it up']); carry(1);
+for (const q of Y.POLES) { at([q[0] * .9, q[1] * .9]); press(/light pole/); } at([Y.FOOD[0] + 1.4, Y.FOOD[1] + .6]); press(/food/);
+for (let i = 0; i < 4; i++) { const p = Y.log(i); walk(p.x, p.z, 1.6); press(/firewood/); } at([Y.FIRE[0] - 1.3, Y.FIRE[1]]); press(/fire/); at([Y.GEN[0] - .2, Y.GEN[1] + 1.2]); for (let i = 0; i < 3; i++) press(/generator/);
+ok(woods().st === 3 && !Miss.on, 'not ready: ' + JSON.stringify(woods()));
+/* the sets: started for real, then given a score */
+const play = async (id, sc) => { for (let i = 0; i < 40 && !$('mgo'); i++) await wait(50); ok($('mgo') && Mini.id === id, id + ' did not open'); $('mgo').click(); Mini.count = 0; for (let i = 0; i < 40; i++) G.step(.05); ok(Mini.S.n.length > 60, id + ' notes ' + Mini.S.n.length); Mini.S.score = sc; Mini.finish(); $('mok') ? $('mok').click() : bad.push('no collect'); await wait(0); };
+const press2 = async w => { at([0, 6]); press(/Talk to Dox/); await talk(w); }; await press2(['Start the party']); ok(Y.night, 'not dark'); await play('woodsdox', 81); ok(woods().st === 4 && Y.live, 'no second half');
+await talk(['What noise?', 'bass down', 'Go on, Leo'].slice(1)); await play('woodsleo', 95); ok(woods().st === 9, 'not finished'); ok(G.save.items.woodsband && G.maxHp() === hp0 + 15, 'no wristband'); ok(/Woods Party/.test($('card').textContent), 'no last card'); if ($('fk')) $('fk').click();
+for (let i = 0; i < 40; i++) G.step(.05); ok(Y.fx && Y.fx.b.length, 'nobody is dancing'); W.day = .5; G.step(.05); ok(!Y.fx && !Cast.get('w-theo'), 'still going at noon'); W.day = .85; G.step(.05); ok(Cast.get('w-theo') && Cast.get('w-pat'), 'not back at night');
+G.store(); const sv = JSON.parse(localStorage.getItem('wgt') || '{}'); ok(sv.woods && sv.woods.st === 9, 'not saved'); { const o = G.save.woods; delete G.save.woods; ok(woods().st === 0 && woods().up.sp === 0, 'old save'); G.save.woods = o; } ok(Leads.list().some(q => q.n === 'The Woods Party'), 'no lead');
+return (bad.length ? 'FAILED\n' + bad.join('\n') : 'ok') + '\n' + log.join(', ') + '\nbrought back ' + off + ', jumps ' + jumps + '\n' + where.join('\n');

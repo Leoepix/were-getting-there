@@ -245,7 +245,7 @@ const Knife = {
     if (e.phase === 'held' || p.rag) { e.m.visible = false; return; }
     /* the same joints as in kit.js: shoulder, elbow, and .31 on to the palm */
     const u = e.face ? this.reach(e) : 0, s = Math.sin(p.a), c = Math.cos(p.a), k = p.sc || 1, A = .2 + .8 * u, B = A + 1.35 - 1.05 * u, h = JOINT.sh - JOINT.el, l = !e.face && running(gait(p.gv || 0)) ? LEAN : 0,
-      f0 = h * Math.sin(A) + .31 * Math.sin(B), y0 = JOINT.sh - JOINT.hip - h * Math.cos(A) - .31 * Math.cos(B), f = (y0 * Math.sin(l) + f0 * Math.cos(l)) * k, r = -.2 * k;
+      f0 = h * Math.sin(A) + .31 * Math.sin(B), y0 = JOINT.sh - JOINT.hip - h * Math.cos(A) - .31 * Math.cos(B), f = (y0 * Math.sin(l) + f0 * Math.cos(l)) * k, r = -(.2 + (p.wide || 0)) * k;
     e.m.visible = p.f > .3; e.m.position.set(p.x + s * f + c * r, p.y + .04 + (JOINT.hip + y0 * Math.cos(l) - f0 * Math.sin(l)) * k, p.z + c * f - s * r); e.m.rotation.set(-.1, p.a, 0, 'YXZ');
   },
   clear(e) { if (!e) { for (const q of [...this.L]) this.clear(q); return; } this.release(e); this.L = this.L.filter(q => q !== e); const p = e.a; if (p.spawnId === e.id && p.act) { p.act = null; p.armed = null; p.run = 0; if (p.r) p.out = 1; } disposeTree(e.m); },

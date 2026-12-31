@@ -6,6 +6,7 @@
     curl --data-binary @ui-dev.pw localhost:9000/pw   # the same with the Playwright page as `p` (real keys and mouse)
 Use a fresh disposable browser profile for each check. The save test writes to the game's local storage. Run `./j -f hud-perf.js` for the HUD and minimap. Load `./j -f ../t2.js` after each reload before running any of the following.
 
+- `curl --data-binary @climb.js localhost:9000/pw` plays the climbing wall with real keys and clicks: start, fall, pause, restart, bell, time out.
 - `./j -f gameplay-check.js` checks saves, rail lookups, resize and switching between 2D and 3D play.
 - `./j -f gameplay-perf.js` times 600 simulation steps per location after warmup. With a virtual clock, use wall times between the console markers. The benchmark excludes drawing.
 - `./j -f pulse-arcade.js` checks mode selection, controls, pause, restart, records and returning to the arcade.
