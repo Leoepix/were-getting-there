@@ -1,6 +1,6 @@
 /* gun-sounds.js: recordings for the guns that had none of their own. The AK and
    the rocket launcher keep theirs (audio.js). The files are audio/sfx/gun-*.wav:
-   the Barrett, revolver, Thompson, MP5 and pump shotgun are cut by raw/sound/supplied.py from
+   the Barrett, revolver, Thompson, MP5, crossbow and pump shotgun are cut by raw/sound/supplied.py from
    recordings Maddox supplied, the rest by raw/sound/guns.py from public domain
    ones; SOURCES.md says which real gun each one is. A gun's files are fetched when it is first held, and
    until they are there the built-in sounds play. */

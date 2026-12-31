@@ -8,7 +8,7 @@ import subprocess, sys, wave, pathlib
 import numpy as np
 R = 44100
 OUT = pathlib.Path(__file__).parents[2] / 'audio/sfx'
-# All of them also hold silenced shots, which no gun in the game uses.
+# The guns' also hold silenced shots, which no gun in the game uses.
 CUTS = {
     'L96': {
         'barrett-1': [(4.25, 5.75, 0, 1)], 'barrett-2': [(12.0, 13.5, 0, 1)],
@@ -33,6 +33,12 @@ CUTS = {
         'rack-mp5': [(1.92, 2.32, 0, 1), (2.5, 2.58, .45, 1)],
         # Handle back, magazine out, magazine in, handle forward.
         'reload-mp5': [(26.34, 26.6, 0, 1), (27.02, 27.3, .36, 1), (28.54, 28.75, .9, 1), (29.2, 29.4, 1.3, 1)],
+    },
+    'Crossbow': {
+        'bow-1': [(5.75, 6.45, 0, 1)], 'bow-2': [(13.8, 14.4, 0, 1)],
+        'rack-bow': [(2.12, 2.6, 0, 2), (11.09, 11.22, .44, 1)],
+        # The string is wound back, then the bolt clicks in.
+        'reload-bow': [(8.34, 8.6, 0, 1), (9.4, 10.18, .24, 1), (10.96, 11.22, 1.03, 1)],
     },
     'Pump': {
         # The pump is part of the shot.
