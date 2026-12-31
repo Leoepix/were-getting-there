@@ -33,7 +33,7 @@ The rebuild makes the city again at true 1:1, where one unit is one real meter. 
 
 > "we're making the 1;1 build remember from the ground up, where we'll paste the game on top"
 
-What you play today is a map you can walk, fly over and ride trains in. Quests, driving, traffic, pedestrians and saves are switched off.
+What you play today is a map you can walk, fly over and ride trains in, with the original game's player and movement (docs/player.md). Quests, driving, traffic, pedestrians and saves are switched off.
 
 ## How the owner wants it done
 
@@ -192,6 +192,8 @@ Detail follows where people walk: full models at landmarks, rich detail along Fo
 | Key | Action |
 | --- | --- |
 | WASD, Shift, mouse | Walk, sprint, look. Click to capture the mouse, Esc to free it |
+| Space, X | Jump, dodge |
+| V | First or third person |
 | F | Freecam on or off. E and Q go up and down |
 | G | City map: scroll to zoom, drag to move, click a street or station to go there |
 | M | Aerial view |
@@ -214,6 +216,7 @@ Detail follows where people walk: full models at landmarks, rich detail along Fo
 | `node raw/rig/rails.cjs` | Every platform can be walked to the street. `PART=0/3` splits it up |
 | `node raw/rig/railclip.cjs` | Nothing stands in a train's way. `PART=0/4` splits it up |
 | `node raw/rig/metro.cjs` | The El |
+| `node raw/rig/player.cjs` | Running, jumping and dodging against walls, falls, health |
 | `node raw/rig/parks.cjs`, `buildings.cjs`, `freecam.cjs`, `citymap.cjs`, `report.cjs` | One feature each |
 
 Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East, `regions.cjs` times out in cloud browsers, and `districts.cjs` fails at the map overlay, probably because the map page was replaced.
@@ -235,6 +238,7 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | Buildings | `docs/buildings.md` | `js/model-stream.js`, `js/block-types.js`, `js/home-types.js`, `js/landmarks-real.js` |
 | Trains, trolleys, stations | `docs/rail.md` | `js/rails.js`, `js/stations.js`, `js/trains.js` |
 | The El | `docs/metro.md` | `js/metro.js` |
+| The player, movement, health | `docs/player.md` | `js/hero.js`, `js/player.js` |
 | Parks | `docs/parks.md` | `js/parks.js`, `js/wild.js` |
 | Street details | `docs/street-details.md` | `js/street-details.js` |
 | PHL airport | `docs/airport.md` | `js/airport.js`, `map/airport/` |

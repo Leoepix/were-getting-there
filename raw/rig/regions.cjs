@@ -54,7 +54,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.locator('#map-zoom').getByText('All').click();await p.waitForTimeout(400);await snap('regions');
  await p.keyboard.press('Escape');
  await p.keyboard.press('f');
- await p.waitForFunction(()=>Rebuild.mode()==='on foot'&&Math.abs(Game.P.z-W.cam.position.z)<.1);
+ await p.waitForFunction(()=>Rebuild.mode()==='on foot'&&Math.abs(Game.P.z-W.cam.position.z)<4);
  console.log('map controls passed');
  }finally{await b.close()}
 })()

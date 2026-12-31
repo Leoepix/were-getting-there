@@ -218,7 +218,7 @@ const Rebuild=(()=>{
   flyButton.setAttribute('aria-pressed',String(!!flight));
   runButton.setAttribute('aria-pressed',String(sprint));
   const look=mouse.locked()?'Mouse looks · Esc frees the cursor':mouse.refused>2?'Drag to look':'Click the city to look with the mouse';
-  hint.textContent=(flight?'WASD fly · E up · Q down · Shift boost · F land here':'WASD walk · Shift sprint · M aerial view')+' · '+look
+  hint.textContent=(flight?'WASD fly · E up · Q down · Shift boost · F land here':'WASD walk · Shift sprint · Space jump · X dodge · V '+(Game.save.chase?'first':'third')+' person · M aerial view')+' · '+look
  }
  /* The mouse looks around by itself once the browser hands it over, which it
     only does on a click or key press. Esc gives the cursor back, and it then
@@ -297,18 +297,18 @@ const Rebuild=(()=>{
  }
  // The highest thing to stand on at or below y: street, bridge, ramp or El
  // platform. From under everything it is the nearest one above.
- function footing(x,z,y){
+ function footing(x,z,y,deep=12){
   if(!Survey.at(x,z))return null;
   const wet=inRiver(x,z),low=sample(x,z,1);let top=wet?null:sample(x,z);
   if(top!==null&&Survey.at(x,z).banks)top=quay(x,z,top);
   const ground=top??low??0,reach=y+.5,q=Metro.locate(x,z);
   const options=[[top,0],[low,1]].filter(([h])=>h!==null).map(([h,level])=>({x,y:h,z,level}));
-  for(let h=Math.min(reach,ground+70);h>Math.min(reach,ground)-12;h-=.4){
+  for(let h=Math.min(reach,ground+70);h>Math.min(reach,ground)-deep;h-=.4){
    const metro=q&&Metro.floor(q.s,q.v,h);
    if(metro?.r&&metro.f<=reach&&Metro.roomy(q.s,q.v,metro.f)){options.push({x,y:metro.f,z,level:0,metro:true});break}
    const rail=[[0,0],[.24,0],[-.24,0],[0,.24],[0,-.24]].map(([a,b])=>Stations.floor(x+a,z+b,h));
    if(rail.every(Boolean)&&rail[0].y<=reach){options.push({x,y:rail[0].y,z,level:0,station:rail[0].st});break}
-   const deck=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null);
+   const deck=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof Parks!=='undefined'?Parks.floor(x,z,h):null)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null);
    if(deck!=null&&deck<=reach){options.push({x,y:deck,z,level:0});break}
   }
   const below=options.filter(o=>o.y<=reach);
@@ -325,6 +325,10 @@ const Rebuild=(()=>{
    }
   }
   return null
+ }
+ /* The player now stands on this footing: tell whoever owns it. */
+ function settle(spot){
+  level=spot.level;if(spot.metro)Metro.move(.001,0);if(spot.station)Stations.on=spot.station
  }
  async function toggleFlight(){
   if(loading)return;
@@ -347,9 +351,7 @@ const Rebuild=(()=>{
      }
      if(!spot){await Geography.near(P.x,P.z);if(current!==journey)return}
      else{
-      Metro.reset();Stations.reset();Trains.reset();Object.assign(P,{x:spot.x,y:spot.y,z:spot.z,yaw,pitch,vy:0});level=spot.level;
-      if(spot.metro)Metro.move(.001,0);
-      if(spot.station)Stations.on=spot.station;
+      Metro.reset();Stations.reset();Trains.reset();Object.assign(P,{x:spot.x,y:spot.y,z:spot.z,yaw,pitch,vy:0});settle(spot);
       if(street)home=street[0]
      }
     }
@@ -368,7 +370,7 @@ const Rebuild=(()=>{
   const [name,x,z,l,yaw]=place;
   await Geography.near(x,z);if(current!==journey)return;
   const ground=sample(x,z,l),y=place[5]??(typeof Industry!=='undefined'&&!l?Industry.floor(x,z):null)??ground;if(y===null)throw Error('Start outside surface');
-  flight=null;controls();home=name;level=l;Metro.reset();Stations.reset();Trains.reset();Game.setSpace({parent:W.scene},[x,y,z],yaw,place[6]??-.055);stream(true);Game.mode='street'
+  flight=null;controls();home=name;level=l;Metro.reset();Stations.reset();Trains.reset();Game.setSpace({parent:W.scene,type:'street',fy:()=>Hero.floor},[x,y,z],yaw,place[6]??-.055);stream(true);Game.mode='street'
   }finally{if(current===journey)loading=false}
  }
  function move(dx,dz){
@@ -393,7 +395,7 @@ const Rebuild=(()=>{
   P.x=q.x;P.z=q.z;P.y=h;return true
  }
  function frame(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const dt=clamp((now-last)/1000,0,.05);last=now;
   const on=k=>Number(keys.has(k)),f=on('KeyW')-on('KeyS'),r=on('KeyD')-on('KeyA');
   mouse.check();
   const view=flight||P,cam=W.cam;
@@ -401,21 +403,20 @@ const Rebuild=(()=>{
   view.pitch=clamp(view.pitch+dt*(on('ArrowUp')-on('ArrowDown')),-1.56,1.56);
   const s=Math.sin(view.yaw),c=Math.cos(view.yaw);
   const fast=sprint||keys.has('ShiftLeft')||keys.has('ShiftRight');
+  let foot=false;
   if(!loading){
    if(flight){
     const up=on('KeyE')-on('KeyQ'),forward=f*Math.cos(view.pitch);
     const dy=up+f*Math.sin(view.pitch);
     const d=dt*(fast?110:22)/Math.max(1,Math.hypot(forward,r,dy));
     view.x+=d*(c*r-s*forward);view.z-=d*(s*r+c*forward);view.y+=d*dy
-   }else if(f||r){
-    const d=dt*(fast?8:3.6)/Math.max(1,Math.hypot(f,r));
-    move(d*(c*r-s*f),d*(-s*r-c*f))
-   }
+   }else{Hero.begin();foot=true;Hero.walk(dt,f,r,fast)}
    Geography.near(view.x,view.z);stream(false,view)
   }
   Metro.update(dt,view);Trains.update(dt,view);
-  cam.position.set(view.x,view.y+(flight?0:CityScale.eye),view.z);
-  cam.rotation.set(view.pitch,view.yaw,0,'YXZ');
+  if(foot)Hero.end();
+  if(flight||overview||!foot)Hero.away(dt);else Hero.camera(dt);
+  if(flight){cam.position.set(view.x,view.y,view.z);cam.rotation.set(view.pitch,view.yaw,0,'YXZ')}
   if(overview){cam.position.set(P.x,P.y+150,P.z+70);cam.lookAt(P.x,P.y,P.z-26)}
   updateWorld(dt);W.scene.fog.density=overview?.002:.0031;updateShadow(cam.position);renderFrame();
   mapUpdate(P,view);
@@ -433,7 +434,7 @@ const Rebuild=(()=>{
   }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
   W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;
+  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Hero.init();
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();if(typeof Parks!=='undefined')await Parks.load();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
   panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small></small>';
@@ -443,17 +444,27 @@ const Rebuild=(()=>{
   hint=panel.querySelector('small');
   flyButton=document.createElement('button');flyButton.textContent='Freecam · F';
   runButton=document.createElement('button');runButton.textContent='Sprint';
-  section.append(flyButton,runButton);
+  const lookButton=document.createElement('button'),wear=()=>lookButton.textContent='Outfit · '+LOOKS[Game.save.look].n;wear();
+  lookButton.onclick=()=>{Hero.dress();wear()};
+  section.append(flyButton,runButton,lookButton);
   flyButton.onclick=toggleFlight;
   runButton.onclick=()=>{sprint=!sprint;controls()};
   controls();
   addEventListener('keydown',e=>{
    if(document.querySelector('dialog[open]'))return;
+   // Space jumps. It must not press the button that was clicked last.
+   if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.()}
    keys.add(e.code);if(e.repeat)return;
    mouse.key(e);
    if(e.code==='KeyF')toggleFlight();
    if(e.code==='KeyG'||e.code==='KeyR')keys.clear();
    if(e.code==='KeyM'&&!flight)overview=!overview;
+   if(!flight){
+    const on=k=>Number(keys.has(k));
+    if(e.code==='Space')Hero.jump();
+    if(e.code==='KeyX')Hero.dodge(on('KeyW')-on('KeyS'),on('KeyD')-on('KeyA'));
+    if(e.code==='KeyV'){Hero.view();controls()}
+   }
    if(/^Digit[0-9]$/.test(e.code))start((+e.code.slice(-1)||10)-1)
   });
   addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
@@ -492,5 +503,5 @@ const Rebuild=(()=>{
   await Geography.near(x,z);overview=false;
   flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(b-y,Math.hypot(a-x,c-z))};stream(true,flight);controls()
  }
- return {boot,eye,land,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),get vine(){return vine}}
+ return {boot,eye,land,footing,settle,nearestStreet,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),get vine(){return vine}}
 })();

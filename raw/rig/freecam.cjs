@@ -24,7 +24,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.waitForFunction(()=>!document.pointerLockElement);
  await p.getByText('Freecam · F').click();
  // The player is put down where the camera was, not back at the start.
- await p.waitForFunction(()=>Rebuild.mode()==='on foot'&&Math.abs(W.cam.position.z-Game.P.z)<.01);
+ await p.waitForFunction(()=>Rebuild.mode()==='on foot'&&Math.hypot(W.cam.position.x-Game.P.x,W.cam.position.z-Game.P.z)<4);
  const landed=await pos();
  assert(landed[2]< -850&&landed[1]<30,String(landed));
  await p.keyboard.down('w');
