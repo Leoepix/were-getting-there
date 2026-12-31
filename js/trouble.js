@@ -33,7 +33,7 @@ const Trouble=(()=>{
   let l=1e9;for(const r of Walkways.near(p.x,p.z,50))for(const w of r.sides||[])for(const q of w.q){const m=(q.lo+q.hi)/2,d=Math.hypot(q.x+q.nx*m-p.x,q.z+q.nz*m-p.z);if(d<l&&Math.abs(q.y-p.y)<2){l=d;p.way=w;p.s=q.s}}
   p.mode='walk';p.l=null;p.held=false
  }
- function let_(p){if(!here(p))return;p.code=undefined;p.keep=0;p.prey=null;if(p.held)rejoin(p)}
+ function let_(p){if(!here(p))return;p.code=undefined;p.keep=0;p.prey=null;p.level=0;if(p.held)rejoin(p)}
  /* A tick towards q at speed sp, stopping short of it. How far it still is. */
  function go(p,q,sp,dt,stop=.95){
   const d=dist(p,q),b=p.legs??={turn:0,side:Math.random()<.5?1:-1,v:0};b.x=p.x;b.y=p.y;b.z=p.z;const r=K.walk(b,q,d>stop?Math.min(sp,(d-stop+.1)/Math.max(dt,.001)):0,dt);
@@ -75,7 +75,7 @@ const Trouble=(()=>{
     'hunt' after a victim, 'you' after the player, 'run' getting away, 'held' by the police. */
  const of=p=>L.find(e=>e.a===p),spree=(lo=1,hi=MOST)=>lo+Math.floor(Math.random()*(hi-lo+1));
  function begin(a,v,left,o={}){
-  claim(a);const e={a,v,left,big:left>10||!!o.high,high:!!o.high,gun:!!o.gun,n:0,vt:0,tries:0,cuts:0,calm:0,rt:0,jab:o.gun?.9:.35,phase:'hunt',m:o.gun?gunMesh():knifeMesh()};L.push(e);Snd.play('swish');return e
+  claim(a);a.level=Skills.me();const e={a,v,left,big:left>10||!!o.high,high:!!o.high,gun:!!o.gun,n:0,vt:0,tries:0,cuts:0,calm:0,rt:0,jab:o.gun?.9:.35,phase:'hunt',m:o.gun?gunMesh():knifeMesh()};L.push(e);Snd.play('swish');return e
  }
  /* Two people on the same sidewalk, near enough to notice and not in your face. */
  function start(left,o){
@@ -322,7 +322,7 @@ const Trouble=(()=>{
  }
  function arrest(e,o){
   const p=e.a;if(p.flat){const b=p.body;if(b?.P){const f=Rebuild.footing(b.P[0].x,b.P[0].z,p.y+1,2);if(f){p.x=b.P[0].x;p.z=b.P[0].z;p.y=f.y}}if(b&&Phys.a.includes(b))Phys.gone(b);Object.assign(p,{body:null,flat:false,up:true,gv:0});p.m.visible=true}
-  release(e);claim(p);e.phase='held';e.by=o;e.ht=0;e.aim=false;
+  release(e);claim(p);e.phase='held';p.level=0;e.by=o;e.ht=0;e.aim=false;
   if(ear(p,70)){Snd.play('good');UI.toast('Arrested',e.n>1?`The police have them, after ${e.n} people.`:`The police have the one with the ${e.gun?'gun':'knife'}.`,3.4)}
  }
  /* In cuffs: stands there for a moment, then goes along to the car. */
