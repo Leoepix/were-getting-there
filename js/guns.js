@@ -12,7 +12,7 @@
 'use strict';
 const Guns=(()=>{
  const P=Game.P,KEEP=CityScale.save+'-guns',hook={},marks=[],people=[],everyone=()=>people.reduce((a,f)=>a.concat(f()),marks),soon=[],flying=[],calls={},tell=(k,v)=>{for(const f of calls[k]||[])f(v)};
- const KIND={handgun:['pistol','revolver','eoka'],shotgun:['shotgun','twin'],smg:['smg','mp5','custom','thompson','nailer'],rifle:['rifle','ak47','m4','sar','lr300','barrett'],bow:['bow','longbow'],heavy:['rocket','flare','flamer']};
+ const KIND={handgun:['pistol','revolver','eoka'],shotgun:['shotgun','twin'],smg:['smg','mp5','custom','thompson','nailer'],rifle:['rifle','ak47','m4','sar','lr300','hmlmg','barrett'],bow:['bow','longbow'],heavy:['rocket','flare','flamer']};
  const kind=w=>Object.keys(KIND).find(k=>KIND[k].includes(w)),BASE=JSON.parse(JSON.stringify(GUN));
  let ready=false,said=()=>{},fired=-1e9,clock=0,third,flash,held='',last=1,left=false,hit=false,right=false,mark,muzzle=V3(),cells=new Map(),airborne=false,flame=null;const streaks=[];
  const equipped=()=>{const w=Game.arms()[Game.wpn];return GUN[w]?w:null};

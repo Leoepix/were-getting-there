@@ -85,13 +85,11 @@ CUTS = {
         # Arrow on the string, string drawn.
         'reload-longbow': [(3.78, 3.93, 0, 1), (4.0, 4.5, .14, 1)],
     },
-    # The game has no machine gun. The carbine fires at about the same pace.
-    # reload-rifle and rack-rifle stay for the M4.
     'HMLMG': {
-        'rifle-1': [(4.3, 5.5, 0, 1)], 'rifle-2': [(8.5, 9.7, 0, 1)],
-        'rack-carbine': [(1.63, 2.28, 0, 1)],
+        'hmlmg-1': [(4.3, 5.5, 0, 1)], 'hmlmg-2': [(8.5, 9.7, 0, 1)],
+        'rack-hmlmg': [(1.63, 2.28, 0, 1)],
         # Lid open, belt out, belt in, lid shut, bolt back and forward.
-        'reload-carbine': [(25.95, 26.2, 0, 1), (26.58, 27.05, .27, 1), (28.4, 28.58, .76, 1), (29.12, 29.3, .97, 1), (30.5, 30.72, 1.18, .6), (30.82, 31.05, 1.43, .6)],
+        'reload-hmlmg': [(25.05, 25.3, 0, 1), (25.93, 26.25, .4, 1), (26.55, 27.15, .85, 1), (28.05, 28.6, 1.55, 1), (28.7, 29.3, 2.15, 1), (29.5, 29.85, 2.8, 1), (30.1, 31.1, 3.2, .6)],
     },
     'Nailgun': {
         # Only bursts in this one: the last nail of two of them, which rings out.
