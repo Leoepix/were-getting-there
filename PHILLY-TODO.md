@@ -1,0 +1,573 @@
+# Philly 1:1 rebuild: everything left to do
+
+One list for the whole project: the main game's content, the owner's own changes, and the open fixes. It combines the to-do page, the main-game inventory and the to-do part of [the handoff README](PHILLY-REBUILD-README.md).
+
+- **State:** December 31, 2026, 2:15 PM Eastern, branch `dox-branch-map-rebuild` at `fb600f35`. Read the newest commits before trusting a status.
+- **Ticked** means it is in that branch. It does not mean the owner has tried it.
+- **Goal:** "the game needs to be one to one when we post it." Everything in part 2 has to work on the real-size map before release.
+
+**Contents:** [Just finished](#just-finished) · [Suggested order](#suggested-order) · [Porting rules](#porting-rules) · [Part 1: changes and new ideas](#part-1-changes-and-new-ideas) · [Part 2: main game content](#part-2-main-game-content) · [Part 3: map, transit and fixes](#part-3-map-transit-and-fixes) · [Part 4: built, waiting for the owner's check](#part-4-built-waiting-for-the-owners-check)
+
+## Just finished
+
+- [x] **New UI:** calm HUD, Esc menu, map search, one style for every panel ([hud.md](docs/hud.md))
+- [x] **Slower XP:** practice targets, police and skill levels no longer race you to the top ([skills.md](docs/skills.md))
+- [x] **Police rework,** merged December 31: witnesses and 911 calls, a search area you can escape, roadblocks, and a helicopter that circles high up ([npcs.md](docs/npcs.md))
+- [x] **Saved game, cash, inventory, food and quest markers** ([ride.md](docs/ride.md))
+- [x] **Car traffic** inside the city line ([traffic.md](docs/traffic.md))
+
+## Suggested order
+
+A suggestion, not the owner's decision.
+
+1. Friend quests and the 30 stamp minigames. Their places are already on the map.
+2. Decide how stamps, XP and unlocks fit together (part 1), because bosses and events depend on it.
+3. Line bosses, lieutenants, then the dungeon and Gridlock.
+4. Random events, jobs, neighborhood minigames, heists and races.
+5. Interiors, homes, shops, then weapon attachments.
+6. Citywide inspection, optimization and graphics.
+
+## Porting rules
+
+- **Reuse the main game.** Friends, Dolores, the final boss, the SEPTA models and the funny events can come straight over. "we just update their placements. we can make it slightly more polished, but leave it jank since thats its charm."
+- **Rebuild the interiors.** The old rooms are not good enough; keep their tasks.
+- **Leave out** anything redundant, and features added to the main game from January 1, 2027.
+- **Copy newer files over first.** This branch still loads most of the original's quest and minigame files but never starts them, and some differ from `main`. It lacks the newest ones altogether: disasters, the river battle, fishing, crimes and clinics, tire runs, Wheels Up, the Storage Job, the med spa, food effects, railroad crossings and fed-up drivers.
+- **Move everything.** The original map is 0.3 of real size, so its stored x and z positions are wrong here. The 30 stamp places and the friends have real latitude and longitude in the code (`SITES` in `js/places.js`, `FRIENDS`).
+- **Hook in** with `Quests.by.<id>.run`, `Ride.earn` and `Skills.award` ([ride.md](docs/ride.md)).
+
+## Part 1: changes and new ideas
+
+### Leveling and quests
+
+- [x] XP, levels, skill map and the five gun skills
+- [x] Slow XP down
+- [x] Quest list with markers, nearest first
+- [ ] The other seven skills. They need enemies, stamina, crouching or shops
+- [ ] Friend quests that pay XP instead of a stamp, so players explore freely
+- [ ] Tie the 30 stamps into leveling and progression. So far a food spot's signature dish gives its stamp and 100 XP
+- [ ] Decide what opens the bosses. In the main game the stamp count opens line bosses, lieutenants and many events, so paying XP instead changes when they appear
+
+### Police and people
+
+- [x] Rework how police spawn, notice crime, approach and lose you
+- [x] Helicopter higher up, on a circling path
+- [ ] Check whether three or more wanted dots are still too deadly after the rework
+- [ ] Tank drives through poles and thin trees
+- [ ] Walkers sometimes pace back and forth
+- [ ] More things for people to do: reading on benches, walking dogs, haggling in the street, plus ideas from the main game
+- [ ] Passengers on buses, trains and platforms
+- [ ] Shop, quest and story characters, and vendors. The friends stand at their spots but only say their first lines
+
+### Guns
+
+- [x] Flames, rockets that explode on the ground, tracers from the muzzle, bow, weapon wheel, new sounds
+- [ ] Proper iron sights that show where you're shooting, with more triangles so aiming is easier
+- [ ] Weapon attachments (larger mags, holo sights and so on), once stores and vendors are in
+- [ ] Try rockets inside a station; that last fix was never run
+- [ ] Better recordings for the MP5, Thompson, nailgun and Barrett
+
+### Cars and driving
+
+- [x] Driving 36 vehicles, crashes, burnout smoke, climbing on hoods and roofs
+- [x] Traffic inside the city line, and taking a car that has stopped
+- [ ] Traffic in the suburbs
+- [ ] Traffic leftovers: cars brush in busy crossings, some turns cut a curb
+- [ ] Parked cars on streets and in open lots (was on hold)
+- [ ] Car repairs
+- [ ] Trains hitting cars
+- [ ] Dents, and poles and signs that break
+- [ ] Riders thrown off motorcycles in a crash
+- [ ] Riding Indego bikes and bicycles
+
+### Places
+
+- [ ] **Chinatown:** add the arch and Chinese architecture so it looks like the real place
+- [ ] 30th Street Station, Franklin Institute and Reading Terminal at real size
+- [x] Stadiums: Lincoln Financial Field, Citizens Bank Park, Xfinity Mobile Arena, Franklin Field, the Palestra and Liacouras Center ([stadiums.md](docs/stadiums.md)). The last three of these are outsides only
+
+### Playing together
+
+- [ ] Multiplayer where everyone sees the same players, cars, traffic and pedestrians (planned, not started)
+
+## Part 2: main game content
+
+Names and counts come from the original game's own data, `main` at `4bf4276a`. Nothing was played through for this list. Times and prices are the original's.
+
+| Kind | In the original | Works in the 1:1 build |
+| --- | --- | --- |
+| Story bosses and dungeon floors | 5 line bosses, 6 lieutenants, 7 floors, 4 Gridlock fights | 0 |
+| Stamp minigames | 30 | 0. The 30 places are marked and sell food; signature dishes give stamps |
+| Friend quests | 12 | 0. The friends are on the street |
+| Musician missions and side stories | 7 | 0 |
+| Neighborhood minigames | 13 | 0 |
+| City challenges | 200 (10 games, 20 levels each) | 0 |
+| Other minigames | 5 | 0 |
+| Jobs, shifts, courier runs and races | 21 | 0 |
+| Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 0 |
+| Random events | 34 | 3 |
+| Places to go inside | 25, plus 19 homes | 0 |
+
+### Main story and bosses
+
+The story runs in four acts, told by Dot over the radio and pushed forward by stamps and keys. "Stamps" here means passport entries, which quests, photos, jobs and races also earn.
+
+#### Opening
+
+- [ ] Opening film: 45 seconds, ending with Dolores and the passport
+- [ ] First stop: the tutorial (walk, throw, stamp, ride), which can be skipped
+
+#### Line bosses, fought on a moving train
+
+- [ ] Signal Problem: the El, at 4 stamps
+- [ ] Big Boot: Broad Street Line, at 7
+- [ ] Double-Parked Derrick: the G trolley, at 10
+- [ ] The Jersey Devil: PATCO, at 13
+- [ ] The Phantom Express: the M (Norristown), at 16
+
+Finishing every stamp on a line also opens its boss.
+
+#### The six lieutenants, fought on the street
+
+- [ ] Expired: parking meters by Rittenhouse, at 8 stamps
+- [ ] Pothole Pete: Olney, at 10
+- [ ] The Rotary: Logan Circle, at 13
+- [ ] Lady Detour: Manayunk, at 16
+- [ ] The Toll: foot of the Ben Franklin Bridge, at 19
+- [ ] Rush Hour: South Philly, at 22
+
+#### Gridlock
+
+Needs all 11 boss keys and all 12 friend quests.
+
+- [ ] Gridlock on the El: the first fight only cracks his shell
+- [ ] The Standstill: every person and car in the city freezes until the end
+- [ ] Level 1: Valet
+- [ ] Level 2: Impound
+- [ ] Level 3: Dead Letter Station
+- [ ] Level 4: The Waiting Room
+- [ ] Level 5: The Works
+- [ ] Level 6: Hall of Locks
+- [ ] Level 7: The Interchange
+- [ ] Final fight: The Driver, The Interchange, then Barnaby Gridley himself
+- [ ] The choice, the way back up and the parade
+- [ ] SEPTA+: after the story, build and run your own bus, trolley, rail, subway, skytrain and flying bullet lines, including one to a small Pittsburgh
+
+#### Story extras
+
+- [ ] Dot's and Gridlock's radio calls: 12 story beats, plus Gridlock's taunts now and then
+- [ ] Seven tapes found in the dungeon
+- [ ] The corkboard at home that fills with what you know
+
+### The 30 stamps
+
+Each is a place with its own minigame, up to three stars and food to buy. Ten of them also give a permanent perk.
+
+#### The El
+
+- [ ] Tower Theater, Upper Darby: Headline the Tower, a four-lane rhythm game
+- [ ] University City Food Trucks: Lunch Rush, build platters in ticket order (perk: +50% cash)
+- [ ] The Art Museum Steps: Seventy-Two Steps, run up and hop the tourists
+- [ ] Dilworth Park Ice Rink: Skate City Hall
+- [ ] Reading Terminal Market: Hoagie Architecture, stack the layers
+- [ ] Independence Hall Quizzo: Quizzo with Ben, eight questions
+- [ ] Spruce Street Harbor Park: Boardwalk Skee-Ball
+- [ ] Fishtown Arcade Bar: Trolley Invaders
+- [ ] Port Richmond Pierogi House: Babcia's Pinch Test (perk: slow health recovery)
+- [ ] The Pretzel Works, Frankford Ave: Do the Twist, trace the knot (perk: throw 25% faster)
+
+#### Broad Street Line
+
+- [ ] Germantown & Erie Steaks: The Two-Foot Steak, an eating contest with Big Lou (perk: +25 health)
+- [ ] Cecil B. Moore Hoops: Big 5 Shootout
+- [ ] Chinatown Friendship Gate: Steam Table Reflexes, grab dumplings and dodge chili (perk: mustard splash)
+- [ ] Avenue of the Arts: Guest Conductor, a memory game
+- [ ] Magic Gardens: Fix the Mosaic, rotate the tiles
+- [ ] 9th & Passyunk: Work the Window, serve steaks (perk: +30% pretzel damage)
+- [ ] Snyder Ave Roast Pork: Work the Slicer (perk: 20% chance of a double hit)
+- [ ] Oregon Ave Water Ice: Scoop School (perk: +2 water ice)
+- [ ] South Philly Sports Complex: Home Run Derby
+
+#### Girard trolley
+
+- [ ] Memorial Hall Train Room: Switch Tower, route the trains
+- [ ] The Philadelphia Zoo: Zoo Photo Safari
+- [ ] Eastern State Penitentiary: Cellblock 12, find three keys and avoid the wardens
+- [ ] Penn Treaty Park Pier: Shad Run, fishing
+
+#### PATCO
+
+- [ ] Franklin Square Mini Golf: Philly Mini Golf, three holes
+- [ ] Camden Waterfront Aquarium: Shark Tunnel Shift, collect pearls
+- [ ] The Silver Rail Diner, Collingswood: Short-Order Shift (perk: 25% less damage)
+- [ ] Haddonfield Dino Dig: Marl Pit, 1858
+- [ ] Atlantic City Boardwalk: Defend the Fries from gulls, in its own scene reached from Lindenwold
+
+#### Norristown High Speed Line
+
+- [ ] King of Prussia Mall Dash: Twenty Minutes to Close, a three-lane cart run
+- [ ] Main Street Zeps, Norristown: Zep Certification, never the lettuce (perk: move 15% faster)
+
+### Quests and missions
+
+#### The 12 friends
+
+Each finished quest gives a gift that changes how you play and a wearable keepsake.
+
+- [ ] Theo D, Fairmount: find a spring, gear and gauge for the Pretzel Cannon
+- [ ] Isaac, North Philly: ride all six kinds of transit, for a key that halves waits
+- [ ] James, Havertown: hit six home runs in his sandlot, for the Havertown Slugger bat
+- [ ] Luca Sella, Delancey Place: make three food deliveries, for $2 every minute you play
+- [ ] Lyle, Broomall: calm him through his first bus and El ride to City Hall, for the token finder
+- [ ] Dox, Manayunk: follow four clues to Valerie the gray sphynx, for your own bike and the cat
+- [ ] Jameo, 52nd Street: walk Winston the dog, then trade bars in a rhythm game, for Hype Man
+- [ ] Leo, Overbrook woods: walk with him and answer three questions, for +25 health
+- [ ] Gabe, University City: ride PATCO with him to a sealed tribunal and choose his fate, for a medical kit
+- [ ] Bryce, Bryn Mawr: clear the Tow Crew from three Lancaster Avenue corners, for the scoped carbine
+- [ ] Trey, Narberth: win three staged fights for his animation, then watch the premiere, for slow-motion dodges
+- [ ] Charlie and CJ, Villanova: race CJ, steal back grandpa's car, then unplug five speakers at the party while she chases you with a leaf blower
+
+#### Musician missions
+
+These are fictional cameos, and the game says so on screen.
+
+- [ ] Dream Run (Meek Mill), Strawberry Mansion: lead a bike pack, chase the flatbed, reach the stage in time and play the show
+- [ ] Two Rooms (Lil Uzi Vert and Kur), Francisville: record four city sounds, build a beat, race a generator across town and play the show
+- [ ] Wheels Up (Juice WRLD), the airport: find two bottles, talk him off the jet and walk him back
+- [ ] The Storage Job (Ally Lotti), South Jersey: scout, get a van, cut the alarm, raid the Harrowgate warehouse and drive the boxes home
+
+#### Side stories
+
+- [ ] Chamounix Woods: a rave with two boss sets, Leor and CJ, and a choice of reward
+- [ ] Fountain of Youth Med Spa, Fairmount Avenue: sneak past the Injector, free Shukun with six syringes and take the free cheesesteak pass
+- [ ] All Hands on the Schuylkill: a tailgate radio starts a three-wave naval battle with ship, shore gun and jet. Losing leaves the stadiums in ruins on that save
+
+### Minigames, jobs and crime
+
+#### Neighborhood minigames
+
+Stars add up to six prizes, ending with a solid gold sports car at 36.
+
+- [ ] Cut the Grass: Mrs. Delvecchio's lawn, Havertown
+- [ ] Leaf Wars: the Hendersons' yard, Media
+- [ ] The Morning Route: paper route, Springfield
+- [ ] League Night: bowling at Pike Lanes, Drexel Hill
+- [ ] Delco Rollover: pinball at Tilt! Arcade, Upper Darby
+- [ ] Corn Maze: the orchard, Media
+- [ ] Punkin Chuckin: the orchard, Media
+- [ ] Between the Posts: goalkeeping, Swarthmore
+- [ ] Everything Must Go: haggling with Dolores at a yard sale, Lansdowne
+- [ ] Head of the Schuylkill: rowing, Kelly Drive
+- [ ] Bocce with the Uncles: Marconi Plaza
+- [ ] It'll Fit: parallel parking on Wolf Street
+- [ ] Last Load: the laundromat horror shift. Three bags in 100 seconds while the Attendant hunts you
+
+#### Other minigames
+
+- [ ] Market Shift: run three tickets at once in the Reading Terminal kitchen
+- [ ] Pulse arcade: Last train, South Street
+- [ ] Pulse arcade: Over the bridge
+- [ ] Pulse arcade: After hours
+- [ ] McGillin's quizzo: five questions for cash
+
+The three Pulse cabinets share four modes: Four Keys, Drumline, Fruit Catch and Orbit.
+
+#### City challenges
+
+Ten games, 20 levels each, spread over the whole map as gold G markers.
+
+- [ ] Corner store, work out the change: Morning rush, Snack run, Lunch break, Exact change, After school, Rainy day, Dinner rush, Late shift, Federal holiday, Weekend snacks, Bulk order, School supplies, Cold drinks, Fresh produce, Deli counter, Express lane, Night owl, Bus rush, Pantry restock, Last customer
+- [ ] Mural studio, repeat the pattern: Paint swatches, Brick tones, Block colors, Artist's study, Alley palette, Sunset mural, Spring flowers, City garden, Window trim, Market signs, Cool tones, Vintage posters, Neon paint, Workshop, River reflections, Festival colors, Transit tiles, Graffiti sketch, Gallery opening, Final coat
+- [ ] Transit workshop, stop the marker in the zone: Brake check, Door alignment, Welding bench, Wheel balance, Rail joint, Signal tune, Cable repair, Platform clock, Seat repair, Window fitting, Track gauge, Switch test, Motor tune, Fuse check, Workshop safety, Overhead wire, Night inspection, Brake pressure, Coupler fit, Final inspection
+- [ ] Market stall, catch the good packages: Apple harvest, Pretzel baskets, Tomato delivery, Flower shop, Fresh rolls, Produce truck, Bakery boxes, Book exchange, Tool pickup, Water bottles, Fruit market, Hardware delivery, Street festival, Picnic supplies, Coffee cups, Lunch bags, Plant nursery, Food drive, Magazine rack, Evening cleanup
+- [ ] Recycling center, sort into four bins: Bottle return, Cardboard day, Can collection, Park cleanup, Paper drive, Glass return, Metal pickup, Office recycling, School cleanup, Street cleanup, Warehouse sort, Market cleanup, Apartment move, Library sort, Community garden, Festival cleanup, Repair shop, Train station bins, Neighborhood drive, Zero waste
+- [ ] Signal planning desk, find a path through the grid: First junction, Cross-town link, Local service, School route, Depot access, Late connection, Park loop, River shuttle, Market connector, Suburban loop, University link, Factory loop, Museum line, Commuter rush, Airport feeder, Night service, Broad Street link, Interchange, Festival route, Last connection
+- [ ] Driving course, 3D slalom: Cone weave, Depot slalom, Rain test, Tight turns, Warehouse course, Long sweep, Delivery practice, Quick lane, Garage trial, Parking lot sprint, Bus yard, Weekend autocross, Hill practice, Street fair course, Precision pass, Night circuit, Chicane, Traffic cones, Club qualifier, Final slalom
+- [ ] Neighborhood cleanup, 3D collecting: Pocket park, Playground patrol, Riverside walk, Garden tools, Picnic cleanup, Campus courtyard, Trail repair, Alley sweep, Street fair, Library garden, Dog park, School yard, Community garden, Market square, Play court, Bicycle park, Bus stop cleanup, Museum courtyard, Block party, Weekend cleanup
+- [ ] Rec center, 3D target practice: Ring toss, Beanbag practice, Moving hoops, Target wall, Gym challenge, Carnival rings, Court practice, Team training, Arcade aim, Playground targets, Festival booth, Training wall, Speed targets, Indoor games, Weekend league, Field day, Precision challenge, Moving rings, Night tournament, Champion round
+- [ ] Parking practice, 3D parking: Parallel basics, Market delivery, Narrow bay, Reverse practice, Garage school, Depot parking, Compact space, Back alley, Courtyard spot, Delivery bay, Suburban driveway, Tight lot, School pickup, Night parking, Warehouse docks, Transit depot, Diagonal approach, Precision bay, Double turn, Final parking test
+
+#### Street jobs
+
+- [ ] Pretzels on the Boulevard, Oxford Circle: sell at the red light and get off the road
+- [ ] Pump gas in New Jersey, Cherry Hill
+- [ ] Run a crane at Packer Avenue
+- [ ] Paint a mural, Callowhill
+- [ ] Sort scrap in Kensington
+- [ ] Busk on South Street: rhythm game
+- [ ] Walk dogs in Rittenhouse: four dogs around the square
+- [ ] Guide a tour of Old City: four real places with true stories
+- [ ] Haul crates on 9th Street: five deliveries, no running
+
+#### Driving shifts and deliveries
+
+- [ ] Cab shift, 30th Street: four fares
+- [ ] Ice cream route, Havertown: six stops
+- [ ] School run, Springfield: seven stops in a school bus
+- [ ] Snack cake route, Navy Yard: five stores without crushing the cakes
+- [ ] Courier: Neighborhood rookie, one stop
+- [ ] Courier: Cross-town rush, one long stop
+- [ ] Courier: Dinner rush, three stops
+- [ ] Food deliveries from any food spot, without limit
+
+#### Races
+
+- [ ] Kelly Drive Dash
+- [ ] Columbus Boulevard Sprint
+- [ ] Broad Street, Top to Bottom
+- [ ] Main Line Midnight
+- [ ] The Boulevard Dozen
+
+#### Crime and street work
+
+- [ ] Bank heists, loud by day or quiet at night, where the money is yours only once nobody is chasing you: Gridley Savings Fund (Center City), Standstill Savings (East Passyunk), Third Federal Wait and Loan (Kensington), Delay and Trust (Chestnut Hill), Bank of the Middle Lane (Mayfair)
+- [ ] 12 Tow Crew lots to shut down: 69th Street, Kensington & Allegheny, Hunting Park, Grays Ferry, Port Richmond, Woodland Avenue, Strawberry Mansion, Washington Avenue, Frankford, 52nd Street, South Camden, Norristown
+- [ ] Rita's Impound, off Roosevelt Boulevard: the Tow Crew's boss fight
+- [ ] 10 traffic jams to bust: Broad & the Boulevard, City Ave & Monument, Washington & Columbus, Front & Girard, 63rd & Market, 22nd & the Parkway, Broad & Oregon, Main & Ridge, Torresdale & Kensington, 40th & Walnut
+- [ ] Nunzio's tire runs, four night dumps you can also clean up: Penrose Ferry Road, Milnor Street, the end of Allegheny Avenue, Hog Island Road
+- [ ] Clinic escorts: walk patients past protesters at Callowhill Women's Health and Spruce Hill Family Clinic
+- [ ] Car theft: timing games for lock, wires and starter, where noise brings police. Pulling out a driver at a stop already works
+- [ ] Pulse box puzzle: a three-light hack that distracts the crowd and gives speed or a full BOO meter
+
+### Random world events
+
+Most need the player on the street, playing solo, with no mission running. The times are the original's own settings.
+
+#### Neighbors in trouble
+
+One at a time, about every 3 to 5 minutes, from 2 stamps on.
+
+- [ ] Loose turkey: catch it
+- [ ] Flat tire: tighten the lug nuts
+- [ ] Free hoagies: full health and extra speed
+- [ ] String band practice: do the strut
+- [ ] Runaway stroller full of groceries
+
+#### Orange map marks
+
+Up to five on the map at once, from the first stamp on.
+
+- [ ] Shakedown: Cone Heads charging people to cross
+- [ ] Block party: free food, health and speed
+- [ ] Hot delivery: roast pork against the clock
+- [ ] Corner crowd: do a wheelie or five close passes
+- [ ] A minute leak: grab stolen minutes from a grate (Act 2)
+- [ ] Runaway meter: chase it down (Act 2)
+- [ ] Chrome convoy: fight Gridlock's best goons (Act 3)
+
+#### Crimes to photograph and report
+
+A scene about every 1 to 3 minutes: 72% crimes, 28% harassment.
+
+- [ ] Vandal spraying over a mural
+- [ ] Porch pirate
+- [ ] Car break-in
+- [ ] Catalytic converter thief
+- [ ] Tire dumper
+- [ ] Somebody being harassed: step in with words or fists. Five different victims
+
+#### Natural disasters
+
+Every 8 to 14 minutes by default. Players can start one or turn them off. Each has a warning, a path on the minimap and its own way to survive, and pays $30 the first time.
+
+- [ ] Tornado
+- [ ] Volcano
+- [ ] Tsunami
+- [ ] Earthquake
+- [ ] Hurricane
+- [ ] Hailstorm
+
+#### Parties and car meets
+
+- [ ] House party: music from a real house nearby, about every 3 to 5 minutes
+- [ ] Warehouse rave: the same, at night
+- [ ] Street takeover: about every 3 to 5 minutes. Drift in the circle for up to $300; the crowd scatters if a bus or car hits someone
+
+#### Attacks
+
+- [ ] Street ambush: goons find you every 2 to 3 minutes, from the first stamp on
+- [ ] Train fight: goons board while you ride, at least 30% per leg after two quiet legs
+- [x] Knife attacker: 30% chance every 5 minutes
+- [x] Shooter: 3% chance every 5 minutes
+- [x] Pickpocket: 35% chance every 4 minutes. They take 1 to 20 percent of your cash, and you have a minute to get it back
+
+#### Traffic gone wrong
+
+- [ ] Daredevil: 1 in 100 people steps out on a green light
+- [ ] Fed-up driver: block a car for 30 seconds, or a bus for 60, and they ram you
+
+#### Always running in the background
+
+These are not in the count of 34, but the city needs them to feel the same.
+
+- [x] Police, wanted level, helicopters and tank
+- [x] Bystanders with guns, and panic that spreads
+- [x] Crowds that follow the hour
+- [x] Car traffic that turns, queues and makes room for police (inside the city line)
+- [ ] 31 railroad crossings with gates, where trains hit whoever stays on the track
+- [ ] Goon types: Cone-Head, Boot Crab, Rogue Pigeon, Road Rager, Delay Phantom, Ticket Bandit, Out-of-Town Fan, Repo Man, Red Light Camera, Riot Plate and the Tow Crew
+
+### Everything else to do
+
+#### Places to go inside, with their task
+
+The interiors need a rebuild; the tasks are what to keep.
+
+- [ ] City Hall: find the tower elevator and go up
+- [ ] Reading Terminal Market: eat, then feed the pig
+- [ ] 30th Street Station: find three lost suitcases
+- [ ] The Wanamaker Building: play the organ
+- [ ] Philadelphia Museum of Art: straighten three crooked paintings
+- [ ] Independence Hall: sign the sheet
+- [ ] The Franklin Institute: walk through the Giant Heart in order
+- [ ] Eastern State Penitentiary: find the tunnel
+- [ ] King of Prussia mall: get upstairs to the food court
+- [ ] McGillin's Olde Ale House: play quizzo
+- [ ] Ralph's Italian Restaurant: eat a whole dinner
+- [ ] Dalessandro's Steaks: order right
+- [ ] Friends' Central School: sort the library returns
+- [ ] Switchback Apartments, Manayunk: find the parcel
+- [ ] The Velvet Room: run the stage lights
+- [ ] Pulse Rhythm Arcade: clear all three cabinets
+- [ ] Free Library, Parkway Central: read the Friends stories
+- [ ] Free Library, Fishtown: the same
+- [ ] Head House Books: the same
+- [ ] West Philly Book Nook: the same
+- [ ] PHL Terminal A: read the transit board
+- [ ] PHL Terminal B: the same
+- [ ] PHL Terminals C & D: the same
+- [ ] PHL Terminals E & F: the same
+- [ ] Fountain of Youth Med Spa: see Side stories
+
+#### Homes
+
+- [ ] 18 homes to buy: Kensington, Frankford, West Philly, South Philly, Fishtown, Manayunk, Rittenhouse, Gladwyne, Queen Village, Drexel Hill, Cherry Hill, Havertown, Collingswood, Conshohocken, Mount Airy, Media, Haddonfield, Chestnut Hill
+- [ ] Charlie's guest wing, free after his quest
+- [ ] Decorating: 21 things to buy, paint and floors, with usable items such as a pool table, jukebox, piano, drums and telescope
+- [ ] Sleeping, cooking and having people over
+
+#### Collectibles
+
+- [ ] 16 landmark photos: Love Letter Murals, the skyline, City Hall, I-95 traffic, Ben Franklin Bridge, the Delaware, Battleship New Jersey, Camden Waterfront, Walt Whitman Bridge, PSFS sign, Zoo Balloon, Boathouse Row, Art Museum, Eastern State's walls, the Main Line in autumn, Bridgeport Viaduct
+- [ ] 16 plaques: Delaware County Courthouse, Media Theatre, St. Thomas of Villanova, Parrish Hall, Indian King Tavern, Haddy the Hadrosaurus, Scottish Rite Auditorium, Swedish Log Cabin, Lansdowne Theater, Anthony Wayne Theater, Nitre Hall, Cliveden, Sedgwick Theater, Merion Friends Meeting, Penn Treaty Park, Fleisher Art Memorial
+- [ ] 40 garden gnomes
+- [ ] 118 lost SEPTA tokens
+- [ ] 18 keepsakes from quests and places
+
+#### Free activities
+
+- [ ] Fishing: both rivers, 14 named spots, 10 kinds of fish
+- [ ] Recording studio off Girard: build and save 16-step beats
+- [ ] Three rolling goals at a time, such as driving 4 km or finding a gnome
+- [ ] Wheelies and close passes for points and cash
+- [ ] BOO meter, style and hoagie-to-cannon street fighting
+- [ ] Food effects: too many cheesesteaks and pretzels back you up and slow you down, and five pharmacies sell remedies
+- [ ] Career perks: a point per promotion for health, ice capacity, healing or pay, plus one equipped keepsake
+- [ ] Rider IDs: other names and outfits to switch between
+- [ ] Dismemberment and ragdolls, scorched wreckage, and a switch to turn gore off (guns already leave blood)
+- [ ] Map filters, and question marks that get their name when you visit
+- [ ] Phone version with touch controls
+- [ ] Dealers, body shops, garage and car boosts: seven dealers and three body shops
+- [ ] Bank account, seven ATMs, debit, three made-up stocks and a 401(k) with a job match
+- [ ] In-game phone (Y) with apps: jobs, leads, tip line, social feed, music and rider IDs
+- [ ] Sandbox: ramps, trampolines, crates, barrels, walls, cones and city repair
+- [ ] Breaking the city: rockets and explosions that take down buildings
+- [ ] Friends' songs, radio stations and music on foot
+- [ ] Multiplayer rooms with shared cars, police and damage
+- [x] Driving cars and motorcycles
+- [x] Driving trains and trolleys, with super speed
+- [x] Driving buses on their real routes
+- [x] Chained hops
+
+### Open on `main`, not in the counts above
+
+These were pull requests into `main`, still open on December 31. They were made before the cutoff, so the owner decides which ones come along.
+
+- [ ] Fine Lil Jawn's cookie bakery, 27th and Snyder (#81)
+- [ ] Twenty-One Days, the Ebola prevention quest (#82)
+- [ ] Dunking, strength training and breakable backboards (#83)
+- [ ] Express trains on the real SEPTA timetable (#84)
+- [ ] Climbing wall in Crum Lynne (#85)
+- [ ] mighty old x wise dox, a fortune teller in 12 weird places (#86)
+- [ ] Cornhub, the in-game food app (#87)
+- [ ] Heavier body types, trans characters and eight neighbors (#88)
+- [ ] Diseases, treatments, walk-in clinics and floods (#89)
+- [ ] Woods Party mission, 69th and Sherwood (#90)
+- [ ] Jawn Snapper, the in-game photo app (#91)
+- [ ] Bad Jawn Locater, the dating app (#92)
+- [ ] Shukun's rebuilt model (#69)
+
+## Part 3: map, transit and fixes
+
+Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) and [highways-todo.md](docs/highways-todo.md) hold the full lists of spots, tools and traps; this is the short version.
+
+### Bugs the owner reported
+
+- [x] Can't jump on bridges
+- [x] Can't walk onto stoops or house stairs (city porches work; suburban porches still stop you at the top step)
+- [x] Trees clip into roads
+- [x] I-76 and the Schuylkill missing from the player map
+- [x] Burnouts should spawn smoke
+
+### Roads, highways and ground
+
+- [x] Road clipping and roads too rough to drive: much improved, with the spots below left
+- [ ] Bridge ends that still stop a walker or look wrong
+- [ ] City highway spots: ground above the road, tight overlaps, low bridges and steps
+- [ ] Suburban highway leftovers, such as the tight interchange near (5238, 8749)
+- [ ] Floating highway west of the river (39.96036, -75.18189): check whether later work fixed it
+- [ ] Anderson Ave in Ardmore climbs the rail bank and cars get stuck, near (-10850, -6235)
+- [ ] I-95 by the airport is drawn at 0.7 m and should be about 11 m high, (-8536, 8440)
+- [ ] Support pillars at I-95 by the Ben Franklin Bridge
+- [ ] Uneven ground west of I-95, between the highway and the rowhouses
+- [ ] I-76 by Manayunk: a hillside covers a corner of the road, (-6797, -9207)
+- [ ] Thin curb-like line down the middle of the Delaware, for example (2490, 60)
+- [ ] Find why Aramingo Ave at I-95 draws slower
+
+### Transit
+
+- [x] El, Broad Street Line, Regional Rail, trolleys, and PATCO to Lindenwold, all drivable, with super speed on F
+- [x] Buses on 141 routes with real stops and signs, SEPTA's December 2026 network ([buses.md](docs/buses.md))
+- [ ] Station overhaul: every station and route in full detail, checked against photos (on hold until the owner says so)
+- [ ] Station stairs that sit clear of the road and parallel to it
+- [ ] 30th Street lower station and tunnel models
+- [ ] Speed up time and train intervals later on. "lets get a working 1 to 1 build with real times" first
+- [ ] Bus stops on bridges have no pole, and a few routes float or sink where heights jump
+- [ ] Citywide train clearance scan, then the underpass and ramp checks
+
+### Buildings, trees and parks
+
+- [x] Industry, factories, ports and walkable piers
+- [x] Map past the city line, which 23 of the original landmarks need
+- [x] Made-up fountains in playgrounds and rec centers: decided
+- [ ] Piers 3, 5 and 9 and Navy Yard Piers 4 and 5: sheds fill the decks, leaving only a ledge to walk on
+- [ ] Trim 87 suburban tree crowns that hang over train tracks
+- [ ] Ground spike under the Henry Avenue Bridge blocks a Wissahickon trail, (-4604, -10102)
+- [ ] Climbable porches on the Wissahickon landmarks
+
+### Final pass
+
+- [ ] Citywide inspection
+- [ ] Optimization update
+- [ ] Graphics update
+
+### Other agents
+
+The owner has other agents on suburban highways, buses, New Jersey and cars. Check with the owner before starting on those.
+
+## Part 4: built, waiting for the owner's check
+
+- [ ] New UI, slower XP and the police rework
+- [ ] Saved game, cash, inventory, food and quest markers
+- [ ] Car traffic
+- [ ] Buses and stadiums
+- [ ] Player and movement, dev mode
+- [ ] Guns, XP, levels and the five gun skills
+- [ ] People, and street trouble: pickpockets, knife attackers and shooters
+- [ ] Driving cars and motorcycles, train driving and super speed
+- [ ] Store name variety and citywide street details
+- [ ] Real-size city with hills, buildings, main landmarks and the suburbs
+- [ ] Streets, highways, bridges, underpasses, crosswalks and painted ground
+- [ ] Trains and trolleys, with PATCO to Lindenwold
+- [ ] Rittenhouse Square, the Wissahickon and street trees
+- [ ] Airport, ports, piers and industry
