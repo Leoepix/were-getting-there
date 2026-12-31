@@ -38,7 +38,7 @@ In dev mode the Vehicles tab puts any of the 36 in front of you or under you (do
 ## Not done
 
 - Stealing, traffic and police. The code for them is loaded but still made for the old roads.
-- Trains and trolleys pass through a car, and the car through them. Damage, refuelling and driving SEPTA's buses.
+- Trains and trolleys pass through a car, and the car through them. Repairs, refuelling and driving SEPTA's buses.
 - Bicycles and the horses.
 - Street parking and surface lots are empty.
 - The airport's garage roofs and drop-off lanes still have their own simple cars (`carShape`, `vehicle` in `js/airport.js`), and so do the lots in `js/industry.js`.
