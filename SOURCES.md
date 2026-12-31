@@ -247,12 +247,12 @@ The recordings in audio/sfx (AK, rocket, headshot and hit marker) were added by 
 
 ### Gun sounds from recordings (audio/sfx/gun-*.wav)
 
-The Barrett (from an L96), the revolver (from a Python), the Eoka, the Thompson, the MP5, the Custom SMG, the LR-300, the SAR, the Broad Street 9, the crossbow, the hunting bow, the pump shotgun and the double barrel, with their bolt, pump, reload and draw, are cut by `raw/sound/supplied.py` from recordings Maddox supplied on 2026-12-31. The project team says it has the rights to use them; where they were recorded is not noted here.
+The Barrett (from an L96), the revolver (from a Python), the Eoka, the Thompson, the MP5, the Custom SMG, the LR-300, the SAR, the Broad Street 9, the Main Line Carbine (from a homemade machine gun), the crossbow, the hunting bow, the pump shotgun and the double barrel, with their bolt, pump, reload and draw, are cut by `raw/sound/supplied.py` from recordings Maddox supplied on 2026-12-31. They are sounds of the game Rust (Facepunch Studios), going by the file names and gun names. The project team says it has the rights to use them.
 
 The rest are public domain ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)), fetched 2026-12-31 and cut by `raw/sound/guns.py`. None of these come from another game's files.
 
 - Shots: [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney, single takes from [this copy](https://github.com/blkpanfa/sidekick-sounds), the silenced .22 from [this one](https://github.com/buddingmonkey/FreeFirearmsSFXLibrary). Which real gun is heard:
-  Buzzer: Carl Gustav M45, 9 mm. Nailgun: silenced .22 pistol. Carbine: Savage 10, .300 Blackout. M4: AR-15.
+  Buzzer: Carl Gustav M45, 9 mm. Nailgun: silenced .22 pistol. M4: AR-15.
 - Flare gun: [Flare ignition](https://opengameart.org/content/flare-ignition) by qubodup.
 - Flamethrower: flame-thrower.wav from [Superpowers assets](https://opengameart.org/content/superpowers-assets-sound-effects) and "fire seamless" from [Some sounds](https://opengameart.org/content/some-sounds-0) by Ziph.
 - Reloads and racking: [Gun reload sounds](https://opengameart.org/content/gun-reload-sounds) by SpringySpringo, [Gun reload sound effects](https://opengameart.org/content/gun-reload-sound-effects) by BMacZero, [Catching fire](https://opengameart.org/content/catching-fire) by themightyglider, [Handgun reload](https://opengameart.org/content/handgun-reload-sound-effect) by zer0_sol, [Toy double barrel shotgun](https://opengameart.org/content/toy-double-barrel-shotgun-sounds) by JumboSizedFish.

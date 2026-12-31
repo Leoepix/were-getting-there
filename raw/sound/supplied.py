@@ -85,6 +85,14 @@ CUTS = {
         # Arrow on the string, string drawn.
         'reload-longbow': [(3.78, 3.93, 0, 1), (4.0, 4.5, .14, 1)],
     },
+    # The game has no machine gun. The carbine fires at about the same pace.
+    # reload-rifle and rack-rifle stay for the M4.
+    'HMLMG': {
+        'rifle-1': [(4.3, 5.5, 0, 1)], 'rifle-2': [(8.5, 9.7, 0, 1)],
+        'rack-carbine': [(1.63, 2.28, 0, 1)],
+        # Lid open, belt out, belt in, lid shut, bolt back and forward.
+        'reload-carbine': [(25.95, 26.2, 0, 1), (26.58, 27.05, .27, 1), (28.4, 28.58, .76, 1), (29.12, 29.3, .97, 1), (30.5, 30.72, 1.18, .6), (30.82, 31.05, 1.43, .6)],
+    },
     'Pump': {
         # The pump is part of the shot.
         'shotgun-1': [(4.5, 5.95, 0, 1)], 'shotgun-2': [(7.65, 9.1, 0, 1)],

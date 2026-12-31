@@ -1,6 +1,6 @@
 /* gun-sounds.js: recordings for the guns that had none of their own. The AK and
    the rocket launcher keep theirs (audio.js). The files are audio/sfx/gun-*.wav:
-   the Barrett, revolver, Thompson, MP5, LR-300, SAR, 9 mm pistol, Eoka, Custom SMG, both bows and both shotguns are cut by raw/sound/supplied.py from
+   the Barrett, revolver, Thompson, MP5, LR-300, SAR, 9 mm pistol, Eoka, Custom SMG, carbine, both bows and both shotguns are cut by raw/sound/supplied.py from
    recordings Maddox supplied, the rest by raw/sound/guns.py from public domain
    ones; SOURCES.md says which real gun each one is. A gun's files are fetched when it is first held, and
    until they are there the built-in sounds play. */
@@ -10,11 +10,11 @@ const GunSounds=(()=>{
  // them all against the AK, whose recording is far quieter.
  const LEVEL=.35;
  const SET={pistol:[1,'nine'],revolver:[1.15,'revolver'],eoka:[1.3,'eoka'],flare:[.9,'pistol'],shotgun:[1.15,'shotgun'],twin:[1.2,'twin'],
-  smg:[.85,'smg'],mp5:[.8,'mp5'],custom:[.8,'custom'],thompson:[.95,'thompson'],nailer:[.7,'smg'],rifle:[1.1,'rifle'],m4:[1.05,'rifle'],lr300:[1.05,'lr300'],sar:[1.15,'sar'],barrett:[1.55,'barrett'],
+  smg:[.85,'smg'],mp5:[.8,'mp5'],custom:[.8,'custom'],thompson:[.95,'thompson'],nailer:[.7,'smg'],rifle:[1.1,'carbine'],m4:[1.05,'rifle'],lr300:[1.05,'lr300'],sar:[1.15,'sar'],barrett:[1.55,'barrett'],
   bow:[.9,'bow'],longbow:[1.2,'longbow'],flamer:[.6,'smg']};
  // Taking a gun out: which sound, and how fast it plays. The AK has its own.
  const RACK={pistol:['pistol'],flare:['twin',1.2],eoka:['eoka'],revolver:['revolver'],shotgun:['shotgun'],twin:['double'],smg:['smg'],mp5:['mp5'],custom:['custom'],thompson:['thompson'],nailer:['rocket',1.2],
-  rifle:['rifle'],m4:['rifle',1.06],lr300:['lr300'],sar:['sar'],barrett:['barrett'],ak47:[],rocket:['rocket',.8],flamer:['flamer'],bow:['bow'],longbow:['longbow']},LONG={revolver:.95,shotgun:.85,thompson:.95,lr300:.9,custom:.9,sar:.9,barrett:.95};
+  rifle:['carbine'],m4:['rifle',1.06],lr300:['lr300'],sar:['sar'],barrett:['barrett'],ak47:[],rocket:['rocket',.8],flamer:['flamer'],bow:['bow'],longbow:['longbow']},LONG={rifle:.75,revolver:.95,shotgun:.85,thompson:.95,lr300:.9,custom:.9,sar:.9,barrett:.95};
  let racked=9,due=null,held=null,sound=null;
  const init=Snd.init;Snd.init=function(){const had=this.ctx;init.call(this);if(!had&&this.ctx)for(const n of new Set(Object.values(RACK).map(r=>r[0]).filter(Boolean)))this.loadSample('gun-'+(n==='shotgun'?'pump':'rack-'+n))};
  /* 0 to 1 and back: pulled all the way at the loud part of the sound. */

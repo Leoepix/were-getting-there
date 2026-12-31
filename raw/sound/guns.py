@@ -1,6 +1,6 @@
 """Cuts the gun recordings in audio/sfx/gun-*.wav from the CC0 originals listed
 in SOURCES.md ("Gun sounds from recordings"). The revolver, Thompson, MP5, Custom SMG,
-LR-300, SAR, 9 mm pistol, Eoka, both bows, both shotguns and Barrett come from supplied.py instead.
+LR-300, SAR, 9 mm pistol, Eoka, carbine, both bows, both shotguns and Barrett come from supplied.py instead.
   python3 raw/sound/guns.py FOLDER_WITH_ORIGINALS     needs ffmpeg and numpy
 Each output is a list of parts: (file, take, seconds, pitch). A take is the nth
 separate bang in that file. Levels are evened out, so guns differ by character
@@ -13,7 +13,6 @@ SHOTS = {
     'flare': [('ignition.flac', 0, 1.15, 1)],
     'smg': [('carl-gustav-m45-near-shot%d.flac' % i, 0, .7, 1) for i in (1, 2)],
     'nailer': [('marvel.wav', i, .3, 1.1) for i in (0, 2)],
-    'rifle': [('savage-10-300blk-near-shot%d.flac' % i, 0, 1, 1) for i in (1, 2)],
     'm4': [('ar-15-near-shot%d.flac' % i, 0, .8, 1) for i in (1, 2)],
 }
 # (file, start, end). Played a little faster or slower to fill the reload time.
