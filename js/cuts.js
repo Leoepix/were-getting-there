@@ -253,7 +253,6 @@ const Cuts=(()=>{
     const m=at(0,e*(w+.15),0),c=addCol(m[0],m[2],l,.15,Math.atan2(-uz,ux),'wall');c.y0=lo;c.y1=top;t.colO.push(c)
    }
   }
-  park(t);
   covers(t,g);park(t);
   if(g.p.length){const m=g.mesh();m.name='Retaining walls';t.group.add(m)}
  }
