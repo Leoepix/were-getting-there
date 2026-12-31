@@ -38,7 +38,7 @@ const Bows=(()=>{
  /* Which lumps of the baked models move, told by the box they fill. nock: where the
     arrow's tail sits when drawn; rest: where the string is when it is not. */
  const SPEC={
-  longbow:{ends:[[0,.609,.158],[0,-.609,.158]],nock:[0,.01,.29],rest:.158,color:'#609266',string:b=>b.hi[1]-b.lo[1]>1.1,arrow:b=>b.lo[0]>.01&&b.hi[2]-b.lo[2]<.8&&b.hi[1]<.03},
+  longbow:{ends:[[0,.6,.12],[0,-.6,.12]],nock:[0,.01,.29],rest:.12,color:'#2b2a28',string:b=>b.hi[1]-b.lo[1]>1.1,arrow:b=>b.lo[0]>.01&&b.hi[2]-b.lo[2]<.8&&b.hi[1]<.03},
   bow:{ends:[[-.35,.06,-.245],[.35,.06,-.245]],nock:[0,.088,.012],rest:-.245,color:'#d5b380',string:b=>b.hi[0]-b.lo[0]>.33&&b.hi[1]>.09,arrow:b=>b.lo[1]>.079&&b.hi[0]<.011}
  };
  function parts(id){
@@ -48,7 +48,7 @@ const Bows=(()=>{
   const box=new Map();keys.forEach((k,i)=>{const r=find(k);if(!box.has(r))box.set(r,{lo:[9,9,9],hi:[-9,-9,-9]});const b=box.get(r);for(let a=0;a<3;a++){const v=m.p[i*3+a];b.lo[a]=Math.min(b.lo[a],v);b.hi[a]=Math.max(b.hi[a],v)}});
   const S=SPEC[id],kind=keys.map(k=>{const b=box.get(find(k));return S.string(b)?'string':S.arrow(b)?'arrow':'body'});
   // yardMesh, for the triangles of one kind only.
-  return want=>{const g=new GB();yardMesh(g,'yard_'+id);g.i=g.i.filter((v,i)=>kind[m.i[i-i%3]]===want);return g.mesh(MAT.vc,false)}
+  return want=>{if(want==='body'&&GunSkin.has(id))return GunSkin.mesh(id);const g=new GB();yardMesh(g,'yard_'+id);g.i=g.i.filter((v,i)=>kind[m.i[i-i%3]]===want);return g.mesh(MAT.vc,false)}
  }
  const made={},unit=new T3.CylinderGeometry(.0022,.0022,1,6);unit.userData.shared=true;
  function make(id){
@@ -81,7 +81,7 @@ const Bows=(()=>{
    const G=make(id),g=new GB();
    if(id==='longbow'){
     const h=new GB();h.rod(V3(.2,-.23,.32),V3(.016,.006,.276),.04,sl);h.sph(.016,.006,.276,.035,sk);G.hand=h.mesh(MAT.vc,false);G.hand.frustumCulled=false;G.add(G.hand);
-    g.sph(0,-.025,.01,.043,sk);g.rod(V3(-.24,-.34,.22),V3(0,-.025,.01),.044,sl)
+    g.sph(0,-.03,.03,.052,sk);g.rod(V3(-.24,-.34,.24),V3(-.01,-.05,.04),.042,sl)
    }else{g.rod(V3(.1,-.34,.3),V3(.01,-.075,.055),.045,sl);g.sph(.004,-.06,.035,.046,sk);g.rod(V3(-.26,-.36,.16),V3(-.02,-.03,-.22),.042,sl);g.sph(-.004,-.012,-.25,.044,sk)}
    G.add(g.mesh(MAT.vc,false));H.add(G);H.rig=G
   }
