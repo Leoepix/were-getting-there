@@ -320,3 +320,31 @@ Looked up December 30, 2026, through web search summaries; the pages themselves 
 - People and cars on city streets: [DVRPC travel monitoring counts](https://www.dvrpc.org/traffic/), read through the public [counts API](https://cloud.dvrpc.org/api/traffic-counts/v1/docs) and the [count locations](https://arcgis.dvrpc.org/portal/rest/services/transportation/pedestriancounts/FeatureServer). Weekdays only: 1,010 pedestrian locations in Philadelphia (2010 to 2021; 356 of them in Center City, roughly river to river from South to Spring Garden) and 446 streets from a random sample of vehicle counts since 2022. js/hours.js holds the share of the day in each hour, busiest places weighing most. Weekends look different (later, and livelier after midnight) but the game has no weekdays.
 - Expressways: [2024 Pennsylvania Traffic Data, Table 350](https://gis.penndot.gov/BPR_PDF_FILES/Documents/Traffic/Traffic_Information/Annual_Report/2024/Table_350_Hourly_Percent_Total_Vehicles.pdf), pattern group 1, urban interstates, statewide.
 - Regenerate with `python3 raw/gen/hours.py <empty folder>`. The downloads are not in the repository.
+## Stadiums
+
+- Shapes and heights (js/stadium-*.js): [NOAA 2022 Philadelphia LiDAR point cloud](https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/entwine/geoid18/9848/ept.json), public domain.
+- Lincoln Financial Field: [Wikipedia](https://en.wikipedia.org/wiki/Lincoln_Financial_Field).
+- Citizens Bank Park: the club's [facts and figures](https://www.mlb.com/phillies/ballpark/information/facts-figures-fun-features), its design history page on mlb.com, and [Wikipedia](https://en.wikipedia.org/wiki/Citizens_Bank_Park).
+- Franklin Field: [SAH Archipedia](https://sah-archipedia.org/buildings/PA-02-PH200).
+- Photographs, looked at for color and shape and not copied into the game: [aerial view of Lincoln Financial Field](https://commons.wikimedia.org/wiki/File:Lincoln_Financial_Field_(Aerial_view)_(cropped).jpg) (CC BY 2.0), and Creative Commons and public domain results on [Flickr](https://www.flickr.com/search/?license=4%2C5%2C9%2C10&text=citizens%20bank%20park) for each venue's name.
+- Facade details not visible in those pictures follow written descriptions and are estimates.
+
+
+- People and cars on city streets: [DVRPC travel monitoring counts](https://www.dvrpc.org/traffic/), read through the public [counts API](https://cloud.dvrpc.org/api/traffic-counts/v1/docs) and the [count locations](https://arcgis.dvrpc.org/portal/rest/services/transportation/pedestriancounts/FeatureServer). Weekdays only: 1,010 pedestrian locations in Philadelphia (2010 to 2021; 356 of them in Center City, roughly river to river from South to Spring Garden) and 446 streets from a random sample of vehicle counts since 2022. js/crowd.js (`WALK`; people only so far) holds the share of the day in each hour, busiest places weighing most. Weekends look different (later, and livelier after midnight) but the game has no weekdays.
+- The numbers come from js/hours.js on `main`, made there by raw/gen/hours.py. The downloads are not in the repository.
+
+## Buses, bus stops and Indego stations
+
+- Routes, stops and directions: SEPTA's GTFS feed of December 2026 (raw/gtfs8.json), buses an hour from js/timetable-data.js on `main`. Streets past the city line, stops and shelters: Overture Maps 2026-12-16 (© OpenStreetMap contributors, ODbL).
+- Bus sizes: New Flyer sheets for the [Xcelsior CHARGE NG](https://californiahvip.org/wp-content/uploads/2020/09/AL-MY26-Xcelsior-CHARGE-NG-35-40-60-Spec-Sheet-260304.pdf), the [XE60](https://www.havis.com/wp-content/uploads/2025/01/Xcelsior-CHARGE-XE60-Specification-Sheet-1.pdf) and the [Xcelsior trolley](https://newflyer.com/site-content/uploads/2021/04/Xcelsior-Trolley-Brochure.pdf). Fleet: [New Flyer D60LF](https://en.wikipedia.org/wiki/New_Flyer_D60LF) and [Trolleybuses in Philadelphia](https://en.wikipedia.org/wiki/Trolleybuses_in_Philadelphia) (CC BY-SA), the [CPTDB wiki](https://www.cptdb.ca/wiki/index.php/SEPTA), [Mass Transit](https://www.masstransitmag.com/bus/press-release/12013423/southeastern-pennsylvania-transportation-authority-septa-septa-begins-operation-of-new-fleet-of-hybrid-electric-articulated-buses).
+- Signs: SEPTA on [its new signs](https://wwww.septa.org/news/5-ways-we-are-making-septas-bus-signs-better/) and [maps and signs](https://wwww.septa.org/initiatives/bus/maps-signs/). Shelters: [Philadelphia Magazine](https://www.phillymag.com/news/2015/11/18/new-septa-bus-shelters/), the City's [slim shelter plans](https://www.phila.gov/media/20210827091725/Micro-bus-shelter-submission.pdf).
+- Indego: the [City](https://www.phila.gov/2026-12-04-indego-system-improves-wayfinding-experience-for-users-as-it-celebrates-record-breaking-year/) and [Billy Penn](https://billypenn.com/2026/09/30/indego-ebikes-philadelphia-bike-share-electric-vs-regular-bikes/). Facts only, no pictures copied.
+
+## Interface font
+- Barlow, by The Barlow Project Authors (https://github.com/jpt/barlow), SIL Open Font License 1.1, in css/barlow-latin-*.woff2 with its license beside it.
+
+## Car traffic
+
+- Cars a day: FHWA Highway Performance Monitoring System, as listed at [Statistics of the World](https://statisticsoftheworld.com/demographics/traffic-count/pennsylvania/philadelphia-county), and DVRPC's [report 23108](https://www.dvrpc.org/Reports/23108.pdf) for Center City (2019).
+- Share by hour: DVRPC street counts and PennDOT's urban interstate table, as in js/hours.js on `main`.
+- Lanes: © OpenStreetMap contributors, ODbL. Average speeds and the mix of vehicles are estimates.

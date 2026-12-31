@@ -22,7 +22,8 @@ const District = (() => {
     if (!map.has(k)) map.set(k,[]);
     map.get(k).push(item);
   }
-  if (enabled) for (const [name,kind,dir,p,w] of data.roads) {
+  // Puts one local street on the lookup grid. js/live-streets.js adds the 1:1 city's own this way.
+  function add(name,kind,dir,p,w,each) {
     const r = new Road(name,5,p);
     Object.assign(r,{w,kind,dir,i:-1-roads.length});
     roads.push(r);
@@ -36,11 +37,13 @@ const District = (() => {
       const n=Math.ceil(len/32);
       for(let j=0;j<n;j++) {
         const mid=(j+.5)/n;
-        activate(x+dx*mid,z+dz*mid);
-        push(runs,tkey(Math.floor((x+dx*mid)/TILE),Math.floor((z+dz*mid)/TILE)),[r,seg.s+len*j/n,seg.s+len*(j+1)/n]);
+        if(each) activate(x+dx*mid,z+dz*mid);
+        if(each) push(runs,tkey(Math.floor((x+dx*mid)/TILE),Math.floor((z+dz*mid)/TILE)),[r,seg.s+len*j/n,seg.s+len*(j+1)/n]);
       }
     }
+    return r;
   }
+  if (enabled) for (const [name,kind,dir,p,w] of data.roads) add(name,kind,dir,p,w,true);
   function neighbors(x,z,radius,visit) {
     const seen=new Map();
     for(const e of cells.get(fkey(x,z))||[]) {
@@ -539,5 +542,5 @@ const District = (() => {
     }
     return {infill,restyled,segments};
   }
-  return {roads,runs,clearSpans,surface,near,neighbors,plan,pave,detail,signs,blocks,lod,audit};
+  return {roads,runs,add,clearSpans,surface,near,neighbors,plan,pave,detail,signs,blocks,lod,audit};
 })();

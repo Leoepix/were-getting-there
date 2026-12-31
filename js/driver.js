@@ -35,7 +35,7 @@ const Driver=(()=>{
  function settle(v,time){const keep=[P.x,P.z];P.x=v.x;P.z=v.z;v.rd.y=v.h0;for(let t=0;t<time;t+=.05)RoadDrive.suspension(v,v.rd,.05,(x,z)=>under(v,x,z,v.h0)?.h??v.h0);[P.x,P.z]=keep}
  function enter(v){
   if(on)leave();if(!v)return null;
-  Metro.reset();Stations.reset();Trains.reset();solid(v,false);on=v;last=v.id;
+  Metro.reset();Stations.reset();Trains.reset();Buses.reset();solid(v,false);on=v;last=v.id;
   P.x=v.x;P.z=v.z;P.y=v.h0;P.yaw=v.h;P.pitch=-.05;Rebuild.level=v.level;
   look=turn=0;seenYaw=P.yaw;camYaw=v.h;v.v=0;v.rd.h=v.h;v.rd.vx=v.rd.vz=0;
   v.c=cockpit(v.K.ride?'bike':'car',v.col0,v.K);VehicleRealism.outside(v);W.cam.add(v.c);
@@ -163,10 +163,10 @@ const Driver=(()=>{
  function closest(){
   let best=null,reach=REACH;
   for(const v of cars){const s=size(v.K),c=Math.cos(v.h),n=Math.sin(v.h),dx=P.x-v.x,dz=P.z-v.z,a=Math.abs(dx*c-dz*n)-s.w,b=Math.abs(dx*n+dz*c)-s.L,d=Math.hypot(Math.max(0,a),Math.max(0,b));if(d<Math.min(reach,1.8)&&Math.abs(v.h0-P.y)<1.6){reach=d;best={v}}}
-  if(best)return best;const q=CarModels.nearest(P.x,P.y,P.z,REACH);return q&&idOf(q.o.k)?q:null
+  if(best)return best;const c=typeof CityTraffic!=='undefined'&&CityTraffic.nearest(P.x,P.y,P.z,1.8);if(c)return {t:c};const q=CarModels.nearest(P.x,P.y,P.z,REACH);return q&&idOf(q.o.k)?q:null
  }
  function board(q){
-  if(q.v)return enter(q.v);
+  if(q.v)return enter(q.v);if(q.t)return enter(CityTraffic.take(q.t));
   const {o}=q;CarModels.take(q);return enter(spawn(o.k,{x:o.x,z:o.z,y:o.y,yaw:o.a,col:o.c,level:Rebuild.level}))
  }
  /* Room for this kind of car here, nose along h, on ground that is nearly level? Its height, or null. */
@@ -216,7 +216,7 @@ const Driver=(()=>{
   if(panel)return;const box=(css)=>{const e=document.createElement('div');e.style.cssText='position:fixed;z-index:1000;color:#fff;font:14px/1.3 system-ui;pointer-events:none;'+css;document.body.append(e);return e};
   panel=box('right:22px;bottom:210px;background:#10252bdd;border-radius:12px;padding:12px 18px 14px;min-width:150px;text-align:right;display:none');panel.id='dials';
   panel.innerHTML='<div style="font:700 44px/1 system-ui;font-variant-numeric:tabular-nums"><span>0</span><small style="font:600 13px system-ui;margin-left:6px;color:#c6dadb">mph</small></div><div style="display:flex;gap:10px;align-items:center;margin-top:8px"><b style="font-size:16px;color:#ffcf79;width:14px">1</b><div style="flex:1;height:6px;background:#ffffff26;border-radius:3px;overflow:hidden"><i style="display:block;height:100%;width:0;background:#d4e3e1"></i></div></div><div style="height:3px;background:#ffffff1c;border-radius:2px;margin-top:7px;overflow:hidden"><i style="display:block;height:100%;width:100%;background:#5ec8ff"></i></div>';
-  ask=box('left:50%;bottom:16%;transform:translateX(-50%);background:#10252bdd;border-radius:9px;padding:9px 16px;display:none')
+  ask=Hud.line()
  }
  const show=yes=>{ui();panel.style.display=yes?'block':'none'};
  const say=text=>{note=text;noteT=3.2};
@@ -225,13 +225,13 @@ const Driver=(()=>{
   big.firstChild.textContent=mph;mid.firstChild.textContent=v.gear<0?'R':mph<1&&!v.rd.gas?'N':v.gear;
   const rev=limit(v.rpm/v.rd.p.red,0,1),bar=mid.lastChild.firstChild;bar.style.width=rev*100+'%';bar.style.background=rev>.9?'#ff7a59':'#d4e3e1';low.firstChild.style.width=v.nos*100+'%'
  }
- let wait=0,text='';
+ let wait=0;
  function prompt(dt,free){
   CarCrash.tick(dt,(v,rest)=>{if(rest)settle(v,.3);pose(v)});
   ui();noteT-=dt;wait-=dt;
   if(wait<=0){wait=.15;near=!on&&free&&!Hero.inside()?closest():null;for(const v of cars)if(v!==on)v.m.visible=Math.hypot(v.x-W.cam.position.x,v.z-W.cam.position.z)<420}
-  let t=noteT>0?note:near?'E  ·  Drive the '+(near.v?near.v.name:MOTORS[idOf(near.o.k)].n):on?.edge>0?'The map ends here':'';
-  if(t!==text){text=t;ask.textContent=t;ask.style.display=t?'block':'none'}
+  let t=noteT>0?note:near?near.t?'E  ·  Take the '+near.t.q.M.n:'E  ·  Drive the '+(near.v?near.v.name:MOTORS[idOf(near.o.k)].n):on?.edge>0?'The map ends here':'';
+  Hud.ask(ask,t)
  }
  /* ---------- sound: an engine, the wind, the horn and a bang. Its own small mixer, because the original one starts the music too. ---------- */
  let A=null;const quiet=new URLSearchParams(location.search).has('nosound');
@@ -239,11 +239,11 @@ const Driver=(()=>{
   if(A||quiet)return A;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
   const c=new C(),out=c.createGain(),low=c.createBiquadFilter(),g=c.createGain(),buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=buf.getChannelData(0);
   for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  out.gain.value=0;out.connect(c.destination);low.type='lowpass';low.connect(g);g.connect(out);
+  out.gain.value=0;const top=c.createGain();out.connect(top);top.connect(c.destination);low.type='lowpass';low.connect(g);g.connect(out);
   const osc=[['sawtooth',.5],['triangle',.8],['square',.16]].map(([t,k])=>{const o=c.createOscillator(),q=c.createGain();o.type=t;q.gain.value=k;o.connect(q);q.connect(low);o.start();return o});
   const n=c.createBufferSource(),wf=c.createBiquadFilter(),wg=c.createGain();n.buffer=buf;n.loop=true;wf.type='bandpass';wf.Q.value=.5;wg.gain.value=0;n.connect(wf);wf.connect(wg);wg.connect(out);n.start();
   const horn=c.createGain();horn.gain.value=0;horn.connect(out);for(const f of [392,494]){const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(horn);o.start()}
-  return A={c,out,low,g,osc,wf,wg,horn,buf}
+  return A={c,top,out,low,g,osc,wf,wg,horn,buf}
  }
  function sound(yes){const a=yes?mixer():A;if(!a)return;if(yes)a.c.resume?.();a.out.gain.setTargetAtTime(yes?1:0,a.c.currentTime,.12);if(!yes)setTimeout(()=>{if(!on)a.c.suspend?.()},700)}
  function hum(v,horn){
@@ -253,7 +253,7 @@ const Driver=(()=>{
  }
  function thump(k){const a=A;if(!a)return;const t=a.c.currentTime,n=a.c.createBufferSource(),f=a.c.createBiquadFilter(),g=a.c.createGain();n.buffer=a.buf;f.type='lowpass';f.frequency.value=260+k*900;g.gain.setValueAtTime(.35*k,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);n.connect(f);f.connect(g);g.connect(a.out);n.start(t,Math.random(),.4)}
  addEventListener('blur',()=>{if(A)A.out.gain.setTargetAtTime(0,A.c.currentTime,.1)});addEventListener('focus',()=>{if(A&&on)A.out.gain.setTargetAtTime(1,A.c.currentTime,.1)});
- return {spawn,remove,enter,leave,call,place,swap,idOf,endless:false,update,camera,key,prompt,closest,board,cars,get on(){return on},
+ return {loud(k){if(A)A.top.gain.value=k},spawn,remove,enter,leave,call,place,swap,idOf,endless:false,update,camera,key,prompt,closest,board,cars,get on(){return on},
   kinds:()=>Object.keys(MOTORS).filter(id=>!MOTORS[id].animal).map(id=>[id,MOTORS[id].n]),
   help:'WASD drive · Space handbrake · Shift boost · V camera · H horn · E get out'}
 })();

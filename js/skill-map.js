@@ -7,7 +7,7 @@ const SkillMap=(()=>{
  const q=s=>dialog.querySelector(s);
  function init(section){
   dialog=document.createElement('dialog');dialog.id='skill-map';dialog.setAttribute('aria-label','Skills and perks');
-  dialog.innerHTML='<header><div class="lvl"></div><div class="pick"></div><button class="shut" type="button">Close · '+Skills.KEY+'</button></header><div class="work"><div class="map"><div class="names"></div><svg role="img" aria-label="Skill map. The same perks are listed as text beside it."></svg></div><div class="line"></div></div><footer></footer>';
+  dialog.innerHTML='<header><div class="lvl"></div><div class="pick"></div><button class="shut" type="button">Close <kbd>'+Skills.KEY+'</kbd></button></header><div class="work"><div class="map"><div class="names"></div><svg role="img" aria-label="Skill map. The same perks are listed as text beside it."></svg></div><div class="line"></div></div><footer></footer>';
   document.body.append(dialog);map=q('svg');names=q('.names');line=q('.line');head=q('.lvl');foot=q('footer');
   q('.shut').onclick=()=>dialog.close();
   names.onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i,'')};

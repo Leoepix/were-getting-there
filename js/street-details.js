@@ -198,6 +198,8 @@ const StreetDetails=(()=>{
   for(const q of items.filter(q=>q[0]==='woodarm'))if((q[1]*7+q[2]*13|0)%5===0)items.push(['can',...q.slice(1)]);
   cells.set(k,{t,items});return true
  }
+ /* The corner's hand-placed stops and shelters make way for js/bus-stops.js, and its small things for a stop's ground. */
+ const standsBack=([k,x,z,,o])=>typeof BusStops!=='undefined'&&(k==='shelter'||k==='stop'||o?.t?.startsWith('bus|')?BusStops.covers(x,z):/^(rack|bin|belly|bellyr|mailbox|bench)$/.test(k)&&BusStops.clears(x,z));
  function fill(cam){
   const lists={},S=[],L=[],G=[];signals=[];flip=[];round++;let all=0,wait=false;const keep=new Set();
   const each=(it,y)=>{
@@ -212,7 +214,7 @@ const StreetDetails=(()=>{
    if(k==='shelter'&&d<60){keep.add(it);if(!solids.has(it)){const c=Math.cos(ry),n=Math.sin(ry);solids.set(it,[[0,-.62,1.95,.05],[1.95,-.03,.08,.6],[-1.95,-.03,.05,.55]].map(([u,w,a,b])=>{const q=addCol(x+c*u+n*w,z-n*u+c*w,a,b,ry,'prop');q.y0=y-.3;q.y1=y+2.5;return q}))}}
   };
   for(const c of cells.values())if(Math.hypot(c.t.i*128+64-cam.x,c.t.j*128+64-cam.z)<REACH+91)for(const it of c.items)each(it,it[5]);
-  for(const items of pages.values())for(const it of items){if(Math.hypot(it[1]-cam.x,it[2]-cam.z)>200)continue;if(!Survey.at(it[1],it[2])){wait=true;continue}each(it,Rebuild.surface(it[1],it[2])+(it[4]?.y||0))}
+  for(const items of pages.values())for(const it of items){if(Math.hypot(it[1]-cam.x,it[2]-cam.z)>200||standsBack(it))continue;if(!Survey.at(it[1],it[2])){wait=true;continue}each(it,Rebuild.surface(it[1],it[2])+(it[4]?.y||0))}
   for(const [it,c] of solids)if(!keep.has(it)){c.forEach(rmCol);solids.delete(it)}
   for(const k in lists)room(batch(k),lists[k].length);
   stats.items=all;stats.drawn=0;stats.draws=0;stats.tris=0;

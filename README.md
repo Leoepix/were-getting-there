@@ -6,7 +6,7 @@ This branch rebuilds Philadelphia underneath the game. Our first goal is a city 
 
 > **wish-dox:** this branch joins the 1:1 city with the full game from `main`. Start it with PLAY.bat, `node server/server.js --local` or `python3 play.py`. The controls are the game's own (**P** pauses and lists them, **M** is the map, **`** is dev mode). The map tools described below (freecam, report, aerial view) are at `/?maponly`, the original map at `/classic.html`.
 
-**Picking up the work?** Read [the handoff README](PHILLY-REBUILD-README.md) for the goal and rules, then [the handover](docs/handover.md) for what is done, what is broken and what to check.
+**Picking up the work?** Read [the handoff README](PHILLY-REBUILD-README.md) for the goal and rules, [the to-do list](PHILLY-TODO.md) for everything left, then [the handover](docs/handover.md) for what is done, what is broken and what to check.
 
 ## Run the build
 

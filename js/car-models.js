@@ -19,10 +19,10 @@ const CarModels=(()=>{
  }
  /* 0 close up, 1 the plain car, 2 the far one. The sculpted cars have no plain version: their far one is detailed enough. */
  const plain=new Map();
- function geo(k,lod){
-  const g=CGEO[k],mid=KIT.mid['car_'+k];
-  if(lod===1&&mid){if(!plain.has(k))plain.set(k,darkCar(fuse([{m:mid,col:carCol}])));return plain.get(k)}
-  return darkCar(g[lod?Math.min(1,g.length-1):0])
+ function geo(k,lod,lit){ // lit: with its lamps on at night
+  const g=CGEO[k],mid=KIT.mid['car_'+k],dark=lit?g=>g:darkCar;
+  if(lod===1&&mid){if(!plain.has(k))plain.set(k,fuse([{m:mid,col:carCol}]));return dark(plain.get(k))}
+  return dark(g[lod?Math.min(1,g.length-1):0])
  }
  const M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(0,0,0,'YXZ'),V=new T.Vector3(),ONE=new T.Vector3(1,1,1),K=new T.Color();
  /** Parked vehicles: [{k,x,y,z,a,c,p}], a the way the nose points as a yaw (0 north), c the paint, p the pitch. Call update(viewer) often, drop() at the end. */

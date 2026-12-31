@@ -50,9 +50,9 @@ module.exports = function street(tell, broadcast, clock = Date) {
     q.radio = seats && nums(a,3) && int(a[0],0,63) && int(a[1],0,864000) && int(a[2],1,100) ? a : null;
     const units = m.units;
     // [local ID, kind, x,y,z, yaw, speed, appearance seed]. Kinds: 0 cruiser, 1 officer, 2 armored officer,
-    // 3 helicopter, 4 tank (seed: turret angle in thousandths), 5 bus that drives through a takeover (seed: its line).
+    // 3 helicopter, 4 tank (seed: turret angle in thousandths), 5 bus that drives through a takeover (seed: its line), 6 SWAT truck, 7 SWAT officer.
     q.units = q.open && Array.isArray(units) && units.length <= 40 &&
-      units.every(r => nums(r,8) && int(r[7],0,100000) && int(r[0],1,1e7) && int(r[1],0,5) && point(r[2],r[3],r[4]) &&
+      units.every(r => nums(r,8) && int(r[7],0,100000) && int(r[0],1,1e7) && int(r[1],0,7) && point(r[2],r[3],r[4]) &&
         near(q,r[2],r[3],r[4],500) && Math.abs(r[5]) < 7 && Math.abs(r[6]) < 180) ? units.map(r=>r.map(round)) : [];
     if (q.open && nums(m.sky,2) && int(m.sky[0],0,100000) && int(m.sky[1],0,2)) q.sky = m.sky;
   }

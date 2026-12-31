@@ -1,15 +1,17 @@
 /* heavy-rebuild.js: what comes at four and five dots, from the original game's
    heavy.js, on the 1:1 map.
 
-   Four dots: two police helicopters, one more every 40 seconds up to six. Each
-   has three riflemen in one door and a marksman in the other, who shows a red
-   line for a second and a half before he fires. Five dots: a tank. It shells
-   whatever is in the way and drives over cars. Both tell the officers on the
-   ground where you are. Both go when the heat does.
+   Four dots: a police helicopter, two at five dots. It flies a circle high over
+   the place the police are looking at, above every roof on that circle, and
+   follows the player with a searchlight. Whoever is in the light with nothing
+   overhead is seen. The light is slower than a fast car, buildings get in the
+   way as it goes round, and bridges, the El and stations hide you. After
+   75 seconds it has to refuel, and the next one takes a while. At five
+   dots a marksman in the door shows a red line for a second and a half before
+   he fires. Five dots also bring a tank, which shells whatever is in the way
+   and drives over cars. Both go when the heat does.
 
-   Buildings have their real height here, so a helicopter reads them from the
-   survey's outlines: it climbs over what stands in its way and comes down over
-   the middle of a street, where there is room for the rotor.
+   Buildings have their real height here, read from the survey's outlines.
 
    Rockets also work on patrol cars, on cars left standing and on the one you
    drive: they burn, then they go up and take their neighbours along.
@@ -19,8 +21,8 @@
    Dev mode: HeavyMap.call('heli'), HeavyMap.call('tank'), HeavyMap.clear(). */
 'use strict';
 const HeavyMap=(()=>{
- const P=Game.P,FIRST=2,MORE=40,MOST=6,HP=320,SEE=75,SPEED=32,THP=1400,TSPEED=6.5,LOAD=4.5,NEAR=14,SHELL=42,HW=1.75,HL=3.4;
- const helis=[],shells=[],last={x:0,z:0},at0={x:0,z:0};let ready=false,tank=null,heat=0,age=0,next=0,tankIn=0,safe=0,thud=0,rumble=0;
+ const P=Game.P,MOST=2,HP=320,HIGH=105,RING=130,SEE=230,SPEED=32,BEAM=15,TRACK=12,STAY=75,REST=45,THP=1400,TSPEED=6.5,LOAD=4.5,NEAR=14,SHELL=42,HW=1.75,HL=3.4;
+ const helis=[],shells=[],last={x:0,z:0},at0={x:0,z:0};let ready=false,tank=null,age=0,next=0,tankIn=0,safe=0,thud=0,rumble=0;
  const away=(x,z)=>Math.hypot(x-P.x,z-P.z),driving=()=>typeof Driver!=='undefined'&&Driver.on||null;
  const ok=()=>Police.n>0&&!Hero.inside(),shout=s=>{UI.toast('Police',s,2);Snd.say(s,{rate:1.12,pitch:.86,cut:false})};
  const eye=()=>({x:P.x,y:P.y+(driving()?.9:1.2),z:P.z});
@@ -109,18 +111,18 @@ const HeavyMap=(()=>{
  }
  /* Patrol cars: the cabin hits the driver, wheels slow it down, the body burns in the end. */
  function carHit(c,e){
-  if(e.blast){singe(c,e.dmg);Police.crime(Math.max(0,2-Police.n),'You shot at the police');return}
+  if(e.blast){singe(c,e.dmg);Police.crime(Math.max(0,2-Police.n),'You shot at the police',true);return}
   const dmg=e.dmg*(GUN[e.gun]?.av||1);
   if(e.part==='cabin'&&!c.men&&!c.dead){c.drv=(c.drv??60)-dmg;if(c.drv<=0){stopped(c);fallen()}}
   if(e.part==='wheel')c.flat=Math.min(3,(c.flat||0)+1);
-  c.hp-=dmg*(e.part==='body'?.55:.25);if(c.hp<=0&&!c.fuse)c.fuse=.9;Police.crime(Math.max(0,2-Police.n),'You shot at the police')
+  c.hp-=dmg*(e.part==='body'?.55:.25);if(c.hp<=0&&!c.fuse)c.fuse=.9;Police.crime(Math.max(0,2-Police.n),'You shot at the police',true)
  }
  /* Nobody left to drive it. police.js clears away a car whose crew is lost. */
  function stopped(c){
   c.dead=1;c.men=1;c.lost=2;c.v=0;const put=(w,d,off,h)=>{const o=addCol(c.x+Math.sin(c.a)*off,c.z+Math.cos(c.a)*off,w,d,c.a,'car');o.y0=c.y-.3;o.y1=c.y+h;o.patrol=c;return o};
   if(!c.cols)c.cols=[put(1,2.35,0,1.05),put(.85,1.45,-.35,1.72)]
  }
- const fallen=()=>Police.crime(Police.n<3?3-Police.n:Police.n<5?1:0,'Officer down');
+ const fallen=()=>Police.crime(Police.n<3?3-Police.n:Police.n<5?1:0,'Officer down',true);
  function singe(c,dmg){c.hp=(c.hp??100)-dmg;if(c.hp<=0&&!(c.fuse>0))c.fuse=rnd(.12,.5)}
  function unlist(c){for(const o of c.cols||[])rmCol(o);c.cols=null;const i=Police.cars.indexOf(c);if(i>=0)Police.cars.splice(i,1);c.m.removeFromParent()}
  /* ---- explosions that are not the player's own shot ---- */
@@ -166,7 +168,7 @@ const HeavyMap=(()=>{
  /* One real bullet at the player. It can miss, or hit a wall or the car around them. */
  function bullet(from,gun,spread,dmg){
   const v=driving(),e=spread+(v?Math.abs(v.v):Math.hypot(P.kx,P.kz))*.0022,d=V3(P.x-from.x,P.y+(v?.85:1.15)-from.y,P.z-from.z).normalize();d.x+=rnd(-e,e);d.y+=rnd(-e,e)*.7;d.z+=rnd(-e,e);d.normalize();
-  const wall=Guns.wall(from,d,90),h=me(from,d,wall),end=from.clone().addScaledVector(d,h?h.t:Math.min(wall,70));Guns.streak(from,end,gun,!h&&wall<70);FX8.emit(3,from,{c:'#ffe08a',sp:1.5,life:.08,s:.09,g:0});Arms.noise(gun);Crowd.alarm(P.x,P.z,20,1);
+  const wall=Guns.wall(from,d,230),h=me(from,d,wall),end=from.clone().addScaledVector(d,h?h.t:Math.min(wall,225));Guns.streak(from,end,gun,!h&&wall<225);FX8.emit(3,from,{c:'#ffe08a',sp:1.5,life:.08,s:.09,g:0});Arms.noise(gun);Crowd.alarm(P.x,P.z,20,1);
   if(!h||safe>0)return;dmg*=Skills.foe(Skills.me()).damage;safe=.2;
   if(v){singeMine(v,dmg*.5);if(h.part==='cabin')Hero.hurt(dmg*.75);return}
   Hero.hurt(Math.min(75,dmg)*(h.part==='head'?dmg>30?1.7:2.5:/Leg/.test(h.part)?.7:1))
@@ -194,65 +196,74 @@ const HeavyMap=(()=>{
  }
  const seat=i=>[i===3?1:-1,i===3?.1:.95-i*.95];
  function parts(h){return [['cabin',0,.95,.5,.95,.8,2.2,1],['tail',0,1.4,-3.6,.25,.4,1.9,.8],...h.crew.filter(c=>c.hp>0).map(c=>['crew'+c.i,c.s*1.1,1.15,seat(c.i)[1],.3,.85,.3,1])]}
- /* In from about 150 m, on the side with the lowest roofs and rather not in plain view. */
+ /* In from 260 m, already at its height, where the fog and the roofs hide it. */
  function heli(){
-  let b=null,least=1e9;for(let i=0;i<10;i++){const a=rnd(0,TAU),x=P.x+Math.sin(a)*150,z=P.z+Math.cos(a)*150;let top=roof(x,z,5);const y=top;for(let u=30;u<150;u+=30)top=Math.max(top,roof(P.x+Math.sin(a)*u,P.z+Math.cos(a)*u));const s=top+(inView(x,z,6)?40:0)+(helis.some(o=>Math.hypot(o.x-x,o.z-z)<60)?50:0);if(s<least){least=s;b={x,y,z,a}}}
-  const m=heliMesh(),h={m,x:b.x,z:b.z,y:Math.max(b.y,P.y)+14,a:b.a+Math.PI,v:0,hp:HP*Skills.foe(Skills.me()).hp,i:helis.length,st:'in',t:0,face:0,crew:[]};
-  while(helis.some(o=>o.i===h.i))h.i++;
-  for(let i=0;i<4;i++){const far=i===3,o=crewman(far?'barrett':'m4'),[s,z]=seat(i);o.m.position.set(s*1.06,.28,z);o.m.rotation.y=s*Math.PI/2;o.m.userData.walk(0,6);m.add(o.m);h.crew.push({...o,s,far,hp:80,cd:rnd(1,2.5),i})}
-  h.hb=parts(h);W.scene.add(m);helis.push(h);place(h);if(helis.length===1){shout('Air support is on the way.');UI.toast('Helicopters','Riflemen on one side, a marksman on the other. Get under something.',4)}return h
+  let a=rnd(0,TAU);for(let i=0;i<8&&inView(last.x+Math.sin(a)*260,last.z+Math.cos(a)*260,10);i++)a=rnd(0,TAU);
+  const m=heliMesh(),h={m,x:last.x+Math.sin(a)*260,z:last.z+Math.cos(a)*260,a:a+Math.PI,v:SPEED,hp:HP*Skills.foe(Skills.me()).hp,i:helis.some(o=>o.i===0)?1:0,st:'in',t:0,crew:[],cx:last.x,cz:last.z,lx:last.x+rnd(-20,20),lz:last.z+rnd(-20,20),aw:0};
+  h.y=Math.max(roof(h.x,h.z,5)+25,Rebuild.surface(last.x,last.z)+HIGH);
+  for(const i of[0,3]){const far=i===3,o=crewman(far?'barrett':'m4'),[s,z]=seat(i);o.m.position.set(s*1.06,.28,z);o.m.rotation.y=s*Math.PI/2;o.m.userData.walk(0,6);m.add(o.m);h.crew.push({...o,s,far,hp:80,cd:rnd(2,4),i})}
+  h.hb=parts(h);h.lamp=lamp();W.scene.add(m);helis.push(h);place(h);if(helis.length===1){shout('Air support is on the way.');UI.toast('Helicopter','Stay out of its light. A roof, a bridge or the El over your head hides you.',4.5)}return h
  }
  const place=h=>{h.m.position.set(h.x,h.y,h.z);h.m.rotation.set(h.pitch||0,h.a,h.roll||0,'YXZ')};
- /* A place to hover: low over a street, with room for the rotor and a clear line to you, and not where another one is. */
- function spot(h){
-  const E=eye(),L=Walkways.net(P.x,P.z).p.filter(p=>{const d=away(p.x,p.z);return d>10&&d<42}),all=[];
-  for(let i=0;i<20;i++){
-   let x,z;if(i%4&&L.length){const p=L[Math.random()*L.length|0];x=p.x;z=p.z}else{const a=rnd(0,TAU),r=rnd(11,32);x=P.x+Math.sin(a)*r;z=P.z+Math.cos(a)*r}
-   if(helis.some(o=>o!==h&&o.goal&&Math.hypot(o.goal.x-x,o.goal.z-z)<13))continue;
-   const y=Math.max(roof(x,z,5)+5,P.y+9+h.i%3*3),far=Math.hypot(x-h.x,z-h.z);let over=0;for(let u=10;u<Math.min(far,60);u+=10)over=Math.max(over,roof(h.x+(x-h.x)*u/far,h.z+(z-h.z)*u/far)-h.y);
-   all.push({x,y,z,s:y-P.y+away(x,z)*.3+far*.15+over*.4})
-  }
-  // The cheap ones first: looking along a line costs more than the rest together.
-  all.sort((a,b)=>a.s-b.s);for(const q of all.slice(0,8))if(q.y-P.y<45&&clear({x:q.x,y:q.y+1,z:q.z},E))return q;return all[0]
+ /* The circle: the narrowest rise over the roofs on it, looked up a few places a frame. */
+ function plan(h){
+  if(!h.job&&(!h.ring||Math.hypot(h.ring.x-h.cx,h.ring.z-h.cz)>30))h.job={x:h.cx,z:h.cz,k:0,top:[0,0,0]};const j=h.job;if(!j)return;
+  const R=[RING,RING*.72,RING*1.25],N=16;for(let i=0;i<3;i++,j.k++){const u=j.k%N/N*TAU,r=j.k/N|0;j.top[r]=Math.max(j.top[r],roof(j.x+Math.sin(u)*R[r],j.z+Math.cos(u)*R[r],7))}
+  if(j.k<N*3)return;const base=Rebuild.surface(j.x,j.z)+HIGH+h.i*24,y=j.top.map(t=>Math.max(base,t+25)),b=y[0]<=Math.min(y[1],y[2])+12?0:y[1]<=y[2]?1:2;h.ring={x:j.x,z:j.z,R:R[b],y:y[b]};h.job=null
  }
  function fly(h,dt){
-  h.t+=dt;if((h.gt=(h.gt||0)-dt)<0&&(h.los||h.there||h.gt<-9)||h.goal&&away(h.goal.x,h.goal.z)>50){h.goal=spot(h)||h.goal;h.gt=h.los?rnd(6,9):2.2;h.there=false}
-  const g=h.goal||{x:P.x,y:P.y+40,z:P.z},dx=g.x-h.x,dz=g.z-h.z,d=Math.hypot(dx,dz),ux=dx/(d||1),uz=dz/(d||1);if(d<4&&Math.abs(h.y-g.y)<3)h.there=true;
-  steer(h,ux,uz,d,g.y,Math.min(SPEED,d*.9),dt);h.bob=(h.bob??h.i*2)+dt;h.y+=Math.sin(h.bob*1.3)*.12*dt;
-  // Side on to you: the rifles most of the time, then round for the marksman.
-  const to=Math.atan2(P.x-h.x,P.z-h.z);h.face=(h.face+dt)%15;h.side=(h.face+h.i*7)%15<9.5?-1:1;const go=Math.atan2(ux,uz),want=away(h.x,h.z)<48?to-h.side*Math.PI/2:go;
-  h.a+=clamp(angDiff(h.a,want),-1.5*dt,1.5*dt);lean(h,go,dt)
+  h.t+=dt;h.gone=h.gone||h.t>STAY;
+  // The middle of the circle drifts after the place they are looking at.
+  const mx=last.x-h.cx,mz=last.z-h.cz,md=Math.hypot(mx,mz),mv=Math.min(md,(md>60?24:7)*dt);if(md>8){h.cx+=mx/md*mv;h.cz+=mz/md*mv}plan(h);
+  const R=h.ring?.R||RING,rx=h.x-h.cx,rz=h.z-h.cz,d=Math.hypot(rx,rz)||1,k=clamp((R-d)/45,-1,1),tx=rz/d,tz=-rx/d,f=Math.sqrt(1-k*k),ux=tx*f+rx/d*k,uz=tz*f+rz/d*k,go=Math.atan2(ux,uz);
+  h.a+=clamp(angDiff(h.a,go),-1.1*dt,1.1*dt);h.v=damp(h.v,md>60?SPEED+9:SPEED,1,dt);
+  // Never into something the circle's plan didn't know about.
+  if((h.rt=(h.rt||0)-dt)<0){h.rt=.15;h.need=h.ring?.y||h.y;const s=Math.sin(h.a),c=Math.cos(h.a);for(let u=0;u<90;u+=15)h.need=Math.max(h.need,roof(h.x+s*u,h.z+c*u,5)+18)}
+  h.y+=clamp((h.need-h.y)*.8,-9,30)*dt;h.x+=Math.sin(h.a)*h.v*dt;h.z+=Math.cos(h.a)*h.v*dt;h.roll=damp(h.roll||0,-.24*f,1.5,dt);h.pitch=damp(h.pitch||0,.09,1.5,dt)
  }
- const lean=(h,go,dt)=>{const e=angDiff(h.a,go);h.pitch=damp(h.pitch||0,Math.cos(e)*h.v*.011,3,dt);h.roll=damp(h.roll||0,-Math.sin(e)*h.v*.011,3,dt)};
- /* Up over whatever stands in the way, down once it is there. It waits rather than fly into a wall. */
- function steer(h,ux,uz,d,y,v,dt){
-  if((h.rt=(h.rt||0)-dt)<0||d<7!==h.close){
-   h.rt=.12;h.close=d<7;h.need=h.close?y:Math.max(y,roof(h.x,h.z,4.7)+4);h.stop=false;
-   for(let u=5;u<Math.min(d,31);u+=5){const r=roof(h.x+ux*u,h.z+uz*u,4.7)+4;h.need=Math.max(h.need,r);if(u<16&&h.y<r-3)h.stop=true}
-  }
-  h.y+=clamp((h.need-h.y)*1.6,-24,26)*dt;h.v=damp(h.v,h.stop?0:v,h.stop?7:1.8,dt);h.x+=ux*h.v*dt;h.z+=uz*h.v*dt
+ /* The searchlight: a soft disc on the ground, and a beam at night. */
+ function lamp(){
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,4,32,32,32);q.addColorStop(0,'rgba(255,255,255,.95)');q.addColorStop(.75,'rgba(255,255,255,.6)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);
+  const mat=o=>{const m=new T3.MeshBasicMaterial({color:'#eaf2ff',transparent:true,depthWrite:false,blending:T3.AdditiveBlending,fog:false,...o});m.userData.own=true;return m};
+  const disc=new T3.Mesh(new T3.PlaneGeometry(2,2,12,12).rotateX(-Math.PI/2),mat({map:new T3.CanvasTexture(c),polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
+  const beam=new T3.Mesh(new T3.CylinderGeometry(.6,BEAM*.8,1,24,1,true).translate(0,-.5,0),mat({side:T3.DoubleSide}));for(const m of[disc,beam]){m.frustumCulled=false;m.name='Searchlight';W.scene.add(m)}return {disc,beam}
  }
+ function shine(h,dt){
+  // On to the player while it sees them, else in loops over the place where they were.
+  let x=P.x,z=P.z,v=TRACK;if(!h.los){const u=h.t*.55+h.i*3,r=8+(h.t*2.3)%38;x=last.x+Math.sin(u)*r;z=last.z+Math.cos(u*1.3)*r;v=13}
+  const dx=x-h.lx,dz=z-h.lz,d=Math.hypot(dx,dz);if(d>120){h.lx=x-dx/d*60;h.lz=z-dz/d*60}else{const m=Math.min(d,v*dt);if(d>.01){h.lx+=dx/d*m;h.lz+=dz/d*m}}
+  const y=Math.max(Rebuild.surface(h.lx,h.lz)||0,lid(h.lx,h.lz)),L=h.lamp,n=U.night.value;h.ly=damp(h.ly??y,y,8,dt);
+  L.disc.position.set(h.lx,h.ly+.06,h.lz);L.disc.scale.set(BEAM,1,BEAM);L.disc.material.opacity=lerp(.16,.045,n);
+  const p=L.disc.geometry.attributes.position;if((h.dt=(h.dt||0)-dt)<0){h.dt=.1;for(let i=0;i<p.count;i++)p.setY(i,Math.max(-6,Math.min(6,(Rebuild.surface(h.lx+p.getX(i)*BEAM,h.lz+p.getZ(i)*BEAM)??y)-h.ly)));p.needsUpdate=true}
+  const o=V3(h.x,h.y+.2,h.z),e=V3(h.lx,h.ly,h.lz).sub(o),l=e.length();L.beam.visible=n>.35;L.beam.position.copy(o);L.beam.scale.set(1,l,1);L.beam.quaternion.setFromUnitVectors(V3(0,-1,0),e.divideScalar(l));L.beam.material.opacity=.018*n
+ }
+ function dark(h){for(const m of[h.lamp?.disc,h.lamp?.beam])if(m){W.scene.remove(m);m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}h.lamp=null}
  /* Where a crew member's muzzle is. */
  function muzzle(h,c){const lx=c.s*1.6,lz=seat(c.i)[1],s=Math.sin(h.a),k=Math.cos(h.a);return V3(h.x+lx*k+lz*s,h.y+1.62,h.z-lx*s+lz*k)}
+ /* Is a building between the helicopter and the player? Their outlines are known farther out than their walls. */
+ function open(h,E){const L=Math.hypot(h.x-E.x,h.z-E.z),n=Math.ceil(L/4);for(let i=1;i<n;i++){const u=i/n,y=E.y+(h.y-E.y)*u;if(roof(E.x+(h.x-E.x)*u,E.z+(h.z-E.z)*u)>y+.3)return false}return true}
  function shoot(h,dt){
-  const E=eye(),d=Math.hypot(E.x-h.x,E.y-h.y,E.z-h.z);if((h.lt=(h.lt||0)-dt)<0){h.lt=.18+Math.random()*.04;h.los=!Hero.inside()&&d<SEE&&clear({x:h.x,y:h.y+.6,z:h.z},E)}h.seen=h.los?(h.seen||0)+dt:0;
+  const E=eye(),d=Math.hypot(E.x-h.x,E.y-h.y,E.z-h.z);
+  if((h.lt=(h.lt||0)-dt)<0){
+   h.lt=.2;const lit=Math.hypot(P.x-h.lx,P.z-h.lz)<BEAM,raw=lit&&!Hero.inside()&&d<SEE&&open(h,E)&&clear({x:h.x,y:h.y+.6,z:h.z},E);
+   // A second in the light before they are sure, half a second in the dark before they have lost you.
+   h.aw=clamp(h.aw+(raw?.2:-.4));h.los=h.los?h.aw>0:h.aw>=1;h.raw=raw
+  }
+  h.seen=h.los&&h.raw?(h.seen||0)+dt:0;
   for(const c of h.crew){
-   if(c.hp<=0)continue;c.cd-=dt;const o=muzzle(h,c),turn=angDiff(h.a+c.s*Math.PI/2,Math.atan2(E.x-o.x,E.z-o.z)),on=h.los&&!Hero.down&&Math.abs(turn)<.8;c.m.rotation.y=c.s*Math.PI/2+(h.los?clamp(turn,-.8,.8):0);
-   if(c.far){ // a red line for a second and a half, then one round
-    if(!on||c.cd>0){if(!on)c.aim=0;beam(c);continue}c.aim=(c.aim||0)+dt;beam(c,o,E);if(c.aim<1.5)continue;
-    c.aim=0;c.cd=rnd(3.5,5);beam(c);bullet(o,'barrett',.012+d*.0002,42);continue
-   }
-   if(!on||h.seen<1.6||c.cd>0)continue;c.n=(c.n||0)+1;c.cd=c.n%4?.16:rnd(1.4,2.6);bullet(o,'m4',.05+d*.0012,11)
+   if(c.hp<=0||!c.far)continue;c.cd-=dt;const o=muzzle(h,c),turn=angDiff(h.a+c.s*Math.PI/2,Math.atan2(E.x-o.x,E.z-o.z)),on=Police.n>=5&&h.seen>1&&!Hero.down&&Math.abs(turn)<.8;c.m.rotation.y=c.s*Math.PI/2+(h.los?clamp(turn,-.8,.8):0);
+   if(!on||c.cd>0){if(!on)c.aim=0;beam(c);continue}c.aim=(c.aim||0)+dt;beam(c,o,E);if(c.aim<1.5)continue;
+   c.aim=0;c.cd=rnd(5,7.5);beam(c);bullet(o,'barrett',.009,36)
   }
  }
  function beam(c,o,E){
   if(!o){if(c.l)c.l.visible=false;return}
-  if(!c.l){c.l=new T3.Mesh(new T3.CylinderGeometry(.012,.012,1,5).rotateX(Math.PI/2),new T3.MeshBasicMaterial({color:'#ff2030',transparent:true,opacity:.75,depthWrite:false,toneMapped:false}));c.l.material.userData.own=true;c.l.frustumCulled=false;W.scene.add(c.l)}
+  if(!c.l){c.l=new T3.Mesh(new T3.CylinderGeometry(.03,.02,1,5).rotateX(Math.PI/2),new T3.MeshBasicMaterial({color:'#ff2030',transparent:true,opacity:.75,depthWrite:false,toneMapped:false}));c.l.material.userData.own=true;c.l.frustumCulled=false;W.scene.add(c.l)}
   const e=V3(E.x,E.y,E.z);c.l.visible=true;c.l.position.copy(o).lerp(e,.5);c.l.lookAt(e);c.l.scale.z=o.distanceTo(e)
  }
  function heliHit(h,e){
   if(!e.part.startsWith('crew')){h.hp-=e.blast?e.dmg:e.dmg*(GUN[e.gun]?.av||1)*(e.part==='tail'?.8:1)*.6;return}
-  const c=h.crew[+e.part.slice(4)];if(!c||c.hp<=0)return;c.hp-=e.dmg;const o=muzzle(h,c);Impact.hit(o.x,o.y-1.4,o.z,'chest',e.dmg,e.d);if(c.hp>0)return;
+  const c=h.crew.find(c=>c.i===+e.part.slice(4));if(!c||c.hp<=0)return;c.hp-=e.dmg;const o=muzzle(h,c);Impact.hit(o.x,o.y-1.4,o.z,'chest',e.dmg,e.d);if(c.hp>0)return;
   beam(c);c.m.visible=false;h.hb=parts(h);Guns.grounded(()=>Folk.body(c.w,'c'+Math.random(),o.x,o.y-1.4,o.z,h.a+c.s*Math.PI/2,e.d,4,{up:1}))
  }
  /* Shot down: it spins, trails smoke and goes off where it lands. */
@@ -262,19 +273,19 @@ const HeavyMap=(()=>{
   if(Math.random()<dt*30)smoke(h.x,h.y+1.6,h.z,2);if(h.y>roof(h.x,h.z)+.6)return true;
   const {x,y,z}=h;drop(h);boom(x,y+.6,z,7.5,150);bits(x,y+1,z,14,['#14213c','#e8ecf2','#15181d'],.3,.7);return false
  }
- function drop(h){for(const c of h.crew)if(c.l)disposeTree(c.l);disposeTree(h.m);const i=helis.indexOf(h);if(i>=0)helis.splice(i,1)}
+ function drop(h){dark(h);for(const c of h.crew)if(c.l)disposeTree(c.l);disposeTree(h.m);const i=helis.indexOf(h);if(i>=0)helis.splice(i,1)}
  function air(dt){
-  const n=Police.n>=4&&ok()?Math.min(MOST,FIRST+Math.floor(age/MORE)):0;
-  if(n){age+=dt;if((next-=dt)<=0&&helis.filter(h=>h.st==='in').length<n){heli();next=helis.length<FIRST?1.5:6}}else age=0;
+  const n=Police.n>=4&&!Hero.down?Math.min(MOST,Police.n-3):0;
+  if(n){age+=dt;if(age>4&&(next-=dt)<=0&&helis.filter(h=>h.st==='in').length<n){heli();next=8}}else{age=0;next=0}
   let near=1e9;for(const h of [...helis]){
-   if(h.hp<=0&&h.st!=='down'){h.st='down';h.los=false;h.t=0;h.ha=Math.atan2((h.goal?.x??P.x)-h.x,(h.goal?.z??P.z)-h.z);for(const c of h.crew)beam(c);UI.toast('Helicopter down','Watch where it lands.',2.2)}
+   if(h.hp<=0&&h.st!=='down'){h.st='down';h.los=false;h.t=0;h.ha=h.a;next=REST;dark(h);for(const c of h.crew)beam(c);UI.toast('Helicopter down','Watch where it lands.',2.2)}
    if(h.st==='down'){if(!fall(h,dt))continue}
-   else if(!n){ // over: up and away, still not through anything
-    h.st='out';h.los=false;h.go??=Math.atan2(h.x-P.x,h.z-P.z);h.a+=clamp(angDiff(h.a,h.go),-1.5*dt,1.5*dt);steer(h,Math.sin(h.go),Math.cos(h.go),99,h.y+9,26,dt);lean(h,h.go,dt);for(const c of h.crew)beam(c);if(away(h.x,h.z)>240){drop(h);continue}
-   }else{h.st='in';h.go=undefined;fly(h,dt);shoot(h,dt);if(h.hp<HP*.45&&Math.random()<dt*9)smoke(h.x,h.y+1.8,h.z)}
+   else if(!n||h.gone){ // over, or out of fuel: up and away, still not through anything
+    if(h.st!=='out'){h.st='out';dark(h);if(n){next=REST;UI.toast('Helicopter','It’s low on fuel. Move while it’s gone.',3)}}h.los=false;h.go??=Math.atan2(h.x-P.x,h.z-P.z);h.a+=clamp(angDiff(h.a,h.go),-1.1*dt,1.1*dt);h.v=damp(h.v,SPEED+10,.6,dt);h.y+=(roof(h.x+Math.sin(h.a)*45,h.z+Math.cos(h.a)*45,5)+20>h.y?26:5)*dt;h.x+=Math.sin(h.a)*h.v*dt;h.z+=Math.cos(h.a)*h.v*dt;h.roll=damp(h.roll||0,0,1.5,dt);for(const c of h.crew)beam(c);if(away(h.x,h.z)>380){drop(h);continue}
+   }else{fly(h,dt);shine(h,dt);shoot(h,dt);if(h.hp<HP*.45&&Math.random()<dt*9)smoke(h.x,h.y+1.8,h.z)}
    const D=h.m.userData,b=U.time.value*4%1<.5;D.R.rotation.y+=dt*24;D.T.rotation.x+=dt*30;D.L[0].visible=b;D.L[1].visible=!b;place(h);near=Math.min(near,Math.hypot(h.x-P.x,h.y-P.y,h.z-P.z))
   }
-  if(near<130&&(thud-=dt)<0){thud=.105;Snd.nz(.09,105,{v:.22*(1-near/130),type:'lowpass',to:60})}
+  if(near<300&&(thud-=dt)<0){thud=.105;Snd.nz(.09,105,{v:.17*(1-near/300),type:'lowpass',to:60})}
  }
  /* ---- the tank ---- */
  function tankMesh(){
@@ -356,19 +367,19 @@ const HeavyMap=(()=>{
  function init(){
   ready=true;Guns.people.push(targets);Hero.on('ko',()=>wipe());at0.x=P.x;at0.z=P.z;
   // The player's own rockets: Guns has seen to people and police, this is the rest.
-  const f=Guns.hook.blast;Guns.hook.blast=e=>{f?.(e);if(e.w!=='rocket')return;scorch(e.p,e.R,e.dmg);if(!e.child&&!Hero.inside())Police.crime(Police.n<4?1:0,'Explosion reported')};
+  const f=Guns.hook.blast;Guns.hook.blast=e=>{f?.(e);if(e.w!=='rocket')return;scorch(e.p,e.R,e.dmg);if(!e.child&&!Hero.inside())Police.crime(Police.n<4?1:0,'Explosion reported',null,250)};
   Walkways.traffic.push(add=>{if(tank)add(tank.x,tank.z,Math.sin(tank.a)*tank.v,Math.cos(tank.a)*tank.v)})
  }
  function wipe(){for(const h of [...helis])drop(h);noTank();for(const s of shells.splice(0))disposeTree(s.m);burning.length=0;age=next=tankIn=0;forget()}
  const sees=()=>helis.some(h=>h.los)||!!tank?.los;
  function update(dt,active){
   if(!ready)init();if(Math.hypot(P.x-at0.x,P.z-at0.z)>300)wipe();at0.x=P.x;at0.z=P.z;if(!active||!(dt>0))return;safe-=dt;
-  const n=Police.n;if(n>heat||sees()||Police.men.some(o=>o.los)||Police.cars.some(c=>c.los)){last.x=P.x;last.z=P.z}heat=n;
+  const n=Police.n;last.x=Police.at.x;last.z=Police.at.z;
   fires(dt);if(n>=4||helis.length)air(dt);if(n>=5||tank||shells.length)ground(dt);if(n<4&&!helis.length&&!tank&&cells.size)forget()
  }
  /* For dev mode: raises the heat to what the unit takes, and brings one at once. */
  function call(kind){
-  if(!ready)init();const need={heli:4,tank:5}[kind];if(!need||!Police.on||Hero.inside())return false;if(Police.n<need)Police.set(need);if(Police.n<need)return false;last.x=P.x;last.z=P.z;
+  if(!ready)init();const need={heli:4,tank:5}[kind];if(!need||!Police.on||Hero.inside())return false;if(Police.n<need)Police.set(need);if(Police.n<need)return false;last.x=Police.at.x;last.z=Police.at.z;
   if(kind==='heli')return helis.length<MOST&&!!heli();if(tank)return true;return roll(60)
  }
  return {update,call,clear:wipe,sees,roof,helis,shells,kinds:{heli:'Helicopter',tank:'Tank'},get tank(){return tank}}

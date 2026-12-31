@@ -3,8 +3,9 @@
 This file is for a Claude (or any coding agent) picking up this project with no earlier context. It covers the goal, how the owner wants things done, what exists, what is broken, what comes next, and where everything lives.
 
 - **Repository:** https://github.com/Leoepix/were-getting-there (public)
-- **State described here:** December 30, 2026, about 5 PM Eastern. Fetch the branch and read the newest commits before trusting any status below.
-- **What is left to fix, with coordinates:** [docs/handover.md](docs/handover.md)
+- **State described here:** December 31, 2026, about 2 PM Eastern. Fetch the branch and read the newest commits before trusting any status below.
+- **Everything left to do, including the main game's content:** [PHILLY-TODO.md](PHILLY-TODO.md)
+- **Road and rail fixes, with coordinates:** [docs/handover.md](docs/handover.md)
 - **Quotes** are the owner's own words.
 
 ## Start here
@@ -21,7 +22,7 @@ The download is about 1 GB on disk. Then open http://127.0.0.1:8172/. You only n
 
 **Message to paste into the new Claude, along with this file:**
 
-> Read this README fully. Clone the repo, check out `dox-branch-map-rebuild`, and read `docs/handover.md` and `docs/highways-todo.md`. Then read `docs/roads.md`, `docs/highway-phase.md` and `docs/rail.md`. Tell me in a few lines what is newer than these files and what you would do next, then start on the first open item.
+> Read this README fully. Clone the repo, check out `dox-branch-map-rebuild`, and read `PHILLY-TODO.md`. Tell me in a few lines what is newer than these files and what you would do next. For road or rail work, also read `docs/handover.md` and `docs/highways-todo.md`.
 
 ## The goal
 
@@ -33,7 +34,7 @@ The rebuild makes the city again at true 1:1, where one unit is one real meter. 
 
 > "we're making the 1;1 build remember from the ground up, where we'll paste the game on top"
 
-What you play today is a map you can walk, fly over and ride trains in, with the original game's player and movement (docs/player.md). Quests, driving, traffic, pedestrians and saves are switched off.
+What you play today is a map you can walk, fly over and ride trains in, with the original game's player and movement (docs/player.md). It saves by itself, with cash, an inventory and markers for the original's places and friends (docs/ride.md). Driving, pedestrians and car traffic (docs/traffic.md) have been rebuilt for this map. The minigames and the friends' quests are not in yet.
 
 ## How the owner wants it done
 
@@ -42,9 +43,9 @@ What you play today is a map you can walk, fly over and ride trains in, with the
 - **Realism first.** "the most important part of this process is striving for realism, basing all of our decisions off of a realistic version of philly, using real data from whatever sources are available to solve issues."
 - **Road clipping is the oldest problem.** "major road clipping still has persisted over numberous generations." Fix the pattern across the whole city, not only the reported spot.
 - **Underpass rule.** "we should just make as a general rule, if a road runs under the highway or interstate, just add a underpass to it to avoid clipping."
-- **Buses wait for the roads.** "i think we need to hold back on the bus update until we can make sure every road is working fine without clipping".
+- **Buses waited for the roads** and are in now. "i think we need to hold back on the bus update until we can make sure every road is working fine without clipping".
 - **It has to run well.** "we need this to run properly you know".
-- **Follow the numbered phase order** in the to-do list below. "always consult to the numbered deploy order".
+- **Follow the numbered phase order** below. "always consult to the numbered deploy order".
 - Earlier notes also say small shifts in position or height are fine where exact data looks wrong, as long as they are done carefully.
 
 ### Buildings
@@ -120,13 +121,12 @@ What you play today is a map you can walk, fly over and ride trains in, with the
 **Tools in the game**
 - Dev mode (` or F2, then T): jump anywhere, board or skip to any train, set time and weather, read back reports. See `docs/dev-mode.md`.
 - Freecam that drops you where you flew, a zoomable map with a transit overlay, and an issue reporter.
-- A street detail demo at 18th & Walnut: signals, signs, streetlights, bins, shelters.
+- Street details citywide: signals, signs, streetlights, bins, shelters (`docs/street-details.md`).
 
 ## In progress and still broken
 
 The full list, with coordinates, files, checks to rerun and traps, is in [docs/handover.md](docs/handover.md). In short:
 
-- **Seven places** where scenery blocks a train, and loose walls at North Philadelphia.
 - **Bridge ends** that still look wrong, and uneven ground beside I-95.
 - **Highways and interchanges:** [docs/highways-todo.md](docs/highways-todo.md).
 - **Checks owed:** the citywide train clearance scan, underpasses and ramps, and everything in Safari.
@@ -142,45 +142,28 @@ The full list, with coordinates, files, checks to rerun and traps, is in [docs/h
 - Drawing Aramingo Ave at I-95 got slower with the new underpasses, from 6.3 to 10.3 ms a frame. It still held 60 fps on the owner's Mac. The cause hasn't been found.
 - Most of the recent work has not been checked by automated tests in Safari.
 
-## To-do list, in order
+## To-do list
 
-The numbers are the owner's phase order.
+Everything left to do is in one file: [PHILLY-TODO.md](PHILLY-TODO.md). It has the main game's content, the owner's changes and the open fixes.
+
+The owner's phase order, with where each phase stands:
 
 1. **Terrain and city streaming.** Done.
-2. **Roads, highways, railways, freecam.** Done as a base.
-   - **2.1 Infrastructure fixes. This is the current work:** the road fixes, stations and outdoor stations are merged. Finish what `docs/handover.md` and `docs/highways-todo.md` list.
-   - "a looot of the roads wont be drivable on in their current state." Smooth rough or steep roads gradually before driving goes in.
-3. **Buildings.** Mostly done. Left to do:
-   - More landmarks at real size, such as 30th Street Station, the Franklin Institute, Reading Terminal and the stadiums.
-   - More variety in store names, "when we add vendors especially".
-   - Industry models: factories, ports and similar.
-4. **Trees and parks.**
-   - The Wissahickon's landmarks. Forbidden Drive, the side trails and the bridges are in.
-   - A fountain and basic paths in the other parks.
-   - Citywide street trees: in, see "Trees everywhere else" in `docs/parks.md`. Not checked in Safari.
-   - Walkable piers.
-5. **Street details.** Take the 18th & Walnut demo citywide: signals, lights, and a name sign for each road.
-6. **Vehicles, people and transit.**
-   - Buses, **on hold until the roads are free of clipping** (spec below).
-   - The car models from `main` are in and stand in the parking garages; `?start=cars` shows them all (`docs/cars.md`). All of them drive, with real top speeds: E gets in, C calls one, or the Vehicles tab of dev mode.
-   - Traffic and pedestrians.
-   - Time skipping. "lets get a working 1 to 1 build with real times, but eventually we will need to speed everything up to like much faster intervals."
-7. **Bring back the original gameplay,** quests and interiors.
-   - The map past the city line is in place now. 23 of the 71 original landmarks are out there, and "large parts of gameplay relied on these outer regions too." D1, D2 and M1 also need it.
-8. **Citywide inspection.** Includes an optimization update and a graphics update.
+2. **Roads, highways, railways, freecam.** Done as a base. 2.1, the infrastructure fixes, has spots left.
+3. **Buildings.** Mostly done. Chinatown and three landmarks are left.
+4. **Trees and parks.** Done, with small fixes left.
+5. **Street details.** Done citywide.
+6. **Vehicles, people and transit.** Done as a base: trains, buses, driving, traffic, people and police.
+7. **Bring back the original gameplay,** quests and interiors. **This is the current work.**
+8. **Citywide inspection,** with an optimization update and a graphics update.
 
-**Later, not placed in the order yet:**
-
-- **Transit station overhaul.** Added by the owner on December 31, 2026. Go through every small station, compare it with reference photos of the real one, and match how it takes up space in the city: "some are in buildings, some are separate buildings, and some are just simple stairs downward." Not started, and the owner hasn't said when it should start.
-
-### Bus spec, for when the hold ends
+### Bus spec (built, see `docs/buses.md`)
 
 - Every stop modeled after the real one, with signs.
 - Every route has a rideable bus at normal intervals, driving its real route on the road.
 - Accurate route numbers and rotating destination signs on the buses.
 - Riders sometimes get on and off at stops. "just look at the original game and how bus's worked there and use those features."
-- Unfinished route tracing is saved in the repo: `raw/rebuild/busmatch.py`, `buslanes.py`, `busshape.py`.
-- SEPTA changes its bus network on February 21, 2027. Routes 1, 30, 92, 150, 201, 204 and 206 end and others move, so decide which network to build.
+- It is SEPTA's network of December 2026, the owner's choice, not the one that starts on February 21, 2027.
 
 ### Wissahickon plan (approved; the drive, trails and bridges are built)
 
@@ -253,6 +236,7 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | Ground surfaces | `docs/ground.md` | `js/ground-cover.js`, `js/surface-detail.js` |
 | Buildings | `docs/buildings.md` | `js/model-stream.js`, `js/block-types.js`, `js/home-types.js`, `js/landmarks-real.js` |
 | Trains, trolleys, stations | `docs/rail.md` | `js/rails.js`, `js/stations.js`, `js/trains.js` |
+| Buses, stops, Indego | `docs/buses.md` | `js/buses.js`, `js/buscars.js`, `js/bus-stops.js`, `js/bike-share.js` |
 | The El | `docs/metro.md` | `js/metro.js` |
 | The player, movement, health | `docs/player.md` | `js/hero.js`, `js/player.js` |
 | Guns | `docs/guns.md` | `js/guns.js`, `js/arms.js`, `js/gun-sounds.js`, `js/gun-effects.js`, `js/weapon-wheel.js` |
@@ -262,6 +246,7 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | Street details | `docs/street-details.md` | `js/street-details.js` |
 | Vehicles and driving | `docs/cars.md` | `js/driver.js`, `js/car-specs.js`, `js/drive-physics.js`, `js/car-models.js` |
 | PHL airport | `docs/airport.md` | `js/airport.js`, `map/airport/` |
+| Stadiums | `docs/stadiums.md` | `js/stadiums.js`, `js/stadium-*.js` |
 
 Generated map data is in `map/`, and the Python scripts that make it are in `raw/rebuild/`. On the road side, `under.py` opens underpasses (writes `map/under/`) and `markings.py` makes the crosswalks and lane lines (writes `map/markings/`).
 

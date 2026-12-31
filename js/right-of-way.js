@@ -79,8 +79,8 @@ const Junctions = {
     if (!all) this.raws.set(r, all = new Map());
     if (all.has(k)) return all.get(k);
     const found = new Map(), own = k * this.step, a = Math.max(0, own - 20), b = Math.min(r.len, own + this.step + 20); // looks past its ends, so a crossing there is seen whole
-    for (let s = a; s <= b; s += 2) {
-      const p = r.pos(s), y = r.hs(s), an = r.ang(s);
+    for (let i = 0, n = Math.max(1, Math.ceil((b - a) / 2)); i <= n; i++) { // to the very end: a street that only just reaches the next one meets it there
+      const s = a + (b - a) * i / n, p = r.pos(s), y = r.hs(s), an = r.ang(s);
       const see = (q, d, u) => {
         if (q === r || q.gone || !q.c || q.ramp || q.xt || q.bfb || q.kind === 'walk' || d > 1.5) return;
         if (Math.abs(q.hs(u) - y) > 1.1 || Math.abs(Math.sin(q.ang(u) - an)) < .45) return;
@@ -182,6 +182,8 @@ const RightOfWay = {
     if (Math.abs(side) < half * Math.abs(out) + 3) return true;
     return v > .5 && side * out < 0 && Math.abs(side) < half + 3 + v * 2.5;
   },
+  /* Where there is no light, whoever has stood longest goes next. Without this a busy street never lets the other one out. */
+  due(n, c, an) { const o = n.due; return !!o && o !== c && !!o.r && U.time.value < n.dueT && this.crosses(o.a, an) && (o.held || 0) > (c.held || 0); },
   /* somebody with priority is about to use a crossing that has no light */
   approached(n, c, an) {
     const mine = Junctions.rank(c.r);
@@ -204,6 +206,12 @@ const RightOfWay = {
     if (c.plan && c.plan.from === c.r && c.plan.way === c.d) return c.plan;
     const t = { r: c.r, s: c.d > 0 ? c.r.len - 1 : 1, d: c.d, x: c.x, z: c.z, y: c.y, a: c.a, i: c.i, L6: c.L6 };
     const go = carryOn(t, 24, r => r.c < 6) && t.r !== c.r;
+    /* Two lanes that both turn: the right one goes right and the left one left, or they lock together in the corner. */
+    const L = laneOf(c.r, c.i) - (laneOf(c.r, 0) + laneOf(c.r, 1)) / 2;
+    if (go && Math.abs(L) > .3 && !oneWay(t.r) && Math.min(t.s, t.r.len - t.s) > 14) {
+      const an = c.r.ang(c.d > 0 ? c.r.len : 0) + (c.d < 0 ? Math.PI : 0), to = t.r.ang(t.s) + (t.d < 0 ? Math.PI : 0), right = Math.sin(an - to), mine = (oneWay(c.r) ? c.d : 1) * L;
+      if (Math.abs(right) > .7 && right * mine < 0) t.d *= -1;
+    }
     return c.plan = { from: c.r, way: c.d, go, r: t.r, s: t.s, d: t.d };
   },
   turned(c) {
@@ -225,6 +233,18 @@ const RightOfWay = {
     const back = into < 0 ? into : turn ? Math.min(Math.max(into, 0), p.r.w + 1.9) : Math.min(into, 14);
     const a = end - d * back, b = end + d * Math.max(2, (p.d > 0 ? g.b - p.s : p.s - g.a));
     return { hold: 1, n: g.n, q: p.r, s: end, qa: an + Math.PI / 2, a: Math.min(a, b), b: Math.max(a, b) };
+  },
+  /* Half a minute first in line, no red light and nobody in front: everybody waits for everybody. This one creeps through; the bodies still stop each other. */
+  creep(c, an, dt) {
+    const now = U.time.value;
+    if (!(c.creep > now)) {
+      if (!(c.stk > 30) || c.atRed || c.hold || c.heldBy || c.wp > 1) return 0;
+      const nose = c.s + c.d * (2.3 + c.L6), e = c.nx;
+      if (e && e.n.J && !c.box && (c.d > 0 ? e.a - nose : nose - e.b) > -.5 && StreetLights.state(an, now, e.n.J) !== 0) return 0;
+      c.creep = now + 5;
+    }
+    const s = Math.sin(an), k = Math.cos(an);
+    return Around.visit(c.x + s * 6, c.z + k * 6, 11, o => { if (o === c || o.f < .1 || Math.abs(o.y - c.y) > 2.5 || Math.cos(o.a - an) < .5) return false; const dx = o.x - c.x, dz = o.z - c.z, u = dx * s + dz * k; return u > 0 && u < 6.4 + c.L6 + o.L6 && Math.abs(dx * k - dz * s) < 1.55; }) ? 0 : 2.4;
   },
   /* The speed a driver chooses: the car in front, then the next crossing. */
   speed(c, go, an, dt) {
@@ -262,6 +282,8 @@ const RightOfWay = {
       } else if (v < 1.7 + Math.abs(Math.sin(o.a - an)) * (Lo - .9) && u < 11 && same > -.5 && !(o.v < .4 && o.line > 0)) {
         // Across our nose. Stop short of it unless this car is already the one in the box.
         if (c.box && !o.box) return;
+        // Two that stopped for each other in the middle of a crossing: whoever has stood there a while goes on past, as far as the bodies allow.
+        if (c.box && (c.stk || 0) > 8 + c.i % 5 && o.v < .4) return;
         const g = u - L - 1.1;
         if (o.v > .4 || g < 6) go = Math.min(go, this.brake(Math.max(0, g - .5)));
       }
@@ -292,7 +314,7 @@ const RightOfWay = {
     }
     if (line > 22) return go;
     const g = c.run?.[c.run.length - 1], far = line + (g ? d > 0 ? g.b - e.a : e.b - g.a : e.b - e.a);
-    let wait = false;
+    let wait = false, stuffed = false;
     if (n.J) {
       const light = StreetLights.state(an, U.time.value, n.J);
       if (light === 2 || light === 1 && line > c.v * c.v / 11) wait = true;
@@ -310,11 +332,14 @@ const RightOfWay = {
     if (wait && line < 1) { c.reds = (c.reds || 0) + dt; /* after a while, two lights that rarely agree are taken one at a time */ } else if (!wait) c.reds = 0;
     if (!wait && line < Math.max(5, c.v * c.v / 8)) {
       const full = gap > line - 1 && gap < far + 2 * L + 1;
+      stuffed = full;
       if (full || this.occupied(n, an, c.y, c)) wait = true;
       else if (!n.J && (c.held || 0) < (urged ? 1.5 : 6) && this.approached(n, c, an)) wait = true;
+      else if (!n.J && this.due(n, c, an)) wait = true;
       if (wait) c.held = (c.held || 0) + dt;
       else if (line < 2) { n.own = c; n.oa = an; n.until = U.time.value + 1.2; }
     }
+    if (wait && !stuffed && !n.J && line < 1 && c.held > 7 && !(n.due && n.due !== c && U.time.value < n.dueT && n.due.held > c.held)) { n.due = c; n.dueT = U.time.value + .4; }
     c.atRed = wait && line < 3 && !!n.J && StreetLights.state(an, U.time.value, n.J) === 2;
     if (c.atRed && line < .1 && c.v < 3) c.v = 0;
     if (wait) go = Math.min(go, line < .25 ? 0 : this.brake(line - .2));

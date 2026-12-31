@@ -430,6 +430,7 @@ const Rowhomes=(()=>{
     if(g.lod)continue;
     const n=Math.round((q-p)/.16);for(let j=1;j<n;j++){const u=lerp(p,q,j/n);g.box(u-.022,u+.022,py+.16,py+.78,d1-.13,d1-.09,o.trim,0,'btu')}
    }
+   ctx.porch(line,out,fronts,F,[a,c],deep,py,[...ps.slice(1).map((q,i)=>[ps[i],q]).filter(([p,q])=>!(p+.15<s1&&q-.15>s0&&q-p<2)).map(([p,q])=>[p,q,.85,d1-.11]),...posts.map(u=>[u-.15,u+.15,.94,d1-.11])]);
    const keep=g.f,at=g.at(0,deep),gy=ctx.y(...g.at((s0+s1)/2,deep+.9));
    g.frame(at[0],at[1],...keep.slice(2));const sd=stoop(g,s0+.16,s1-.16,gy,py,o);
    ctx.block(g.at((s0+s1)/2,sd/2),F,(s1-s0)/2,sd/2,gy,py);

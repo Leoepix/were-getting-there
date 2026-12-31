@@ -232,17 +232,16 @@ const Rebuild=(()=>{
   ['Chemical plant · Bridesburg',7985,-5905,0,.4,,.2],
   ['Parking deck · 10th Street',984,196,0,-1.4,,.1]
  ];
- let journey=0,loading=false,flight=null,sprint=false,flyButton,runButton,hint;
+ let journey=0,loading=false,flight=null,sprint=false,flyButton,runButton;
  const driving=()=>typeof Driver!=='undefined'&&!!Driver.on;
  function controls(){
   flyButton.setAttribute('aria-pressed',String(!!flight));
   runButton.setAttribute('aria-pressed',String(sprint));
-  const look=mouse.locked()?'Mouse looks · Esc frees the cursor':mouse.refused>2?'Drag to look':'Click the city to look with the mouse';
-  hint.textContent=(flight?'WASD fly · E up · Q down · Shift boost · F land here':Operator.on?Operator.help:Hero.riding()?Operator.ride:driving()?Driver.help:'WASD walk · Shift sprint · Space jump · X dodge · V '+(Game.save.chase?'first':'third')+' person · M aerial view'+' · E drive a car · C call one'+Guns.hint())+' · '+look
+  Hud.hint(mouse.refused>2?'Drag to look around':'Click to look around')
  }
  /* The mouse looks around by itself once the browser hands it over, which it
-    only does on a click or key press. Esc gives the cursor back, and it then
-    stays free until the city is clicked. Dialogs (R, G) free it while open.
+    only does on a click or key press. Esc gives the cursor back and opens the
+    menu (js/hud.js). Dialogs (R, G) free it while open.
     Dragging still works on touch screens and where the browser refuses. */
  const mouse={
   want:true,refused:0,canvas:null,
@@ -269,7 +268,7 @@ const Rebuild=(()=>{
     const now=this.locked();
     if(now)this.refused=0;
     // Lost without a dialog opening: the player pressed Esc or left the window.
-    else if(held&&!Inp.free&&!document.querySelector('dialog[open],#wheel'))this.want=false;
+    else if(held)Hud.open();
     held=now;controls()
    });
    document.addEventListener('pointerlockerror',()=>{
@@ -318,7 +317,11 @@ const Rebuild=(()=>{
   return false
  }
  // Whatever is built to stand on right at height h: a bridge, a platform, a pier, a parking deck.
- const deckAt=(x,z,h)=>Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof Parks!=='undefined'?Parks.floor(x,z,h):null)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null);
+ function deckAt(x,z,h,exact){
+  const d=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof Parks!=='undefined'?Parks.floor(x,z,h,exact):null)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null);
+  // A footbridge that lies just over a street or a bank: its boards, not what is under them.
+  const c=d!=null&&typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null;return c!=null&&c>d&&c-h<=.44?c:d
+ }
  // The highest thing to stand on at or below y: street, bridge, ramp or El
  // platform. From under everything it is the nearest one above.
  function footing(x,z,y,deep=12){
@@ -332,7 +335,7 @@ const Rebuild=(()=>{
    if(metro?.r&&metro.f<=reach&&Metro.roomy(q.s,q.v,metro.f)){options.push({x,y:metro.f,z,level:0,metro:true});break}
    const rail=[[0,0],[.24,0],[-.24,0],[0,.24],[0,-.24]].map(([a,b])=>Stations.floor(x+a,z+b,h));
    if(rail.every(Boolean)&&rail[0].y<=reach){options.push({x,y:rail[0].y,z,level:0,station:rail[0].st});break}
-   const deck=deckAt(x,z,h);
+   const deck=deckAt(x,z,h,true);
    if(deck!=null&&deck<=reach){options.push({x,y:deck,z,level:0});break}
   }
   const below=options.filter(o=>o.y<=reach);
@@ -375,7 +378,7 @@ const Rebuild=(()=>{
      }
      if(!spot){await Geography.near(P.x,P.z);if(current!==journey)return}
      else{
-      Metro.reset();Stations.reset();Trains.reset();Object.assign(P,{x:spot.x,y:spot.y,z:spot.z,yaw,pitch,vy:0});settle(spot);
+      Metro.reset();Stations.reset();Trains.reset();Buses.reset();Object.assign(P,{x:spot.x,y:spot.y,z:spot.z,yaw,pitch,vy:0});settle(spot);
       if(street)home=street[0]
      }
     }
@@ -396,7 +399,7 @@ const Rebuild=(()=>{
   await Geography.near(x,z);if(current!==journey)return;
   const ground=sample(x,z,l),y=place[5]??(typeof Industry!=='undefined'&&!l?Industry.floor(x,z):null)??ground;if(y===null)throw Error('Start outside surface');
   if(driving())Driver.leave(false);
-  flight=null;controls();home=name;level=l;Metro.reset();Stations.reset();Trains.reset();Game.setSpace({parent:W.scene,type:'street',fy:()=>Hero.floor},[x,y,z],yaw,place[6]??-.055);stream(true);Game.mode='street'
+  flight=null;controls();home=name;level=l;Metro.reset();Stations.reset();Trains.reset();Buses.reset();Game.setSpace({parent:W.scene,type:'street',fy:()=>Hero.floor},[x,y,z],yaw,place[6]??-.055);stream(true);Game.mode='street'
   }finally{if(current===journey)loading=false}
  }
  // Dev mode: load the city round a moving train, then take a place in it.
@@ -404,7 +407,7 @@ const Rebuild=(()=>{
   if(loading||flight)return false;if(driving())Driver.leave(false);const current=++journey;loading=true;
   try{
    await Geography.near(p.x,p.z);if(current!==journey)return false;
-   Metro.reset();Stations.reset();Trains.reset();level=0;const ok=take();if(!ok)await Geography.near(P.x,P.z);stream(true);return ok
+   Metro.reset();Stations.reset();Trains.reset();Buses.reset();level=0;const ok=take();if(!ok)await Geography.near(P.x,P.z);stream(true);return ok
   }finally{if(current===journey)loading=false}
  }
  /* Dev mode's jump to any point: feet on the ground there, or the camera above it
@@ -438,7 +441,7 @@ const Rebuild=(()=>{
   const low=level||portal?sample(x,z,1):null;
   const below=level?low!==null:low!==null&&Math.abs(low-y)<=.42;
   if(level&&!below&&!portal)return null;
-  const deck=below?low:Rails.floor(x,z,y)??East.floor(x,z,y)??West.floor(x,z,y)??HighwayPhase.floor(x,z,y)??(typeof Parks!=='undefined'?Parks.floor(x,z,y)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,y):null):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,y):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null);
+  const deck=below?low:deckAt(x,z,y);
   if(deck==null&&inRiver(x,z))return null;
   const land=deck??sample(x,z)??(far?Outer.height(x,z):null);
   if(land===null)return null;
@@ -446,7 +449,7 @@ const Rebuild=(()=>{
  }
  function move(dx,dz){
   const step=Stations.on?.62:.42; // off a low platform onto the ground
-  if(!Metro.ride)for(const go of[Trains,Stations]){const r=go===Stations&&Metro.on?undefined:go.move(dx,dz);if(r!==undefined){if(r)Metro.reset();return r}}
+  if(!Metro.ride)for(const go of Trains.ride?[Trains]:[Buses,Trains,Stations]){const r=go===Stations&&Metro.on?undefined:go.move(dx,dz);if(r!==undefined){if(r)Metro.reset();return r}}
   const el=Metro.move(dx,dz);if(el!==undefined)return el;
   const q={x:P.x+dx,z:P.z+dz,y:P.y+.5};
   // Camden is land past the surveyed city that trains still stop in.
@@ -458,7 +461,9 @@ const Rebuild=(()=>{
   level=to.level;
   P.x=q.x;P.z=q.z;P.y=to.h;return true
  }
+ const again=()=>{requestAnimationFrame(t=>frame(GunPerks.clock(t)))};
  function frame(now){
+  if(Hud.paused){last=now;renderFrame();return again()}
   const real=clamp((now-last)/1000,0,.05),rate=Dev.on?Dev.rate:1,dt=real*rate;last=now;
   const on=k=>Number(keys.has(k)),f=on('KeyW')-on('KeyS'),r=on('KeyD')-on('KeyA');
   mouse.check();
@@ -485,10 +490,11 @@ const Rebuild=(()=>{
    Geography.near(view.x,view.z,false);Geography.scout(view);stream(false,view)
   }
   if(typeof Driver!=='undefined')Driver.prompt(dt,!flight&&!overview&&!loading);
-  Metro.update(swift,view);Trains.update(swift,view);
+  Metro.update(swift,view);Trains.update(swift,view);Buses.update(swift,view);if(typeof CityTraffic!=='undefined'&&!loading)CityTraffic.update(dt,view);
   if(foot)Hero.end();
   Guns.update(dt,foot&&!overview);
   if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview;Crowd.update(dt,view);Police.update(dt,live);HeavyMap.update(dt,live);Trouble.update(dt,live)}
+  Ride.update(dt);Quests.update(dt,foot&&!overview&&!loading);
   if(flight||overview||!foot)Hero.away(dt);else Hero.camera(dt);
   if(driving()&&!flight&&!overview)Driver.camera(cam,dt);
   if(Operator.on&&!flight&&!overview)Operator.camera(cam,dt);
@@ -496,13 +502,13 @@ const Rebuild=(()=>{
   if(flight){cam.position.set(view.x,view.y,view.z);cam.rotation.set(view.pitch,view.yaw,0,'YXZ')}
   if(overview){cam.position.set(P.x,P.y+150,P.z+70);cam.lookAt(P.x,P.y,P.z-26)}
   updateWorld(dt);W.scene.fog.density=overview?.002:.0031;updateShadow(cam.position);renderFrame();
-  mapUpdate(P,view);Dev.tick();
+  mapUpdate(P,view);Dev.tick();Hud.tick();
   readout.textContent=(flight?'Freecam':Operator.on?'At the controls':driving()?Driver.on.name:home)+'   /   '+CityScale.inverse(view.x,view.z).map(x=>x.toFixed(5)).join(', ')+'   /   '+view.y.toFixed(1)+' m';
-  requestAnimationFrame(t=>frame(GunPerks.clock(t)))
+  again()
  }
  async function boot(){
-  $('lmsg').textContent='Loading Philadelphia';
-  if(typeof Industry!=='undefined')await Industry.init();if(typeof ParkingDecks!=='undefined')await ParkingDecks.init();if(typeof Parks!=='undefined')await Parks.init();await Promise.all([CarModels.load(),CityTrees.load(),Survey.load(),Metro.load(),Rails.load()]);await Trains.load();Survey.enable();
+  Hud.load(.08,'Loading the city');
+  if(typeof Industry!=='undefined')await Industry.init();if(typeof ParkingDecks!=='undefined')await ParkingDecks.init();if(typeof Parks!=='undefined')await Parks.init();Hud.load(.25);await Promise.all([CarModels.load(),CityTrees.load(),Survey.load(),Metro.load(),Rails.load()]);Hud.load(.5,'Laying track');await Trains.load();Survey.enable();
   for(const [label,o,yaw] of [['El · 15th St',20,1.41],['El · 46th St',-20,1.41],['El · 5th St',20,1.41],['El · 63rd St',-20,-1.96]]){
    const at=Metro.spot(Metro.stations.findIndex(s=>s.name.startsWith(label.slice(5))),null,o);starts.push([label,at[0],at[2],0,yaw,at[1]])
   }
@@ -511,15 +517,14 @@ const Rebuild=(()=>{
    const q=Stations.spot(name,12,0,mode);starts.push([label,q.x,q.z,0,q.yaw,q.y])
   }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
-  W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;if(!Live.want){await Guns.init();Skills.init()}await Hero.init();
+  Hud.load(.62,'Building streets');W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
+  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;if(!Live.want){await Guns.init();Skills.init()}await Hero.init();if(!Live.want)Ride.init();
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();if(typeof Parks!=='undefined')await Parks.load();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
-  panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small></small>';
-  document.body.append(panel);readout=panel.querySelector('div');
+  panel.innerHTML='<section></section><div></div>';
+  document.body.append(panel);Hud.init(panel);Hud.load(.75,'Putting people on the street');readout=panel.querySelector('div');
   mapUpdate=cityPicker(panel,start,starts);
   const section=panel.querySelector('section');
-  hint=panel.querySelector('small');
   flyButton=document.createElement('button');flyButton.textContent='Freecam · F';
   runButton=document.createElement('button');runButton.textContent='Sprint';
   const lookButton=document.createElement('button'),wear=()=>lookButton.textContent='Outfit · '+LOOKS[Game.save.look].n;wear();
@@ -537,7 +542,7 @@ const Rebuild=(()=>{
    if(e.code==='KeyF'){if(!flight&&Hero.riding())Operator.press();else toggleFlight()}
    if(e.code==='KeyG'||e.code==='KeyR')keys.clear();
    if(e.code==='KeyM'&&!flight)overview=!overview;
-   if(!flight&&!overview&&!loading&&Hero.riding()&&Operator.key(e.code)){}
+   if(!flight&&!overview&&!loading&&Hero.riding()&&(Buses.key(e.code)||Operator.key(e.code))){}
    else if(!flight&&!driving()){
     const on=k=>Number(keys.has(k));
     if(e.code==='Space')Hero.jump();
@@ -548,8 +553,10 @@ const Rebuild=(()=>{
    if(/^Digit[0-9]$/.test(e.code))start((+e.code.slice(-1)||10)-1)
   });
   addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyF')Operator.lift()});addEventListener('blur',()=>keys.clear());
-  const params=new URLSearchParams(location.search);
-  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington','rittenhousesq','valleygreen','forbidden','devilspool','69th','lansdowne','ardmore','brynmawr','villanova','wayne','kop','conshohocken','norristown','media','swarthmore','jenkintown','haddonfield','packer','tioga','southport','racestreet','pennslanding','chemical','parkingdeck','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
+  Hud.load(.88,'Almost there');const params=new URLSearchParams(location.search);
+  overview=params.has('aerial');
+  // Where the saved game left off, unless the address names a place.
+  if(['start','station','cam','view','aerial'].some(k=>params.has(k))||!await Ride.resume())await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington','rittenhousesq','valleygreen','forbidden','devilspool','69th','lansdowne','ardmore','brynmawr','villanova','wayne','kop','conshohocken','norristown','media','swarthmore','jenkintown','haddonfield','packer','tioga','southport','racestreet','pennslanding','chemical','parkingdeck','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
   // Stand on a station platform by name: ?station=Susquehanna-Dauphin&line=S (S subway, R Regional Rail, T trolley).
   const stop=params.get('station'),line=params.get('line')||'S';
   if(stop&&Stations.list.some(s=>s.n.startsWith(stop)&&s.P.length&&s.m===line)){
@@ -576,8 +583,8 @@ const Rebuild=(()=>{
    await Geography.near(x,z);
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
-  Report.init();if(Live.want)await Live.init(canvas);else{SkillMap.init(section);GunPerks.init();mouse.init(canvas);Guns.start(canvas,mouse,controls)}
-  $('menu').style.display='none';$('fade').style.display='none';frame(performance.now())
+  Report.init();if(Live.want)await Live.init(canvas);else{SkillMap.init(section);Quests.init();Bag.init(section);GunPerks.init();mouse.init(canvas);Guns.start(canvas,mouse,controls)}
+  Hud.load(1);if(!Live.want)Dev.near(P.x,P.z);$('menu').classList.add('off');setTimeout(()=>$('menu').style.display='none',800);$('fade').style.display='';frame(performance.now())
  }
  /** Hold the free camera at one point, looking at another. */
  async function eye([x,y,z],[a,b,c]){

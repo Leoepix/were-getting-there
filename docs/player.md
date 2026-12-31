@@ -13,15 +13,17 @@ The original game's player on the 1:1 map: `js/hero.js`, with the body and six o
 | Health | 100; at 0 you wake on the nearest street with 70 | original, wake-up spot simplified |
 | Resting | 5 health a second after 6 s unhurt | **new**, until food is back |
 
-Different from the original: jumps are lower in stations and on trains because of the ceilings, and there is no music, save game, combat or arms in first person yet. The view and outfit are remembered in `localStorage` (`wgt-rebuild-player`).
+Different from the original: jumps are lower in stations and on trains because of the ceilings, and there is no music yet. The saved game, cash and inventory are in docs/ride.md. The view and outfit are remembered in `localStorage` (`wgt-rebuild-player`).
 
 ## How it fits together
 
 `Rebuild.move`, `Metro`, `Stations` and `Trains` still decide what can be stood on. During a step `Game.P.y` is the floor; `Hero.begin` and `Hero.end` add the height above it, so between frames `Game.P.y` is where the feet are. Code that moves the player just writes `Game.P`: the next `begin` notices and stands there.
 
-- In the air outdoors the floor comes from `Rebuild.footing`. Edges can be walked off; cracks under a metre are stepped over. Station platforms and trains keep their edges closed.
+- In the air outdoors the floor comes from `Rebuild.footing`, which asks `deckAt` for real heights (`exact`). A `floor` function that rounds its answer towards the feet, as `Wild.floor` does for walking, lifts a jumper along with it. Only a falling player lands. Edges can be walked off; cracks under a metre are stepped over. Station platforms and trains keep their edges closed.
 - Road barriers (1 m) are higher than a jump, so they hold. The river still stops you.
-- The tops of stoops and other low solids can be stood on (`ledge`).
+- Steps and porch floors are climbed by walking. `js/model-stream.js` turns each flight a model asks for (`ctx.block`) into one solid per step, tagged `walk`, and `ledge` lifts the feet onto them. A new model gets this by itself if its steps have the depths of `Rowhomes`' stoop or `PlaceTypes`' steps.
+- A porch inside the surveyed outline calls `ctx.porch(line, n, front, f, [u0, u1], deep, y, rails)`: the outline's walls end at the house front, and the porch gets a floor and rails.
+- The tops of other low solids can be stood on after a jump.
 
 ## For skills and perks later
 

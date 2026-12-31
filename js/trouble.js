@@ -8,8 +8,8 @@
    posse of their own: they chase, cuff and walk them to the car, or shoot when it
    has gone far, and none of it is heat for you until you attack one of them.
    A few people carry a gun of their own and shoot back, at you too.
-   And there are pickpockets: there is no money here yet, so they lift wallets
-   from other people, and you can get those back.
+   And there are pickpockets, who go for you if you have $10 on you, and for
+   other people's wallets if you don't. Both can be got back.
 
    Everybody here is one of the crowd (crowd.js): p.held means their feet are
    ours, p.keep that Crowd must not take them away, p.code how the arm is held.
@@ -33,7 +33,7 @@ const Trouble=(()=>{
   let l=1e9;for(const r of Walkways.near(p.x,p.z,50))for(const w of r.sides||[])for(const q of w.q){const m=(q.lo+q.hi)/2,d=Math.hypot(q.x+q.nx*m-p.x,q.z+q.nz*m-p.z);if(d<l&&Math.abs(q.y-p.y)<2){l=d;p.way=w;p.s=q.s}}
   p.mode='walk';p.l=null;p.held=false
  }
- function let_(p){if(!here(p))return;p.code=undefined;p.keep=0;p.prey=null;if(p.held)rejoin(p)}
+ function let_(p){if(!here(p))return;p.code=undefined;p.keep=0;p.prey=null;p.level=0;if(p.held)rejoin(p)}
  /* A tick towards q at speed sp, stopping short of it. How far it still is. */
  function go(p,q,sp,dt,stop=.95){
   const d=dist(p,q),b=p.legs??={turn:0,side:Math.random()<.5?1:-1,v:0};b.x=p.x;b.y=p.y;b.z=p.z;const r=K.walk(b,q,d>stop?Math.min(sp,(d-stop+.1)/Math.max(dt,.001)):0,dt);
@@ -75,7 +75,7 @@ const Trouble=(()=>{
     'hunt' after a victim, 'you' after the player, 'run' getting away, 'held' by the police. */
  const of=p=>L.find(e=>e.a===p),spree=(lo=1,hi=MOST)=>lo+Math.floor(Math.random()*(hi-lo+1));
  function begin(a,v,left,o={}){
-  claim(a);const e={a,v,left,big:left>10||!!o.high,high:!!o.high,gun:!!o.gun,n:0,vt:0,tries:0,cuts:0,calm:0,rt:0,jab:o.gun?.9:.35,phase:'hunt',m:o.gun?gunMesh():knifeMesh()};L.push(e);Snd.play('swish');return e
+  claim(a);a.level=Skills.me();const e={a,v,left,big:left>10||!!o.high,high:!!o.high,gun:!!o.gun,n:0,vt:0,tries:0,cuts:0,calm:0,rt:0,jab:o.gun?.9:.35,phase:'hunt',m:o.gun?gunMesh():knifeMesh()};L.push(e);Snd.play('swish');return e
  }
  /* Two people on the same sidewalk, near enough to notice and not in your face. */
  function start(left,o){
@@ -188,7 +188,8 @@ const Trouble=(()=>{
  function live(r=90){if(L.some(e=>(e.phase!=='held'||e.ht<6)&&dist(where(e.a),P)<r))since=now();return now()-since<6}
  /* You got to them. */
  function stopped(e,dead){
-  if(e.told>=(dead?2:1))return;e.told=dead?2:1;const saved=e.held&&e.v||e.left>0;if(dead||saved)UI.toast(saved?'You stopped it':'You got them',e.n?'Nobody else gets hurt today.':'They get to go home tonight.',3)
+  if(e.told>=(dead?2:1))return;e.told=dead?2:1;const saved=e.held&&e.v||e.left>0;if(dead||saved)UI.toast(saved?'You stopped it':'You got them',e.n?'Nobody else gets hurt today.':'They get to go home tonight.',3);
+  if(!e.paid){e.paid=1;Ride.thanks()}
  }
  /* Crowd asks before it tells the police about a shot or somebody hurt. True: nobody holds this against the player. */
  function excuse(k,p){
@@ -321,7 +322,7 @@ const Trouble=(()=>{
  }
  function arrest(e,o){
   const p=e.a;if(p.flat){const b=p.body;if(b?.P){const f=Rebuild.footing(b.P[0].x,b.P[0].z,p.y+1,2);if(f){p.x=b.P[0].x;p.z=b.P[0].z;p.y=f.y}}if(b&&Phys.a.includes(b))Phys.gone(b);Object.assign(p,{body:null,flat:false,up:true,gv:0});p.m.visible=true}
-  release(e);claim(p);e.phase='held';e.by=o;e.ht=0;e.aim=false;
+  release(e);claim(p);e.phase='held';p.level=0;e.by=o;e.ht=0;e.aim=false;
   if(ear(p,70)){Snd.play('good');UI.toast('Arrested',e.n>1?`The police have them, after ${e.n} people.`:`The police have the one with the ${e.gun?'gun':'knife'}.`,3.4)}
  }
  /* In cuffs: stands there for a moment, then goes along to the car. */
@@ -332,7 +333,7 @@ const Trouble=(()=>{
  }
  /* The player attacked one of them: they are all Police's now. */
  function turn(){
-  Police.men.push(...men.splice(0));Police.cars.push(...cars.splice(0));for(const c of Police.cars){c.bye=0;c.ft=0}for(const e of L)e.want=0;Police.crime(Math.max(0,2-Police.n),'Assaulting an officer')
+  Police.men.push(...men.splice(0));Police.cars.push(...cars.splice(0));for(const c of Police.cars){c.bye=0;c.ft=0}for(const e of L)e.want=0;Police.crime(Math.max(0,2-Police.n),'Assaulting an officer',true)
  }
  function wipe(){for(const o of[...men])lose(o);for(const c of[...cars])scrap(c)}
  /* ---- pickpockets ----
@@ -345,15 +346,21 @@ const Trouble=(()=>{
   k.userData.own=true;tip.rotation.x=Math.PI;bar.position.y=.48;arrow.add(tip,bar);arrow.traverse(o=>{o.renderOrder=900;o.frustumCulled=false});arrow.visible=false;G.add(pack,arrow);G.userData={pack,arrow};W.scene.add(G);return G
  }
  function lift(far=22){
-  if(thief||bag)return false;let best=null,l=1e9;const A=Crowd.a.filter(p=>free(p)&&!p.fear&&p.mode!=='cross'&&Math.abs(p.y-P.y)<2&&dist(p,P)<far+8);
+  if(thief||bag)return false;
+  // You, if it is worth their while and you are on foot. From behind, as long as somebody is there.
+  if(Ride.cash>=10&&!driving()&&!Hero.down&&!Rebuild.flight){
+   let a=null,l=1e9;for(const p of Crowd.a){if(!free(p)||p.fear||p.mode==='cross'||p.w.x.includes('pack')||Math.abs(p.y-P.y)>2)continue;const d=dist(p,P),r=d+(inView(p.x,p.z)?25:0);if(d>5&&d<far+8&&r<l&&sight(p,P)){l=r;a=p}}
+   if(a){claim(a);thief={a,v:P,me:true,phase:'near',t:0,left:LEFT,took:0,m:packMesh()};return true}
+  }
+  let best=null,l=1e9;const A=Crowd.a.filter(p=>free(p)&&!p.fear&&p.mode!=='cross'&&Math.abs(p.y-P.y)<2&&dist(p,P)<far+8);
   for(const v of A)for(const a of A){if(a===v||a.pal===v||a.w.x.includes('pack'))continue;const d=dist(a,v),r=d+dist(v,P)+(inView(v.x,v.z)?0:10);if(d>3&&d<far&&r<l&&sight(a,v)){l=r;best=[a,v]}}
   if(!best)return false;claim(best[0]);thief={a:best[0],v:best[1],phase:'near',t:0,left:LEFT,took:0,m:packMesh()};return true
  }
  function rob(e,dt){
   const p=e.a;e.t+=dt;if(!here(p)){off(e.took?'gone':'');return}const q=where(p),d=dist(q,P);
   if(e.phase==='near'){
-   const v=e.v;if(e.t>45||d>70||!here(v)||!v.up||v.fear||v.held||L.length||Police.n){off('');return}
-   if(go(p,v,FAST*1.9+Math.min(2.4,v.gv*1.45),dt,.7)<1&&Math.abs(v.y-p.y)<1.3){e.took=1;e.phase='run';e.t=0;e.m.userData.arrow.visible=true;v.pause=5;Crowd.talk(v,'Yo! My wallet!');Snd.play('swish');Snd.play('bad');UI.toast('Pickpocket!','They took somebody’s wallet. Black backpack, orange arrow. You have a minute.',5);bolt(p,P,rnd(4.6,5.4)*FAST)}
+   const v=e.v;if(e.t>45||d>70||(e.me?driving()||Hero.down||Hero.inside()||Rebuild.flight:!here(v)||!v.up||v.fear||v.held)||L.length||Police.n){off('');return}
+   if(go(p,v,FAST*1.9+Math.min(2.4,e.me?pace():v.gv*1.45),dt,.7)<1&&Math.abs(v.y-p.y)<1.3){e.took=e.me?Ride.lift():1;e.phase='run';e.t=0;e.m.userData.arrow.visible=true;if(!e.me){v.pause=5;Crowd.talk(v,'Yo! My wallet!')}Snd.play('swish');Snd.play('bad');UI.toast('Pickpocket!',(e.me?`Somebody took ${$n(e.took)} from you. `:'They took somebody’s wallet. ')+'Black backpack, orange arrow. You have a minute.',5);bolt(p,P,rnd(4.6,5.4)*FAST)}
   }else if(e.phase==='flee'){scared(p,P);if(d>90||e.t>20){off('');return}}
   else{
    if((e.left-=dt)<=0){off('gone');return}
@@ -366,31 +373,32 @@ const Trouble=(()=>{
   point(arrow,q,2.15*p.sc,d)
  }
  function point(a,q,up,d){const z=clamp(d/16,1,5);a.position.set(q.x,q.y+up+.3*z+Math.sin(now()*5)*.09*z,q.z);a.rotation.y=now()*2;a.scale.setScalar(z)}
- function off(why){const e=thief;if(!e)return;thief=null;disposeTree(e.m);if(here(e.a)){const p=e.a;let_(p);if(p.up&&e.phase!=='near')Crowd.scare(p,{x:P.x,z:P.z,far:60})}if(why)UI.toast('They got away','Somebody’s wallet is gone. Watch your pockets.',3.4)}
+ function off(why){const e=thief;if(!e)return;thief=null;disposeTree(e.m);if(here(e.a)){const p=e.a;let_(p);if(p.up&&e.phase!=='near')Crowd.scare(p,{x:P.x,z:P.z,far:60})}if(why)UI.toast('They got away',e.me?`Your ${$n(e.took)} is gone. Watch your pockets.`:'Somebody’s wallet is gone. Watch your pockets.',3.4)}
  /* Hurt them and they drop the bag, with the wallet in it, and run. */
  function robbed(dead){
-  const e=thief,p=e.a;if(e.took){const m=packMesh(),y=Rebuild.ground(p.x,p.z,p.y,0)?.h??p.y,{pack,arrow}=m.userData;pack.position.set(p.x,y+.12,p.z);pack.rotation.set(-Math.PI/2,rnd(0,6),0);arrow.visible=true;bag={m,x:p.x,y,z:p.z,left:120};e.took=0;Snd.play('coin');UI.toast('They dropped the bag','The wallet is in it. Go pick it up.',4)}
+  const e=thief,p=e.a;if(e.took){const m=packMesh(),y=Rebuild.ground(p.x,p.z,p.y,0)?.h??p.y,{pack,arrow}=m.userData;pack.position.set(p.x,y+.12,p.z);pack.rotation.set(-Math.PI/2,rnd(0,6),0);arrow.visible=true;bag={m,x:p.x,y,z:p.z,left:120,me:e.me,n:e.took};e.took=0;Snd.play('coin');UI.toast('They dropped the bag',e.me?'Your money is in it. Go pick it up.':'The wallet is in it. Go pick it up.',4)}
   if(dead)off('');else{e.phase='flee';e.t=0;if(p.up)bolt(p,P,rnd(4.6,5.4)*FAST)}
  }
  function lie(dt){point(bag.m.userData.arrow,bag,1,dist(bag,P));if((bag.left-=dt)<=0){unbag();UI.toast('The bag is gone','Somebody else took it.',3.4)}}
  function unbag(){if(bag)disposeTree(bag.m);bag=null}
  /* What E would do right now. */
- const hand=()=>{if(driving()||Hero.down||Hero.inside()||Rebuild.flight)return null;if(bag&&dist(bag,P)<2.4)return ['Pick up the bag',unbag];const e=thief;return e?.took&&dist(where(e.a),P)<2.6?['Grab the pickpocket',()=>off('')]:null};
+ const hand=()=>{if(driving()||Hero.down||Hero.inside()||Rebuild.flight)return null;if(bag&&dist(bag,P)<2.4){const b=bag;return ['Pick up the bag',()=>{unbag();back(b.me?b.n:0)}]}const e=thief;return e?.took&&dist(where(e.a),P)<2.6?['Grab the pickpocket',()=>{const n=e.me?e.took:0;off('');back(n)}]:null};
+ /* Your own money, or somebody's wallet and a little something for bringing it. */
+ const back=n=>{if(n){Ride.earn(n,'',true);UI.toast('You got it back',$n(n)+' is yours again.',3.4)}else Ride.thanks('For bringing back the wallet')};
  function board(){
   const h=hand(),e=thief,t=e?.took?`<b>Pickpocket</b> 0:${String(Math.min(59,Math.ceil(e.left))).padStart(2,'0')}<br>Black backpack, ${Math.round(dist(where(e.a),P))} m away`:'',k=t+'|'+(h?h[0]:'');if(k===shown)return;shown=k;
-  box.innerHTML=t;box.style.display=t?'block':'none';ask.textContent=h?'E  ·  '+h[0]:'';ask.style.display=h?'block':'none'
+  box.innerHTML=t;box.style.display=t?'block':'none';Hud.ask(ask,h?'E  ·  '+h[0]:'')
  }
  /* ---- every frame ---- */
  const roll=[dice(EVERY,KNIFE,()=>start(Math.random()<SPREE?spree():1)),dice(EVERY,GUNS_,()=>start(many(),{gun:1})),dice(240,.35,()=>lift())],many=()=>Math.random()<MORE?2+Math.floor(Math.random()*(GUNMOST-1)):1;
  function init(){
-  ready=true;const div=css=>{const e=document.createElement('div');e.style.cssText='position:fixed;z-index:1000;color:#fff;font:14px/1.3 system-ui;pointer-events:none;background:#10252bdd;border-radius:9px;padding:9px 16px;display:none;left:50%;transform:translateX(-50%);'+css;document.body.append(e);return e};
-  box=div('top:22px;text-align:center');box.id='thief';ask=div('bottom:22%');
+  ready=true;box=Hud.line('high');box.id='thief';ask=Hud.line('high');
   Crowd.excuse=excuse;Guns.people.push(()=>men);Guns.on('hit',e=>{if(men.includes(e.target))turn()});
   Crowd.on('shot',()=>look(1));
   for(const k of['hurt','down'])Crowd.on(k,(p,e)=>{if(p.own?.foe)p.own.foe=null;look(!e?.car);if(k==='hurt'&&e?.car&&p.civ&&!p.cop&&has(p)&&!down.some(o=>o.p===p))down.push({p,t:0})});
   Walkways.traffic.push(add=>{for(const c of cars)add(c.x,c.z,Math.sin(c.a)*c.v,Math.cos(c.a)*c.v)});
   // E belongs to the thief while one is within reach, before it opens a car door.
-  addEventListener('keydown',e=>{if(e.code!=='KeyE'||e.repeat||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;const h=hand();if(!h)return;e.stopImmediatePropagation();e.preventDefault();h[1]();Snd.play('coin');UI.toast('You got it back','The wallet goes home to its owner.',3.4)},true)
+  addEventListener('keydown',e=>{if(e.code!=='KeyE'||e.repeat||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;const h=hand();if(!h)return;e.stopImmediatePropagation();e.preventDefault();h[1]()},true)
  }
  function update(dt,active){
   if(!ready)init();safe-=dt;if(dt<=0)return;
@@ -405,7 +413,7 @@ const Trouble=(()=>{
  }
  function clear(){for(const e of[...L])end(e);for(const o of[...armed])lower(o,true);down.length=0;wipe();off('');unbag();since=-99}
  const ok=(r,t,s)=>{if(ready)UI.toast(r?t:'Nobody close enough',r?s:'Try a busier street.',2);return !!r};
- const api={update,clear,L,men,cars,armed,all:false,live,
+ const api={update,clear,hand,L,men,cars,armed,all:false,live,
   /* For dev mode. spree: true for 1 to 100 people, 'high' for 50 to 100 and nothing makes them run before. api.all: everybody carries. */
   knife(s){const n=s==='high'?spree(50):s?spree():1;return ok(force(n,{high:s==='high'}),s?'Knife spree':'Somebody pulls a knife',n>1?n+' people.':'')},
   shooter(){return ok(force(many(),{gun:1}),'Somebody starts shooting','')},

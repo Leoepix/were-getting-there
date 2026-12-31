@@ -5,7 +5,7 @@
    are all computed from the same numbers, so what is drawn holds you up. */
 const Metro=(()=>{
  const T=T3,P=Game.P,STEP=3,PLAT=1.17,HALF=54,EDGE=1.52,WIDE=3.8,FLOOR=1.19,CAR=17.4,CARS=6,STAIR=.95;
- let L,n,X,Z,Y,HW,GR,K,NX,NZ,stations=[],bents=[],cells=new Map(),root,lit,on=false,ride=null,panel,ready=false,clock=0;
+ let L,n,X,Z,Y,HW,GR,K,NX,NZ,stations=[],bents=[],cells=new Map(),root,lit,on=false,ride=null,ready=false,clock=0;
  const chunks=new Map(),CH=64;
  const L_=(a,s)=>{const f=clamp(s/STEP,0,n-1.001),i=Math.floor(f);return lerp(a[i],a[i+1],f-i)};
  const rail=s=>L_(Y,s),half=s=>L_(HW,s),ground=s=>L_(GR,s);
@@ -798,21 +798,20 @@ const Metro=(()=>{
  let said='',until=0;
  function say(t){said=t;until=clock+6}
  function inform(){
-  if(!panel){panel=document.createElement('div');panel.id='metro-board';panel.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);padding:9px 18px;border-radius:9px;background:#0d1217d9;color:#fff;font:600 17px "Barlow Condensed",Arial,sans-serif;letter-spacing:.3px;border-left:6px solid #0a8fd8;pointer-events:none;display:none;z-index:9';document.body.append(panel)}
-  let t='';
-  if(clock<until)t=said;
+  let t=null;const blue='#0a8fd8';
+  if(clock<until)t={title:said};
   else if(ride){
    const p=now.find(q=>q.k===ride.k);
    if(p){
-    const to=p.dir>0?'Eastbound to Frankford':'Westbound to '+end();
-    if(p.st){const nx=stations[p.stop+p.dir];t=to+' · '+p.st.name+(nx?' · next '+nx.name:' · last stop')}
-    else{const nx=p.dir>0?stations.find(q=>q.s>p.s):[...stations].reverse().find(q=>q.s<p.s);t=to+(nx?' · next stop '+nx.name:'')}
+    const to=p.dir>0?'Eastbound to Frankford':'Westbound to '+end(),car=(title,sub)=>t={tag:'L',tone:blue,title,sub:sub?to+', '+sub:to};
+    if(p.st){const nx=stations[p.stop+p.dir];car(p.st.name,nx?'next '+nx.name:'last stop')}
+    else{const nx=p.dir>0?stations.find(q=>q.s>p.s):[...stations].reverse().find(q=>q.s<p.s);car(nx?'Next stop '+nx.name:'Last stop')}
    }
   }else if(on){
    const q=locate(P.x,P.z),st=q&&near(q.s);
-   if(st){t=st.name+' · '+[1,-1].map(d=>(d>0?'Frankford ':end()+' ')+wait(st.id,d)).join(' · ')}
+   if(st){t={title:st.name,rows:[1,-1].map(d=>({tag:'L',tone:blue,to:d>0?'Frankford':end(),say:wait(st.id,d)}))}}
   }
-  if(panel.textContent!==t)panel.textContent=t;panel.style.display=t?'':'none'
+  Hud.board('metro-board',t)
  }
  let stops;
  function wait(id,dir){

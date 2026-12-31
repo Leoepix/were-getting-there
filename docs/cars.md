@@ -37,7 +37,7 @@ In dev mode the Vehicles tab puts any of the 36 in front of you or under you (do
 
 ## Not done
 
-- Stealing, traffic and police. The code for them is loaded but still made for the old roads.
+- Stealing as in the original game. Moving traffic is in docs/traffic.md.
 - Trains and trolleys pass through a car, and the car through them. Repairs, refuelling and driving SEPTA's buses.
 - Bicycles and the horses.
 - Street parking and surface lots are empty.
@@ -51,6 +51,7 @@ In dev mode the Vehicles tab puts any of the 36 in front of you or under you (do
 - A blow pushes and turns the car depending on where it lands. A corner that only catches the last 34 cm of something slips past it, which also covers loose joints between barrier pieces.
 - Standing cars have a body and a cabin (`v.cols`, `v.col` is the first), so you can climb on the hood and roof. Hit one and it slides off, by weight. Cars from `CarModels.field` (garages, the lineup) turn into real ones when hit at 3 m/s or more; their solids need the tag `car` or `parked`.
 - `v.hp` is 0 to 100: about 30 mph into a wall costs a fifth, 60 mph half, 110 all of it. Under 30 the car smokes and limps, at 0 it crawls. There is no repair yet; call or pick another. Above 22 m/s (49 mph) the driver is hurt too.
+- `tyres` in the same file makes the smoke: a burnout (W and S together at a standstill), donuts, drifts and a handbrake slide. It comes off the driven wheels, thickens in the first second, and is dust on grass and earth.
 - Water, ledges and holes have no wall: `advance` in `js/driver.js` looks at the ground under the middle and under the end that goes first.
 - Not done: dents in the body, poles and signs that break, riders thrown off bikes.
 

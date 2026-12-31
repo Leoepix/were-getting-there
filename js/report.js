@@ -105,15 +105,15 @@ const Report=(()=>{
  }
  function init(){
   const style=document.createElement('style');
-  style.textContent=`#report{margin:auto;width:min(880px,94vw);max-height:94vh;box-sizing:border-box;padding:16px;border:0;border-radius:12px;background:#17191d;color:#f2f2f0;font:15px/1.4 system-ui,sans-serif}
+  style.textContent=`#report{margin:auto;width:min(880px,94vw);max-height:94vh;box-sizing:border-box;padding:16px;border:0;border-radius:14px;background:var(--u-panel);color:var(--u-text);font:400 15px/1.45 var(--d)}
 #report::backdrop{background:#0009}#report .shot{position:relative;cursor:crosshair;line-height:0}#report canvas{width:100%;max-height:60vh;border-radius:6px}
 #report i{position:absolute;width:26px;height:26px;margin:-16px;border:3px solid #ff3b30;border-radius:50%;box-shadow:0 0 0 1px #0008,inset 0 0 0 1px #0008;pointer-events:none}
-#report output{display:block;margin:8px 0;color:#b9bcc2;overflow-wrap:anywhere}#report form{display:flex;gap:8px}#report input{flex:1;min-width:0;padding:9px 11px;border:1px solid #555;border-radius:7px;background:#0d0e10;color:inherit;font:inherit}
-#report button{padding:9px 15px;border:0;border-radius:7px;background:#3a3e46;color:#fff;font:inherit}#report button[type=submit]{background:#e2592f}
-#report-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:99;padding:10px 16px;border-radius:8px;background:#17191df2;color:#fff;font:15px system-ui,sans-serif;pointer-events:none}#report-toast[hidden]{display:none}`;
+#report output{display:block;margin:8px 0;color:var(--u-dim);overflow-wrap:anywhere}#report form{display:flex;gap:8px}#report input{flex:1;min-width:0;padding:9px 11px;border:0;border-radius:9px;background:var(--u-raise);color:inherit;font:inherit}
+#report button{padding:9px 15px;border:0;border-radius:9px;background:var(--u-raise);color:var(--u-text);font:500 15px var(--d)}#report button[type=submit]{background:var(--u-key);color:#1b1c1e}
+#report-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:99;padding:10px 16px;border-radius:8px;background:#15181ce0;color:var(--u-text);font:400 15px var(--d);pointer-events:none}#report-toast[hidden]{display:none}`;
   document.head.append(style);
   dialog=document.createElement('dialog');dialog.id='report';dialog.setAttribute('aria-label','Report an issue');
-  dialog.innerHTML='<div class="shot"><canvas></canvas><i></i></div><output></output><form><input aria-label="What is wrong?" placeholder="What is wrong here? (optional)" maxlength="400"><button type="submit">Save · Enter</button><button type="button">Cancel · Esc</button></form>';
+  dialog.innerHTML='<div class="shot"><canvas></canvas><i></i></div><output></output><form><input aria-label="What is wrong?" placeholder="What is wrong here? (optional)" maxlength="400"><button type="submit">Save</button><button type="button">Cancel</button></form>';
   document.body.append(dialog);
   picture=dialog.querySelector('canvas');mark=dialog.querySelector('i');status=dialog.querySelector('output');note=dialog.querySelector('input');
   saveButton=dialog.querySelector('[type=submit]');

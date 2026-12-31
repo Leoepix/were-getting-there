@@ -1,0 +1,92 @@
+/* bag.js: the inventory (Tab), the quest list (L), the saved game, and the
+   counter of a food cart or clothes rack (E in front of one, quests.js).
+
+   One dialog, #inventory. What it shows is built from Game.save each time, so a
+   new kind of thing only needs a row in bag(). Food is kept in Game.save.bag by
+   name with how many; what it costs and heals comes from the first game's menus. */
+'use strict';
+const Bag=(()=>{
+ const TABS=[['bag','Bag'],['quests','Quests'],['save','Saved game']],FULL=9,BUFF=100;
+ const FOOD_={};let dialog,main,tab='bag',at=null,sure=false,filter='all';
+ const S=()=>Game.save,hp=()=>Hero.stat('health');
+ function init(section){
+  for(const f of[...HUBS.flatMap(h=>h.food||[]),...STORES.flatMap(s=>s.menu||[])])FOOD_[f[0]]??={n:f[0],price:f[1],heal:f[2],fast:f[3]==='speed'};
+  dialog=document.createElement('dialog');dialog.id='inventory';dialog.setAttribute('aria-label','Inventory');
+  dialog.innerHTML='<header><h2></h2><nav role="tablist"></nav><span class="money"></span><button class="shut" type="button">Close<kbd>Esc</kbd></button></header><div class="body"></div>';document.body.append(dialog);main=dialog.querySelector('.body');
+  dialog.querySelector('.shut').onclick=()=>dialog.close();
+  dialog.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.tab)};
+  main.onclick=e=>{const b=e.target.closest('button[data-do]');if(b&&!b.disabled)act(b.dataset.do,b.dataset.k,b)};
+  dialog.addEventListener('close',()=>{at=null;sure=false});
+  dialog.addEventListener('keydown',e=>{
+   if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat&&e.code==='KeyL'){e.preventDefault();if(tab==='quests'&&!at)dialog.close();else{at=null;go('quests')}}
+   if((e.code==='ArrowLeft'||e.code==='ArrowRight')&&e.target.closest('nav')){e.preventDefault();const i=TABS.findIndex(t=>t[0]===tab)+(e.code==='ArrowRight'?1:2);go(TABS[i%3][0]);dialog.querySelector('nav [aria-selected=true]').focus()}
+   e.stopPropagation()
+  });
+  addEventListener('keydown',e=>{
+   const k=e.code==='Tab'?'bag':e.code==='KeyL'?'quests':'';if(!k||e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open],#wheel')||DevUI.on)return;
+   e.preventDefault();e.stopImmediatePropagation();open(k)
+  },true);
+  DevUI.add('you',function(){return this.h('Cash',$n(Ride.cash))+this.seg([100,1000].map(n=>this.b('+'+$n(n),()=>Ride.earn(n,'',true))))});
+  for(const [l,k] of[['Inventory · Tab','bag'],['Quests · L','quests'],['Saved game','save']]){const b=document.createElement('button');b.textContent=l;b.onclick=()=>{b.blur();open(k)};section.append(b)}
+ }
+ function open(k='bag',stand=null){
+  if(dialog.open||Hero.down||document.querySelector('dialog[open]'))return;
+  // Let go of every key and the trigger first.
+  dispatchEvent(new Event('blur'));at=stand;tab=k;dialog.showModal();draw();Snd.play('ui');(dialog.querySelector('nav [aria-selected=true]')||main.querySelector('button:not(:disabled)')||dialog.querySelector('.shut')).focus({preventScroll:true})
+ }
+ function go(k){tab=k;sure=false;Snd.play('ui');draw();main.scrollTop=0}
+ const button=(t,what,k,off)=>`<button type="button" data-do="${what}" data-k="${esc(k??'')}" ${off?'disabled':''}>${t}</button>`;
+ const row=(icon,name,note,end,cls='')=>`<li class="${cls}"><span class="icon">${icon||''}</span><div><b>${esc(name)}</b><small>${esc(note)}</small></div>${end||''}</li>`;
+ const block=(t,rows,none)=>`<section><h3>${t}</h3>${rows.length?`<ul>${rows.join('')}</ul>`:`<p class="none">${none}</p>`}</section>`;
+ const good=f=>[f.heal&&'+'+f.heal+' health',f.fast&&'faster feet for '+BUFF+' seconds'].filter(Boolean).join(', ');
+ function draw(){
+  dialog.querySelector('h2').textContent=at?at.n:'';dialog.classList.toggle('stand',!!at);dialog.querySelector('.money').textContent=$n(Ride.cash);
+  dialog.querySelector('nav').innerHTML=at?'':TABS.map(([k,n])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${k===tab}">${n}</button>`).join('');
+  // The button that was pressed is drawn again: keep the keyboard on it.
+  const f=main.contains(document.activeElement)?{...document.activeElement.dataset}:null;
+  main.innerHTML=at?stand_():tab==='bag'?bag():tab==='quests'?quests():saved();
+  if(f)([...main.querySelectorAll('button')].find(b=>b.dataset.do===f.do&&b.dataset.k===f.k&&!b.disabled)||dialog.querySelector('nav button[aria-selected=true]')||dialog.querySelector('.shut')).focus({preventScroll:true})
+ }
+ function bag(){
+  const s=S(),food=Object.keys(s.bag).filter(k=>FOOD_[k]),full=s.hp>=hp()-.5,arms=Game.arms(),held=Guns.gun||'hands';
+  return `<p class="status">Health ${Math.ceil(s.hp)} of ${Math.round(hp())}${Game.buff.speed>0?' · Faster feet for '+Math.ceil(Game.buff.speed)+' seconds':''}</p>`
+   +block('Food',food.map(k=>{const f=FOOD_[k];return row('',k+(s.bag[k]>1?' ×'+s.bag[k]:''),good(f),button('Eat','eat',k,full&&!f.fast))}),'Nothing to eat. Food carts are on the map, and L lists them.')
+   +block('Wearing',Object.keys(Quests.WEAR).filter(k=>s.items[k]).map(k=>row('',ITEMS[k][0],ITEMS[k][2])),'Nothing special. South Street Thrift sells shoes and a jacket that help.')
+   +block('Weapons',arms.map(w=>row(Loadout.icon(w),Loadout.name(w),w==='hands'?'':Loadout.ammo(w),button(w===held?'In hand':'Take','arm',w,w===held),w===held?'on':'')),'')
+ }
+ function quests(){
+  const s=S(),P=Game.P,L=Quests.open().map(q=>({q,d:Math.hypot((q.spot||q).x-P.x,(q.spot||q).z-P.z),done:Quests.done(q)})).filter(o=>filter==='all'||(filter==='food'?o.q.food:o.q.kind===filter)).sort((a,b)=>(b.q.id===s.track)-(a.q.id===s.track)||a.done-b.done||a.d-b.d);
+  const far=d=>d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km';
+  const say=o=>o.done?o.q.kind==='food'?'Stamped':'Done':o.q.kind==='food'?'Stamp: eat “'+o.q.sig+'”':o.q.kind==='fun'?'Food now. The game comes later':o.q.kind==='friend'?s.met[o.q.id]?'Met. Their quest comes later':'Say hello':o.q.food?'Food':'Clothes that help';
+  return `<p class="status">${Object.keys(s.stamps).length} of ${HUBS.length} stamps. Follow a place and a beam shows the way.</p><div class="pick">${[['all','All'],['food','Food'],['friend','Friends'],['shop','Shops']].map(([k,n])=>`<button type="button" data-do="filter" data-k="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div><ul>`
+   +L.map(o=>row(`<i class="dot ${o.q.kind}"></i>`,o.q.n,[o.q.area,far(o.d),say(o)].filter(Boolean).join(' · '),(Dev.on?button('Go','go',o.q.id):'')+button(o.q.id===s.track?'Following':'Follow','track',o.q.id),(o.q.id===s.track?'on ':'')+(o.done?'done':''))).join('')+'</ul>'
+ }
+ function saved(){
+  const s=S(),m=Math.floor(s.stats.time/60),w=Ride.when;
+  return `<p class="status">${Dev.on?'Dev mode is on, so nothing is saved until you leave it.':w?'Last saved at '+new Date(w).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. It saves by itself while you play.':'It saves by itself while you play.'}</p>`
+   +`<dl><dt>Level</dt><dd>${Skills.me()}</dd><dt>Cash</dt><dd>${$n(Ride.cash)}</dd><dt>Stamps</dt><dd>${Object.keys(s.stamps).length} of ${HUBS.length}</dd><dt>Played</dt><dd>${m<60?m+' min':Math.floor(m/60)+' h '+m%60+' min'}</dd></dl>`
+   +`<div class="pick">${button('Save now','store','',Dev.on)}${button(sure?'Yes, erase it all':'Start over','fresh')}${sure?button('Keep my game','keep'):''}</div>${sure?'<p class="warn">This erases your cash, bag, stamps, skills and levels. It can’t be undone.</p>':''}`
+ }
+ function stand_(){
+  const s=S(),c=Ride.cash,note=`<p class="status">${esc(at.say||'')}</p>`;
+  return note+(at.food?`<ul>${at.food.map(([n])=>{const f=FOOD_[n],have=s.bag[n]||0;return row('',n+(have?' ×'+have:''),good(f)+(at.kind==='food'&&n===at.sig&&!s.stamps[at.id]?'. Eat this one here for the stamp':''),
+    button('Eat · '+$n(f.price),'buyeat',n,c<f.price)+button('Bag it','buy',n,c<f.price||have>=FULL))}).join('')}</ul>`:'')
+   +(at.sell?`<ul>${at.sell.map(k=>row('',ITEMS[k][0],ITEMS[k][2],button(s.items[k]?'Yours':'Buy · '+$n(ITEMS[k][1]),'wear',k,s.items[k]||c<ITEMS[k][1]))).join('')}</ul>`:'')
+ }
+ function eat(f){Hero.heal(Math.min(hp(),S().hp+f.heal));if(f.fast)Game.buff.speed=BUFF;Snd.play('eat');Quests.wear()}
+ const DO={
+  eat(k){const b=S().bag;if(!b[k])return;if(!--b[k])delete b[k];eat(FOOD_[k]);Ride.store()},
+  buyeat(k){if(!Ride.pay(FOOD_[k].price))return;eat(FOOD_[k]);Quests.ate(at,k);Ride.store()},
+  buy(k){const b=S().bag;if((b[k]||0)>=FULL||!Ride.pay(FOOD_[k].price))return;b[k]=(b[k]||0)+1;Ride.store()},
+  wear(k){if(S().items[k]||!Ride.pay(ITEMS[k][1]))return;S().items[k]=1;Quests.wear();UI.toast(ITEMS[k][0],ITEMS[k][2],3);Ride.store()},
+  arm(k){Guns.equip(k)},
+  filter(k){filter=k},
+  track(k){Quests.track(k)},
+  go(k){dialog.close();DevUI.busy()||Quests.go(k)},
+  store(){if(Ride.store())UI.toast('Saved','',1.5)},
+  fresh(){if(sure)Ride.fresh();else sure=true},
+  keep(){sure=false}
+ };
+ function act(what,k){DO[what](k);if(dialog.open)draw()}
+ return {init,open,stand:q=>open('bag',q),FOOD:FOOD_,get on(){return !!dialog?.open}}
+})();

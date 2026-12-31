@@ -1,6 +1,6 @@
 """Which streets every SEPTA bus route really drives on. Each direction of each
 route in raw/gtfs8.json is laid over the city's street centerlines
-(map/network.bin) with a hidden Markov model that knows one-way streets, so a
+(map/network.bin, and busnet.py's past the city line) with a hidden Markov model that knows one-way streets, so a
 bus never runs against traffic or jumps to a parallel street. Where the feed
 leaves the mapped streets (terminal loops, shopping centers) its own line is
 kept. The end of one direction is joined to the start of the other by the
@@ -33,6 +33,18 @@ for r in unpack(root/'map/network.bin')['street']:
   if d:e=(b,a,g[::-1])
   else:e=(a,b,g)
   out[e[0]].append(len(E));E.append((*e,L,i,name,d))
+# Past the city line: busnet.py. Their ids start at a million, their kind is WIDE's or a road class.
+CLASS={}
+_o=Path(sys.argv[1] if len(sys.argv)>1 else '.')/'outer.json'
+if _o.exists():
+ for k,(name,c,a,b,one,g) in enumerate(json.load(open(_o))):
+  g=[p for q,p in enumerate(g) if not q or p!=g[q-1]]
+  if len(g)<2:continue
+  L=sh.LineString(g).length
+  if L<.05:continue
+  i=1000000+k;CLASS[i]=c;kind='EXPY' if c=='motorway' or c=='trunk' and one else 'ST'
+  for d in range(1 if one else 2):
+   e=(b,a,g[::-1]) if d else (a,b,g);out[e[0]].append(len(E));E.append((*e,L,i,kind,d))
 lines=np.array([sh.LineString(e[2]) for e in E]);tree=sh.STRtree(lines);LEN=np.array([e[3] for e in E])
 head=lambda e,s:(lambda p,q:math.atan2(q.y-p.y,q.x-p.x))(lines[e].interpolate(max(0,s-4)),lines[e].interpolate(min(E[e][3],s+4)))
 ang=lambda a:abs(math.atan2(math.sin(a),math.cos(a)))

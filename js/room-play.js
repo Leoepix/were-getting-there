@@ -211,9 +211,9 @@ const RoomPolice = {
       Object.assign(R,{x:o.position.x,y:o.position.y,z:o.position.z,a:o.rotation.y});
       add(R,5);
     }
-    for (const c of Heat.cops) add(c,0);
+    for (const c of Heat.cops) add(c,c.swat?6:0);
     for (const c of Posse.cars) add(c,0);
-    for (const o of Law.a) add(o,o.gun === 'm4' ? 2 : 1);
+    for (const o of Law.a) add(o,o.swat ? 7 : o.gun === 'm4' ? 2 : 1);
     for (const o of Posse.men) add(o,o.gun === 'm4' ? 2 : 1);
     return rows.slice(0,40);
   },
@@ -231,10 +231,10 @@ const RoomPolice = {
           if (kind === 5 && !bus) continue;
           const T = bus && makeTrain(bus,1,true);
           if (T) { ledText(T.car.parts,'NOT STOPPING'); setDoors(T,0); BusForce.pods(T); }
-          const m = T ? T.car.root : kind === 4 ? Tank.mesh() : kind === 3 ? Chopper.mesh() : kind ? Law.mesh(kind === 2 ? 4 : 2,seed) : Heat.mesh();
+          const m = T ? T.car.root : kind === 4 ? Tank.mesh() : kind === 3 ? Chopper.mesh() : kind === 6 ? Swat.mesh() : kind === 7 ? Law.mesh(5,seed,'m4',1) : kind ? Law.mesh(kind === 2 ? 4 : 2,seed) : Heat.mesh();
           if (!T) W.city.add(m); m.position.set(x,y,z);
           q = {id,unit,kind,m,T,x,y,z,yaw};
-          if (kind === 3) q.hb = Chopper.parts(); else if (kind === 4) q.hb = Tank.parts();
+          if (kind === 3) q.hb = Chopper.parts(); else if (kind === 4) q.hb = Tank.parts(); else if (kind === 6) q.hb = Swat.parts();
           this.remote.set(key,q);
         }
         q.to = {x,y,z,yaw,v}; q.turn = seed/1000;
@@ -252,8 +252,8 @@ const RoomPolice = {
       const b = q.to, m = q.m;
       q.x += t*(b.x-q.x); q.y += t*(b.y-q.y); q.z += t*(b.z-q.z);
       q.yaw += t*angDiff(q.yaw,b.yaw);
-      m.position.set(q.x,q.y+(q.kind > 2 ? 0 : .04),q.z);
-      m.rotation.y = q.yaw + (q.kind ? 0 : Math.PI);
+      m.position.set(q.x,q.y+(q.kind > 2 && q.kind < 6 ? 0 : .04),q.z);
+      m.rotation.y = q.yaw + (q.kind && q.kind !== 6 ? 0 : Math.PI);
       if (q.kind === 5) { ledTick(q.T.car.parts,dt); continue; }
       if (q.kind === 4) { m.userData.T.rotation.y += angDiff(m.userData.T.rotation.y,q.turn)*t; continue; }
       if (q.kind === 3) {
@@ -262,7 +262,7 @@ const RoomPolice = {
         if (d < 130 && (q.st = (q.st || 0)-dt) < 0) { q.st = .105; Snd.nz(.09,105,{v:.22*(1-d/130),type:'lowpass',to:60}); }
         continue;
       }
-      if (q.kind) m.userData.walk(clamp(b.v/3.2,0,1.5));
+      if (q.kind && q.kind !== 6) m.userData.walk(clamp(b.v/3.2,0,1.5));
       else {
         const l = m.userData.L;
         l[0].visible = U.time.value*5%1 < .5; l[1].visible = !l[0].visible;
@@ -273,7 +273,7 @@ const RoomPolice = {
     for (const q of [...Net.a.values(),...this.remote.values()]) {
       if (!q.unit && (!q.open || q.driver)) continue;
       if (q.kind === 5) continue;
-      const car = q.unit ? !q.kind || q.kind > 2 : q.seats;
+      const car = q.unit ? !q.kind || q.kind > 2 && q.kind !== 7 : q.seats;
       const T = {kind:'peer',q,x:q.x,y:q.y,z:q.z,s:1,a:q.yaw};
       if (car) T.p = q.hb || (q.hb = Hit.carParts(.93,2.15));
       visit(T);

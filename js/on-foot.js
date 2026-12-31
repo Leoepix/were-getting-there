@@ -55,19 +55,30 @@ const Foot = {
   /* called at the end of every step: have they got anywhere? */
   tick(p, sp, dt) {
     if (p.jx === undefined || p.jid !== p.spawnId || !(sp > 0)) { p.jx = p.x; p.jz = p.z; p.jt = p.jn = 0; if (p.jid !== p.spawnId) p.fails = 0; p.jid = p.spawnId; return; }
+    /* up and down the same short stretch: there is no way on along this side */
+    if (p.d !== p.ld) { p.ld = p.d; if (p.tid === p.spawnId && Math.hypot(p.x - p.tx, p.z - p.tz) < 28) p.tn++; else { p.tid = p.spawnId; p.tn = 0; p.tx = p.x; p.tz = p.z; } }
+    if (p.tn > 2 && p.tid === p.spawnId && !p.joining && !(p.go > 0) && !p.xg) { if (this.over(p)) p.tn = 0; else if (p.tn > 5 && (!inView(p.x, p.z) || Math.hypot(p.x - Game.P.x, p.z - Game.P.z) > 15)) p.out = 1; }
     if ((p.jt += dt) < .7) return; const far = Math.hypot(p.x - p.jx, p.z - p.jz); if (far > .3 * sp * p.jt) { p.jx = p.x; p.jz = p.z; p.jt = p.jn = 0; return; }
     /* a car that stands in the way may be off again in a moment */
     if (!p.jn && p.xg && !(p.fl > 0) && !solidAt(p.x, p.z, .7)) { p.jn = 1; p.jt = -.8; return; }
     if (this.left < 1) return; this.left--; p.jx = p.x; p.jz = p.z; p.jt = p.jn = 0; this.round(p);
+  },
+  /* to the pavement on the other side */
+  over(p) {
+    if (!p.r.c || p.r.kind === 'walk' || p.r.lifted(p.s) || p.r.w > 9) return false; const w = p.r.w, y = p.y, q = p.r.pos(p.s, -p.sd * (w + 1.3)); if (!this.free(q.x, q.z, y) || Math.abs(groundY(q.x, q.z, y + .5) - y) > 1.2) return false;
+    if (inView(p.x, p.z) && !RightOfWay.walk(p.x, p.z, y, p.r.ang(p.s) + Math.PI / 2, w + 1, 0)) return false;
+    p.sd *= -1; p.o = 1.3; p.joining = true; p.go = 2 * w / 1.5 + 2; p.pace = 1.5; p.jt = 0; p.via = null; return true;
   },
   round(p) {
     const g = this.goals(p), way = g.length ? this.search(p, g) : null;
     if (way) { p.via = way; p.vt = 0; p.vs = way[way.length - 1].s; return true; }
     /* no way past: turn round, and after a few goes at it take whichever pavement is nearest */
     p.fails = (p.fails || 0) + 1;
+    /* shut in on this side, between walls that stand out to the kerb: over to the other pavement */
+    if (p.fails % 4 === 2 && this.over(p)) return true;
     if (!p.joining && p.fails % 3) { p.d *= -1; return false; }
     const f = LocalRouting.nearest(p.x, p.z, 30, true); if (f) { p.r = f.r; p.s = f.s; if (f.sd) p.sd = f.sd; if (Math.random() < .5) p.d *= -1; p.joining = true; }
-    if (p.fails > 5 && !inView(p.x, p.z)) p.out = 1; return false;
+    if (p.fails > 5 && (!inView(p.x, p.z) || p.fails > 8 && Math.hypot(p.x - Game.P.x, p.z - Game.P.z) > 15)) p.out = 1; return false;
   },
   /* along the way round. False when there is none, or it has just ended. */
   follow(p, dt, sp) {
@@ -80,20 +91,36 @@ const Foot = {
     if ((p.ck -= dt) < 0) { p.ck = .4; p.xg = this.deep(p.x, p.z) > .7; }
     drawStreetPed(p); return true;
   },
+  /* A driver who has waited this many seconds for people gets a gap. Where a crowd never ends, nobody would ever drive there again, and the street behind fills up. */
+  FAIR: 6, AHEAD: 11,
+  /* the strip such a driver is about to use: is this spot in it? */
+  strip(o, x, z) { const s = Math.sin(o.a), c = Math.cos(o.a), dx = x - o.x, dz = z - o.z, u = dx * s + dz * c; return u > 0 && u < this.AHEAD + (o.L6 || 0) && Math.abs(dx * c - dz * s) < 1.75; },
+  owed(x, z, y, f) { return Around.visit(x, z, 15, o => o.wp > this.FAIR && o.f > .3 && !o.atRed && Math.abs((o.y || 0) - y) < 2.4 && f(o)); },
+  turn9(p, near, far) { return this.owed(p.x, p.z, p.y, o => !this.strip(o, p.x, p.z) && (this.strip(o, near.x, near.z) || this.strip(o, far.x, far.z))); },
   /* On the road, and something is about to go by right in front of them: stand still until it has. */
   hold(p, dt) {
-    if (!(p.xg || p.go > 0) || p.dare || p.fl > 0) return false; const s = Math.sin(p.a), c = Math.cos(p.a), near = { x: p.x + s * .7, z: p.z + c * .7 }, far = { x: p.x + s * 1.7, z: p.z + c * 1.7 };
+    if (!(p.xg || p.go > 0) || p.dare || p.fl > 0) return false; if (this.owed(p.x, p.z, p.y, o => this.strip(o, p.x, p.z))) return false; /* somebody waits for them already */ const s = Math.sin(p.a), c = Math.cos(p.a), near = { x: p.x + s * .7, z: p.z + c * .7 }, far = { x: p.x + s * 1.7, z: p.z + c * 1.7 };
     const by = (o, a, v, w, L) => {
       if (v < 1 || Math.abs(o.y - p.y) > 2.4) return false; const f = Math.sin(a), g = Math.cos(a), spot = q => { const x = q.x - o.x, z = q.z - o.z, u = x * f + z * g; return Math.abs(x * g - z * f) < w && u > -L - .3 && u < L + 1 + v * 1.3; };
       return !spot(p) /* in its way already: get on with it */ && (spot(near) || spot(far));
     };
-    const wait = Around.visit(p.x, p.z, 15, o => o.f > .3 && by(o, o.a, o.v, 1.35, 2.2 + (o.L6 || 0))) || Around.buses.some(T => T !== Game.veh?.T && by(T.car.root.position, T.car.root.rotation.y + Math.PI, Math.abs(T.v || 0), 1.7, dim(T.line).L / 2));
+    const wait = this.turn9(p, near, far) || Around.visit(p.x, p.z, 15, o => o.f > .3 && by(o, o.a, o.v, 1.35, 2.2 + (o.L6 || 0))) || Around.buses.some(T => T !== Game.veh?.T && by(T.car.root.position, T.car.root.rotation.y + Math.PI, Math.abs(T.v || 0), 1.7, dim(T.line).L / 2));
     p.hw = wait ? (p.hw || 0) + dt : 0; if (!wait || p.hw > 8) return false;
     if (p.go > 0) p.go += dt; p.jt = 0; p.gv = damp(p.gv || 0, 0, 12, dt); drawStreetPed(p); return true;
+  },
+  /* The driver has waited long enough and waves: whoever stands in front goes to the nearest pavement. */
+  shoo(c, loud) {
+    for (const p of Around.crossing) {
+      if (loud && p.r && !p.dare && !(p.fl > 0) && Math.abs((p.y || 0) - (c.y || 0)) < 2 && this.strip(c, p.x, p.z)) { p.fl = 1.3; p.via = null; p.cross = null; if (Math.hypot(c.x - Game.P.x, c.z - Game.P.z) < 40) Snd.play('honk'); continue; }
+      if (!p.r || p.dare || p.fl > 0 || p.via || p.cross || this.left < 1 || Math.abs((p.y || 0) - (c.y || 0)) > 2 || !this.strip(c, p.x, p.z)) continue; const g = [];
+      for (let d = 2; d < 9 && g.length < 6; d += 1) for (let a = 0; a < TAU; a += Math.PI / 6) { const x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; if (!this.strip(c, x, z) && !this.road(x, z) && this.free(x, z, p.y)) g.push({ x, z, s: p.s }); }
+      if (!g.length) continue; this.left--; const go = p.go; p.go = Math.max(p.go || 0, 1); const way = this.search(p, g); p.go = go; if (way) { p.via = way; p.vt = 0; p.vs = p.s; p.joining = true; p.pace = Math.max(p.pace || 0, 1.8); }
+    }
   },
   /* Before stepping off: does something stand across the way over? c is the crossing kerbAhead found. */
   shut(p, c) {
     const dx = c.x - p.x, dz = c.z - p.z, d = Math.hypot(dx, dz) || 1, end = Math.min(2 * d, c.len + 1);
+    if (this.owed(p.x, p.z, p.y, o => { for (let u = .4; u < c.len; u += .8) if (this.strip(o, p.x + dx / d * u, p.z + dz / d * u)) return true; return false; })) return true;
     for (let u = .7; u < end; u += .8) if (walkerBlocked(p.x + dx / d * u, p.z + dz / d * u, p.y)) return true; return false;
   }
 };

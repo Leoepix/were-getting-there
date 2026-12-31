@@ -65,11 +65,12 @@ const WildPlaces=(()=>{
   let best=null;for(let i=1;i<b.q.length;i++){const [a,c]=[b.q[i-1],b.q[i]],u=c[0]-a[0],v=c[1]-a[1],l=u*u+v*v||1,f=clamp(((x-a[0])*u+(z-a[1])*v)/l),o=Math.hypot(x-a[0]-u*f,z-a[1]-v*f);if(!best||o<best[1])best=[b.s[i-1]+f*Math.sqrt(l),o]}
   return best
  }
- function floor(x,z,y){
+ /* Walking takes a bump of the boards in small steps. exact: their real height, for somebody in the air. */
+ function floor(x,z,y,exact){
   const L=cells.get(key(x,z));if(!L)return null;
   // where the bank stands higher than the boards you walk on the bank
   const gy=ground(x,z);let best=null;for(const b of L){lay(b);const [d,o]=locate(b,x,z);if(o>b.w/2+.05)continue;let h=high(b,d);if(Math.abs(h-y)>=1.3)continue; // nobody fits under a deck this low
-   if(gy>h+.06&&Math.abs(gy-y)<.42)h=gy;else if(Math.abs(h-y)>.45)h=y+Math.sign(h-y)*.44;if(best===null||h>best)best=h}
+   if(gy>h+.06&&Math.abs(gy-y)<.42)h=gy;else if(!exact&&Math.abs(h-y)>.45)h=y+Math.sign(h-y)*.44;if(best===null||h>best)best=h}
   return best
  }
  const over=(x,z,r=1)=>(cells.get(key(x,z))||[]).some(b=>{lay(b);return locate(b,x,z)[1]<b.w/2+r});

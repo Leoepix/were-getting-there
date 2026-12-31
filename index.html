@@ -31,6 +31,9 @@
 <link rel="stylesheet" href="css/guns.css">
 <link rel="stylesheet" href="css/disasters.css">
 <link rel="stylesheet" href="css/skills.css">
+<link rel="stylesheet" href="css/bag.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/live-hud.css">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -75,8 +78,8 @@
 <div id="menu">
   <button id="check-release" data-update disabled>Check for updates</button>
   <div class="title">
-    <h1><span>We’re</span><span>Getting</span><span>There</span></h1>
-    <p>Philadelphia 1:1 · Citywide map rebuild</p>
+    <h1>We’re Getting There</h1>
+    <p>All of Philadelphia, at real size</p>
     <div id="load" role="status"><div class="track"><i id="bar"></i></div><span id="lmsg">Opening the doors</span></div>
     <div id="ride-summary" hidden><b id="ride-level"></b><span id="ride-stamps"></span><span id="ride-time"></span></div>
     <label id="lan-name" hidden><span id="lan-room">Join as</span><input id="lan-rider" placeholder="Your name" maxlength="16" autocomplete="off"></label>
@@ -265,6 +268,7 @@
 <script src="js/aboard.js"></script>
 <script src="js/force.js"></script>
 <script src="js/heavy.js"></script>
+<script src="js/manhunt.js"></script>
 <script src="js/wake.js"></script>
 <script src="js/party-catalog.js"></script>
 <script src="js/party-events.js"></script>
@@ -332,7 +336,7 @@
 <script src="js/roads.js"></script>
 <script src="js/interchange.js"></script><script src="js/highway-phase.js"></script><script src="js/cuts.js"></script>
 <script src="js/metro.js"></script>
-<script src="js/station-fix.js"></script><script src="js/suburb-rail.js"></script><script src="js/rails.js"></script><script src="js/tilework.js"></script><script src="js/entrances.js"></script><script src="js/outdoor.js"></script><script src="js/stations.js"></script><script src="js/stationhouse.js"></script><script src="js/railcars.js"></script><script src="js/rail-plan.js"></script><script src="js/trains.js"></script>
+<script src="js/station-fix.js"></script><script src="js/suburb-rail.js"></script><script src="js/rails.js"></script><script src="js/tilework.js"></script><script src="js/entrances.js"></script><script src="js/outdoor.js"></script><script src="js/stations.js"></script><script src="js/stationhouse.js"></script><script src="js/railcars.js"></script><script src="js/rail-plan.js"></script><script src="js/trains.js"></script><script src="js/buscars.js"></script><script src="js/buses.js"></script>
 <script src="js/parks.js"></script><script src="js/wild-places.js"></script><script src="js/wild.js"></script><script src="js/wild-landmarks.js"></script><script src="js/wild-houses.js"></script><script src="js/city-parks.js"></script><script src="js/suburb-trees.js"></script><script src="js/city-trees.js"></script>
 <script src="js/report.js"></script>
 <script src="js/hero.js"></script>
@@ -345,25 +349,31 @@
 <script src="js/car-crash.js"></script>
 <script src="js/driver.js"></script>
 <script src="js/operator.js"></script>
+<script src="js/ride.js"></script><script src="js/quests.js"></script><script src="js/bag.js"></script>
 <script src="js/rebuild.js"></script>
-<script src="js/street-place.js"></script><script src="js/street-details.js"></script>
+<script src="js/street-place.js"></script><script src="js/street-details.js"></script><script src="js/bus-stops.js"></script><script src="js/bike-share.js"></script>
 <script src="js/airport.js"></script>
-<script src="js/walkways.js"></script><script src="js/crowd.js"></script><script src="js/police.js"></script><script src="js/heavy-rebuild.js"></script><script src="js/trouble.js"></script>
+<script src="js/stadiums.js"></script><script src="js/stadium-linc.js"></script><script src="js/stadium-cbp.js"></script><script src="js/stadium-arena.js"></script><script src="js/stadium-penn.js"></script>
+<script src="js/walkways.js"></script><script src="js/crowd.js"></script><script src="js/police.js"></script><script src="js/heavy-rebuild.js"></script><script src="js/traffic.js"></script><script src="js/trouble.js"></script>
 <script src="js/dev-rebuild.js"></script>
 <script src="js/dev-cars.js"></script>
+<script src="js/hud.js"></script>
 <script src="js/live-roads.js"></script>
 <script src="js/live-spots.js"></script>
 <script src="js/live-places.js"></script>
 <script src="js/live.js"></script>
+<script src="js/live-streets.js"></script>
 <script src="js/live-rail.js"></script>
 <script src="js/one-station.js"></script>
 <script src="js/live-rooms.js"></script>
 <script src="js/live-halls.js"></script>
+<script src="js/live-stops.js"></script>
 <script src="js/live-sets.js"></script>
 <script src="js/live-lots.js"></script>
 <script src="js/live-wreck.js"></script>
 <script src="js/room-world.js"></script>
 <script src="js/live-skills.js"></script>
+<script src="js/live-hud.js"></script>
 <script>Rebuild.boot().catch(e=>{console.error(e);$('lmsg').textContent=e.message})</script>
 </body>
 </html>

@@ -246,7 +246,7 @@ function benchSpot(p, ry, s, y) {
 function stopModel(st) {
   const G = new T3.Group(), l = st.line;
   st.sp.forEach((p, i) => {
-    const dir = i ? -1 : 1; if (!l.st[st.i + dir]) return;
+    if (!p) return; const dir = i ? -1 : 1; if (!l.st[st.i + dir]) return;
     const f = Hail.dock(st, dir), yb = l.y(f) + .5, y = groundY(p.x, p.z, yb);
     if (Route.hit(p.x, p.z, -.1)) { /* the pole steps back from the kerb where another bus swings over it */ const o = l.pos(st.s, 0), a = Math.atan2(p.x - o.x, p.z - o.z); for (let k = .4; k < 3.4; k += .4) { const x = p.x + Math.sin(a) * k, z = p.z + Math.cos(a) * k; if (!Route.hit(x, z, 0) && !solidAt(x, z, .3) && !onRoadway(x, z, y)) { p = { x, z }; break; } } }
     /* it faces along the street it stands on */ const a = l.tan(f), al = q => q && Math.sin(q.r.ang(q.s)) * a.x + Math.cos(q.r.ang(q.s)) * a.z, q0 = roadAt(p.x, p.z, 8), q = q0 && Math.abs(al(q0)) < .7 ? roadAt(p.x, p.z, 8, q0.r.i) : q0, ry = q && Math.abs(al(q)) >= .7 ? q.r.ang(q.s) + (al(q) < 0 ? Math.PI : 0) : Math.atan2(a.x, a.z);

@@ -4,6 +4,13 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- The full game now has the menus and the look of the rebuilt map: its pause menu, map, minimap, weapon wheel and lettering, with everything of the game in them.
+- Police work differently. A crime nobody saw brings nobody; a witness calls 911, which takes a few seconds. Officers have to notice you, search a widening area once they lose you, and block roads ahead of a fast car.
+- Helicopters and tanks are much harder to get. Ordinary crimes stop at three stars. The fourth takes five officers down or a long fight, the fifth fourteen or a longer one, and the helicopter and the tank come some time after that.
+- At four stars SWAT comes: armored trucks with crews of four in body armor, who take many more hits and fire faster rifles. Explosives get through the armor.
+- New Jersey is alive: Camden, Collingswood, Haddonfield, Pennsauken and the towns around them have traffic on the streets you see there, and far more people on foot.
+- Far fewer cars and people get stuck. Streets of the full-size city meet properly at corners, whoever has waited longest goes first where there is no light, people let waiting drivers through, and people who are shut in cross to the other side.
+- The new full-size stadiums stand in the full game, once each, and a bus stop has one pole with its real sign.
 - In the full-size city a station is one place for all its lines. City Hall, 8th and Market, 30th Street, 69th Street and the others have one marker on the map instead of one per route, every staircase leads into the same station, and you change lines underground: press E for the list of platforms, or follow the guide. No more going up to the street to change trains.
 - Fixed: coming out of a station you faced the stairs, and at 15th Street you could arrive on the very end of the trolley platform and not be counted as in the station.
 - What used to happen only on your own now happens in multiplayer too, and everybody near sees the same: attackers with knives and guns, the police after them, pickpockets, people who shoot back, drivers and buses that have had enough, police cars that run people over, helicopters, tanks, natural disasters, takeovers and house parties. They can come for any player, and you can stop one that is after a friend.

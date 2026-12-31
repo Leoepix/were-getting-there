@@ -7,7 +7,9 @@
 'use strict';
 const StreetPlace=(()=>{
  const KINDS=['wood','woodlight','alley','cobra','twin','posttop','acorn','c13','c20','d30','map','trolley','box'],SIGNAL=new Set(['c13','c20','d30','map']);
- const HALF=[7,7,6,4.5,3.4,2.25],WALKS=/^(WALK|PATH|TRL|RUN|CRK|EXPY|RAMP|TUNL|SPUR)$/,GRADE=6;
+ const HALF=[7,7,6,4.5,3.4,2.25],WALKS=/^(WALK|PATH|TRL|RUN|CRK|EXPY|RAMP|TUNL|SPUR)$/,GRADE=6,BIG=/^(trunk|primary|secondary|tertiary|motorway_link)(_link)?$/;
+ const claims=[];/* stops and bike stations: fn(tile i, tile j, the roadside) lists what to keep clear there, {x,z,ry,hw,hl}: half width along the front, half depth */
+ const reserve=fn=>claims.push(fn);
  const pages=new Map(),stats={placed:0,moved:0,left:0,ms:0};let known,J,nodes,byTile;
  const inflate=r=>new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw')));
  const get=async n=>{const r=await fetch('map/street/'+n);if(!r.ok)throw Error('Missing '+n);return r};
@@ -78,10 +80,12 @@ const StreetPlace=(()=>{
     line(p,o,u,v,0)
    }
    for(const h of t.b||[]){const R=h[1][0];let c=1e9,d=1e9,e=-1e9,f=-1e9;for(const [x,z] of R){c=Math.min(c,x);d=Math.min(d,z);e=Math.max(e,x);f=Math.max(f,z)}if(near(c,d,e,f,0))B.push([h[1],c-.3,d-.3,e+.3,f+.3])}
-   for(const q of t.transit?.way||[])if(near(q[0][0],q[0][2],q[1][0],q[1][2],q[2]))L.push([q[0][0],q[0][2],q[1][0],q[1][2],(q[2]/2+.8)**2]);
+   for(const q of t.transit?.way||[])if(near(q[0][0],q[0][2],q[1][0],q[1][2],q[2]))L.push([q[0][0],q[0][2],q[1][0],q[1][2],(q[2]/2+(t.suburb&&BIG.test(q[5])?.35:.8))**2]);
    for(const q of Rails.open?.get(tkey(i+a,j+b))||[])L.push([q.a[0],q.a[2],q.b[0],q.b[2],q.kind===2?1.7*1.7:9]);
    // Roadway the survey has no kerb for: past the city line every street, inside it the odd gap.
    for(const [c,p,,kind] of t.s||[])if(kind!=='EXPY'&&kind!=='RAMP')for(let n=1;n<p.length;n++)if(near(...p[n-1],...p[n],0))S.push([...p[n-1],...p[n],HALF[c]||2])
+   // the suburbs keep their numbered highways (West Chester Pike, Lancaster Avenue) in another list, each with its own width
+   for(const q of [...t.transit?.main||[],...t.suburb&&t.transit?.way||[]])if(BIG.test(q[5])&&near(q[0][0],q[0][2],q[1][0],q[1][2],q[2]/2))S.push([q[0][0],q[0][2],q[1][0],q[1][2],q[2]/2]);
   }
   const bridge=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const r=T[tkey(i+a,j+b)]?.ride;if(r?.length)bridge.push(RoadSurface.bridges(r))}
   const paved=(x,z)=>{for(const q of T[tkey(Math.floor(x/128),Math.floor(z/128))]?.pave||[]){let hit=false;for(const r of q)for(let n=0,m=r.length-1;n<r.length;m=n++){const [a,b]=r[n],[u,v]=r[m];if((b>z)!==(v>z)&&x<(u-a)*(z-b)/(v-b)+a)hit=!hit}if(hit)return true}return false};
@@ -102,7 +106,9 @@ const StreetPlace=(()=>{
    return o
   }
   const trunks=typeof SuburbTrees!=='undefined'&&typeof CityTrees!=='undefined'&&CityTrees.on&&CityTrees.ready(i,j)?SuburbTrees.list(i,j).map(t=>[t[1],t[2]]):[];
-  const El=Metro.stations.length?1:0;
+  const El=Metro.stations.length?1:0,keep=[];
+  /* ground somebody has claimed with reserve() */
+  const kept=(x,z,gap=.3)=>keep.some(q=>{const a=x-q.x,b=z-q.z,c=Math.cos(q.ry||0),n=Math.sin(q.ry||0);return Math.abs(a*c-b*n)<q.hw+gap&&Math.abs(a*n+b*c)<q.hl+gap});
   /* Anything but a sidewalk: a wall, a railway, a highway or its ramp, the El's columns and stairs. */
   function taken(x,z,gap=.22,trees=false){
    for(const [R,a,b,c,d] of B){
@@ -117,12 +123,13 @@ const StreetPlace=(()=>{
    return false
   }
   /* The nearest free sidewalk spot to x, z, between lo and hi metres back from the kerb: [x, z, to the road x, z]. */
-  function settle(x,z,lo=.45,hi=1.5,slide=[0,1.3,-1.3,2.6,-2.6,4.2,-4.2]){
+  function settle(x,z,lo=.45,hi=1.5,slide=[0,1.3,-1.3,2.6,-2.6,4.2,-4.2],give=true){
+   if(give&&keep.length&&kept(x,z,3))slide=slide.concat(6,-6,8,-8);
    const from=kerb(x,z);if(!from||Math.abs(from.d)>14)return null;
    for(const s of slide){
     let p=x-from.z*s,q=z+from.x*s,k=s?kerb(p,q):from;
     for(let n=0;n<4&&k;n++){const w=clamp(k.d,lo,hi),m=k.d-w;if(Math.abs(m)<.03)break;p+=k.x*m;q+=k.z*m;k=kerb(p,q)}
-    if(!k||k.d<lo-.12)continue;
+    if(!k||k.d<lo-.12||give&&keep.length&&kept(p,q))continue;
     if(!taken(p,q,.22,true))return [p,q,k.x,k.z];
     // a narrow sidewalk: right up to the kerb, as they do
     if(lo>.3){const m=k.d-.3;if(!taken(p+k.x*m,q+k.z*m,.22,true))return [p+k.x*m,q+k.z*m,k.x,k.z]}
@@ -131,19 +138,20 @@ const StreetPlace=(()=>{
   }
   /* A street on its own bridge has no survey kerb; its edge is the bridge's. */
   function deck(x,z){for(const f of bridge){const b=f?.(x,z);if(b?.inside)return b.y(x,z)+.1}return null}
-  return {kerb,settle,taken,deck,get kerbs(){return kerbs}}
+  return {kerb,settle,taken,deck,keep,kept,get kerbs(){return kerbs}}
  }
 
  /* ---- one tile ---- */
  function place(i,j){
   const t0=performance.now(),out=[],R=roadside(i,j),posts=[],used=new Set(),hosts=[];
   const put=(k,x,z,ry,o={})=>{const q=[k,x,z,ry,o];out.push(q);return q};
+  for(const f of claims)try{R.keep.push(...f(i,j,R)||[])}catch(e){console.warn('Street claim:',e.message)}
   const rec=recorded(i,j),lost=()=>{stats.left++};
   const moved=(x,z,p)=>{if(Math.hypot(p[0]-x,p[1]-z)>1)stats.moved++};
   for(const [k,x,z] of rec){
    if(SIGNAL.has(k)){posts.push([k,x,z]);if(k!=='d30')continue}
    if(R.deck(x,z)!==null&&k!=='alley'){lost();continue}
-   if(k==='alley'){if(R.taken(x,z)||(R.kerb(x,z)?.d??9)<.4){lost();continue}const r=R.kerb(x,z);put('alley',x,z,r?face(r.x,r.z):0);continue}
+   if(k==='alley'){if(R.taken(x,z)||R.kept(x,z)||(R.kerb(x,z)?.d??9)<.4){lost();continue}const r=R.kerb(x,z);put('alley',x,z,r?face(r.x,r.z):0);continue}
    if(k==='d30')continue;
    const p=R.settle(x,z,k==='box'?.8:.45);if(!p){lost();continue}
    moved(x,z,p);if(hosts.some(h=>Math.hypot(h[0]-p[0],h[1]-p[1])<1)){lost();continue}
@@ -179,7 +187,7 @@ const StreetPlace=(()=>{
   const post=(c,mast)=>{
    if(c.post!==undefined)return c.post;let best=-1,far=9;
    posts.forEach(([k,x,z],n)=>{const d=Math.hypot(x-c.x,z-c.z)-(mast&&k==='map'?4:0);if(!used.has(n)&&d<far){far=d;best=n}});
-   const q=best<0?null:posts[best],p=(q&&R.settle(q[1],q[2],.45,1.6))||R.settle(c.x,c.z,.7,1.2);if(!p)return c.post=null;if(q)used.add(best);
+   const q=best<0?null:posts[best],p=(q&&R.settle(q[1],q[2],.45,1.6,undefined,false))||R.settle(c.x,c.z,.7,1.2,undefined,false);if(!p)return c.post=null;if(q)used.add(best);
    const near=hosts.find(h=>h.post&&Math.hypot(h[0]-p[0],h[1]-p[1])<3);if(near)return c.post=near.post;
    const k=q?.[0]||'c20',m={x:p[0],z:p[1],rx:p[2],rz:p[3],short:k==='c13',tall:k==='d30'||k==='map',H:k==='c13'?3.18:3.95,seen:[],arms:[]};
    if(k==='d30')put('d30',m.x,m.z,face(m.rx,m.rz));else put(k==='map'?'mast':m.short?'post13':'post',m.x,m.z,0);
@@ -260,5 +268,5 @@ const StreetPlace=(()=>{
   }
   return best?legs.filter(l=>!best.includes(l)):[]
  }
- return {load,ready,place,index,roadside,recorded,stats,get nodes(){return nodes},KINDS}
+ return {load,ready,place,reserve,index,roadside,recorded,stats,minor,get nodes(){return nodes},KINDS}
 })();

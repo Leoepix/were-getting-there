@@ -18,9 +18,11 @@ const SuburbTrees=(()=>{
    const k=tkey(i+a,j+b),t=Survey.data.tiles[k];
    if(t){
     for(const q of t.transit?.way||[])put(q[0][0],q[0][2],q[1][0],q[1][2],q[2]/2+3);
+    for(const q of t.ride||[])put(q[0],q[1],q[3],q[4],Math.max(q[6]+q[8],q[7]+q[9])+1);
     for(const q of t.transit?.main||[])put(q[0][0],q[0][2],q[1][0],q[1][2],q[2]/2+3);
     if(!rails)for(const b of t.b){const R=b[1][0];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const [x,z] of R){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}if(x1>X&&x0<X+140&&z1>Z&&z0<Z+140)B.push([R,x0-3,x1+3,z0-3,z1+3])}
    }
+   for(const q of Outer.ways(i+a,j+b))put(q[0][0],q[0][2],q[1][0],q[1][2],q[2]/2+3); // roads drawn from map/outer
    for(const q of Rails.open?.get(k)||[])put(q.a[0],q.a[2],q.b[0],q.b[2],5)
   }
   for(const s of Stations.list)if(!s.u&&s.P&&Math.abs(s.c[0]-X-70)<300&&Math.abs(s.c[1]-Z-70)<300){for(const p of s.P)for(const c of p.c)put(c[0],c[1],c[0],c[1],5);for(const q of s.st||[])if(q.x1!==undefined)put(q.x1,q.z1,q.x1+(q.tx||0)*3,q.z1+(q.tz||0)*3,5)}
@@ -30,24 +32,25 @@ const SuburbTrees=(()=>{
    return false
   }
  }
- /* [kind, x, z, height, turn, crown radius if known] of every tree of one tile */
+ /* [kind, x, z, height, turn, crown radius if known, set, height of the lowest leaves over a road] of every tree of one tile */
  function list(i,j){
   const k=i+'_'+j;if(lists.has(k))return lists.get(k);
   const out=CityTrees.list(i,j),g=Suburbs.look(i,j),r=Parks.rnd;if(g){
-   const bad=blocked(i,j);
+   const bad=blocked(i,j),free=CityTrees.room(i,j);
    for(let v=0;v<16;v++)for(let u=0;u<16;u++){
     const a=i*16+u,b=j*16+v,x=(a+.12+.76*r(a,b,1))*CELL,z=(b+.12+.76*r(a,b,2))*CELL,c=g.q[Math.min(255,Math.floor((z-j*128)*2))*256+Math.min(255,Math.floor((x-i*128)*2))],leafy=g.tree[v*16+u],wood=c===14;
     if(!SOFT.has(c)||r(a,b,3)>(leafy?wood?.86:.72:g.town(u,v)||c!==8?0:.07)||bad(x,z)||typeof CityParks!=='undefined'&&CityParks.taken(x,z))continue;
     const [kind,lo,hi]=(wood?TALL:YARD)[Math.floor(r(a,b,4)*(wood?TALL:YARD).length)];
-    out.push([kind,x,z,lo+(hi-lo)*r(a,b,5),r(a,b,6)*6.28])
+    const h=lo+(hi-lo)*r(a,b,5),most=free(x,z),wide=h/Parks.kinds[kind].h*CityTrees.spread(kind);if(most<1)continue;
+    out.push([kind,x,z,h,r(a,b,6)*6.28,most<wide?most:undefined])
    }
   }
-  lists.set(k,out);return out
+  CityTrees.prune(out,i,j);lists.set(k,out);return out
  }
  function near(i,j){
   const trees=[],cols=[],L=list(i,j);
-  for(const [kind,x,z,h,a,r] of L){
-   const y=Rebuild.surface(x,z),k=h/Parks.kinds[kind].h,s=r?Math.min(r/CityTrees.spread(kind),k*1.5):k,t=Parks.plant(kind,x,y-.1,z,s,a,r?k/s:1.05,.22);t.wild=true;trees.push(t);
+  for(const [kind,x,z,h,a,r,,up] of L){
+   const y=Rebuild.surface(x,z),k=h/Parks.kinds[kind].h,s=r?Math.min(r/CityTrees.spread(kind),k*1.5):k,t=Parks.plant(kind,x,y-.1,z,s,a,r?k/s:1.05,.22);t.wild=true;if(up)t.lift=(up+.1)/(r?k:k*1.05);trees.push(t);
    cols.push(Parks.solid(x,z,.22*k+.06,.22*k+.06,0,5))
   }
   return {x:i*128+64,z:j*128+64,trees,cols,pits:CityTrees.pits(L)}
@@ -62,9 +65,9 @@ const SuburbTrees=(()=>{
  function far(i,j){
   const L=list(i,j);if(!L.length)return null;if(!geo)prepare();
   const m=new T.InstancedMesh(geo,mat,L.length);m.name='Far trees';
-  L.forEach(([kind,x,z,h,a,r],n)=>{
-   const y=Rebuild.surface(x,z),fir=kind==='spruce'||kind==='hemlock',w=r||h*(fir?.22:.36);
-   m.setMatrixAt(n,M.compose(V.set(x,y+h*.6,z),Q.setFromEuler(E.set(0,a,0)),S.set(w,h*(fir?.52:.45),w)));col.set('#'+Parks.kinds[kind].leaf).multiplyScalar(.72+.3*Parks.rnd(x|0,z|0,8));m.setColorAt(n,col)
+  L.forEach(([kind,x,z,h,a,r,,up],n)=>{
+   const y=Rebuild.surface(x,z),fir=kind==='spruce'||kind==='hemlock',w=r||h*(fir?.22:.36),tall=h*(fir?.52:.45),top=h*.6+tall,low=Math.max(h*.6-tall,up||0);
+   m.setMatrixAt(n,M.compose(V.set(x,y+(top+low)/2,z),Q.setFromEuler(E.set(0,a,0)),S.set(w,(top-low)/2,w)));col.set('#'+Parks.kinds[kind].leaf).multiplyScalar(.72+.3*Parks.rnd(x|0,z|0,8));m.setColorAt(n,col)
   });
   m.computeBoundingSphere();W.city.add(m);return m
  }

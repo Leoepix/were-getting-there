@@ -61,9 +61,9 @@ const HomeTypes=(()=>{
   const o=Object.assign({kind:S.brick,sideKind:S.brick,railCol:RAIL,seed:Q.f()},LOOK[kind](R_,Q,b.h));
   o.side??=o.wall;if(kind==='cape')o.sideKind=o.kind;o.brick2=dark(o.wall,.72);o.door2=dark(o.door,1.35);
   /* a porch takes its depth out of the surveyed outline */
-  let E=E0,F=main;const n=main.n,ext=Math.max(...E0.map(e=>-(e.a[0]-main.a[0])*n[0]-(e.a[1]-main.a[1])*n[1]));
+  let E=E0,F=main,line;const n=main.n,ext=Math.max(...E0.map(e=>-(e.a[0]-main.a[0])*n[0]-(e.a[1]-main.a[1])*n[1]));
   if(o.porch&&ext>o.porch+6&&main.w>3.4){
-   const line=[main.a[0]-n[0]*o.porch,main.a[1]-n[1]*o.porch];
+   line=[main.a[0]-n[0]*o.porch,main.a[1]-n[1]*o.porch];
    E=clip(E0,line,n);F=E.filter(e=>e.front).sort((a,c)=>c.w-a.w)[0];if(!F){E=E0;F=main;o.porch=0}
   }else o.porch=0;
   const low=Math.max(ctx.y(...F.a),ctx.y(...F.b))+.02,rise=Math.min(o.rise,b.h*.14),floor0=low+rise,w=F.w;
@@ -143,6 +143,7 @@ const HomeTypes=(()=>{
    for(const u of posts){g.box(u-.17,u+.17,py,py+.9,p-.4,p-.04,pc,o.pier,'bu');if(g.lod<2)g.box(u-.21,u+.21,py+.9,py+.98,p-.44,p,o.stone);g.box(u-.1,u+.1,py+.9,ry,p-.32,p-.12,o.trim,0,'tu')}
    const [a,c]=D[0]<W/2?[posts[1]+.17,W-.34]:[.34,posts[1]-.17];
    if(c-a>.4){if(b.seed%3){if(!g.lod){g.box(a,c,py+.76,py+.83,p-.26,p-.16,o.trim,0,'');const n=Math.round((c-a)/.18);for(let i=1;i<n;i++){const u=lerp(a,c,i/n);g.box(u-.02,u+.02,py,py+.76,p-.23,p-.19,o.trim,0,'btu')}}}else g.box(a,c,py,py+.72,p-.32,p-.1,pc,o.pier,'u')}
+   ctx.porch(line,n,E.filter(q=>q.front),e,[0,W],p,py,[...posts.map(u=>[u-.17,u+.17,.98,p-.22]),...c-a>.4?[[a,c,b.seed%3?.83:.72,p-.21]]:[]]);
    if(o.awn)awning(g,.05,W-.05,ry+.3,o.awn,p+.75,.55);
    const f=[...g.f],at=g.at(0,p),gy=ctx.y(...g.at((s0+s1)/2,p+.8));g.frame(at[0],at[1],...f.slice(2));
    const sd=stoop(g,s0+.16,s1-.16,gy,py,o);ctx.block(g.at((s0+s1)/2,sd/2),e,(s1-s0)/2,sd/2,gy,py);g.frame(...f);

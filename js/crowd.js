@@ -238,5 +238,5 @@ const Crowd=(()=>{
   for(const l of looks)for(const m of l.L){m.visible=m.count>0;if(m.count){m.instanceMatrix.needsUpdate=true;m.userData.ph.needsUpdate=true}}
  }
  function clear(){for(const p of [...a])drop(p);fresh=0}
- return {a,update,alarm,scare,strike,drop,clear,talk,badge,LOOK,on(k,f){(calls[k]??=[]).push(f)},get want(){return want},get amount(){return amount},set amount(v){amount=v;fresh=0;want=wanted();for(const p of [...a])if(a.length>want)drop(p)}}
+ return {a,update,alarm,scare,strike,drop,person,clear,talk,badge,LOOK,on(k,f){(calls[k]??=[]).push(f)},get want(){return want},get amount(){return amount},set amount(v){amount=v;fresh=0;want=wanted();for(const p of [...a])if(a.length>want)drop(p)}}
 })();

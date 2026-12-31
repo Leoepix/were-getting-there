@@ -42,7 +42,7 @@ const OneStation = (() => {
     info: o => [o.name, `<p>${O.bullets(o.stops)}</p><p>${o.stops.some(s => s.under) ? 'One station underground' : 'One station'} for ${esc(O.label(o.stops))}.</p>`],
     card(o) {
       const here = R.here, A = o.sites.filter(a => !a.includes(here));
-      UI.card(`<h2>${esc(o.name)}</h2><p class="dim">All lines are down here. Where to?</p><div class="list">${A.map((a, i) => `<button data-i="${i}">${O.bullets(a)} ${esc(O.label(a))}<em>${esc(a[0].name)}</em></button>`).join('')}<button data-up="1">Up to the street</button></div><div class="row"><button id="ox">Stay here</button></div>`);
+      UI.card(`<h2>${esc(o.name)}</h2><p class="dim">All lines are down here. Where to?</p><div class="list">${A.map((a, i) => `<button data-i="${i}"><span class="buls">${O.bullets(a)}</span><span class="nm">${esc(O.label(a))}</span><em>${esc(a[0].name)}</em></button>`).join('')}<button data-up="1">Up to the street</button></div><div class="row"><button id="ox">Stay here</button></div>`);
       $('ox').onclick = () => UI.card(null); $('card').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { UI.card(null); O.go(A[+b.dataset.i]); }); $('card').querySelector('[data-up]').onclick = () => { UI.card(null); O.leave(o); };
     }
   };

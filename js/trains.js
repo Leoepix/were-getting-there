@@ -4,7 +4,7 @@
 const Trains=(()=>{
  const T=T3,P=Game.P;
  const FAST=new URLSearchParams(location.search).get('trains')==='fast';
- let plans=[],clock=0,ready=false,root,now=[],ride=null,panel,under=false;
+ let plans=[],clock=0,ready=false,root,now=[],ride=null,under=false;
  const sets=new Map(),angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
  async function load(){
   const r=await fetch('map/phases.json'),ph={...r.ok?await r.json():{},...Rails.data.phases},f=FAST&&await fetch(Rails.data.phases?'map/suburb/rail-fast.json':'map/fast.json'),quick=f&&f.ok?await f.json():null;
@@ -215,18 +215,17 @@ const Trains=(()=>{
  let said='',until=0;const say=t=>{said=t;until=clock+6};
  const COLOR={B:'#f26a1b',P:'#c8202f',R:'#4b6f9e',T:'#5a960a',G:'#e0b400',N:'#84329b',K:'#dc2e6b'};
  const label=q=>q.mode==='R'?'Train':q.art==='P'?'PATCO':q.id;
- let tick=0,text='',tone='';
+ let tick=0;
  function inform(){
-  if(!panel){panel=document.createElement('div');panel.id='rail-board';panel.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);padding:9px 18px;border-radius:9px;background:#0d1217d9;color:#fff;font:600 17px "Barlow Condensed",Arial,sans-serif;letter-spacing:.3px;border-left:6px solid #888;pointer-events:none;display:none;z-index:9;max-width:80vw';document.body.append(panel)}
-  if(clock<tick)return;tick=clock+.25;text='';
+  if(clock<tick)return;tick=clock+.25;let t=null;
   if(ride){
-   const q=ride.q,o=ride.o;tone=COLOR[q.art];const to=label(q)+' to '+tidy(toward(q,o)),nx=o.stop?(o.stop.final?null:o.stop.next):q.stops.find(s=>s.run===o.r&&s.s>o.s-1)||q.stops[0];
-   text=to+(o.stop?' · '+tidy(o.stop.name):'')+(nx?(o.stop?' · next ':' · next stop ')+tidy(nx.name):' · last stop')
+   const q=ride.q,o=ride.o;const to='To '+tidy(toward(q,o)),nx=o.stop?(o.stop.final?null:o.stop.next):q.stops.find(s=>s.run===o.r&&s.s>o.s-1)||q.stops[0];
+   t={tag:label(q),tone:COLOR[q.art],title:o.stop?tidy(o.stop.name):nx?'Next stop '+tidy(nx.name):'Last stop',sub:to+(o.stop?nx?', next '+tidy(nx.name):', last stop':'')}
   }else if(Stations.on&&!Stations.on.extra){
-   const st=Stations.on,l=arrivals(st.id);tone=COLOR[l[0]?.q.art]||'#888';text=[st.n,...l.slice(0,4).map(a=>label(a.q)+' '+tidy(a.to)+' '+a.say)].join(' · ')
+   const st=Stations.on,l=arrivals(st.id);t={title:st.n,rows:l.slice(0,4).map(a=>({tag:label(a.q),tone:COLOR[a.q.art],to:tidy(a.to),say:a.say}))}
   }
-  if(clock<until)text=said;
-  if(panel.textContent!==text)panel.textContent=text;panel.style.borderColor=tone;panel.style.display=text?'':'none'
+  if(clock<until)t={title:said};
+  Hud.board('rail-board',t)
  }
  function arrivals(id){
   const out=[];
