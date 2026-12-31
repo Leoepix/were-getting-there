@@ -154,7 +154,3 @@ Looked up December 30, 2026, through web search summaries; the pages themselves 
 - Share of adults who own a gun, 20% urban, 30% suburban, 47% rural: Pew Research Center, survey of June 5 to 11, 2023, pewresearch.org/short-reads/2024/07/24/key-facts-about-americans-and-guns/
 - These are national figures by kind of place. No count by Philadelphia neighborhood, ZIP code or street was found, and OpenDataPhilly's list of data sets has none. Pennsylvania law bars a registry of firearms (18 Pa.C.S. 6111.4, from general knowledge).
 - Which zone counts as city or suburb is our own sorting. The 25% for parts of the city with yards and driveways is a guess half way between the two. How many carry their gun is a game rule, not a statistic.
-
-## Windows C++ build
-
-Microsoft WebView2 SDK 1.0.4443.33 (BSD-style license, packed with the exe as licenses/webview2.txt), fetched from nuget.org while building.
