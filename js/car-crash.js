@@ -173,6 +173,8 @@ const CarCrash=(()=>{
  function shove(dt){for(const v of moving){if(v===Driver.on||!Driver.cars.includes(v)){moving.delete(v);continue}if(!roll(v,dt)&&!v.lift)moving.delete(v),v.resting=true;v.stirred=true}}
  /* Every frame, driving or not. spent: move() has already taken care of this frame. */
  function tick(dt,draw){
+  // The particles of gfx8.js were never started in this build, which left gun smoke invisible as well.
+  if(!FX8.o&&W.scene&&W.r)FX8.init();if(FX8.o){FX8.o.material.uniforms.h.value=W.r.domElement.height;FX8.flush()}
   if(done)done=0;else for(let n=Math.ceil(dt*60),i=0;i<n;i++)shove(dt/n);
   for(const v of Driver.cars)if(v.stirred){v.stirred=false;if(v!==Driver.on){solid(v,true);draw(v,v.resting)}v.resting=false}
  }
@@ -185,8 +187,8 @@ const CarCrash=(()=>{
  function feel(v,force){
   const was=harm(v,force),c=v.contact?.at;
   if(was>0&&v.hp<=0)UI.toast('She’s cooked','It barely moves. Get out and call another with C.',4);else if(was>=30&&v.hp<30)UI.toast('That didn’t sound good','It’s limping.',3);
-  if(c)FX8.emit(limit(force*2.2,5,46)|0,V3(c[0],v.h0+v.lift+.55,c[1]),{c:'#ffc46a',sp:limit(force*.35,1.5,8),life:.5,s:.045,g:9});
-  if(force>9&&c)FX8.emit(limit(force*.4,3,12)|0,V3(c[0],v.h0+v.lift+.5,c[1]),{k:1,c:'#8f8a84',sp:1.4,life:1.3,s:.34,g:-.3});
+  if(c)FX8.emit(limit(force*2.2,5,46)|0,V3(c[0],v.h0+v.lift+.75,c[1]),{c:'#ffc46a',up:1,sp:limit(force*.5,2,9),life:.7,s:.07,g:9});
+  if(force>9&&c)FX8.emit(limit(force*.4,3,12)|0,V3(c[0],v.h0+v.lift+.5,c[1]),{k:1,c:'#8f8a84',sp:1.4,life:1.5,s:.5,g:-.4});
   if(force>22)Hero.hurt(Math.min(45,(force-20)*1.4))
  }
  /* Sparks while the side drags along a wall, smoke from a wreck. */
