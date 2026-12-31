@@ -20,7 +20,7 @@ XP level opens them, not stamps (dox2, 2026-12-31). The levels are a first guess
 | 17 | The Toll | Independence Mall East, near the Ben Franklin Bridge |
 | 20 | Rush Hour | Broad and Pattison |
 
-The quest list (B) has a Bosses filter: it says what level each needs, and following one puts a beam over the corner or the nearest station of the line. Names stay hidden until you have met them.
+The quest list (L) has a Bosses filter: it says what level each needs, and following one puts a beam over the corner or the nearest station of the line. Names stay hidden until you have met them.
 
 ## How a fight goes
 

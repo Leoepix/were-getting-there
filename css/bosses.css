@@ -6,3 +6,4 @@ body>#boss div{height:12px;border-radius:6px;overflow:hidden}
 body.bossfight .board{visibility:hidden}
 body.paused>:is(#boss,#radio8){visibility:hidden}
 body>#radio8{bottom:calc(var(--u-map) + 2*var(--u-edge) + 14px);z-index:9}
+#inventory .dot.boss{background:#ff5a3a}
