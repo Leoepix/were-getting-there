@@ -58,11 +58,20 @@ Object.assign(LivePlaces, {
       for (const s of [-1, 1]) { const p = panel(t, w, .66, .7); p.position.set(1.9 + s * .045, 3.18, z + .22 + w / 2); p.rotation.y = s * Math.PI / 2; G.add(p); } }
     G.add(g.mesh()); return G;
   },
+  /* big buildings of the city that are open inside, and where their door is when the old spot is walled in */
+  DOORS: { cityhall: [-9, -76, 2.976], station: [-1509, -345, 1.405, 11.157], kop: [-19272, -15085, .57] },
+  /* a street sign in the city's lettering beside a door that has no shop front of its own */
+  post(d) {
+    d.G.clear(); const g = new GB(), n = d.sg || d.n, t = canvasTex(512, 128, (x, W, H) => { x.fillStyle = '#1f4f7a'; x.fillRect(0, 0, W, H); x.strokeStyle = '#ffffff88'; x.lineWidth = 6; x.strokeRect(8, 8, W - 16, H - 16); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; fitText(x, n, W - 50, 62, 800); x.fillText(n, W / 2, H / 2 + 3); });
+    for (const s of [-1, 1]) g.cyl(s * 1.15, 0, 0, .045, 2.75, '#22262b'); g.box(0, 2.4, 0, 2.3, .6, .07, '#22262b'); d.G.add(g.mesh()); for (const s of [0, 1]) { const p = panel(t, 2.2, .55, .7); p.position.set(0, 2.4, s ? -.04 : .04); p.rotation.y = s * Math.PI; d.G.add(p); }
+    d.G.position.set(d.pos.x, this.DOORS[Object.keys(INN).find(k => INN[k] === d)]?.[3] ?? groundY(d.pos.x, d.pos.z), d.pos.z); d.G.rotation.y = d.pos.ry;
+  },
   /* after everything is down: positions other files worked out from the old floor plan */
   done() {
     const I = Inn, near = (P, q) => { const dx = q.x - P.x, dz = q.z - P.z, c = Math.cos(P.ry), s = Math.sin(P.ry); return [dx * c - dz * s, dx * s + dz * c]; };
     if (this.on) for (const P of PLACES) if (P.baked && !this.hosted(P)) { P.npcs ||= []; this.raise(P); }
     if (this.on) { for (const id in LIVE_SPOTS.name || {}) ShopNames.put(id, ...LIVE_SPOTS.name[id]); }
+    if (this.on) for (const id in INN) { const d = INN[id], q = this.DOORS[id]; if (!d.pos || !d.G) continue; if (q) d.pos = { x: q[0], z: q[1], ry: q[2] }; this.post(d); }
     const pins = cityPins(true).filter(q => q && !Object.isFrozen(q) && q.k !== 'home');
     for (const P of PLACES) {
       if (!this.hosted(P)) { if (P.home) this.walls(P.home, 0); else if (P.solids) P.solids = P.solids.map(o => this.again(o, 0)); continue; }

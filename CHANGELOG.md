@@ -5,6 +5,10 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 ## Next
 
 - The whole game now runs in the full-size Philadelphia (branch wish-dox): traffic, people, all bus lines and stops, trains, police with helicopters and tanks, shops, food hubs, friends, missions, homes, minigames, money and saves. The city itself is the new 1:1 map. The original map is still there at `/classic.html`, and `/?maponly` shows the city without the game.
+- In the full-size city you ride its own trains. Every rail line of the game runs on the new trains, tracks and stations: get on at a platform, ride, drive, fight, nap and step off. You walk down into stations through their real stairs, and railroad crossings close for these trains.
+- Shops, food hubs, homes, banks, pharmacies, arcades and landmarks are now inside the new city's own buildings, with its lettering on the front. Go in through the door: there is a room with a counter, people to talk to and the minigames and jobs. Big places such as the Tower Theater, the Aquarium and Memorial Hall have a hall of their own.
+- Friends, quest givers, dealers and outdoor jobs stand on real pavements and lots of the new city, and the map and minimap show the new city.
+- Fishing works on the real banks of both rivers, all 14 spots.
 - About two and a half times as many people are out in the bigger city, over a wider stretch of street. The hours still follow the real counts.
 - Gun skills and perks are in the full game. Using a gun raises its skill, levels give perk points, and **I** (or Pause) opens the map to spend them on. Enemies, police officers and attackers give XP, bystanders don't. They are saved with your game.
 - New gun sounds, a weapon wheel you point at with the mouse (Z), bowstrings and arrows that move, and a proper flame.

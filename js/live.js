@@ -11,6 +11,8 @@
     built, hold: 0,
     terr: (x, z) => Survey.at(x, z) ? Rebuild.surface(x, z) : bakedTerr(x, z),
     water: (x, z) => Survey.at(x, z) ? Rebuild.inRiver(x, z) : false,
+    /* rivers and ponds upstream of the tides, which the city draws as part of its streets */
+    upstream(x, z) { const has = r => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; }; return !!Survey.at(x, z)?.water?.some(p => has(p[0]) && !p.slice(1).some(has)); },
     /* what is under somebody whose feet are at about cur. Without cur: the street here, on its bridge if it has one */
     ground(x, z, cur) {
       if (!Survey.at(x, z)) return this.terr(x, z);
