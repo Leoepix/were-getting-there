@@ -10,7 +10,7 @@
 - **Quests (L).** All 30 food and game spots, the friends and two shops, nearest first. *Follow* puts a beam over one, its name and distance at the top, and a pin on both maps. Clicking a pin on the big map follows it too.
 - **On the street.** A food cart, a clothes rack or the friend stands on the sidewalk nearest to the real address, and E uses it. The signature dish of a food spot gives its stamp with one star. The boardwalk's cart is at Lindenwold, where the train to the shore leaves.
 
-The minigames and the stamp boost are in [minigames.md](minigames.md). Not here yet: the friends' quests, so friends only say their first lines.
+The minigames and the stamp boost are in [minigames.md](minigames.md). The friends' quests are in [friend-quests.md](friend-quests.md).
 
 ## Adding to it
 

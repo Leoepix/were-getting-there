@@ -93,7 +93,7 @@ const Police=(()=>{
   if(s!==was){was=s;el.innerHTML=s;el.dataset.state=o.state;el.style.display=s?'block':'none'}
  }
  /* How fast they lose interest: faster away from where they look, on a train, and in a car they don't know. */
- const pace2=()=>Math.max(1,Hero.inside()?2.2:1,clean()?2:1,driving()&&driving()!==known?1.6:1);
+ const pace2=()=>(Game.save.items.hush?2:1)*Math.max(1,Hero.inside()?2.2:1,clean()?2:1,driving()&&driving()!==known?1.6:1);
  /* ---- officers ---- */
  /* Dressing one takes some milliseconds, so there are LOOKS of each kind, dressed
     one a frame before the first patrol car is there. Officers of one look share

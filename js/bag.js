@@ -57,7 +57,7 @@ const Bag=(()=>{
  function quests(){
   const s=S(),P=Game.P,L=Quests.open().map(q=>({q,d:Math.hypot((q.spot||q).x-P.x,(q.spot||q).z-P.z),done:Quests.done(q)})).filter(o=>filter==='all'||(filter==='food'?o.q.food:o.q.kind===filter)).sort((a,b)=>(b.q.id===s.track)-(a.q.id===s.track)||a.done-b.done||a.d-b.d);
   const far=d=>d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km';
-  const say=o=>o.q.game?Stamps.note(o.q):o.done?'Done':o.q.kind==='friend'?s.met[o.q.id]?'Met. Their quest comes later':'Say hello':o.q.food?'Food':'Clothes that help';
+  const say=o=>o.q.game?Stamps.note(o.q):o.done?'Done':o.q.kind==='friend'?o.q.hint?.()||'Say hello':o.q.food?'Food':'Clothes that help';
   return `<p class="status">${Object.keys(s.stamps).length} of ${HUBS.length} stamps. Follow a place and a beam shows the way.</p><div class="pick">${[['all','All'],['food','Food'],['friend','Friends'],['shop','Shops']].map(([k,n])=>`<button type="button" data-do="filter" data-k="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div><ul>`
    +L.map(o=>row(`<i class="dot ${o.q.kind}"></i>`,o.q.n,[o.q.area,far(o.d),say(o)].filter(Boolean).join(' · '),(Dev.on?button('Go','go',o.q.id):'')+button(o.q.id===s.track?'Following':'Follow','track',o.q.id),(o.q.id===s.track?'on ':'')+(o.done?'done':''))).join('')+'</ul>'
  }

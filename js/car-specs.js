@@ -8,7 +8,7 @@ const CarSpecs=(()=>{
   raptor700:[77,5.2,.75],trx450:[75,5.6,.75],crf450:[85,4.6,.75],yz450:[87,4.5,.75],
   pip:[110,10.5,.78],commuter:[120,8.5,.8],hauler:[100,11,.72],bandit:[155,3.4,1],ridge:[107,7.5,.75],stoga:[118,7.8,.78],kelpius:[160,4.7,.92],wiss:[112,10,.7],rose:[155,4.9,.86],gt:[190,3.4,1.03],comet:[250,2.6,1.1],
   scoot:[55,8,.8,40],cart:[25,6,.7,20],wagon:[105,12,.7],minivan:[116,7.6,.76],micro:[96,11.5,.78],muscle:[125,6.4,.75],roadster:[135,6.2,.92],taxi:[118,9,.78],
-  icecream:[70,24,.6],boxtruck:[72,19,.6],mail:[65,22,.65,55],trash:[65,30,.55,55],schoolbus:[66,28,.55,55],patrol:[137,6.2,.85]};
+  icecream:[70,24,.6],boxtruck:[72,19,.6],mail:[65,22,.65,55],trash:[65,30,.55,55],schoolbus:[66,28,.55,55],patrol:[137,6.2,.85],bicycle:[22,8,.8,16]};
  const cache=new Map(),INPUT={gas:1,brake:0,steer:0};
  // Drives a tuned profile in a straight line: seconds to v, and the speed after T seconds.
  function run(p,v,T){const s=RoadDrive.state(p),dt=1/50;let t=0,reached=null;for(;t<T;t+=dt){RoadDrive.step(s,INPUT,1,0,dt);if(reached===null&&s.forward>=v){reached=t;if(T<=60)break}}return [reached??Infinity,s.forward]}

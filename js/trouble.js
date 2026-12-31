@@ -348,7 +348,7 @@ const Trouble=(()=>{
  function lift(far=22){
   if(thief||bag)return false;
   // You, if it is worth their while and you are on foot. From behind, as long as somebody is there.
-  if(Ride.cash>=10&&!driving()&&!Hero.down&&!Rebuild.flight){
+  if(Ride.cash>=10&&!Game.save.items.valerie&&!driving()&&!Hero.down&&!Rebuild.flight){
    let a=null,l=1e9;for(const p of Crowd.a){if(!free(p)||p.fear||p.mode==='cross'||p.w.x.includes('pack')||Math.abs(p.y-P.y)>2)continue;const d=dist(p,P),r=d+(inView(p.x,p.z)?25:0);if(d>5&&d<far+8&&r<l&&sight(p,P)){l=r;a=p}}
    if(a){claim(a);thief={a,v:P,me:true,phase:'near',t:0,left:LEFT,took:0,m:packMesh()};return true}
   }
