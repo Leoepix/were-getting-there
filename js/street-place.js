@@ -10,13 +10,13 @@ const StreetPlace=(()=>{
  const HALF=[7,7,6,4.5,3.4,2.25],WALKS=/^(WALK|PATH|TRL|RUN|CRK|EXPY|RAMP|TUNL|SPUR)$/,GRADE=6,BIG=/^(trunk|primary|secondary|tertiary|motorway_link)(_link)?$/;
  const claims=[];/* stops and bike stations: fn(tile i, tile j, the roadside) lists what to keep clear there, {x,z,ry,hw,hl}: half width along the front, half depth */
  const reserve=fn=>claims.push(fn);
- const pages=new Map(),stats={placed:0,moved:0,left:0,ms:0};let known,J,nodes,byTile;
+ const pages=new Map(),stats={placed:0,moved:0,left:0,ms:0};let known,J,X,nodes,byTile;
  const inflate=r=>new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw')));
  const get=async n=>{const r=await fetch('map/street/'+n);if(!r.ok)throw Error('Missing '+n);return r};
  const off=(x,z,a,b,c,d)=>{const u=c-a,v=d-b,f=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1));return (a+u*f-x)**2+(b+v*f-z)**2};
  const face=(x,z)=>Math.atan2(x,z);
  async function load(){
-  known=new Set(await (await get('poles/index.json')).json());J=await inflate(await get('junctions.bin')).json();
+  known=new Set(await (await get('poles/index.json')).json());J=await inflate(await get('junctions.bin')).json();X=await inflate(await get('signals-outer.bin')).json();
   for(const k of ['signal','allway','plain','mast']){let n=0;J[k]=new Set(J[k].map(d=>n+=d))}
   index()
  }
@@ -33,14 +33,17 @@ const StreetPlace=(()=>{
     nodes.get(n).legs.push({id,name,x:(q[0]-at[0])/L,z:(q[1]-at[1])/L,L:s,out:dir!==(n===a?'TF':'FT'),in:dir!==(n===a?'FT':'TF'),grade:J.grade[id]||GRADE,hundred:J.hundred[id]||0})
    }
   }
+  // Past the city line only the corners with a signal are known: raw/rebuild/suburb/traffic.py, with the ids of its lanes.
+  for(const [n,x,z,...legs] of X.at)nodes.set(n,{n,x,z,lit:true,legs:legs.map(([id,name,a,way,grade])=>({id,name:X.names[name],x:Math.cos(a*Math.PI/180),z:Math.sin(a*Math.PI/180),L:14,out:!!(way&1),in:!!(way&2),grade,hundred:0}))});
+  const signal=[...J.signal,...X.at.map(q=>q[0])];
   // Both halves of a divided street change together: signals within 40 m share one clock and one main street.
   const cell=new Map(),key=(x,z)=>Math.floor(x/40)+'_'+Math.floor(z/40),up=new Map(),top=n=>{while(up.get(n)!==n)n=up.get(n);return n};
-  for(const n of J.signal){const o=nodes.get(n);if(!o)continue;up.set(n,n);const k=key(o.x,o.z);if(!cell.has(k))cell.set(k,[]);cell.get(k).push(o)}
+  for(const n of signal){const o=nodes.get(n);if(!o)continue;up.set(n,n);const k=key(o.x,o.z);if(!cell.has(k))cell.set(k,[]);cell.get(k).push(o)}
   for(const o of [...cell.values()].flat()){const [a,b]=key(o.x,o.z).split('_').map(Number);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const q of cell.get((a+i)+'_'+(b+j))||[])if(q.n>o.n&&Math.hypot(q.x-o.x,q.z-o.z)<40)up.set(top(q.n),top(o.n))}
   const main=new Map();
   for(const n of up.keys()){const o=nodes.get(n),t=top(n);for(const l of o.legs){const m=main.get(t);if(!m||l.grade<m.grade||l.grade===m.grade&&l.id<m.id)main.set(t,{...l,ox:o.x,oz:o.z})}}
   for(const o of nodes.values()){
-   const c=up.has(o.n)&&main.get(top(o.n));o.type=J.signal.has(o.n)?'signal':J.allway.has(o.n)?'allway':'plain';o.mast=J.mast.has(o.n);
+   const c=up.has(o.n)&&main.get(top(o.n));o.type=o.lit||J.signal.has(o.n)?'signal':J.allway.has(o.n)?'allway':'plain';o.mast=o.lit||J.mast.has(o.n);
    // a wave down the main street, about 25 mph
    if(c){o.o=Math.round((c.ox+c.oz)/11)%60;for(const l of o.legs)l.g=Math.abs(l.x*c.x+l.z*c.z)>.7?0:1}
    const k=tkey(Math.floor(o.x/128),Math.floor(o.z/128));if(o.legs.length>1)(byTile.get(k)||byTile.set(k,[]).get(k)).push(o)
@@ -174,7 +177,7 @@ const StreetPlace=(()=>{
   }
  }
  function junction(J0,R,posts,hosts,used,put){
-  const names=new Set(J0.legs.map(l=>l.name));if(J0.legs.length<3&&names.size<2)return;
+  const names=new Set(J0.legs.map(l=>l.name).filter(Boolean));if(J0.legs.length<3&&names.size<2)return;
   const {x:jx,z:jz,type,o}=J0,legs=J0.legs.slice().sort((a,b)=>Math.atan2(a.z,a.x)-Math.atan2(b.z,b.x)),N=legs.length,corners=[];
   // A corner between every two neighbouring arms: walk out between them until the pavement ends.
   for(let n=0;n<N;n++){
