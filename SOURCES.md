@@ -171,3 +171,10 @@ Read December 31, 2026. The outbreak, the patient and everybody else in the ques
 - Watching your temperature for 21 days, and calling ahead before going to a clinic: Philadelphia Department of Public Health, [health advisory of May 21, 2026](https://hip.phila.gov/document/6307/PDPH-HAN-04561A-05-21-2026.pdf/).
 - Discrimination against West Africans in Southwest Philadelphia in 2014: [WHYY](https://whyy.org/articles/west-african-immigrants-say-qfearbolaq-has-led-to-discrimination). The march and its words, "I am a West African, not a virus": headline of the [Philadelphia Inquirer, October 26, 2014](https://www.inquirer.com/philly/news/20141026_An_anti-Ebola_march_in_SW_Phila____quot_I_m_a_West_African_-_not_a_virus__quot_.html).
 - An outbreak is called over after 42 days, two times 21, without a new case: general knowledge of the World Health Organization's rule, not looked up. The van, the isolation unit, the help with rent and the length of a hospital stay are the game's own.
+
+## Builds and neighbors
+
+Looked up December 31, 2026.
+- About one in three Philadelphia adults had obesity in the 2018 to 2019 Pennsylvania Behavioral Risk Factor Surveillance System: [Health of the City 2020](https://www.phila.gov/media/20201230141933/HealthOfTheCity-2020.pdf), Philadelphia Department of Public Health. How that turns into body shapes in the game is our own rule, not a statistic.
+- The Dewey's sit-ins of April 25 and May 2, 1965: [National Park Service](https://www.nps.gov/articles/philadelphia-s-heritage-of-lgbtq-activism.htm), [Philadelphia Gay News](https://epgn.com/2017/05/24/before-there-was-stonewall-there-was-dewey-s) (more than 150 people, three arrested in the restaurant and Clark Polak outside it). Where the marker stands: [HMDB](https://www.hmdb.org/m.asp?m=135798).
+- The eight neighbors in js/neighbors.js are made up. They are not based on real people.
