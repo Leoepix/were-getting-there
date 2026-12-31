@@ -22,4 +22,4 @@ The original game's vehicles in the 1:1 city: 35 models plus the patrol car. `/?
 
 ## Checks
 
-With the repository served on 8172: `node raw/rig/car-models.cjs` (sizes, noses, colliders, cars touching, drawing cost) and `node raw/rig/parking-decks.cjs PART PARTS` (walks every garage).
+With the repository served on 8172: `node raw/rig/car-models.cjs` (sizes, noses, colliders, cars touching, drawing cost) and `node raw/rig/parking-decks.cjs 0 50` (walks one or two garages, which is enough for a change to the cars).
