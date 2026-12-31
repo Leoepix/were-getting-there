@@ -116,5 +116,5 @@ const RiverCloud = (() => {
     update(0);
     return { root, update, release() { smoke.material.uniforms.noise3.value.dispose(); } };
   }
-  return { make };
+  return { make, smokeMaterial };
 })();

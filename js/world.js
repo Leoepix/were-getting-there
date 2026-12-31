@@ -125,7 +125,7 @@ const cA = new T3.Color(), cB = new T3.Color();
 function updateSky(dt) {
   W.day = (W.day + dt * W.dayRate * (W.day > .84 || W.day < .22 ? 1.7 : 1)) % 1; const t = W.day; let i = 1; while (KEYS[i][0] < t) i++; const a = KEYS[i - 1], b = KEYS[i], f = (t - a[0]) / (b[0] - a[0]);
   SKY.z.lerpColors(a[1], b[1], f); SKY.h.lerpColors(a[2], b[2], f); SKY.s.lerpColors(a[3], b[3], f); SKY.pow = lerp(a[4], b[4], f); SKY.amb = lerp(a[5], b[5], f); SKY.fog = lerp(a[6], b[6], f); SKY.night = lerp(a[7], b[7], f);
-  const wet = W.weather === 'clear' ? 0 : 1; W.wetT = damp(W.wetT || 0, wet, .5, dt); W.sky.material.uniforms.cloud.value = lerp(.45, 1.25, W.wetT); if (W.wetT > .01) { const g = (SKY.h.r + SKY.h.g + SKY.h.b) / 3; cA.setRGB(g * .8, g * .85, g * .93); SKY.h.lerp(cA, W.wetT * .7); SKY.z.lerp(cA, W.wetT * .65); SKY.pow *= 1 - W.wetT * .6; SKY.fog *= 1 + W.wetT * 1.2; }
+  const wet = W.squall || W.weather !== 'clear' ? 1 : 0; W.wetT = damp(W.wetT || 0, wet, .5, dt); W.sky.material.uniforms.cloud.value = lerp(.45, 1.25, W.wetT); if (W.wetT > .01) { const g = (SKY.h.r + SKY.h.g + SKY.h.b) / 3; cA.setRGB(g * .8, g * .85, g * .93); SKY.h.lerp(cA, W.wetT * .7); SKY.z.lerp(cA, W.wetT * .65); SKY.pow *= 1 - W.wetT * .6; SKY.fog *= 1 + W.wetT * 1.2; }
   U.night.value = clamp(SKY.night + W.wetT * .25); U.wet.value = W.wetT; U.sky.value.copy(SKY.h).lerp(SKY.z, .35);
   const moon = t > .82 || t < .235, ang = moon ? ((t + .18) % 1) / .415 * Math.PI : (t - .235) / .585 * Math.PI, el = Math.max(Math.sin(ang), .055), az = Math.cos(ang); U.sun.value.set(az * .95, el * (moon ? .8 : .95), .42).normalize(); U.sunCol.value.copy(SKY.s);
   const ug = W.ug; W.sunL.color.copy(SKY.s); W.sunL.intensity = SKY.pow * (1 - ug); W.sunL.visible = ug < .98; W.hemi.intensity = lerp(SKY.amb * 1.75, 1.9, ug); W.hemi.color.copy(SKY.z).lerp(cA.set('#ffffff'), .5).lerp(cB.set('#ffe7c4'), ug); W.hemi.groundColor.copy(SKY.h).multiplyScalar(.45).lerp(cA.set('#6e6254'), .5);
@@ -460,7 +460,7 @@ function buildWorld(canvas) {
 }
 function updateWorld(dt) {
   U.time.value += dt; updateSky(dt); if (W.boats && W.far.visible) W.boats.forEach((b, i) => { b.userData.t = (b.userData.t + dt * .0025) % 1; const z = lerp(-1200, 1500, b.userData.t), x = riverX(z) - (i % 2 ? 40 : -20) + (z < -200 ? 60 : 0); b.position.set(x, waterY(x, z) + Math.sin(U.time.value + i) * .12 - .2, z); b.rotation.y = Math.PI + Math.sin(U.time.value * .2 + i) * .06; });
-  const u = W.rain.material.uniforms; u.amt.value = W.wetT * (1 - W.ug); W.rain.visible = u.amt.value > .02 && !W.noRain; u.snow.value = damp(u.snow.value, W.weather === 'snow' ? 1 : W.weather === 'rain' ? 0 : u.snow.value, 3, dt); W.cam.getWorldPosition(u.c.value);
+  const u = W.rain.material.uniforms; u.amt.value = W.wetT * (1 - W.ug); W.rain.visible = u.amt.value > .02 && !W.noRain; u.snow.value = damp(u.snow.value, W.squall ? 0 : W.weather === 'snow' ? 1 : W.weather === 'rain' ? 0 : u.snow.value, 3, dt); W.cam.getWorldPosition(u.c.value);
 }
 /* on the asphalt of any street at all, sunken or not */
 const inStreet = (x, z) => { const q = roadAt(x, z, 9); return !!q && q.d < q.r.w - .05; };

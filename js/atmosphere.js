@@ -215,7 +215,7 @@ const Atmosphere=(()=>{
     const localUrban=urban({hood});
     if(graph)graph.urban=graph.urban===null?localUrban:lerp(graph.urban,localUrban,.10);
     const pressure=cars.reduce((v,c)=>v+c.gain,0),people=peds.reduce((v,c)=>v+c.gain,0);
-    const weather=W.weather||'clear',night=unit(Math.max(0,(W.day>.76? (W.day-.76)/.16:W.day<.29?(.29-W.day)/.18:0)));
+    const weather=W.squall?'rain':W.weather||'clear',night=unit(Math.max(0,(W.day>.76? (W.day-.76)/.16:W.day<.29?(.29-W.day)/.18:0)));
     return {P,transit,cabin,underground,outdoor,indoor:inside||m==='hub',station:m==='platform',hood,park,weather,night,theme:Snd.style,
       wind:.5+.28*Math.sin(clock*.31)+.16*Math.sin(clock*.113),urban:graph?.urban??localUrban,density:unit(pressure/2.4),people:unit(people/2.3),rail,railPan,cars,peds};
   }
