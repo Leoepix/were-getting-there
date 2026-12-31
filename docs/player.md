@@ -21,7 +21,9 @@ Different from the original: jumps are lower in stations and on trains because o
 
 - In the air outdoors the floor comes from `Rebuild.footing`. Edges can be walked off; cracks under a metre are stepped over. Station platforms and trains keep their edges closed.
 - Road barriers (1 m) are higher than a jump, so they hold. The river still stops you.
-- The tops of stoops and other low solids can be stood on (`ledge`).
+- Steps and porch floors are climbed by walking. `js/model-stream.js` turns each flight a model asks for (`ctx.block`) into one solid per step, tagged `walk`, and `ledge` lifts the feet onto them. A new model gets this by itself if its steps have the depths of `Rowhomes`' stoop or `PlaceTypes`' steps.
+- A porch inside the surveyed outline calls `ctx.porch(line, n, front, f, [u0, u1], deep, y, rails)`: the outline's walls end at the house front, and the porch gets a floor and rails.
+- The tops of other low solids can be stood on after a jump.
 
 ## For skills and perks later
 

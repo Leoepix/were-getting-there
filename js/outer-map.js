@@ -4,7 +4,13 @@
    It loads after the start and is kept as lines, so it is sharp at any zoom. */
 'use strict';
 const OuterMap=(()=>{
- const BOX=[-24576,-22528,44032,35840],BLOCK=2048,SCALE=14,FILL=['#374951','#3a554f','#487660','#196387'],DIM='#16485f';
+ const BOX=[-24576,-22528,44032,35840],BLOCK=2048,SCALE=14,FILL=['#374951','#3a554f','#487660','#2479a6'],DIM='#1b5d80';
+ /* Highways that neither the city's streets nor atlas.bin have, because they run
+    just outside the city line on pages the city owns: I-76 across the river from
+    Manayunk and I-95 at the airport. Centers of the roadways the game draws
+    (map/transit, map/outer.bin), as x, z, x, z ... */
+ const LINK=[['Schuylkill Expressway',[-8897,-11398,-8074,-10348,-7974,-10249,-7644,-9987,-7564,-9912,-7489,-9828,-7252,-9529,-7194,-9467,-7116,-9407,-6889,-9277,-6802,-9212,-6735,-9139,-6616,-8965,-6535,-8872,-6460,-8808,-6216,-8640,-6124,-8568,-5851,-8292,-5772,-8218,-5653,-8133,-5298,-7931,-5192,-7865,-4823,-7586,-4753,-7517,-4684,-7431,-4644,-7369,-4537,-7174,-4498,-7113,-4438,-7034,-3952,-6512,-3869,-6436,-3760,-6361,-3641,-6302,-3499,-6252]],['Schuylkill Expressway',[-8888,-11400,-8071,-10357,-7958,-10247,-7653,-10005,-7559,-9920,-7495,-9849,-7263,-9556,-7200,-9485,-7160,-9450,-7106,-9411,-6879,-9282,-6813,-9235,-6762,-9189,-6719,-9136,-6588,-8943,-6510,-8860,-6448,-8810,-6218,-8653,-6143,-8596,-6058,-8518,-5865,-8318,-5788,-8245,-5672,-8156,-5596,-8109,-5395,-8008,-5273,-7934,-4818,-7593,-4747,-7524,-4683,-7445,-4640,-7379,-4505,-7139,-4431,-7039,-4355,-6957,-4288,-6895,-3902,-6570,-3682,-6411,-3511,-6304]],
+  ['Delaware Expressway',[-8987,8468,-8797,8460,-8321,8479,-8201,8476,-8099,8466]],['Delaware Expressway',[-9001,8440,-8811,8430,-8298,8448,-8104,8435]]];
  let ready,names=[''],far=[],squares=[],towns=[],county=[],picture=null,todo=0,view=null,viewKey='';
  const at=new Map(),off=typeof location!=='undefined'&&new URLSearchParams(location.search).has('nosuburbs');
  const load=()=>off?Promise.resolve():ready??=fetch('map/suburb/atlas.bin').then(r=>{if(!r.ok)throw Error('No map past the city line');return new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()}).then(b=>read(new Uint8Array(b))).catch(e=>console.warn(e.message));
@@ -19,6 +25,11 @@ const OuterMap=(()=>{
    q.fill=[0,1,2,3].map(()=>list(()=>list(()=>path(2,x,z))));q.creek=list(()=>path(2,x,z));let n=0;
    q.rows=list(()=>[get(),names[n+=get()],path(.5,x,z)]);return q
   });
+  for(const [name,v] of LINK){
+   const p=[],own=new Set();for(let k=0;k<v.length;k+=2)p.push([v[k],v[k+1]]);
+   for(let k=1;k<p.length;k++)for(let t=0;t<=1;t+=.1)own.add(Math.floor(lerp(p[k-1][0],p[k][0],t)/BLOCK)+'_'+Math.floor(lerp(p[k-1][1],p[k][1],t)/BLOCK));
+   for(const id of own){let q=at.get(id);if(!q){const [i,j]=id.split('_').map(Number);squares.push(q={i,j,fill:[[],[],[],[]],creek:[],rows:[]});at.set(id,q)}q.rows.push([0,name,p])}
+  }
   towns=list(()=>({name:text(get()),x:get(),z:get(),rank:get()}));county=list(()=>path(4))
  }
  const trace=(p,l,shut)=>{for(let k=0;k<l.length;k++)k?p.lineTo(l[k][0],l[k][1]):p.moveTo(l[k][0],l[k][1]);if(shut)p.closePath()};
@@ -84,5 +95,6 @@ const OuterMap=(()=>{
  }
  const town=(x,z)=>{let d=1e18,o='';for(const t of towns){const q=(t.x-x)**2+(t.z-z)**2;if(q<d){d=q;o=t.name}}return o||'Past the city line'};
  function find(text){const seen=new Set(),out=[];for(const q of squares)for(const [k,name,p] of q.rows)if(name&&k<4&&!seen.has(name+q.i+q.j)&&name.toUpperCase().includes(text)){seen.add(name+q.i+q.j);out.push([-1,name,,,,k?'ST':'EXPY',p]);if(out.length>34)return out}return out}
- return {load,draw,cells,mini,nearest,street,find,town,BOX,on:!off,get towns(){return towns},get ready(){return squares.length>0},get painted(){return todo>0&&todo>=squares.length}}
+ const highways=()=>{const s=new Set();for(const q of squares)for(const [k,name,p] of q.rows)if(k===0&&name&&!s.has(p))s.add(p);const o=[];for(const q of squares)for(const [k,name,p] of q.rows)if(k===0&&s.delete(p))o.push([name,p]);return o};
+ return {load,draw,highways,cells,mini,nearest,street,find,town,BOX,on:!off,get towns(){return towns},get ready(){return squares.length>0},get painted(){return todo>0&&todo>=squares.length}}
 })();

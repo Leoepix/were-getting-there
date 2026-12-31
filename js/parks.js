@@ -27,8 +27,8 @@ const Parks=(()=>{
   const m=new T.MeshStandardMaterial({map,vertexColors:true,roughness:.92,alphaTest:.42,side:T.DoubleSide});
   m.onBeforeCompile=s=>{
    s.uniforms.uT=U.time;
-   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;attribute float bark;varying float vBark;')
-    .replace('#include <begin_vertex>','#include <begin_vertex>\nvBark=bark;\n#ifdef USE_INSTANCING\nif(bark<.5){float w=uT*1.2+instanceMatrix[3].x*.7+instanceMatrix[3].z*.4;transformed.x+=sin(w+position.y*.3)*position.y*.007;transformed.z+=cos(w*.8+position.x)*position.y*.006;}\n#endif');
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;attribute float bark;attribute vec2 crown;attribute float lift;varying float vBark;')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\nvBark=bark;\n#ifdef USE_INSTANCING\nif(bark<.5){float w=uT*1.2+instanceMatrix[3].x*.7+instanceMatrix[3].z*.4;transformed.x+=sin(w+position.y*.3)*position.y*.007;transformed.z+=cos(w*.8+position.x)*position.y*.006;}\nif(lift>crown.y)transformed.y+=(lift-crown.y)*crown.x;\n#endif');
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vBark;')
     .replace('#include <map_fragment>','if(vBark<.5){\n#include <map_fragment>\n}')
     // Both faces of a leaf card are lit by the shape of the crown.
@@ -72,28 +72,32 @@ float wv(vec2 p){return wh(p*.9+vec2(uT*.25,uT*.6))+.5*wh(p*2.3-vec2(uT*.4,-uT*.
  }
 
  /* ---------- plants ---------- */
+ // crown: how far a point follows when the lowest leaves (second number) are lifted off a road; the top stays.
  function geometry(K,l){
-  const d=K.lod[l],n=d.p.length/3,g=new T.BufferGeometry(),c=new Float32Array(n*3),b=new Float32Array(n),L=C('#'+K.leaf),B=C('#'+K.bark);
+  const d=K.lod[l],n=d.p.length/3,g=new T.BufferGeometry(),c=new Float32Array(n*3),b=new Float32Array(n),w=new Float32Array(n*2),L=C('#'+K.leaf),B=C('#'+K.bark);
+  let low=1e9,top=0;for(let i=0;i<n;i++){const y=d.p[i*3+1]/500;top=Math.max(top,y);if(d.s[i])low=Math.min(low,y)}low=Math.max(0,low);
   for(let i=0;i<n;i++){
+   const y=d.p[i*3+1]/500;w[i*2]=y<low||!d.s[i]&&y<top*.06?0:Math.min(1,(top-y)/(top-low));w[i*2+1]=low;
    const s=d.s[i]/200,q=s?L:B,k=s?1.36*s*s**.3:1;b[i]=s?0:1;
    c[i*3]=q.r*k;c[i*3+1]=q.g*k;c[i*3+2]=q.b*k
   }
   const a=(name,v,k,q)=>g.setAttribute(name,new T.BufferAttribute(Float32Array.from(v,x=>x/q),k));
   a('position',d.p,3,500);a('normal',d.n,3,100);a('uv',d.uv,2,1024);
-  g.setAttribute('color',new T.BufferAttribute(c,3));g.setAttribute('bark',new T.BufferAttribute(b,1));g.setIndex(d.i);return g
+  g.setAttribute('color',new T.BufferAttribute(c,3));g.setAttribute('bark',new T.BufferAttribute(b,1));g.setAttribute('crown',new T.BufferAttribute(w,2));g.setIndex(d.i);return g
  }
  /* a pool draws every copy of one model; it grows when it is full */
  function pool(geo,mat,shadow,name){
-  let mesh,n=0,cap=0;
+  let mesh,lift,n=0,cap=0;
   function grow(k){
-   const old=mesh;cap=Math.max(32,Math.ceil(k*1.4));mesh=new T.InstancedMesh(geo,mat,cap);mesh.name=name;mesh.frustumCulled=false;mesh.castShadow=shadow;mesh.receiveShadow=true;
+   const old=mesh,was=lift;cap=Math.max(32,Math.ceil(k*1.4));mesh=new T.InstancedMesh(geo,mat,cap);mesh.name=name;mesh.frustumCulled=false;mesh.castShadow=shadow;mesh.receiveShadow=true;
    mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(cap*3).fill(1),3);
+   lift=new T.InstancedBufferAttribute(new Float32Array(cap),1);if(was)lift.array.set(was.array);geo.setAttribute('lift',lift);
    if(old){mesh.instanceMatrix.array.set(old.instanceMatrix.array);mesh.instanceColor.array.set(old.instanceColor.array);root.remove(old);old.dispose()}
    root.add(mesh)
   }
   return {start(){n=0},
-   add(t){if(n>=cap)grow(n+1);t.m.toArray(mesh.instanceMatrix.array,n*16);mesh.instanceColor.array.set(t.tint,n*3);n++},
-   end(){if(!mesh)return;mesh.count=n;mesh.visible=n>0;mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true},
+   add(t){if(n>=cap)grow(n+1);t.m.toArray(mesh.instanceMatrix.array,n*16);mesh.instanceColor.array.set(t.tint,n*3);lift.array[n]=t.lift||0;n++},
+   end(){if(!mesh)return;mesh.count=n;mesh.visible=n>0;mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=lift.needsUpdate=true},
    get n(){return n},get tri(){return n*geo.index.count/3}}
  }
  const pools={};

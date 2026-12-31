@@ -41,7 +41,7 @@ const Models=(()=>{
   const m=Math.max(22,b.reach+4),x0=b.cx-m,x1=b.cx+m,z0=b.cz-m,z1=b.cz+m;
   b.streets??=t.streets.filter(([,[p,q]])=>Math.max(p[0],q[0])>x0-8&&Math.min(p[0],q[0])<x1+8&&Math.max(p[1],q[1])>z0-8&&Math.min(p[1],q[1])<z1+8);
   const Z=b.claim.zone;
-  return {streets:b.streets,y:Rebuild.surface,across:Z&&[-Z.u[1],Z.u[0]],block:nothing,sign:nothing,...extra}
+  return {streets:b.streets,y:Rebuild.surface,across:Z&&[-Z.u[1],Z.u[0]],block:nothing,porch:nothing,sign:nothing,...extra}
  }
  function home(g,t,b,extra){
   const c=context(t,b,extra),Z=b.claim.zone;
@@ -52,7 +52,36 @@ const Models=(()=>{
  function* raise(t){
   const {group,list}=t.pending;t.streets=streetsNear(t);yield;
   const g=new Mason.Builder(2),signs=[],cells=[0,1,2,3].map(i=>({t,list:[],level:2,x:t.i*128+32+64*(i%2),z:t.j*128+32+64*(i>>1),big:32,y0:1e9,y1:-1e9}));
-  const solid=(p,e,w,d,y0,y1)=>{const o=addCol(p[0],p[1],w,d,Math.atan2(-e.u[1],e.u[0]),'tower');o.y0=y0-1;o.y1=y1;t.colO.push(o)};
+  const put=(p,e,w,d,y0,y1,walk)=>{const o=addCol(p[0],p[1],w,d,Math.atan2(-e.u[1],e.u[0]),'tower');o.y0=y0;o.y1=y1;if(walk)o.walk=1;t.colO.push(o);return o};
+  /* A flight of steps comes in as one block, d half its depth. Each step gets its own
+     solid from the wall out, so feet go up them one by one (js/hero.js). */
+  const solid=(p,e,w,d,y0,y1)=>{
+   const rise=y1-y0;
+   for(const [tall,first,each] of [[.19,.42,.27],[.17,.3,.3]]){ /* Rowhomes' stoop, PlaceTypes' steps */
+    const n=Math.max(1,Math.round(rise/tall));if(Math.abs(2*d-first-(n-1)*each)>.004)continue;
+    for(let i=0;i<n;i++){const k=(first+each*i)/2-d;put([p[0]+e.n[0]*k,p[1]+e.n[1]*k],e,w,(first+each*i)/2,y0-1,y1-rise*i/n,1)}
+    return
+   }
+   put(p,e,w,d,y0-1,y1)
+  };
+  /* A porch lies inside the surveyed outline. The outline's walls end at `line` instead,
+     walls stand where the house is drawn, and the porch gets a floor and its rails.
+     front: the drawn walls; f: the one with the porch, which runs from u0 to u1 and
+     `deep` out from f at height y; rails: [from,to,height,depth of its middle]. */
+  const porch=b=>(line,n,front,f,[u0,u1],deep,y,rails)=>{
+   const s=(x,z)=>(x-line[0])*n[0]+(z-line[1])*n[1],mine=new Map(b.rings[0].map((p,i,r)=>{const q=r[(i+1)%r.length];return [((p[0]+q[0])/2).toFixed(3)+','+((p[1]+q[1])/2).toFixed(3),[p,q]]}));
+   t.colO=t.colO.filter(o=>{
+    const w=o.fid===b.fid&&mine.get(o.x.toFixed(3)+','+o.z.toFixed(3));if(!w)return true;
+    let [p,q]=w,a=s(...p),c=s(...q);if(a<=.01&&c<=.01)return true;
+    rmCol(o);if(a>=-.01&&c>=-.01)return false;
+    const m=a/(a-c),x=[p[0]+(q[0]-p[0])*m,p[1]+(q[1]-p[1])*m];if(a>0)p=x;else q=x;
+    const v=addCol((p[0]+q[0])/2,(p[1]+q[1])/2,Math.hypot(q[0]-p[0],q[1]-p[1])/2,o.d,Math.atan2(p[1]-q[1],q[0]-p[0]),o.tag);v.y0=o.y0;v.y1=o.y1;v.fid=o.fid;t.colO.push(v);return false
+   });
+   const at=(u,d)=>[f.a[0]+f.u[0]*u+n[0]*d,f.a[1]+f.u[1]*u+n[1]*d],e={u:f.u,n};
+   for(const v of front)put([(v.a[0]+v.b[0])/2,(v.a[1]+v.b[1])/2],v,v.w/2,.065,b.bottom,b.top).fid=b.fid;
+   put(at((u0+u1)/2,deep/2),e,(u1-u0)/2,deep/2,b.bottom,y,1);
+   for(const [a,c,h,d] of rails)if(c>a)put(at((a+c)/2,d),e,(c-a)/2,.09,y-.3,y+h)
+  };
   const sign=(p,e,y,w,s)=>signs.push([p,e,y,w,s]);
   const specials=[];
   for(const b of list){
@@ -64,8 +93,8 @@ const Models=(()=>{
   }
   t.shops=[];
   for(const c of cells){c.from=g.i.length;for(const b of c.list){
-   if(typeof ShopNames!=='undefined'&&ShopNames.has(b.fid)){const boards=[];home(g,t,b,{block:solid,sign:(...s)=>boards.push(s)});t.shops.push(...ShopNames.fit(b,boards,Rebuild.surface))}
-   else home(g,t,b,{block:solid,sign});yield}c.to=g.i.length}
+   if(typeof ShopNames!=='undefined'&&ShopNames.has(b.fid)){const boards=[];home(g,t,b,{block:solid,porch:porch(b),sign:(...s)=>boards.push(s)});t.shops.push(...ShopNames.fit(b,boards,Rebuild.surface))}
+   else home(g,t,b,{block:solid,porch:porch(b),sign});yield}c.to=g.i.length}
   t.specials=specials;t.cells=cells.filter(c=>c.list.length);stats.homes+=list.length;t.pending=null;
   if(g.p.length){t.farIndex=new Uint32Array(g.i);t.far=yield* g.slowMesh('Homes far');group.add(t.far)}
   if(signs.length){const Q=new Quads();for(const [p,e,y,w,s] of signs)Q.add(p[0],y,p[1],Math.atan2(e.n[0],e.n[1]),w,w/8,s%14);group.add(Q.mesh())}

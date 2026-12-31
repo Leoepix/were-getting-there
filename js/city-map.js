@@ -8,28 +8,73 @@ const CityMap=(()=>{
  const COLOR={L:'#2aa7ee',B:'#f26a1b',P:'#ff4d5e',R:'#a9bcf0',T:'#63c23c',G:'#f5c800'};
  const NAMES={L:'El',B:'Broad St Line',P:'PATCO',T:'Trolleys',G:'G1',R:'Regional Rail'};
  let c,g,img,land,d=1,x=0,z=0,k=0,min=0,asked=false,streets,lines,stations,stops,halfPicture;
+ /* Which interstate a highway is, by the names the city and OpenStreetMap give it. */
+ const ROUTE=[[/SCHUYLKILL EXP/i,()=>76],[/DELAWARE EXP/i,()=>95],[/VINE ST(REET)? EXP/i,()=>676],[/MID-COUNTY|TURNPIKE NORTHEAST/i,()=>476],[/CAMDEN FREEWAY/i,()=>295],[/PENNSYLVANIA TURNPIKE/i,x=>x<-20600?76:276]];
+ const route=(name,x)=>ROUTE.find(r=>r[0].test(name))?.[1](x);
+ // Middles of the rivers and the way they run there, read off the baked map.
+ const RIVERS=[['Schuylkill River',[[-13354,-14430,.75],[-11932,-12936,.35],[-10047,-13363,-.3],[-7666,-10163,.83],[-6134,-8748,.73],[-3206,-6361,.43],[-2426,-5225,-1.35],[-3333,-3817,-.92],[-2444,-2256,1.36],[-1376,-571,-1.54],[-3565,1461,-1.53],[-4104,2813,-1.21],[-3432,3724,1.29],[-4402,5382,1.38]]],
+  ['Delaware River',[[15372,-10314,-.77],[12768,-7861,-.73],[10781,-7113,-.47],[9077,-5619,-1.04],[7902,-3524,-.78],[5104,-2407,-.5],[3034,-1212,-.7],[2150,953,-1.47],[2323,3026,1.22],[2611,5568,-1.24],[1481,7261,-.37],[-1332,7603,-.11],[-3347,8432,-.72]]]];
+ let roads=[],shields=null,shieldKey='';
  const layers=[];let transit=true,pins=[],pinKey='',spots=[],pick=()=>{},hover=()=>{};
  /* ---- streets, in squares of 1024 m so only what is on screen is drawn ---- */
  const title=s=>s.toLowerCase().replace(/(^|[\s-])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
  function readStreets(){
   streets=new Map();const long=new Map(),size=p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return l};
   const rows=Geography.graph.street.map(([,name,,,,kind,p])=>{const l=size(p);long.set(name,(long.get(name)||0)+l);return {name,kind,p,l}});
+  roads=rows.filter(r=>/EXPY|RAMP/.test(r.kind)).map(({name,kind,p})=>{const h=new Path2D();p.forEach((v,n)=>n?h.lineTo(v[0],v[1]):h.moveTo(v[0],v[1]));return {name,p,h,ramp:kind==='RAMP',box:[Math.min(...p.map(v=>v[0])),Math.min(...p.map(v=>v[1])),Math.max(...p.map(v=>v[0])),Math.max(...p.map(v=>v[1]))]}});
   for(const {name,kind,p,l} of rows){
    // 0 highways, 1 long avenues, 2 middling streets, 3 the rest.
    const total=long.get(name),rank=/EXPY|HWY|RAMP/.test(kind)?0:/BLVD|PKWY|PIKE/.test(kind)||total>9000?1:total>3000?2:3;
    const m=p[p.length>>1],i=Math.floor(m[0]/CELL),j=Math.floor(m[1]/CELL),id=i+'_'+j;
-   let q=streets.get(id);if(!q)streets.set(id,q={i,j,roads:[0,1,2,3].map(()=>null),names:[]});
+   let q=streets.get(id);if(!q)streets.set(id,q={i,j,box:[1e9,1e9,-1e9,-1e9],roads:[0,1,2,3].map(()=>null),names:[]});
+   for(const v of p){const b=q.box;b[0]=Math.min(b[0],v[0]);b[1]=Math.min(b[1],v[1]);b[2]=Math.max(b[2],v[0]);b[3]=Math.max(b[3],v[1])}
    const path=q.roads[rank]||(q.roads[rank]=new Path2D());p.forEach((v,n)=>n?path.lineTo(v[0],v[1]):path.moveTo(v[0],v[1]));
    if(name&&kind!=='RAMP'&&l>45){
     let a=p[0],b=p[1],best=0;for(let n=1;n<p.length;n++){const e=Math.hypot(p[n][0]-p[n-1][0],p[n][1]-p[n-1][1]);if(e>best){best=e;a=p[n-1];b=p[n]}}
     let t=Math.atan2(b[1]-a[1],b[0]-a[0]);if(t>Math.PI/2)t-=Math.PI;if(t<=-Math.PI/2)t+=Math.PI;
-    q.names.push({name:title(name),x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,t,rank,l:best})
+    const no=rank?0:route(name,a[0]);
+    q.names.push({name:title(rank?name:name.replace(/^[NSEW]B /,''))+(no?' (I-'+no+')':''),x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,t,rank,l:best})
    }
   }
  }
+ /* The baked water is nearly as dark as the land. Everything drawn from the picture uses this copy. */
+ let lit=null;
+ function bright(){
+  if(lit||!img.naturalWidth)return lit;
+  lit=document.createElement('canvas');const w=lit.width=img.naturalWidth,h=lit.height=img.naturalHeight,q=lit.getContext('2d',{willReadFrequently:true});q.drawImage(img,0,0);
+  const D=q.getImageData(0,0,w,h),a=new Uint32Array(D.data.buffer);for(let i=0;i<a.length;i++)if(a[i]===0xff876319)a[i]=0xffa67924;q.putImageData(D,0,0);return lit
+ }
+ /* A sign every 400 m of each interstate, those that go first first: every 32nd, every 16th ... */
+ function signs(){
+  const id=OuterMap.ready+'';if(shields&&shieldKey===id)return shields;shieldKey=id;shields=[];if(!streets)readStreets();
+  const run=new Map();for(const [name,p] of roads.filter(r=>!r.ramp).map(r=>[r.name,r.p]).concat(OuterMap.highways())){
+   let left=200;for(let i=1;i<p.length;i++){const [a,b]=p[i-1],dx=p[i][0]-a,dz=p[i][1]-b,l=Math.hypot(dx,dz);for(;left<=l;left+=400){const x=a+dx*left/l,z=b+dz*left/l,no=route(name,x);if(!no)continue;const n=run.get(no)||0;run.set(no,n+1);shields.push({no,x,z,first:n?Math.min(5,Math.log2(n&-n)):5})}left-=l}
+  }
+  return shields.sort((a,b)=>b.first-a.first)
+ }
+ function shield(g,no,u,v,s){
+  g.save();g.translate(u,v);g.scale(s,s);const w=no>99?12:10;
+  g.beginPath();g.moveTo(-w+1,-9);g.quadraticCurveTo(-w/2,-7,0,-10);g.quadraticCurveTo(w/2,-7,w-1,-9);g.bezierCurveTo(w+4,0,w-2,8,0,12);g.bezierCurveTo(-w+2,8,-w-4,0,-w+1,-9);g.closePath();
+  g.lineWidth=3;g.strokeStyle='#0c1b23';g.stroke();g.fillStyle='#2456a8';g.fill();g.save();g.clip();g.fillStyle='#c8323a';g.fillRect(-20,-12,40,7);g.restore();g.lineWidth=1.3;g.strokeStyle='#fff';g.stroke();
+  g.fillStyle='#fff';g.font=`800 ${no>99?9.5:11}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(no,0,1.5);g.restore()
+ }
+ /* The round map: highways as lines instead of a few pixels, under the transit lines ... */
+ function lanes(g,x,z,r){
+  if(!streets)readStreets();const near=roads.filter(q=>q.box[0]<x+r&&q.box[2]>x-r&&q.box[1]<z+r&&q.box[3]>z-r);g.lineCap=g.lineJoin='round';
+  for(const [c,add] of[['#1d3038',14],['#ddbd7c',0]]){g.strokeStyle=c;for(const q of near){g.lineWidth=(q.ramp?20:36)+add;g.stroke(q.h)}}
+ }
+ /* ... and one sign for each interstate and a name for each river in sight, on top. k: pixels a meter. */
+ function captions(g,x,z,k,c){
+  const R=c*.76,used=new Set(),put=[];
+  for(const [name,at] of RIVERS){
+   let best=null,e=1e9;for(const p of at){const d=Math.hypot(p[0]-x,p[1]-z)*k;if(d<c*.62&&d>c*.3&&d<e){e=d;best=p}}
+   if(!best)continue;const u=c+(best[0]-x)*k,v=c+(best[1]-z)*k;put.push([u,v]);g.save();g.translate(u,v);g.rotate(best[2]);g.textAlign='center';g.textBaseline='middle';g.font=`italic 700 19px ${FONT}`;g.lineWidth=5;g.strokeStyle='#0c2f44';g.strokeText(name,0,0);g.fillStyle='#c4e8fb';g.fillText(name,0,0);g.restore()
+  }
+  for(const s of signs()){if(used.has(s.no))continue;const u=c+(s.x-x)*k,v=c+(s.z-z)*k,d=Math.hypot(u-c,v-c);if(d>R||d<c*.2||put.some(p=>Math.hypot(p[0]-u,p[1]-v)<46))continue;used.add(s.no);put.push([u,v]);shield(g,s.no,u,v,1.5)}
+ }
  /* The picture without its streets: each street pixel takes the nearest land colour. */
  function clean(){
-  land=document.createElement('canvas');const w=land.width=img.naturalWidth,h=land.height=img.naturalHeight,q=land.getContext('2d',{willReadFrequently:true});q.drawImage(img,0,0);
+  land=document.createElement('canvas');const w=land.width=img.naturalWidth,h=land.height=img.naturalHeight,q=land.getContext('2d',{willReadFrequently:true});q.drawImage(bright(),0,0);
   const D=q.getImageData(0,0,w,h),a=new Uint32Array(D.data.buffer),road=new Set([[0x74,0x90,0x97],[0xdd,0xbd,0x7c],[0x9c,0xae,0xb0]].map(([r,s,b])=>(255<<24|b<<16|s<<8|r)>>>0));
   const todo=new Uint8Array(w*h);for(let i=0;i<a.length;i++)if(road.has(a[i]))todo[i]=1;
   let edge=[];
@@ -82,11 +127,11 @@ const CityMap=(()=>{
   if(!streets)readStreets();if(!lines)readTransit();
   const w=c.width,h=c.height,K=k/d,[x0,z0]=world(0,0),[x1,z1]=world(w,h),near=K>.13;if(near&&!land)clean();
   const flat=()=>g.setTransform(1,0,0,1,0,0),map=()=>g.setTransform(k,0,0,k,w/2-x*k,h/2-z*k);
-  flat();g.fillStyle='#132833';g.fillRect(0,0,w,h);map();g.imageSmoothingEnabled=true;g.drawImage(near?land:img,X0,Z0,WX,WZ);OuterMap.draw(g,near,x0,z0,x1,z1);
+  flat();g.fillStyle='#132833';g.fillRect(0,0,w,h);map();g.imageSmoothingEnabled=true;g.drawImage(near?land:bright(),X0,Z0,WX,WZ);OuterMap.draw(g,near,x0,z0,x1,z1);
   g.lineCap=g.lineJoin='round';
-  const cells=near?[...streets.values()].filter(q=>q.i*CELL<x1+500&&(q.i+1)*CELL>x0-500&&q.j*CELL<z1+500&&(q.j+1)*CELL>z0-500).concat(OuterMap.cells(x0,z0,x1,z1)):[];
+  const cells=near?[...streets.values()].filter(q=>q.box[0]<x1+20&&q.box[2]>x0-20&&q.box[1]<z1+20&&q.box[3]>z0-20).concat(OuterMap.cells(x0,z0,x1,z1)):[];
   if(near){
-   const width=[13,14,11,8],thin=[2.2,1.8,1.2,.8],tone=['#ddbd7c','#b9c7cb','#93a8ae','#768c94'];
+   const width=[20,14,11,8],thin=[3,1.8,1.2,.8],tone=['#ddbd7c','#b9c7cb','#93a8ae','#768c94'];
    for(const pass of K>.5?[0,1]:[1])for(let r=3;r>=0;r--){
     g.strokeStyle=pass?tone[r]:'#1d3038';g.lineWidth=Math.max(thin[r]*d/k,width[r])+(pass?0:3);for(const q of cells)if(q.roads[r])g.stroke(q.roads[r])
    }
@@ -97,17 +142,25 @@ const CityMap=(()=>{
   const boxes=[],fits=(u,v,a,b)=>{if(u-a<0||u+a>w||v-b<0||v+b>h)return false;for(const q of boxes)if(Math.abs(q[0]-u)<q[2]+a&&Math.abs(q[1]-v)<q[3]+b)return false;boxes.push([u,v,a,b]);return true};
   const text=(s,u,v,size,color,weight=600)=>{g.font=`${weight} ${size*d}px ${FONT}`;g.lineWidth=3.5*d;g.strokeStyle='#0c1b23e6';g.strokeText(s,u,v);g.fillStyle=color;g.fillText(s,u,v)};
   const disc=(u,v,r,color)=>{g.beginPath();g.arc(u,v,r,0,7);g.fillStyle=color;g.fill()};
-  spots=[];
+  spots=[];let told=false;
+  // Rivers and interstates: before the station names, which can move aside.
+  const captionsBig=()=>{
+   if(told)return;told=true;const gap=(K<.05?150:260)*d,put=[],far=(key,u,v)=>put.every(q=>q[0]!==key||Math.hypot(q[1]-u,q[2]-v)>gap);
+   if(K>.018)for(const [name,at] of RIVERS)for(const p of at){const u=X(p[0]),v=Y(p[1]),size=clamp(11+K*9,11.5,17);if(!far(name,u,v))continue;g.font=`italic 700 ${size*d}px ${FONT}`;const l=g.measureText(name).width/2+3*d,C=Math.abs(Math.cos(p[2])),S=Math.abs(Math.sin(p[2])),b=size*d*.6;if(!fits(u,v,l*C+b*S,l*S+b*C))continue;put.push([name,u,v]);g.save();g.translate(u,v);g.rotate(p[2]);g.lineWidth=3.5*d;g.strokeStyle='#0c2f44';g.strokeText(name,0,0);g.fillStyle='#c4e8fb';g.fillText(name,0,0);g.restore()}
+   const s=(K<.05?.8:1.05)*d;for(const q of signs()){const u=X(q.x),v=Y(q.z);if(u<0||v<0||u>w||v>h||!far(q.no,u,v)||!fits(u,v,14*s,13*s))continue;put.push([q.no,u,v]);shield(g,q.no,u,v,s)}
+  };
   if(transit){
    const seen=(s,m=20*d)=>{const u=X(s.x),v=Y(s.z);return u>-m&&u<w+m&&v>-m&&v<h+m?[u,v]:null};
    if(K>.22)for(const s of stops){const q=seen(s);if(!q)continue;const r=Math.min(4.5,2+K*2)*d;disc(...q,r+1.4*d,'#0c1b23');disc(...q,r,COLOR[s.mode]);spots.push({s,u:q[0],v:q[1]})}
    const r=clamp(2.2+K*9,2.6,6.5)*d;
    for(const s of stations){const q=seen(s);if(!q)continue;disc(...q,r+1.8*d,COLOR[s.mode]);disc(...q,r,'#fff');spots.push({s,u:q[0],v:q[1]});boxes.push([q[0],q[1],r,r])}
+   captionsBig();
    const size=clamp(10.5+K*3,11,14);
    const name=(s,z)=>{const u=X(s.x),v=Y(s.z);g.font=`700 ${z*d}px ${FONT}`;const a=g.measureText(s.name).width/2+4*d,b=z*d*.62;for(const [p,q] of [[0,-r-b-2*d],[0,r+b+2*d],[r+a+2*d,0],[-r-a-2*d,0]])if(fits(u+p,v+q,a,b)){text(s.name,u+p,v+q,z,'#fff',700);return}};
    if(K>.055)for(const {s} of spots)if(!s.stop&&(K>.1||s.mode!=='R'))name(s,size);
    if(K>.9)for(const {s} of spots)if(s.stop)name(s,11)
   }
+  captionsBig();
   // Towns past the city line, over the streets and under the station names.
   for(const t of OuterMap.towns){
    if(t.rank>(K<.032?0:K<.075?1:2)||K>1.3||t.x<x0||t.x>x1||t.z<z0||t.z>z1)continue;
@@ -164,7 +217,7 @@ const CityMap=(()=>{
   if(!f||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();f();keep()
  }
  function mark(list){const s=list.map(p=>[p.x.toFixed(0),p.z.toFixed(0),p.yaw.toFixed(1)]).join();pins=list;if(s!==pinKey){pinKey=s;ask()}}
- return {init,open(){fit();me(k>min*1.05?0:.32)},key,zoom,me,whole,mark,ask,small,rails,layers,platform,COLOR,NAMES,
+ return {init,bright,lanes,captions,open(){fit();me(k>min*1.05?0:.32)},key,zoom,me,whole,mark,ask,small,rails,layers,platform,COLOR,NAMES,
   get transit(){return transit},set transit(v){transit=v;ask()},get view(){return {x,z,k:k/d,min:min/d}},get stations(){if(!lines)readTransit();return stations},get stops(){if(!lines)readTransit();return stops},
   screen:(a,b)=>{const r=c.getBoundingClientRect();return [r.left+X(a)/c.width*r.width,r.top+Y(b)/c.height*r.height]}}
 })();
