@@ -9,8 +9,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),port
  await p.waitForFunction(()=>!Rebuild.loading);await p.addStyleTag({content:'body>*:not(#gl):not(:has(#gl)):not(#bus-board){visibility:hidden!important}'});
  await p.evaluate(()=>{W.dayRate=0;W.day=.5;const f=W.r.render;window.draw=on=>W.r.render=on?f:()=>{};draw(0);
   window.wait=ms=>new Promise(r=>setTimeout(r,ms));window.till=async(f,s=30)=>{for(let t=0;t<s*10;t++){const v=f();if(v)return v;await wait(100)}return null};
-  // The buses alone, faster than the page draws
-  window.run=(s,f)=>{for(let t=0;t<s;t+=.05){StreetDetails.shift=(StreetDetails.shift||0)+.05;Trains.advance(.05);Buses.update(.05,Game.P);if(f&&f())return t}return null}});
+  // The buses and cars alone, faster than the page draws
+  window.run=(s,f)=>{for(let t=0;t<s;t+=.05){StreetDetails.shift=(StreetDetails.shift||0)+.05;Trains.advance(.05);Buses.update(.05,Game.P);Traffic.update(.05,Game.P);if(f&&f())return t}return null}});
  const shot=async n=>{await p.evaluate(()=>draw(1));await p.waitForTimeout(1500);await p.screenshot({path:`${out}/bus-${n}.png`});await p.evaluate(()=>draw(0))};
  const parts={
   async data(){const r=await p.evaluate(()=>{const t0=performance.now(),bad=[];let km=0,n=0,buses=0;for(const R of Buses.runs){Buses.build(R);km+=R.L/1000;n+=R.stops.length;buses+=R.need[12];if(!R.stops.length||!Math.max(...R.need)||!(R.time>0)||[...R.T].some(v=>!isFinite(v)))bad.push([R.id,R.n,Math.round(R.L),R.stops.length])}return {runs:Buses.runs.length,km:Math.round(km),stops:n,noon:buses,ms:Math.round(performance.now()-t0),bad}});console.log(JSON.stringify(r));assert(r.bad.length<6)},

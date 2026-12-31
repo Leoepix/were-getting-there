@@ -80,7 +80,7 @@ const CarCrash=(()=>{
  }
  /* A parked car out of CarModels becomes a real one once something hits it hard enough. */
  function loosen(o,b,speed){
-  if(o.car)return o.car;if(speed<LOOSE||o.tag!=='car'&&o.tag!=='parked'||typeof CarModels==='undefined'||!CarModels.nearest)return null;
+  if(o.car)return o.car;if(o.traffic)return speed>1.5?Traffic.loosen(o.traffic):null;if(speed<LOOSE||o.tag!=='car'&&o.tag!=='parked'||typeof CarModels==='undefined'||!CarModels.nearest)return null;
   const q=CarModels.nearest(o.x,o.y0+.3,o.z,.6),id=q&&Driver.idOf(q.o.k);if(!id)return null;
   const p=q.o;CarModels.take(q);rmCol(o);return Driver.spawn(id,{x:p.x,z:p.z,y:p.y,yaw:p.a,col:p.c,level:b.car.level})
  }

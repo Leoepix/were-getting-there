@@ -128,6 +128,8 @@ const Buses=(()=>{
   if(typeof Driver!=='undefined')for(const v of Driver.cars){const s=CarCrash.size(v.K),n=Math.sin(v.h),c=Math.cos(v.h);for(const m of[-s.L*.7,0,s.L*.7])add(v.x+n*m,v.z+c*m,s.w,v.h0)}
   if(typeof Police!=='undefined'){for(const v of Police.cars)add(v.x,v.z,1.3,v.y??v.h0??b.p.y);for(const v of Police.men)add(v.x,v.z,.35,v.y)}
   if(typeof Crowd!=='undefined')for(const p of Crowd.a)if(!p.held&&(p.mode==='cross'&&p.kerb||p.fear))add(p.x,p.z,.3,p.y);
+  // Cars: those that come towards it have their own side, and it won't wait for ever for one across its way.
+  if(typeof Traffic!=='undefined')for(const o of Traffic.a){if(Math.abs(o.x-b.p.x)+Math.abs(o.z-b.p.z)>far+45)continue;const c=-Math.cos(o.a-b.p.yaw);if(c<-.5||c<.6&&b.block>7)continue;const s=Math.sin(o.a),k=Math.cos(o.a);for(const m of[-o.L+.8,0,o.L-.8])add(o.x+s*m,o.z+k*m,.85,o.y)}
   for(const t of Trains.now)if(t.q.mode==='T'||t.q.mode==='G')for(const c of t.cars)for(const m of[-5,0,5])add(c.x+Math.sin(c.yaw)*m,c.z+Math.cos(c.yaw)*m,1.25,c.y);
   for(const o of live)if(o!==b){
    const c=Math.cos(o.p.yaw-b.p.yaw);if(c<-.5)continue;
@@ -354,5 +356,5 @@ const Buses=(()=>{
  }
  function reset(){if(own)own=null;ride=null;for(const l of waiting.values())l.forEach(gone);waiting.clear();for(const b of [...live])end(b);seenStops.forEach(i=>{const s=BusStops.get(i);if(s)s.seen=0});seenStops.clear()}
  if(on&&typeof Walkways!=='undefined')Walkways.traffic.push(add=>{for(const b of live)if(b.v>.2)add(b.p.x-Math.sin(b.p.yaw)*b.spec.axle,b.p.z-Math.cos(b.p.yaw)*b.spec.axle,-Math.sin(b.p.yaw)*b.v,-Math.cos(b.p.yaw)*b.v)});
- return {update,skip,clearAhead,get front(){return ride&&!ride.tail&&ride.z<-(ride.b.spec.axle+.9)},move,key,wheel,reset,aboard,pick,due:dueNext,arrivals,lines,map,live,runs,build,at,start,end,pose,waiting,lights,inside(x,z){const b=ride.b,[u,w]=local(b.p,x,z),q=b.spec;return !ride.tail&&Math.abs(u)<q.W/2-.25&&w>-q.front+.7&&w<q.back-.5},get ride(){return ride&&{...ride,pose:ride.b.p}},get ready(){return ready},get own(){return own}}
+ return {update,skip,surf,clearAhead,get front(){return ride&&!ride.tail&&ride.z<-(ride.b.spec.axle+.9)},move,key,wheel,reset,aboard,pick,due:dueNext,arrivals,lines,map,live,runs,build,at,start,end,pose,waiting,lights,inside(x,z){const b=ride.b,[u,w]=local(b.p,x,z),q=b.spec;return !ride.tail&&Math.abs(u)<q.W/2-.25&&w>-q.front+.7&&w<q.back-.5},get ride(){return ride&&{...ride,pose:ride.b.p}},get ready(){return ready},get own(){return own}}
 })();

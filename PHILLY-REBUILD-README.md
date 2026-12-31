@@ -33,7 +33,7 @@ The rebuild makes the city again at true 1:1, where one unit is one real meter. 
 
 > "we're making the 1;1 build remember from the ground up, where we'll paste the game on top"
 
-What you play today is a map you can walk, fly over and ride trains in, with the original game's player and movement (docs/player.md). Quests, driving, traffic, pedestrians and saves are switched off.
+What you play today is a map you can walk, fly over and ride trains in, with the original game's player and movement (docs/player.md). Quests and saves are switched off. Driving, pedestrians and car traffic (docs/traffic.md) have been rebuilt for this map.
 
 ## How the owner wants it done
 
@@ -163,7 +163,7 @@ The numbers are the owner's phase order.
 6. **Vehicles, people and transit.**
    - Buses, bus stops and Indego stations: in (`docs/buses.md`). Riding the bikes is not.
    - The car models from `main` are in and stand in the parking garages; `?start=cars` shows them all (`docs/cars.md`). All of them drive, with real top speeds: E gets in, C calls one, or the Vehicles tab of dev mode.
-   - Traffic and pedestrians.
+   - Traffic (done inside the city line, docs/traffic.md) and pedestrians (docs/npcs.md).
    - Time skipping. "lets get a working 1 to 1 build with real times, but eventually we will need to speed everything up to like much faster intervals."
 7. **Bring back the original gameplay,** quests and interiors.
    - The map past the city line is in place now. 23 of the 71 original landmarks are out there, and "large parts of gameplay relied on these outer regions too." D1, D2 and M1 also need it.

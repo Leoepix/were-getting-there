@@ -38,7 +38,6 @@ Dev mode has buttons for the crowd, the wanted level and patrol cars in the Worl
 
 ## Not ported yet
 
-- Car traffic. Only patrol cars and the player drive, so there is mostly nothing to wait for at a kerb.
 - Passengers, on buses, trains and platforms.
 - People with a name or a job: story, quests, friends, shops.
 

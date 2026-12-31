@@ -268,5 +268,5 @@ const StreetPlace=(()=>{
   }
   return best?legs.filter(l=>!best.includes(l)):[]
  }
- return {load,ready,place,reserve,index,roadside,recorded,stats,get nodes(){return nodes},KINDS}
+ return {load,ready,place,reserve,index,roadside,recorded,stats,minor,get nodes(){return nodes},KINDS}
 })();

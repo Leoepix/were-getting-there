@@ -239,7 +239,7 @@ const Police=(()=>{
   const e=angDiff(c.a,Math.atan2(q.x-c.x,q.z-c.z));go*=Math.max(.24,Math.cos(clamp(e,-1.4,1.4)));if(c.rev>0){c.rev-=dt;go=-5}
   c.v=damp(c.v,go,go<c.v?3.4:1.1,dt);c.a+=clamp(e*(c.rev>0?-1:1),-1,1)*2.4*clamp(c.v/7,-1,1)*dt;
   const ox=c.x,oz=c.z;c.x+=Math.sin(c.a)*c.v*dt;c.z+=Math.cos(c.a)*c.v*dt;let hit=false;
-  for(const s of[1.4,-1.4]){const b={x:c.x+Math.sin(c.a)*s,z:c.z+Math.cos(c.a)*s,y:c.y+.6},x=b.x,z=b.z;if(collide(b,.95)){c.x+=b.x-x;c.z+=b.z-z;hit=true}}
+  for(const s of[1.4,-1.4]){const b={x:c.x+Math.sin(c.a)*s,z:c.z+Math.cos(c.a)*s,y:c.y+.6},x=b.x,z=b.z;if(typeof Traffic!=='undefined'?Traffic.part(()=>collide(b,.95)):collide(b,.95)){c.x+=b.x-x;c.z+=b.z-z;hit=true}}
   const f=Rebuild.ground(c.x+Math.sin(c.a)*1.4,c.z+Math.cos(c.a)*1.4,c.y,0),b=Rebuild.ground(c.x-Math.sin(c.a)*1.4,c.z-Math.cos(c.a)*1.4,c.y,0);
   if(!f||!b||Math.abs(f.h-c.y)>1||Math.abs(b.h-c.y)>1){c.x=ox;c.z=oz;hit=true}else{c.y=damp(c.y,(f.h+b.h)/2,12,dt);c.tilt=damp(c.tilt||0,Math.atan2(f.h-b.h,2.8),8,dt)}
   const mv=Math.hypot(c.x-ox,c.z-oz)/Math.max(dt,.001);if(hit&&mv<Math.abs(c.v)*.5)c.v*=1-3*dt;
@@ -291,7 +291,8 @@ if(far<14||Math.hypot(c.x-(c.jx??1e9),c.z-(c.jz??1e9))>4){c.jx=c.x;c.jz=c.z;c.ja
  /* Another patrol car stands in the way: steer past it, on the side that has more room. */
  function round(c,q){
   const s=Math.sin(c.a),k=Math.cos(c.a);c.by=0;
-  for(const o of cars)if(o!==c&&(o.men||o.dead)){
+  const slow=typeof Traffic==='undefined'?[]:Traffic.a.filter(o=>Math.abs(o.x-c.x)<17&&Math.abs(o.z-c.z)<17&&o.v<Math.abs(c.v)+2);
+  for(const o of [...cars,...slow])if(o!==c&&(o.men||o.dead||o.box)){
    const x=o.x-c.x,z=o.z-c.z,al=x*s+z*k,lat=x*k-z*s;if(al<-3||al>16||Math.abs(lat)>3.2)continue;
    const room=u=>Guns.wall(V3(o.x,o.y+.8,o.z).addScaledVector(V3(k*u,0,-s*u),1.3),V3(k*u,0,-s*u),6);if(o.byT!==c){o.byT=c;c.side=room(1)>room(-1)?1:-1}
    c.by=1;const l=lat+c.side*3,a=Math.max(al,4);return {x:c.x+s*a+k*l,z:c.z+k*a-s*l}

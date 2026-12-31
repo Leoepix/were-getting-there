@@ -488,7 +488,7 @@ const Rebuild=(()=>{
    Geography.near(view.x,view.z,false);Geography.scout(view);stream(false,view)
   }
   if(typeof Driver!=='undefined')Driver.prompt(dt,!flight&&!overview&&!loading);
-  Metro.update(swift,view);Trains.update(swift,view);Buses.update(swift,view);
+  Metro.update(swift,view);Trains.update(swift,view);Buses.update(swift,view);if(typeof Traffic!=='undefined'&&!loading)Traffic.update(dt,view);
   if(foot)Hero.end();
   Guns.update(dt,foot&&!overview);
   if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview;Crowd.update(dt,view);Police.update(dt,live);Heavy.update(dt,live);Trouble.update(dt,live)}

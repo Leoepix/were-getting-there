@@ -1,0 +1,254 @@
+# Cars a day on each street's busiest stretch, both ways (or all of a one-way street).
+# From FHWA's Highway Performance Monitoring System, 2015 to 2025 counts, as listed at
+# statisticsoftheworld.com/demographics/traffic-count/pennsylvania/philadelphia-county (read 2026-12-31).
+# Center City streets with "/.62" worked in are DVRPC's 2019 counts (report 23108), scaled so traffic.py lands on them.
+Industrial Hwy:58169
+S University Ave:40000
+S 26th St:56022
+Lincoln Dr:49148
+Vine St:47123
+W Girard Ave:45531
+Island Ave:37645
+Academy Rd:33965
+Cobbs Creek Pkwy:33522
+City Ave:32047
+Martin Luther King Dr:31418
+Kelly Dr:31418
+N 63rd St:31329
+S 84th St:29529
+Bustleton Ave:29189
+Cottman Ave:29083
+Red Lion Rd:28961
+Grant Ave:28742
+Henry Ave:28628
+Montgomery Dr:28186
+N 52nd St:27772
+N 30th St:26461
+Ridge Ave:25586
+Island Rd:25526
+Grays Ferry Ave:24469
+Lehigh Ave:24436
+Stenton Ave:24190
+S Penn Sq:23657
+Welsh Rd:23305
+Comly Rd:23275
+Frankford Ave:23077
+N 33rd St:22773
+Belmont Ave:21783
+Bartram Ave:21757
+Hunting Park Ave:21025
+Washington Ave:20780
+Spring Garden St:20480
+Robbins Ave:20438
+B St:20267
+Crescentville Rd:20062
+State Rd:19999
+Oxford Ave:19999
+Levick St:19994
+Knights Rd:19984
+Castor Ave:19713
+Lindbergh Blvd:19560
+Holme Ave:19480
+Rhawn St:19372
+Civic Center Blvd:18896
+Green Ln:18852
+Tyson Ave:18736
+S 59th St:18043
+N 38th St:17897
+Erie Ave:17863
+Cliveden St:17732
+Roberts Ave:17582
+Lansdowne Ave:17272
+Allegheny Ave:17233
+Ogontz Ave:16833
+Emlen St:16741
+Cresheim Valley Dr:16741
+Tacony St:16638
+Godfrey Ave:16518
+Belfield Ave:16455
+Verree Rd:16096
+Wissahickon Ave:15929
+Rising Sun Ave:15762
+Packer Ave:15357
+Byberry Rd:14884
+Tabor Rd:14258
+Kensington Ave:13960
+Philmont Ave:13763
+Thornton Rd:13422
+Martins Mill Rd:13364
+Lancaster Ave:13249
+Linden Ave:13088
+Wynnefield Ave:12892
+Willits Rd:12775
+Upsal St:12741
+Washington Ln:12716
+Torresdale Ave:12616
+Main St:12495
+Haverford Ave:12469
+Keystone St:12405
+S 52nd St:12344
+Lansdowne Dr:12281
+Berkley St:12215
+Fox St:12201
+Essington Ave:11949
+Wharton St:11582
+Pennsylvania Ave:11547
+Clarissa St:11406
+Wayne Ave:11406
+S 61st St:11165
+Parkside Ave:11093
+S 70th St:11085
+Chelten Ave:10622
+Umbria St:10614
+Olney Ave:10342
+Windrim Ave:10309
+Bridge St:10153
+Mascher St:10039
+Luzerne St:9936
+Glenwood Ave:9864
+Limekiln Pike:9800
+S 58th St:9669
+Poplar St:9578
+Powelton Ave:9576
+Chew Ave:9546
+Sedgley Ave:9464
+Snyder Ave:9382
+Midvale Ave:9268
+Monument Rd:9180
+S 49th St:8934
+Southampton Rd:8930
+Algon Ave:8915
+Princeton Ave:8889
+Race St:8842
+Devereaux Ave:8827
+Whitby Ave:8792
+Mount Airy Ave:8780
+Easton Rd:8780
+Wadsworth Ave:8780
+Diamond St:8664
+Allens Ln:8372
+Springfield Ave:8247
+Spruce St:8241
+Haldeman Ave:8196
+Paschall Ave:8157
+Rittenhouse St:8100
+Fairmount Ave:8092
+Christian St:7901
+Morrell Ave:7889
+Ashton Rd:7699
+Pattison Ave:7660
+66th Ave:7636
+Krewstown Rd:7598
+Pratt St:7548
+Pine Rd:7512
+Rowland Ave:7431
+Conshohocken Ave:7236
+American St:7190
+N 29th St:7052
+Winchester Ave:6989
+Central Ave:6979
+Reed St:6967
+Summerdale Ave:6856
+Lombard St:6790
+S 65th St:6773
+Willow Grove Ave:6715
+N 46th St:6709
+Johnson St:6690
+Venango St:6640
+Locust St:6499
+Greene St:6408
+Mount Pleasant Ave:6081
+Kingsessing Ave:6059
+Pine St:6033
+Cecil B Moore Ave:6001
+Clearfield St:5967
+Solly Ave:5962
+Buist Ave:5772
+Dauphin St:5711
+N 48th St:5664
+Ontario St:5610
+School House Ln:5582
+Pulaski Ave:5559
+Northwestern Ave:5537
+S 42nd St:5512
+N 59th St:5390
+Shawmont Ave:5337
+Lycoming St:5191
+Chestnut Hill Ave:5167
+Baynton St:5165
+Mermaid Ln:5083
+Fisher Ave:5062
+S 47th St:4953
+Domino Ln:4923
+N 31st St:4908
+Orthodox St:4374
+Champlost St:4281
+Wister St:4079
+S 60th St:4077
+Loretto Ave:4073
+Elmwood Ave:3972
+S 57th St:3882
+Susquehanna Ave:3859
+N 57th St:3831
+Cambria St:3770
+Thompson St:3760
+Roxborough Ave:3700
+Tasker St:3639
+Mantua Ave:3566
+Leverington Ave:3521
+# DVRPC 2019. Chestnut Street was closed for works then and takes Walnut Street's figure.
+N Columbus Blvd:35319
+S Columbus Blvd:34844
+N Christopher Columbus Blvd:35319
+S Christopher Columbus Blvd:34844
+N Front St:1818
+S Front St:7197
+N 2nd St:11045
+S 2nd St:3777
+N 3rd St:9453
+S 3rd St:4542
+N 4th St:8615
+S 4th St:4997
+N 5th St:18615
+S 5th St:6029
+N 6th St:16148
+S 6th St:5685
+N 7th St:18626
+S 7th St:4529
+N 8th St:11027
+S 8th St:5695
+N 9th St:1644
+S 9th St:4590
+N 10th St:4635
+S 10th St:4932
+N 11th St:7387
+S 11th St:5148
+N 12th St:8348
+S 12th St:5855
+N 13th St:6885
+S 13th St:4506
+N Broad St:45032
+S Broad St:39234
+N 15th St:9313
+S 15th St:4008
+N 16th St:10750
+S 16th St:5931
+N 17th St:6376
+S 17th St:4960
+N 18th St:9244
+S 18th St:6506
+N 19th St:7760
+S 19th St:3702
+N 20th St:8384
+S 20th St:6119
+N 21st St:12571
+S 21st St:6671
+N 22nd St:12818
+S 22nd St:10885
+S 24th St:1882
+Benjamin Franklin Pkwy:62537
+John F Kennedy Blvd:24010
+Market St:33966
+Walnut St:21529
+Chestnut St:21529
+South St:24105
