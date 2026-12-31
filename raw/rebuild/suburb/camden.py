@@ -1,4 +1,4 @@
-"""The New Jersey approach of the Ben Franklin Bridge, in map/highway.
+"""The New Jersey approach of the Ben Franklin Bridge, in hand/ (run highways.py after).
 
     python camden.py PAGE.json
 
@@ -14,7 +14,7 @@ import heapq,json,math,sys,zlib
 from collections import defaultdict
 from pathlib import Path
 import shapely as sh
-root=Path(__file__).resolve().parents[3];dest=root/'map/highway'
+root=Path(__file__).resolve().parents[3];dest=root/'raw/rebuild/suburb/hand'
 # along x: height of the deck
 DECK=[(3366,21.12),(3372,20.93),(3412,19.7),(3448,18.5),(3473,17.7),(3507,16.6),(3544,15.3),(3577,14.1),(3617,12.4),(3659,10.9),(3680,9.7)]
 GRADE,ROOM,LIFT=.045,5.8,.12

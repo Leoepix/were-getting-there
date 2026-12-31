@@ -31,6 +31,7 @@ Coordinates are x (east), z (south) in meters. Camera links go after `http://127
 | No pavement in a river under a highway deck | `wet` in `js/roads.js` |
 | Railway bridges under a road bridge have no tunnel walls in the air: (-2526, -5992), (4472, -2812) | `raw/rebuild/railspan.py`, run after `railpack.py` |
 | Black patches on road joints everywhere: a quad whose first corner collapses takes its direction from the diagonals | `GB.quad` in `js/util.js` |
+| Suburban highways rebuilt as one network: heights, edges, forks, center barriers and the ground beside them. What is left is in [highways-todo.md](highways-todo.md), section 3 | `raw/rebuild/suburb/highways.py`, `clips.py`, `raw/rig/suburb-highways.cjs` |
 | Heights that sagged up to 8 m: Girard at Belmont, I-676 at 5th St, I-95 ramp at Broad | `raw/rebuild/resurvey.py` |
 | Bridges the map lacked: Belmont and Girard over the Main Line, City Ave over the I-76 ramps | `MISSING` in `resurvey.py`, `missing.py` |
 | All seven train blockages, PATCO balconies, Wyndmoor, the tunnel mouths at North Philadelphia | `approachSlab` in `js/highway-phase.js`, `short` in `js/stations.js`, `brushed` in `js/block-types.js`, `WALLS` in `js/cuts.js` |

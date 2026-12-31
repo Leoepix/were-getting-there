@@ -45,6 +45,10 @@ Known: terrain covers a corner of I-76 at (-6797,-9207); I-76 has a 1.3 m hump a
 
 Run `node raw/rig/ramps.cjs 7` with the server up to walk a sample of the joints both ways.
 
+## Suburban ribbons
+
+`js/highway-land.js` reads `map/highway/U_V.bin`; a page with `own: 1` replaces all of `map/suburb`'s ribbons and highway paint there. A row is `[mode, width, distance, kind, lines, x, h, z, X, H, Z, 12 edge numbers]`: width and distance in metres, the rest in cm. `kind` is 0 deck, 1 fill, 2 road. `lines` is 0 none, 1 normal, 2 one-way (drawn like a motorway), plus 4 for a center barrier on the left. These segments carry `past`, and the renderer takes their barrier from `median` instead of working it out.
+
 ## Where a highway ribbon meets a street
 
 - A highway on the ground stands about 10 cm above it. Where the land beside it was up to 1.2 m lower, its edge was a ledge nobody could step over, also across a street's lanes where a ramp leaves. `HighwayPhase.level` (called by `js/rebuild.js` after `Cuts.banks`) brings that land up to the road, one 4 m square past its edge. It leaves tracks, stairs, water and hand-made ground alone, and never lifts land through a road.

@@ -46,47 +46,51 @@ Reported earlier and still open:
 - Uneven ground west of I-95, between the highway and the rowhouses, around 39.93821, -75.14313.
 - Aramingo Ave at I-95 draws slower since the underpasses (6.3 to 10.3 ms a frame); cause not found.
 
-## 3. Suburban highways (on hold)
+## 3. Suburban highways (rebuilt December 31)
 
-### What is wrong
-- **On the ground** (about 790 km, `main` records) highways are paint draped on an 8 m height grid. They follow every bump and tilt sideways on slopes.
-- **Decks and raised approaches** (about 135 km with street bridges, `way` records) are straight from bank to bank with a kink where they meet the 6% approach, and stand on vertical concrete walls.
-- **No edges.** They have no shared edges, so at a fork the ramp is drawn on top of the through lanes, and the width jumps where the lane count changes. Widths come from the map's lane counts: 4.6, 8.0, 11.5, 14.9, 18.4 and 21.8 m.
-- **Opposite carriageways** closer than their width overlap.
-- **Ramps** that run side by side at two heights cut through each other and through the ground.
+All of them, 640 pages, are one network now, like the city's. `python3 raw/rebuild/suburb/highways.py [SCRATCH]` reads `map/suburb` back and writes `map/highway` in about a minute, without downloads (it needs numpy, scipy and shapely). It never changes `map/suburb`.
 
-Known bad places: I-95 south and the Walt Whitman ramps (lanes jump). Good test sites, with the most ramps: (5400, 9200), (-10200, -17400), (-15400, 9400), (-19800, -14600), (4200, 5400), (3800, 600), (-3400, -20200), (12600, 8600), (-13400, -12600), (15800, 1000), (-11800, 9000), (7000, 2200).
+How it works, in order:
+1. **One network** (`network`): ends within 0.16 m are joined, a ramp that ends within 0.45 m of a line splits it, pieces are 9 m at most. The places put right by hand (`hand/`) are part of it and keep their heights.
+2. **Heights** (`solve`): one smooth profile for everything. 5.6 m of room at each crossing, 7.2 m over tracks, 5.3 m over streets, roads side by side share one height, slopes have a limit per class. Two roads that meet within 75 m are never a storey apart.
+3. **Edges**: `lay()` makes tapers and forks. `part` lets neighbours meet halfway. An edge keeps 2.3 m from a track at its height.
+4. **Center barriers** (`medians`): only where the other direction is right beside it for 60 m or more.
+5. **Street ends** (`approaches`): a street rises at 8% to a bridge end that moved up.
+6. **Ground** (`grade`): just under the road to 5.7 m past the edge, then 1 in 2, and 1 in 1 past 12 m. Beside houses, tracks and streets only the flat strip is cut.
+7. **Thin and write** (`write`): straight runs up to 42 m, 5.4 MB in all.
 
-The city's highways don't have these faults because `grade.py` and `lay.py` treat them as one network. The suburbs should get the same.
+**To change a single place by hand:** `byhand.py`, `camden.py` and `river.py` write to `raw/rebuild/suburb/hand/`. Run highways.py after them. Also run it after `pack.py`.
 
-### Approach that was started
-A script that reads the finished pages in `map/suburb` back (no downloads needed) and writes an overlay to `map/highway`, leaving `map/suburb` alone:
-1. **Read** each page in the order of `write()` in `raw/rebuild/suburb/pack.py`. Take a segment only from the page its middle lies in: `main` is stored with a 20 m margin in every page.
-2. **One network.** Join ends within 0.16 m (paint is stored to 10 cm, decks to 1 cm), and split a line where a ramp ends within 0.45 m of it: simplifying dropped 147 of those points. Cut into pieces of at most 9 m. This gives about 121,000 pieces.
-3. **Heights.** Solve one smooth profile for everything (sparse least squares, as in `fit()` of grade.py): curvature against closeness to the ground or the old deck height. Hold the ends that meet the city's ribbons and the ends on streets. Repeat about 14 times, adding pushes where needed: 5.6 m of room at each crossing without a shared node, 7.2 m over tracks, decks never lower than before, roads under rail bridges no higher than `dig` in `map/suburb/rails.bin`. Ribbons side by side that touch and are less than about 2 m apart in height are tied to one height; this is what stops ramps cutting through each other.
-4. **Edges.** `lay()` from `raw/rebuild/lay.py` makes the tapers and forks. Pass the city's own edges as `fixed` where the two meet.
-5. **Neighbours** that still overlap stop halfway, like `part()` in grade.py, for opposite directions too.
-6. **Ground.** On the 4 m grid, set it 6 cm under roads out to 5.7 m past the edge (less leaves a terrain triangle through the road), cut it under decks, and ease back at 1:2 beside the road. Leave streets, buildings and tracks alone, and the city's side of the county line.
-7. **Thin** straight, even runs to pieces of up to 42 m to keep the files small.
+Scan (`python3 raw/rebuild/suburb/clips.py`, add `plain` for the state before), number of pieces:
 
-It ran as far as step 5 in 45 s: 639 crossings and 435 decks over tracks all had their room, and roads moved 3 cm from the ground on average (0.7 m for the worst 1%). 1,076 pieces were still steeper than 8% and need a look. Steps 6 and 7 never ran, and no picture of the result exists. It is not pushed. The method is worth keeping; the code is about 280 lines and can be written again from this list.
+| | Before | Now |
+| --- | --- | --- |
+| Road under the ground | 128 | 5 |
+| Roads through each other at two heights | 1,902 | 31 |
+| Roads over each other at one height | 10,425 | 387 |
+| Edge jumps sideways | 3,549 | 1 |
+| Step in height | 867 | 0 |
+| Too steep | 697 | 75 |
+| Bump | 2,962 | 63 |
 
-It stopped because `county()` in `common.py` needs a download. Use the outline in `map/suburb/index.json` (`line`, tenths of a metre) instead.
+`bank` lists 2,853 pieces where the road stands above the land beside it. It was 2,846 before; most are raised roads and right.
 
-### Already in the game for it
-`js/highway-land.js` loads `map/highway/U_V.bin` with each suburb page. A page with `own: 1` replaces all of `map/suburb`'s ribbons and highway paint there. A ribbon is `[mode, width, distance, kind, lines, x, y, z, X, Y, Z, 12 edge numbers]`, in cm except the distance in metres; kind 0 deck, 1 fill, 2 road. `h` is `[point, cm, ...]` on the 33 x 33 grid of a tile. Points on a tile's edge must be written to every tile that shares them. Only `17_-16.bin` (Knights Road) exists today, so this reader has not been tried with `own`.
-
-Still to change in `js/highway-phase.js` for these ribbons:
-- One-way `trunk` roads get a yellow centre line with an even number of lanes. Draw them with the `motorway` markings, as `paint()` does.
-- Every `motorway` gets a concrete divider on its left. In the suburbs draw it only where the other direction is right beside it (`opposed()`).
+Still open:
+- Ramps through each other near (5238, 8749), (5225, 8827), (5594, 8686) and (4891, 9668), the interchange with the least room.
+- Steep: (-12168, -12820) 45% and (-8140, -3703) 35%, both a few metres long.
+- A walker stops at the center barrier's end at (3252, -15565) and by the ramp at (4854, 9688). 0.36 m step at (-11883, 6765).
+- Steep dark cut banks near (5226, 8880), where parking and houses stand close to the road.
+- As the map has it: a carriageway that ends in grass at (17031, -12879), a footbridge half in the ground at (-6364, 2189), an edge jump at (15029, 4755).
+- The outermost pages end at the edge of the map, so roads stop there.
 
 ## Done
-- Knights Road over the Poquessing Creek (17485, -16036): bridge with railings and sidewalks, old road out of the creek bed. It is made by `raw/rebuild/suburb/byhand.py`; the creek's colours are in `byHand` in `js/ground-cover.js`. A script that writes `map/highway` must leave out the old bridge there and run byhand.py last.
+- Knights Road over the Poquessing Creek (17485, -16036): bridge with railings and sidewalks, old road out of the creek bed. It is made by `raw/rebuild/suburb/byhand.py`; the creek's colours are in `byHand` in `js/ground-cover.js`. It writes to `hand/`; run highways.py after it.
 
 ## Checks to rerun
 Serve with `python3 play.py` (port 8172).
-- `python3 raw/rebuild/clips.py`: city ribbons. It knows nothing of the suburbs' `map/suburb`, and it reads the survey ground, **not** `map/under`, so it can't see pits or a fix to them.
+- `python3 raw/rebuild/clips.py`: city ribbons. It knows nothing of the suburbs (use `raw/rebuild/suburb/clips.py`), and it reads the survey ground, **not** `map/under`, so it can't see pits or a fix to them.
 - `node raw/rig/under.cjs 14` (underpasses; `ONLY='<street>'` for one), `node raw/rig/ramps.cjs 7` (ramps).
+- `node raw/rig/suburb-highways.cjs [walks] [seed]`: walks random suburban highways and lists stops and jumps.
 - `node raw/rig/suburb-check.cjs decks`, `walk` and `time`; `node raw/rig/crossings.cjs` for the city line.
 - `SUBURB=1 node raw/rig/train-gap.cjs` (should print 0 places) if track changed; `node raw/rig/railclip.cjs` if ground or decks near track changed.
 - Pictures: `node raw/rig/suburb-shots.cjs OUT name=x,z,height,heading,pitch`. Fog hides an interchange from above; fix `W.scene.fog.density` at about .0007 for these.
@@ -96,5 +100,5 @@ Serve with `python3 play.py` (port 8172).
 - **`map/*.bin` files can't be merged by git.** Take one side whole or rerun the script.
 - **Keep as they are:** the records in x -1700 to -1370, z -650 to 150 (I-76 by 30th Street, drawn by `js/station-roads.js`) and x 1290 to 1470, z -400 to -240 (Franklin Bridge plaza).
 - **`js/suburb-rail.js` changes the ground after** `map/highway` does: it raises banks under track and lowers roads under rail bridges.
-- **Rerunning `pack.py`** doesn't touch `map/highway`, but the overlay would then be out of date.
+- **Rerunning `pack.py`** doesn't touch `map/highway`, so run `highways.py` after it.
 - **Ground next to station stairs is fixed.** Don't change it.

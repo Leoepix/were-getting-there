@@ -1,8 +1,8 @@
 """Bridges and streets on or past the city line put right by hand. highways.py
-adds them to map/highway; `python byhand.py` alone rewrites only their pages."""
+adds them to hand/ (run highways.py after); `python byhand.py` alone rewrites only their pages."""
 import json,math,zlib
 from pathlib import Path
-root=Path(__file__).resolve().parents[3];dest=root/'map/highway'
+root=Path(__file__).resolve().parents[3];dest=root/'raw/rebuild/suburb/hand'
 def unpack(f):return json.loads(zlib.decompress(f.read_bytes(),-15))
 def pack(f,d):
  c=zlib.compressobj(9,zlib.DEFLATED,-15);f.write_bytes(c.compress(json.dumps(d,separators=(',',':')).encode())+c.flush())
