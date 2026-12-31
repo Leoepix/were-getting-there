@@ -28,7 +28,7 @@ const HighwayLand=(()=>{
  function ribbon(r){
   if(!Array.isArray(r[0])){
    const [m,w,s,kind,lines,x,y,z,X,Y,Z,...e]=r,c=v=>v/100,E=e.map(c);
-   return [[c(x),c(y),c(z)],[c(X),c(Y),c(Z)],c(w),true,c(s),m,'',['','fill','road'][kind],[E.slice(0,6),E.slice(6,12)],lines]
+   return Object.assign([[c(x),c(y),c(z)],[c(X),c(Y),c(Z)],w,true,s,m,'',['','fill','road'][kind],[E.slice(0,6),E.slice(6,12)],lines],{past:true})
   }
   if(r[10]){const o=r.slice(0,10);o.wide=r[10];return o}
   return r
