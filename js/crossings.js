@@ -251,7 +251,7 @@ const Gates = {
     const G = Game, m = G.mode; if (!(m === 'street' || m === 'platform' || m === 'train') || Under() || UI.fading && !this.near.length) { if (this.near.length || this.trains.size) this.wipe(); return; }
     const p = m === 'street' ? G.P : G.mapPos();
     if ((this.look -= dt) < 0) {
-      this.look = .5; const near = (this.all || this.find()).filter(C => Math.hypot(C.x - p.x, C.z - p.z) < (C.G ? 215 : 190));
+      this.look = .5; const near = (this.all || this.find()).filter(C => Math.hypot(C.x - p.x, C.z - p.z) < (C.G ? 215 : 190) && (!Live.on || Live.gate(C)));
       for (const C of this.near) if (!near.includes(C)) { this.drop(C); C.on = false; C.t = C.arm = 0; }
       this.near = near; for (const C of near) if (!C.G) this.build(C);
     }

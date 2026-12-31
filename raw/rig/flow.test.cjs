@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const src=name=>fs.readFileSync(__dirname+'/../../js/'+name+'.js','utf8');
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 function setup(extra={}){
-  const c=vm.createContext({clamp,...extra});
+  const c=vm.createContext({Live:{on:false},clamp,...extra});
   vm.runInContext(src('flow-data')+'\n'+src('flow'),c);
   return expr=>vm.runInContext(expr,c);
 }
@@ -36,7 +36,7 @@ test('walkers bypass a blocked sidewalk lane before using the street edge',()=>{
   assert.equal(run('walkTarget({r:road,sd:1,o:1.5,s:44}).z'),4.5);
 });
 test('resampled passenger lists do not double-book seats',()=>{
-  const c=vm.createContext({dim:()=>({L:12.5,doors:[-5.45,.9]}),person:()=>({position:{set(x,y,z){this.z=z}},rotation:{}}),pick:()=>'',rnd:()=>0,LINESAY:{},SAY:[],shuffle:a=>a.slice().reverse(),disposeTree:()=>{}});
+  const c=vm.createContext({Live:{on:false},dim:()=>({L:12.5,doors:[-5.45,.9]}),person:()=>({position:{set(x,y,z){this.z=z}},rotation:{}}),pick:()=>'',rnd:()=>0,LINESAY:{},SAY:[],shuffle:a=>a.slice().reverse(),disposeTree:()=>{}});
   const train=src('train');
   vm.runInContext(train.slice(train.indexOf('function fillRiders'),train.indexOf('/* the shaped end'))+`
     const t={line:{},riders:[],car:{parts:{},root:{add(){}}}};

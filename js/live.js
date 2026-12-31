@@ -53,8 +53,9 @@
       const here = [P.x, P.z, P.yaw]; let saved = null; try { saved = JSON.parse(localStorage.getItem(CityScale.save)); } catch (e) { }
       Game.save = { ...SAVE0(), ...saved, stats: { ...SAVE0().stats, ...saved?.stats } }; Game.saved = saved; Game.save.look ??= 0; Me.build(); Me.G.name = 'Player';
       Snd.musicVol = Game.save.musicVol; Snd.sfxVol = Game.save.sfxVol; Snd.voice = Game.save.voice; W.day = saved?.day || .42; W.dayRate = this.rate; UI.show('hud', true);
-      const at = placed || !saved?.pos ? here : saved.pos; if (!placed && !saved) { const t = HUBS[0].P, q = L2W(t, 3, 10.5); at[0] = q.x; at[1] = q.z; at[2] = t.ry - .2; }
+      const at = placed || !saved?.pos ? here : saved.pos; const fresh = !placed && !saved; if (fresh) at.splice(0, 3, ...Learn.start9());
       Game.line = LN.L; Game.toStreet(...at); while (this.hold) await new Promise(r => setTimeout(r, 30)); Game.resume(); UI.weapons(); UI.hud();
+      if (fresh) { P.pitch = .1; Learn.begin(1); } else if (o9().step > 0 && o9().step < 6) Learn.again(); // Dolores and the first mission
     },
     /* street lines follow the city's ground; railways keep the original's height above or below it, which the scaling had stretched */
     lines() {
@@ -77,11 +78,22 @@
       }
       return false;
     },
+    /* a few of the original's streets are not in the new city, or run elsewhere: nobody sets off there */
+    street(r, s) {
+      if (!r.c || r.ramp || r.kind) return true; if (!r.asBuilt) return false; const p = r.pos(s, 0, _live), t = Survey.data.tiles[key(p.x, p.z)]; if (!t?.pave?.length || r.lifted(s)) return true;
+      for (const d of [0, 2.5, -2.5]) { const q = r.pos(s, d, _live2); if (this.paved(q.x, q.z)) return true; } return false;
+    },
     /* how much further out than the street's usual curb the pavement starts here. 0 where another street comes in */
     out(r, s, sd) {
       const e = r.liveE || (r.liveE = new Map()), k = Math.floor(s / 3) * 2 + (sd > 0 ? 1 : 0); if (e.has(k)) return e.get(k);
       const u = clamp(Math.floor(s / 3) * 3 + 1.5, 0, r.len), p = r.pos(u, 0, _live); if (!built(p.x, p.z)) return 0;
       let d = 0; for (; d < 6; d += .3) { const q = r.pos(u, sd * (r.w + d + .15), _live2); if (!this.paved(q.x, q.z)) break; } d = d < 6 ? d : 0; e.set(k, d); return d;
+    },
+    /* Does the railway really cross on the level here? In the new city some of these are bridges and cuts. */
+    gate(C) {
+      if (C.live !== undefined) return C.live; if (!built(C.x, C.z)) return false; const g = Rebuild.surface(C.x, C.z), i = Math.floor(C.x / 128), j = Math.floor(C.z / 128); let y = null, near = 6;
+      for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const q of Rails.open?.get(tkey(a, b)) || []) { const dx = q.b[0] - q.a[0], dz = q.b[2] - q.a[2], t = clamp(((C.x - q.a[0]) * dx + (C.z - q.a[2]) * dz) / (dx * dx + dz * dz || 1)), d = Math.hypot(q.a[0] + dx * t - C.x, q.a[2] + dz * t - C.z); if (d < near) { near = d; y = lerp(q.a[1], q.b[1], t); } }
+      C.y = g; return C.live = y !== null && Math.abs(y - g) < 1;
     },
     /* A shop or a venue of the game stands on its lot: the city leaves out the small buildings there. True if any went. */
     makeRoom(D, i, j) {
@@ -132,7 +144,7 @@
       W.scene.fog.density = Math.min(W.scene.fog.density, .0031); Game.draw(dt);
     }
   });
-  const _live = V3(), _live2 = V3(), _live3 = V3(); Live.rate = 1 / 1440;
+  const _live = V3(), _live2 = V3(), _live3 = V3(); Live.rate = 1 / 900;
   const move = Game.move; Game.move = function (dt) { if (Live.walks()) Live.walk(dt); else move.call(this, dt); };
   const street = Game.toStreet; Game.toStreet = function (x, z, ...a) { street.call(this, x, z, ...a); if (Live.on && !SceneSpace.at(x, z) && !(a[1]?.keep && built(x, z))) Live.arrive(this.P.x, this.P.z); };
   const plat = Game.toPlatform; Game.toPlatform = function (s, ...a) { plat.call(this, s, ...a); if (Live.on && this.st && !built(this.st.x, this.st.z)) Live.arrive(this.st.x, this.st.z, 1); };

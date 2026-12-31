@@ -4,6 +4,8 @@
 
 This branch rebuilds Philadelphia underneath the game. Our first goal is a city that feels right to walk through, with recognizable blocks, connected roads and credible changes in elevation. Once the map is reliable, we plan to bring the original game systems back in stages. The current entry point is a playable map inspection build. Quests, traffic, saves and transit simulation are inactive.
 
+> **wish-dox:** this branch joins the 1:1 city with the full game from `main`. Start it with PLAY.bat, `node server/server.js --local` or `python3 play.py`. The controls are the game's own (**P** pauses and lists them, **M** is the map, **`** is dev mode). The map tools described below (freecam, report, aerial view) are at `/?maponly`, the original map at `/classic.html`.
+
 **Picking up the work?** Read [the handoff README](PHILLY-REBUILD-README.md) for the goal and rules, then [the handover](docs/handover.md) for what is done, what is broken and what to check.
 
 ## Run the build
