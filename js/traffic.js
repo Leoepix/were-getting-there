@@ -138,6 +138,8 @@ const Traffic=(()=>{
  }
  /* ---- everything that stands or moves on the road, in squares of 8 m ---- */
  let used=[];
+ /* Streets shut for a while, {x,y,z,r}: nobody drives in, whoever is inside drives out. (events-party.js) */
+ const shut=[],inside=(h,x,z)=>Math.hypot(h.x-x,h.z-z)<h.r+2;
  function put(x,z,r,y,vx,vz,who,kind){const k=key(x,z),o=[x,z,r,y,vx,vz,who,kind];let q=grid.get(k);if(!q)grid.set(k,q=[]);if(!q.length)used.push(q);q.push(o)}
  function gather(){
   for(const q of used)q.length=0;used=[];if(grid.size>4000)grid.clear();
@@ -147,7 +149,8 @@ const Traffic=(()=>{
   for(const t of Trains.now)if((t.q.mode==='T'||t.q.mode==='G')&&t.cars[0]&&near(t.cars[0].x,t.cars[0].z))for(const c of t.cars){const s=Math.sin(c.yaw),k=Math.cos(c.yaw),v=t.v||0;for(const m of[-6,-3,0,3,6])put(c.x+s*m,c.z+k*m,1.25,c.y,-s*v,-k*v,t,'bus')}
   for(const v of Driver.cars){const S=CarCrash.size(v.K),s=Math.sin(v.h),k=Math.cos(v.h),mine=v===Driver.on;for(const m of[-S.L*.65,0,S.L*.65])put(v.x+s*m,v.z+k*m,S.w,v.h0,mine?-s*v.v:0,mine?-k*v.v:0,v,mine?'you':'still')}
   if(typeof Police!=='undefined'){for(const v of Police.cars){const s=Math.sin(v.a),k=Math.cos(v.a);for(const m of[-1.6,0,1.6])put(v.x+s*m,v.z+k*m,1,v.y,s*v.v,k*v.v,v,v.men||v.dead?'still':'police')}for(const o of Police.men)put(o.x,o.z,.4,o.y,0,0,o,'man')}
-  if(typeof Crowd!=='undefined')for(const p of Crowd.a)if(!p.held&&p.up&&(p.mode==='cross'&&p.kerb||p.fear)){const g=p.gv||0;put(p.x,p.z,.45,p.y,0,0,p,'man');if(g>.3)put(p.x+Math.sin(p.a)*g*.9,p.z+Math.cos(p.a)*g*.9,.45,p.y,0,0,p,'man')}
+  if(typeof Crowd!=='undefined')for(const p of Crowd.a)if(!p.held&&p.up&&!p.dare&&(p.mode==='cross'&&p.kerb||p.fear)){const g=p.gv||0;put(p.x,p.z,.45,p.y,0,0,p,'man');if(g>.3)put(p.x+Math.sin(p.a)*g*.9,p.z+Math.cos(p.a)*g*.9,.45,p.y,0,0,p,'man')}
+  for(const h of shut){const n=Math.ceil(h.r*TAU/2);for(let i=0;i<n;i++)put(h.x+Math.cos(i*TAU/n)*h.r,h.z+Math.sin(i*TAU/n)*h.r,.8,h.y,0,0,h,'hold')}
   if(!Rebuild.flight&&!Driver.on&&!Hero.inside())put(P.x,P.z,.4,P.y,P.kx||0,P.kz||0,P,'man');
  }
  /* How far the way is free, in metres from the bumper, and how fast whatever is there moves along it. */
@@ -157,7 +160,7 @@ const Traffic=(()=>{
    if(!ahead(c,c.L+m,O)){c.gv=0;if(!c.next&&c.e)r=m;break}
    const X=O.x,Z=O.z,i=Math.floor(X/8),j=Math.floor(Z/8),fx=X/8-i,fz=Z/8-j;let best=null,bd=1e9;
    for(let u=fx<.35?-1:0;u<=(fx>.65?1:0);u++)for(let v=fz<.35?-1:0;v<=(fz>.65?1:0);v++){const q=grid.get((i+u)*65536+j+v);if(q)for(const o of q){
-    if(o[6]===c||o[6]===c.free||Math.abs(o[3]-c.y)>2.6+m*.09)continue;const x=o[0]-X,z=o[1]-Z,al=x*O.dx+z*O.dz,R=o[2]+wide-(o[7]==='car'?.12:0);if(x*x+z*z>R*R+1||Math.abs(x*O.dz-z*O.dx)>R||al<-1.2)continue;
+    if(o[6]===c||o[6]===c.free||o[7]==='hold'&&inside(o[6],c.x,c.z)||Math.abs(o[3]-c.y)>2.6+m*.09)continue;const x=o[0]-X,z=o[1]-Z,al=x*O.dx+z*O.dz,R=o[2]+wide-(o[7]==='car'?.12:0);if(x*x+z*z>R*R+1||Math.abs(x*O.dz-z*O.dx)>R||al<-1.2)continue;
     // whoever comes the other way on the same street has a side of their own
     if(o[7]==='car'&&!c.swing&&o[6].e&&c.e&&o[6].e.id>>1===c.e.id>>1&&o[6].e.id!==c.e.id)continue;
     if(al<bd){bd=al;best=o}}}
@@ -237,14 +240,14 @@ const Traffic=(()=>{
   const stop=corner(c,dt);let acc=ACC*(1-(c.v/v0)**4);if(c.v>v0)acc=Math.max(acc,-BRK);
   const idm=(gap,vl,s0)=>{const s=s0+Math.max(0,c.v*1.15+c.v*(c.v-vl)/(2*Math.sqrt(ACC*BRK)));acc=Math.min(acc,ACC*(1-(c.v/v0)**4-(s/Math.max(.1,gap))**2))};
   if(!c.clear)idm(c.gap,c.gv,c.by?.[7]==='man'?1.6:2);if(stop<900)idm(stop+1.6,0,1.9);
-  acc=Math.max(-7.5,acc);const was=c.v;c.v=Math.max(0,c.v+acc*dt);if(c.v<.12&&acc<=0)c.v=0;if(!c.clear&&c.gap<.4)c.v=0;
+  acc=Math.max(-7.5,acc);const was=c.v;c.v=Math.max(0,c.v+acc*dt);if(c.v<.12&&acc<=0)c.v=0;if(!c.clear&&c.gap<.4)c.v=0;if(c.rage>0){c.v=Math.min(12,was+13*dt);c.stuck=0}
   c.brake=acc<-.6||c.v<.15?.35:Math.max(0,c.brake-dt);
   // Held up by something that isn't going anywhere: past it, if nobody comes.
   if(c.v<.3&&!c.hold&&!c.clear){
    c.stuck+=dt;const k=c.by?.[7];if(c.e&&!c.swing&&c.stuck>3.5&&(k==='still'||k==='halt'||k==='you'&&c.stuck>9)&&c.p.L-c.s>16){for(const s of c.e.n>1&&c.k?[2.9,-2.9]:[-2.9]){if(scan(c,26,s)>25){c.swing=s;c.run=0;c.gap=9;c.clear=true;c.look=.3;break}}}
    // Two that wait for each other: one squeezes by.
    if(k==='car'&&c.stuck>14&&!c.free&&c.by[6].v<.3&&Math.abs(angle(c.by[6].a-c.a))>.5){c.free=c.by[6];c.stuck=6}
-   if(near&&c.stuck>7&&(c.honk=(c.honk||0)-dt)<0){c.honk=rnd(6,18);if(k!=='car'&&Math.hypot(c.x-P.x,c.z-P.z)<45)Snd.play('honk')}
+   if(near&&c.stuck>7&&(c.honk=(c.honk||0)-dt)<0){c.honk=rnd(6,18);if(k!=='car'&&k!=='hold'&&Math.hypot(c.x-P.x,c.z-P.z)<45)Snd.play('honk')}
   }else if(c.v>1)c.stuck=Math.max(0,c.stuck-dt*4);
   if(c.v>2&&c.free)c.free=(c.ft=(c.ft||0)+dt)>3?(c.ft=0,null):c.free;
   const d=c.v*dt;c.s+=d;if(c.swing&&((c.run+=d)>9||!c.e)&&(!c.e||scan(c,9,0)>8.5)&&(c.run>14||!c.e))c.swing=0;
@@ -273,7 +276,7 @@ const Traffic=(()=>{
   const s=clamp(s0+rnd(-.5,.5)*len,3,e.L-3);if(!(s>=3))return;const k=Math.floor(Math.random()*e.n);at(e.lanes[k],Math.min(s,e.lanes[k].L),O);if(!first&&Math.hypot(O.x-view.x,O.z-view.z)<215&&inView(O.x,O.z,8))return;
   for(const c of a)if(Math.abs(c.x-O.x)<9&&Math.abs(c.z-O.z)<9)return;
   for(const b of Buses.live)if(Math.hypot(b.p.x-O.x,b.p.z-O.z)<16)return;for(const v of Driver.cars)if(Math.hypot(v.x-O.x,v.z-O.z)<9)return;
-  const c=spawn(e,k,s);if(c.y!==c.y)drop(c)
+  const c=spawn(e,k,s);if(c.y!==c.y||shut.some(h=>inside(h,c.x,c.z)))drop(c)
  }
  function drop(c){solid(c,false);const i=a.indexOf(c);if(i>=0)a.splice(i,1)}
  /* ---- drawing: a few meshes for everybody ---- */
@@ -337,5 +340,5 @@ const Traffic=(()=>{
  /* Police cars drive as if the others had made room. */
  function part(f){const l=[];for(const c of a)if(c.box){l.push(c.box,c.box.y1);c.box.y1=-1e8}try{return f()}finally{for(let i=0;i<l.length;i+=2)l[i].y1=l[i+1]}}
  if(on){Walkways.traffic.push(add=>{for(const c of a)if(c.v>.3&&Math.abs(c.x-last.x)<140&&Math.abs(c.z-last.z)<140)add(c.x,c.z,Math.sin(c.a)*c.v,Math.cos(c.a)*c.v)})}
- return {a,update,clear,remove:drop,nearest,take,loosen,part,edge,rule,at,density,HOURS,get want(){return want},get ready(){return ready},get slots(){return slots},get amount(){return amount},set amount(v){amount=v;if(!v)clear();else fill=0}}
+ return {a,shut,update,clear,remove:drop,nearest,take,loosen,part,edge,rule,at,density,HOURS,get want(){return want},get ready(){return ready},get slots(){return slots},get amount(){return amount},set amount(v){amount=v;if(!v)clear();else fill=0}}
 })();
