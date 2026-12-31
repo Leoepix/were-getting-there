@@ -31,7 +31,7 @@ Checks, with the repo served on 8172: `node raw/rig/street-details.cjs 8172 city
 
 ## Not done
 
-- Past the city line there are no records, so nothing stands there.
+- Past the city line only signals and the names at them are drawn ([traffic.md](traffic.md)). There are no records of poles, streetlights or stop signs there.
 - Streets on their own bridge get no poles or signals. That includes Cottman Avenue over Roosevelt Boulevard.
 - Highway lights with no kerb beside them are left out.
 - Bus stops and Indego stations: [buses.md](buses.md). Details that stood in their way were moved. Hydrants: only 954 are mapped in the whole city.

@@ -14,7 +14,7 @@ One list for the whole project: the main game's content, the owner's own changes
 - [x] **Slower XP:** practice targets, police and skill levels no longer race you to the top ([skills.md](docs/skills.md))
 - [x] **Police rework,** merged December 31: witnesses and 911 calls, a search area you can escape, roadblocks, and a helicopter that circles high up ([npcs.md](docs/npcs.md))
 - [x] **Saved game, cash, inventory, food and quest markers** ([ride.md](docs/ride.md))
-- [x] **Car traffic** inside the city line ([traffic.md](docs/traffic.md))
+- [x] **Car traffic** in the city, New Jersey, the Main Line and the suburbs ([traffic.md](docs/traffic.md))
 
 ## Suggested order
 
@@ -403,7 +403,7 @@ These are not in the count of 34, but the city needs them to feel the same.
 - [x] Police, wanted level, helicopters and tank
 - [x] Bystanders with guns, and panic that spreads
 - [x] Crowds that follow the hour
-- [x] Car traffic that turns, queues and makes room for police (inside the city line)
+- [x] Car traffic that turns, queues and makes room for police (everywhere)
 - [ ] 31 railroad crossings with gates, where trains hit whoever stays on the track
 - [ ] Goon types: Cone-Head, Boot Crab, Rogue Pigeon, Road Rager, Delay Phantom, Ticket Bandit, Out-of-Town Fan, Repo Man, Red Light Camera, Riot Plate and the Tow Crew (Delay Phantom and the Tow Crew are still missing; the others come in ambushes and fights)
 
