@@ -112,7 +112,7 @@ const Knife = {
   /* Every five minutes on the street the dice are thrown: three times in ten it happens, at some moment in the next five. */
   update(dt, P) {
     if (this.L.length) { for (const e of [...this.L]) this.tend(e); return; }
-    if (typeof Net !== 'undefined' && Net.id || Under() || Miss.on || Combat.on || Posse.cars.length || typeof Takeovers !== 'undefined' && Takeovers.active) return;
+    if (Net.guest || Under() || Miss.on || Combat.on || Posse.cars.length || typeof Takeovers !== 'undefined' && Takeovers.active) return;
     if (this.t <= 0) { this.t = this.EVERY; this.at = Math.random() < this.CHANCE ? this.t * Math.random() : null; }
     this.t -= dt; if (this.at !== null && this.t <= this.at && this.start(P)) this.at = null;
   },
@@ -241,12 +241,15 @@ const Knife = {
   /* the knife follows the hand; the event is over once whoever holds it is gone */
   tend(e = this.e) {
     const p = e.a;
-    if (typeof Net !== 'undefined' && Net.id || !p.r || p.spawnId !== e.id) { this.clear(e); return; }
+    if (Net.guest || !p.r || p.spawnId !== e.id) { this.clear(e); return; }
     if (e.phase === 'held' || p.rag) { e.m.visible = false; return; }
+    this.hold(e.m, p, e.face, e.face ? this.reach(e) : 0);
+  },
+  hold(m, p, face, u) {
     /* the same joints as in kit.js: shoulder, elbow, and .31 on to the palm */
-    const u = e.face ? this.reach(e) : 0, s = Math.sin(p.a), c = Math.cos(p.a), k = p.sc || 1, A = .2 + .8 * u, B = A + 1.35 - 1.05 * u, h = JOINT.sh - JOINT.el, l = !e.face && running(gait(p.gv || 0)) ? LEAN : 0,
+    const s = Math.sin(p.a), c = Math.cos(p.a), k = p.sc || 1, A = .2 + .8 * u, B = A + 1.35 - 1.05 * u, h = JOINT.sh - JOINT.el, l = !face && running(gait(p.gv || 0)) ? LEAN : 0,
       f0 = h * Math.sin(A) + .31 * Math.sin(B), y0 = JOINT.sh - JOINT.hip - h * Math.cos(A) - .31 * Math.cos(B), f = (y0 * Math.sin(l) + f0 * Math.cos(l)) * k, r = -.2 * k;
-    e.m.visible = p.f > .3; e.m.position.set(p.x + s * f + c * r, p.y + .04 + (JOINT.hip + y0 * Math.cos(l) - f0 * Math.sin(l)) * k, p.z + c * f - s * r); e.m.rotation.set(-.1, p.a, 0, 'YXZ');
+    m.visible = p.f > .3; m.position.set(p.x + s * f + c * r, p.y + .04 + (JOINT.hip + y0 * Math.cos(l) - f0 * Math.sin(l)) * k, p.z + c * f - s * r); m.rotation.set(-.1, p.a, 0, 'YXZ');
   },
   clear(e) { if (!e) { for (const q of [...this.L]) this.clear(q); return; } this.release(e); this.L = this.L.filter(q => q !== e); const p = e.a; if (p.spawnId === e.id && p.act) { p.act = null; p.armed = null; p.run = 0; if (p.r) p.out = 1; } disposeTree(e.m); },
   /* you got to them */
@@ -268,7 +271,7 @@ const Knife = {
   const sky = DevUI.sky; DevUI.sky = function () {
     const base = sky.call(this); if (!Dev.on) return base;
     return base + this.h('Trouble on the street') + this.seg([...[['Somebody pulls a knife', () => 1], ['Knife spree (1 to 100)', () => Knife.spree()], ['High knife spree (50 to 100)', () => Knife.spree(50), 1]].map(([t, n, high]) => this.b(t, () => {
-      if (Net.id) { UI.toast('Solo play only', 'Leave the room first.', 2); return; } const k = n();
+      if (RoomWorld.elsewhere()) return; const k = n();
       if (Knife.force(Game.P, k, high)) UI.toast(t.split(' (')[0], (k > 1 ? `${k} people. ` : '') + (Knife.L.length > 1 ? `${Knife.L.length} at once.` : 'Press again for another.'), 2); else UI.toast('Nobody close enough', 'Try a busier street.', 2);
     })), this.b('Stop all attacks', () => { Knife.clear(); Posse.wipe(); }), this.b(Dare.CHANCE < 1 ? 'Everybody walks on green' : 'Only one in a hundred', () => { Dare.CHANCE = Dare.CHANCE < 1 ? 1 : .01; })]);
   };

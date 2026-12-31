@@ -25,7 +25,7 @@ const RoomCrowd = {
     const a = [];
     for (const p of Peds.a) {
       if (!p.r || p.rag || p.k >= 12 || !RoomPlay.near(p.x,p.y,p.z,120)) continue;
-      const r = [this.slot(p),p.spawnId,p.x,p.y,p.z,p.a%TAU,p.sc,p.trip?.sit&&p.trip.waiting?5:gait(p.gv||0),
+      const r = [this.slot(p),p.spawnId,p.x,p.y,p.z,p.a%TAU,p.sc,(c=>c<0?5:c)(strideOf(p)),
         p.ph%TAU,clamp(p.f),p.hp ?? 60];
       if (r.every(Number.isFinite)) a.push(r.map(v=>Math.round(v*100)/100));
     }
@@ -37,7 +37,7 @@ const RoomCrowd = {
     if (m.t === 'crowdHit') {
       if (!this.followers) return;
       const p = Peds.a.find(o=>o.k < 12 && this.slot(o)===m.slot && o.spawnId===m.serial);
-      if (p?.r && !p.rag) Folk.hurt(p,m.power,V3(...m.d),m.force,this.parts[m.part],m.down,true);
+      if (p?.r && !p.rag) RoomWorld.struck(m,p,V3(...m.d),this.parts[m.part]);
       return;
     }
     if (m.id !== this.leader || !this.roster.size) return;
@@ -101,7 +101,7 @@ const RoomCrowd = {
       p.remote = null; hidePed(p);
       Folk.body(Peds.w[p.v],'p'+p.v,a[2],a[3],a[4],a[5],d,f,{up:f*.3,cut:Impact.cut(part,dmg,d,a[5])});
     }
-    Law.crime(Heat.n<3?1:0,'Witnesses called it in');
+    if (!RoomWorld.armed(p)) Law.crime(Heat.n<3?1:0,'Witnesses called it in');
   };
   Folk.fall = function(p,d,f,dead,cut,remote) {
     const c = RoomCrowd;

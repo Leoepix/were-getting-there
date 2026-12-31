@@ -22,7 +22,7 @@ const DisasterUI = (() => {
         <em>${d.hint}</em></button>`;
     }).join('');
     UI.card(`<div id="disaster-panel">
-      <header><div><small>PHILADELPHIA · SOLO</small><h2>Natural disasters</h2></div>
+      <header><div><small>PHILADELPHIA</small><h2>Natural disasters</h2></div>
       <b>${count} / 6 survived</b></header>
       <div class="disaster-action">
         <div aria-live="polite"><strong id="disaster-choice"></strong><small id="disaster-help"></small></div>

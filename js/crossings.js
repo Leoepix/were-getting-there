@@ -70,7 +70,7 @@ const Gates = {
     for (const T of [G.T, G.opp, G.leaving, ...G.svc.map(q => q.T), ...Plus.amb.map(q => q.T)]) if (T && T.line && !T.line.street && T.cars && T.s !== undefined) a.push(T);
     return a;
   },
-  clock: () => typeof Net !== 'undefined' && Net.id ? Date.now() / 1000 : U.time.value, // in a room everybody sees the same train
+  clock: () => typeof Net !== 'undefined' && Net.time ? Net.time() : U.time.value, // in a room everybody sees the same train
   phase(l, dir) { let h = dir > 0 ? 7 : 61; for (const c of l.id) h = (h * 31 + c.charCodeAt(0)) % 997; return h / 997 * this.EVERY; },
   /* where the trains of a line are at time t */
   timetable(l, dir, t) {

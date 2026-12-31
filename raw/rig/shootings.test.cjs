@@ -12,7 +12,7 @@ function setup(){
 test('three in a hundred five-minute windows',()=>{
   const run=setup();run('let n=0;Shooting.start=()=>{n++;return true};for(let w=0;w<1000;w++){dice.push((w%100)/100+.001);if(w%100<3)dice.push(.4);for(let t=0;t<300;t++)Shooting.update(1,{})}');
   assert.equal(run('n'),30);
-  run("n=0");for(const [a,b] of [['Miss.on=1','Miss.on=0'],['Knife.L.push(1)','Knife.L.pop()'],['Posse.cars.push(1)','Posse.cars.pop()'],['Net.id=1','Net.id=0']]){run(a+';for(let t=0;t<900;t++){dice.length=0;dice.push(0);Shooting.update(1,{})}');assert.equal(run('n'),0,a);run(b);}
+  run("n=0");for(const [a,b] of [['Miss.on=1','Miss.on=0'],['Knife.L.push(1)','Knife.L.pop()'],['Posse.cars.push(1)','Posse.cars.pop()'],['Net.guest=true','Net.guest=false']]){run(a+';for(let t=0;t<900;t++){dice.length=0;dice.push(0);Shooting.update(1,{})}');assert.equal(run('n'),0,a);run(b);}
 });
 test('one, or two to four',()=>{
   const run=setup();run('let one=0,lo=99,hi=0;for(let i=0;i<100;i++)for(let k=0;k<100;k++){dice.length=0;dice.push(i/100,k/100);const n=Shooting.plan();if(n===1)one++;else{lo=Math.min(lo,n);hi=Math.max(hi,n)}}');

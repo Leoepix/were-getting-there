@@ -1,7 +1,7 @@
 /* live-wreck.js: explosions bring down buildings of the 1:1 city, as they do on the original map.
    A building's triangles are taken out of the meshes of its tile, its walls stop being solid and rubble takes its place. It is also left out of the
    tile's data, so it stays down when the tile loads again. "Repair the city" or a reload brings it back.
-   What the game needs stays up and only chips: houses with a place of the game in them, public buildings, landmarks, tall towers. Solo play only. */
+   What the game needs stays up and only chips: houses with a place of the game in them, public buildings, landmarks, tall towers. In a room everybody sees the same ones fall. */
 'use strict';
 const LiveWreck = {
   TALL: 45, WIDE: 2500, down: new Map(), hp: new Map(),
@@ -22,10 +22,16 @@ const LiveWreck = {
     const near = q => q && Math.abs(q.x - B.x) < r && Math.abs(q.z - B.z) < r && (this.inside(R, q.x, q.z) || this.off(R, q.x, q.z) < 2.5);
     const ok = h <= this.TALL && B.area <= this.WIDE && !this.keep.test(u[0] || '') && !LIVE_SPOTS.host?.[fid] && !(typeof OuterLandmarks !== 'undefined' && OuterLandmarks.lift(fid)) && !PLACES.some(near) && !Object.values(INN).some(d => near(d.pos)); this.safe.set(fid, ok); return ok;
   },
+  /* In a room damage adds up on the server, under the middle of the building (room-streets.js). Undefined: not here yet, true: just fell. */
+  shared(x, z, amount) {
+    for (const T of Rebuild.tiles.values()) { if (Math.abs((T.i + .5) * 128 - x) > 400 || Math.abs((T.j + .5) * 128 - z) > 400) continue; const D = Survey.data.tiles[tkey(T.i, T.j)]; for (const b of D?.b || []) { const p = b[1][0][0]; if (Math.abs(p[0] - x) > 80 || Math.abs(p[1] - z) > 80) continue; const B = this.box(b[1][0]); if (Math.abs(B.x - x) > .02 || Math.abs(B.z - z) > .02) continue; if (amount < this.full(b, B)) return false; this.fall(T, D, b, B); return true; } }
+  },
+  full: (b, B) => Math.min(5000, 130 + B.area * b[0] * .42),
   hurt(o, dmg, p) {
     const q = this.find(o); if (!q || !this.may(q.b)) return false; const { T, D, b } = q, B = this.box(b[1][0]);
     /* one blast touches several walls of the same house: only the hardest hit counts */
-    const e = this.hp.get(o.fid) || { hp: Math.min(5000, 130 + B.area * b[0] * .42), t: -1, m: 0 }, same = e.t === U.time.value && e.x === p.x && e.z === p.z, m = same ? Math.max(e.m, dmg) : dmg; e.hp -= m - (same ? e.m : 0); Object.assign(e, { t: U.time.value, x: p.x, z: p.z, m }); this.hp.set(o.fid, e);
+    const e = this.hp.get(o.fid) || { hp: this.full(b, B), t: -1, m: 0 }, same = e.t === U.time.value && e.x === p.x && e.z === p.z, m = same ? Math.max(e.m, dmg) : dmg, more = m - (same ? e.m : 0); e.hp -= more; Object.assign(e, { t: U.time.value, x: p.x, z: p.z, m }); this.hp.set(o.fid, e);
+    if (RoomPlay.street()) { if (more > 0) RoomDistrict.record('home', B.x, B.z, more); return false; }
     if (e.hp > 0) return false; this.fall(T, D, b, B); return true;
   },
   fall(T, D, b, B) {
@@ -57,9 +63,9 @@ const LiveWreck = {
   fix() { for (const q of this.lost) q.gone = 0; if (this.lost.length) StreetDetails.refresh(); this.lost = []; for (const [k, L] of this.down) { const D = Survey.data.tiles[k], T = Rebuild.tiles.get(k); if (D) { D.b.push(...L); D.lots9 = null; } if (T) Rebuild.remake(T); } const n = this.down.size; this.down.clear(); this.hp.clear(); if (n) Rebuild.fill({ x: Game.P.x, y: Game.P.y, z: Game.P.z }); }
 };
 {
-  const mine = o => typeof Live !== 'undefined' && Live.on && o.fid !== undefined && o.tag === 'tower' && !o.gone && !Net.id;
+  const mine = o => typeof Live !== 'undefined' && Live.on && o.fid !== undefined && o.tag === 'tower' && !o.gone;
   const h = Wreck.hurt; Wreck.hurt = function (o, dmg, p, push) { if (typeof Live !== 'undefined' && Live.on && o.tag === 'prop' && !o.sand && !LiveWreck.LOOSE.has(o.item?.[0]) && StreetDetails.owns(o)) { FX8.emit(4, p, { k: 1, c: '#b5ada0', sp: 1.6, life: .9, s: .3, g: 1 }); return; } if (mine(o) && LiveWreck.hurt(o, dmg, p)) return; return h.call(this, o, dmg, p, push); };
   const t = Wreck.top; Wreck.top = function (o) { return o.fid !== undefined && o.y1 < 1e8 ? o.y1 - terr(o.x, o.z) : t.call(this, o); };
   const d = Wreck.down; Wreck.down = function (o, ...a) { d.call(this, o, ...a); if (o.item && !o.item.gone) { o.item.gone = 1; LiveWreck.lost.push(o.item); StreetDetails.refresh(); } };
-  const f = Wreck.fix; Wreck.fix = function () { const r = f.call(this); if (LiveWreck.down.size || LiveWreck.lost.length) LiveWreck.fix(); return r; };
+  const f = RoomDistrict.repair; RoomDistrict.repair = function () { const r = f.call(this); if (LiveWreck.down.size || LiveWreck.lost.length || LiveWreck.hp.size) LiveWreck.fix(); return r; };
 }

@@ -1,12 +1,11 @@
 /* force.js: police cars as real vehicles. They run people over, collide with traffic (and traffic with them), and a crew that is stuck in a jam gets out and walks.
-   Both kinds of police use Heat.roll: the ones after you (Heat) and the ones after somebody else (Posse). Solo play only. Run node --test raw/rig/force.test.cjs. */
+   Both kinds of police use Heat.roll: the ones after you (Heat) and the ones after somebody else (Posse). The same in a room. Run node --test raw/rig/force.test.cjs. */
 'use strict';
 const Force = {
   BLIND: .1, /* drivers who don't notice a police car standing in the road */ PATIENCE: [10, 30], EXTRA: 20, MOST: 12, hot: 0,
-  solo: () => !(typeof Net !== 'undefined' && Net.id),
   cars: () => [...Heat.cops, ...Posse.cars],
   /* how many cars come after you: one per star, and from four stars one more every EXTRA seconds */
-  units(n, dt) { this.hot = n >= 4 ? this.hot + dt : 0; return n < 4 || !this.solo() ? Math.min(4, n) : Math.min(this.MOST, n + Math.floor(this.hot / this.EXTRA)); },
+  units(n, dt) { this.hot = n >= 4 ? this.hot + dt : 0; return n < 4 ? Math.min(4, n) : Math.min(this.MOST, n + Math.floor(this.hot / this.EXTRA)); },
   /* the player's doing or not: nothing that happens in f counts as a crime, and what blows up because of it doesn't either */
   quietly(f) {
     const m = Gates.mute; Gates.mute = 1; try { return f(); } finally {
@@ -19,6 +18,7 @@ const Force = {
   run(c, v = Math.abs(c.v), hw, hl) {
     if (v < 3.2) return; const g = Math.sign(c.v) || 1, D = V3(Math.sin(c.a) * g, .28, Math.cos(c.a) * g);
     for (const p of Peds.a) if (p.r && !p.rag && !p.remote && this.under(c, p, hw, hl)) { if (Math.hypot(p.x - EYE.p.x, p.z - EYE.p.z) < 60) Snd.play('hit'); Impact.hit(p.x, p.y, p.z, 'chest', v * 7, D); /* whoever they are after only goes down: they want them alive */ Folk.fall(p, D, clamp(v, 3, 13), v > 7 && !Knife.of(p) ? 1 : 0, undefined, true); c.v *= .9; }
+    if (typeof RoomWorld !== 'undefined') for (const q of RoomWorld.others()) if (!q.k && !((q.ran || 0) > U.time.value) && this.under(c, q, hw, hl)) { q.ran = U.time.value + .8; RoomWorld.harm(q, clamp((v - 2) * 4.5, 6, 60), 3, D.x * v * .9, D.z * v * .9); Snd.play('hit'); }
     const P = Game.P; if (Game.mode === 'street' && !Under() && !Game.veh && !(Game.inv > 0) && this.under(c, P, hw, hl)) { Game.killed = 'A police car ran you over'; Game.hurt(clamp((v - 2) * 4.5, 6, 60), 1); if (!Sand.dead) Game.killed = ''; Game.inv = Math.max(Game.inv, .7); P.kx += D.x * v * .9; P.kz += D.z * v * .9; P.vy = Math.max(P.vy || 0, Math.min(5, v * .4)); P.y += .05; Snd.play('hit'); Game.shake(.5); }
   },
   /* A police car c against a car of the traffic, o. It is pushed back out, both lose speed, and a hard one does damage. */
@@ -32,11 +32,11 @@ const Force = {
     c.v *= v > 5 ? .3 : .6; if ((c.bt || 0) > 0 && v < 6) return; c.bt = 1.2; const x = (c.x + o.x) / 2, z = (c.z + o.z) / 2;
     if (d < 70) { Snd.play(v > 5 ? 'hit' : 'honk'); FX8.emit(clamp(v * 1.5, 4, 18) | 0, V3(x, (o.y || 0) + .7, z), { c: '#ffd27a', sp: 3, life: .4, s: .04, g: 9 }); }
     if (v < 5) return; if (d < 12) Game.shake(.25); if (o.r) o.rest = Math.max(o.rest || 0, clamp(v * .25, 1, 4)); if (c.r) c.rest = Math.max(c.rest || 0, 2.5);
-    for (const q of [c, o]) { q.hp = (q.hp === undefined ? 100 : q.hp) - (v - 4) * (q.m ? 2 : 4); if (q.hp <= 0 && !q.fuse) { q.fuse = rnd(1.5, 3); if (q.m) q.remoteFuse = 1; else Gates.pushed.push({ x: q.x, z: q.z, vx: 0, vz: 0, t: U.time.value + 4 }); } }
+    for (const q of [c, o]) { if (q.remoteTraffic) { if (v > 6) RoomTraffic.action(q, 0, (v - 4) * 4); continue; } q.hp = (q.hp === undefined ? 100 : q.hp) - (v - 4) * (q.m ? 2 : 4); if (q.hp <= 0 && !q.fuse) { q.fuse = rnd(1.5, 3); if (q.m) q.remoteFuse = 1; else Gates.pushed.push({ x: q.x, z: q.z, vx: 0, vz: 0, t: U.time.value + 4 }); } }
   },
   /* what a driver does about a police car standing in the road ahead. One in ten doesn't look. */
   brake(c, go, a) {
-    if (!this.solo() || (c.blind ??= Math.random() < this.BLIND)) return go; const s = Math.sin(a), k = Math.cos(a);
+    if ((c.blind ??= Math.random() < this.BLIND)) return go; const s = Math.sin(a), k = Math.cos(a);
     for (const o of this.cars()) { const x = o.x - c.x, z = o.z - c.z; if (Math.abs(x) > 24 || Math.abs(z) > 24 || Math.abs((c.y || 0) - o.y) > 2 || Math.abs(o.v) > 3) continue; const u = x * s + z * k; if (u > 0 && Math.abs(x * k - z * s) < 2) go = Math.min(go, RightOfWay.brake(u - 4.8 - (c.L6 || 0))); }
     return go;
   },
@@ -59,7 +59,7 @@ const Force = {
 };
 {
   const roll = Heat.roll; Heat.roll = function (c, tx, tz, go, dt, d, list) {
-    if (!roll.call(this, c, tx, tz, go, dt, d, list)) return false; if (!Force.solo() || Under()) return true;
+    if (!roll.call(this, c, tx, tz, go, dt, d, list)) return false; if (Under()) return true;
     if (!c.men && !c.dead) { if (Math.abs(c.v) > .2) for (const o of Cars.a) if (o.r && o.f > .5 && Math.abs(o.x - c.x) < 5.5 && Math.abs(o.z - c.z) < 5.5 && Math.abs((o.y || 0) - c.y) < 2) Force.crash(c, o, d); Force.run(c); }
     const far = list === Heat.cops ? Dispatch.distance(c, Dispatch.last) : 0; if (Force.jam(c, go, dt, far) || far && Force.stranded(c, go, dt, far)) Force.walk(c); return true;
   };

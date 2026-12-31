@@ -2,7 +2,7 @@
    Nobody counts gun owners by street or neighborhood: Pennsylvania law bars a registry (18 Pa.C.S. 6111.4). What is known is how many adults own one by kind of place:
    20% in cities, 30% in suburbs, 47% in the country (Pew Research Center, June 2023, see SOURCES.md). The zones of the map are sorted into those kinds; EDGE, the parts of the
    city with yards and driveways, is half way between the first two and is our own guess. CARRY is a game rule: where p percent own one, each owner has half of p percent to have it on them.
-   So 3 in 100 owners means 1.5% each; 20 in 100 means 10% each, 2 people in 100. Solo play only. Run node --test raw/rig/owners.test.cjs. */
+   So 3 in 100 owners means 1.5% each; 20 in 100 means 10% each, 2 people in 100. In a room they aim at whoever attacked (room-world.js). Run node --test raw/rig/owners.test.cjs. */
 'use strict';
 const Owners = {
   CITY: .20, EDGE: .25, SUB: .30, RURAL: .47, CARRY: .5, SEE: 18, HEAR: 30, REACH: 34, MAG: 7, ALL: 0, L: [], down: [],
@@ -22,13 +22,13 @@ const Owners = {
   able: p => p.r && !p.rag && !p.out && !p.act && !p.remote && !p.trip?.T && p.f > .5,
   /* you attacked somebody: whoever has a gun and saw or heard it draws */
   look(gun) {
-    if (Net.id || Under() || !outside() || this.quiet()) return; const P = Game.P, r = gun ? this.HEAR : this.SEE;
+    if (Net.guest || Under() || !outside() || this.quiet()) return; const P = Game.P, r = gun ? this.HEAR : this.SEE;
     for (const p of Peds.a) if (this.able(p) && Math.hypot(p.x - P.x, p.z - P.z) < r && Math.abs(p.y - P.y) < 6 && this.has(p) && Heat.see(p.x, p.z, P.x, P.z)) this.draw(p);
   },
   /* Somebody starts shooting at people. Whoever has a gun on them and is near enough shoots at that one, not at you, and the police leave them be.
      The chance is the same as above (carry), and every further shooter there has been adds as much again. */
   stand(foe) {
-    if (Net.id || Combat.on) return; const q = foe.a; this.heard = Math.min(8, (U.time.value - (this.lastFoe ?? -999) < 240 ? this.heard || 0 : 0) + 1); this.lastFoe = U.time.value;
+    if (Net.guest || Combat.on) return; const q = foe.a; this.heard = Math.min(8, (U.time.value - (this.lastFoe ?? -999) < 240 ? this.heard || 0 : 0) + 1); this.lastFoe = U.time.value;
     for (const p of Peds.a) if (p !== q && this.able(p) && !this.of(p) && Math.hypot(p.x - q.x, p.z - q.z) < this.HEAR && Math.abs(p.y - q.y) < 6 && (this.ALL ? Math.random() < .5 : this.has(p) || Math.random() < this.carry(hoodAt(p.x, p.z).n) * this.rate(hoodAt(p.x, p.z).n) * (this.heard - 1)) && Heat.see(p.x, p.z, q.x, q.z)) this.draw(p, foe);
   },
   live: e => Knife.L.includes(e) && !e.over && e.phase !== 'held' && !e.a.rag && !!e.a.r,
@@ -61,7 +61,7 @@ const Owners = {
   end(e, still) { this.L = this.L.filter(q => q !== e); disposeTree(e.m); const p = e.p; if (p.spawnId !== e.id || !p.r) return; p.act = null; p.armed = null; p.stay = 0; if (still || p.rag) return; if (e.foe) { p.st = 0; p.ck = 0; return; } p.gun = false; Panic.scare(p, Panic.me || { me: 1, gun: 0, t: 0 }); },
   clear() { for (const e of [...this.L]) this.end(e, true); this.down = []; },
   tick(dt) {
-    if (Net.id) { this.clear(); return; }
+    if (Net.guest) { this.clear(); return; }
     for (const e of [...this.L]) { if (!e.p.r || e.p.spawnId !== e.id || e.p.rag) { this.end(e, true); continue; } this.pose(e); }
     /* knocked over by you, and back on their feet */
     this.down = this.down.filter(o => { const p = o.p; if ((o.t += dt) > 12 || !p.r || p.spawnId !== o.id) return false; if (p.rag) return true; if (this.able(p) && !this.quiet() && Math.hypot(p.x - Game.P.x, p.z - Game.P.z) < this.HEAR) this.draw(p); return false; });
@@ -78,7 +78,7 @@ const Owners = {
   /* before the rest of them run (panic.js) */
   const raise = Panic.raise; Panic.raise = function (gun) { Owners.look(gun); return raise.call(this, gun); };
   const hurt = Folk.hurt; Folk.hurt = function (p, dmg, d, f, part, down, remote) {
-    const e = Owners.of(p), mine = !remote && !Net.id && p.r && !p.rag && !Knife.of(p), id = p.spawnId, x = p.x, z = p.z; if (mine) Owners.has(p);
+    const e = Owners.of(p), mine = !remote && !p.remote && p.r && !p.rag && !Knife.of(p), id = p.spawnId, x = p.x, z = p.z; if (mine) Owners.has(p);
     const r = hurt.apply(this, arguments); if (!mine) return r;
     if (e?.foe && p.r) e.foe = null; // attack them and they turn on you
     if (!p.r) { if (e) { Owners.end(e, true); Arms.drop(p.dx ?? x, p.dz ?? z, Game.save.items.pistol ? 'ammo' : 'pistol'); } }

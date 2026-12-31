@@ -29,5 +29,5 @@ test('after a minute it is gone, and so is somebody who left the street',()=>{
 });
 test('nobody bothers you in a car, on a mission, with the police about or without cash',()=>{
   const run=setup();assert(!run('Thief.quiet()'));
-  for(const [a,b] of [['Game.veh={}','Game.veh=null'],['Miss.on=1','Miss.on=0'],['Heat.n=1','Heat.n=0'],['Game.save.cash=5','Game.save.cash=200'],['Knife.L.push(1)','Knife.L.pop()'],['Net.id=1','Net.id=0']]){run(a);assert(run('Thief.quiet()'),a);run(b);}
+  for(const [a,b] of [['Game.veh={}','Game.veh=null'],['Miss.on=1','Miss.on=0'],['Heat.n=1','Heat.n=0'],['Game.save.cash=5','Game.save.cash=200'],['Knife.L.push(1)','Knife.L.pop()'],['Net.guest=true','Net.guest=false']]){run(a);assert(run('Thief.quiet()'),a);run(b);}
 });

@@ -1,5 +1,5 @@
 /* takeovers.js — fictional timed stunt gatherings on the simulated city grid.
-   Solo v1: one local scene at a time; does not mutate shared traffic or props. */
+   One scene at a time. In a room everybody near sees the same one (room-world.js), and everybody's score is their own. */
 'use strict';
 const Takeovers = (() => {
   const TA=2*Math.PI, limit=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -9,7 +9,7 @@ const Takeovers = (() => {
   const stats=()=>{const s=Game.save;if(!s.takeover)s.takeover={best:0,eventBest:0,entered:0,wins:0};return s.takeover;};
   SAVE0_EXTRA.takeover={best:0,eventBest:0,entered:0,wins:0};
   if(!Game.save.takeover)Game.save.takeover={...SAVE0_EXTRA.takeover};
-  let timer=75,event=null,combo=null,hud=null,lastVenue=null,clock=0,skids=null,skidIndex=0,skidPrev=null,skidCar=null,devMessage='';
+  let timer=75,event=null,combo=null,hud=null,lastVenue=null,clock=0,skids=null,skidIndex=0,skidPrev=null,skidCar=null,devMessage='',ended=null;
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
   const roadOK=r=>r&&!r.gone&&!r.ramp&&!r.bfb&&!r.xt&&r.c>=1&&r.c<=4&&r.w>=4.5&&r.len>12;
   function candidates(P,roads=ROADS,nearest=roadAt,random=Math.random,closest=false){
@@ -115,7 +115,8 @@ const Takeovers = (() => {
     try{
       e.crowd=makeSpectators(e,v.people);e.cars=[];
       const ids=styles.filter(id=>MOTORS[id]&&CGEO[MOTORS[id].k]);if(!ids.length)throw Error('No stunt vehicles');
-      for(let i=0;i<2;i++){const id=ids[Math.floor(Math.random()*ids.length)],d=MOTORS[id];
+      e.ids||=[0,1].map(()=>Math.floor(Math.random()*ids.length));
+      for(let i=0;i<2;i++){const id=ids[e.ids[i]%ids.length],d=MOTORS[id];
         const m=RealFleet.D[id]?RealFleet.driving(id,d.cols[i%d.cols.length]):motorMesh(id,d.cols[i%d.cols.length]);const bay=v.bays[i];m.visible=true;m.position.set(bay.x,groundY(bay.x,bay.z,e.y)+.055,bay.z);m.rotation.y=bay.a-Math.PI/2;
         const c={id,m,bay,vehicle:d.k};e.root.add(m);e.cars.push(c);
         if(typeof Contact!=='undefined')Contact.runners.add(c);}
@@ -190,7 +191,7 @@ const Takeovers = (() => {
     if(!hud){hud=document.createElement('div');hud.id='takeover-hud';hud.style.cssText='position:fixed;left:50%;top:17%;transform:translateX(-50%);z-index:8;pointer-events:none;background:#15191fe8;color:#f7e8d4;border:1px solid #c58b48;border-radius:8px;padding:7px 16px;font:600 15px Barlow,sans-serif;text-align:center;white-space:pre-line;box-shadow:0 2px 15px #0007';document.body.appendChild(hud);}
     hud.textContent=text;hud.style.display=text?'':'none';
   }
-  const busy=()=>!!(UI.open||UI.fading||Miss.on||Combat.on||Jobs.j||Home.in||typeof Under==='function'&&Under()||typeof Net!=='undefined'&&Net.id);
+  const busy=()=>!!(UI.open||UI.fading||Miss.on||Combat.on||Jobs.j||Home.in||typeof Under==='function'&&Under());
   const devOn=()=>typeof Dev!=='undefined'&&!!Dev.on;
   function devStatus(){
     if(!devOn())return '';
@@ -199,7 +200,7 @@ const Takeovers = (() => {
   function start(force=false){
     if(force&&!devOn())return false;
     if(event){if(force)devMessage='End the current takeover first.';return false;}
-    if(Game.mode!=='street'||busy()){if(force)devMessage='Takeovers require free-roam outdoor solo play.';return false;}
+    if(Game.mode!=='street'||busy()){if(force)devMessage='Takeovers require free-roam outdoor play.';return false;}
     const P=Game.P,list=candidates(P,ROADS,roadAt,Math.random,force);
     let chosen;
     if(force){
@@ -220,9 +221,16 @@ const Takeovers = (() => {
     UI.toast('Takeover gathering',chosen.label+' · open your map for the stunt circle.',5);
     return true;
   }
+  // Somebody else's in the room: the same crossing, cars and clock here. Everybody keeps their own score.
+  function join([x,z,radius,left,live,fled,a,b]){
+    if(event){if(event.guest&&dist(event,{x,z})<1){if(Math.abs(event.left-left)>2)event.left=left;if(fled&&!event.fled&&event.crowd)BusForce.scatter(event);}return;}
+    if(fled||left<4||ended&&dist(ended,{x,z})<1||Game.mode!=='street'||busy()||dist(Game.P,{x,z})>600)return;
+    event={x,z,radius,left,live,ids:[a,b],guest:1,label:hoodAt(x,z).n||'Philadelphia',intersection:'crossing',root:null,active:false,score:newCombo(),total:0,joined:false};
+    UI.toast('Takeover gathering',event.label+' · open your map for the stunt circle.',5);
+  }
   function stop(reason='ended',reward=true){
     const e=event;if(!e)return;
-    event=null;if(typeof Contact!=='undefined')for(const c of e.cars||[])Contact.runners.delete(c);if(e.active&&Game.mode==='street'&&typeof BusForce!=='undefined')BusForce.disperse(e);if(e.root)disposeTree(e.root);
+    event=null;if(e.guest)ended=e;if(typeof Contact!=='undefined')for(const c of e.cars||[])Contact.runners.delete(c);if(e.active&&Game.mode==='street'&&typeof BusForce!=='undefined')BusForce.disperse(e);if(e.root)disposeTree(e.root);
     devMessage='';timer=interval();hudText('');
     if(e.joined&&reward){const S=stats(),points=Math.floor(e.total);S.eventBest=Math.max(S.eventBest||0,points);
       const pay=Math.min(300,Math.floor(points/15));
@@ -266,21 +274,21 @@ const Takeovers = (() => {
     const P=Game.P;
     if(busy()){if(event&&!UI.open&&!UI.fading)stop('ended',false);hudText('');return;}
     driftTick(dt);
-    if(!event){if((timer-=dt)<=0)start();return;}
+    if(!event){if((timer-=dt)<=0&&!Net.guest)start();return;}
     const e=event,d=dist(P,e);e.left-=dt;
     if(e.left<0||d>600){stop();return;}
     if(!e.active&&d<95){if(!build(e)){stop('moved',false);timer=12;UI.toast('Takeover moved','Another gathering will appear shortly.',2);return;}}
     if(!e.active)return;
     e.root.visible=d<150;e.live+=dt;
     if(d<150){drawCrowd(e,dt,P);stunt(e,dt,P);}
-    if(typeof BusForce!=='undefined')BusForce.takeover(e,dt);
+    if(typeof BusForce!=='undefined'&&!e.guest)BusForce.takeover(e,dt);
     const v=Game.veh,inside=d<e.radius+1.8&&v?.type==='car'&&v.rd&&!v.K?.offroad;
     if(inside){if(!e.joined){e.joined=true;stats().entered=(stats().entered||0)+1;UI.toast('Your turn','Show controlled drifts or donuts in the circle.',3);}
       e.total+=score(e.score,v.rd,dt,v.t>.1);
     }else{e.score.quiet+=dt;if(e.score.quiet>1.1)e.score.streak=0;}
     if(d<42)hudText('TAKEOVER   '+Math.ceil(e.left)+'s\n'+Math.floor(e.total)+' pts  ×'+(1+Math.min(3,e.score.streak/4)).toFixed(1)+(e.fled?' · EVERYBODY RUN!':inside?' · YOUR TURN':' · '+e.crowd.reduce((n,c)=>n+c.people.length,0)+' spectators'));
   }
-  return {start,stop,update,trafficLimit,score,newCombo,candidates,venueReady,devStatus,hideHUD:()=>{skidPrev=null;hudText('');},get active(){return event;},get timer(){return timer;}};
+  return {start,join,stop,update,trafficLimit,score,newCombo,candidates,venueReady,devStatus,hideHUD:()=>{skidPrev=null;hudText('');},get active(){return event;},get timer(){return timer;}};
 })();
 {
   const street=Game.street;Game.street=function(dt){street.call(this,dt);if(this.mode==='street')Takeovers.update(dt);};

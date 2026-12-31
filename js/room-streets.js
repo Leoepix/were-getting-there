@@ -36,6 +36,14 @@ const RoomDistrict = {
     let budget = 10;
     for (const [key,[kind,u,v,amount]] of this.rows) {
       const x = u/100, z = v/100;
+      if (kind === 'home') { // a building of the 1:1 city (live-wreck.js)
+        if (Math.abs(x-p.x)>320 || Math.abs(z-p.z)>320 || typeof LiveWreck === 'undefined') continue;
+        const done = LiveWreck.shared(x,z,amount/100);
+        if (done === undefined) continue; // not built here yet
+        this.dirty = true;
+        if (done && --budget <= 0) break;
+        continue;
+      }
       if (Math.abs(x-p.x)>320 || Math.abs(z-p.z)>320) continue;
       if (kind === 'taken' && RoomParking.takeLot(u,v)) {
         this.rows.delete(key);

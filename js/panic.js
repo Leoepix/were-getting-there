@@ -10,9 +10,9 @@ const Panic = {
   raise(gun) {
     if (Under() || !outside()) return; const w = this.me ||= { me: 1, gun: 0 }; w.t = this.LAST; if (gun) w.gun = 1; if (gun) this.armed = 30; this.look();
   },
-  at: w => w.me ? Game.P : w.p.rag ? w.p.rag.P[0] : w.p,
+  at: w => w.q || (w.me ? Game.P : w.p.rag ? w.p.rag.P[0] : w.p),
   see(w) { return this.SEE * (w.gun ? this.GUN : 1); },
-  stop(w) { return w.me ? this.STOP * (w.gun ? this.GUN : 1) : 1e9; },
+  stop(w) { return w.me || w.q ? this.STOP * (w.gun ? this.GUN : 1) : 1e9; },
   /* can this one be frightened? */
   calm: p => p.r && !p.rag && !p.out && !p.act && !p.remote && !(p.flee > 0) && !p.trip?.T,
   scare(p, w) {
@@ -27,18 +27,21 @@ const Panic = {
     if ((p.ft = (p.ft || 0) - dt) < 0) { p.ft = 1.5; if (d < 40 && !p.joining) this.turn(p); }
   },
   over(p) { p.fear = null; p.flee = p.fl = p.run = 0; p.ck = 0; },
+  /* the same for another player in the room, q: w.q is whom they run from */
+  others: new Map(),
+  other(q, gun) { let w = this.others.get(q.id); if (!w || w.q !== q) this.others.set(q.id, w = { q, gun: 0 }); w.t = this.LAST; if (gun) w.gun = 1; this.look(w); },
   /* everybody close enough to see it */
-  look() { const w = this.me; if (!w) return; const P = Game.P, r = this.see(w); for (const p of Peds.a) if (this.calm(p) && Math.hypot(p.x - P.x, p.z - P.z) < r && Math.abs(p.y - P.y) < 6) this.scare(p, w); },
+  look(w = this.me) { if (!w) return; const P = this.at(w), r = this.see(w); for (const p of Peds.a) if (this.calm(p) && Math.hypot(p.x - P.x, p.z - P.z) < r && Math.abs(p.y - P.y) < 6) this.scare(p, w); },
   /* still going on? Once it is over nobody new starts running. */
-  live(w) { if (w.me) return w.t > 0; const e = Knife.of(w.p); return !!e && !e.over && e.phase !== 'held'; },
+  live(w) { if (w.me || w.q) return w.t > 0; const e = Knife.of(w.p); return !!e && !e.over && e.phase !== 'held'; },
   /* and whoever is beside somebody who runs, as long as the danger is anywhere near */
   spread() {
     const L = Peds.a.filter(p => p.r && !p.rag && p.flee > 0 && p.fear && this.live(p.fear)); if (!L.length) return;
     for (const p of Peds.a) if (this.calm(p)) for (const q of L) if (Math.abs(q.x - p.x) < this.NEXT && Math.abs(q.z - p.z) < this.NEXT) { const o = this.at(q.fear); if (Math.hypot(o.x - p.x, o.z - p.z) < 2.2 * this.see(q.fear)) { this.scare(p, q.fear); break; } }
   },
   update(dt) {
-    if (this.armed > 0) this.armed -= dt; const w = this.me; if (w && (w.t -= dt) <= 0) this.me = null;
-    if ((this.t -= dt) > 0) return; this.t = .25; this.look(); this.spread();
+    if (this.armed > 0) this.armed -= dt; const w = this.me; if (w && (w.t -= dt) <= 0) this.me = null; for (const [id, o] of this.others) if ((o.t -= dt) <= 0) this.others.delete(id);
+    if ((this.t -= dt) > 0) return; this.t = .25; this.look(); for (const o of this.others.values()) this.look(o); this.spread();
   },
   /* are people running from the player here? */
   here(x, z) { const w = this.me; return !!w && Math.hypot(Game.P.x - x, Game.P.z - z) < this.see(w) + 16 && Peds.a.some(p => p.fear === w && p.r); },

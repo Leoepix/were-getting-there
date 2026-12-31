@@ -121,14 +121,14 @@ const GunPerks=(()=>{
  }
  Hero.on('dash',dashed);
  const noise=Arms.noise;Arms.noise=function(w){if(H.silent(w)){Snd.nz(.07,1100,{v:.09,to:300,type:'lowpass'});return}noise.call(this,w)};
- /* ---- Deep Breath: the frame clock runs slower while it is held ---- */
+ /* ---- Deep Breath: the frame clock runs slower while it is held. In a room time goes on, the aim is still steady ---- */
  addEventListener('keydown',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')shift=true});
  addEventListener('keyup',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')shift=false});addEventListener('blur',()=>{shift=false});
  function clock(ms){
   const dt=real?clamp((ms-real)/1000,0,.05):0;if(!real)virtual=ms;real=ms;
-  const w=Guns.gun;holding=shift&&!winded&&!(Live.on&&(Net.id||UI.open||Game.veh))&&!!w&&skill(w)==='ri'&&!!Game.ads&&has('ri',1,1);
+  const w=Guns.gun;holding=shift&&!winded&&!(Live.on&&(UI.open||Game.veh))&&!!w&&skill(w)==='ri'&&!!Game.ads&&has('ri',1,1);
   breath=holding?Math.max(0,breath-dt):Math.min(2,breath+dt/3);if(!breath)winded=true;if(breath>=1)winded=false;
-  time=damp(time,holding?.35:1,12,dt);virtual+=dt*1000*time;t+=dt;tick(dt);return virtual
+  time=damp(time,holding&&!Net.id?.35:1,12,dt);virtual+=dt*1000*time;t+=dt;tick(dt);return virtual
  }
  /* ---- what is going on right now ---- */
  function tick(dt){

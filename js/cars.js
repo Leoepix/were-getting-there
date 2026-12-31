@@ -186,8 +186,9 @@ const Heat = {
     const road=roadAt(target.x,target.z,32);
     // roadAt reuses a scratch object. Copy its fields before probing other roads.
     const main=road && {r:road.r,s:road.s};
-    for(let i=0;i<32;i++) {
-      const a=rnd(0,TAU), dist=rnd(78,112);
+    // Where streets are few, look further out after a while.
+    for(let i=0;i<72;i++) {
+      const a=rnd(0,TAU), dist=rnd(78,i<24?112:175);
       const f=i<8 && main ? {r:main.r,s:main.s+dist*(i%2?1:-1)} :
         roadAt(target.x+Math.sin(a)*dist,target.z+Math.cos(a)*dist,16);
       if(!f || !f.r.c || f.r.c>5 || f.s<3 || f.s>f.r.len-3 || f.r.lifted(f.s)) continue;
@@ -217,7 +218,7 @@ const Heat = {
   /* one police car moves a tick towards (tx, tz), at most as fast as go. d is how far the player is, list the cars it belongs with. False once it gave up and is gone. */
   roll(c, tx, tz, go, dt, d, list) {
     const want = Sirens.steer(c, Math.atan2(tx - c.x, tz - c.z)), e = angDiff(c.a, want); go *= Math.max(.28, Math.cos(clamp(e, -1.4, 1.4))); if (c.rev > 0) { c.rev -= dt; go = -6; } c.v = damp(c.v, go, go < c.v ? 3.4 : 1.5, dt); c.a += clamp(e, -1, 1) * 2.6 * clamp(c.v / 6, -1, 1) * dt; const ox = c.x, oz = c.z; c.x += Math.sin(c.a) * c.v * dt; c.z += Math.cos(c.a) * c.v * dt; let hit = false; for (const s of [1.4, -1.4]) { const q = { x: c.x + Math.sin(c.a) * s, z: c.z + Math.cos(c.a) * s, y: c.y + .1 }, a = q.x, b = q.z; if (collide(q, .95)) { c.x += q.x - a; c.z += q.z - b; hit = true; } } for (const o of list) if (o !== c && !c.men) { const dx = c.x - o.x, dz = c.z - o.z, k = Math.hypot(dx, dz); if (k < 3.4 && k > .01) { c.x += dx / k * (3.4 - k) * .5; c.z += dz / k * (3.4 - k) * .5; } }
-    if ((c.bt = (c.bt || 0) - dt) < 0 && Net.id /* solo: Force.crash */) for (const o of Cars.a) if (o.r && o.f > .5 && Math.abs(o.x - c.x) < 4.4 && Math.abs(o.z - c.z) < 4.4 && Sirens.bump(c, o) && Math.abs((o.y || 0) - c.y) < 2) { c.bt = 2.2; c.v *= .15; if (d < 50) Snd.play('honk'); break; } if (isWater(c.x, c.z) && !deckAt(c.x, c.z, c.y)) { c.x = ox; c.z = oz; hit = true; } const mv = Math.hypot(c.x - ox, c.z - oz) / Math.max(dt, .001); if (hit && mv < Math.abs(c.v) * .5) { c.v *= 1 - 3 * dt; } c.st = go > 2 && mv < 1 && d > 8 ? c.st + dt : 0; if (c.st > 1.1) { c.st = 0; if (c.stk++ > (Net.id ? 2 : 14) && !inView(c.x, c.z)) { disposeTree(c.m); list.splice(list.indexOf(c), 1); return false; } c.rev = 1; c.a += rnd(-.5, .5); }
+    if ((c.bt = (c.bt || 0) - dt) < 0 && typeof Force === 'undefined') for (const o of Cars.a) if (o.r && o.f > .5 && Math.abs(o.x - c.x) < 4.4 && Math.abs(o.z - c.z) < 4.4 && Sirens.bump(c, o) && Math.abs((o.y || 0) - c.y) < 2) { c.bt = 2.2; c.v *= .15; if (d < 50) Snd.play('honk'); break; } if (isWater(c.x, c.z) && !deckAt(c.x, c.z, c.y)) { c.x = ox; c.z = oz; hit = true; } const mv = Math.hypot(c.x - ox, c.z - oz) / Math.max(dt, .001); if (hit && mv < Math.abs(c.v) * .5) { c.v *= 1 - 3 * dt; } c.st = go > 2 && mv < 1 && d > 8 ? c.st + dt : 0; if (c.st > 1.1) { c.st = 0; if (c.stk++ > (Net.id ? 2 : 14) && !inView(c.x, c.z)) { disposeTree(c.m); list.splice(list.indexOf(c), 1); return false; } c.rev = 1; c.a += rnd(-.5, .5); }
     const f = groundY(c.x + Math.sin(c.a) * 1.4, c.z + Math.cos(c.a) * 1.4, c.y + .5), b = groundY(c.x - Math.sin(c.a) * 1.4, c.z - Math.cos(c.a) * 1.4, c.y + .5); c.y = damp(c.y, (f + b) / 2, 12, dt); c.m.position.set(c.x, c.y + .05, c.z); c.m.rotation.set(Math.atan2(f - b, 2.8), c.a + Math.PI, 0, 'YXZ'); const fl = U.time.value * 5 % 1 < .5; c.m.userData.L[0].visible = fl; c.m.userData.L[1].visible = !fl;
     return true;
   },

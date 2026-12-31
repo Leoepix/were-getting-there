@@ -1,11 +1,11 @@
 /* shootings.js: once in a while somebody on the street starts shooting. Every five minutes on the street the dice are thrown: three times in a hundred it happens, at some moment
    in the next five. It is one of the attacks of Knife (street-drama.js) with e.gun set, so police, arrests, panic, the map and "Stop all attacks" work the same:
-   only how they attack is different. They keep their distance, aim, and may miss. Solo play only. Run node --test raw/rig/shootings.test.cjs. */
+   only how they attack is different. They keep their distance, aim, and may miss. Run node --test raw/rig/shootings.test.cjs. */
 'use strict';
 const Shooting = {
   EVERY: 300, CHANCE: .03, MORE: .3, MOST: 4, REACH: 13, HIT: .6, YOU: 15, t: 0, at: null,
   update(dt, P) {
-    if (Net.id || Under() || Miss.on || Combat.on || Knife.L.length || Posse.cars.length || typeof Takeovers !== 'undefined' && Takeovers.active) return;
+    if (Net.guest || Under() || Miss.on || Combat.on || Knife.L.length || Posse.cars.length || typeof Takeovers !== 'undefined' && Takeovers.active) return;
     if (this.t <= 0) { this.t = this.EVERY; this.at = Math.random() < this.CHANCE ? this.t * Math.random() : null; }
     this.t -= dt; if (this.at !== null && this.t <= this.at && this.start(P)) this.at = null;
   },
@@ -61,9 +61,9 @@ const Shooting = {
 {
   const act = Knife.act; Knife.act = function (p, dt) { const e = this.of(p); if (e?.gun && e.phase === 'run' && !e.over && !p.out && Shooting.fight(e, dt)) { e.t += dt; p.age += dt; p.f = 1; this.away(e, dt); return true; } return act.call(this, p, dt); };
   for (const k of ['strike', 'you', 'sees']) { const f = Knife[k]; Knife[k] = function (e, ...a) { return e.gun ? Shooting[k](e, ...a) : f.call(this, e, ...a); }; }
-  const tend = Knife.tend; Knife.tend = function (e = this.e) { if (!e.gun || Net.id || !e.a.r || e.a.spawnId !== e.id || e.a.rag || e.phase === 'held') return tend.call(this, e); Owners.pose(e); };
+  const tend = Knife.tend; Knife.tend = function (e = this.e) { if (!e.gun || Net.guest || !e.a.r || e.a.spawnId !== e.id || e.a.rag || e.phase === 'held') return tend.call(this, e); Owners.pose(e); };
   /* put down for good, they leave the gun behind */
   const hurt = Folk.hurt; Folk.hurt = function (p) { const e = Knife.of(p), x = p.x, z = p.z, r = hurt.apply(this, arguments); if (e?.gun && !p.r) Arms.drop(p.dx ?? x, p.dz ?? z, Game.save.items.pistol ? 'ammo' : 'pistol'); return r; };
   const street = Game.street; Game.street = function (dt) { street.call(this, dt); if (this.mode === 'street') Shooting.update(dt, this.P); };
-  const sky = DevUI.sky; DevUI.sky = function () { const base = sky.call(this); if (!Dev.on) return base; return base + this.seg([this.b('Somebody starts shooting', () => { if (Net.id) { UI.toast('Solo play only', 'Leave the room first.', 2); return; } if (!Shooting.start(Game.P, true)) UI.toast('Nobody close enough', 'Try a busier street.', 2); })]); };
+  const sky = DevUI.sky; DevUI.sky = function () { const base = sky.call(this); if (!Dev.on) return base; return base + this.seg([this.b('Somebody starts shooting', () => { if (RoomWorld.elsewhere()) return; if (!Shooting.start(Game.P, true)) UI.toast('Nobody close enough', 'Try a busier street.', 2); })]); };
 }

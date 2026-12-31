@@ -12,7 +12,7 @@ function setup(){
 }
 test('none below four stars, two at four, then one more every forty seconds up to six',()=>{
   const run=setup();run('Heat.n=3');assert.equal(run('Chopper.want()'),0);run('Heat.n=4');assert.equal(run('Chopper.want()'),2);run('Chopper.age=81');assert.equal(run('Chopper.want()'),4);run('Chopper.age=9999');assert.equal(run('Chopper.want()'),6);
-  run('Net.id=1');assert.equal(run('Chopper.want()'),0,'solo play only');run('Net.id=0;Combat.on=1');assert.equal(run('Chopper.want()'),0);
+  run('Net.id=1');assert.equal(run('Chopper.want()'),6,'in a room too');run('Net.id=0;Combat.on=1');assert.equal(run('Chopper.want()'),0);
 });
 test('they look over a roof from high up, not through the house',()=>{
   const run=setup();assert.equal(run('Heavy.clear({x:0,y:9,z:20},{x:0,y:1.2,z:0})'),false);assert.equal(run('Heavy.clear({x:0,y:60,z:12},{x:0,y:1.2,z:0})'),true);assert.equal(run('Heavy.clear({x:20,y:9,z:0},{x:0,y:1.2,z:0})'),true);

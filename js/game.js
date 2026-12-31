@@ -40,10 +40,9 @@ const Game = {
         // The player ride follows the fixed route, but must yield to traffic.
         T.sure=true;
         if(!busAdvance(T,T.dir*mv)){
-          if(Net.id && T.by?.car && (T.blockTime=(T.blockTime||0)+h)>5 && T.by.car.v<.4 && !T.by.car.heldBy){T.by.car.ghost=4;T.blockTime=2;}
           if(T.by?.car||T.by?.bus||T.by?.player)return;
           T.s+=T.dir*mv;
-        }else T.blockTime=0;
+        }
       }else T.s += T.dir * mv; this.save.stats.dist += mv; T.cl = (T.cl || 0) + mv; if (T.cl > 11) { T.cl = 0; Snd.clack(.35 + T.v / 40); } placeTrain(T);
       if (!T.ann && d < 95) { T.ann = 1; const hb = HUBS.find(q => q.st === st), xf = transfersAt(st); if (st.closed) { UI.toast('11th Street', 'Closed for renovation until 2027. Passing through!', 3); T.next = l.st[st.i + T.dir]; T.ann = 0; UI.strip(); return; } Snd.say(st.name.replace('–', ' ').replace('TC', 'Transit Center') + (st.curb ? '. Please exit through the rear door.' : '. Doors open on the left.') + (xf.length ? ' Transfer for the ' + (xf[0].line.id === 'P' ? 'PATCO speedline' : xf[0].line.kind === 'rail' ? 'Regional Rail' : xf[0].line.id) + '.' : '')); ledText(T.car.parts, 'ARRIVING: ' + st.name.toUpperCase() + (hb ? ' · ' + hb.name : '')); if (hb && !this.save.stamps[hb.id]) UI.toast('Next stop: ' + hb.name, st.name, 3.4); }
       if (T.next === st && (Cab.on ? Cab.arrived(T, st, d) : d < .07 && !Combat.on)) { T.v = 0; if (!Cab.on) T.s = target; T.side = st.curb ? 1 : -1; T.at = st; T.next = null; T.state = 'dwell'; if (st.curb) Flow.exchange(T,st); else Transfers.rail(T); T.dw = this.guide && this.guide.off === st ? 14 : st.curb ? 4.2 : 5.5; Snd.play('open'); Snd.play('chime'); if (this.leaveRiders) { } this.reguide(); UI.strip(); this.store(); }

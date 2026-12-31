@@ -4,6 +4,10 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- What used to happen only on your own now happens in multiplayer too, and everybody near sees the same: attackers with knives and guns, the police after them, pickpockets, people who shoot back, drivers and buses that have had enough, police cars that run people over, helicopters, tanks, natural disasters, takeovers and house parties. They can come for any player, and you can stop one that is after a friend.
+- Buildings of the full-size city come down for everybody in the room, and "Repair the city" puts them back for everybody.
+- Fixed: in a room everybody had their own traffic lights and railroad crossings. They now run on one clock.
+- Fixed: on streets with few side roads no police came at all.
 - The whole game now runs in the full-size Philadelphia (branch wish-dox): traffic, people, all bus lines and stops, trains, police with helicopters and tanks, shops, food hubs, friends, missions, homes, minigames, money and saves. The city itself is the new 1:1 map. The original map is still there at `/classic.html`, and `/?maponly` shows the city without the game.
 - In the full-size city you ride its own trains. Every rail line of the game runs on the new trains, tracks and stations: get on at a platform, ride, drive, fight, nap and step off. You walk down into stations through their real stairs, and railroad crossings close for these trains.
 - Shops, food hubs, homes, banks, pharmacies, arcades and landmarks are now inside the new city's own buildings, with its lettering on the front. Go in through the door: there is a room with a counter, people to talk to and the minigames and jobs. Big places such as the Tower Theater, the Aquarium and Memorial Hall have a hall of their own.

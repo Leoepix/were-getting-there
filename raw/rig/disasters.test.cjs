@@ -70,11 +70,15 @@ test('street-only scheduling, pause, mission protection, KO and room transitions
   Game.step(30);
   assert.equal(D.current.t, -10);
   UI.open = null;
+  // A room is no reason to stop, but players who follow start none by chance.
   Net.id = 1;
   Game.step(.01);
+  assert.ok(D.current);
+  D.stop();
+  Net.guest = true;
+  Game.step(2000);
   assert.equal(D.current, null);
-  assert.equal(D.start('volcano'), false);
-  Net.id = 0;
+  Net.guest = false; Net.id = 0;
   D.start('tornado');
   assert.equal(W.squall, true);
   Game.mode = 'train';

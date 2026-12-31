@@ -10,7 +10,7 @@ const Aboard = {
   with(f) { if (this.P || !this.on()) return f(); const P = Game.P; Game.P = this.P = this.at(); try { return f(); } finally { Game.P = P; this.P = null; } },
   run(dt) {
     this.with(() => {
-      const P = Game.P; Chase.begin(); Phys.tick(dt); Impact.tick(dt); Boom.tick(dt); if (Net.id) return;
+      const P = Game.P; Chase.begin(); Phys.tick(dt); Impact.tick(dt); Boom.tick(dt); if (Net.guest) return;
       Panic.update(dt); Owners.tick(dt); Knife.update(dt, P); Posse.update(dt, P); Shooting.update(dt, P);
     });
   }

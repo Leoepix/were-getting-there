@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const src=n=>fs.readFileSync(require.resolve('../../js/'+n+'.js'),'utf8');
 function setup(){
-  const s=src('street-drama'),c=vm.createContext({console,clamp:(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),angDiff:(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),
+  const s=src('street-drama'),c=vm.createContext({console,Net:{},clamp:(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),angDiff:(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),
     damp:(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt)),U:{time:{value:0}},V3:(x,y,z)=>({x,y,z}),oneWay:r=>!!r.ow1,Under:()=>null,Miss:{},Combat:{}});
   vm.runInContext(`let green=true,light={},wall=()=>false;const dice=[];Math.random=()=>dice.length?dice.shift():.5;
     const Posse={cars:[],d:1e9,near(){return this.d}};var Game;const StreetLights={at:()=>light,state:()=>green?0:2},Heat={n:1,cops:[]},solidAt=(x,z)=>wall(x,z),BusForce={out:()=>0},RightOfWay={brake:g=>Math.sqrt(8*g)};

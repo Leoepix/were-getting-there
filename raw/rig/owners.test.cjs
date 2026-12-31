@@ -30,9 +30,9 @@ test('only who sees it draws, takes a moment, shoots a few times and leaves',()=
   run('Peds.a.pop();Peds.a.pop();Owners.end(Owners.L[1],true);const e=Owners.L[0],go=n=>{for(let t=0;t<n&&Peds.a[0].act;t+=.05)Peds.a[0].act(Peds.a[0],.05)};go(.9)');assert.equal(run('shots'),0,'time to react');
   run('go(20)');assert.equal(run('shots'),7);assert.equal(run('Owners.L.length'),0);assert.equal(run('scared'),1);
 });
-test('out of sight they stop, and in a room nobody has one',()=>{
+test('out of sight they stop, and in a room only whoever runs the street has them',()=>{
   const run=setup();run('Owners.ALL=1;Peds.a=[ped(0,10)];Owners.look(true);wall=true;const p=Peds.a[0];for(let t=0;t<6&&p.act;t+=.05)p.act(p,.05)');
-  assert.equal(run('shots'),0);assert.equal(run('Owners.L.length'),0);run('wall=false;Net.id=1;Peds.a=[ped(0,9)];Owners.look(true)');assert.equal(run('Owners.L.length'),0);
+  assert.equal(run('shots'),0);assert.equal(run('Owners.L.length'),0);run('wall=false;Net.guest=true;Peds.a=[ped(0,9)];Owners.look(true)');assert.equal(run('Owners.L.length'),0);
 });
 test('those with a gun shoot at the one attacking, the more shooters the more of them',()=>{
   const run=setup();run('let aided=0;Owners.aid=()=>{aided++};var U={time:{value:0}},Knife={L:[]};const foe=()=>{const e={a:ped(0,0),phase:"hunt"};Knife.L=[e];return e}');

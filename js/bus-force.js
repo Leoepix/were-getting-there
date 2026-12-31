@@ -126,7 +126,7 @@ const BusForce = {
   fire(T, c, quick) {
     c.doom = 1; const pods = this.pods(T), mt = new T3.MeshBasicMaterial({ color: new T3.Color(5, .35, .2), transparent: true, opacity: .9, blending: T3.AdditiveBlending, depthWrite: false, toneMapped: false }); mt.userData.own = true;
     const beams = pods.map(() => { const m = new T3.Mesh(new T3.CylinderGeometry(1, 1, 1, 8, 1, true), mt); m.renderOrder = 27; m.frustumCulled = false; m.visible = false; W.group.add(m); return m; });
-    this.shots.push({ T, c, pods, beams, t: 0, end: quick ? .45 : 1.1 }); this.sound(c, 'zap'); if (!quick) this.sound(c, 'honk');
+    this.shots.push({ T, c, pods, beams, t: 0, end: quick ? .45 : 1.1 }); this.sound(c, 'zap'); if (typeof RoomWorld !== 'undefined') RoomWorld.beam(T, pods, c); if (!quick) this.sound(c, 'honk');
   },
   sound(o, k) { if (Math.hypot(o.x - EYE.p.x, o.z - EYE.p.z) < 90) Snd.play(k); },
   aim(S) {
@@ -146,7 +146,9 @@ const BusForce = {
   blast(c, T) {
     const M = c.m, x = M ? M.position.x : c.x, y = M ? M.position.y : c.y || 0, z = M ? M.position.z : c.z, a = M ? M.rotation.y + Math.PI : c.a, id = M ? c.id : K2M[c.k];
     if (M) { const e = Takeovers.active; if (e?.cars) e.cars = e.cars.filter(q => q !== c); if (typeof Contact !== 'undefined') Contact.runners.delete(c); disposeTree(M); }
+    else if (c.remoteTraffic) { RoomTraffic.action(c, 0, 300); return; } // whoever runs this street blows it up
     else { c.r = null; c.x = 1e6; c.f = 0; c.hid = 0; c.fuse = c.dead = c.flat = 0; c.hp = c.drv = undefined; c.back = c.ghost = 0; for (const m of Cars.k[c.k]) { m.setMatrixAt(c.j, NOCAR); m.instanceMatrix.needsUpdate = true; } }
+    if (typeof RoomWorld !== 'undefined') RoomWorld.burnt(id, x, y, z, a);
     const d = Math.hypot(x - EYE.p.x, z - EYE.p.z); if (d > 170) return; Snd.play('boom'); Game.shake(clamp(.7 - d / 60, 0, .6));
     if (!outside()) { FX8.boom(V3(x, y + .7, z), 1.2); return; } // on board: the loose pieces only move out on the street
     Boom.show(x, y + .6, z, 4.6); Boom.mark(x, groundY(x, z, y + 1), z, 4.5); Folk.panic(x, z);
@@ -253,7 +255,8 @@ const BusForce = {
   },
   /* the first one hit is the end of the takeover: everybody else runs for it, screaming */
   scatter(e) {
-    e.fled = 1; e.next = 1e9; this.disperse(e, true); for (const c of e.crowd) c.people.length = 0;
+    if (e.guest) { for (const c of e.crowd) c.people.length = 0; e.fled = 1; e.left = Math.min(e.left, 7); return; }
+    e.fled = 1; e.next = 1e9; if (typeof RoomWorld !== 'undefined') RoomWorld.now(); this.disperse(e, true); for (const c of e.crowd) c.people.length = 0;
     e.left = Math.min(e.left, 7);
   },
 
@@ -316,7 +319,7 @@ const BusForce = {
     if (c) Object.assign(p, c, { joining: true }); else p.way = null;
   },
   disperse(e, scared) {
-    if (!e.crowd) return 0; const free = new Map(), routes = []; let n = 0;
+    if (!e.crowd || e.guest || typeof Net !== 'undefined' && Net.guest) return 0; const free = new Map(), routes = []; let n = 0;
     /* places to be, all round the crossing */
     for (let k = 0; k < 14; k++) { const a = (k + Math.random()) / 14 * TAU, d = rnd(45, 85), t = this.route(e, { x: e.x + Math.sin(a) * d, z: e.z + Math.cos(a) * d }); if (t) routes.push(t); }
     for (const p of Peds.a) if (!p.r && !p.rag) { if (!free.has(p.v)) free.set(p.v, []); free.get(p.v).push(p); }
@@ -333,10 +336,10 @@ const BusForce = {
 
   update(dt) {
     if (!(dt > 0)) return; dt = Math.min(dt, .12);
-    const solo = !(typeof Net !== 'undefined' && Net.id), list = this.driven(); this.turning = [];
+    const list = this.driven(); this.turning = [];
     for (const T of list) {
       if ((T.look = (T.look || 0) - dt) < 0) { T.look = .3; T.sweeps = this.sweep(T); } if (T.sweeps) this.turning.push(T);
-      this.run(T, T.v); this.makeWay(T, dt); if (solo) { this.patience(T, dt); if (typeof FedUp !== 'undefined') FedUp.bus(T, dt); }
+      this.run(T, T.v); this.makeWay(T, dt); this.patience(T, dt); if (typeof FedUp !== 'undefined') FedUp.bus(T, dt);
     }
     for (const R of this.runs) if (!R.dead) this.drive(R, dt); this.runs = this.runs.filter(R => !R.dead); this.shoot(dt); this.scream(dt);
   },

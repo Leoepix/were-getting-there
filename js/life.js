@@ -115,7 +115,7 @@ function trafficBodyBlocked(c,x,z,a,y,solids=true,from=c){
   const mine=o=>Math.cos(o.a-a)>.7&&(o.x-x)*fx+(o.z-z)*fz>2.2;
   const ghost=Traffic.eases(c);
   Around.visit(x,z,8,o=>{if(o!==c&&o.f>.3&&Math.abs(y-o.y)<2.1&&(!ghost||mine(o)))around.push(o);});
-  if(typeof Force!=='undefined'&&Force.solo())for(const o of Force.cars())if(Math.abs(o.x-x)<8&&Math.abs(o.z-z)<8&&Math.abs(y-o.y)<2.1)around.push(o);
+  if(typeof Force!=='undefined')for(const o of Force.cars())if(Math.abs(o.x-x)<8&&Math.abs(o.z-z)<8&&Math.abs(y-o.y)<2.1)around.push(o);
   for(let i=0;i<=N;i++){
     const t=lerp(-L+w,L-w,i/N),X=x+fx*t,Z=z+fz*t;
     // Already closer to a bus than anyone likes: only the bodies themselves count, or neither could ever leave.
@@ -138,8 +138,8 @@ const Traffic = {
   density: () => (DENSITY[Game.save?.density] || DENSITY.high).x / DENSITY.high.x,
   scale() { return ({ lite: .4, phone: .45, low: .6 }[typeof Gfx === 'undefined' ? '' : Gfx.lv] || 1) * this.density(); },
   /* Cars wait for each other and never pass through one another. A jam that holds up a bus for a minute is blown up by it (bus-force.js); others go once nobody looks.
-     Only in a room, where buses have no lasers, a car that has waited too long still eases past what holds it (c.ghost). */
-  eases: c => c.ghost > 0 && typeof Net !== 'undefined' && !!Net.id,
+     The same in a room: everybody there sees these cars. */
+  eases: () => false,
   /* room to the next light's line from a spot. A car set down there starts slowly enough to stop for it. */ toLight(r, s, d) { const e = r.c && Junctions.next(r, s, d); return e && e.n.J ? (d > 0 ? e.a - s : s - e.b) - 3 : 99; },
   inBox(r, s) { const e = r.c && Junctions.next(r, s, 1); return !!e && s > e.a - 2 && s < e.b + 2; },
   /* Nose to nose: whoever can, backs up. If neither can, one eases past at a crawl instead of shutting the street. */
@@ -148,7 +148,7 @@ const Traffic = {
     if (c.back > 0) { c.back = 0; if (o) o.back = Math.max(o.back || 0, 1.2); }
     if (o && c.blocked > 1.5 && o.v < .3 && !(o.back > 0) && Math.cos(o.a - c.a) < .5 && c.i > o.i) { c.back = 1.6; return; }
     /* touching the one in front is only a queue */ const queue = o && Math.cos(o.a - c.a) > .7 && ((o.x - c.x) * Math.sin(c.a) + (o.z - c.z) * Math.cos(c.a)) > 0;
-    if (c.blocked > (by.wall ? 12 : queue ? 40 : 6) && !by.bus) { if (by.wall) { if (!inView(c.x, c.z)) c.out = 1; } else if (typeof Net !== 'undefined' && Net.id) c.ghost = 2.5; c.blocked = 0; }
+    if (c.blocked > (by.wall ? 12 : queue ? 40 : 6) && !by.bus) { if (by.wall) { if (!inView(c.x, c.z)) c.out = 1; } c.blocked = 0; }
     else if (c.blocked > 75 && !inView(c.x, c.z)) c.out = 1;
   },
   /* Backing up and driving straight back in helps nobody. After making room a car stands still for a moment, and the third time on the same
@@ -156,7 +156,7 @@ const Traffic = {
   again(c) {
     if (!(c.back > 0)) { if (c.bk) { c.bk = 0; c.rest = 1.4 * c.bn; } return; } if (c.bk) return; const now = U.time.value;
     if (!(now - c.bt < 30) || Math.hypot(c.x - c.bx, c.z - c.bz) > 12) { c.bn = 0; c.bx = c.x; c.bz = c.z; } c.bt = now;
-    if (++c.bn > 2) { c.back = c.rest = 0; c.bn = 1; if (typeof Net !== 'undefined' && Net.id) c.ghost = Math.max(c.ghost || 0, 3.5); else c.rest = 7; } else c.bk = 1;
+    if (++c.bn > 2) { c.back = c.rest = 0; c.bn = 1; c.rest = 7; } else c.bk = 1;
   },
   /* somebody was in the way of a car that could not stop */
   strike(c) {
@@ -189,7 +189,7 @@ function updateCars(dt, P, py) {
     if (Around.busWithin(c.x, c.z, 34)) for (let reach = 3; reach < 17; reach += 2) if (streetBusAt(c.x + fx * reach, c.z + fz * reach, c.y, 1)) { go = Math.min(go, RightOfWay.brake(reach - 4.4 - c.L6)); break; }
     let foot = 99; for (const p of Around.crossing) if (!p.dare /* nobody sees them coming */ && Math.abs((p.y || 0) - (c.y || 0)) < 2 && Math.abs(p.x - c.x) < 16 && Math.abs(p.z - c.z) < 16) { /* where they are, and where they will be in a second */ const w = p.r && !p.cross ? 1.1 * (p.gv || 0) : 0; foot = Math.min(foot, ah(p.x, p.z, 1.6), ah(p.x + Math.sin(p.a) * w, p.z + Math.cos(p.a) * w, 1.5)); }
     /* a driver who has waited a while for someone who isn't getting out of the way rolls up to them at walking pace. On your own that is as far as it goes, until half a minute is up (fed-up.js) */
-    if (foot < 14) { c.wp = c.v < .3 ? (c.wp || 0) + dt : c.wp || 0; go = Math.min(go, c.wp > 4 && (Net.id || foot > 3.1 + c.L6) ? 1.5 : RightOfWay.brake(foot - 3.6 - c.L6)); } else c.wp = 0;
+    if (foot < 14) { c.wp = c.v < .3 ? (c.wp || 0) + dt : c.wp || 0; go = Math.min(go, c.wp > 4 && foot > 3.1 + c.L6 ? 1.5 : RightOfWay.brake(foot - 3.6 - c.L6)); } else c.wp = 0;
     /* asked to make room, by a bus or by a car nose to nose with this one */
     Traffic.again(c); if (c.back > 0) { c.back -= dt; go = -2.4; } else if (c.rest > 0 && !(c.push > 0)) { c.rest -= dt; go = Math.min(go, 0); } else if (c.push > 0) { c.push -= dt; if (foot > 4 + c.L6) go = 2.4; } if (c.ghost > 0) { c.ghost -= dt; if (!c.atRed) go = Math.max(go, 2); }
     if (c.heldBy || c.hold && Steal.w?.car === c) c.v = go = 0; if (typeof Takeovers !== 'undefined') go = Takeovers.trafficLimit(c, go); if (typeof FedUp !== 'undefined') go = FedUp.car(c, go, dt); // half a minute in their way is enough
@@ -306,7 +306,7 @@ function updatePeds(step, P, vehV) {
   showStreetPools();
 }
 /* the stride code of kit.js. In a room the host sends the code itself, and 5 for somebody sitting. */
-const strideOf = p => p.remote ? p.gv > 4.95 ? -1 : p.gv : p.trip?.sit && p.trip.waiting ? -1 : p.armed ? p.armed(p) : gait(p.gv || 0);
+const strideOf = p => p.remote ? p.gv === 5 ? -1 : p.gv : p.trip?.sit && p.trip.waiting ? -1 : p.armed ? p.armed(p) : gait(p.gv || 0);
 function drawStreetPed(p) {
   _e.set(0, p.a, 0); _q.setFromEuler(_e); _m.compose(_p.set(p.x, p.y + .04, p.z), _q, _s.setScalar(p.sc)); const h = Math.hypot(p.x - EYE.p.x, p.z - EYE.p.z) < Peds.close ? 0 : 1; if (h !== p.h) { p.L[1 - h].setMatrixAt(p.k, NOCAR); p.h = h; } const m = p.L[h], A = m.userData.full, j = p.k * 3, c = strideOf(p), r = running(c); if (r !== !!p.rn) { p.rn = r; if (!p.remote) p.ph = runPhase(p.ph, r); } m.setMatrixAt(p.k, _m); A[j] = p.ph; A[j + 1] = c; A[j + 2] = clamp(p.f);
 }

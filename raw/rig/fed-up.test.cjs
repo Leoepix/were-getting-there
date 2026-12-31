@@ -17,9 +17,9 @@ test('stepping aside in time calms the driver down',()=>{
 test('leaving the road as the car starts means it misses',()=>{
   const run=setup();run('const c=car({});while(!(c.rage>0))FedUp.car(c,0,.1);Game.P.x=4;go(c,5)');assert.equal(run('hit'),null);assert.equal(run('c.rage'),0);
 });
-test('people on the road and the player’s own car count too, a red light and a shared room do not',()=>{
+test('people on the road and the player’s own car count too, a red light does not, and in a room it is the same',()=>{
   let run=setup();run('Game.P.z=90;Around.crossing=[{r:1,x:0,y:0,z:5}];go(car({}),35)');assert(run('!!hit.h.p'));
   run=setup();run('Game.veh={h:Math.PI/2,L:2.1};go(car({}),35)');assert(run('!!hit.h.v'));
   run=setup();run('go(car({atRed:true}),60)');assert.equal(run('hit'),null);
-  run=setup();run('Net.id=2;go(car({}),60)');assert.equal(run('hit'),null);
+  run=setup();run('Net.id=2;go(car({}),35)');assert(run('!!hit.h.me'));
 });

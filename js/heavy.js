@@ -1,9 +1,9 @@
 /* heavy.js: what comes at four and five stars. Chopper: from four stars two police helicopters with four officers each, three with rifles in one door and a marksman in the other,
    and one more every MORE seconds. Tank: at five stars a tank that shells whatever is in the way and drives over cars. All of it follows Heat.n and goes when it drops.
-   Solo play only. Dev mode, World tab, has a button for each. Run node --test raw/rig/heavy.test.cjs. */
+   In a room everybody sees them (room-world.js). Dev mode, World tab, has a button for each. Run node --test raw/rig/heavy.test.cjs. */
 'use strict';
 const Heavy = {
-  ok: () => Game.mode === 'street' && !Under() && !Net.id && !Combat.on && !Final.on && sb().cops,
+  ok: () => Game.mode === 'street' && !Under() && !Combat.on && !Final.on && sb().cops,
   /* how high something solid reaches at a spot, r around it: roofs, bridges, the ground */
   roof(x, z, r = 0) { const o = solidAt(x, z, r), g = Math.max(terr(x, z), groundY(x, z, 60)); return o && o.tag !== 'prop' && o.tag !== 'car' ? Math.max(g, terr(x, z) + (o.tag === 'tower' ? 170 : Wreck.top(o))) : g; },
   /* a clear line from a to b, over roofs as well as round corners. Cars and poles hide nobody. */
@@ -89,7 +89,7 @@ const Tank = {
   /* a car under the tracks is flat, and doesn't go up like one that is hit */
   crush(e, dt) {
     const v = Math.abs(e.v), P = Game.P, flat = (id, x, y, z, a) => { const b = Impact.wreck(MOTORS[id] || MOTORS.commuter, x, y, z, a, 0); if (b?.m) b.m.scale.y = .42; e.lift = .7; if (Math.hypot(x - P.x, z - P.z) < 90) { Snd.play('hit'); Snd.nz(.5, 500, { v: .3, to: 90 }); } FX8.emit(10, V3(x, y + .6, z), { c: '#ffd27a', sp: 4, life: .5, s: .05, g: 9 }); }; if (v < .4) return;
-    for (const c of Cars.a) if (c.r && c.f > .3 && !c.heldBy && Force.under(e, c, this.HW + .7, this.HL + 1)) { const { x, y, z, a, k } = c; c.r = null; c.x = 1e6; c.f = c.hid = c.fuse = c.dead = c.flat = 0; c.hp = undefined; c.bend = null; for (const m of Cars.k[k]) { m.setMatrixAt(c.j, NOCAR); m.instanceMatrix.needsUpdate = true; } flat(K2M[k], x, y || 0, z, a); }
+    for (const c of Cars.a) if (c.r && c.f > .3 && !c.heldBy && Force.under(e, c, this.HW + .7, this.HL + 1)) { if (c.remoteTraffic) { if (!((c.zap9 || 0) > U.time.value)) { c.zap9 = U.time.value + 1; RoomTraffic.action(c, 0, 300); } continue; } const { x, y, z, a, k } = c; c.r = null; c.x = 1e6; c.f = c.hid = c.fuse = c.dead = c.flat = 0; c.hp = undefined; c.bend = null; for (const m of Cars.k[k]) { m.setMatrixAt(c.j, NOCAR); m.instanceMatrix.needsUpdate = true; } flat(K2M[k], x, y || 0, z, a); }
     for (const L of [Heat.cops, Posse.cars]) for (const c of [...L]) if (Force.under(e, c, this.HW + .7, this.HL + 1)) { L.splice(L.indexOf(c), 1); disposeTree(c.m); flat('commuter', c.x, c.y, c.z, c.a); }
     const s = Math.sin(e.a), k = Math.cos(e.a), old = Boom.wreck; Boom.wreck = (id, x, y, z, a) => flat(id, x, y, z, a);
     try { for (const u of [-1.6, 0, 1.6]) for (const o of Wreck.near(e.x + s * (u + 1.6 * Math.sign(e.v)), e.z + k * (u + 1.6 * Math.sign(e.v)), this.HW)) if (o.tag === 'car' || o.tag === 'prop' && Math.max(o.w, o.d) < .6) Wreck.hurt(o, 9999, V3(o.x, e.y + .7, o.z), V3(s * v, 2, k * v)); } finally { Boom.wreck = old; }
@@ -136,8 +136,8 @@ const Tank = {
   /* a helicopter that sees you tells everybody on the ground */
   const observe = Dispatch.observe; Dispatch.observe = function (dt, P) { let seen = observe.call(this, dt, P); if (Chopper.a.some(h => h.los) || Tank.e?.los) { seen = true; this.last.x = P.x; this.last.z = P.z; } return seen; };
   const wipe = Heat.wipe; Heat.wipe = function () { wipe.call(this); Chopper.clear(); Tank.clear(); };
-  const street = Game.street; Game.street = function (dt) { street.call(this, dt); if (this.mode !== 'street') return; const P = this.P; if (Net.id || Under()) { if (Chopper.a.length || Tank.e) { Chopper.clear(); Tank.clear(); } return; } if (Heat.n >= 4 || Chopper.a.length) Chopper.update(dt, P); if (Heat.n >= 5 || Tank.e || Tank.shells.length) Tank.update(dt, P); };
+  const street = Game.street; Game.street = function (dt) { street.call(this, dt); if (this.mode !== 'street') return; const P = this.P; if (Under()) { if (Chopper.a.length || Tank.e) { Chopper.clear(); Tank.clear(); } return; } if (Heat.n >= 4 || Chopper.a.length) Chopper.update(dt, P); if (Heat.n >= 5 || Tank.e || Tank.shells.length) Tank.update(dt, P); };
   const step = Game.step; Game.step = function (dt) { step.call(this, dt); if ((Chopper.a.length || Tank.e || Tank.shells.length) && this.mode !== 'street') { Chopper.clear(); Tank.clear(); } };
   const dots = Posse.dots; Posse.dots = function () { const L = dots.call(this); for (const h of Chopper.a) if (h.st === 'in') L.push({ x: h.x, z: h.z, c: '#7fb0ff', r: 6, edge: 1 }); if (Tank.e) L.push({ x: Tank.e.x, z: Tank.e.z, c: '#ff4a3a', r: 8, edge: 1 }); return L; };
-  const sky = DevUI.sky; DevUI.sky = function () { const base = sky.call(this); if (!Dev.on) return base; const heat = n => { if (Net.id) { UI.toast('Solo play only', 'Leave the room first.', 2); return; } sb().cops = 1; Heat.add(Math.max(0, n - Heat.n), 'You asked for it'); }; return base + this.seg([this.b('Four stars: helicopters', () => heat(4)), this.b('Five stars: tank', () => heat(5)), this.b('No stars', () => Heat.wipe())]); };
+  const sky = DevUI.sky; DevUI.sky = function () { const base = sky.call(this); if (!Dev.on) return base; const heat = n => { sb().cops = 1; Heat.add(Math.max(0, n - Heat.n), 'You asked for it'); }; return base + this.seg([this.b('Four stars: helicopters', () => heat(4)), this.b('Five stars: tank', () => heat(5)), this.b('No stars', () => Heat.wipe())]); };
 }

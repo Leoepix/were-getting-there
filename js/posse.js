@@ -20,7 +20,7 @@ const Posse = {
   close(q) { let b = null, l = 1e9; for (const o of [...this.men, ...this.cars]) { if (o.bye || o.dead || o.men) continue; const d = Math.hypot(o.x - q.x, o.z - q.z); if (d < l) { l = d; b = o; } } return b; },
   near(q) { const o = this.close(q); return o ? Math.hypot(o.x - q.x, o.z - q.z) : 1e9; },
   update(dt, P) {
-    if (Net.id || Under()) { this.wipe(); return; }
+    if (Net.guest || Under()) { this.wipe(); return; }
     const all = Knife.L.filter(e => !e.over);
     for (const e of all) if (e.want && e.phase !== 'held' && (e.wait -= dt) <= 0) {
       const q = Knife.where(e.a), own = this.cars.filter(c => !c.bye && c.e === e), n = this.cars.length; e.wait = 1;

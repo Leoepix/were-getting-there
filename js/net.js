@@ -6,6 +6,11 @@ const Net = {
   ws: null, id: 0, room: '', a: new Map(), t: 0, elapsed: 0, tries: 0, want: null, say: '',
   mem: (() => { try { return JSON.parse(localStorage.getItem('wgt-net')) || {}; } catch (e) { return {}; } })(),
   roster: new Map(), name: '', modern: false,
+  /* In a room one player's game runs the people and cars of a street, and everything that goes on there. True for the others near them, who are shown copies. */
+  skew: 0, skewed: false,
+  /* seconds on a clock everybody in the room shares, or just ours */
+  time(t = U.time.value) { return this.id && this.skewed ? t + this.skew : t; },
+  get guest() { return !!this.id && this.world && (RoomCrowd.roster.size > 0 || !!RoomTraffic.local); },
   url(value) {
     const s = (value || '').trim();
     if (!s) return location.protocol.replace('http', 'ws') + '//' + location.host + '/play';
@@ -72,6 +77,8 @@ const Net = {
       } else if (m.t === 'chat') RoomChat.receive(m);
       else if (m.t === 'slow') RoomChat.notice('Give others a turn. Try again in a moment.');
       else if (m.t === 's') {
+        // Lights and railroad crossings run by the server's clock. The least delayed message is the best guess.
+        if (Number.isFinite(m.now)) { const s = m.now / 1000 - U.time.value; if (!this.skewed || s > this.skew || s < this.skew - 1) this.skew = s; this.skewed = true; }
         this.hear(m.a);
         if (this.world) RoomPlay.frame(m);
       } else if (this.world) RoomPlay.receive(m);
@@ -119,7 +126,7 @@ const Net = {
   clear() {
     for (const q of this.a.values()) this.drop(q);
     if (this.world) RoomPlay.clear();
-    this.world = false;
+    this.world = false; this.skewed = false; this.skew = 0;
     this.a.clear(); this.roster.clear(); this.name = this.room = ''; this.modern = false;
     this.lp = null; this.elapsed = this.t = 0; RoomRamps.clear(); RoomChat.clear();
   },

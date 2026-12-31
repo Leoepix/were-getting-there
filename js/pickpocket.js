@@ -1,12 +1,12 @@
 /* pickpocket.js: now and then somebody near you takes some of your cash. They come up from behind with a black backpack, take 1 to 20 percent and run,
    then walk on as if nothing had happened. An orange arrow hangs over them for a minute: catch them (E, or any hit) and you get it all back.
-   Only in solo play. Dev mode, World tab, starts one. Run node --test raw/rig/pickpocket.test.cjs. */
+   In a room anybody near can be the one who is robbed (room-world.js). Dev mode, World tab, starts one. Run node --test raw/rig/pickpocket.test.cjs. */
 'use strict';
 const Thief = {
   FAST: 1.3, bag: null, EVERY: 240, CHANCE: .35, TIME: 60, LEAST: 10, t: 0, at: null, e: null, el: null,
   /* how much goes: 1 to 20 percent, a dollar at least */
   share: cash => Math.min(cash, Math.max(1, Math.round(cash * (.01 + Math.random() * .19)))),
-  quiet: () => typeof Net !== 'undefined' && Net.id || Under() || Miss.on || Combat.on || Talk.on || Game.veh || Heat.n || Thief.bag || Knife.L.length || !(Game.save.cash >= Thief.LEAST) || typeof Takeovers !== 'undefined' && Takeovers.active,
+  quiet: () => Net.guest || Under() || Miss.on || Combat.on || Talk.on || Game.veh || Heat.n || Thief.bag || Knife.L.length || !(Game.save.cash >= Thief.LEAST) || typeof Takeovers !== 'undefined' && Takeovers.active,
   /* every four minutes on the street the dice are thrown */
   update(dt, P) {
     if (this.bag) this.lie(this.bag, dt, P);
@@ -37,7 +37,7 @@ const Thief = {
     const f = LocalRouting.nearest(p.x, p.z, 30, true); if (f) { p.r = f.r; p.s = f.s; if (f.sd) p.sd = f.sd; p.joining = true; } Object.assign(p, { fl: 1, flee: 99, hush: 1e9, run: rnd(4.6, 5.4) * this.FAST }); Knife.dodge(e, Game.P);
   },
   tick(e, dt, P) {
-    const p = e.a; e.t += dt; if (Net.id || !p.r || p.spawnId !== e.id) { this.end(e, e.took ? 'gone' : ''); return; }
+    const p = e.a; e.t += dt; if (Net.guest || !p.r || p.spawnId !== e.id) { this.end(e, e.took ? 'gone' : ''); return; }
     const q = p.rag ? p.rag.P[0] : p, d = Math.hypot(q.x - P.x, q.z - P.z);
     if (e.phase === 'near') { if (e.t > 45 || d > 70 || this.quiet()) { this.end(e, ''); return; } }
     else if (e.phase === 'flee') { /* without the bag: nothing left to catch them for but the wallets in their pockets */ p.flee = 99; if (d > 90 || e.t > 60) { this.end(e, ''); return; } e.m.userData.pack.visible = e.m.userData.arrow.visible = false; return; }
@@ -79,10 +79,10 @@ const Thief = {
 {
   /* hitting the thief is no crime, and the bag falls. If it kills them you find what they took from others. */
   const hurt = Folk.hurt; Folk.hurt = function (p, dmg, d, f = 3, part = 'chest', down, remote) { const e = Thief.e; if (!e || e.a !== p || e.phase === 'near' || remote || p.remote) return hurt.call(this, p, dmg, d, f, part, down, remote); const { x, z } = p; hurt.call(this, p, dmg, d, f, part, down, true); Thief.drop(e, x, z); if (p.r) Object.assign(p, { fl: 1, flee: 99, hush: 1e9, trip: null, cross: null, st: 0, run: rnd(4.6, 5.4) * Thief.FAST }); else if (!e.paid) { e.paid = 1; Game.earn(5 + Math.floor(Math.random() * 26), 'Wallets they took from other people'); Thief.end(e, ''); } };
-  INTER.push((add, a, m) => { const e = Thief.e; if (m !== 'street' || !e || e.phase === 'near' || e.phase === 'flee' || Game.veh) return; const p = e.a.rag ? e.a.rag.P[0] : e.a; add(p.x, p.z, 2.6, 'Grab the pickpocket', () => Thief.caught(e), -3); });
+  INTER.push((add, a, m) => { const e = Thief.e; if (m !== 'street' || !e || e.peer || e.remote && !e.m.visible || e.phase === 'near' || e.phase === 'flee' || Game.veh) return; const p = e.a.rag ? e.a.rag.P[0] : e.a; add(p.x, p.z, 2.6, 'Grab the pickpocket', () => Thief.caught(e), -3); });
   INTER.push((add, a, m) => { const b = Thief.bag; if (m === 'street' && b && !Game.veh) add(b.x, b.z, 2.4, 'Pick up the bag', () => Thief.grab(), -4); });
   const street = Game.street; Game.street = function (dt) { street.call(this, dt); if (this.mode === 'street') Thief.update(dt, this.P); };
   const step = Game.step; Game.step = function (dt) { step.call(this, dt); if (Thief.e && this.mode !== 'street') Thief.end(Thief.e, Thief.e.took ? 'gone' : ''); };
   const dots = Posse.dots; Posse.dots = function () { const L = dots.call(this), e = Thief.e; if (Thief.bag) L.push({ x: Thief.bag.x, z: Thief.bag.z, c: '#ff8a1c', r: 7, edge: 1 }); if (e && e.phase !== 'near' && e.phase !== 'flee') { const q = e.a.rag ? e.a.rag.P[0] : e.a; L.push({ x: q.x, z: q.z, c: '#ff8a1c', r: 7, edge: 1 }); } return L; };
-  const sky = DevUI.sky; DevUI.sky = function () { const base = sky.call(this); if (!Dev.on) return base; return base + this.seg([this.b('Send a pickpocket', () => { if (Thief.e) { UI.toast('One is at it already', '', 2); return; } if (Net.id) { UI.toast('Solo play only', 'Leave the room first.', 2); return; } if (Game.save.cash < 1) { UI.toast('Nothing to take', 'You have no cash.', 2); return; } if (!Thief.start(Game.P, 60)) UI.toast('Nobody close enough', 'Try a busier street.', 2); })]); };
+  const sky = DevUI.sky; DevUI.sky = function () { const base = sky.call(this); if (!Dev.on) return base; return base + this.seg([this.b('Send a pickpocket', () => { if (Thief.e) { UI.toast('One is at it already', '', 2); return; } if (RoomWorld.elsewhere()) return; if (Game.save.cash < 1) { UI.toast('Nothing to take', 'You have no cash.', 2); return; } if (!Thief.start(Game.P, 60)) UI.toast('Nobody close enough', 'Try a busier street.', 2); })]); };
 }

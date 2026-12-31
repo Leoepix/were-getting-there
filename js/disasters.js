@@ -13,7 +13,7 @@ const Disasters = (() => {
     hailstorm: { name: 'Hailstorm', seconds: 20, rain: true, color: '#b0efff', hint: 'Get under a bridge, into a car or out of the storm.' }
   };
   const keys = Object.keys(types);
-  let event = null, wait, last;
+  let event = null, wait, last, ended;
   function state() {
     const s = Game.save.disasters ||= { rate: SAVE0_EXTRA.disasters.rate };
     s.survived ||= {};
@@ -24,7 +24,6 @@ const Disasters = (() => {
   }
   function rate(value) { state().rate = value; schedule(value); Game.store(); }
   function blocked(auto = false) {
-    if (Net.id) return 'Leave the multiplayer room to start a disaster in solo play.';
     if (Dev.fly) return 'Turn off fly mode to start a disaster.';
     if (!outside() || Home.in || Inn.deck) return 'Return to the street to start a disaster.';
     if (Game.down || Sand.dead || Game.save.hp <= 0) return 'Wait until you’re back on your feet.';
@@ -74,12 +73,13 @@ const Disasters = (() => {
     Object.assign(e, point(e, across, along));
     e.y = e.id === 'tsunami' ? e.base : terr(e.x, e.z);
   }
-  function start(id, auto = false, angle = Game.P.yaw) {
+  // at: another player's storm, [x, z, time]. It is the same one, at the same place and moment.
+  function start(id, auto = false, angle = Game.P.yaw, at) {
     if (!keys.includes(id) || event || blocked(auto) || UI.fading) return false;
-    const p = Game.P, lead = auto ? 10 : 6;
-    if (id === 'volcano' || id === 'tornado') angle = sightline(p, id === 'volcano' ? 27 : 43);
-    const e = { id, def: types[id], lead, t: -lead, ox: p.x, oz: p.z, base: terr(p.x, p.z),
-      angle, s: Math.sin(angle), c: Math.cos(angle), rocks: [], next: 0, hit: 0, pulse: 0, audio: 0, broken: 0 };
+    const p = at ? { x: at[0], z: at[1] } : Game.P, lead = auto ? 10 : 6;
+    if (!at && (id === 'volcano' || id === 'tornado')) angle = sightline(p, id === 'volcano' ? 27 : 43);
+    const e = { id, def: types[id], lead, t: at ? at[2] : -lead, guest: !!at, ox: p.x, oz: p.z, base: terr(p.x, p.z),
+      angle, s: Math.sin(angle), c: Math.cos(angle), rocks: [], next: 0, hit: 0, pulse: 0, audio: 0, broken: at ? 99 : 0 }; // whoever's storm it is breaks the street furniture for everybody
     e.warning = { p: {}, cries: ['RUN!', 'LOOK OUT!', 'MOVE!', 'GET BACK!'] };
     position(e);
     e.scene = DisasterFX.build(e);
@@ -88,12 +88,18 @@ const Disasters = (() => {
     W.squall = !!e.def.rain;
     Snd.play('alarm');
     DisasterUI.hud(e);
+    if (!at && typeof RoomWorld !== 'undefined') RoomWorld.now();
     return true;
+  }
+  // From the room. Somebody who comes near while it is on joins in.
+  function join([k, x, z, angle, t]) {
+    const id = keys[k], p = Game.P;
+    if (!event && ended !== x + z && t < types[id].seconds - 2 && Math.hypot(p.x - x, p.z - z) < 150 && start(id, false, angle, [x, z, t])) event.from = x + z;
   }
   function stop(won = false) {
     const e = event;
     if (!e) return;
-    event = null; last = e.id;
+    event = null; last = e.id; ended = e.from; // ended early: not again
     W.squall = false;
     for (const p of Peds.a) if (p.fear === e.warning) Panic.over(p);
     disposeTree(e.scene.root);
@@ -247,7 +253,7 @@ const Disasters = (() => {
     if (event && blocked()) { stop(); return; }
     if (UI.open || UI.fading || !outside() || dt <= 0) return;
     if (!event) {
-      if (Dev.on || Heat.n || blocked(true)) return;
+      if (Dev.on || Heat.n || Net.guest || blocked(true)) return;
       if (wait === undefined) schedule(state().rate);
       if ((wait -= dt) <= 0) automatic();
       return;
@@ -270,5 +276,5 @@ const Disasters = (() => {
   Game.resume = function () { stop(); resume.call(this); schedule(state().rate); };
   const toggle = Dev.toggle;
   Dev.toggle = function () { stop(); toggle.call(this); schedule(state().rate); };
-  return { types, state, rate, blocked, start, stop, tick, field, position, wave, get current() { return event; } };
+  return { types, state, rate, blocked, start, join, stop, tick, field, position, wave, get current() { return event; } };
 })();

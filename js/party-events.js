@@ -7,11 +7,10 @@ const PartyEvents=(()=>{
     rave:{name:'Warehouse rave',radius:145,life:240,min:12,max:26,colors:['#4be5fd','#c54aff','#ff437a']}
   };
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-  let event=null,timer=60,last=null,clock=0,message='',local=[],serial=0,danceTick=0;
+  let event=null,ended=null,timer=60,last=null,clock=0,message='',local=[],serial=0,danceTick=0;
   let audio=null,graph=null,queue=[],index=-1,part=0,partsPlayed=0,failed=0,attempted=false,level=0,desired=false;
   const dev=()=>typeof Dev!=='undefined'&&!!Dev.on;
-  const solo=()=>typeof Net==='undefined'||!Net.id;
-  const outdoors=()=>Game.mode==='street'&&!Game.space?.interior&&!Home.in&&!(typeof Under==='function'&&Under())&&solo();
+  const outdoors=()=>Game.mode==='street'&&!Game.space?.interior&&!Home.in&&!(typeof Under==='function'&&Under());
   const inside=()=>typeof Inn!=='undefined'&&Inn.on&&Inn.k==='partyEncounter';
   const busy=()=>!inside()&&!outdoors()||!!(Miss.on||Combat.on||Jobs.j||Snd.combat==='boss'||Snd.score||Snd.beatSession);
   const paused=()=>!!(UI.open||UI.fading||document.hidden);
@@ -227,21 +226,35 @@ const PartyEvents=(()=>{
     const input=document.createElement('input');input.type='file';input.accept='audio/*,.mp3,.wav,.ogg,.m4a,.flac,.opus';input.multiple=true;
     input.onchange=()=>{addFiles(input.files,kind);if(DevUI.on)DevUI.draw();};input.click();
   }
+  // Somebody else's in the room: the same house, for as long as theirs lasts, and the same music.
+  function join([k,x,z,left,i,at]){
+    const kind=k?'rave':'house',key=x+','+z;
+    if(event||ended===key||left<5||busy()||paused()||dist(Game.P,{x,z})>330)return;
+    const e=candidates(Game.P,kind,Tiles,true).find(c=>dist(c,{x,z})<.1);if(!e)return; // not built here yet
+    if(!furnish(e,kind))return;
+    e.left=left;e.guest=1;e.key=key;
+    queue=catalog(kind).filter(t=>!String(t.id).startsWith('local:'));failed=0;index=queue.length?(i%queue.length)-1:-1;if(queue.length){nextTrack();part=at%trackParts().length;playPart();}
+  }
+  function furnish(e,k){
+    const people=crowdPositions(e);if(!people)return false;
+    e.people=people;e.left=defs[k].life;e.discovered=false;
+    e.entry=null;
+    for(const v of [.8,1.4,2.1,3]){const q=point(e.lot,0,e.lot.d/2+v);if(freePoint(q,e.y)&&people.every(p=>dist(p,q)>.7)){e.entry={...q,ry:e.lot.ry};break;}}
+    if(!build(e))return false;
+    event=e;last=e;message='';dance(e);return true;
+  }
+  /* what plays: its place in the list everybody has, and the part of it */
+  const track=()=>{const t=queue[index],i=t&&event?catalog(event.kind).filter(q=>!String(q.id).startsWith('local:')).findIndex(q=>q.url===t.url):-1;return i<0?[0,0]:[Math.min(200,i),Math.min(200,part)];};
   function start(kind,manual=false){
     if(manual&&!dev())return false;
     if(event){if(manual)message='End the current encounter first.';return false;}
-    if(busy()||paused()){if(manual)message='Use outdoor solo free roam.';return false;}
+    if(busy()||paused()){if(manual)message='Use outdoor free roam.';return false;}
     const order=kind?[kind]:night(W.day)&&Math.random()<.55?['rave','house']:['house'];
     for(const k of order){
       if(!defs[k])continue;
       for(const e of candidates(Game.P,k,Tiles,manual)){
-        const people=crowdPositions(e);if(!people)continue;
-        e.people=people;e.left=defs[k].life;e.discovered=false;
-        e.entry=null;
-        for(const v of [.8,1.4,2.1,3]){const q=point(e.lot,0,e.lot.d/2+v);if(freePoint(q,e.y)&&people.every(p=>dist(p,q)>.7)){e.entry={...q,ry:e.lot.ry};break;}}
-
-        if(!build(e))continue;
-        event=e;last=e;message='';queue=playlist(k);index=-1;failed=0;nextTrack();dance(e);return true;
+        if(!furnish(e,k))continue;
+        queue=playlist(k);index=-1;failed=0;nextTrack();return true;
       }
     }
     timer=32;if(manual)message='No suitable loaded block nearby. Try another area.';return false;
@@ -276,7 +289,7 @@ const PartyEvents=(()=>{
   function stop(){
     if(inside()){if(!UI.fading)Inn.leave(()=>stop());return;}
     if(!event){message='';return;}
-    if(event.root)disposeTree(event.root);event=null;haltAudio(true);
+    if(event.guest)ended=event.key;if(event.root)disposeTree(event.root);event=null;haltAudio(true);
     timer=rand(175,290);message='';
   }
   function tick(dt){
@@ -289,7 +302,7 @@ const PartyEvents=(()=>{
     if(busy()){if(event)stop();return;}
     if(paused()){if(event)haltAudio();return;}
     clock+=dt;
-    if(!event){if((timer-=dt)<=0)start();return;}
+    if(!event){if((timer-=dt)<=0&&!Net.guest)start();return;}
     const e=event,d=dist(Game.P,e);
     if((e.left-=dt)<=0||d>350||(e.tile.near?!Rebuild.tiles.has(tkey(e.tile.i,e.tile.j)):!e.tile.g0||e.tile.g0.parent!==W.city)||e.root.parent!==W.city){stop();return;}
     e.root.visible=d<160;
@@ -302,8 +315,8 @@ const PartyEvents=(()=>{
     return (event?defs[event.kind].name+' · '+event.street+' · '+Math.ceil(event.left)+'s · '+(index>=0?queue[index].title:'No music loaded'):'No encounter active')+
       ' | House tracks: '+catalog('house').length+' · Rave tracks: '+catalog('rave').length+(message?' | '+message:'');
   }
-  return {start,stop,tick,enter,spatial,candidates,crowdPositions,addFiles,importFiles,status,unlock,
-    get active(){return event;},get audibility(){return level;},get tracks(){return [...local];}};
+  return {start,join,stop,tick,enter,spatial,candidates,crowdPositions,addFiles,importFiles,status,unlock,
+    get active(){return event;},get track(){return track();},get audibility(){return level;},get tracks(){return [...local];}};
 })();
 {
   if(typeof INTER!=='undefined')INTER.push((add,list,mode)=>{

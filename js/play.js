@@ -130,9 +130,9 @@ const Hail = {
     if (h.ph === 'in' && !q.bus && !q.car && Math.abs(h.s - T.s) < 3) { h.s = T.s; return; } if (T.held < 3) return;
     if (q.car) {
       /* A car in the way makes room: BusForce.makeWay asks it to roll forward or back. Only after that does the bus ease past it, in a room; on your own it waits for its lasers (bus-force.js). */
-      const c = q.car; if (c.v < .4 && !c.heldBy && !c.hold) { const a = (T.car.root.rotation?.y || 0) + Math.PI; if (typeof Net !== 'undefined' && Net.id && T.held > (Math.cos((c.a || 0) - a) < .6 ? 6 : 16)) { c.ghost = 4; c.backed = 0; } }
+/* the bus waits for its lasers */
     } else if (!q.bus) T.sure = 1; else if (T.held > 4 && !(T.stay > U.time.value) && this.knot(T)) T.give = { to: q.bus, u: 0, t: 0 }; // never permission to drive through a bus
-    const p = T.car.root.position; if ((!q.car || Net.id) && T.held > 20 && this.unseen(p)) this.back(h);
+    const p = T.car.root.position; if (!q.car && T.held > 20 && this.unseen(p)) this.back(h);
   },
   unseen: p => !inView(p.x, p.z, 8) && Math.hypot(p.x - Game.P.x, p.z - Game.P.z) > 70,
   /* do these buses wait for each other in a ring, and does nobody in it give way yet? */

@@ -57,6 +57,7 @@ const RoomPlay = {
         return;
       }
       case 'busy': return UI.toast('Can’t board', 'Move closer to a stopped car with a free seat.');
+      case 'world': return RoomWorld.receive(m);
       case 'crowd': case 'crowdHit': case 'fall': return RoomCrowd.receive(m);
       case 'share': return RoomParking.receive(m);
       case 'traffic': case 'trafficHit': return RoomTraffic.receive(m);
@@ -80,6 +81,13 @@ const RoomPlay = {
         // The sender already reported damage to buildings. Replaying Boom.at
         // here would damage them twice and cause cascading network echoes.
         Boom.show(x,y,z,r); Snd.play('boom');
+        // Police in this game feel it too. Whoever set it off is the one they will blame.
+        const reach = o => clamp(1.15-Math.hypot(x-o.x,(y-o.y-.9)*.7,z-o.z)/r);
+        for (const h of Chopper.a) h.hp -= power*reach(h);
+        if (Tank.e) Tank.e.hp -= power*reach(Tank.e);
+        for (const c of Force.cars()) if (reach(c) > 0 && (c.hp = (c.hp ?? 100)-power*reach(c)) <= 0 && !c.fuse) { c.fuse = .4; c.remoteFuse = 1; }
+        for (const o of [...Law.a]) if (reach(o) > 0) Law.hurt(o,power*reach(o),V3(o.x-x,.4,o.z-z).normalize(),'chest',6,true);
+        for (const o of [...Posse.men]) if (reach(o) > 0) Posse.hit(o,power*reach(o),V3(o.x-x,.4,o.z-z).normalize(),{wait:0});
         const strength = clamp(1.15 - Math.hypot(x-p.x,(y-p.y-.9)*.7,z-p.z)/r);
         if (strength > 0 && Game.playing()) {
           if (Game.veh) Boom.mine(Game.veh,power*strength*.45);
@@ -178,7 +186,7 @@ INTER.push((add,a,m,p) => {
     if (!RoomPlay.street()) return;
     for (const q of Net.a.values()) if (q.open && q.k && q.id !== RoomPlay.driver && !q.driver && Object.hasOwn(MOTORS,q.k))
       visit(q,q.x,q.y,q.z,q.yaw,MOTORS[q.k].k || 'sedan');
-    for (const q of RoomPolice.remote.values()) if (!q.kind)
+    for (const q of RoomPolice.remote.values()) if (!q.kind || q.kind === 4)
       visit(q,q.x,q.y,q.z,q.yaw+Math.PI,'sedan');
   };
 }
@@ -189,14 +197,25 @@ const RoomPolice = {
   remote: new Map(), serial: 0,
   snapshot() {
     const rows = [];
-    const add = (q,kind) => {
+    const add = (q,kind,seed = q.m.userData.seed || 0) => {
       if (!q.roomId) q.roomId = ++this.serial;
-      const a = [q.roomId,kind,q.x,q.y,q.z,q.a%TAU,q.v || 0,q.m.userData.seed || 0];
+      const a = [q.roomId,kind,q.x,q.y,q.z,q.a%TAU,q.v || 0,kind === 4 ? Math.round((seed%6283+6283)%6283) : seed];
       if (a.every(Number.isFinite) && RoomPlay.near(q.x,q.y,q.z,490)) rows.push(a.map(v => Math.round(v*100)/100));
     };
+    // What is after somebody comes first, so a crowd of officers can't push a helicopter out.
+    for (const h of Chopper.a) add(h,3);
+    if (Tank.e) add(Tank.e,4,(Tank.e.ta-Tank.e.a)*1000);
+    for (const R of BusForce.runs) if (!R.dead) {
+      const o = R.T.car.root;
+      R.m ||= {userData:{seed:Math.max(0,Object.keys(LN).indexOf(R.T.line.id))}};
+      Object.assign(R,{x:o.position.x,y:o.position.y,z:o.position.z,a:o.rotation.y});
+      add(R,5);
+    }
     for (const c of Heat.cops) add(c,0);
+    for (const c of Posse.cars) add(c,0);
     for (const o of Law.a) add(o,o.gun === 'm4' ? 2 : 1);
-    return rows.slice(-14);
+    for (const o of Posse.men) add(o,o.gun === 'm4' ? 2 : 1);
+    return rows.slice(0,40);
   },
   receive(units) {
     const live = new Set();
@@ -208,18 +227,24 @@ const RoomPolice = {
         live.add(key);
         let q = this.remote.get(key);
         if (!q) {
-          const m = kind ? Law.mesh(kind === 2 ? 4 : 2,seed) : Heat.mesh();
-          W.city.add(m); m.position.set(x,y,z);
-          q = {id,unit,kind,m,x,y,z,yaw};
+          const bus = kind === 5 && LN[Object.keys(LN)[seed]];
+          if (kind === 5 && !bus) continue;
+          const T = bus && makeTrain(bus,1,true);
+          if (T) { ledText(T.car.parts,'NOT STOPPING'); setDoors(T,0); BusForce.pods(T); }
+          const m = T ? T.car.root : kind === 4 ? Tank.mesh() : kind === 3 ? Chopper.mesh() : kind ? Law.mesh(kind === 2 ? 4 : 2,seed) : Heat.mesh();
+          if (!T) W.city.add(m); m.position.set(x,y,z);
+          q = {id,unit,kind,m,T,x,y,z,yaw};
+          if (kind === 3) q.hb = Chopper.parts(); else if (kind === 4) q.hb = Tank.parts();
           this.remote.set(key,q);
         }
-        q.to = {x,y,z,yaw,v};
+        q.to = {x,y,z,yaw,v}; q.turn = seed/1000;
       }
     }
-    for (const [key,q] of this.remote) if (!live.has(key)) { disposeTree(q.m); this.remote.delete(key); }
+    for (const [key,q] of this.remote) if (!live.has(key)) this.gone(key,q);
   },
+  gone(key,q) { if (q.T) Game.kill(q.T); else disposeTree(q.m); this.remote.delete(key); },
   drop(id) {
-    for (const [key,q] of this.remote) if (!id || id === q.id) { disposeTree(q.m); this.remote.delete(key); }
+    for (const [key,q] of this.remote) if (!id || id === q.id) this.gone(key,q);
   },
   tick(dt) {
     const t = 1 - Math.exp(-dt*12);
@@ -227,8 +252,16 @@ const RoomPolice = {
       const b = q.to, m = q.m;
       q.x += t*(b.x-q.x); q.y += t*(b.y-q.y); q.z += t*(b.z-q.z);
       q.yaw += t*angDiff(q.yaw,b.yaw);
-      m.position.set(q.x,q.y+.04,q.z);
+      m.position.set(q.x,q.y+(q.kind > 2 ? 0 : .04),q.z);
       m.rotation.y = q.yaw + (q.kind ? 0 : Math.PI);
+      if (q.kind === 5) { ledTick(q.T.car.parts,dt); continue; }
+      if (q.kind === 4) { m.userData.T.rotation.y += angDiff(m.userData.T.rotation.y,q.turn)*t; continue; }
+      if (q.kind === 3) {
+        const D = m.userData, on = U.time.value*4%1 < .5, d = Math.hypot(q.x-EYE.p.x,q.y-EYE.p.y,q.z-EYE.p.z);
+        D.R.rotation.y += dt*24; D.T.rotation.x += dt*30; D.L[0].visible = on; D.L[1].visible = !on;
+        if (d < 130 && (q.st = (q.st || 0)-dt) < 0) { q.st = .105; Snd.nz(.09,105,{v:.22*(1-d/130),type:'lowpass',to:60}); }
+        continue;
+      }
       if (q.kind) m.userData.walk(clamp(b.v/3.2,0,1.5));
       else {
         const l = m.userData.L;
@@ -239,7 +272,8 @@ const RoomPolice = {
   targets(visit) {
     for (const q of [...Net.a.values(),...this.remote.values()]) {
       if (!q.unit && (!q.open || q.driver)) continue;
-      const car = q.unit ? !q.kind : q.seats;
+      if (q.kind === 5) continue;
+      const car = q.unit ? !q.kind || q.kind > 2 : q.seats;
       const T = {kind:'peer',q,x:q.x,y:q.y,z:q.z,s:1,a:q.yaw};
       if (car) T.p = q.hb || (q.hb = Hit.carParts(.93,2.15));
       visit(T);
@@ -247,7 +281,7 @@ const RoomPolice = {
   },
   shoot(q,damage,part,melee=false) {
     const power = Math.max(1,Math.min(100,Math.round(damage)));
-    const index = part === 'head' ? 1 : part === 'cabin' ? 2 : part === 'body' || part === 'wheel' ? 3 : 0;
+    const index = part === 'head' ? 1 : part === 'cabin' || part.startsWith?.('crew') ? 2 : part === 'body' || part === 'wheel' ? 3 : 0;
     Net.send({ t:'strike', id:q.id, unit:q.unit || 0, power, part:index, melee });
     Snd.play('hit');
     if (q.unit) Law.crime(2,'Shots at a patrol');
@@ -260,6 +294,17 @@ const RoomPolice = {
     if (m.unit) {
       const officer = Law.a.find(o=>o.roomId===m.unit);
       if (officer) Law.hurt(officer,m.power,d,m.part===1?'head':'chest',4,true);
+      // Police who came for somebody else stay on them; whoever shoots at them gets their own.
+      const other = Posse.men.find(o=>o.roomId===m.unit);
+      if (other) Posse.hit(other,m.power,d,{wait:0});
+      const heli = Chopper.a.find(o=>o.roomId===m.unit);
+      if (heli) {
+        const crew = m.part===2 ? heli.crew.find(c=>c.hp>0) : null;
+        if (crew) Chopper.crewHit(heli,crew.i,m.power,d); else heli.hp -= m.power*.6;
+      }
+      if (Tank.e?.roomId===m.unit) Tank.e.hp -= m.power*.04;
+      const patrol = Posse.cars.find(o=>o.roomId===m.unit);
+      if (patrol && (patrol.hp = (patrol.hp ?? 100)-m.power*.5) <= 0 && !patrol.fuse) { patrol.fuse = 1; patrol.remoteFuse = 1; }
       const car = Heat.cops.find(o=>o.roomId===m.unit);
       if (car) Hit.car({q:car,kind:'cruiser',remote:true,part:m.part===2?'cabin':'body'},m.power,d);
       return;
