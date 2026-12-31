@@ -4,6 +4,13 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Several attacks at once: police stay until the last attacker is dealt with, and there is no limit on how many officers are out of their cars. All police take 30% longer to arrive, also when they are after you.
+- Shoot somebody who is attacking people and you get no stars and nobody draws on you. Police go after the attacker, and you get $5 to $15 for each one you stop.
+- Shooters shoot back at police, and can kill officers. Being shot at makes them run and turn round to fire. With two or more officers on them they don't get away.
+- Attackers go for whoever is closest, not only for you.
+- People who carry a gun shoot at a shooter. Every further shooter makes it more likely, and police leave them alone.
+- Attacks, police and the cheats for them work while you ride a bus or trolley on the street, and whoever a bus hits falls over instead of standing still.
+- Cars never drive through each other or a bus. They wait, and a car that blocks a bus for a minute is blown up. In a room, where buses have no lasers, they still ease past.
 - Traffic lights notice who is waiting. A green nobody uses ends early and one with a queue still moving stays a little longer, so cars stand still less. In a room the lights keep their fixed clock.
 - Cars no longer drive into the car in front when a queue takes too long.
 - Shootings. Every five minutes on the street there is a 3% chance that somebody pulls a gun and shoots at people, mostly one, at most four. Everybody runs, the police come and shoot back, and if you are close and in sight they may fire at you too. Stopping them is not a crime. Not in a room; dev mode, World tab, starts one.

@@ -34,3 +34,11 @@ test('out of sight they stop, and in a room nobody has one',()=>{
   const run=setup();run('Owners.ALL=1;Peds.a=[ped(0,10)];Owners.look(true);wall=true;const p=Peds.a[0];for(let t=0;t<6&&p.act;t+=.05)p.act(p,.05)');
   assert.equal(run('shots'),0);assert.equal(run('Owners.L.length'),0);run('wall=false;Net.id=1;Peds.a=[ped(0,9)];Owners.look(true)');assert.equal(run('Owners.L.length'),0);
 });
+test('those with a gun shoot at the one attacking, the more shooters the more of them',()=>{
+  const run=setup();run('let aided=0;Owners.aid=()=>{aided++};var U={time:{value:0}},Knife={L:[]};const foe=()=>{const e={a:ped(0,0),phase:"hunt"};Knife.L=[e];return e}');
+  run('Owners.ALL=1;Peds.a=[ped(0,10),ped(0,12),ped(5,10),ped(5,12)];const f=foe();Owners.stand(f)');assert(run('Owners.L.length')>0);
+  run('for(let t=0;t<6;t+=.05)for(const e of [...Owners.L])e.p.act(e.p,.05)');assert(run('aided')>0);assert.equal(run('shots'),0,'never at you');
+  run('f.phase="held";for(const e of [...Owners.L])e.p.act(e.p,.05)');assert.equal(run('Owners.L.length'),0,'done once the police have them');
+  run('Owners.ALL=0;Owners.heard=0;const got=[];for(let k=0;k<4;k++){let n=0;for(let r=0;r<400;r++){Owners.L.length=0;Owners.heard=k;Peds.a=Array.from({length:20},()=>ped(0,10));Owners.stand(foe());n+=Owners.L.length}got.push(n)}');
+  const g=run('got.join()').split(',').map(Number);assert(g[1]>g[0]*1.5&&g[3]>g[1],'grows: '+g);
+});

@@ -46,7 +46,7 @@ const Panic = {
   sight() { return this.armed > 0 ? 1.8 : 1; }
 };
 {
-  const shot = Law.shot; Law.shot = function () { Panic.raise(1); return shot.call(this); };
+  const shot = Law.shot; Law.shot = function () { if (!Knife.live()) Panic.raise(1); return shot.call(this); };
   const hurt = Folk.hurt; Folk.hurt = function (p, dmg, d, f, part, down, remote) {
     const mine = !remote && !Game.veh && p.r && !p.rag, armed = Knife.of(p); const r = hurt.apply(this, arguments); if (mine && !armed) Panic.raise(!!GUN[Game.arms()[Game.wpn]]); return r;
   };

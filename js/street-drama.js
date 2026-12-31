@@ -142,7 +142,8 @@ const Knife = {
   /* nothing solid and no roadway between them */
   open(a, b, d) { for (let u = .6; u < d; u += .6) { const x = a.x + (b.x - a.x) * u / d, z = a.z + (b.z - a.z) * u / d, q = walkRoad(x, z); if (solidAt(x, z, .25) || q && q.r.c && q.r.kind !== 'walk' && q.d < q.r.w - .1) return false; } return true; },
   mesh() { const g = new GB(); g.box(0, 0, -.05, .026, .034, .11, '#20242a'); g.box(0, 0, .015, .06, .02, .014, '#8d979f'); g.box(0, .003, .11, .006, .03, .18, '#dfe6ea', { glow: .15 }); g.box(0, -.004, .205, .005, .016, .03, '#dfe6ea'); return g.mesh(MAT.vc, false); },
-  same(e) { return !!e.v && e.v.r && !e.v.rag && e.v.spawnId === e.vid; },
+  /* is whoever they picked still there? Somebody who has started an attack of their own is nobody's victim. */
+  same(e) { return !!e.v && e.v.r && !e.v.rag && e.v.spawnId === e.vid && !this.of(e.v); },
   /* from updatePeds, in place of the attacker's own walk. False: carry on along the pavement as usual */
   act(p, dt) {
     const e = this.of(p); if (!e) { p.act = null; return false; }
@@ -155,7 +156,9 @@ const Knife = {
     this.away(e, dt); return false;
   },
   /* Close enough to be next: on foot, in plain sight, and no police about. Never before the first stabbing, so you can walk up and stop it. */
-  sees(e, P) { return e.n > 0 && !(e.calm > 0) && !Game.veh && !Miss.on && !Combat.on && Math.hypot(P.x - e.a.x, P.z - e.a.z) < (e.big ? 16 : this.YOU) && Math.abs(P.y - e.a.y) < 1.6 && Posse.near(e.a) > 14 && Heat.see(e.a.x, e.a.z, P.x, P.z); },
+  /* you are only next if nobody else is closer */
+  closer(e, P, by = 0) { const p = e.a, d = Math.hypot(P.x - p.x, P.z - p.z); return !!this.next(p, d - by, false, e.skip); },
+  sees(e, P) { return e.n > 0 && !(e.calm > 0) && !Game.veh && !Miss.on && !Combat.on && Math.hypot(P.x - e.a.x, P.z - e.a.z) < (e.big ? 16 : this.YOU) && Math.abs(P.y - e.a.y) < 1.6 && Posse.near(e.a) > 14 && !Aboard.on() && Heat.see(e.a.x, e.a.z, P.x, P.z) && !this.closer(e, P); },
   /* a tick towards somebody; how far they still are */
   close(p, q, sp, dt) {
     const d = Math.hypot(q.x - p.x, q.z - p.z), g = d > 1.6 && typeof Chase !== 'undefined' ? Chase.to(p, q) : q, dx = g.x - p.x, dz = g.z - p.z; p.a += clamp(angDiff(p.a, Math.atan2(dx, dz)), -7 * dt, 7 * dt);
@@ -188,7 +191,7 @@ const Knife = {
     drawStreetPed(p); return true;
   },
   /* the nearest one they can get to */
-  next(p, least = 28, anywhere, skip) { let best = null; for (const q of Peds.a) { if (q === p || q === skip || !q.r || q.rag || q.out || q.act || q.trip && !q.trip.waiting || Math.abs(q.y - p.y) > 1.2) continue; const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < least && (anywhere || Heat.see(p.x, p.z, q.x, q.z))) { least = d; best = q; } } return best; },
+  next(p, least = 28, anywhere, skip) { let best = null; for (const q of Peds.a) { if (q === p || q === skip || !q.r || q.rag || q.out || q.act && !Owners.of(q)?.foe || q.trip && !q.trip.waiting || Math.abs(q.y - p.y) > 1.2) continue; const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < least && (anywhere || Heat.see(p.x, p.z, q.x, q.z))) { least = d; best = q; } } return best; },
   /* whoever stands in the way between them and you, nearest first */
   between(p, P, skip) {
     const dx = P.x - p.x, dz = P.z - p.z, D = Math.hypot(dx, dz) || 1; let best = null, least = Math.min(D, 9);
@@ -202,7 +205,8 @@ const Knife = {
     if (!this.same(e) || (e.vt += dt) > 5) { if (this.same(e)) e.skip = e.v; const q = this.between(p, P, e.skip); if (q) this.pick(e, q); else this.release(e); }
     if (e.v) return this.strike(e, dt);
     const d = this.close(p, P, 5.6, dt); e.yt += dt;
-    if (e.yt > 11 || d > 20 || Game.veh || Posse.near(p) < 14) { e.calm = 12; e.phase = 'hunt'; e.v = null; if (e.left < 1) this.flee(e); return e.phase !== 'run' ? (drawStreetPed(p), true) : false; }
+    const near = e.left > 0 && (e.nt = (e.nt || 0) - dt) < 0 && (e.nt = .4, this.closer(e, P, 1.5));
+    if (near || e.yt > 11 || d > 20 || Game.veh || Posse.near(p) < 14) { e.calm = near ? 1.5 : 12; e.phase = 'hunt'; e.v = null; if (e.left < 1) this.flee(e); return e.phase !== 'run' ? (drawStreetPed(p), true) : false; }
     if (d > 1.15) e.jab = Math.max(e.jab, .22);
     else { e.face = true; if ((e.jab -= dt) <= 0) { e.jab = .62; Snd.play('swish'); Game.killed = 'Somebody with a knife got you'; Game.hurt(15); if (!Sand.dead) Game.killed = ''; } }
     drawStreetPed(p); return true;
@@ -216,7 +220,7 @@ const Knife = {
   },
   /* the ones close by saw it: they run, screaming */
   alarm(x, z, e) { const a = e.a, w = e.fear ||= { p: a }; for (const q of Peds.a) if (q !== a && Panic.calm(q) && Math.hypot(q.x - x, q.z - z) < (e.gun ? 45 : 23)) Panic.scare(q, w); },
-  release(e) { const v = e.v; if (this.same(e)) { v.act = null; v.stay = 0; } e.v = null; e.held = 0; },
+  release(e) { const v = e.v; if (this.same(e) && !Owners.of(v)) { v.act = null; v.stay = 0; } e.v = null; e.held = 0; },
   /* off along the nearest pavement, away from whoever is after them */
   flee(e) {
     const p = e.a; this.release(e); e.phase = 'run'; e.left = 0; const f = LocalRouting.nearest(p.x, p.z, 30, true);
@@ -227,6 +231,8 @@ const Knife = {
   away(e, dt) {
     const p = e.a, q = Posse.close(p), d = q ? Math.hypot(q.x - p.x, q.z - p.z) : 1e9; e.rt += dt; p.flee = 600; p.stay = 1;
     if ((e.turn -= dt) < 0 && d < 18) { e.turn = 4; this.dodge(e, q); }
+    /* With two officers or more on them there is no getting away: they tire, and nobody loses sight of them. */
+    if (Posse.after(e) > 1) { e.lost = 0; e.rt = Math.min(e.rt, 60); p.run = Math.min(p.run, 3.9); return; }
     /* out of reach for a while, or nobody came: that was that */
     e.lost = d > 45 ? (e.lost || 0) + dt : 0; if (p.out || !(e.wait > 0) && (e.lost > (Posse.cars.length ? 9 : 25) || e.rt > 90)) this.gone(e);
   },
@@ -244,17 +250,21 @@ const Knife = {
   },
   clear(e) { if (!e) { for (const q of [...this.L]) this.clear(q); return; } this.release(e); this.L = this.L.filter(q => q !== e); const p = e.a; if (p.spawnId === e.id && p.act) { p.act = null; p.armed = null; p.run = 0; if (p.r) p.out = 1; } disposeTree(e.m); },
   /* you got to them */
-  stopped(e, down) { if (e.told >= (down ? 2 : 1)) return; e.told = down ? 2 : 1; const saved = e.held && e.v || e.left > 0; if (this.same(e)) e.v.fl = 4; if (down || saved) UI.toast(saved ? 'You stopped it' : 'You got them', e.n ? 'Nobody else gets hurt today.' : 'They get to go home tonight.', 3); }
+  /* put down by you, or caught after you hit them: a little something for it, once */
+  thanks(e) { if (!e.mine || e.paid) return; e.paid = 1; Game.earn(5 + Math.floor(Math.random() * 11), 'For stopping them'); },
+  /* Somebody is attacking people right here, or was a moment ago: shooting at them is no crime, and nobody takes you for the one who started it. */
+  live(P = Game.P, r = 90) { if (this.L.some(e => !e.over && (e.phase !== 'held' || e.ht < 6) && (q => Math.hypot(q.x - P.x, q.z - P.z) < r)(this.where(e.a)))) this.since = U.time.value; return U.time.value - (this.since ?? -99) < 6; },
+  stopped(e, down) { if (down) this.thanks(e); if (e.told >= (down ? 2 : 1)) return; e.told = down ? 2 : 1; const saved = e.held && e.v || e.left > 0; if (this.same(e)) e.v.fl = 4; if (down || saved) UI.toast(saved ? 'You stopped it' : 'You got them', e.n ? 'Nobody else gets hurt today.' : 'They get to go home tonight.', 3); }
 };
 {
   /* Hitting the one with the knife is not a crime, and any hit ends it. */
   const hurt = Folk.hurt; Folk.hurt = function (p, dmg, d, f = 3, part = 'chest', down, remote) {
     const e = Knife.of(p); if (!e || remote || p.remote) return hurt.call(this, p, dmg, d, f, part, down, remote);
-    if (e.phase === 'held') return; hurt.call(this, p, dmg, d, f, part, down, true); Knife.stopped(e, !p.r || !!p.rag); if (p.r) { e.calm = 12; if (p.rag) { Knife.release(e); e.phase = 'run'; e.left = 0; p.run = 5; } else Knife.flee(e); }
+    if (e.phase === 'held') return; e.mine = 1; Knife.live(Game.P, 1e4); hurt.call(this, p, dmg, d, f, part, down, true); Knife.stopped(e, !p.r || !!p.rag); if (p.r) { e.calm = 12; if (p.rag) { Knife.release(e); e.phase = 'run'; e.left = 0; p.run = 5; } else Knife.flee(e); }
   };
   const cars = updateCars; updateCars = function (...a) { Sirens.scan(); return cars.apply(this, a); };
   const street = Game.street; Game.street = function (dt) { street.call(this, dt); if (this.mode === 'street') { Knife.update(dt, this.P); Posse.update(dt, this.P); } };
-  const step = Game.step; Game.step = function (dt) { step.call(this, dt); if (this.mode !== 'street') { if (Knife.L.length) Knife.clear(); Posse.wipe(); } };
+  const step = Game.step; Game.step = function (dt) { step.call(this, dt); if (this.mode !== 'street' && !Aboard.on()) { if (Knife.L.length) Knife.clear(); Posse.wipe(); } };
   const sky = DevUI.sky; DevUI.sky = function () {
     const base = sky.call(this); if (!Dev.on) return base;
     return base + this.h('Trouble on the street') + this.seg([...[['Somebody pulls a knife', () => 1], ['Knife spree (1 to 100)', () => Knife.spree()], ['High knife spree (50 to 100)', () => Knife.spree(50), 1]].map(([t, n, high]) => this.b(t, () => {
