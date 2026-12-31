@@ -2,11 +2,12 @@
 
 One list for the whole project: the main game's content, the owner's own changes, and the open fixes. It combines the to-do page, the main-game inventory and the to-do part of [the handoff README](PHILLY-REBUILD-README.md).
 
-- **State:** December 31, 2026, 2:15 PM Eastern, branch `dox-branch-map-rebuild` at `fb600f35`. Read the newest commits before trusting a status.
-- **Ticked** means it is in that branch. It does not mean the owner has tried it.
+- **State:** December 31, 2026, 3:35 PM Eastern, branch `dox-branch-map-rebuild` at `8090c1c7`. Read the newest commits before trusting a status.
+- **When you merge something, tick it here in the same pull request.** Add anything you find missing.
+- **Ticked** means it is in that branch. Most of it was only checked by script, and the random events haven't been played or tested at all.
 - **Goal:** "the game needs to be one to one when we post it." Everything in part 2 has to work on the real-size map before release.
 
-**Contents:** [Just finished](#just-finished) · [Suggested order](#suggested-order) · [Porting rules](#porting-rules) · [Part 1: changes and new ideas](#part-1-changes-and-new-ideas) · [Part 2: main game content](#part-2-main-game-content) · [Part 3: map, transit and fixes](#part-3-map-transit-and-fixes) · [Part 4: built, waiting for the owner's check](#part-4-built-waiting-for-the-owners-check)
+**Contents:** [Just finished](#just-finished) · [Who is on what](#who-is-on-what) · [What to do next](#what-to-do-next) · [Porting rules](#porting-rules) · [Part 1: changes and new ideas](#part-1-changes-and-new-ideas) · [Part 2: main game content](#part-2-main-game-content) · [Part 3: map, transit and fixes](#part-3-map-transit-and-fixes) · [Part 4: built, waiting for the owner's check](#part-4-built-waiting-for-the-owners-check)
 
 ## Just finished
 
@@ -14,25 +15,44 @@ One list for the whole project: the main game's content, the owner's own changes
 - [x] **Slower XP:** practice targets, police and skill levels no longer race you to the top ([skills.md](docs/skills.md))
 - [x] **Police rework,** merged December 31: witnesses and 911 calls, a search area you can escape, roadblocks, and a helicopter that circles high up ([npcs.md](docs/npcs.md))
 - [x] **Saved game, cash, inventory, food and quest markers** ([ride.md](docs/ride.md))
+- [x] **30 stamp minigames,** with a skill boost for every star ([minigames.md](docs/minigames.md))
+- [x] **The 12 friend quests** and their gifts ([friend-quests.md](docs/friend-quests.md))
+- [x] **11 bosses,** opened by XP level ([bosses.md](docs/bosses.md))
+- [x] **31 more random events,** disasters included, not played yet ([events.md](docs/events.md))
+- [x] **Jobs, driving shifts, deliveries and five races** ([jobs.md](docs/jobs.md))
+- [x] **Gun sounds and models:** supplied recordings, nine new models and the HMLMG ([guns.md](docs/guns.md))
+- [x] **Super speed blows up vehicles** that block your bus, trolley or train
 - [x] **Car traffic** in the city, New Jersey, the Main Line and the suburbs ([traffic.md](docs/traffic.md))
 
-## Suggested order
+## Who is on what
 
-A suggestion, not the owner's decision.
+Check here before starting something, so nothing is built twice.
 
-1. Friend quests and the 30 stamp minigames. Their places are already on the map.
-2. Decide how stamps, XP and unlocks fit together (part 1), because bosses and events depend on it.
-3. Line bosses, lieutenants, then the dungeon and Gridlock.
-4. Random events, jobs, neighborhood minigames, heists and races.
-5. Interiors, homes, shops, then weapon attachments.
-6. Citywide inspection, optimization and graphics.
+| Work | Status |
+| --- | --- |
+| Main story: dungeon, Gridlock, the acts and the ending | **Another agent is finishing it** |
+| Jobs, driving shifts, deliveries and races | Done by another agent and merged December 31 |
+| Bosses, friend quests, stamp minigames, random events | Merged December 31 |
+| Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
+
+## What to do next
+
+A suggestion, not the owner's decision. Nobody is known to have started these.
+
+1. Things to spend money on: homes, car dealers, body shops, the bank, then weapon attachments.
+2. Heists, Tow Crew lots, traffic jams and the rest of crime and street work.
+3. Musician missions and side stories.
+4. The 13 neighborhood minigames, the 200 city challenges and the arcade. `Mini.run` already works here ([minigames.md](docs/minigames.md)).
+5. Places to go inside, and collectibles.
+6. The twelve features that joined `main` on December 31.
+7. Citywide inspection, optimization and graphics.
 
 ## Porting rules
 
 - **Reuse the main game.** Friends, Dolores, the final boss, the SEPTA models and the funny events can come straight over. "we just update their placements. we can make it slightly more polished, but leave it jank since thats its charm."
 - **Rebuild the interiors.** The old rooms are not good enough; keep their tasks.
 - **Leave out** anything redundant, and features added to the main game from January 1, 2027.
-- **Copy newer files over first.** This branch still loads most of the original's quest and minigame files but never starts them, and some differ from `main`. It lacks the newest ones altogether: disasters, the river battle, fishing, crimes and clinics, tire runs, Wheels Up, the Storage Job, the med spa, food effects, railroad crossings and fed-up drivers.
+- **Copy newer files over first.** This branch still loads most of the original's quest and minigame files but never starts them, and some differ from `main`. It lacks the newest ones altogether: the river battle, fishing, clinics, tire runs, Wheels Up, the Storage Job, the med spa, food effects and railroad crossings.
 - **Move everything.** The original map is 0.3 of real size, so its stored x and z positions are wrong here. The 30 stamp places and the friends have real latitude and longitude in the code (`SITES` in `js/places.js`, `FRIENDS`).
 - **Hook in** with `Quests.by.<id>.run`, `Ride.earn` and `Skills.award` ([ride.md](docs/ride.md)).
 
@@ -65,20 +85,21 @@ A suggestion, not the owner's decision.
 - [ ] Proper iron sights that show where you're shooting, with more triangles so aiming is easier
 - [ ] Weapon attachments (larger mags, holo sights and so on), once stores and vendors are in
 - [ ] Try rockets inside a station; that last fix was never run
-- [ ] Better recordings for the MP5, Thompson, nailgun and Barrett
+- [x] Supplied models for nine guns, and the HMLMG as a new gun
+- [x] Better recordings for the MP5, Thompson, nailgun and Barrett
 
 ### Cars and driving
 
 - [x] Driving 36 vehicles, crashes, burnout smoke, climbing on hoods and roofs
-- [x] Traffic inside the city line, and taking a car that has stopped
-- [ ] Traffic in the suburbs
+- [x] Traffic in the city, and taking a car that has stopped
+- [x] Traffic in New Jersey, the Main Line and the suburbs, with signals where the records put them
 - [ ] Traffic leftovers: cars brush in busy crossings, some turns cut a curb
 - [ ] Parked cars on streets and in open lots (was on hold)
 - [ ] Car repairs
 - [ ] Trains hitting cars
 - [ ] Dents, and poles and signs that break
 - [ ] Riders thrown off motorcycles in a crash
-- [ ] Riding Indego bikes and bicycles
+- [x] Riding Indego bikes ($1 at any dock) and your own bike after Dox's quest
 
 ### Places
 
@@ -481,9 +502,9 @@ The interiors need a rebuild; the tasks are what to keep.
 - [x] Driving buses on their real routes
 - [x] Chained hops
 
-### Open on `main`, not in the counts above
+### Added to `main` on December 31, not in the counts above
 
-These were pull requests into `main`, still open on December 31. They were made before the cutoff, so the owner decides which ones come along.
+These joined the main game after the list above was made (#95), before the January 1 cutoff. None is in the 1:1 build yet.
 
 - [ ] Fine Lil Jawn's cookie bakery, 27th and Snyder (#81)
 - [ ] Twenty-One Days, the Ebola prevention quest (#82)
@@ -497,7 +518,7 @@ These were pull requests into `main`, still open on December 31. They were made 
 - [ ] Woods Party mission, 69th and Sherwood (#90)
 - [ ] Jawn Snapper, the in-game photo app (#91)
 - [ ] Bad Jawn Locater, the dating app (#92)
-- [ ] Shukun's rebuilt model (#69)
+- [ ] Shukun's rebuilt model (#69, still open on `main`)
 
 ## Part 3: map, transit and fixes
 
@@ -553,15 +574,17 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 - [ ] Optimization update
 - [ ] Graphics update
 
-### Other agents
-
-The owner has other agents on suburban highways, buses, New Jersey and cars. Check with the owner before starting on those.
-
 ## Part 4: built, waiting for the owner's check
 
 - [ ] New UI, slower XP and the police rework
 - [ ] Saved game, cash, inventory, food and quest markers
-- [ ] Car traffic
+- [ ] 30 stamp minigames and the 12 friend quests
+- [ ] 11 bosses: difficulty and the levels that open them
+- [ ] Random events and disasters. Never run in the game, so try these first
+- [ ] Jobs, driving shifts, deliveries and races: times, pay and difficulty
+- [ ] New gun sounds and models
+- [ ] Super speed explosions
+- [ ] Car traffic, city and suburbs
 - [ ] Buses and stadiums
 - [ ] Player and movement, dev mode
 - [ ] Guns, XP, levels and the five gun skills
