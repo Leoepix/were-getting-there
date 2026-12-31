@@ -218,7 +218,7 @@ const Rebuild=(()=>{
   flyButton.setAttribute('aria-pressed',String(!!flight));
   runButton.setAttribute('aria-pressed',String(sprint));
   const look=mouse.locked()?'Mouse looks · Esc frees the cursor':mouse.refused>2?'Drag to look':'Click the city to look with the mouse';
-  hint.textContent=(flight?'WASD fly · E up · Q down · Shift boost · F land here':'WASD walk · Shift sprint · M aerial view')+' · '+look
+  hint.textContent=(flight?'WASD fly · E up · Q down · Shift boost · F land here':'WASD walk · Shift sprint · Space jump · X dodge · V '+(Game.save.chase?'first':'third')+' person · M aerial view'+Guns.hint())+' · '+look
  }
  /* The mouse looks around by itself once the browser hands it over, which it
     only does on a click or key press. Esc gives the cursor back, and it then
@@ -228,12 +228,12 @@ const Rebuild=(()=>{
   want:true,refused:0,canvas:null,
   locked(){return !!this.canvas&&document.pointerLockElement===this.canvas},
   grab(){
-   if(this.locked()||document.querySelector('dialog[open]')||!this.canvas.requestPointerLock)return;
+   if(this.locked()||Inp.free||document.querySelector('dialog[open],#wheel')||!this.canvas.requestPointerLock)return;
    try{this.canvas.requestPointerLock()?.catch?.(()=>{})}catch(e){}
   },
   turn(e,k){
    if(overview&&!flight)return;
-   const v=flight||P,c=n=>clamp(n||0,-160,160);
+   const v=flight||P,c=n=>clamp(n||0,-160,160);if(Game.ads&&!flight)k*=.55;
    v.yaw-=c(e.movementX)*k;v.pitch=clamp(v.pitch-c(e.movementY)*k,-1.56,1.56)
   },
   init(canvas){
@@ -249,7 +249,7 @@ const Rebuild=(()=>{
     const now=this.locked();
     if(now)this.refused=0;
     // Lost without a dialog opening: the player pressed Esc or left the window.
-    else if(held&&!document.querySelector('dialog[open]'))this.want=false;
+    else if(held&&!Inp.free&&!document.querySelector('dialog[open],#wheel'))this.want=false;
     held=now;controls()
    });
    document.addEventListener('pointerlockerror',()=>{
@@ -259,10 +259,11 @@ const Rebuild=(()=>{
    for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{if(this.want)this.grab()})
   },
   key(e){
-   if(this.want&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!['Escape','KeyG','KeyR'].includes(e.code))this.grab()
+   if(this.want&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!['Escape','KeyG','KeyR','KeyB','KeyZ'].includes(e.code))this.grab()
   },
   // Runs every frame, so any dialog gets a cursor however it was opened.
-  check(){if(this.locked()&&document.querySelector('dialog[open]'))document.exitPointerLock()}
+  // Inp.free: dev mode's panel is open and needs the cursor.
+  check(){if(this.locked()&&(Inp.free||document.querySelector('dialog[open],#wheel')))document.exitPointerLock()}
  };
  function nearestStreet(x,z){
   let best=Infinity,place=null;
@@ -297,18 +298,18 @@ const Rebuild=(()=>{
  }
  // The highest thing to stand on at or below y: street, bridge, ramp or El
  // platform. From under everything it is the nearest one above.
- function footing(x,z,y){
+ function footing(x,z,y,deep=12){
   if(!Survey.at(x,z))return null;
   const wet=inRiver(x,z),low=sample(x,z,1);let top=wet?null:sample(x,z);
   if(top!==null&&Survey.at(x,z).banks)top=quay(x,z,top);
   const ground=top??low??0,reach=y+.5,q=Metro.locate(x,z);
   const options=[[top,0],[low,1]].filter(([h])=>h!==null).map(([h,level])=>({x,y:h,z,level}));
-  for(let h=Math.min(reach,ground+70);h>Math.min(reach,ground)-12;h-=.4){
+  for(let h=Math.min(reach,ground+70);h>Math.min(reach,ground)-deep;h-=.4){
    const metro=q&&Metro.floor(q.s,q.v,h);
    if(metro?.r&&metro.f<=reach&&Metro.roomy(q.s,q.v,metro.f)){options.push({x,y:metro.f,z,level:0,metro:true});break}
    const rail=[[0,0],[.24,0],[-.24,0],[0,.24],[0,-.24]].map(([a,b])=>Stations.floor(x+a,z+b,h));
    if(rail.every(Boolean)&&rail[0].y<=reach){options.push({x,y:rail[0].y,z,level:0,station:rail[0].st});break}
-   const deck=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null);
+   const deck=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof Parks!=='undefined'?Parks.floor(x,z,h):null)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null);
    if(deck!=null&&deck<=reach){options.push({x,y:deck,z,level:0});break}
   }
   const below=options.filter(o=>o.y<=reach);
@@ -325,6 +326,10 @@ const Rebuild=(()=>{
    }
   }
   return null
+ }
+ /* The player now stands on this footing: tell whoever owns it. */
+ function settle(spot){
+  level=spot.level;if(spot.metro)Metro.move(.001,0);if(spot.station)Stations.on=spot.station
  }
  async function toggleFlight(){
   if(loading)return;
@@ -347,9 +352,7 @@ const Rebuild=(()=>{
      }
      if(!spot){await Geography.near(P.x,P.z);if(current!==journey)return}
      else{
-      Metro.reset();Stations.reset();Trains.reset();Object.assign(P,{x:spot.x,y:spot.y,z:spot.z,yaw,pitch,vy:0});level=spot.level;
-      if(spot.metro)Metro.move(.001,0);
-      if(spot.station)Stations.on=spot.station;
+      Metro.reset();Stations.reset();Trains.reset();Object.assign(P,{x:spot.x,y:spot.y,z:spot.z,yaw,pitch,vy:0});settle(spot);
       if(street)home=street[0]
      }
     }
@@ -368,8 +371,41 @@ const Rebuild=(()=>{
   const [name,x,z,l,yaw]=place;
   await Geography.near(x,z);if(current!==journey)return;
   const ground=sample(x,z,l),y=place[5]??(typeof Industry!=='undefined'&&!l?Industry.floor(x,z):null)??ground;if(y===null)throw Error('Start outside surface');
-  flight=null;controls();home=name;level=l;Metro.reset();Stations.reset();Trains.reset();Game.setSpace({parent:W.scene},[x,y,z],yaw,place[6]??-.055);stream(true);Game.mode='street'
+  flight=null;controls();home=name;level=l;Metro.reset();Stations.reset();Trains.reset();Game.setSpace({parent:W.scene,type:'street',fy:()=>Hero.floor},[x,y,z],yaw,place[6]??-.055);stream(true);Game.mode='street'
   }finally{if(current===journey)loading=false}
+ }
+ // Dev mode: load the city round a moving train, then take a place in it.
+ async function aboard(p,take){
+  if(loading||flight)return false;const current=++journey;loading=true;
+  try{
+   await Geography.near(p.x,p.z);if(current!==journey)return false;
+   Metro.reset();Stations.reset();Trains.reset();level=0;const ok=take();if(!ok)await Geography.near(P.x,P.z);stream(true);return ok
+  }finally{if(current===journey)loading=false}
+ }
+ /* Dev mode's jump to any point: feet on the ground there, or the camera above it
+    when flying. y picks the level (a platform, a deck); without it, the street. */
+ async function go({n,x,y,z,a=(flight||P).yaw,street}){
+  if(loading)return false;
+  const current=++journey;loading=true;let place;
+  try{
+   await Geography.near(x,z);if(current!==journey)return false;
+   if(flight){
+    stream(true,{x,y:0,z});const pitch=-.35,top=y??Math.max(surface(x,z),footing(x,z,1e3)?.y??-1e3);
+    flight={x,y:top+28,z,yaw:a,pitch};home=n||home;overview=false;stream(true,flight);controls();return true
+   }
+   stream(true,{x,y:0,z});
+   const at=y===undefined?null:footing(x,z,y+.3,2);
+   let spot=at&&Math.abs(at.y-y)<1&&!collide({x,y:at.y+.5,z},.3)?at:null;
+   const near=street||!spot?nearestStreet(x,z):null;
+   if(!spot&&!street)spot=land(x,footing(x,z,surface(x,z)+2)?surface(x,z)+2:1e3,z);
+   if(!spot&&near){
+    await Geography.near(near[1],near[2]);if(current!==journey)return false;
+    stream(true,{x:near[1],y:0,z:near[2]});spot=land(near[1],surface(near[1],near[2])+2,near[2])||land(near[1],1e3,near[2])
+   }
+   if(!spot){await Geography.near(P.x,P.z);return false}
+   place=[n||near?.[0]||home,spot.x,spot.z,spot.level,a,spot.y]
+  }finally{if(current===journey)loading=false}
+  await start(-1,place);return true
  }
  function move(dx,dz){
   const step=Stations.on?.62:.42; // off a low platform onto the ground
@@ -393,32 +429,35 @@ const Rebuild=(()=>{
   P.x=q.x;P.z=q.z;P.y=h;return true
  }
  function frame(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const real=clamp((now-last)/1000,0,.05),rate=Dev.on?Dev.rate:1,dt=real*rate;last=now;
   const on=k=>Number(keys.has(k)),f=on('KeyW')-on('KeyS'),r=on('KeyD')-on('KeyA');
   mouse.check();
   const view=flight||P,cam=W.cam;
-  view.yaw+=dt*1.6*(on('ArrowLeft')-on('ArrowRight'));
-  view.pitch=clamp(view.pitch+dt*(on('ArrowUp')-on('ArrowDown')),-1.56,1.56);
+  view.yaw+=real*1.6*(on('ArrowLeft')-on('ArrowRight'));
+  view.pitch=clamp(view.pitch+real*(on('ArrowUp')-on('ArrowDown')),-1.56,1.56);
   const s=Math.sin(view.yaw),c=Math.cos(view.yaw);
   const fast=sprint||keys.has('ShiftLeft')||keys.has('ShiftRight');
+  let foot=false;
   if(!loading){
    if(flight){
     const up=on('KeyE')-on('KeyQ'),forward=f*Math.cos(view.pitch);
     const dy=up+f*Math.sin(view.pitch);
-    const d=dt*(fast?110:22)/Math.max(1,Math.hypot(forward,r,dy));
+    const d=real*(Dev.on?Dev.sp*(fast?5:1):fast?110:22)/Math.max(1,Math.hypot(forward,r,dy));
     view.x+=d*(c*r-s*forward);view.z-=d*(s*r+c*forward);view.y+=d*dy
-   }else if(f||r){
-    const d=dt*(fast?8:3.6)/Math.max(1,Math.hypot(f,r));
-    move(d*(c*r-s*f),d*(-s*r-c*f))
-   }
+   }else{Hero.begin();foot=true;
+    // Two steps at double speed. Above that only the trains and the sky run faster.
+    for(let i=rate===2?2:1;i--;)Hero.walk(real*Math.min(1,rate),f,r,fast)}
    Geography.near(view.x,view.z);stream(false,view)
   }
   Metro.update(dt,view);Trains.update(dt,view);
-  cam.position.set(view.x,view.y+(flight?0:CityScale.eye),view.z);
-  cam.rotation.set(view.pitch,view.yaw,0,'YXZ');
+  if(foot)Hero.end();
+  Guns.update(dt,foot&&!overview);
+  if(flight||overview||!foot)Hero.away(dt);else Hero.camera(dt);
+  Guns.show(dt);
+  if(flight){cam.position.set(view.x,view.y,view.z);cam.rotation.set(view.pitch,view.yaw,0,'YXZ')}
   if(overview){cam.position.set(P.x,P.y+150,P.z+70);cam.lookAt(P.x,P.y,P.z-26)}
   updateWorld(dt);W.scene.fog.density=overview?.002:.0031;updateShadow(cam.position);renderFrame();
-  mapUpdate(P,view);
+  mapUpdate(P,view);Dev.tick();
   readout.textContent=(flight?'Freecam':home)+'   /   '+CityScale.inverse(view.x,view.z).map(x=>x.toFixed(5)).join(', ')+'   /   '+view.y.toFixed(1)+' m';
   requestAnimationFrame(frame)
  }
@@ -433,7 +472,7 @@ const Rebuild=(()=>{
   }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
   W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;
+  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Guns.init();await Hero.init();
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();if(typeof Parks!=='undefined')await Parks.load();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
   panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small></small>';
@@ -443,17 +482,27 @@ const Rebuild=(()=>{
   hint=panel.querySelector('small');
   flyButton=document.createElement('button');flyButton.textContent='Freecam · F';
   runButton=document.createElement('button');runButton.textContent='Sprint';
-  section.append(flyButton,runButton);
+  const lookButton=document.createElement('button'),wear=()=>lookButton.textContent='Outfit · '+LOOKS[Game.save.look].n;wear();
+  lookButton.onclick=()=>{Hero.dress();wear()};
+  section.append(flyButton,runButton,lookButton);
   flyButton.onclick=toggleFlight;
   runButton.onclick=()=>{sprint=!sprint;controls()};
   controls();
   addEventListener('keydown',e=>{
-   if(document.querySelector('dialog[open]'))return;
+   if(document.querySelector('dialog[open],#wheel'))return;
+   // Space jumps. It must not press the button that was clicked last.
+   if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.()}
    keys.add(e.code);if(e.repeat)return;
    mouse.key(e);
    if(e.code==='KeyF')toggleFlight();
    if(e.code==='KeyG'||e.code==='KeyR')keys.clear();
    if(e.code==='KeyM'&&!flight)overview=!overview;
+   if(!flight){
+    const on=k=>Number(keys.has(k));
+    if(e.code==='Space')Hero.jump();
+    if(e.code==='KeyX')Hero.dodge(on('KeyW')-on('KeyS'),on('KeyD')-on('KeyA'));
+    if(e.code==='KeyV'){Hero.view();controls()}
+   }
    if(/^Digit[0-9]$/.test(e.code))start((+e.code.slice(-1)||10)-1)
   });
   addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
@@ -485,13 +534,16 @@ const Rebuild=(()=>{
    await Geography.near(x,z);
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
-  Report.init();mouse.init(canvas);
+  Report.init();mouse.init(canvas);Guns.start(canvas,mouse,controls);
   $('menu').style.display='none';$('fade').style.display='none';frame(performance.now())
  }
  /** Hold the free camera at one point, looking at another. */
  async function eye([x,y,z],[a,b,c]){
-  await Geography.near(x,z);overview=false;
-  flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(b-y,Math.hypot(a-x,c-z))};stream(true,flight);controls()
+  const current=++journey;loading=true;
+  try{
+   await Geography.near(x,z);if(current!==journey)return;overview=false;
+   flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(b-y,Math.hypot(a-x,c-z))};stream(true,flight);controls()
+  }finally{if(current===journey)loading=false}
  }
- return {boot,eye,land,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),get vine(){return vine}}
+ return {boot,eye,go,aboard,starts,land,get loading(){return loading},get level(){return level},grab(){if(mouse.want)mouse.grab()},controls,footing,settle,nearestStreet,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),get vine(){return vine}}
 })();

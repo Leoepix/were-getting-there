@@ -184,7 +184,22 @@ const Trains=(()=>{
   }
   return out.sort((a,b)=>a.d-b.d)
  }
+ /* ---- for dev mode, as in js/metro.js ---- */
+ const at=(q,k)=>{for(const [i,o] of running(q))if(i===k)return o};
+ function due(){
+  if(ride){const id=o=>o?.stop&&o.r+'/'+o.stop.k,was=id(at(ride.q,ride.k)),from=clock;try{for(let t=1;t<1200;t++){clock=from+t;const o=at(ride.q,ride.k);if(!o)return null;if(o.stop&&id(o)!==was)return t}}finally{clock=from}return null}
+  const l=Stations.on&&!Stations.on.extra?arrivals(Stations.on.id):[];return l.length?Math.max(0,l[0].d):null
+ }
+ function pick(id){
+  // The fastest one is well away from both of its stops.
+  const q=plans.find(q=>q.id===id),all=q?[...running(q)].filter(([,o])=>!o.stop&&!o.last).sort((a,b)=>b[1].v-a[1].v):[],v=all.find(([,o])=>kind(q,o.r,o.s)!==DARK)||all[0];
+  return v?{k:v[0],...pose(q,v[1],q.cars>>1)}:null
+ }
+ function aboard(id,k){
+  const q=plans.find(q=>q.id===id),o=q&&at(q,k);if(!o)return false;const i=q.cars>>1;
+  ride={q,k,i,w:0,u:0,r:o.r,o,pose:pose(q,o,i)};Stations.on=false;Metro.reset();settle();return true
+ }
  function init(){root=new T.Group();root.name='Trains';W.scene.add(root)}
  function reset(){ride=null;now=[]}
- return {load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
+ return {due,pick,aboard,load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
 })();

@@ -125,10 +125,10 @@ const Report=(()=>{
   dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
   dialog.addEventListener('keydown',e=>e.stopPropagation());
   addEventListener('keydown',e=>{
-   if(e.code!=='KeyR'||e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+   if(!['KeyR','KeyB'].includes(e.code)||e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
    e.preventDefault();open()
   });
-  const b=document.createElement('button');b.textContent='Report · R';b.onclick=()=>{b.blur();open()};
+  const b=document.createElement('button');b.textContent='Report · B';b.onclick=()=>{b.blur();open()};
   document.querySelector('#navigator section')?.append(b)
  }
  return {init,open}
