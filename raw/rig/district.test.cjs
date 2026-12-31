@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const js = name => fs.readFileSync(require.resolve('../../js/'+name+'.js'),'utf8');
 const load = search => {
-  const ctx = vm.createContext({
+  const ctx = vm.createContext({geoXZ:require('../../js/scale.js').project,
     location: {search}, clamp:(x,a=0,b=1)=>Math.max(a,Math.min(x,b)),
     V3:()=>({}), tkey:(i,j)=>i*4096+j, TILE:128,
     fkey:(x,z)=>Math.floor(x/32)*8192+Math.floor(z/32)

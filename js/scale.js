@@ -17,4 +17,6 @@ const CityScale = (() => {
     save:metric ? 'wgt-rebuild' : 'wgt',
     dev:metric ? 'wgt-dev-rebuild' : 'wgt-dev'});
 })();
+/* Live.on: the original game runs in the 1:1 city (js/live.js). ?maponly leaves it out. */
+var Live = {on: false, want: typeof window !== 'undefined' && !!window.PHL_REBUILD && !/[?&]maponly/.test(location.search)};
 if (typeof module !== 'undefined') module.exports = CityScale;

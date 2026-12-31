@@ -68,6 +68,7 @@ const Knit = {
 const _kn = { d: 0, s: 0 }, _kp = V3();
 /* the height of road r's surface at a point beside its place s: its own profile, never under the grass, and the greater road's surface where they share the ground */
 function surfY(r, s, x, z, n = 0) {
+  if (Live.on) return Live.ground(x, z, r.hs(s) + .6);
   const k = r.lifted(s), t = terr(x, z); let y = k ? r.hs(s) : t; if (k && t > y && t - y < 1) { const q = r.kd(s); if (q === 4 || q === 0) y = lerp(t, y, smooth(.45, 1, t - y)); }
   const L = n < 3 && Knit.P.size && Knit.at(r, x, z); if (L) for (const q of L) { const h = Knit.onto(q, x, z); if (!h) continue; const e = h.d - q.w; if (e > 7) continue; const y2 = surfY(q, h.s, x, z, n + 1); const g = Math.abs(y2 - y); if (g > 2.2) continue; y = lerp(y, y2, (e <= 0 ? 1 : 1 - smooth(0, 7, e)) * (1 - smooth(1.2, 2.2, g))); } return k ? y : Math.max(y, t - .08); /* a street on the ground is never drawn under it */
 }

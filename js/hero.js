@@ -23,6 +23,7 @@ const Hero=(()=>{
   await unpackKit(MESHD,k=>/^(body|hair|x)_/.test(k));
   MAT.soft??=makeVC({side:T3.FrontSide,roughness:.86});
   Me.build();Me.G.name='Player';
+  if(Live.want)return;
   $('flash').style.background='#c8281e';ring=$('hp');const box=document.createElement('div');box.id='hero-health';box.append(ring);document.body.append(box);UI.health(Game.save.hp,stat('health'));
   // The original sounds, without its music: that belongs to the ported game.
   const wake=()=>{Snd.init();clearInterval(Snd.timer)};for(const e of['pointerdown','keydown'])addEventListener(e,wake)
@@ -77,7 +78,7 @@ const Hero=(()=>{
  function land(){
   const v=vy;lift=perch;vy=0;if(spot&&!perch){Rebuild.settle(spot);spot=null}
   if(v<-3)Snd.play('step');
-  if(v<-13.5){hurt((-v-13.5)*9);Game.sh=.5}
+  if(v<-13.5){(Live.on?Hero.hurt:hurt)((-v-13.5)*9);Game.sh=.5}
   tell('land',-v)
  }
  function walk(dt,f,r,run){
@@ -100,8 +101,8 @@ const Hero=(()=>{
   const v=Math.hypot(P.kx,P.kz);
   if(v>.6&&lift<=perch+.01){P.bob+=dt*v*2.1;const n=Math.floor(P.bob/Math.PI);if(n!==P.sn){P.sn=n;Snd.play('step')}}
   // Food will do the healing once it is back. Until then rest does.
-  if((calm+=dt)>6&&!down&&Game.save.hp<stat('health')){Game.save.hp=Math.min(stat('health'),Game.save.hp+5*dt);UI.health(Game.save.hp,stat('health'))}
-  fov=damp(fov,Game.ads||72+(run&&v>2?3:0),Game.ads?18:12,dt);flash=Math.max(0,flash-dt*1.6);$('flash').style.opacity=flash*.55
+  if((calm+=dt)>6&&!Live.on&&!down&&Game.save.hp<stat('health')){Game.save.hp=Math.min(stat('health'),Game.save.hp+5*dt);UI.health(Game.save.hp,stat('health'))}
+  fov=damp(fov,Game.ads||72+(run&&v>2?3:0),Game.ads?18:12,dt);if(Live.on)return;flash=Math.max(0,flash-dt*1.6);$('flash').style.opacity=flash*.55
  }
  function dodge(f,r){
   if(dashCd>0||down)return;if(!f&&!r)f=-1;
@@ -139,7 +140,7 @@ const Hero=(()=>{
  function away(dt){own=false;if(!Me.G)return;const c=Game.save.chase;Game.save.chase=true;Me.update(dt);Game.save.chase=c;back=0;if(W.cam.fov!==72){W.cam.fov=fov=72;W.cam.updateProjectionMatrix()}}
  // boost and god belong to dev mode, bonus to perks.
  return {BASE,bonus,boost,god:0,stat,init,begin,end,walk,dodge,hurt,camera,away,free,inside,riding,
-  jump(){tap=true},on(k,f){(calls[k]??=[]).push(f)},
+  jump(){tap=true},launch(v){vy=v;lift+=.05},on(k,f){(calls[k]??=[]).push(f)},
   view(){Game.save.chase=!Game.save.chase;save();return Game.save.chase},
   heal(n=stat('health')){Game.save.hp=clamp(n,1,stat('health'));UI.health(Game.save.hp,stat('health'))},
   dress(i=(Game.save.look+1)%LOOKS.length){Game.save.look=i;save();Me.build();Me.G.name='Player';return LOOKS[i].n},

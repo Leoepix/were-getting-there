@@ -16,7 +16,7 @@ test('all six actual player outfits reach 1.8288 m in metric mode and retain sea
     Image: class {set src(url){this.onload();}},
     CityScale:{metric:false,height:1.8288}
   });
-  for (const file of ['meshes','meshes6','meshes85','kit','player']) vm.runInContext(script(file),context);
+  for (const file of ['meshes','meshes6','meshes85','meshesYard','kit','player']) vm.runInContext(script(file),context);
   await vm.runInContext('buildKit=()=>{};loadKit()',context);
   const {Me,JOINT,LOOKS}=vm.runInContext('({Me,JOINT,LOOKS})',context);
   for (let i=0;i<LOOKS.length;i++) {

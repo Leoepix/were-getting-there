@@ -1,0 +1,95 @@
+/* live.js: the original game running in the 1:1 city.
+   The city (js/rebuild.js) draws the streets, the buildings and its own trains and says what holds you up. Everything else is the original game: traffic,
+   people, police, buses, shops, friends, missions, money and saves. Its world functions (terr, groundY, isWater, streamWorld, Road.hs) ask Live while Live.on.
+   Its streets, lines and stops are the baked ones, moved to meters by metric-world.js. They lie within a meter or so of the city's own streets.
+   Rail lines keep the original stations and trains for riding with E; the new city's own trains are hidden meanwhile. ?maponly leaves all this out. */
+'use strict';
+{
+  const P = Game.P, S = new Map(); let scenery = null, hopHeld = false, dashed = false;
+  const key = (x, z) => tkey(Math.floor(x / 128), Math.floor(z / 128)), built = (x, z) => Rebuild.tiles.has(key(x, z));
+  Object.assign(Live, {
+    built, hold: 0,
+    terr: (x, z) => Survey.at(x, z) ? Rebuild.surface(x, z) : bakedTerr(x, z),
+    water: (x, z) => Survey.at(x, z) ? Rebuild.inRiver(x, z) : false,
+    /* what is under somebody whose feet are at about cur. Without cur: the street here, on its bridge if it has one */
+    ground(x, z, cur) {
+      if (!Survey.at(x, z)) return this.terr(x, z);
+      if (cur === undefined) {
+        const q = roadAt(x, z, 14); if (!q || !q.r.K || q.d > q.r.w + SW + .6 || !q.r.lifted(q.s)) return this.terr(x, z);
+        cur = this.road(q.r, q.s) + .3;
+      }
+      const g = Rebuild.ground(x, z, cur, 0); if (!g) return Rebuild.footing(x, z, cur)?.y ?? this.terr(x, z);
+      // well above the land: there may be a bridge in between
+      if (cur - g.h > 1.4 && !g.deck) { const f = Rebuild.footing(x, z, cur, cur - g.h); if (f && f.y > g.h) return f.y; }
+      return g.h;
+    },
+    /* height of a street or line at s. Taken from the city once it is built there, and kept */
+    level(o, s, n, pos, old) {
+      const a = o.liveY || (o.liveY = new Float32Array(n + 2).fill(NaN)), i = clamp(Math.floor(s / 2), 0, n);
+      const at = j => { if (a[j] === a[j]) return a[j]; const u = Math.min(j * 2, o.len), p = pos(u), y0 = old(u); if (!built(p.x, p.z)) return y0; const f = o.lifted?.(u) || this.water(p.x, p.z) ? Rebuild.footing(p.x, p.z, y0 + 3, 9) : null; return a[j] = f ? f.y : Rebuild.ground(p.x, p.z, this.terr(p.x, p.z), 0)?.h ?? y0; };
+      const f = clamp(s / 2 - i); return f ? at(i) * (1 - f) + at(i + 1) * f : at(i);
+    },
+    road(r, s) { return this.level(r, clamp(s, 0, r.len), Math.ceil(r.len / 2), u => r.pos(u, 0, _live), u => { const p = r.pos(u, 0, _live2); if (!r.lifted(u)) return bakedTerr(p.x, p.z); const f = clamp(u / RS, 0, r.K.length - 1.001), i = f | 0; return lerp(r.Y[i], r.Y[i + 1], f - i); }); },
+    rail: l => !!l && !l.street && (Game.mode === 'train' || Game.mode === 'platform'),
+    /* out on the street nothing of the old tracks is drawn */
+    streets() { for (const [k, g] of W.chunks) { disposeTree(g); W.chunks.delete(k); } W.deep = false; W.city.visible = W.far.visible = true; return 0; },
+    async init(canvas) {
+      const msg = t => { $('lmsg').textContent = t; return new Promise(r => setTimeout(r, 15)); }, params = new URLSearchParams(location.search), placed = ['start', 'cam', 'view', 'station'].some(k => params.has(k));
+      await msg('Laying the bus lines'); await Promise.all([loadGround(), loadGrades(), LandUse.load()]);
+      const city = W.city; W.group = new T3.Group(); W.scene.add(W.group); W.group.add(city); W.far = new T3.Group(); W.ground = new T3.Group(); W.group.add(W.far); W.boats = null;
+      const cols = [], add = addCol; addCol = (...a) => { const o = add(...a); cols.push(o); return o; };
+      try {
+        M2.fac = facadeMat(true); M2.sky = facadeMat(false); assemblingLegacy = true; buildMask(); buildLines(); linkStops(); HUBS.forEach(h => h.kind = h.kind || 'fun'); buildMurals();
+        await msg('Opening the streets to traffic');
+        try { buildRoads(); } finally { assemblingLegacy = false; }
+        W.bridge = { s0: 2600, s1: 4667, mid: 3600, T: [3200, 4000] }; this.lines(); CH2.clear(); CUTS.length = 0; DECK.clear(); Sets.claim();
+        await msg('Unlocking the shops'); M2.boot = 1; initPlaces(); Pals.init(); Sights.init(); initCity(); initTraffic(); initPeds();
+      } finally { addCol = add; }
+      // the old buildings' walls are not here
+      for (const o of cols) if (!SceneSpace.at(o.x, o.z)) rmCol(o);
+      await msg('Waking up the regulars'); await loadArt(); bindHubs(); Inp.init(canvas); sizeMini(); addEventListener('resize', sizeMini); if (!Game.hand) Game.buildHand(); Game.hand.visible = false; Game.bootExtra(); Wake.init?.(canvas);
+      this.on = true; document.body.classList.add('live'); scenery = ['El', 'Stations', 'Trains', 'Railway tunnels'].map(n => W.scene.getObjectByName(n)).filter(Boolean);
+      const here = [P.x, P.z, P.yaw]; let saved = null; try { saved = JSON.parse(localStorage.getItem(CityScale.save)); } catch (e) { }
+      Game.save = { ...SAVE0(), ...saved, stats: { ...SAVE0().stats, ...saved?.stats } }; Game.saved = saved; Game.save.look ??= 0; Me.build(); Me.G.name = 'Player';
+      Snd.musicVol = Game.save.musicVol; Snd.sfxVol = Game.save.sfxVol; Snd.voice = Game.save.voice; W.day = saved?.day || .42; W.dayRate = this.rate; UI.show('hud', true);
+      const at = placed || !saved?.pos ? here : saved.pos; if (!placed && !saved) { const t = HUBS[0].P, q = L2W(t, 3, 10.5); at[0] = q.x; at[1] = q.z; at[2] = t.ry - .2; }
+      Game.line = LN.L; Game.toStreet(...at); while (this.hold) await new Promise(r => setTimeout(r, 30)); Game.resume(); UI.weapons(); UI.hud();
+    },
+    /* street lines follow the city's ground */
+    lines() { for (const id in LN) { const l = LN[id]; if (!l.street) continue; const old = l.y.bind(l); l.y = s => Live.on ? Live.level(l, clamp(s, 0, l.len), Math.ceil(l.len / 2), u => l.pos(u, 0, _live), old) : old(s); } },
+    /* a jump to somewhere else: the city loads there first */
+    async arrive(x, z) {
+      const n = this.hold = (this.hold || 0) + 1; $('fade').style.display = '';
+      try {
+        await Geography.near(x, z); if (n !== this.hold) return; Rebuild.streamTest; Rebuild.fill({ x, y: 0, z });
+        const spot = Rebuild.land(x, Live.ground(x, z) + .5, z); if (spot) { P.x = spot.x; P.y = spot.y; P.z = spot.z; P.vy = P.kx = P.kz = 0; Rebuild.settle(spot); }
+        Hero.begin(); Hero.end(); streamNear(P, 90);
+      } finally { if (n === this.hold) this.hold = 0; }
+    },
+    /* on foot out in the city the new player code moves you: it knows the stations, trains and bridges */
+    walks: () => Live.on && Game.mode === 'street' && !Game.veh && !Under() && !Cab.on && !(Sand.dead > 0) && !Home.in && !Dev.fly && !Rebuild.flight && !SceneSpace.at(P.x, P.z),
+    walk(dt) {
+      const G = Game, k = Inp.k, sens = G.save.sens * (G.cam ? .4 : G.ads ? .55 : 1);
+      P.yaw -= Inp.dx * .0023 * sens; P.pitch = clamp(P.pitch - Inp.dy * .0021 * sens, -1.35, 1.35); if (k.has('arrowleft')) P.yaw += 2.2 * dt; if (k.has('arrowright')) P.yaw -= 2.2 * dt;
+      const f = (k.has('w') || k.has('arrowup') ? 1 : 0) - (k.has('s') || k.has('arrowdown') ? 1 : 0) - Inp.stick.y, r = (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0) + Inp.stick.x, run = !G.blk && (k.has('shift') || Inp.touch && Math.hypot(Inp.stick.x, Inp.stick.y) > .92);
+      Hero.bonus.walk = Hero.bonus.platform = Hero.bonus.car = (G.blk ? .5 : 1) * (G.save.items.shoes ? 1.12 : 1) * (G.perk('speed') ? 1.15 : 1) * (G.buff.speed > 0 ? 1.25 : 1) * (G.slow > 0 ? .4 : 1) * (G.pace || 1) * (G.cam ? .5 : 1);
+      Hero.begin(); const hop = k.has(' '); if (hop && !hopHeld) Hero.jump(); hopHeld = hop; if (P.vy > 1) Hero.launch(P.vy); P.vy = 0; if (G.dash > 0 && !dashed) Hero.dodge(f, r); dashed = G.dash > 0;
+      Hero.walk(dt, f, r, run); Metro.update(dt, P); Trains.update(dt, P); this.trains = 1; Hero.end(); Hero.camera(dt); W.cam.updateMatrixWorld(); (G.head || (G.head = V3())).set(P.x, P.y + CityScale.eye, P.z); Me.back = Hero.first ? 0 : 1;
+    },
+    frame(dt) {
+      this.trains = 0; Geography.near(P.x, P.z, false); if (Game.mode === 'street' && !SceneSpace.at(P.x, P.z) || Game.mode === 'train' || Game.mode === 'platform') { const p = Game.mode === 'street' ? P : W.cam.getWorldPosition(_live3); Geography.scout(p); Rebuild.streamTest(p); }
+      const rail = this.rail(Game.line) && Game.mode !== 'street'; for (const o of scenery) o.visible = !rail;
+      if (!this.hold) Wake.run(() => Game.step(dt)); if (!this.trains) { Metro.update(dt, P); Trains.update(dt, P); }
+      W.scene.fog.density = Math.min(W.scene.fog.density, .0031); Game.draw(dt);
+    }
+  });
+  const _live = V3(), _live2 = V3(), _live3 = V3(); Live.rate = 1 / 1440;
+  const move = Game.move; Game.move = function (dt) { if (Live.walks()) Live.walk(dt); else move.call(this, dt); };
+  const street = Game.toStreet; Game.toStreet = function (x, z, ...a) { street.call(this, x, z, ...a); if (Live.on && !SceneSpace.at(x, z) && !(a[1]?.keep && built(x, z))) Live.arrive(this.P.x, this.P.z); };
+  /* the places were set on the old ground. Each moves onto the city's when that is built */
+  const near = streamNear; streamNear = function (p, ...a) {
+    if (Live.on && !SceneSpace.at(p.x, p.z)) for (const Q of PLACES) if (!Q.live && Math.abs(Q.x - p.x) < 250 && Math.abs(Q.z - p.z) < 250) { const f = L2W(Q, 0, Q.off ? 0 : 1); if (!built(f.x, f.z)) continue; Q.live = 1; const y = Live.terr(f.x, f.z), d = y - Q.y; Q.y = y; if (Q.G) Q.G.position.y += d; for (const n of Q.npcs || []) if (n.y !== undefined) n.y += d; }
+    return near.call(this, p, ...a);
+  };
+  const hurt = Hero.hurt; Hero.hurt = n => Live.on ? Game.hurt(n, 1) : hurt(n);
+}

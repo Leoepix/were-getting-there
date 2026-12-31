@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const vm=require('node:vm'),fs=require('node:fs');
 const read=n=>fs.readFileSync(require.resolve('../../js/'+n+'.js'),'utf8');
 function load(difference=0,extras={}) {
-  const ctx=vm.createContext({...extras,V3:()=>({}),location:{search:''},ROADS:[],Knit:{near(){}},
+  const ctx=vm.createContext({geoXZ:require('../../js/scale.js').project,...extras,V3:()=>({}),location:{search:''},ROADS:[],Knit:{near(){}},
     TILE:128,tkey:(x,z)=>x*4096+z,fkey:(x,z)=>Math.floor(x/32)*8192+Math.floor(z/32),
     clamp:(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),terr:()=>0,oneWay:r=>r.dir==='FT'?1:0,
     JUNCTIONS:{keys:[],local:3,links:[[0,20,1,20],[0,40,2,0]]},

@@ -14,9 +14,9 @@ class Road {
   /* K: what this piece of road stands on. 0 the ground, 1 open cut, 2 under a cover, 3 bridge or viaduct, 4 fill between walls. Y: deck height every RS units where K is not 0 */
   kd(s) { return this.K ? this.K[clamp(Math.round(s / RS), 0, this.K.length - 1)] : 0; }
   lifted(s) { if (!this.K) return false; const i = clamp(Math.floor(s / RS), 0, this.K.length - 2); return this.K[i] > 0 || this.K[i + 1] > 0; }
-  hs(s) { const p = this.pos(s, 0, _rv); if (!this.lifted(s)) return terr(p.x, p.z); const f = clamp(s / RS, 0, this.K.length - 1.001), i = f | 0; return lerp(this.Y[i], this.Y[i + 1], f - i); }
+  hs(s) { if (Live.on) return Live.road(this, s); const p = this.pos(s, 0, _rv); if (!this.lifted(s)) return terr(p.x, p.z); const f = clamp(s / RS, 0, this.K.length - 1.001), i = f | 0; return lerp(this.Y[i], this.Y[i + 1], f - i); }
   /* does this road climb or drop away from the ground here? */
-  rel(s) { if (!this.lifted(s)) return 0; const y = this.hs(s), p = this.pos(s, 0, _rv); return y - terr(p.x, p.z); }
+  rel(s) { if (!Live.on && !this.lifted(s)) return 0; const y = this.hs(s), p = this.pos(s, 0, _rv); return y - terr(p.x, p.z); }
 }
 let RS = 4;
 const ROADS = [], FH = new Map(), TR = new Map(), TILE = 128, FC = 32, fkey = (x, z) => Math.floor(x / FC) * 8192 + Math.floor(z / FC), tkey = (i, j) => i * 4096 + j;
@@ -62,6 +62,7 @@ const roadY = (x, z, r, s) => r && r.lifted(s) ? surfY(r, s, x, z) : terr(x, z);
 /* what is under your feet: the ground, a bridge deck, the floor of a cut or a pier. cur is how high you already are, so that you can walk under a bridge as well as over it.
    Without cur, a point beside a road gets that road's own surface. */
 function groundY(x, z, cur) {
+  if (Live.on) return Live.ground(x, z, cur);
   if (cur === undefined) { const q = roadAt(x, z, 14); if (q && q.r.K && q.d < q.r.w + SW + .6) return roadY(x, z, q.r, q.s); return Math.max(terr(x, z), pierY(x, z)); }
   const d = deckAt(x, z, cur), c = cutUnder(x, z, cur), t = terr(x, z), low = c && !(t < cur + 1.4 && onStreetDeck(x, z, c, cur)), g = low ? c.y : Math.max(t, pierY(x, z)); return d && d.y > g - .4 ? d.y : g;
 }
@@ -541,6 +542,7 @@ function tileDetail(T) {
 function addTileLayer(g) { freeze(g); W.city.add(g); return g; }
 const Planned = new Map(); // tiles whose lots are decided but not built
 function streamTiles(pos, all, budget) {
+  if (Live.on) return 0;
   const D = Gfx.q && Gfx.q.grid || GRID;
   const R = D.r ? W.quality > .6 ? D.r : D.r - .5 : W.quality > .7 ? 5.4 : W.quality > .45 ? 4.4 : 3.5;
   const ci = pos.x / TILE - .5, cj = pos.z / TILE - .5, jobs = [];

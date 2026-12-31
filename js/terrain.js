@@ -24,7 +24,8 @@ async function loadGround() {
   }
 }
 /* height of the ground, exactly as it is drawn: two flat triangles per grid cell */
-function terr(x, z) { if (x < TX0) return Far.h(x, z); let u = (x - TX0) / TG, v = (z - TZ0) / TG; u = u < 0 ? 0 : u > TN - 1.001 ? TN - 1.001 : u; v = v < 0 ? 0 : v > TN - 1.001 ? TN - 1.001 : v; const i = u | 0, j = v | 0, k = j * TN + i, h = TER.h, a = h[k], b = h[k + 1], c = h[k + TN]; u -= i; v -= j; if (u + v < 1) return a + (b - a) * u + (c - a) * v; const d = h[k + TN + 1]; return d + (c - d) * (1 - u) + (b - d) * (1 - v); }
+function terr(x, z) { if (Live.on) return Live.terr(x, z); return bakedTerr(x, z); }
+function bakedTerr(x, z) { if (x < TX0) return Far.h(x, z); let u = (x - TX0) / TG, v = (z - TZ0) / TG; u = u < 0 ? 0 : u > TN - 1.001 ? TN - 1.001 : u; v = v < 0 ? 0 : v > TN - 1.001 ? TN - 1.001 : v; const i = u | 0, j = v | 0, k = j * TN + i, h = TER.h, a = h[k], b = h[k + 1], c = h[k + TN]; u -= i; v -= j; if (u + v < 1) return a + (b - a) * u + (c - a) * v; const d = h[k + TN + 1]; return d + (c - d) * (1 - u) + (b - d) * (1 - v); }
 /* level of the river, creek or pond at or nearest to a point */
 function waterY(x, z) { if (x < TX0) return Far.wy(x); let u = clamp((x - TX0) / WG, 0, WN - 1.001), v = clamp((z - TZ0) / WG, 0, WN - 1.001); const i = u | 0, j = v | 0, k = j * WN + i, w = TER.w; u -= i; v -= j; return lerp(lerp(w[k], w[k + 1], u), lerp(w[k + WN], w[k + WN + 1], u), v); }
 /* lowest ground under a turned rectangle: how deep a foundation has to go */

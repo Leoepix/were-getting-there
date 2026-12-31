@@ -462,6 +462,7 @@ const Rebuild=(()=>{
   const view=flight||P,cam=W.cam;
   view.yaw+=real*1.6*(on('ArrowLeft')-on('ArrowRight'));
   view.pitch=clamp(view.pitch+real*(on('ArrowUp')-on('ArrowDown')),-1.56,1.56);
+  if(Live.on&&!flight&&!overview){Live.frame(dt);mapUpdate(P,P);requestAnimationFrame(frame);return}
   const s=Math.sin(view.yaw),c=Math.cos(view.yaw);
   const fast=sprint||keys.has('ShiftLeft')||keys.has('ShiftRight');
   let foot=false;
@@ -502,7 +503,7 @@ const Rebuild=(()=>{
   }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
   W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Guns.init();await Hero.init();
+  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;if(!Live.want)await Guns.init();await Hero.init();
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();if(typeof Parks!=='undefined')await Parks.load();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
   panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small></small>';
@@ -519,7 +520,7 @@ const Rebuild=(()=>{
   runButton.onclick=()=>{sprint=!sprint;controls()};
   controls();
   addEventListener('keydown',e=>{
-   if(document.querySelector('dialog[open],#wheel'))return;
+   if(document.querySelector('dialog[open],#wheel')||Live.on&&(!flight&&!(e.code==='KeyF'&&Dev.on)||UI.open))return;
    // Space jumps. It must not press the button that was clicked last.
    if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.()}
    keys.add(e.code);if(e.repeat)return;
@@ -565,7 +566,7 @@ const Rebuild=(()=>{
    await Geography.near(x,z);
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
-  Report.init();mouse.init(canvas);Guns.start(canvas,mouse,controls);
+  Report.init();if(Live.want)await Live.init(canvas);else{mouse.init(canvas);Guns.start(canvas,mouse,controls)}
   $('menu').style.display='none';$('fade').style.display='none';frame(performance.now())
  }
  /** Hold the free camera at one point, looking at another. */
@@ -577,5 +578,5 @@ const Rebuild=(()=>{
    flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(b-y,Math.hypot(a-x,c-z))};stream(true,flight);controls()
   }finally{if(current===journey)loading=false}
  }
- return {boot,ground,set level(v){level=v},eye,go,aboard,starts,land,get loading(){return loading},get level(){return level},grab(){if(mouse.want)mouse.grab()},controls,footing,settle,nearestStreet,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':driving()?'driving':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),get vine(){return vine}}
+ return {boot,inRiver,ground,get missing(){return loading},set level(v){level=v},eye,go,aboard,starts,land,get loading(){return loading},get level(){return level},grab(){if(mouse.want)mouse.grab()},controls,footing,settle,nearestStreet,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':driving()?'driving':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),fill:p=>stream(true,p),get vine(){return vine}}
 })();

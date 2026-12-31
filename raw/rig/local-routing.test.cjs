@@ -4,7 +4,7 @@ const vm=require('node:vm'),fs=require('node:fs');
 const source=n=>fs.readFileSync(require.resolve('../../js/'+n+'.js'),'utf8');
 function setup(rows,solidAt=()=>false){
   const city=source('city'), highway=source('highway');
-  const ctx=vm.createContext({
+  const ctx=vm.createContext({geoXZ:require('../../js/scale.js').project,
     DISTRICTS:{roads:rows,tiles:{},dress:{},remove:[],names:[]},
     location:{search:''},V3:()=>({}),TILE:128,RS:4,FC:32,terr:()=>0,solidAt,
     isWater:()=>false,overCut:()=>false,roadAt:()=>null,Knit:{near(){}},

@@ -2,7 +2,7 @@
    for scheduled vehicles, grade separation, missions and parking spawns. */
 'use strict';
 const District = (() => {
-  const enabled = !/[?&](originalCity|bake|nojoin|noramp)\b/.test(location.search);
+  const enabled = !CityScale.metric && !/[?&](originalCity|bake|nojoin|noramp)\b/.test(location.search);
   const data = DISTRICTS, removed = new Set(enabled ? data.remove : []);
   const cells = new Map(), runs = new Map(), roads = [];
   // Skip unrelated tiles, including adjacent owners of long street runs.

@@ -13,7 +13,7 @@ function buildMask() {
 /* a third channel: how built-up a place is, from its streets. Keeps fields green and city blocks paved */
 function buildUrban() { const c = document.createElement('canvas'), n = 512; c.width = c.height = n; const g = c.getContext('2d'), k = n / MK.size; g.fillStyle = '#000'; g.fillRect(0, 0, n, n); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; for (const r of ROADS) { if (!r.c || r.bfb || r.xt) continue; for(let s=0;s<r.len;s+=34){const e=Math.min(r.len,s+34),m=(s+e)/2,h=hoodAt(r.pos(m).x,r.pos(m).z).st; for(const sd of [-1,1]){const p=r.pos(m,sd*(r.w+11)),u=LandUse.type(p.x,p.z); if(u==='residential'||u==='open'||u==='unknown'&&h.house)continue; const a=r.pos(s,sd*(r.w+7)),b=r.pos(e,sd*(r.w+7));g.strokeStyle=u==='office'||u==='industrial'||h.big?'#0000b0':'#000078';g.lineWidth=28*k;g.beginPath();g.moveTo((a.x-MK.x0)*k,(a.z-MK.z0)*k);g.lineTo((b.x-MK.x0)*k,(b.z-MK.z0)*k);g.stroke();}} } const f = MK.tex.image.getContext('2d'); f.globalCompositeOperation = 'lighter'; f.filter = 'blur(3px)'; f.imageSmoothingEnabled = true; f.drawImage(c, 0, 0, MK.n, MK.n); f.filter = 'none'; MK.tex.needsUpdate = true; }
 function mask(x, z, ch) { const i = Math.floor((x - MK.x0) / MK.size * MK.n), j = Math.floor((z - MK.z0) / MK.size * MK.n); if (i < 0 || j < 0 || i >= MK.n || j >= MK.n) return x < TX0 && !ch && Far.wet(x, z) ? 255 : 0; return MK.data[(j * MK.n + i) * 4 + ch]; }
-const isWater = (x, z) => mask(x, z, 0) > 90, isPark = (x, z) => mask(x, z, 1) > 90;
+const isWater = (x, z) => Live.on ? Live.water(x, z) : mask(x, z, 0) > 90, isPark = (x, z) => mask(x, z, 1) > 90;
 const waterNear = (x, z, r) => isWater(x, z) || isWater(x + r, z) || isWater(x - r, z) || isWater(x, z + r) || isWater(x, z - r);
 const RIVER = [[-6400, 7600], [-3260, 5070], [-1720, 2820], [-730, 1650], [35, 900], [1570, 955], [2300, 940], [2800, -500], [9000, -2500]];
 const riverX = z => { for (let i = 1; i < RIVER.length; i++) if (z < RIVER[i][0]) { const a = RIVER[i - 1], b = RIVER[i]; return lerp(a[1], b[1], clamp((z - a[0]) / (b[0] - a[0]))); } return -3000; };
@@ -419,6 +419,7 @@ function onLine(l, x, z) {
 }
 /* ---------------- streaming ---------------- */
 function streamWorld(l, s, pos, all) {
+  if (Live.on && !Live.rail(l)) return Live.streets();
   /* part of the way under ground, as at a portal: the tunnel ahead may belong to another line that shares it */ let low = false; if (l) for (let q = -190; q <= 190 && !low; q += 38) low = l.under(clamp(s + q, 0, l.len));
   let under = !!l && l.under(s); for (let q = 38; under && q <= 190; q += 38) under = l.under(clamp(s + q, 0, l.len)) && l.under(clamp(s - q, 0, l.len)); W.far.visible = W.ground.visible = W.city.visible = !under; W.deep = under; const want = new Set(), jobs = [];
   const need = (l, k, d, key = l.id + '_' + k) => { if (want.has(key)) return; want.add(key); if (!W.chunks.has(key)) jobs.push([d, key, l, k]); };
