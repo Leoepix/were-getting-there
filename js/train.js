@@ -224,7 +224,7 @@ function buildStation(st) {
 
   W.group.add(grp); const o = { st, grp, ph, bd, bt, ppl, lines: ppl.map(() => pick(SAY)) }; Sta.map.set(st, o); return o;
 }
-function boardText(S, rows) { const g = S.bd.getContext('2d'); g.fillStyle = '#0b0c0e'; g.fillRect(0, 0, 512, 128); rows.forEach((r, i) => { g.fillStyle = r[2] || '#ffb347'; fitText(g, r[0], 380, 46, 600); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(r[0], 14, 34 + i * 60); g.textAlign = 'right'; g.font = `700 46px ${FONT}`; g.fillText(r[1], 498, 34 + i * 60); }); g.textAlign = 'left'; S.bt.needsUpdate = true; }
+function boardText(S, rows) { const g = S.bd.getContext('2d'); g.fillStyle = '#0b0c0e'; g.fillRect(0, 0, 512, 128); rows.forEach((r, i) => { g.fillStyle = r[2] || '#ffb347'; g.font = `700 46px ${FONT}`; fitText(g, r[0], Math.min(380, 470 - g.measureText(r[1]).width), 46, 600); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(r[0], 14, 34 + i * 60); g.textAlign = 'right'; g.font = `700 46px ${FONT}`; g.fillText(r[1], 498, 34 + i * 60); }); g.textAlign = 'left'; S.bt.needsUpdate = true; }
 /* real-geography network map, reused on kiosks and in the passport */
 let _mapTex = null;
 function mapTexture() { if (_mapTex) return _mapTex; return _mapTex = canvasTex(680, 800, (g, w, h) => { g.fillStyle = '#f5f3ec'; g.fillRect(0, 0, w, h); drawNet(g, w, h, { x: -130, z: -980, k: w / 9700 }); g.fillStyle = '#14161a'; g.fillRect(0, 0, w, 56); g.fillStyle = '#fff'; g.font = `800 34px ${FONT}`; g.textBaseline = 'middle'; g.fillText('RAIL TRANSIT · PHILADELPHIA & SOUTH JERSEY', 16, 29); }); }
