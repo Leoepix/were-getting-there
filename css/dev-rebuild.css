@@ -10,3 +10,14 @@
 #devp .seg button{flex:0 0 auto;white-space:nowrap}
 #devp img{display:block;width:100%;border-radius:6px;margin:-1px 0 10px;background:#05080c}
 @media(max-width:900px){#dev{left:6px;top:6px;font-size:11px}}
+/* Vehicles tab */
+#devp .car{flex-wrap:wrap;gap:6px 10px}
+#devp .car img{flex:0 0 92px;width:92px;height:47px;margin:0;background:#2c3543}
+#devp .car .do{flex:1 0 100%;display:flex;gap:6px;align-items:center}
+#devp .car .do i{flex:1}
+#devp .car .paint{width:26px;height:22px;padding:0;background:var(--c);border:1px solid #ffffff55}
+#devp .car .paint.on{background:var(--c);outline:2px solid var(--gold);outline-offset:1px}
+/* The speedometer and the line about getting in stay clear of the panel. */
+.devui #dials{right:calc(min(420px,46vw) + 24px)!important}
+.devui #dials + div{left:calc(50vw - min(210px,23vw))!important}
+.devclean #dials,.devclean #dials + div{visibility:hidden}
