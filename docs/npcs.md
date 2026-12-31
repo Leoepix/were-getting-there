@@ -17,7 +17,12 @@ The original game's people on the street and its police, on the 1:1 map. Everyth
 - How many people there are comes from the neighborhood (`CROWD` in `js/life.js`), the hour (real counts, [SOURCES.md](../SOURCES.md), "Time of day") and the weather, 224 at most.
 - People wait for the walk signal, or for a gap in the traffic where there is none.
 - A shot or somebody hurt makes people run, and fear spreads to whoever is beside them.
-- Police only know where you were last seen. Out of sight for 12 seconds plus 3 for every dot, and they give up. Stand still beside an officer for 3 seconds and you are arrested.
+- A crime counts once the police know. An officer sees it, or a witness calls 911, which takes 4 to 7 seconds. No witness, no heat; put every caller down and the call is cut off.
+- One patrol car comes per dot, six at five dots, from at least 120 m away, out of sight and from different sides. Losses are replaced every 7 to 14 seconds, and only while they see you.
+- Officers spread round you. From three dots they put two cars across the road ahead when you drive fast.
+- Seen from close by you are recognized at once; far off it takes up to 1.5 seconds, longer in a crowd, at night or in a car they don't know.
+- Out of sight they search 35 m plus 12 for every dot round the last place they saw you. After 10 seconds plus 5 for every dot they give up, twice as fast outside that area. Stand still beside an officer for 3 seconds and you are arrested.
+- The helicopter (one at four dots, two at five) circles 105 m up, 130 m out, and higher over towers. It sees you only in its searchlight with nothing overhead, stays 75 seconds and is gone for 45.
 - Some people on the street are officers on their round. They turn into real officers when they see a crime.
 
 ## For other systems
@@ -31,7 +36,9 @@ The original game's people on the street and its police, on the 1:1 map. Everyth
 | `Crowd.alarm(x, z, radius, gun)` | Everybody near there runs |
 | `Crowd.strike(person, damage, direction, speed, mine)` | Hit by something other than a bullet |
 | `Crowd.amount` | 0 none, 1 normal |
-| `Police.crime(dots, why)` | Raises the wanted level |
+| `Police.crime(dots, why, officer, loud)` | A crime at the player's place, worth so many dots more. `officer`: `true` if it was done to the police, who then know at once. `loud`: how far it is heard, in m |
+| `Police.status` | `level`, `state` (none, call, coming, seen, search, clear, held), `left` in seconds, `text`: what the wanted display shows |
+| `Police.at` | Where they last saw you |
 | `Police.on`, `Police.set(0 to 5)`, `Police.clear()` | Switch, wanted level, and everybody gone at once |
 
 Dev mode has buttons for the crowd, the wanted level and patrol cars in the World tab, under People, Police and Trouble. Trouble only shows when `Trouble` or `Heavy` is loaded.
@@ -43,14 +50,14 @@ Dev mode has buttons for the crowd, the wanted level and patrol cars in the Worl
 
 ## Tests
 
-`node raw/rig/npcs.cjs [PORT]` with `play.py` running, half a minute. It draws nothing, so look at the game too.
+`node raw/rig/npcs.cjs [PORT]` with `play.py` running, half a minute. It draws nothing, so look at the game too. `node raw/rig/police.cjs [PORT] [START] [FOLDER]` checks witnesses, search, roadblock and helicopter; `ONLY=heli` picks a part.
 
 Tried once on December 31, 2026 in WebKitGTK 2.52 (Ubuntu's `webkit2gtk-driver`), which shares its engine with Safari but is not Safari on a Mac: the page loads, the crowd fills up, a crime brings patrol cars and officers, no script or shader errors. It drew in software, so it says nothing about speed.
 
 ## Handover, 2026-12-31
 
 Every part is on `claude/project-thread-kmb5ku`, made to be merged into
-`dox-branch-map-rebuild`. `js/heavy-rebuild.js` holds the helicopters (4 dots)
+`dox-branch-map-rebuild`. `js/heavy-rebuild.js` holds the helicopter (4 dots)
 and the tank (5 dots), `js/trouble.js` the knife attackers, shooters, armed
 bystanders, pickpockets and the police who come for them. The parts were checked
 one by one with scripts; together they only had a short run.

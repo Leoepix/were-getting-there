@@ -1,54 +1,99 @@
 /* police.js: the police of the original game (cars.js, law.js, dispatch.js,
    posse.js, pursuit.js) on the 1:1 map.
 
-   Hurt somebody, shoot where people hear it or run somebody over and there is
-   heat, one to five dots. Patrol cars come along the streets, two officers get
-   out of each and look for the player where they were last reported. They only
-   know what they see: a wall in between hides you, and out of sight for long
-   enough they give up. They warn first, then use a taser, then warn once more,
-   and only from two dots on do they shoot, from behind their car if it is near.
-   Stand still beside one and you are taken away. Run or drive off and they get
-   back in and come after you; their cars go round each other and run over
-   whoever doesn't get out of the way. Afterwards they walk back to their car and
-   drive off.
+   A crime only counts once the police know. An officer who sees it, or hears a
+   shot close by, is after the player at once. Otherwise somebody who saw or
+   heard it calls 911, which takes some seconds; put the callers down and there
+   is no call. With nobody about there is no heat at all.
+
+   Then as many patrol cars come as the heat has dots (six at five dots), from
+   different sides and from out of sight. Losses are made good slowly. Two
+   officers get out of each, spread round the player, warn, use a taser, warn
+   once more, and only from two dots on do they shoot, from behind their car if
+   it is near. Stand still beside one and you are taken away. From three dots on
+   they block the road ahead of a fast car.
+
+   They only know what they see. Noticing somebody takes a moment, longer far
+   off, in a crowd or in a car they don't know. Out of sight they search round
+   the place they last saw the player: some on foot, some by car. The clock runs
+   twice as fast outside that area, and at the end of it they give up.
 
    Some of the people on the street are officers on their round (crowd.js). They
    join in when they see it. Officers have a level, so they are worth skill XP. */
 'use strict';
 const Police=(()=>{
  const P=Game.P,men=[],cars=[],dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
- let ready=false,on=true,n=0,t=0,ct=0,box=0,met=false,age=0,send=0,last={x:0,z:0},stage=0,contact=0,attempt=0,nextShot=0,zap=null,siren=0,note=0,el,was='',busy=false,safe=0,slow=0,extra=0,budget=0,frame=0,told=0;
+ let ready=false,on=true,n=0,t=0,ct=0,box=0,met=false,age=0,send=0,last={x:0,z:0},stage=0,contact=0,attempt=0,nextShot=0,zap=null,siren=0,note=0,el,was='',busy=false,safe=0,slow=0,extra=0,budget=0,frame=0,call=null,bodies=0,fallen=0,known=null,plain=1,mix=0,hint=0,blocked=0,told=0,told2=0,here=false;
+ const CARS=[0,1,2,3,4,6],EVERY=[0,14,11,9,7,5];
  const driving=()=>typeof Driver!=='undefined'&&Driver.on||null;
  const pace=()=>{const v=driving();return v?Math.abs(v.v):Math.hypot(P.kx,P.kz)};
  function init(){
   ready=true;el=document.createElement('div');el.id='heat';el.style.cssText='position:fixed;z-index:30;color:#fff;top:22px;right:22px;pointer-events:none';document.body.append(el);
   Guns.people.push(()=>men);
-  Guns.on('hit',e=>{const o=e.target;if(!men.includes(o))return;o.cd=Math.max(o.cd,.35);if(o.hp>0)crime(n<2?2-n:0,'Assaulting an officer')});
+  Guns.on('hit',e=>{const o=e.target;if(!men.includes(o))return;o.cd=Math.max(o.cd,.35);if(o.hp>0)offence(2,'Assaulting an officer',o)});
   Guns.on('down',e=>{const o=e.target;if(men.includes(o)){lose(o);killed()}});
-  Crowd.on('shot',()=>{if(!n&&Crowd.a.some(p=>dist(p,P)<45))crime(1,'Shots fired')});
-  Crowd.on('hurt',(p,e)=>p.cop?crime(n<2?2-n:0,'Assaulting an officer',p):crime(n?0:1,e?.car?'Hit and run':'Assault'));
-  Crowd.on('down',(p,e)=>p.cop?killed():crime(n<3?1:0,e?.car?'Somebody’s been run over':'Somebody’s down. Witnesses called it in'));
+  Crowd.on('shot',()=>offence(1,'Shots fired',null,110));
+  Crowd.on('hurt',(p,e)=>p.cop?offence(2,'Assaulting an officer',p):offence(1,e?.car?'Hit and run':'Assault'));
+  Crowd.on('down',(p,e)=>p.cop?killed():offence(++bodies>2?3:2,e?.car?'Somebody’s been run over':'Somebody’s down'));
   Crowd.on('cop',p=>{if(n)join(p)});
   Hero.on('ko',()=>clear())
  }
- /* ---- heat ---- */
- function crime(k,why,who){
-  if(!on||busy||!k||ct>0&&n>=2)return;ct=1.2;const had=n;n=Math.min(5,n+k);t=0;last={x:P.x,z:P.z};
-  if(!had){report();send=1.8;age=0;met=false;Snd.play('alarm');UI.toast('Heat',why+'. Get out of sight.',4)}else if(n>had)UI.toast('Heat '+'●'.repeat(n),why,2.4);
-  if(who)join(who);for(const p of [...Crowd.a])if(p.cop&&p.up&&dist(p,P)<60&&sight(p,60))join(p);draw()
+ /* ---- who knows about it ---- */
+ const where=()=>({x:P.x,z:P.z}),area=()=>35+n*12,need=()=>10+n*5;
+ /* Something that deserves this many dots. who: an officer it was done to. loud: how far it is heard, m. */
+ function offence(to,why,who,loud=0){
+  if(!on||busy)return;to=Math.min(5,to);
+  // While they look at the player there is nothing to report, only to add.
+  if(who||here&&n){raise(to,why,who);return}
+  const spot=o=>{const d=dist(o,P);return d<(loud?70:45)&&(loud&&d<40||(o.a===undefined||d<8||Math.abs(angDiff(o.a,Math.atan2(P.x-o.x,P.z-o.z)))<1.5)&&sight(o,70))};
+  if(men.some(o=>o.up&&spot(o))||cars.some(c=>!c.men&&!c.dead&&spot(c))||Crowd.a.some(p=>p.cop&&p.up&&spot(p))||typeof Heavy!=='undefined'&&Heavy.sees()){raise(to,why);return}
+  if(call){if(to>call.to){call.to=to;call.why=why}if(loud||dist(call,P)<30){call.x=P.x;call.z=P.z}return}
+  if(hint>0&&to<=told2)return;hint=2;told2=to;
+  // Whoever saw it, nearest first. Looking costs a little, so a few are enough.
+  const L=Crowd.a.filter(p=>p.civ&&!p.cop&&p.hp>0&&!p.prey&&dist(p,P)<Math.max(45,loud)).sort((a,b)=>dist(a,P)-dist(b,P)),w=[];
+  for(const p of L.slice(0,16)){if(loud||dist(p,P)<6||sight(p,45))w.push(p);if(w.length>4)break}
+  if(!w.length&&loud<200){if(!n)UI.toast('Nobody saw that','No witnesses, no police.',2.2);return}
+  call={to,why,x:P.x,z:P.z,w,t:w.length?w.length>4?4.5:7:10}
  }
- const killed=()=>{ct=0;crime(n<3?3-n:n<5?1:0,'Officer down')};
+ /* The call goes on while one of them can still talk. */
+ function phone(dt){
+  const c=call;if(!c)return;
+  if(c.w.length){c.w=c.w.filter(p=>p.hp>0);if(!c.w.length){call=null;if(!n)UI.toast('The call was cut off','The police know nothing.',2.6);return}
+   const p=c.w.find(p=>p.up);if(!p)return;if(!c.said||!c.said.up){c.said=p;Crowd.talk(p,pick(['911? You gotta come quick!','Yo, I’m calling the cops!','Hello, 911?','Police? Right now, please!']),'#ffd23f')}}
+  if((c.t-=dt)>0)return;call=null;raise(c.to,c.why,null,c)
+ }
+ /* ---- heat ---- */
+ /* at: where it was reported. Without it an officer saw it. */
+ function raise(to,why,who,at){
+  if(!on||busy)return;const had=n;n=Math.min(5,Math.max(n,to));last=at?{x:at.x,z:at.z}:where();call=null;
+  if(!at||!had)t=0;
+  if(!had){report();known=driving();send=[0,5,4,3,2,2][n];age=0;met=false;Snd.play('alarm');UI.toast('Heat',at?why+'. Somebody called it in.':why+'. The police saw it.',4)}else if(n>had){send=Math.min(send,3);UI.toast('Heat '+'●'.repeat(n),why,2.4)}
+  if(who)join(who);if(n>had||who)for(const p of [...Crowd.a])if(p.cop&&p.up&&dist(p,P)<60&&sight(p,60))join(p);draw()
+ }
+ /* k dots more, for everything outside this file. */
+ function crime(k,why,who,loud){if(!k&&!who||ct>0&&n>=2&&k)return;if(k)ct=1.2;offence(n?n+k:Math.max(k,1),why,who,loud)}
+ const killed=()=>{fallen++;offence(Math.max(fallen>7?5:fallen>2?4:3,Math.min(n,5)),'Officer down',true)};
  function report(){contact=attempt=stage=0;nextShot=0;zap=null}
  function calm(a,b){
-  const had=n;n=0;t=0;box=0;report();for(const c of cars)c.bye=1;for(const o of men){o.los=false;o.bye=o.bye||0;o.cover=null}
+  const had=n;n=0;t=0;box=0;call=null;bodies=fallen=0;here=false;report();for(const c of cars)c.bye=1;for(const o of men){o.los=false;o.aw=0;o.seek=null;o.bye=o.bye||0;o.cover=null}
   if(had&&a){UI.toast(a,b||'',3.4);Snd.play('good')}draw()
  }
  function clear(){calm();shut.length=0;for(const o of [...men])lose(o,true);for(const c of [...cars])scrap(c)}
- const need=()=>12+n*3;
- function draw(){
-  if(!el)return;const s=n?`<b>HEAT</b> ${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5-n)}<span>${box>0?'Being detained':t>.4?'Out of sight… '+Math.max(0,Math.ceil(need()-t)):met?'They see you':'They’re on the way'}</span>`:'';
-  if(s!==was){was=s;el.innerHTML=s;el.style.display=s?'block':'none'}
+ const clean=()=>dist(P,last)>area();
+ function status(){
+  const left=Math.max(0,Math.ceil((need()-t)/pace2()));
+  if(!n)return call?{level:0,state:'call',left:Math.max(0,Math.ceil(call.t)),text:'Somebody is calling 911'}:{level:0,state:'none',left:0,text:''};
+  if(box>0)return {level:n,state:'held',left:Math.ceil(3-box),text:'Being detained'};
+  if(here||met&&t<.6)return {level:n,state:'seen',left,text:'They see you'};
+  if(!met&&t<=0)return {level:n,state:'coming',left,text:'They’re on the way'};
+  return clean()?{level:n,state:'clear',left,text:'Clear of the search… '+left}:{level:n,state:'search',left,text:'Searching this area… '+left}
  }
+ function draw(){
+  if(!el)return;const o=status(),s=o.level?`<b>HEAT</b> ${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5-n)}<span>${o.text}</span>`:o.text?`<b>911</b><span>${o.text}… ${o.left}</span>`:'';
+  if(s!==was){was=s;el.innerHTML=s;el.dataset.state=o.state;el.style.display=s?'block':'none'}
+ }
+ /* How fast they lose interest: faster away from where they look, on a train, and in a car they don't know. */
+ const pace2=()=>Math.max(1,Hero.inside()?2.2:1,clean()?2:1,driving()&&driving()!==known?1.6:1);
  /* ---- officers ---- */
  /* Dressing one takes some milliseconds, so there are LOOKS of each kind, dressed
     one a frame before the first patrol car is there. Officers of one look share
@@ -90,13 +135,27 @@ const Police=(()=>{
   for(let u=6;u<L-2;u+=6){const g=Rebuild.sample(eyes.x+to.x*u,eyes.z+to.z*u);if(g!==null&&g>eyes.y+to.y*u+.2&&g<P.y+1.6)return false}return true
  }
  const facing=(o,half)=>Math.abs(angDiff(o.a,Math.atan2(P.x-o.x,P.z-o.z)))<=half;
+ /* Seen at once from close by or while they are on to the player, else it takes up to a second and a half. */
  function observe(dt){
-  let seen=false;for(const o of [...men,...cars]){
-   const foot=!!o.cop;if(foot?!o.up||o.bye:o.bye||o.men){o.los=false;continue}
-   if((o.look-=dt)<0){o.look=.12+Math.random()*.05;o.los=facing(o,o.los?1.5:foot?.95:.75)&&sight(o,(foot?48:65)*(ct>-20&&stage>3?1.3:1))||foot&&dist(o,P)<2.5&&sight(o,3)}if(o.los)seen=true
+  let seen=false;const v=driving();
+  if((mix-=dt)<0){mix=.4;let k=0;if(!v&&pace()<2.2&&!(ct>0))for(const p of Crowd.a)if(p.up&&!p.fear&&dist(p,P)<7)k++;plain=v&&v!==known?.5:k>3?.55:1;if(U.night.value>.5)plain*=.8}
+  const hot=met&&t<2.5;for(const o of [...men,...cars]){
+   const foot=!!o.cop;if(foot?!o.up||o.bye:o.bye||o.men||o.dead){o.los=false;continue}
+   if((o.look-=dt)<0){
+    o.look=.12+Math.random()*.05;const d=dist(o,P),far=(foot?42:55)*(hot?1:plain),raw=facing(o,o.los?1.5:foot?.95:.75)&&sight(o,far)||foot&&d<2.5&&sight(o,3);
+    o.aw=raw?hot||d<9?1:Math.min(1,(o.aw||0)+.14/(d/32)):Math.max(0,(o.aw||0)-.07);o.los=raw&&o.aw>=1
+   }if(o.los)seen=true
   }
   if(typeof Heavy!=='undefined'&&Heavy.sees())seen=true; // the helicopter and the tank tell everybody
-  if(seen)last={x:P.x,z:P.z};return seen
+  // They saw which way the player went, for a moment.
+  if(seen){known=v;last=where()}else if(met&&t<1.2)last=where();
+  return here=seen
+ }
+ /* A place on a sidewalk to look at, no more than R from where the player was last seen. */
+ function corner(R){
+  const L=[];for(const q of Walkways.near(last.x,last.z,R))for(const w of q.sides||[])L.push(w);
+  for(let i=0;i<8&&L.length;i++){const w=L[Math.random()*L.length|0],q=Walkways.spot(w,rnd(w.s0,w.s1),.5,{});if(dist(q,last)<R)return {x:q.x,z:q.z}}
+  const a=rnd(0,TAU),k=rnd(5,R*.6);return {x:last.x+Math.sin(a)*k,z:last.z+Math.cos(a)*k}
  }
  /* ---- on foot ---- */
  function free(a,b,y){
@@ -151,25 +210,36 @@ const Police=(()=>{
   if(!o.up){
    if(o.flat&&(o.wait-=dt)<=0){const b=o.body?.P?.[0],f=b&&Rebuild.footing(b.x,b.z,o.y+1,2);if(f){o.x=b.x;o.z=b.z;o.y=f.y}if(o.body&&Phys.a.includes(o.body))Phys.gone(o.body);o.body=null;o.flat=false;o.up=true;o.m.visible=true}return
   }
-  const v=driving(),d=dist(o,P),home=o.car&&cars.includes(o.car)?o.car:null;let q=last,sp=Math.hypot(last.x-o.x,last.z-o.z)>25?5.2:3,face=null,aim=0;
+  const v=driving(),d=dist(o,P),home=o.car&&cars.includes(o.car)?o.car:null,post=home?.block>age&&!o.los;let q=last,sp=Math.hypot(last.x-o.x,last.z-o.z)>25?5.2:3,face=null,aim=0;
   // Over, or the player drove off: back into the car.
   // The same when they get left behind on foot: by car they are quicker.
-  if(n&&home&&!o.off&&(v?pace()>7&&d>38&&!o.los:!o.foot&&dist(o,last)>42&&dist(o,home)<dist(o,last)*.9))o.off=true;else if(o.off&&(!home||d<(v&&pace()>5?12:24)&&o.los))o.off=false;
+  if(o.los||!n||t<2)o.seek=null;
+  // Every second car goes round the block instead of searching on foot.
+  const sweep=n&&home&&met&&t>7&&cars.indexOf(home)%2&&dist(o,home)<60;
+  if(n&&home&&!home.dead&&!post&&!o.off&&(sweep||!o.seek&&(v?pace()>7&&d>38&&!o.los:!o.foot&&dist(o,last)>42&&dist(o,home)<dist(o,last)*.9)))o.off=true;else if(o.off&&(!home||d<(v&&pace()>5?12:24)&&o.los)||home?.dead)o.off=false;
   const leave=!n||o.off;
   if(leave){
    if(!n)o.bye=(o.bye||0)+dt;
    if(home){q=door(o,home);sp=dist(o,home)>18||n?5:2.6;if(dist(o,q)<.9||o.bye>45){lose(o,true);return}}
    else{const c=o.path||(o.path=beyond(o));q=c;sp=1.4;if(d>150||o.bye>12&&!inView(o.x,o.z)||o.bye>60){lose(o,true);return}}
-  }else if(o.los){const stop=v?3.2:pace()<.65?1.5:stage>=4&&n>=2?8:5;sp=d>stop?(contact>2.5?d>9?6.2:5.4:4):0;face=Math.atan2(P.x-o.x,P.z-o.z);aim=armed()?1:0}
+  }else if(o.los){const stop=v?3.2:pace()<.65?1.5:stage>=4&&n>=2?8:5;sp=d>stop?(contact>2.5?d>9?6.2:5.4:4):0;if(!v&&d<26)q=flank(o,stop);if(q!==last&&Math.hypot(q.x-o.x,q.z-o.z)<.5)sp=0;else if(q!==last&&d<=stop+1.5)sp=2.2;face=Math.atan2(P.x-o.x,P.z-o.z);aim=armed()?1:0}
+  else if(post){sp=0;face=Math.atan2(last.x-o.x,last.z-o.z)}
+  else if(met&&t>2&&(o.seek||o.side>0||dist(o,last)<4)){if(!o.seek||dist(o,o.seek)<1.5||(o.st-=dt)<0){o.seek=corner(Math.min(40,area()));o.st=rnd(9,15)}q=o.seek;sp=2.6}
   else if(!met&&!o.beat&&o.car)sp=4;
   const hide=!leave&&cover(o,d,dt);if(hide){q=hide;sp=hide.near===2?0:4;face=sp?null:Math.atan2(P.x-o.x,P.z-o.z)}
   o.duck=hide&&!sp&&o.cd>.55?1:0;o.m.scale.y=damp(o.m.scale.y,o.duck?.72:1,12,dt);
   if(d>230){lose(o,true);return}
-  if(!leave&&!o.los&&dist(o,last)<2.5){sp=0;face=o.a+dt*1.4}
+  if(!leave&&!o.los&&!o.seek&&dist(o,last)<2.5){sp=0;face=o.a+dt*1.4}
   const r=walk(o,q,sp,dt);o.a+=angDiff(o.a,face??(o.v>.2?r.a:o.a))*Math.min(1,dt*9);
   o.m.position.set(o.x,o.y+.02,o.z);o.m.rotation.set(-.14*o.jolt,o.a,0);o.m.userData.walk(clamp(o.v/3.2,0,1.6),n&&!leave?3+(o.gunk==='m4'?2:0)+aim:3);
   o.cd-=dt;if(leave||!aim||!o.los||d>45||o.cd>0||nextShot>0||!facing(o,.3)||!sight(o,60,1.4))return;
   fire(o,d);o.cd=rnd(1.5,2.3);nextShot=n>=4?.45:.85
+ }
+ /* Not all from one side: each has a place of their own round the player, the nearest in the middle. */
+ function flank(o,stop){
+  const L=men.filter(e=>e.up&&e.los&&!e.bye&&!e.off&&dist(e,P)<30).sort((a,b)=>dist(a,P)-dist(b,P)),f=L[0];if(!f||f===o)return last;
+  const base=Math.atan2(f.x-P.x,f.z-P.z),mine=angDiff(base,Math.atan2(o.x-P.x,o.z-P.z)),S=L.slice(1).filter(e=>(angDiff(base,Math.atan2(e.x-P.x,e.z-P.z))>0)===mine>0),a=base+(mine>0?1:-1)*Math.min(2.8,.75*(S.indexOf(o)+1)),q={x:P.x+Math.sin(a)*stop*.92,z:P.z+Math.cos(a)*stop*.92};
+  return free(P,q,P.y)?q:last
  }
  /* Once it has come to shooting: behind a standing patrol car, beside its bonnet, on the side
     away from the player. They duck between shots. The way there goes round its nose. */
@@ -222,10 +292,24 @@ const Police=(()=>{
  const garage=[],make=()=>{const m=Patrol.mesh();m.name='Patrol car';m.traverse(o=>{if(o.isMesh)o.castShadow=true});return m};
  function spawn(){
   const L=Walkways.net(last.x,last.z);if(!L.p.length)return false;
-  for(let i=0,tries=0;i<30&&tries<3;i++){
-   const p=L.p[Math.random()*L.p.length|0],d=dist(p,P),e=dist(p,last);if(e<85||e>230||d<85||inView(p.x,p.z,6)&&d<170||cars.some(c=>dist(c,p)<12))continue;
+  // From a side nobody comes from yet, as long as there is one.
+  const side=p=>Math.atan2(p.x-last.x,p.z-last.z),busy=cars.filter(c=>!c.bye&&dist(c,last)>30).map(side);
+  for(let i=0,tries=0;i<60&&tries<3;i++){
+   const p=L.p[Math.random()*L.p.length|0],d=dist(p,P),e=dist(p,last);if(e<120||e>300||d<120||inView(p.x,p.z,6)&&d<230||cars.some(c=>dist(c,p)<12)||i<40&&busy.some(a=>Math.abs(angDiff(a,side(p)))<.9))continue;
    tries++;const R=way(p,last);if(!R||R.length<4||R.length>70)continue;const s=R[0],q=R[2],y=Rebuild.surface(s.x,s.z);if(!Number.isFinite(y)||!Rebuild.ground(s.x,s.z,y,0)||collide({x:s.x,y:y+.6,z:s.z},1))continue;
    const m=garage.pop()||make(),a=Math.atan2(q.x-s.x,q.z-s.z);W.scene.add(m);cars.push({m,x:s.x,z:s.z,y,a,v:6,st:0,stk:0,rev:0,way:R,i:0,at:{...last},rt:4,look:0,los:false});return true
+  }
+  return false
+ }
+ /* Two cars across the road ahead of somebody who drives fast, crews behind them. */
+ function block(){
+  const v=driving(),s=Math.hypot(v?.rd?.vx||0,v?.rd?.vz||0);if(s<9)return false;const ux=v.rd.vx/s,uz=v.rd.vz/s,L=Walkways.net(last.x,last.z).p;
+  for(const p of L){
+   const x=p.x-P.x,z=p.z-P.z,d=Math.hypot(x,z);if(d<110||d>200||(x*ux+z*uz)/d<.93||!p.to.length||inView(p.x,p.z,6)&&d<170||cars.some(c=>dist(c,p)<25)||typeof Traffic!=='undefined'&&Traffic.a.some(c=>dist(c,p)<9))continue;
+   const q=L[p.to[0]],l=dist(p,q)||1,dx=(q.x-p.x)/l,dz=(q.z-p.z)/l;if(Math.abs(dx*ux+dz*uz)<.8)continue;
+   const y=Rebuild.surface(p.x,p.z),put=[];if(!Number.isFinite(y))continue;for(const k of[-1,1]){const X=p.x-dz*k*2.7+dx*k*.8,Z=p.z+dx*k*2.7+dz*k*.8,g=Rebuild.ground(X,Z,y,0);if(g&&Math.abs(g.h-y)<.8&&!collide({x:X,y:g.h+.6,z:Z},1))put.push([X,g.h,Z,Math.atan2(-dz*k,dx*k)+k*.3])}
+   if(put.length<2)continue;for(const [X,Y,Z,a] of put){const m=garage.pop()||make();W.scene.add(m);const c={m,x:X,z:Z,y:Y,a,v:0,st:0,stk:0,rev:0,way:null,i:0,at:{...last},rt:0,look:0,los:false,block:age+18};cars.push(c);out(c)}
+   shout('Roadblock ahead!');return true
   }
   return false
  }
@@ -268,8 +352,8 @@ const Police=(()=>{
   if(d>420){scrap(c);return}
   const far=dist(c,last),chase=v&&pace()>5,direct=c.los&&far<32;let q=direct?last:ahead(c,last)||last,go=chase?Math.min(40,pace()+6):15+n;
   // Gone from where they were last seen: a look round the streets nearby.
-  if(chase&&!c.los&&far<16)c.seek=1;else if(c.los||far>150)c.seek=0;if(c.seek){if(!c.go||dist(c,c.go)<14){const L=Walkways.net(last.x,last.z).p,p=L[Math.random()*L.length|0];c.go=p&&{x:p.x,z:p.z};c.rt=-1}if(c.go){q=ahead(c,c.go,9)||c.go;go=14}}
-  if(!direct&&c.left!==undefined&&!chase)go=Math.min(go,Math.max(0,(c.left-3)*1.1));if(!chase)go=Math.min(go,Math.max(0,(far-(!c.los?5:pace()>5?7:13))*1.1));else if(far<9)go=Math.min(go,pace());
+  if(!c.los&&(chase&&far<16||met&&t>3&&far<60))c.seek=1;else if(c.los||far>150||here)c.seek=0;if(c.seek){if(!c.go||dist(c,c.go)<14){const L=Walkways.net(last.x,last.z).p.filter(p=>dist(p,last)<area()*1.3),p=L[Math.random()*L.length|0];c.go=p&&{x:p.x,z:p.z};c.rt=-1}if(c.go){q=ahead(c,c.go,9)||c.go;go=chase?14:9}}
+  if(!c.seek&&!direct&&c.left!==undefined&&!chase)go=Math.min(go,Math.max(0,(c.left-3)*1.1));if(c.seek);else if(!chase)go=Math.min(go,Math.max(0,(far-(!c.los?5:pace()>5?7:13))*1.1));else if(far<9)go=Math.min(go,pace());
   for(const o of cars)if(o!==c&&!o.bye){const x=o.x-c.x,z=o.z-c.z,al=x*Math.sin(c.a)+z*Math.cos(c.a),still=o.men||o.dead;if(al>0&&al<26&&Math.abs(x*Math.cos(c.a)-z*Math.sin(c.a))<2.2){if(still&&al<9&&far<45)c.halt=true;if(!still||far<45)go=Math.min(go,Math.max(0,(al-6.5)*1.4))}}
   q=round(c,q);if(c.by)go=Math.min(go,7);
   // The player runs and the car keeps beside them: after a while the crew jumps out.
@@ -280,7 +364,7 @@ const Police=(()=>{
   roll(c,q,go,dt);for(const o of cars)if(o!==c)apart(c,o);if(v)bump(c,v,dt);run(c);
   // Nowhere to go for a while: the crew walks, or nobody saw it and it was never there.
 if(far<14||Math.hypot(c.x-(c.jx??1e9),c.z-(c.jz??1e9))>4){c.jx=c.x;c.jz=c.z;c.jam=0}else if((c.jam+=dt)>6){c.jam=0;if(!v&&far<110)c.halt=true;else if(!inView(c.x,c.z)||d>120){scrap(c);return}else c.rt=-1}
-  if(!chase&&Math.abs(c.v)<2.5&&(far<30||c.halt||c.left<7&&far<140)&&d<200&&!(v&&pace()>4))out(c);show(c)
+  if(!chase&&!(c.seek&&!c.halt)&&Math.abs(c.v)<2.5&&(far<30||c.halt||c.left<7&&far<140)&&d<200&&!(v&&pace()>4))out(c);show(c)
  }
  /* Somebody under it. */
  function run(c){
@@ -310,13 +394,16 @@ if(far<14||Math.hypot(c.x-(c.jx??1e9),c.z-(c.jz??1e9))>4){c.jx=c.x;c.jz=c.z;c.ja
   if(!ready)init();budget=1;ct-=dt;safe-=dt;if(slow>0&&(slow-=dt)<=0){const w=Hero.boost.walk/.4;Math.abs(w-1)<.01?delete Hero.boost.walk:Hero.boost.walk=w}
   if(!active||busy)return;
   if(++frame>200||n){const k=dress.pistol.length<LOOKS?'pistol':dress.m4.length<LOOKS&&n!==1?'m4':0;if(k&&frame%(n?2:20)===0){wear(k);budget=0}else if(!n&&frame<330&&frame%40===2&&garage.length<3)garage.push(make());else if(!n&&frame===204)Walkways.net(P.x,P.z)}
+  hint-=dt;if(call){phone(dt);if(!n)draw()}
   if(!n&&!men.length&&!cars.length)return;
   if(n){
-   // Until the first officer is there, people on the street tell them where the player went.
-   if(!met&&age<25&&(told-=dt)<0){told=3;if(Crowd.a.some(p=>p.up&&dist(p,P)<35))last={x:P.x,z:P.z}}
-   age+=dt;send-=dt;const seen=observe(dt),want=Math.min(8,n+(n>=4?Math.floor((extra+=dt)/20):extra=0));
-   if(send<=0&&(!met||seen)&&cars.filter(c=>!c.bye&&!c.dead).length<want)send=spawn()?3.2:.12;
-   if(seen){t=0;met=true}else if(met||age>20)t+=dt*(Hero.inside()?2.2:1);
+   // Until the first officer is there, whoever sees the player go tells the dispatcher, for a few seconds.
+   if(!met&&age<9&&(told-=dt)<0){told=3;const p=Crowd.a.find(p=>p.up&&!p.cop&&dist(p,P)<35);if(p&&sight(p,35))last=where()}
+   age+=dt;send-=dt;blocked-=dt;const seen=observe(dt);
+   if(send<=0&&(!met||seen)&&cars.filter(c=>!c.bye&&!c.dead&&!c.block).length<CARS[n])send=spawn()?age<12?1.6:EVERY[n]:.12;
+   if(n>2&&seen&&blocked<0&&pace()>11)blocked=block()?28:1;
+   // The clock runs once somebody is there to look.
+   if(seen){t=0;met=true}else if(met||age>45||age>4&&[...men,...cars].some(o=>!o.bye&&!o.dead&&dist(o,last)<25)){t+=dt*pace2();if(t>3)met=true}
    if(t>=need()){calm('You lost them',Hero.inside()?'They don’t take the train.':'Out of sight. Radio quiet.')}
    else{escalate(dt);const held=pace()<(driving()?1.2:.65)&&men.some(o=>o.up&&!o.bye&&o.los&&dist(o,P)<(driving()?4.2:2.2));box=held?box+dt:0;if(box>3){bust();return}
     let near=1e9;for(const c of cars)if(!c.bye&&!c.men)near=Math.min(near,dist(c,P));if((siren-=dt)<0&&near<170){siren=.42;note=note===640?860:640;Snd.tone(note,.4,{v:.07*(1-near/170),type:'triangle'})}}
@@ -325,5 +412,5 @@ if(far<14||Math.hypot(c.x-(c.jx??1e9),c.z-(c.jz??1e9))>4){c.jx=c.x;c.jz=c.z;c.ja
   for(const c of [...cars])if(cars.includes(c))drive(c,dt);for(const o of [...men])if(men.includes(o))man(o,dt)
  }
  Walkways.traffic.push(add=>{for(const c of cars)add(c.x,c.z,Math.sin(c.a)*c.v,Math.cos(c.a)*c.v)});
- return {kit:{officer,walk,door,ahead,roll,show,solid,bump},men,cars,crime,clear,calm,update,spawn:()=>spawn(),get n(){return n},get stage(){return stage},get on(){return on},set on(v){on=v;if(!v)clear()},set(k){if(k>n){ct=0;crime(k-n,'Dev mode')}else if(!k)clear();else{n=k;draw()}}}
+ return {kit:{officer,walk,door,ahead,roll,show,solid,bump,block},men,cars,crime,get status(){return status()},get at(){return last},get level(){return n},clear,calm,update,spawn:()=>spawn(),get n(){return n},get stage(){return stage},get on(){return on},set on(v){on=v;if(!v)clear()},set(k){if(k>n)raise(k,'Dev mode');else if(!k)clear();else{n=k;draw()}}}
 })();
