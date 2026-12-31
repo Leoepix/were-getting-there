@@ -231,6 +231,7 @@ Detail follows where people walk: full models at landmarks, rich detail along Fo
 | `node raw/rig/guns.cjs` | Every gun hits, walls stop bullets, reloads, keys |
 | `node raw/rig/skills.cjs` | XP, perks, the skill map, its dev buttons |
 | `node raw/rig/player.cjs` | Running, jumping and dodging against walls, falls, health |
+| `node raw/rig/npcs.cjs` | People walk, nobody inside buildings, police come and go |
 | `node raw/rig/parks.cjs`, `buildings.cjs`, `freecam.cjs`, `citymap.cjs`, `report.cjs` | One feature each |
 
 Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East, `regions.cjs` times out in cloud browsers, and `districts.cjs` fails at the map overlay, probably because the map page was replaced.
@@ -255,6 +256,7 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | The El | `docs/metro.md` | `js/metro.js` |
 | The player, movement, health | `docs/player.md` | `js/hero.js`, `js/player.js` |
 | Guns | `docs/guns.md` | `js/guns.js`, `js/arms.js`, `js/gun-sounds.js`, `js/gun-effects.js`, `js/weapon-wheel.js` |
+| People and police | `docs/npcs.md` | `js/walkways.js`, `js/crowd.js`, `js/police.js` |
 | Skills | `docs/skills.md` | `js/skills.js`, `js/gun-perks.js`, `js/skill-map.js` |
 | Parks | `docs/parks.md` | `js/parks.js`, `js/wild.js` |
 | Street details | `docs/street-details.md` | `js/street-details.js` |
