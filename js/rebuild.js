@@ -145,7 +145,7 @@ const Rebuild=(()=>{
   // The nearer a missing tile, the longer the frame may wait for it.
   const t0=performance.now();
   for(;;){
-   if(!job){job=next();if(!job)break;job.it=build(job.t,job.k,job.D)}
+   if(!job){job=next();if(!job)break;if(Live.on)Live.makeRoom(job.D,job.t.i,job.t.j);job.it=build(job.t,job.k,job.D)}
    const d=Math.hypot(job.t.i*128+64-focus.x,job.t.j*128+64-focus.z)-90,ms=(d<250?20:d<400?Pace.TILE*1.8:Pace.TILE)-(performance.now()-t0);
    if(all)Pace.whole(job.it);else if(ms<=0||!Pace.slice(job.it,ms))break;
    job=null
@@ -578,5 +578,5 @@ const Rebuild=(()=>{
    flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(b-y,Math.hypot(a-x,c-z))};stream(true,flight);controls()
   }finally{if(current===journey)loading=false}
  }
- return {boot,inRiver,ground,get missing(){return loading},set level(v){level=v},eye,go,aboard,starts,land,get loading(){return loading},get level(){return level},grab(){if(Live.on)Inp.lock();else if(mouse.want)mouse.grab()},controls,footing,settle,nearestStreet,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':driving()?'driving':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),fill:p=>stream(true,p),get vine(){return vine}}
+ return {boot,inRiver,remake(t){remove(t);tiles.delete(tkey(t.i,t.j))},ground,get missing(){return loading},set level(v){level=v},eye,go,aboard,starts,land,get loading(){return loading},get level(){return level},grab(){if(Live.on)Inp.lock();else if(mouse.want)mouse.grab()},controls,footing,settle,nearestStreet,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':driving()?'driving':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),fill:p=>stream(true,p),get vine(){return vine}}
 })();

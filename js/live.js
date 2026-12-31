@@ -48,6 +48,7 @@
       // the old buildings' walls are not here
       for (const o of cols) if (!SceneSpace.at(o.x, o.z)) rmCol(o);
       await msg('Waking up the regulars'); await loadArt(); bindHubs(); Inp.init(canvas); sizeMini(); addEventListener('resize', sizeMini); if (!Game.hand) Game.buildHand(); Game.hand.visible = false; Game.bootExtra(); Wake.init?.(canvas);
+      for (const t of [...Rebuild.tiles.values()]) if (this.makeRoom(Survey.data.tiles[tkey(t.i, t.j)] || {}, t.i, t.j)) Rebuild.remake(t);
       this.on = true; document.body.classList.add('live'); scenery = ['El', 'Stations', 'Trains', 'Railway tunnels'].map(n => W.scene.getObjectByName(n)).filter(Boolean);
       const here = [P.x, P.z, P.yaw]; let saved = null; try { saved = JSON.parse(localStorage.getItem(CityScale.save)); } catch (e) { }
       Game.save = { ...SAVE0(), ...saved, stats: { ...SAVE0().stats, ...saved?.stats } }; Game.saved = saved; Game.save.look ??= 0; Me.build(); Me.G.name = 'Player';
@@ -81,6 +82,18 @@
       const e = r.liveE || (r.liveE = new Map()), k = Math.floor(s / 3) * 2 + (sd > 0 ? 1 : 0); if (e.has(k)) return e.get(k);
       const u = clamp(Math.floor(s / 3) * 3 + 1.5, 0, r.len), p = r.pos(u, 0, _live); if (!built(p.x, p.z)) return 0;
       let d = 0; for (; d < 6; d += .3) { const q = r.pos(u, sd * (r.w + d + .15), _live2); if (!this.paved(q.x, q.z)) break; } d = d < 6 ? d : 0; e.set(k, d); return d;
+    },
+    /* A shop or a venue of the game stands on its lot: the city leaves out the small buildings there. True if any went. */
+    makeRoom(D, i, j) {
+      if (D.liveB || !D.b) return false; D.liveB = 1; const x0 = i * 128, z0 = j * 128, near = PLACES.filter(Q => Q.x > x0 - 90 && Q.x < x0 + 218 && Q.z > z0 - 90 && Q.z < z0 + 218 && (Q.w || Q.h || Q.shop)); if (!near.length) return false;
+      const n = D.b.length; D.b = D.b.filter(b => {
+        const R = b[1][0]; let area = 0; for (let k = 0, m = R.length - 1; k < R.length; m = k++) area += R[m][0] * R[k][1] - R[k][0] * R[m][1]; area = Math.abs(area) / 2;
+        for (const Q of near) {
+          const W = Q.w || 10, L = Q.d || 10; let hits = 0; for (let u = -2; u <= 2; u++) for (let v = 0; v < 5; v++) { const p = L2W(Q, u * W * .23, -.6 - v * (L - 1) / 4); let hit = false; for (let k = 0, m = R.length - 1; k < R.length; m = k++) { const [a, c] = R[k], [e, f] = R[m]; if ((c > p.z) !== (f > p.z) && p.x < (e - a) * (p.z - c) / (f - c) + a) hit = !hit; } if (hit) hits++; }
+          const over = hits / 25 * W * L; if (over > area * .25 || hits > 12 && area < W * L * 3) return false;
+        }
+        return true;
+      }); return D.b.length < n;
     },
     /* the nearest free spot on the pavement, for something that stands there */
     curb(o) { const q = StreetPlace.roadside(Math.floor(o.x / 128), Math.floor(o.z / 128)).settle(o.x, o.z, 1, 1.6); if (q) { o.x = q[0]; o.z = q[1]; } return !!q; },
