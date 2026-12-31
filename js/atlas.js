@@ -23,7 +23,7 @@ function cityPicker(panel,visit,starts){
  {
   const b=control('Transit',()=>{CityMap.transit=!CityMap.transit;key.hidden=!CityMap.transit;b.setAttribute('aria-pressed',String(CityMap.transit))}),key=document.createElement('div');
   b.setAttribute('aria-pressed','true');b.style.setProperty('--tint','#7fd0ff');key.id='transit-key';
-  key.innerHTML=Object.entries(CityMap.NAMES).map(([k,v])=>'<b style="color:'+CityMap.COLOR[k]+'">● '+v+'</b>').join(' ');dialog.querySelector('figcaption').append(key)
+  key.innerHTML=Object.entries(CityMap.NAMES).map(([k,v])=>'<b style="white-space:nowrap;color:'+CityMap.COLOR[k]+'">● '+v+'</b>').join(' ');dialog.querySelector('figcaption').append(key)
  }
  for(const [id,label,color] of [['cycling','Bike lanes','#54efbc'],['elevated','Road bridges','#ff9459'],['railways','All tracks','#f2aafa'],['uses','Building use','#ffc353'],['zones','OPA zoning','#73d993']]){
   const layer=new Image();layer.src='map/'+id+'.png';layer.alt='';

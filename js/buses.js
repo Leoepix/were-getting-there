@@ -324,7 +324,7 @@ const Buses=(()=>{
  }
  function inform(dt){
   if((tick-=dt)>0)return;tick=.3;
-  if(!panel){panel=document.createElement('div');panel.id='bus-board';panel.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);padding:9px 18px;border-radius:9px;background:#0d1217d9;color:#fff;font:600 17px "Barlow Condensed",Arial,sans-serif;letter-spacing:.3px;border-left:6px solid #1c4c9c;pointer-events:none;display:none;z-index:9;max-width:80vw';document.body.append(panel)}
+  if(!panel){panel=document.createElement('div');panel.id='bus-board';panel.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);padding:9px 18px;border-radius:9px;background:#0d1217d9;color:#fff;font:600 17px "Barlow Condensed",Arial,sans-serif;letter-spacing:.3px;border-left:6px solid #1c4c9c;pointer-events:none;display:none;z-index:9;width:max-content;max-width:80vw';document.body.append(panel)}
   let t='';
   if(own)t='';else if(ride){const b=ride.b,q=b.stop||stopAt(b.R,b.next),n=q&&BusStops.get(q.id)?.name;t=label(b.R.id)+' to '+tidy(ends(b.R.id)[b.dir])+(n?(b.stop?' · ':' · next ')+tidy(n):' · last stop')+(b.stop?'':b.ask?' · stop requested':' · E rings for the stop')}
   else if(!Rebuild.flight&&!Stations.on&&!(typeof Driver!=='undefined'&&Driver.on)){const s=BusStops.at(P);if(s&&calls.has(s.id)){const l=arrivals(s.id);t=[tidy(s.name),...l.slice(0,4).map(a=>a.label+' '+a.to+' '+a.say)].join(' · ')||'';if(!l.length)t+=' · no more buses at this hour'}}

@@ -32,6 +32,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),port
     const e=[b.p.x+r[0]*7-f[0]*15,b.p.y+2.6,b.p.z+r[1]*7-f[1]*15];await Rebuild.eye(e,[b.p.x-f[0]*2,b.p.y+1.4,b.p.z-f[1]*2]);await wait(1500);return [b.R.id,b.dir,b.riders?.length,b.p.y-(Rebuild.surface(b.p.x,b.p.z)??0)]},[x,z]);console.log(n,JSON.stringify(r));if(r)await shot(n)}},
  };
  parts.inside=async()=>{const r=await p.evaluate(async id=>{const q=Buses.pick(id);if(!q)return null;await Rebuild.aboard(q,()=>Buses.aboard(q));await till(()=>Rebuild.tiles.size>8);await wait(2500);run(20);Game.P.pitch=-.05;return [Buses.ride?.b.p,Buses.ride?.b.riders?.length]},process.env.ROUTE||'21');console.log(JSON.stringify(r));await shot('inside');await p.evaluate(()=>{Game.P.yaw+=Math.PI});await shot('back')};
+ // At the wheel: hold W, brake for the stop, doors, hand back. Then dev mode's skip.
+ parts.wheel=async()=>{const r=await p.evaluate(async()=>{const P=Game.P,q=Buses.pick('21');await Rebuild.aboard(q,()=>Buses.aboard(q));await till(()=>!Rebuild.loading);const b=Buses.live.find(b=>b.R===q.R&&b.k===q.k);const go=(s,f)=>run(s,f);run(5);for(let i=0;i<120;i++)Buses.move(-Math.sin(b.p.yaw)*.05,-Math.cos(b.p.yaw)*.05);const front=Buses.front;
+   Operator.take();const wh=Buses.own;if(!wh)Buses.wheel();const s0=b.s,top={v:0};const K=n=>new Set(n?[n]:[]);let stops=0,ph='';
+   for(let t=0;t<150&&Operator.on;t+=.05){StreetDetails.shift+=.05;const h=Operator.on,nx=Operator.next,d=nx?h.away(nx):99,v=b.v;Operator.update(.05,K(Operator.phase==='run'?(d<v*v/3.2+.8?'KeyS':v<9?'KeyW':''):''));Trains.advance(.05);Buses.update(.05,P);top.v=Math.max(top.v,b.v);if(ph!=='dwell'&&Operator.phase==='dwell')stops++;ph=Operator.phase}
+   const on=!!Operator.on,m=b.s-s0;Operator.leave('');const after=run(60,()=>b.v>3);const stop=b.R.stops[b.next];Dev.due&&Buses.skip(Buses.due());const t=run(20,()=>b.stop&&b.open>.9);
+   return {front,on,metres:Math.round(m),top:+top.v.toFixed(1),stops,drivesOn:after,ride:!!Buses.ride,skipTo:b.stop?.id===stop?.id,t}});console.log(JSON.stringify(r));assert(r.stops>0&&r.drivesOn!==null&&r.ride)};
  for(const k of only||Object.keys(parts))await parts[k]();
  console.log(errors.length?[...new Set(errors)].slice(0,5).join('\n'):'no errors');await b.close();assert(!errors.length)
 })().catch(e=>{console.error(e);process.exit(1)});
