@@ -1,6 +1,6 @@
 # Songs about the friends
 
-Made with Suno. One song per friend who had none, plus one for the whole group. Everything in the words comes from that friend's story in `js/friends.js`, `js/crew.js`, `js/arms.js` and `js/friend-journeys.js`. In the order they matter in play.
+Made with Suno. One song per friend who had none, plus one for the whole group. Everything in the words comes from that friend's story in `js/friends.js`, `js/crew.js`, `js/arms.js` and `js/friend-journeys.js`. In the order they matter in play. Songs 1 to 7 are in the game (take 1 of two); 8 to 10 are made but not downloaded, because the free plan allows seven downloads in all.
 
 To put a finished song in the game: save the MP3 in `audio/radio/`, add it to the end of `js/radio-catalog.js` with its size in bytes, and give it `friend`, `moment`, `ride` or `place` (see `js/friend-songs.js`). Then run `node raw/rig/radio-catalog-test.cjs`.
 
