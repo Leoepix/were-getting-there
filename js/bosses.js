@@ -179,7 +179,7 @@ const Bosses=(()=>{
   if(!(dt>0))return;const talk=K.open();
   if(!talk){Game.inv=Math.max(0,(Game.inv||0)-dt);Game.slow=Math.max(0,(Game.slow||0)-dt);K.world(()=>Bits.update(dt))}
   Radio.update(dt);corner(dt);if(pause>0)pause-=dt;
-  const n=Skills.me();if(n>level){for(const id in LEVEL)if(LEVEL[id]>level&&LEVEL[id]<=n&&!beaten(id))UI.toast(street(id)?LTS[id].hint:'Trouble on '+LINES[id],street(id)?'There is a new mark on your map.':'Somebody is waiting on those trains.',6)}level=n;
+  const n=Skills.me(),below=typeof Depths!=='undefined'&&Depths.on;if(n>level&&!below){for(const id in LEVEL)if(LEVEL[id]>level&&LEVEL[id]<=n&&!beaten(id))UI.toast(street(id)?LTS[id].hint:'Trouble on '+LINES[id],street(id)?'There is a new mark on your map.':'Somebody is waiting on those trains.',6)}if(!below)level=n;
   if(!on){
    const r=car(),id=r&&(r===Metro.ride&&Depths.ready()?'grid':lineOf(r));if(!r||Rebuild.flight||pause>0||!id||id!=='grid'&&!open(id)||K.fight||Miss.busy()||talk||Events.fight||Hero.down){since=0;return}
    const m=motion(r);since=m&&!(m.open>.02)&&m.v>3?since+dt:0;if(since>1.6){since=0;boards(id,r)}return

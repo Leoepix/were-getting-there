@@ -18,6 +18,7 @@ One list for the whole project: the main game's content, the owner's own changes
 - [x] **30 stamp minigames,** with a skill boost for every star ([minigames.md](docs/minigames.md))
 - [x] **The 12 friend quests** and their gifts ([friend-quests.md](docs/friend-quests.md))
 - [x] **11 bosses,** opened by XP level ([bosses.md](docs/bosses.md))
+- [x] **The rest of the main story:** opening film, first lesson, Gridlock, seven floors, the ending ([main-story.md](docs/main-story.md))
 - [x] **31 more random events,** disasters included, not played yet ([events.md](docs/events.md))
 - [x] **Jobs, driving shifts, deliveries and five races** ([jobs.md](docs/jobs.md))
 - [x] **Gun sounds and models:** supplied recordings, nine new models and the HMLMG ([guns.md](docs/guns.md))
@@ -30,7 +31,7 @@ Check here before starting something, so nothing is built twice.
 
 | Work | Status |
 | --- | --- |
-| Main story: dungeon, Gridlock, the acts and the ending | **Another agent is finishing it** |
+| Main story: dungeon, Gridlock, the acts and the ending | Done December 31, waiting for the owner's play test. SEPTA+ and the corkboard are not started |
 | Jobs, driving shifts, deliveries and races | Done by another agent and merged December 31 |
 | Bosses, friend quests, stamp minigames, random events | Merged December 31 |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
