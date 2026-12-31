@@ -75,7 +75,7 @@ const Guns=(()=>{
    if(Hero.inside()&&!Hero.riding()&&!Hero.free(q.x,q.y,q.z))return u;
    y=q.y
   }
-  return L
+  return null
  }
  /* One line through the world: how far, and whoever it met. */
  function trace(o,d,max){
@@ -149,7 +149,7 @@ const Guns=(()=>{
  };
  function fly(r,dt){
   r.t+=dt;if(r.motor)r.v.setLength(Math.min(78,r.v.length()+70*dt));r.v.y-=Phys.g*r.g*dt;
-  const L=r.v.length()*dt,d=r.v.clone().normalize(),h=(airborne=true,trace(r.p,d,L));airborne=false;const g=floorHit(r,d,h.t);if(g<h.t){h.t=g;h.what='ground'}const end=h.what||r.t>6;r.p.addScaledVector(d,Math.max(0,h.t-(h.what?.15:0)));
+  const L=r.v.length()*dt,d=r.v.clone().normalize(),h=(airborne=true,trace(r.p,d,L));airborne=false;const g=floorHit(r,d,h.t);if(g!==null){h.t=g;h.what='ground'}const end=h.what||r.t>6;r.p.addScaledVector(d,Math.max(0,h.t-(h.what?.15:0)));
   r.m.position.copy(r.p);r.m.lookAt(r.p.clone().sub(d));const tail=r.p.clone().addScaledVector(d,-.5);
   if(r.motor)FX8.emit(2,tail,{k:1,c:'#d8d2c8',sp:.5,life:1.6,s:.34,g:-.3});FX8.emit(2,tail,{c:'#ffb04a',sp:1.5,life:.2,s:.12,g:0});
   if(end){disposeTree(r.m);r.dead=1;blast(r)}
@@ -202,7 +202,7 @@ const Guns=(()=>{
  // Third person. aim: 0 held low, 1 up at the target. Both hands on long guns.
  function brace(q){const w=equipped();if(GUN[w].two){q.cross=.3;q.sh[0]=-1.2-P.pitch;q.el[0]=-.34}else{q.cross=.36;q.sh[0]=-1.33-P.pitch;q.el[0]=-.12}
   const r=Arms.rl>0&&Arms.rw===w?Math.sin(clamp(Arms.rl/GUN[w].rl)*Math.PI):0;if(r){q.sh[1]+=r*.75;q.el[1]-=r*.7;q.sh[0]+=r*(.75+Math.sin(Arms.rl*9)*.12);q.el[0]-=r*.9}q.sh[1]-=Arms.kk*GUN[w].kick*3}
- function carry(q){const w=equipped();if(!w||P.y-Hero.floor>.12)return false;q.sh[1]=q.sh[1]*.16-.08;q.el[1]=-1.22;if(GUN[w].two){q.cross=.2;q.sh[0]=-.5;q.el[0]=-1.02}return true}
+ function carry(q){const w=equipped();if(!w||P.y-Hero.floor>.12)return false;q.sh[1]=q.sh[1]*.16-.08;q.el[1]=-1.22;if(GUN[w].two){q.cross=.2;q.sh[0]=-.5;q.el[0]=-1.02}const k=GunSounds.pull();q.sh[1]-=k*.45;q.sh[0]-=k*.25;q.el[0]-=k*.35;return true}
  function inHand(w){
   if(!third){third=new T3.Group();third.matrixAutoUpdate=false;flash=new T3.Mesh(flashGeo,MAT.vc);flash.scale.setScalar(1.6);third.add(flash);third.guns={}}
   if(third.parent!==Me.m)Me.m.add(third);
@@ -256,6 +256,8 @@ const Guns=(()=>{
   }
   else if(Arms.sc){Arms.sc=false;$('scope').style.display='none';$('cross').style.visibility=''}
   if(w&&seen)inHand(w);else if(third)third.visible=false;if(third&&w&&seen)third.visible=true
+  const pull=GunSounds.pull();
+  if(pull&&w&&Hero.first){const H=Game.hand;H.position.z+=pull*.055;H.position.y+=pull*.03*(1-Arms.ax);H.rotation.x+=pull*.16;H.rotation.z+=pull*.38}
   if(Bows.has(w)&&Hero.first){
    // Up where the stringing can be seen, instead of the dip that hides a magazine change.
    const H=Game.hand,k=Arms.rl>0&&Arms.rw===w?Math.sin(clamp(Arms.rl/GUN[w].rl)*Math.PI):0;H.position.y+=k*.1;H.rotation.x+=k*.55;H.rotation.z-=k*.3;Bows.set(Game.hands[w].rig,Bows.state(w))

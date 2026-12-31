@@ -14,15 +14,15 @@ const Flames=(()=>{
     float v=length(aV),go=min((1.-exp(-1.7*a))/1.7*v,aL.w);vec3 p=position+(v>0.?aV/v:vec3(0.))*go;p.y+=.9*a*a+(go>=aL.w?a*.7:0.);p+=vec3(sin(a*11.+seed*40.),cos(a*13.+seed*30.),sin(a*9.+seed*20.))*.07*f;
     vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;float s=aL.z*mix(.13,1.,sqrt(f));gl_PointSize=min(s*h*projectionMatrix[1][1]/max(-m.z,.2)*.5,420.);}`,
    fragmentShader:`varying float f,seed;void main(){vec2 q=(gl_PointCoord-.5)*2.;float c=cos(seed*6.28+f*3.),s=sin(seed*6.28+f*3.);q=mat2(c,-s,s,c)*q;float r=length(q)+.22*sin(q.x*5.+seed*20.+f*6.)*cos(q.y*6.+seed*9.);float a=smoothstep(1.,.15,r)*smoothstep(0.,.06,f)*(1.-smoothstep(.55,1.,f));if(a<.01)discard;
-    vec3 hot=mix(vec3(2.6,2.2,1.3),vec3(2.4,1.05,.18),smoothstep(0.,.32,f)),k=mix(hot,vec3(1.2,.24,.03),smoothstep(.3,.75,f));k=mix(k,vec3(.05,.045,.04),smoothstep(.72,1.,f));gl_FragColor=vec4(k*a*(1.-.45*r),a*mix(.35,.7,f));}`}));
+    vec3 k=mix(vec3(1.5,1.,.38),vec3(1.35,.42,.05),smoothstep(0.,.3,f));k=mix(k,vec3(.6,.09,.012),smoothstep(.35,.75,f));k=mix(k,vec3(.05,.045,.04),smoothstep(.75,1.,f));gl_FragColor=vec4(k*(1.2-.6*r)*a*.75,a*.75);}`}));
   points.frustumCulled=false;points.renderOrder=31;points.o=o;W.scene.add(points)
  }
  function put(p,v,life,size,reach){const {o}=points,i=at;at=(at+1)%N;o.p.setXYZ(i,p.x,p.y,p.z);o.v.setXYZ(i,v.x,v.y,v.z);o.l.setXYZW(i,time,life,size,reach);for(const k in o)o[k].needsUpdate=true}
  return {
   /* The stream, for one frame. from: the nozzle, d: its direction, reach: metres until something is in the way. */
   stream(from,d,reach,dt){
-   if(!points)init();left+=dt*150;const u=V3();
-   for(;left>=1;left--){u.set(d.x+rnd(-.055,.055),d.y+rnd(-.055,.055),d.z+rnd(-.055,.055)).normalize();put(from.clone().addScaledVector(u,rnd(0,.25)),u.multiplyScalar(rnd(17,22)),rnd(.5,.8),rnd(1.1,1.9),Math.max(.2,reach-.15))}
+   if(!points)init();left+=dt*130;const u=V3();
+   for(;left>=1;left--){u.set(d.x+rnd(-.055,.055),d.y+rnd(-.055,.055),d.z+rnd(-.055,.055)).normalize();put(from.clone().addScaledVector(u,rnd(0,.25)),u.multiplyScalar(rnd(17,22)),rnd(.5,.8),rnd(.9,1.6),Math.max(.2,reach-.15))}
   },
   /* Something keeps burning here for a moment. */
   light(p){if(burn.some(b=>b.p.distanceTo(p)<.45&&(b.t=1.8)))return;burn.push({p:p.clone(),t:1.8});if(burn.length>24)burn.shift()},

@@ -34,6 +34,12 @@ LOADS = {
     'reload-smg': ('gunreload1.wav', 0, 1.55), 'reload-shells': ('4_Shell_Reload.mp3', 2.0, 4.0),
     'reload-twin': ('db-reload.wav', 0, 1.6), 'reload-bow': ('Crossbow_Place_Bolt.wav', .3, 1.6),
     'reload-longbow': ('English_Longbow_Nock_Arrow.wav', 0, .65), 'pump': ('shotguncock_0.wav', 0, .47),
+    # Heard each time the gun is taken out.
+    'rack-pistol': ('reload.wav', .88, 1.35), 'rack-rifle': ('assaultriflereload1_0.wav', .97, 1.55),
+    'rack-smg': ('gunreload1.wav', 1.12, 1.57), 'rack-twin': ('db-reload.wav', 1.0, 1.6),
+    'rack-revolver': ('singlebullet1.wav', 0, .3), 'rack-rocket': ('clipload1.wav', 0, .25),
+    'rack-flamer': ('flame_0.ogg', 0, .45), 'rack-bow': ('Crossbow_Set_Nut_Against_Sear.wav', 0, .7),
+    'rack-longbow': ('English_Longbow_Set_Arrow.wav', 0, .7),
 }
 
 
@@ -75,7 +81,10 @@ for gun, takes in SHOTS.items():
         a = load(f, pitch); at = bangs(a)[take]
         save(f'{gun}-{i}', a[at:at + int(sec * R)], .25 if sec > .5 else .08)
 for name, (f, a, b) in LOADS.items():
-    save(name, load(f)[int(a * R):int(b * R)], .04, .1)
+    a, b = int(a * R), int(b * R); s = load(f)
+    s = s[a:b] if a or not name.startswith('rack') else s[bangs(s)[0]:][:b]
+    s = s[max(0, int(np.argmax(np.abs(s) > .08 * np.abs(s).max())) - 200):]
+    save(name, s, .04, .1)
 # Two seconds of roaring fire whose end runs into its start.
 a, n, k = load('fireseamless.wav'), 2 * R, R // 4
 loop = a[k:k + n].copy(); u = np.linspace(0, 1, k)

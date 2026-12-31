@@ -252,7 +252,7 @@ All public domain ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 - Crossbow and hunting bow: [Medieval sound effects, weapon textures](https://opengameart.org/content/medieval-sound-effects-weapon-textures) by Ben Jaszczak and Brian Nelson.
 - Eoka: "Black Powder" from [Gunshots](https://opengameart.org/content/gunshots) by kurt. Flare gun: [Flare ignition](https://opengameart.org/content/flare-ignition) by qubodup.
 - Flamethrower: flame-thrower.wav from [Superpowers assets](https://opengameart.org/content/superpowers-assets-sound-effects) and "fire seamless" from [Some sounds](https://opengameart.org/content/some-sounds-0) by Ziph.
-- Reloads and racking: [Gun reload sounds](https://opengameart.org/content/gun-reload-sounds) by SpringySpringo, [Handgun reload](https://opengameart.org/content/handgun-reload-sound-effect) and [Shotgun reload](https://opengameart.org/content/shotgun-reload-sound-effects) by zer0_sol, [Toy double barrel shotgun](https://opengameart.org/content/toy-double-barrel-shotgun-sounds) by JumboSizedFish.
+- Reloads and racking: [Gun reload sounds](https://opengameart.org/content/gun-reload-sounds) by SpringySpringo, [Gun reload sound effects](https://opengameart.org/content/gun-reload-sound-effects) by BMacZero, [Catching fire](https://opengameart.org/content/catching-fire) by themightyglider, [Handgun reload](https://opengameart.org/content/handgun-reload-sound-effect) and [Shotgun reload](https://opengameart.org/content/shotgun-reload-sound-effects) by zer0_sol, [Toy double barrel shotgun](https://opengameart.org/content/toy-double-barrel-shotgun-sounds) by JumboSizedFish.
 
 ## Speeds of the real cars
 
