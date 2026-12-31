@@ -7,7 +7,7 @@
 'use strict';
 const StreetPlace=(()=>{
  const KINDS=['wood','woodlight','alley','cobra','twin','posttop','acorn','c13','c20','d30','map','trolley','box'],SIGNAL=new Set(['c13','c20','d30','map']);
- const HALF=[7,7,6,4.5,3.4,2.25],WALKS=/^(WALK|PATH|TRL|RUN|CRK|EXPY|RAMP|TUNL|SPUR)$/,GRADE=6;
+ const HALF=[7,7,6,4.5,3.4,2.25],WALKS=/^(WALK|PATH|TRL|RUN|CRK|EXPY|RAMP|TUNL|SPUR)$/,GRADE=6,BIG=/^(trunk|primary|secondary|tertiary|motorway_link)(_link)?$/;
  const claims=[];/* stops and bike stations: fn(tile i, tile j, the roadside) lists what to keep clear there, {x,z,ry,hw,hl}: half width along the front, half depth */
  const reserve=fn=>claims.push(fn);
  const pages=new Map(),stats={placed:0,moved:0,left:0,ms:0};let known,J,nodes,byTile;
@@ -80,10 +80,12 @@ const StreetPlace=(()=>{
     line(p,o,u,v,0)
    }
    for(const h of t.b||[]){const R=h[1][0];let c=1e9,d=1e9,e=-1e9,f=-1e9;for(const [x,z] of R){c=Math.min(c,x);d=Math.min(d,z);e=Math.max(e,x);f=Math.max(f,z)}if(near(c,d,e,f,0))B.push([h[1],c-.3,d-.3,e+.3,f+.3])}
-   for(const q of t.transit?.way||[])if(near(q[0][0],q[0][2],q[1][0],q[1][2],q[2]))L.push([q[0][0],q[0][2],q[1][0],q[1][2],(q[2]/2+.8)**2]);
+   for(const q of t.transit?.way||[])if(near(q[0][0],q[0][2],q[1][0],q[1][2],q[2]))L.push([q[0][0],q[0][2],q[1][0],q[1][2],(q[2]/2+(t.suburb&&BIG.test(q[5])?.35:.8))**2]);
    for(const q of Rails.open?.get(tkey(i+a,j+b))||[])L.push([q.a[0],q.a[2],q.b[0],q.b[2],q.kind===2?1.7*1.7:9]);
    // Roadway the survey has no kerb for: past the city line every street, inside it the odd gap.
    for(const [c,p,,kind] of t.s||[])if(kind!=='EXPY'&&kind!=='RAMP')for(let n=1;n<p.length;n++)if(near(...p[n-1],...p[n],0))S.push([...p[n-1],...p[n],HALF[c]||2])
+   // the suburbs keep their numbered highways (West Chester Pike, Lancaster Avenue) in another list, each with its own width
+   for(const q of [...t.transit?.main||[],...t.suburb&&t.transit?.way||[]])if(BIG.test(q[5])&&near(q[0][0],q[0][2],q[1][0],q[1][2],q[2]/2))S.push([q[0][0],q[0][2],q[1][0],q[1][2],q[2]/2]);
   }
   const bridge=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const r=T[tkey(i+a,j+b)]?.ride;if(r?.length)bridge.push(RoadSurface.bridges(r))}
   const paved=(x,z)=>{for(const q of T[tkey(Math.floor(x/128),Math.floor(z/128))]?.pave||[]){let hit=false;for(const r of q)for(let n=0,m=r.length-1;n<r.length;m=n++){const [a,b]=r[n],[u,v]=r[m];if((b>z)!==(v>z)&&x<(u-a)*(z-b)/(v-b)+a)hit=!hit}if(hit)return true}return false};

@@ -106,9 +106,9 @@ const BusStops=(()=>{
  /* ---- models: metres, the road is at +z; built once each and drawn instanced ---- */
  const STEEL='#9aa1a5',DARK='#2b3236',WOOD='#93603a',GLASS='#dfeef2',WIDE=.46,TALL=.92,LOW=2.14;
  const M={
-  // square perforated post, plate across the kerb so the driver and those walking up read it
+  // square perforated post with a plate on each side of it, across the kerb so the driver and those walking up read it
   pole(g){g.bx(0,0,0,.05,3.12,.05,STEEL);g.bx(0,0,0,.1,.04,.1,'#6e7579')},
-  plate(g){g.box(0,LOW+TALL/2,0,WIDE+.012,TALL+.012,.008,'#c9cdcc')},
+  plate(g){g.box(0,LOW+TALL/2,0,WIDE+.012,TALL+.012,.058,'#c9cdcc')},
   // the rolled schedule holder on the post
   tube(g){g.bx(0,1.2,.045,.14,.42,.03,DARK);g.box(0,1.41,.062,.12,.38,.004,'#f1efe6')},
   frame(g,ad){
@@ -183,7 +183,7 @@ const BusStops=(()=>{
   const mat=new T.MeshStandardMaterial({map:sheet,emissiveMap:sheet,emissive:'#ffffff',emissiveIntensity:.12,roughness:.6});
   mat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 rect;').replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=rect.xy+uv*rect.zw;vEmissiveMapUv=vMapUv;')};
   // both sides of the plate in one draw
-  const g=new T.PlaneGeometry(WIDE,TALL),P=[],N=[],V=[];for(const s of [1,-1])for(let i=0;i<4;i++){P.push(g.attributes.position.getX(i)*s,g.attributes.position.getY(i)+LOW+TALL/2,.007*s);N.push(0,0,s);V.push(g.attributes.uv.getX(i),g.attributes.uv.getY(i))}
+  const g=new T.PlaneGeometry(WIDE,TALL),P=[],N=[],V=[];for(const s of [1,-1])for(let i=0;i<4;i++){P.push(g.attributes.position.getX(i)*s,g.attributes.position.getY(i)+LOW+TALL/2,.031*s);N.push(0,0,s);V.push(g.attributes.uv.getX(i),g.attributes.uv.getY(i))}
   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.setAttribute('normal',new T.Float32BufferAttribute(N,3));q.setAttribute('uv',new T.Float32BufferAttribute(V,2));q.setIndex([0,2,1,2,3,1,4,6,5,6,7,5]);
   q.setAttribute('rect',new T.InstancedBufferAttribute(new Float32Array(256*4),4));signs=inst(q,mat,256,false);W.scene.add(root)
  }
@@ -239,7 +239,7 @@ const BusStops=(()=>{
   /** Whether a hand-placed stop at x, z is already one of ours. */
   covers:(x,z,r=18)=>on&&ready&&within(x,z,r+28).some(s=>s.settled&&Math.hypot(s.x-x,s.z-z)<r),
   clears:(x,z)=>on&&ready&&within(x,z,40).some(s=>s.settled&&claim(s).some(q=>{const a=x-q.x,b=z-q.z,c=Math.cos(q.ry),n=Math.sin(q.ry);return Math.abs(a*c-b*n)<q.hw+.2&&Math.abs(a*n+b*c)<q.hl+.2})),
-  list,update,tile,stats,refresh(){last=null},get ready(){return ready},get routes(){return routes},get sheet(){return sheet?.image}
+  claim:reserve,list,update,tile,stats,refresh(){last=null},get ready(){return ready},get routes(){return routes},get sheet(){return sheet?.image}
  }
 })();
 {const world=updateWorld;updateWorld=function(dt){world(dt);BusStops.update()}}

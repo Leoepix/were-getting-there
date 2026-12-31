@@ -73,7 +73,7 @@ const BusCars=(()=>{
   if(r)return {top:[[z0,zb,375+f*PX,42]],win:[[z0,a-1.6,985+(f-1.6-1.66)*PX,785],[a-1.6,zb,570,42]],low:[[z0,a-1.6,1190,786],[a-1.6,zb,570,42]]};
   return {top:[[z0,zb,1178-f*w,1509]],win:[[z0,zb,1178-f*w,1509]],low:[[z0,zb,1178-f*w,1509]]}
  }
- const inner=(g,sd,zA,zB,y0,y1,st)=>{const x=sd*(HW-.06);if(y1-y0>.01&&zB-zA>.01)g.quad([x,y0,zA],[x,y0,zB],[x,y1,zB],[x,y1,zA],'#d9dbd8',-.5)};
+ const inner=(g,sd,zA,zB,y0,y1,st)=>{const x=sd*(HW-.06);if(y1-y0>.01&&zB-zA>.01)g.quad([x,y0,zA],[x,y0,zB],[x,y1,zB],[x,y1,zA],'#d9dbd8',-.9)};
  /* One side, onto o.shell and o.glass, with its inner wall on o.g. lod: no holes, painted wheels. */
  function side(o,kind,tail,sd,axles){
   const s=SPEC[kind],P=plan(kind,tail,sd),r=sd>0,dy=r?0:436,wins=r?WIN.r:WIN.l,sm=(r?SMEAR.r:SMEAR.l)[0],{shell,glass,g,lod}=o,out=[sd,0,0];
@@ -115,7 +115,7 @@ const BusCars=(()=>{
    }
   })
  }
- const COL=[-1,-.97,-.913,-.78,-.59,-.3,0,.243,.35,.51,.71,.78,.832,.93,.97,1],COL1=[-1,-.93,-.7,0,.243,.71,.93,1];
+ const COL=[-1,-.97,-.913,-.78,-.59,-.3,0,.243,.35,.51,.71,.78,.832,.93,.97,1],COL1=[-1,-.913,-.59,.243,.35,.51,.71,.832,1];
  const nose=(s,u,y)=>zEdge(s,382-y*PY)-.2*Math.pow(1-Math.pow(Math.abs(u),3),.55)-(y<.61?.1*(1-Math.pow(u,8)):0);
  const stern=(z,u,y)=>z+.1*Math.pow(1-Math.pow(Math.abs(u),5),.6)+(y<.61?.13*(1-Math.pow(u,12)):0);
  function ends(o,s,zb,front,back){
@@ -130,9 +130,9 @@ const BusCars=(()=>{
   if(front){
    const fy=y=>368-y*PY,cx=u=>1798-u*149;
    // The painted number and destination are wiped out by stretching the picture beside them: ours go on top.
-   grid([.215,.6,1.04,1.215,1.316,2.375,2.41,2.735,2.8,2.915],(u,y)=>nose(s,u,y),(u,y,mu,my)=>{let x=cx(u),v=fy(y);if(my>1.04&&my<1.215){if(mu>.51&&mu<.832)x=1722;if(mu>-.913&&mu<-.59)x=1886}if(my>2.41&&my<2.735)x=mu>0?Math.min(x,1682):Math.max(x,1916);return A(x,v)},-1,o.lod?null:(u,y)=>Math.abs(u)<.93&&y>1.316&&y<2.375)
+   grid([.215,.6,.62,1.04,1.215,1.316,...o.lod?[]:[2.375],2.41,2.735,2.8,2.915],(u,y)=>nose(s,u,y),(u,y,mu,my)=>{let x=cx(u),v=fy(y);if(my>1.04&&my<1.215){if(mu>.51&&mu<.832)x=1722;if(mu>-.913&&mu<-.59)x=1886}if(my>2.41&&my<2.735)x=mu>0?Math.min(x,1682):Math.max(x,1916);return A(x,v)},-1,o.lod?null:(u,y)=>Math.abs(u)<.93&&y>1.316&&y<2.375)
   }
-  if(back)grid([.256,.6,2.11,2.265,2.41,2.42,2.79,2.8,2.88],(u,y)=>stern(zb,u,y),(u,y,mu,my)=>{let x=1765.5+u*150,v=765-y*PY;if(my>2.11&&my<2.265&&mu>.35&&mu<.71)x=1819;if(my>2.41&&my<2.79&&mu>.243&&mu<.71)x=1806;return A(x,v)},1);
+  if(back)grid([.256,.6,.62,2.11,2.265,...o.lod?[]:[2.41],2.42,2.79,2.8,2.88],(u,y)=>stern(zb,u,y),(u,y,mu,my)=>{let x=1765.5+u*150,v=765-y*PY;if(my>2.11&&my<2.265&&mu>.35&&mu<.71)x=1819;if(my>2.41&&my<2.79&&mu>.243&&mu<.71)x=1806;return A(x,v)},1);
   return cols
  }
  function roof(o,cols,zf,zb){
@@ -247,7 +247,7 @@ const BusCars=(()=>{
  });
  // Wheels with the picture of the real rim.
  const wheel=twin=>once('wheel'+twin,()=>{
-  const d=new Art(),N=20,disc=(x,e,on)=>{for(let i=0;i<N;i++){const p=i/N*TAU,q=(i+1)/N*TAU,c=(t,r)=>[x+(r<.3?-e*.05:0),Math.sin(t)*r,Math.cos(t)*r],u=(t,r)=>S(1252+Math.cos(t)*r*128,320-Math.sin(t)*r*128);d.face([c(p,.29),c(q,.29),c(q,R),c(p,R)],on?[u(p,.29),u(q,.29),u(q,R),u(p,R)]:BLACK,[e,0,0]);if(on)d.face([[x-e*.03,0,0],c(p,.29),c(q,.29),[x-e*.03,0,0]],[u(0,0),u(p,.29),u(q,.29),u(0,0)],[e,0,0],[[e,0,0],[e,0,0],[e,0,0],[e,0,0]])}},
+  const d=new Art(),N=20,disc=(x,e,on)=>{for(let i=0;i<N;i++){const p=i/N*TAU,q=(i+1)/N*TAU,c=(t,r)=>[x+(r<.3?-e*.05:0),Math.sin(t)*r,Math.cos(t)*r],u=(t,r)=>S(1252+Math.cos(t)*r*121,320-Math.sin(t)*r*121);d.face([c(p,.29),c(q,.29),c(q,R),c(p,R)],on?[u(p,.29),u(q,.29),u(q,R),u(p,R)]:BLACK,[e,0,0]);if(on)d.face([[x-e*.03,0,0],c(p,.29),c(q,.29),[x-e*.03,0,0]],[u(0,0),u(p,.29),u(q,.29),u(0,0)],[e,0,0],[[e,0,0],[e,0,0],[e,0,0],[e,0,0]])}},
   tread=(a,b)=>{for(let i=0;i<N;i++){const p=i/N*TAU,q=(i+1)/N*TAU;d.face([[a,Math.sin(p)*R,Math.cos(p)*R],[b,Math.sin(p)*R,Math.cos(p)*R],[b,Math.sin(q)*R,Math.cos(q)*R],[a,Math.sin(q)*R,Math.cos(q)*R]],BLACK,[0,Math.sin(p),Math.cos(p)])}};
   if(twin)for(const e of[-1,1]){disc(e*1.26,e,1);tread(e*1.26,e*.72);disc(e*.72,-e)}else{disc(.15,1,1);disc(-.15,-1,1);tread(-.15,.15)}
   return d.geo()
@@ -255,13 +255,13 @@ const BusCars=(()=>{
  /* ---- lamps ---- */
  const lampGeo=(kind,tail,what)=>once('lamp'+kind+tail+what,()=>{
   const s=SPEC[kind],g=new GB(),rear=kind!=='F60'||tail,zb=tail?s.tail.axle+2.73:s.kr*333/PX;
-  const dot=(u,y,r,c,z)=>g.add('cyl',u*HW,y,z,r,.012,r,c,{rx:Math.PI/2}),B=(u,y,r,c)=>dot(u,y,r,c,stern(zb,u,y)+.004),F=(u,y,r,c)=>dot(u,y,r,c,nose(s,u,y)-.004);
+  const dot=(u,y,r,c,z)=>g.add('cyl',u*HW,y,z,r,.012,r,c,{rx:Math.PI/2}),B=(u,y,r,c)=>dot(u,y,r,c,stern(zb,u,y)+.004),F=(u,y,r,c)=>dot(u,y,r,c,nose(s,u-Math.sign(u)*.05,y)-.004);
   const RY=[1.487,1.265,1.043,.786],U=.935;
   if(what==='night'||what==='far'){
    if(rear)for(const e of[-1,1]){B(e*U,RY[2],.055,'#a01208');B(e*U,RY[0],.055,'#a01208')}
    if(rear)for(const u of[-.09,.03,.15])g.box(u*HW,2.815,stern(zb,u,2.81)+.004,.1,.035,.01,'#c01a0c');
    if(!tail){for(const e of[-1,1]){F(e*.74,.82,.075,'#fff6de');g.box(e*.93*HW,2.735,nose(s,e*.93,2.73)-.02,.1,.04,.03,'#ff9a20')}for(const u of[-.16,0,.16])g.box(u*HW,2.81,nose(s,u,2.8)-.03,.1,.04,.06,'#ff9a20')}
-   if(what==='far')for(const [sd,a,b,y0,y1] of body(kind,tail,false).lit)g.quad([sd*(HW+.012),y0+.05,a+.04],[sd*(HW+.012),y0+.05,b-.04],[sd*(HW+.012),y1-.05,b-.04],[sd*(HW+.012),y1-.05,a+.04],'#8f7d58')
+   if(what==='far')for(const [sd,a,b,y0,y1] of body(kind,tail,false).lit)g.quad([sd*(HW+.012),y0+.05,a+.04],[sd*(HW+.012),y0+.05,b-.04],[sd*(HW+.012),y1-.05,b-.04],[sd*(HW+.012),y1-.05,a+.04],'#4d4531')
   }
   if(what==='brake'&&rear){for(const e of[-1,1])for(const y of[RY[0],RY[2]])B(e*U,y,.075,'#ff2412');g.box(.03*HW,2.815,stern(zb,0,2.81)+.008,.42,.04,.01,'#ff2412')}
   if(what==='left'||what==='right'){const e=what==='left'?-1:1;if(rear)B(e*U,RY[1],.075,'#ff9a14');if(!tail){F(e*.9,.86,.05,'#ff9a14');for(const z of[-s.axle+.65,-s.axle-.63])g.box(e*HW,1.17,z,.02,.06,.1,'#ff9a14')}else g.box(e*HW,1.17,s.tail.axle-.65,.02,.06,.1,'#ff9a14')}

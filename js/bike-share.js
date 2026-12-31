@@ -9,7 +9,7 @@
 const BikeShare=(()=>{
  const T=T3,on=!/[?&](nobikes|nostreet)\b/.test(location.search);
  const PITCH=.78,FRONT=.82,BACK=.9,KIOSK=2,PANEL=.9,LOD=30,FAR=170,NEAR=60;
- const list=[],byTile=new Map(),rows=new Map(),solids=new Map(),stats={settled:0,moved:0,dropped:0,drawn:0,draws:0,tris:0,ms:0};
+ const list=[],byTile=new Map(),rows=new Map(),solids=new Map(),stats={settled:0,again:0,blocked:0,drawn:0,draws:0,tris:0,ms:0};
  let loaded=false,demo=[];
 
  /* ---- the list ---- */
@@ -35,9 +35,10 @@ const BikeShare=(()=>{
   }
   return o
  }
- function settle(s,R){
+ function* settle(s,R){
   const [x0,z0]=s.at,end=s.kiosk?KIOSK:PANEL,i=Math.floor(x0/128),j=Math.floor(z0/128),k0=R.kerb(x0,z0),posts=[];
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const [k,x,z] of StreetPlace.recorded(i+a,j+b))if((k==='c13'||k==='c20'||k==='d30'||k==='map')&&Math.hypot(x-x0,z-z0)<60)posts.push([x,z]);
+  if(s.solid&&typeof StreetDetails!=='undefined')for(const c of StreetDetails.cells.values())for(const q of c.items)if(Math.abs(q[1]-x0)<60&&Math.abs(q[2]-z0)<60&&/^(wood|alley|cobra|twin|posttop|acorn|trolley|box|stop|post|post13|d30|mast)$/.test(q[0]))posts.push([q[1],q[2]]);
   const nodes=[];for(const n of StreetPlace.nodes.values())if(n.legs.length>2&&Math.abs(n.x-x0)<60&&Math.abs(n.z-z0)<60)nodes.push(n);
   const street0=k0&&k0.d<-.4,plaza=k0&&!street0&&k0.d>4.2||!k0;
   /* 0 free, 1 something small in the way that a row can leave a gap for, 2 no */
@@ -45,6 +46,7 @@ const BikeShare=(()=>{
    const k=R.kerb(x,z);
    if(road){if(!k||k.d>-.05)return 2}else if(k&&k.d<(front?.12:.2))return 2;
    if(R.taken(x,z,.25)||R.deck(x,z)!==null||R.kept?.(x,z,.15))return 2;
+   if(s.solid&&collide({x,y:Rebuild.surface(x,z)+.5,z},.25))return 2;
    return R.taken(x,z,0,true)||posts.some(p=>Math.abs(p[0]-x)<.55&&Math.abs(p[1]-z)<.55)?1:0
   };
   /* A row of n docks with its middle at x, z, facing f: the docks' places, or null */
@@ -67,8 +69,9 @@ const BikeShare=(()=>{
   let best=null,cost=1e9;
   const modes=street0?[['road',0],['walk',3]]:plaza?[['plaza',0],['walk',2],['road',7]]:[['walk',0],['road',3.5]];
   const dir=plaza&&along(x0,z0),V=dir?[dir[0],dir[1]]:k0?[-k0.z,k0.x]:[1,0];
-  const seek=(n,far,extra)=>{
+  const seek=function*(n,far,extra){
    for(let a=0;a<=far;a+=a<8?1:2)for(const m of a?[a,-a]:[0])for(const [mode,pen] of modes){
+    yield;
     if(a*.9+pen+extra>=cost)continue;let x=x0+V[0]*m,z=z0+V[1]*m,f;const L=n*PITCH+end;
     if(mode==='plaza'){f=dir?[-V[1],V[0]]:k0?[k0.x,k0.z]:[0,1];if(dir&&f[0]*dir[2]+f[1]*dir[3]<0)f=[-f[0],-f[1]]}
     else{
@@ -85,31 +88,54 @@ const BikeShare=(()=>{
    }
   };
   /* any open ground close by: a square, a triangle between streets, a wide median; along the street or across it */
-  const open=(n,far)=>{
+  const open=function*(n,far){
    const d=dir||along(x0,z0);if(!d)return;let g=[-d[1],d[0]];if(g[0]*d[2]+g[1]*d[3]<0)g=[-g[0],-g[1]];
    for(let r=0;r<=far;r+=1.5)for(let q=0,m=r?Math.ceil(r*2.2):1;q<m;q++){
-    const c=r+2.5;if(c>=cost)return;const t=q/m*TAU,x=x0+r*Math.cos(t),z=z0+r*Math.sin(t);if(spot(x,z,false,0)>1)continue;
+    const c=r+2.5;if(c>=cost)return;yield;const t=q/m*TAU,x=x0+r*Math.cos(t),z=z0+r*Math.sin(t);if(spot(x,z,false,0)>1)continue;
     for(const f of [g,[g[1],-g[0]]]){const e=c+(f===g?0:.7);if(e>=cost)continue;for(const gaps of [0,2]){if(e+gaps*.9>=cost)break;const w=fit(x,z,f,false,n,gaps);if(w&&e+gaps*.9+w.tight*3<cost){cost=e+gaps*.9+w.tight*3;best=w;best.gaps=gaps;best.open=true}if(w)break}}
    }
   };
-  seek(s.docks,14,0);if(cost>5)open(s.docks,24);if(!best)seek(s.docks,40,0);
+  yield* seek(s.docks,14,0);if(cost>5)yield* open(s.docks,24);if(!best)yield* seek(s.docks,40,0);
   if(!best){
    // no room for all of it in one row: a shorter one near the spot
-   for(const p of [.8,.65,.5]){const n=Math.max(6,Math.round(s.docks*p));if(n<s.docks){seek(n,14,0);open(n,24)}if(best)break}
+   for(const p of [.8,.65,.5]){const n=Math.max(6,Math.round(s.docks*p));if(n<s.docks){yield* seek(n,14,0);yield* open(n,24)}if(best)break}
   }
   if(!best)return null;
   best.from=street0?'road':plaza?'plaza':'walk';best.moved=Math.hypot(best.x-x0,best.z-z0);return best
  }
+ /* What the place depends on: which map tiles are here, the trees and the bus stops. */
+ function state(s){
+  const i=Math.floor(s.at[0]/128),j=Math.floor(s.at[1]/128);let k='';
+  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)k+=Survey.data.tiles[tkey(i+a,j+b)]?1:0;
+  return k+(StreetPlace.ready(i,j)?'t':'')+(typeof BusStops!=='undefined'&&BusStops.ready?'b':'')
+ }
+ function* work(s,R){
+  const i=Math.floor(s.at[0]/128),j=Math.floor(s.at[1]/128);R||=StreetPlace.roadside(i,j);yield;
+  // bus stops were there first
+  if(typeof BusStops!=='undefined'&&BusStops.ready){
+   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){BusStops.tile(i+a,j+b);yield}
+   for(const q of BusStops.near(s.at[0],s.at[1],75))if(q.settled)R.keep.push({x:q.x,z:q.z,ry:q.ry,hw:1.3,hl:.8},...q.extra.map(([,x,z,ry,hw,hd])=>({x,z,ry,hw,hl:hd+.1})))
+  }
+  return yield* settle(s,R)
+ }
+ const fresh=s=>s.fixed||s.home===Survey.data.tiles[tkey(Math.floor(s.at[0]/128),Math.floor(s.at[1]/128))]&&s.key===state(s);
+ function done(s,row,key,home){if(s.solid){row||=s.row;s.fixed=true}s.row=row;s.key=key;s.home=home;if(row){s.x=row.x;s.z=row.z}return row}
  /* One place per station and state of the map round it. A tile's poles ask for the stations next door as well. */
  function row(s,R){
-  const i=Math.floor(s.at[0]/128),j=Math.floor(s.at[1]/128);let key='';
-  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)key+=Survey.data.tiles[tkey(i+a,j+b)]?1:0;
-  key+=typeof CityTrees==='undefined'||CityTrees.ready(i,j)?'t':'';const home=Survey.data.tiles[tkey(i,j)];if(!home)return null;
-  if(s.key===key&&s.home===home)return s.row;
-  const t=performance.now();
-  if(!R){R=StreetPlace.roadside(i,j);if(typeof BusStops!=='undefined'&&BusStops.claim&&R.keep)try{R.keep.push(...BusStops.claim(i,j,R)||[])}catch(e){}}
-  s.row=settle(s,R);s.key=key;s.home=home;if(s.row){s.x=s.row.x;s.z=s.row.z}
-  stats.ms=Math.max(stats.ms,performance.now()-t);return s.row
+  const home=Survey.data.tiles[tkey(Math.floor(s.at[0]/128),Math.floor(s.at[1]/128))];if(!home)return null;if(fresh(s))return s.row;
+  const t=performance.now(),r=done(s,Pace.whole(work(s,R)),state(s),home);stats.ms=Math.max(stats.ms,performance.now()-t);return r
+ }
+ /* The search takes a few to a hundred ms, so it is done in small pieces while the station is still far off. */
+ let job=null,then=0;
+ function ahead(p){
+  // a tenth of the time a frame takes, whatever the machine
+  const now=performance.now(),slice=clamp((now-then)*.09,1.5,14);then=now;if(job&&!job.s.solid&&list.some(s=>s.solid&&!s.fixed))job=null;
+  if(!job){
+   for(const s of [...list.filter(s=>s.solid&&!s.fixed),...list]){if(s.demo||Math.abs(s.at[0]-p.x)>520||Math.abs(s.at[1]-p.z)>520||fresh(s))continue;const home=Survey.data.tiles[tkey(Math.floor(s.at[0]/128),Math.floor(s.at[1]/128))],key=state(s);if(home&&key.includes('t')){job={s,home,key,it:work(s)};break}}
+   if(!job)return
+  }
+  if(fresh(job.s)||state(job.s)!==job.key){job=null;return}
+  const end=now+slice;let r;do r=job.it.next();while(!r.done&&performance.now()<end);if(r.done){done(job.s,r.value,job.key,job.home);job=null}
  }
  const box=r=>{const m=(r.lo+r.hi)/2,c=Math.cos(r.ry),n=Math.sin(r.ry),b=(FRONT-BACK)/2;return {x:r.x+c*m+n*b,z:r.z-n*m+c*b,ry:r.ry,hw:(r.hi-r.lo)/2+.1,hl:(FRONT+BACK)/2+.1}};
  const claim=(i,j,R)=>{
@@ -190,6 +216,7 @@ const BikeShare=(()=>{
 
  /* ---- drawing ---- */
  const _m=new T.Matrix4(),_x=new T.Vector3(),_y=new T.Vector3(),_z=new T.Vector3();
+ const inside=(r,a)=>{const c=Math.cos(r.ry),n=Math.sin(r.ry);return [-.6,0,.6].some(b=>{const x=r.x+c*a+n*b,z=r.z-n*a+c*b;return collide({x,y:Rebuild.surface(x,z)+.5,z},.2)})},blocked=r=>[...r.docks,r.end-.5,r.end+.5].filter(a=>inside(r,a)).length;
  /* Lay a settled row on the ground of its finished tile: height and slope for every dock. */
  function lay(s,r){
   const c=Math.cos(r.ry),n=Math.sin(r.ry),at=(a,b)=>Rebuild.surface(r.x+c*a+n*b,r.z-n*a+c*b);
@@ -197,6 +224,8 @@ const BikeShare=(()=>{
    const l=at(a-w,0),h=at(a+w,0),f=at(a,.6),b=at(a,-.6),C=Math.cos(r.ry+turn),N=Math.sin(r.ry+turn),m=new T.Matrix4(),up=turn?0:clamp((h-l)/(2*w),-.2,.2),tip=turn?0:clamp((f-b)/1.2,-.12,.12);
    _x.set(C,up,-N).normalize();_z.set(N,tip,C);_y.crossVectors(_z,_x).normalize();_z.crossVectors(_x,_y);m.makeBasis(_x,_y,_z);m.setPosition(r.x+c*a,Math.max((l+h)/2,(f+b)/2)+.005,r.z-n*a);return m
   };
+  // hedges and walls that only the finished tile knows: no dock inside one
+  const free=r.docks.filter(a=>!inside(r,a));stats.blocked+=r.docks.length-free.length;r.docks=free;
   r.mats=r.docks.map(a=>put(a));r.panel=put(s.kiosk?r.end+.62:r.end);if(s.kiosk)r.kiosk=put(r.end-.45,0,.3);stock(r,s)
  }
  let last=null,busy=false;
@@ -229,16 +258,18 @@ const BikeShare=(()=>{
   if(!on||failed||!W.scene||!W.cam||!StreetPlace.nodes)return;
   if(!begun){begun=true;begin();return}
   if(!loaded)return;
-  const p=W.cam.position,jump=!last||Math.hypot(last[0]-p.x,last[1]-p.z)>6+Pace.speed*.25;
-  if(jump||busy||++turn%20===0){
+  const p=W.cam.position;if(job||turn%6===0)ahead(p);const jump=!last||Math.hypot(last[0]-p.x,last[1]-p.z)>6+Pace.speed*.25;
+  if(++turn%20===0||jump||busy){
    let next=null,far=FAR+40,gone=false;
    for(const [s,r] of rows)if(Rebuild.tiles.get(r.tile)!==r.on){rows.delete(s);gone=true}
    const a=Math.floor(p.x/128),b=Math.floor(p.z/128);
    for(let i=a-2;i<=a+2;i++)for(let j=b-2;j<=b+2;j++){
     const k=tkey(i,j),t=byTile.has(k)&&Rebuild.tiles.get(k);if(!t)continue;
-    for(const s of byTile.get(k))if(!s.demo&&!rows.has(s)&&s.lost!==t&&StreetPlace.ready(i,j)){const d=Math.hypot(s.at[0]-p.x,s.at[1]-p.z);if(d<far){far=d;next=[s,k,t]}}
+    for(const s of byTile.get(k))if(!s.demo&&!rows.has(s)&&s.lost!==t&&(!s.solid||s.fixed)&&StreetPlace.ready(i,j)){const d=Math.hypot(s.at[0]-p.x,s.at[1]-p.z);if(d<far){far=d;next=[s,k,t]}}
    }
-   if(next){const [s,k,t]=next,q=row(s);if(q){const r={...q,tile:k,on:t};lay(s,r);rows.set(s,r);if(solids.has(s)){solids.get(s).forEach(rmCol);solids.delete(s)}stats.settled++}else s.lost=t}
+   if(next){const [s,k,t]=next,q=row(s);if(q){const r={...q,tile:k,on:t};
+     // the finished tile has a hedge or a wall there that the plan did not show: look again, knowing its solids
+     if(!s.fixed&&blocked(r)>1){s.solid=true;s.key='';stats.again++}else{lay(s,r);rows.set(s,r);if(solids.has(s)){solids.get(s).forEach(rmCol);solids.delete(s)}stats.settled++}}else s.lost=t}
    const h=Math.floor((W.day||.5)*24);for(const [s,r] of rows)if(r.hour!==h&&Math.hypot(r.x-p.x,r.z-p.z)>90)stock(r,s);
    busy=!!next;if(jump||next||gone)fill(p)
   }
