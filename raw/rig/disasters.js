@@ -21,7 +21,13 @@ $('disaster-back').click();
 $('p-go').click();
 Sand.menu();
 $('sb-disasters').click();
-const play = id => document.querySelector('[data-disaster="' + id + '"]').click();
+const play = id => {
+  const card = document.querySelector('[data-disaster="' + id + '"]');
+  card.click();
+  check(card.getAttribute('aria-pressed') === 'true' && !Disasters.current, 'selection should wait for Start');
+  check(!$('disaster-start').disabled, 'unexpected launch restriction');
+  $('disaster-start').click();
+};
 play('tornado');
 step(5);
 const watch = Disasters.current;
@@ -59,4 +65,25 @@ for (const id of ids) {
 check(Object.keys(JSON.parse(localStorage.getItem('wgt')).disasters.survived).length===6, 'survival save');
 check(result.earthquake.hp < Game.maxHp(), 'quake did no damage');
 $('disaster-resume').click();
+// A new ride starts inside the First stop mission. Manual launches must work
+// without ending it, and the explicit skip must persist even in the practice fight.
+TT.at(...Learn.start9());
+Learn.begin(1);
+UI.pause();
+check($('p-skip-tutorial'), 'tutorial skip missing');
+$('p-disasters').click();
+play('volcano');
+step(125);
+check(Disasters.current?.t > 0 && Miss.on?.learn && o9().step === 1, 'manual launch during First stop');
+Disasters.stop();
+Learn.hit9 = 1;
+Learn.go(2);
+check(Combat.on && Combat.o.learn, 'practice fight');
+UI.pause();
+$('p-skip-tutorial').click();
+check(!Combat.on && !Miss.on && !Learn.m && !Learn.sg && !UI.open, 'tutorial cleanup');
+check(JSON.parse(localStorage.getItem('wgt')).open9.step === 9, 'skip not saved');
+UI.pause();
+check(!$('p-skip-tutorial'), 'tutorial skip still visible');
+$('p-go').click();
 return result;

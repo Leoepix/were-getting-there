@@ -88,6 +88,27 @@ test('street-only scheduling, pause, mission protection, KO and room transitions
   assert.equal(W.city.children.length, 0);
 });
 
+test('First stop permits manual starts without skipping the lesson or triggering random events', () => {
+  const { D, Game, Miss, Combat } = setup();
+  const lesson = Miss.on = { learn: 1, n: 'First stop' };
+  D.rate('frequent');
+  Game.step(130);
+  assert.equal(D.current, null);
+  assert.equal(D.start('tornado', true), false);
+  assert.ok(D.start('tornado'));
+  Game.step(6.2);
+  assert.equal(D.current.id, 'tornado');
+  assert.equal(Miss.on, lesson);
+  Combat.on = true;
+  Game.step(.05);
+  assert.equal(D.current, null);
+  assert.match(D.blocked(), /fight/);
+  Combat.on = false;
+  Miss.on = { n: 'City delivery' };
+  assert.match(D.blocked(), /City delivery/);
+  assert.equal(D.start('volcano'), false);
+});
+
 test('a wave pushes along its track, high ground and the ends are safe', () => {
   const { D, Game } = setup();
   D.start('tsunami', false, Math.PI / 2);

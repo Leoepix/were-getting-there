@@ -194,6 +194,7 @@ const UI = {
         <nav aria-label="Pause menu"><button data-panel="settings" aria-pressed="true">Settings</button><button data-panel="controls" aria-pressed="false">Controls</button><button data-panel="friends" aria-pressed="false">Multiplayer</button></nav>
       </header>
       <p id="matches" class="dim" role="status" hidden></p>
+      <div class="pause-actions"></div>
       <div class="update-row"><button data-update>Check for updates</button></div>
       ${Loadout.overview()}
       <div class="opts">${volume('musicVol', 'Music')}${volume('sfxVol', 'Sound')}${volume('ambienceVol', 'City ambience')}
@@ -232,7 +233,8 @@ const UI = {
       'v-gfx': 'video quality resolution performance', 'v-gfxa': 'automatic downgrade performance resolution adaptive',
       'v-density': 'density people pedestrians cars vehicles population busy performance fps lag',
       'v-mb': 'graphics video', 'p-map': 'map gear stamps photos',
-      'p-disasters': 'weather tornado hurricane tsunami earthquake volcano eruption hailstorm storm alerts'
+      'p-disasters': 'start disaster weather tornado hurricane tsunami earthquake volcano eruption hailstorm storm alerts',
+      'p-skip-tutorial': 'first stop opening lesson dolores'
     };
     // Read the finished menu, including settings added by later scripts.
     const filter = () => {
@@ -241,7 +243,7 @@ const UI = {
       const apps = query && words.every(w => 'phone iphone bank banking atm social media headphones player music mp3 ipod retirement stocks'.includes(w));
       $('p-phone').classList.toggle('match', !!apps);
       let n = apps ? 1 : 0;
-      for (const row of menu.querySelectorAll('.opts label, .keys > span, .row > button, .net')) {
+      for (const row of menu.querySelectorAll('.opts label, .keys > span, .row > button, .pause-actions > button, .net')) {
         const id = row.querySelector('[id]')?.id || row.id;
         const text = row.classList.contains('net') ? 'multiplayer friends chat players online join server name room lan wifi wi-fi host' :
           Array.from(row.childNodes, child => child.textContent).join(' ') + ' ' + (synonyms[id] || '');
