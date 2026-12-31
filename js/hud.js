@@ -14,7 +14,7 @@ const Hud=(()=>{
  /* Every key, by what you are doing. The number says how many of a group show up on
     screen the first times you do it. */
  const KEYS={
-  foot:['On foot',[['Shift','Sprint'],['Z','Weapons'],['G','Map'],['Esc','Menu'],['W A S D','Walk'],['Space','Jump'],['X','Dodge'],['E','Use or get in'],['C','Call a car'],['V','First or third person']],4],
+  foot:['On foot',[['Shift','Sprint'],['Z','Weapons'],['G','Map'],['Esc','Menu'],['W A S D','Walk'],['Space','Jump'],['X','Dodge'],['E','Use or get in'],['Tab','Inventory'],['L','Quests'],['C','Call a car'],['V','First or third person']],4],
   gun:['Weapons',[['Click','Shoot'],['Right-click','Aim'],['R','Reload'],['H','Put away'],['Z','Choose another'],['Scroll','Next one']],4],
   car:['Driving',[['Space','Handbrake'],['Shift','Boost'],['V','Camera'],['E','Get out'],['W A S D','Drive'],['H','Horn']],4],
   ride:['On board',[['F','Hold for super speed'],['E','Drive, from the front'],['V','First or third person']],2],
@@ -24,13 +24,13 @@ const Hud=(()=>{
  };
  let menu,where,keys,look,nav,opened=0,held=-1e3,paused=false,told={},shown='',hide=0,late=0,wasAt='';
  /* ---- the menu ---- */
- const ORDER=['Resume','Open city map','Skills','Inventory','Bag','Quests','Outfit','Sprint','Freecam','Targets','Report'],NAME={'Open city map':'City map',Sprint:'Always sprint',Targets:'Practice targets',Report:'Report a problem'},LESS=5;
+ const ORDER=['Resume','Open city map','Skills','Inventory','Bag','Quests','Saved game','Outfit','Sprint','Freecam','Targets','Report'],NAME={'Open city map':'City map',Sprint:'Always sprint',Targets:'Practice targets',Report:'Report a problem'},LESS=6;
  const STAY=/^(Always sprint|Outfit)/;
  function tidy(){
   const box=nav.querySelector('section');box.querySelector('hr')?.remove();
   for(const b of box.querySelectorAll('button')){
    if(!b.dataset.raw||b.textContent!==b.dataset.seen){b.dataset.raw=b.textContent;const [raw,...rest]=b.textContent.split(/\s*·\s*/),n=ORDER.indexOf(raw);
-    b.dataset.at=n<0?4.5:n;b.dataset.name=NAME[raw]||raw;b.rest=rest}
+    b.dataset.at=n<0?5.5:n;b.dataset.name=NAME[raw]||raw;b.rest=rest}
    const key=b.rest.filter(v=>/^([A-Z]|Tab|Esc|F\d)$/.test(v)),count=b.rest.filter(v=>/^\d+$/.test(v)),say=b.rest.filter(v=>!key.includes(v)&&!count.includes(v));
    if(b.dataset.name==='Always sprint')say.push(b.getAttribute('aria-pressed')==='true'?'On':'Off');
    b.innerHTML=`<span>${esc(b.dataset.name)}</span>${count.map(v=>`<u>${v}</u>`).join('')}${say.map(v=>`<em>${esc(v)}</em>`).join('')}${key.map(v=>`<kbd>${v}</kbd>`).join('')}`;
@@ -90,7 +90,7 @@ const Hud=(()=>{
   const free=!document.pointerLockElement&&!Inp.free&&!document.querySelector('dialog[open],#wheel');look.classList.toggle('on',free);
   const hp=$('hp');hp.classList.toggle('full',hp.getAttribute('aria-valuenow')===hp.getAttribute('aria-valuemax'));
   const v=Rebuild.flight||P,at=[v.x.toFixed(0),v.z.toFixed(0),Stations.on&&Stations.on.n,m].join();
-  if(at!==wasAt){wasAt=at;const s=Rebuild.flight?Dev.near(v.x,v.z):null,q=s?{street:s.r?.n||'',hood:s.h||''}:place();text(where.children[0],Hero.riding()?q.hood:q.street||q.hood);text(where.children[1],q.street&&!Hero.riding()?q.hood:'')}
+  if(at!==wasAt){wasAt=at;const s=Rebuild.flight?Dev.near(v.x,v.z):null,q=s?{street:s.r?.n||'',hood:s.h||''}:place();text(where.querySelector(':scope>b'),Hero.riding()?q.hood:q.street||q.hood);text(where.querySelector('span:not(#cash)'),q.street&&!Hero.riding()?q.hood:'')}
   // Cash and the goal come from js/ride.js, which has no place of its own for them.
   const own=$('ride');if(own)for(const id of['cash','goal','act']){const e=$(id);if(e&&own.contains(e))id==='cash'?where.prepend(e):document.body.append(e)}
  }
