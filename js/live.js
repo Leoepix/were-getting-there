@@ -2,7 +2,7 @@
    The city (js/rebuild.js) draws the streets, the buildings and its own trains and says what holds you up. Everything else is the original game: traffic,
    people, police, buses, shops, friends, missions, money and saves. Its world functions (terr, groundY, isWater, streamWorld, Road.hs) ask Live while Live.on.
    Its streets, lines and stops are the baked ones, moved to meters by metric-world.js. They lie within a meter or so of the city's own streets.
-   Rail lines keep the original stations and trains for riding with E; the new city's own trains are hidden meanwhile. ?maponly leaves all this out. */
+   Rail lines are the city's own trains and stations: js/live-rail.js. ?maponly leaves all this out. */
 'use strict';
 {
   const P = Game.P, S = new Map(); let scenery = null, hopHeld = false, dashed = false;
@@ -30,7 +30,7 @@
       const f = clamp(s / 2 - i); return f ? at(i) * (1 - f) + at(i + 1) * f : at(i);
     },
     road(r, s) { return this.level(r, clamp(s, 0, r.len), Math.ceil(r.len / 2), u => r.pos(u, 0, _live), u => { const p = r.pos(u, 0, _live2); if (!r.lifted(u)) return bakedTerr(p.x, p.z); const f = clamp(u / RS, 0, r.K.length - 1.001), i = f | 0; return lerp(r.Y[i], r.Y[i + 1], f - i); }); },
-    rail: l => !!l && !l.street && (Game.mode === 'train' || Game.mode === 'platform'),
+    rail: l => !!l && !l.street && !LiveRail.on && (Game.mode === 'train' || Game.mode === 'platform'),
     /* out on the street nothing of the old tracks is drawn */
     streets() { for (const [k, g] of W.chunks) { disposeTree(g); W.chunks.delete(k); } W.deep = false; W.city.visible = W.far.visible = true; return 0; },
     async init(canvas) {
@@ -41,13 +41,13 @@
       try {
         M2.fac = facadeMat(true); M2.sky = facadeMat(false); assemblingLegacy = true; buildMask(); buildLines(); linkStops(); HUBS.forEach(h => h.kind = h.kind || 'fun'); buildMurals();
         await msg('Opening the streets to traffic');
-        try { buildRoads(); } finally { assemblingLegacy = false; }
+        try { buildRoads(); } finally { assemblingLegacy = false; } LiveRail.match(); linkStops();
         W.bridge = { s0: 2600, s1: 4667, mid: 3600, T: [3200, 4000] }; this.lines(); this.streetsAsBuilt(); CH2.clear(); CUTS.length = 0; DECK.clear(); Sets.claim();
         await msg('Unlocking the shops'); M2.boot = 1; initPlaces(); Pals.init(); Sights.init(); initCity(); initTraffic(); initPeds();
       } finally { addCol = add; }
       // the old buildings' walls are not here
       for (const o of cols) if (!SceneSpace.at(o.x, o.z)) rmCol(o);
-      LivePlaces.done();
+      LivePlaces.done(); LiveRail.doors(); { const h = HUBS.find(q => q.id === 'fishing'), Q = h.P || PLACES.find(q => q.h === h), p = L2W(Q, 0, 1.2); Q.mark = [0, 1.2]; h.pos.x = p.x; h.pos.z = p.z; } // cast from the foot of the pier: it has no floor to walk on here
       await msg('Waking up the regulars'); await loadArt(); bindHubs(); Inp.init(canvas); sizeMini(); addEventListener('resize', sizeMini); if (!Game.hand) Game.buildHand(); Game.hand.visible = false; Game.bootExtra(); Wake.init?.(canvas);
       for (const t of [...Rebuild.tiles.values()]) if (this.makeRoom(Survey.data.tiles[tkey(t.i, t.j)] || {}, t.i, t.j)) Rebuild.remake(t);
       this.on = true; document.body.classList.add('live'); scenery = ['El', 'Stations', 'Trains', 'Railway tunnels'].map(n => W.scene.getObjectByName(n)).filter(Boolean);
@@ -119,35 +119,36 @@
       if (near === null) return at(s); const k = clamp((d - 90) / 70), e = k * k * (3 - 2 * k); return e < 1 ? at(near) * (1 - e) + (e ? at(s) * e : 0) : at(s);
     },
     /* a jump to somewhere else: the city loads there first */
-    async arrive(x, z, rail) {
+    async arrive(x, z, rail, at) {
       const n = this.hold = (this.hold || 0) + 1; $('fade').style.display = '';
       try {
-        await Geography.near(x, z); if (n !== this.hold) return; Rebuild.fill({ x, y: 0, z }); if (rail) return;
+        await Geography.near(x, z); if (n !== this.hold) return; Rebuild.fill({ x, y: 0, z }); if (rail) return; if (at) { Object.assign(P, { x: at.x, y: at.y, z: at.z, vy: 0, kx: 0, kz: 0 }); const f = Rebuild.footing(at.x, at.z, at.y + .3, 1); if (f?.metro || f?.station) Rebuild.settle(f); else { const g = Stations.floor(at.x, at.z, at.y, .6); if (g) Stations.on = g.st; else if (f) Rebuild.settle(f); } Hero.begin(); Hero.end(); return; }
         const spot = Rebuild.land(x, Live.ground(x, z) + .5, z); if (spot) { P.x = spot.x; P.y = spot.y; P.z = spot.z; P.vy = P.kx = P.kz = 0; Rebuild.settle(spot); }
         Hero.begin(); Hero.end(); for (let i = 0; i < 12; i++) streamNear(P, 90);
       } finally { if (n === this.hold) this.hold = 0; }
     },
     /* on foot out in the city the new player code moves you: it knows the stations, trains and bridges */
-    walks: () => Live.on && Game.mode === 'street' && !Game.veh && !Under() && !Cab.on && !(Sand.dead > 0) && !Home.in && !Dev.fly && !Rebuild.flight && !SceneSpace.at(P.x, P.z),
+    walks: () => Live.on && (Game.mode === 'street' || LiveRail.on) && !Game.veh && !Under() && !Cab.on && !(Sand.dead > 0) && !Home.in && !Dev.fly && !Rebuild.flight && !SceneSpace.at(P.x, P.z),
     walk(dt) {
       const G = Game, k = Inp.k, sens = G.save.sens * (G.cam ? .4 : G.ads ? .55 : 1);
       P.yaw -= Inp.dx * .0023 * sens; P.pitch = clamp(P.pitch - Inp.dy * .0021 * sens, -1.35, 1.35); if (k.has('arrowleft')) P.yaw += 2.2 * dt; if (k.has('arrowright')) P.yaw -= 2.2 * dt;
       const f = (k.has('w') || k.has('arrowup') ? 1 : 0) - (k.has('s') || k.has('arrowdown') ? 1 : 0) - Inp.stick.y, r = (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0) + Inp.stick.x, run = !G.blk && (k.has('shift') || Inp.touch && Math.hypot(Inp.stick.x, Inp.stick.y) > .92);
       Hero.bonus.walk = Hero.bonus.platform = Hero.bonus.car = (G.blk ? .5 : 1) * (G.save.items.shoes ? 1.12 : 1) * (G.perk('speed') ? 1.15 : 1) * (G.buff.speed > 0 ? 1.25 : 1) * (G.slow > 0 ? .4 : 1) * (G.pace || 1) * (G.cam ? .5 : 1);
       Hero.begin(); const hop = k.has(' '); if (hop && !hopHeld) Hero.jump(); hopHeld = hop; if (P.vy > 1) Hero.launch(P.vy); P.vy = 0; if (G.dash > 0 && !dashed) Hero.dodge(f, r); dashed = G.dash > 0;
-      Hero.walk(dt, f, r, run); Metro.update(dt, P); Trains.update(dt, P); this.trains = 1; Hero.end(); Hero.camera(dt); W.cam.updateMatrixWorld(); (G.head || (G.head = V3())).set(P.x, P.y + CityScale.eye, P.z); Me.back = Hero.first ? 0 : 1;
+      const swift = dt * LiveRail.pace(dt); LiveRail.walk(dt, f, r, run); Metro.update(swift, P); Trains.update(swift, P); this.trains = 1; Hero.end(); if (W.cam.parent !== W.scene) W.scene.add(W.cam); if (Operator.on) Operator.camera(W.cam, dt); else Hero.camera(dt); W.cam.updateMatrixWorld(); (G.head || (G.head = V3())).set(P.x, P.y + CityScale.eye, P.z); Me.back = Hero.first ? 0 : 1;
     },
     frame(dt) {
-      this.trains = 0; Geography.near(P.x, P.z, false); if (Game.mode === 'street' && !SceneSpace.at(P.x, P.z) || Game.mode === 'train' || Game.mode === 'platform') { const p = Game.mode === 'street' ? P : W.cam.getWorldPosition(_live3); Geography.scout(p); Rebuild.streamTest(p); }
+      this.trains = 0; Geography.near(P.x, P.z, false); if ((Game.mode === 'street' || LiveRail.on) && !SceneSpace.at(P.x, P.z) || Game.mode === 'train' || Game.mode === 'platform') { const p = Game.mode === 'street' || LiveRail.on ? P : W.cam.getWorldPosition(_live3); Geography.scout(p); Rebuild.streamTest(p); }
       const rail = this.rail(Game.line) && Game.mode !== 'street'; for (const o of scenery) o.visible = !rail;
+      const away9 = Game.mode === 'hub' || Game.mode === 'end'; if (away9 !== !!this.boardwalk) { this.boardwalk = away9; for (const n of ['Plants', 'Street details']) { const o = W.scene.getObjectByName(n); if (o) o.visible = !away9; } } if (away9) for (const o of scenery) o.visible = false;
       if (!this.hold && !LiveSkills.paused) Wake.run(() => Game.step(dt)); // aboard a bus the seat is not the place in the city; indoors and on the rails the city's own trains stay out of it
-      if (!this.trains) { const away = rail || SceneSpace.at(P.x, P.z) || Home.in || Under(); if (away) W.city.visible = true; else { const c = W.cam.getWorldPosition(_live3), v = { x: c.x, y: c.y - CityScale.eye, z: c.z, yaw: P.yaw }; Metro.update(dt, v); Trains.update(dt, v); } }
+      if (!this.trains && !LiveRail.on) { const away = rail || SceneSpace.at(P.x, P.z) || Home.in || Under(); if (away) W.city.visible = true; else { const c = W.cam.getWorldPosition(_live3), v = { x: c.x, y: c.y - CityScale.eye, z: c.z, yaw: P.yaw }; Metro.update(dt, v); Trains.update(dt, v); } }
       W.scene.fog.density = Math.min(W.scene.fog.density, .0031); Game.draw(dt);
     }
   });
   const _live = V3(), _live2 = V3(), _live3 = V3(); Live.rate = 1 / 900;
   const move = Game.move; Game.move = function (dt) { if (Live.walks()) Live.walk(dt); else move.call(this, dt); };
-  const street = Game.toStreet; Game.toStreet = function (x, z, ...a) { street.call(this, x, z, ...a); if (Live.on && !SceneSpace.at(x, z) && !(a[1]?.keep && built(x, z))) Live.arrive(this.P.x, this.P.z); };
+  const street = Game.toStreet; Game.toStreet = function (x, z, ...a) { street.call(this, x, z, ...a); if (Live.on && !SceneSpace.at(x, z) && !(a[1]?.keep && built(x, z))) Live.arrive(this.P.x, this.P.z, 0, a[1]?.at); };
   const plat = Game.toPlatform; Game.toPlatform = function (s, ...a) { plat.call(this, s, ...a); if (Live.on && this.st && !built(this.st.x, this.st.z)) Live.arrive(this.st.x, this.st.z, 1); };
   /* the places were set on the old ground. Each moves onto the city's when that is built */
   const near = streamNear; streamNear = function (p, ...a) {

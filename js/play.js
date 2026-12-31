@@ -159,7 +159,7 @@ const Hail = {
     const P = Game.P, key = Game.save.items.key ? .5 : 1, real = Schedule.on(); this.t -= dt; Schedule.clock += dt;
     if (this.t < 0) {
       this.t = .4; const by = q => Math.abs(q.x - P.x) <= 47 && Math.abs(q.z - P.z) <= 47;
-      for (const s of nearbyStops(P.x, P.z, 90, 'curb')) for (const d of [1, -1]) if (s.line.st[s.i + d] && (by(s) || by(this.pole(s, d))) && !this.a.some(h => h.st === s && h.d === d)) this.a.push(this.entry(s, d, { t: real ? this.due(s, d) : rnd(2.5, 7) * (d > 0 ? 1 : 1.5) * key }));
+      for (const s of nearbyStops(P.x, P.z, 90, 'curb')) if (!s.now) for (const d of [1, -1]) if (s.line.st[s.i + d] && (by(s) || by(this.pole(s, d))) && !this.a.some(h => h.st === s && h.d === d)) this.a.push(this.entry(s, d, { t: real ? this.due(s, d) : rnd(2.5, 7) * (d > 0 ? 1 : 1.5) * key }));
       this.a = this.a.filter(h => { const far = this.far(h.st, h.d) > (h.T ? 140 : 72) && !(real && h.T && !this.gone(h.T)); if (far && h.T) Game.kill(h.T); return !far; }); this.board();
     }
     let nx = null, nv = -1e9; for (const h of this.a) { h.t -= dt; if (h.ph !== 'wait') continue; if (h.eta > 0) h.eta -= dt; if (h.t > 0) continue; h.w += dt; if (h.rest > 0) { h.rest -= dt; continue; } const berth = this.berth(h); if (berth === null) continue; h.s = berth; const v = this.turn(h); if (v > nv) { nv = v; nx = h; } }

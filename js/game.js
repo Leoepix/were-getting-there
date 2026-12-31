@@ -52,8 +52,11 @@ const Game = {
   },
   depart() {
     const T = this.T, l = this.line; T.state = 'run'; T.next = l.st[T.at.i + T.dir]; T.ann = 0; this.legs++; setDoors(T, 0); if (T.next.closed && !l.st[T.next.i + T.dir]) { } ledText(T.car.parts, 'NEXT STOP: ' + T.next.name.toUpperCase()); Snd.say('Next stop, ' + T.next.name.replace('–', ' ') + '.', { cut: false }); UI.strip(); this.reguide(); if (!Flow.exchange(T,T.at) && Math.random() < .5) fillRiders(T, Math.floor(rnd(4, l.id === 'G' ? 7 : 11))); if (this.legs % 2) this.coins(); if (this.opp) { this.kill(this.opp); this.opp = null; } if (Math.random() < .5 && l.kind !== 'bus' && l.kind !== 'tless') { const o = makeTrain(l, -T.dir, false); o.s = T.s + T.dir * 330; o.v = l.vmax * .8; if (o.s > 0 && o.s < l.len) { this.opp = o; placeTrain(o); } else this.kill(o); }
-      // what happens on this leg?
-    const S = this.save, b = LBOSS[l.id], all = !!b && PassportProgress.lineReady(l.id, S); this.sinceFight++;
+    this.leg(T);
+  },
+  /* what happens between two stops? */
+  leg(T) {
+    const l = this.line, S = this.save, b = LBOSS[l.id], all = !!b && PassportProgress.lineReady(l.id, S); this.sinceFight++;
     if (PassportProgress.ready(S) && !S.done && l.id === 'L') { setTimeout(() => { if (this.T === T && this.mode === 'train' && !S.s8?.shell && PassportProgress.ready(S)) this.startFinal(); }, 1200); return; }
     if (b && all && !S.bosses.includes(b)) { this.pend = { t: 1.6, boss: b }; return; }
     const p = this.count() < 1 && S.stats.goons === 0 ? (this.legs >= 3 ? 1 : 0) : this.sinceFight < 2 ? 0 : .3 + .12 * (this.sinceFight - 2); if (Math.random() < p && l.kind !== 'bullet') this.pend = { t: rnd(1.2, 2.6) };
