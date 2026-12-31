@@ -40,7 +40,7 @@ const ways=park.lines.filter(d=>['footway','path'].includes(d.k)).map(d=>d.p);
    for(const t of T){if(t[1]!==1||t[2].length<6||n++%5)continue;const l=t[2];await come(...l[0]);for(const q of l){const w=walk([q]);out.trails.metres+=w.metres;out.trails.stuck+=w.stuck;if(w.stuck&&out.trails.at.length<12)out.trails.at.push(q)}if(out.trails.metres>2500)break}
    out.pool=await come(-4316,-10950);out.pool.cost=cost(-.15);
    out.worst=+Parks.stats.worst.toFixed(1);
-   const cols=()=>new Set([...COL.values()].flat().filter(o=>o.tag==='park')).size;out.colliders=cols();await come(1000,300);for(let k=0;k<50;k++)Parks.update(P,false);out.after={colliders:cols(),woods:Parks.woods.size,chunks:Wild.chunks.size};
+   const cols=()=>new Set([...COL.values()].flat().filter(o=>o.tag==='park'&&o.x<-1792&&o.z<-6784)) /* the Wissahickon's own */.size;out.colliders=cols();await come(1000,300);for(let k=0;k<50;k++)Parks.update(P,false);out.after={colliders:cols(),woods:Parks.woods.size,chunks:Wild.chunks.size};
    return out},ways);
   console.log(JSON.stringify(r,null,1),errors);
   assert.equal(errors.length,0);assert(r.tree<-.3,'a tree must be solid');assert.equal(r.rittenhouse.walk.stuck,0);assert(r.drive.stuck<=2,'the drive is blocked');assert(r.gaps.looked>50);assert.equal(r.gaps.bare,0,'ground shows through the drive');assert(r.trails.stuck/r.trails.metres<.01,'trails are blocked');assert.equal(r.after.colliders,0);assert(r.worst<40,'a slice took too long')
