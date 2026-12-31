@@ -36,6 +36,8 @@ const GroundCover=(()=>{
  byHand.push({to:19,all:1,late:1,edge:[[17466,-16025],[17487,-16014],[17506,-16044],[17484,-16058]]},
   {to:19,was:[1,2,3,4,5,6,7,8,10],late:1,edge:[[17478,-16016],[17492,-16004],[17522,-16004],[17522,-16040],[17500,-16036]]},
   {to:16,all:1,late:1,edge:[[17460,-16051],[17472,-16045],[17481,-16037.5],[17490,-16032],[17503,-16029],[17508,-16022],[17500,-16022],[17488,-16027],[17477,-16033],[17468,-16041],[17458,-16045]]});
+ // The Delaware under the Ben Franklin Bridge: the old map had its road and walks here.
+ byHand.push({to:16,all:1,late:1,edge:[[2486,-98],[2700,-50],[2838,-20],[2838,52],[2700,22],[2486,-26]]});
  for(const h of byHand){const x=h.edge.map(p=>p[0]),z=h.edge.map(p=>p[1]);h.box=[Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z)]}
  const within=(h,x,z)=>{
   if(x<h.box[0]||x>h.box[2]||z<h.box[1]||z>h.box[3])return false;
@@ -101,7 +103,9 @@ const GroundCover=(()=>{
  const field=(i,j,q)=>typeof Airport==='undefined'?q:Airport.ground(i,j,q);
  function tile(i,j){
   const k=tkey(i,j);if(cells.has(k))return cells.get(k);
-  let past=Suburbs.ground(i,j);if(past){const own=field(i,j,past);if(own!==past)cells.set(k,own);return own}
+  const hand=(q,late)=>{for(const h of touching(i*128,j*128))if(h.to&&!h.late===!late)for(let n=0;n<q.length;n++)
+   if((h.all||(h.was?h.was.includes(q[n]):q[n]===LOT))&&within(h,i*128+((n&255)+.5)/2,j*128+((n>>8)+.5)/2))q[n]=h.to};
+  let past=Suburbs.ground(i,j);if(past){hand(past,1);const own=field(i,j,past);if(own!==past)cells.set(k,own);return own}
   const p=pages.get((i>>3)+'_'+(j>>3));if(!p)return null;
   const head=new DataView(p),n=(i&7)*8+(j&7),a=head.getUint32(n*4,true),b=head.getUint32(n*4+4,true);
   if(a===b)return null;
@@ -114,9 +118,7 @@ const GroundCover=(()=>{
    if(q[n]===16)q[n]=14;
    else if(q[n]===ROAD&&own.drive(i*128+((n&255)+.5)/2,j*128+((n>>8)+.5)/2,10))q[n]=10
   }
-  const hand=late=>{for(const h of touching(i*128,j*128))if(h.to&&!h.late===!late)for(let n=0;n<q.length;n++)
-   if((h.all||(h.was?h.was.includes(q[n]):q[n]===LOT))&&within(h,i*128+((n&255)+.5)/2,j*128+((n>>8)+.5)/2))q[n]=h.to};
-  hand();Suburbs.beyond(i,j,q);hand(1);if(typeof CityParks!=='undefined')CityParks.paint(i,j,q);q=field(i,j,q);
+  hand(q);Suburbs.beyond(i,j,q);hand(q,1);if(typeof CityParks!=='undefined')CityParks.paint(i,j,q);q=field(i,j,q);
   cells.set(k,q);if(cells.size>180)cells.delete(cells.keys().next().value);
   return q
  }

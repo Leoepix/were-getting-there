@@ -13,8 +13,16 @@ const Cuts=(()=>{
   {top:11.3,p:[[-1667,-411,-1663.9,-408],[-1667,-420,-1663.9,-420],[-1665.6,-424,-1663.9,-424],[-1664.3,-428,-1659.9,-428],[-1664,-440,-1659.9,-440],[-1661.5,-444,-1655.9,-444],[-1660,-462,-1655.9,-462],[-1665,-474,-1652,-474]]},
   // The work yard between 30th Street and the expressway.
   {top:11.3,p:[[-1443.6,-478,-1449,-478],[-1443.6,-504.6,-1449,-498],[-1458,-505,-1458,-497],[-1474.6,-505.5,-1480,-498]]},
-  {top:10.6,road:1,p:[[-1474.6,-505.5,-1481,-505],[-1474.6,-522,-1481,-522],[-1470.6,-531,-1478,-531],[-1470.6,-546,-1476,-546],[-1466.8,-558,-1474,-558],[-1465.6,-568,-1472,-568],[-1460.4,-581,-1469,-580],[-1460.2,-606,-1467,-600],[-1468,-607.5,-1470,-601]]}
+  {top:10.6,road:1,p:[[-1474.6,-505.5,-1481,-505],[-1474.6,-522,-1481,-522],[-1470.6,-531,-1478,-531],[-1470.6,-546,-1476,-546],[-1466.8,-558,-1474,-558],[-1465.6,-568,-1472,-568],[-1460.4,-581,-1469,-580],[-1460.2,-606,-1467,-600],[-1468,-607.5,-1470,-601]]},
+  // The railroad under Broad and Lehigh (rail: the train tunnels start behind the portal).
+  {top:32.5,base:25.6,rail:1,portal:1,p:[[734.6,-4629.6,734.9,-4625.5],[751.6,-4627.9,751.3,-4624.5]]},
+  {top:32.6,base:25.5,rail:1,portal:1,p:[[774.9,-4528.2,774.2,-4531],[783.2,-4550.9,779,-4552.5]]},
+  {top:32.6,p:[[783.2,-4550.9,779,-4552.5],[780.2,-4558.2,778,-4557.5]]}
  ];
+ // There the street's land goes on to the wall: grid points and their height. What the
+ // grid slopes down in front of the wall is cut away: four corners and the floor's height.
+ const RAISE=[[736,-4628,748,-4624,32.5],[776,-4532,776,-4528,32.6],[780,-4552,780,-4544,32.6]];
+ const FRONT=[[[734.6,-4629.6],[751.6,-4627.9],[749.6,-4632.5],[732.7,-4634.2],25.6],[[775.6,-4530],[779.5,-4526.8],[786.2,-4543.5],[783.2,-4550.9],25.5],[[775.6,-4530],[777.6,-4523.8],[781,-4523],[779.5,-4526.8],25.5]];
  // Land the grid throws up inside the yard: [x0,z0,x1,z1,height].
  const FLAT=[[-1461,-607,-1430,-546,4.9],[-1714,-470,-1667,-411,4.3]];
  /* The corner of JFK Boulevard and 30th Street, over the yard's portal. The
@@ -57,6 +65,9 @@ const Cuts=(()=>{
     const y=lerp(lo,hi,Math.max(clamp((w[1]-4-d)/(w[1]-4-w[0])),clamp((d-e[0]-5)/(e[1]-5-e[0])))),k=v*33+u;
     D.h[k]=Math.round(lerp(y*100,D.h[k],clamp((a-full)/(none-full))))
    }
+  }
+  for(const [x0,z0,x1,z1,y] of RAISE)for(let z=z0;z<=z1;z+=4)for(let x=x0;x<=x1;x+=4){
+   const u=x/4-t.i*32,v=z/4-t.j*32;if(u>=0&&u<=32&&v>=0&&v<=32)D.h[v*33+u]=Math.max(D.h[v*33+u],Math.round(y*100))
   }
   for(const [x0,z0,x1,z1,y] of FLAT){
    const X=t.i*128,Z=t.j*128;
@@ -126,17 +137,26 @@ const Cuts=(()=>{
    const L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,ry=Math.atan2(-uz,ux);
    // Outward, away from the firm ground.
    let nx=-uz,nz=ux;if((a[2]-a[0])*nx+(a[3]-a[1])*nz>0){nx=-nx;nz=-nz}
-   const ya=land(a[2],a[3],W.top)+.04,yb=land(b[2],b[3],W.top)+.04,base=Math.min(Rebuild.surface(a[0]+nx,a[1]+nz),Rebuild.surface(b[0]+nx,b[1]+nz))-.6,sunk=1.5;
+   const ya=land(a[2],a[3],W.top)+.04,yb=land(b[2],b[3],W.top)+.04,base=(W.base??Math.min(Rebuild.surface(a[0]+nx,a[1]+nz),Rebuild.surface(b[0]+nx,b[1]+nz)))-.6,sunk=1.5;
    const at=(f,o,y)=>[lerp(a[0],b[0],f)+nx*o,y+lerp(ya,yb,f),lerp(a[1],b[1],f)+nz*o];
    const foot=(f,o,h)=>{const p=at(f,o,0);p[1]=base+.6+h;return p};
    const slab=[at(0,0,0),at(1,0,0),[b[2],yb,b[3]],[a[2],ya,a[3]]];
    g.quad(...slab,W.color||(W.road?'#8d8980':'#a39e93'));HighwayPhase.register(t,slab);
    const face=(o,f0,f1,lo,hi,c)=>g.quad(lo===null?foot(f0,o,-.6-sunk):at(f0,o,lo),at(f0,o,hi),at(f1,o,hi),lo===null?foot(f1,o,-.6-sunk):at(f1,o,lo),c);
    if(W.portal){
-    const deep=W.deep||2.6,clear=Math.min(ya,yb)-base-.6-1.3;
+    const deep=W.deep||2.6,beam=W.rail?Math.max(ya,yb)-W.base-4.95:1.3,clear=Math.min(ya,yb)-base-.6-beam,tracks=W.rail?rail:yard;
     // The dark under the street, the beam over it and columns between tracks.
-    face(-deep,0,1,null,-.2,dark);face(.02,0,1,-1.3,.02,wall);
-    g.quad(at(0,.02,-1.3),at(1,.02,-1.3),at(1,-deep,-1.3),at(0,-deep,-1.3),'#55534e');
+    if(W.rail){
+     // Trains go on into it: the dark stands only between their tunnels, and along a tunnel's open side.
+     const m=Math.ceil(L*3);for(let j=0;j<m;j++){const p=at((j+.5)/m,-1.2,0);if(rail(p[0],p[2],[mx,mz,L/2+3])>1.95)face(-1.2,j/m,(j+1)/m,null,-.2,dark)}
+     for(const v of near3(Rails.tubes,mx,mz))for(const q of v)if(q.m==='R'&&Math.hypot(q.a[0]-mx,q.a[2]-mz)<30)for(const [e,w] of [[-1,q.L],[1,q.R]])if(w<=0){
+      const p=(P,N,h)=>[P[0]+N[0]*e*o,P[1]+h,P[2]+N[1]*e*o],o=Math.min(2,Math.abs(w)||2),c=p(q.a,q.na,0),d=p(q.b,q.nb,0);
+      if(rail((c[0]+d[0])/2,(c[2]+d[2])/2)>1.7)g.quad(c,d,p(q.b,q.nb,4.9),p(q.a,q.na,4.9),dark)
+     }
+     g.quad(foot(0,.3,-.04),foot(1,.3,-.04),foot(1,-4,-.04),foot(0,-4,-.04),'#4a4640');
+    }else face(-deep,0,1,null,-.2,dark);
+    face(.02,0,1,-beam,.02,wall);
+    g.quad(at(0,.02,-beam),at(1,.02,-beam),at(1,-deep,-beam),at(0,-deep,-beam),'#55534e');
     const n=Math.round(L/3.5);
     for(let j=0;j<=n;j++){
      const p=foot(j/n,-.45,0),near=tracks(p[0],p[2]);
@@ -163,6 +183,11 @@ const Cuts=(()=>{
    lay(.07,ROAD,[-1667.6,-408],[-1665.9,-411],[-1663.9,-411],[-1663.9,-407.9]);
    lay(.07,ROAD,[-1665.9,-411],[-1663.9,-415.3],[-1663.9,-411],[-1663.9,-411])
   }
+  for(const q of FRONT)if(Math.floor(q[0][0]/128)===t.i&&Math.floor(q[0][1]/128)===t.j){
+   // Ballast between the tracks, and a little lower on past the edges.
+   const c=[0,1].map(i=>(q[0][i]+q[1][i]+q[2][i]+q[3][i])/4);
+   for(const [s,y] of [[1,.03],[1.6,.12]])for(const k of [[0,1,2,3],[3,2,1,0]])g.quad(...k.map(k=>[lerp(c[0],q[k][0],s),q[4]-y,lerp(c[1],q[k][1],s)]),'#7b746a')
+  };
   // Concrete slope paving on the banks under the deck.
   for(const [x0,z0,ux,uz,lo,hi,w,e,mid] of BANKED){
    if(Math.floor(x0/128)!==t.i||Math.floor(z0/128)!==t.j)continue;
@@ -208,7 +233,26 @@ const Cuts=(()=>{
    }
   }
  }
- function tracks(x,z){
+ const near3=(M,x,z)=>[-1,0,1].flatMap(i=>[-1,0,1].map(j=>M.get(tkey(Math.floor(x/128)+i,Math.floor(z/128)+j))||[]));
+ // Metres to the nearest railroad track, in the open or in a tunnel. With a portal
+ // [x,z,reach], leave out tracks that end there: no train goes on into the dark.
+ function rail(x,z,at){
+  let d=1e9,S=[Rails.open,Rails.tubes].flatMap(M=>near3(M,x,z).flat()).filter(q=>q.m==='R');
+  if(at)for(let n=0;n<3;n++){const D=S.filter(q=>[q.a,q.b].some(p=>Math.hypot(p[0]-at[0],p[2]-at[1])<at[2]&&!S.some(o=>o!==q&&[o.a,o.b].some(e=>Math.hypot(e[0]-p[0],e[2]-p[2])<.3))));S=S.filter(q=>!D.includes(q))}
+  for(const q of S){
+   const u=q.b[0]-q.a[0],w=q.b[2]-q.a[2],f=clamp(((x-q.a[0])*u+(z-q.a[2])*w)/(u*u+w*w||1));
+   d=Math.min(d,Math.hypot(q.a[0]+u*f-x,q.a[2]+w*f-z))
+  }
+  return d
+ }
+ const holes=t=>FRONT.filter(([a,,c])=>Math.max(a[0],c[0])>t.i*128-8&&Math.min(a[0],c[0])<t.i*128+136&&Math.max(a[1],c[1])>t.j*128-8&&Math.min(a[1],c[1])<t.j*128+136).map(q=>Rails.quadHole(q.slice(0,4),q[4]-1,q[4]+9));
+ // In front of such a portal no wall between two tracks holds the street.
+ const front=(x,z)=>FRONT.some(q=>holds(x,z,q.slice(0,4)))||WALLS.some(({rail,portal,p:[a,b]})=>{
+  if(!rail||!portal)return false;
+  const u=b[0]-a[0],v=b[1]-a[1],l=Math.hypot(u,v),f=((x-a[0])*u+(z-a[1])*v)/l/l,d=((x-a[0])*v-(z-a[1])*u)/l*Math.sign((a[2]-a[0])*v-(a[3]-a[1])*u);
+  return f>.12&&f<.88&&d>-.1&&d<3
+ });
+ function yard(x,z){
   let d=1e9;
   for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const [p,q,upper] of West.byTile.get(tkey(Math.floor(x/128)+i,Math.floor(z/128)+j))||[]){
    if(upper)continue;const u=q[0]-p[0],v=q[2]-p[2],k=clamp(((x-p[0])*u+(z-p[2])*v)/(u*u+v*v||1));
@@ -221,5 +265,5 @@ const Cuts=(()=>{
  const guard=(x,z)=>x>-1500&&x<-1380&&z>-800&&z<-520;
  // Under a street bridge with banks of its own nothing of the street lies on the ground.
  const under=(x,z)=>BANKED.some(([x0,z0,ux,uz,,,w,e,mid,full])=>{const d=(x-x0)*ux+(z-z0)*uz,a=(z-z0)*ux-(x-x0)*uz-mid;return d>w[0]&&d<e[1]&&Math.abs(a)<full});
- return {banks,grade,draw,guard,under}
+ return {banks,fitted,grade,draw,guard,under,holes,front}
 })();

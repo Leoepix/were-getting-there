@@ -137,7 +137,8 @@ class Ends:
    for v in range(math.ceil(lz/4),math.floor(uz/4)+1):
     q=np.array([u*4.,v*4.]);f=np.clip(((q-X[:-1])*U).sum(1),0,LL);R=q-X[:-1]-U*f[:,None];D=np.hypot(*R.T);i=int(np.argmin(np.where(ok,D,1e9)))
     w=q-X[i];S=st[i]+w@U[i] if i==0 else st[i]+f[i];o=float(w@np.array([-U[i][1],U[i][0]]))
-    if i==len(U)-1 and w@U[i]>LL[i] or S<-5 or not A-OUT<=o<=B+OUT or s.pt(u,v) is None:continue
+    # Up against the next deck the squares across its end are raised too.
+    if i==len(U)-1 and w@U[i]>LL[i]+(0 if tail else 5.7) or S<-5 or not A-OUT<=o<=B+OUT or s.pt(u,v) is None:continue
     # A bend's outside is measured from the end square on.
     if D[i]>abs(o)+3 and S>0:continue
     cand.append((u,v,float(S),o,max(A-o,o-B)))

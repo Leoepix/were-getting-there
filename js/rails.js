@@ -76,11 +76,13 @@ const Rails=(()=>{
  const yaw=q=>Math.atan2(-(q.b[2]-q.a[2]),q.b[0]-q.a[0]);
  // The pavement a street rail lies in: the deck nearest its mapped height, else the street. Land
  // more than 2.5 m off is what a bridge crosses, not what the rail lies in: it stays level then.
- const deckAt=(x,z,y)=>{const h=HighwayPhase.floor(x,z,y,1.4);if(h!==null&&h!==undefined)return h;const s=Rebuild.surface(x,z);return s!==null&&s!==undefined&&Math.abs(s-y)<2.5?s:y};
+ const deckAt=(x,z,y)=>{const h=HighwayPhase.floor(x,z,y,1.4)??HighwayPhase.planned(x,z,y,1.4);if(h!==null&&h!==undefined)return h;const s=Rebuild.surface(x,z);return s!==null&&s!==undefined&&Math.abs(s-y)<2.5?s:y};
  /* ---- open air, once per map tile ---- */
  function build(t){
   if(!ready)return;
-  const k0=tkey(t.i,t.j),S=open.get(k0),g=new GB(),rail=new GB(),pave=new GB(),b=new Bed(),P=piers.get(k0)||[],W=poles.get(k0)||[];
+  const k0=tkey(t.i,t.j),S=open.get(k0),g=new GB(),rail=new GB(),pave=new GB(),b=new Bed(),P=piers.get(k0)||[],
+   // A tunnel has its wire on the ceiling: a pole over one would stand in the street.
+   W=(poles.get(k0)||[]).filter(([x,y,z])=>!nearest(tubes.get(k0),x,z,y));
   for(const o of S||[])for(const q of parts(o,t)){
    if(q.kind===STREET||q.kind===BRIDGE&&q.m==='T'&&!(q.live&4)){tram(rail,pave,q);continue}
    const w=1.75;
@@ -111,7 +113,7 @@ const Rails=(()=>{
     b.strip(at(q,0,0,.05),at(q,0,e*r,.05),at(q,1,e*r,.05),at(q,1,0,.05),q.s,q.s+q.l,1,1,1);
     if(v>0){
      const n=Math.max(1,Math.ceil(q.l/4)),y=[];
-     for(let i=0;i<=n;i++){const p=at(q,i/n,e*(r+.3),0),h=Rebuild.surface(p[0],p[2]);y.push(Math.max(.05,(h??p[1])-p[1]+.03))}
+     for(let i=0;i<=n;i++){const p=at(q,i/n,e*(r+.3),0),h=Rebuild.surface(p[0],p[2]);y.push(Cuts.front(p[0],p[2])?.05:Math.max(.05,(h??p[1])-p[1]+.03))}
      const tall=Math.max(...y)>.8;
      for(let i=0;i<n;i++){
       const f=i/n,f1=(i+1)/n,h=y.slice(i,i+2).map(v=>Math.min(v,9)+(tall?.35:0));
@@ -245,7 +247,7 @@ const Rails=(()=>{
    const h=quadHole(f,Math.min(q.a[1],q.b[1])-1.5,Math.max(q.a[1],q.b[1])+5);
    if(h.x1>x&&h.x0<x+128&&h.z1>z&&h.z0<z+128)out.push(h)
   }
-  return out.concat(typeof Stations==='undefined'?[]:Stations.holes(t))
+  return out.concat(typeof Stations==='undefined'?[]:Stations.holes(t),Cuts.holes(t))
  }
  // Tunnels near the surface: where the land dips under their roof it must not run on inside them.
  const land=(x,z)=>{const h=Survey.at(x,z)?.h;if(!h)return Outer.height(x,z)??1e3;const u=(x/128-Math.floor(x/128))*32,v=(z/128-Math.floor(z/128))*32,k=Math.floor(u)+33*Math.floor(v);return Math.min(h[k],h[k+1],h[k+33],h[k+34])/100};

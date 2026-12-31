@@ -321,7 +321,7 @@ const BlockTypes=(()=>{
    if(shopsHere&&e.street&&e.w>3)shops(g,b,ctx,e,y1,{...o,trim:0x55595c,trimKind:0},5.2,b.seed%2?2:0);else g.face(0,e.w,b.bottom,y1,0,fresh?0x6d6f70:o.stone,fresh?S.brick:S.stone);
    if(fresh&&e.w>9){ /* panels change colour every few bays, and step out a little */
     const n=Math.max(2,Math.round(e.w/9.3)),w=e.w/n,f=[...g.f];
-    for(let i=0;i<n;i++){const c=pal[(i+j)%3],at=[e.a[0]+e.u[0]*w*i,e.a[1]+e.u[1]*w*i],d=(i+j)%2?.45:0,p={...e,a:[at[0]+e.n[0]*d,at[1]+e.n[1]*d],w};put(g,p);grid(g,p,y1,y2,floors,{...o,wall:c,kind:(i+j)%3===1?S.brick:S.siding});g.face(0,w,y2,top,0,c);
+    for(let i=0;i<n;i++){const c=pal[(i+j)%3],at=[e.a[0]+e.u[0]*w*i,e.a[1]+e.u[1]*w*i],d=(i+j)%2&&!(put(g,e),brushed(g,w*i,w*(i+1),.45,top))?.45:0,p={...e,a:[at[0]+e.n[0]*d,at[1]+e.n[1]*d],w};put(g,p);grid(g,p,y1,y2,floors,{...o,wall:c,kind:(i+j)%3===1?S.brick:S.siding});g.face(0,w,y2,top,0,c);
      if(d){for(const [u,s] of [[0,-1],[w,1]])g.poly([[u,y1,-d],[u,y1,0],[u,top,0],[u,top,-d]],[s,0,0],c);g.poly([[0,y1,-d],[w,y1,-d],[w,y1,0],[0,y1,0]],[0,-1,0],0x55595c);g.poly([[0,top,-d],[w,top,-d],[w,top,0],[0,top,0]],[0,1,0],c)}
      else if(g.lod<2)balconies(g,w*.5-1.5,w*.5+1.5,y1,fh,floors,0x2b2f32)}
     g.frame(...f)
@@ -332,7 +332,10 @@ const BlockTypes=(()=>{
   }
   lid(g,O,top,o)
  }
+ // Would a train brush what stands d metres out from this stretch of wall, up to height y?
+ const brushed=(g,a,c,d,y)=>[a,(a+c)/2,c].some(u=>{const [x,z]=g.at(u,d);return Rails.below(x,y,z,2.2,-1)});
  function balconies(g,a,c,y0,fh,floors,col){
+  if(brushed(g,a,c,1.25,y0+floors*fh))return;
   for(let k=1;k<floors;k++){const y=y0+k*fh;g.box(a,c,y-.14,y+.04,0,1.25,0xc4c2bc,0,'b');
    if(g.lod){g.box(a,c,y+.04,y+1,1.17,1.22,col,0,'blru');continue}
    g.box(a,c,y+.98,y+1.04,1.16,1.24,col,0,'');for(const u of [a+.03,c-.03])g.bar([u,y+1,0],[u,y+1,1.2],.025,col);

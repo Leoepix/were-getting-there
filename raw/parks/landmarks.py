@@ -74,28 +74,38 @@ def teedyuscung():
 
 # ---------- Toleration: a man in a Quaker's broad hat and long coat ----------
 def toleration():
-    lo, st = (-.42, 0, -.34), .0115; P = field(lo, (.42, 1.92, .42), st)
-    D = slab(P, (0, .03, .02), (.24, .035, .22), .02)
+    # From photographs: arms folded in front of the waist, left foot forward, coat open below the
+    # waist, a stump behind the right leg, curled hair and a low hat with its brim turned up all round.
+    lo, st = (-.46, 0, -.4), .0115; P = field(lo, (.46, 1.84, .46), st); w = P[..., 1]
+    D = slab(P, (0, .035, .02), (.27, .035, .27), .012)
+    for hip, knee, ankle, toe in (((-.08, .84, 0), (-.095, .5, -.02), (-.1, .13, -.07), (-.155, .085, .09)), ((.08, .84, .02), (.085, .5, .13), (.075, .13, .12), (.105, .08, .3))):
+        D = join(D, limb(P, hip, knee, .098, .074), .02); D = join(D, limb(P, knee, np.array(ankle) * .55 + np.array(knee) * .45 + (0, 0, -.012), .064, .066), .012)
+        D = join(D, limb(P, np.array(ankle) * .55 + np.array(knee) * .45 + (0, 0, -.012), ankle, .064, .043), .02); D = join(D, limb(P, ankle, toe, .05, .038), .02)
+        D = join(D, limb(P, np.array(knee) + (0, -.035, 0), np.array(knee) + (0, .01, 0), .079), .006); D = join(D, slab(P, np.array(toe) * .6 + np.array(ankle) * .4 + (0, .035, 0), (.036, .014, .022), .008), .006)
+    D = join(D, limb(P, (-.13, .03, -.13), (-.12, .56, -.12), .1, .075), .02)                                         # stump
+    r = np.interp(w, [.46, .7, .98, 1.1, 1.36, 1.46], [.275, .235, .168, .17, .205, .1]); cz = np.interp(w, [.46, .98], [-.035, 0]); e = np.sqrt((P[..., 0] / 1.08) ** 2 + ((P[..., 2] - cz) / .84) ** 2)
+    a = np.arctan2(P[..., 2], P[..., 0]); fold = .011 * np.cos(a * 9 + 1) * np.clip((.95 - w) / .4, 0, 1); hem = .46 + .03 * np.cos(a * 2)
+    coat = np.maximum((e - r - fold) * .8, np.maximum(hem - w, w - 1.47)); hollow = np.maximum((e - r + .03) * .8, w - .9); coat = carve(coat, hollow, .01)
+    front = np.maximum(np.maximum(np.abs(P[..., 0] - .02) - np.interp(w, [.44, .7, .97, 1.02, 1.4], [.15, .11, .05, .014, .03]), .04 - P[..., 2]), w - 1.42); D = join(D, carve(coat, front, .01), .008)
+    D = join(D, np.maximum(np.maximum((np.sqrt((P[..., 0] / 1.08) ** 2 + (P[..., 2] / .84) ** 2) - np.minimum(r, .185) + .022) * .8, .8 - w), w - 1.44), .008)     # waistcoat and breeches
+    for i in range(6): D = join(D, ball(P, (.05, 1.0 + .07 * i, .84 * np.interp(1.0 + .07 * i, [.98, 1.1, 1.36], [.168, .17, .205]) + .002), (.013, .013, .01)), .004)
+    for s in (-1, 1):                                                                                                 # pocket flaps
+        q = np.stack([P[..., 2] - .01, w - .84 - .05 * np.cos((P[..., 2]) * 30) * .15], -1); D = join(D, np.maximum(np.maximum(np.abs(q[..., 0]) - .085, np.abs(q[..., 1]) - .035), np.abs(np.abs(P[..., 0]) - 1.08 * (r + .004)) - .02) + np.where(P[..., 0] * s > 0, 0, 9), .004)
+        D = join(D, limb(P, (.195 * s, 1.36, -.01), (.255 * s, 1.1, -.015), .073, .064), .03)
+    for a, b, h in (((-.255, 1.09, -.01), (.03, 1.08, .215), (.1, 1.07, .225)), ((.255, 1.1, -.01), (-.035, 1.14, .255), (-.11, 1.12, .25))):   # the left arm lies over the right
+        D = join(D, limb(P, a, b, .062, .05), .01); a, b, h = map(np.array, (a, b, h)); D = join(D, limb(P, b * .82 + a * .18, b, .06), .005); D = join(D, limb(P, b, h, .036, .028), .006)
+        for k in range(3): D = join(D, limb(P, h + (0, .018 * (k - 1), 0), h + (np.sign(h[0]) * .04, .016 * (k - 1) - .012, -.008), .012), .004)
+    head = np.array((-.012, 1.62, .035)); D = join(D, limb(P, (0, 1.42, .0), (-.008, 1.56, .02), .07, .06), .02); D = join(D, slab(P, (0, 1.42, .125), (.04, .07, .022), .02), .015)
+    c, n = np.cos(.35), np.sin(.35); q = P - head; Q = np.stack([q[..., 0] * c + q[..., 2] * n, q[..., 1], -q[..., 0] * n + q[..., 2] * c], -1)      # the head looks to its right
+    F = ball(Q, (0, 0, 0), (.078, .105, .092)); F = join(F, limb(Q, (0, .02, .086), (0, -.022, .106), .012, .019), .012); F = join(F, ball(Q, (0, -.088, .06), (.04, .028, .034)), .02)
+    F = join(F, limb(Q, (-.022, -.055, .085), (.022, -.055, .085), .009), .01)
     for s in (-1, 1):
-        D = join(D, limb(P, (.085 * s, .09, -.02), (.09 * s, .5, 0), .05, .068), .01); D = join(D, limb(P, (.085 * s, .085, .0), (.115 * s, .075, .16), .045, .036), .02)
-        D = join(D, slab(P, (.108 * s, .11, .1), (.03, .012, .02), .008), .006)
-    w = P[..., 1]; r = np.interp(w, [.42, .7, .98, 1.12, 1.36, 1.46], [.225, .195, .158, .165, .2, .1]); e = np.sqrt((P[..., 0] / 1.08) ** 2 + ((P[..., 2] - .0) / .8) ** 2)
-    a = np.arctan2(P[..., 2], P[..., 0]); fold = .008 * np.cos(a * 11) * np.clip((.95 - w) / .5, 0, 1); coat = np.maximum((e - r - fold) * .8, np.maximum(.42 - w, w - 1.47))
-    front = np.maximum(np.maximum(np.abs(P[..., 0]) - np.interp(w, [.4, .95, 1.4], [.055, .012, .03]), .06 - P[..., 2]), w - 1.42); D = join(D, carve(coat, front + .0, .01), .012)
-    D = join(D, np.maximum(np.maximum((e - r + .025) * .8, .5 - w), w - 1.44), .008)                                    # waistcoat under it
-    for i in range(7): D = join(D, ball(P, (.05, .86 + .08 * i, .8 * np.interp(.86 + .08 * i, [.42, .7, .98, 1.12, 1.36], [.225, .195, .158, .165, .2]) + .002), (.014, .014, .01)), .004)
-    for s in (-1, 1):
-        D = join(D, limb(P, (.19 * s, 1.36, 0), (.245 * s, 1.09, .01), .068, .06), .03)
-    # one hand holds a scroll at the waist, the other hangs open beside the coat
-    D = join(D, limb(P, (-.245, 1.09, .01), (-.06, .99, .2), .06, .056), .02); D = join(D, limb(P, (-.06, .99, .2), (.015, .985, .215), .034, .024), .01); D = join(D, limb(P, (-.02, 1.08, .235), (.02, .86, .225), .024), .006)
-    D = join(D, limb(P, (.245, 1.09, .01), (.255, .86, .07), .058, .056), .02); D = join(D, limb(P, (.255, .85, .07), (.25, .73, .085), .034, .022), .01)
-    head = np.array((0, 1.62, .03)); D = join(D, limb(P, (0, 1.42, .0), (0, 1.56, .02), .07, .06), .02); D = join(D, slab(P, (0, 1.43, .115), (.05, .06, .025), .02), .015)
-    F = ball(P, head, (.078, .105, .092)); F = join(F, limb(P, head + (0, .02, .086), head + (0, -.022, .106), .012, .019), .012); F = join(F, ball(P, head + (0, -.088, .06), (.04, .028, .034)), .02)
-    F = join(F, limb(P, head + (-.022, -.055, .085), head + (.022, -.055, .085), .009), .01)
-    for s in (-1, 1): F = carve(F, ball(P, head + (.031 * s, .006, .095), (.019, .011, .017)), .008); F = join(F, limb(P, head + (.078 * s, .03, -.02), head + (.095 * s, -.13, -.035), .04, .048), .02)
-    F = join(F, limb(P, head + (0, .02, -.05), head + (0, -.13, -.055), .07, .065), .02); D = join(D, F, .015)
-    q = P - (head + (0, .055, -.005)); R = np.hypot(q[..., 0], q[..., 2]); a = np.arctan2(q[..., 2], q[..., 0]); brim = np.maximum(R - .2, np.abs(q[..., 1] - .035 * (R / .2) ** 2 * np.abs(np.cos(a))) - .011)
-    D = join(D, brim * .8, .006); D = join(D, np.maximum(R - .098 + .1 * (q[..., 1] - .02), np.abs(q[..., 1] - .055) - .055) * .9, .015)
+        F = carve(F, ball(Q, (.031 * s, .006, .095), (.019, .011, .017)), .008)
+        for i in range(9): t = i * 1.9; F = join(F, ball(Q, (s * (.085 + .012 * np.cos(t)), .02 - .021 * i, -.02 + .022 * np.sin(t)), .03), .008)
+    F = join(F, limb(Q, (0, .02, -.05), (0, -.15, -.06), .072, .07), .02)
+    q = Q - (0, .055, -.008); R = np.hypot(q[..., 0], q[..., 2]); up = .045 * np.clip((R - .1) / .075, 0, 1.3) ** 2
+    F = join(F, np.maximum(R - .172, np.abs(q[..., 1] - up) - .012) * .8, .006); F = join(F, ball(q, (0, .012, 0), (.1, .085, .104)) , .01)
+    D = join(D, F, .012)
     return surface(D, lo, st, 9000, 2.9 / 1.79)
 
 # ---------- outcrops of schist: tilted layers, each standing out a little more or less ----------

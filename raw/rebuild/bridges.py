@@ -19,6 +19,7 @@ import json,math,zlib
 from collections import defaultdict
 from pathlib import Path
 from approach import Ends
+from missing import ground as behind
 import numpy as np,shapely as sh
 root=Path(__file__).resolve().parents[2]
 def unpack(p):return json.loads(zlib.decompress(p.read_bytes(),-15))
@@ -33,6 +34,20 @@ def main():
     if s[7] and (s[0][0],s[0][2],s[1][0],s[1][2]) not in opened:continue
     S.append(s)
  A=np.array([[s[0][0],s[0][2]] for s in S]);B=np.array([[s[1][0],s[1][2]] for s in S]);D=B-A;D/=np.maximum(1e-6,np.hypot(*D.T))[:,None];N=np.c_[-D[:,1],D[:,0]];M=(A+B)/2
+ # The street behind a bridge that the map compiler dropped (missing.py).
+ back=behind()
+ for p in (root/'map').glob('*_*.bin'):
+  for k,t in unpack(p).items():
+   i=(int(k)+2048)//4096;j=int(k)-i*4096
+   if not any(i*32<=u<=i*32+32 and j*32<=v<=j*32+32 for u,v in back):continue
+   e=under.setdefault(p.stem,{}).setdefault(k,{});h=dict(zip(e.get('h',[])[::2],e.get('h',[])[1::2]))
+   for (u,v),(y,kind) in back.items():
+    q=u-i*32+33*(v-j*32)
+    if not(0<=u-i*32<=32 and 0<=v-j*32<=32):continue
+    # Only what was dug away comes back, and never above the surveyed land.
+    now=h.get(q,t['h'][q])
+    if now<y-20 if kind=='road' else now<y-200 and t['h'][q]>=y:h[q]=y
+   if h:e['h']=[v for q in sorted(h) for v in(q,h[q])]
  # Terrain as the game has it after under.py, and the curbs.
  ground={};pave=[]
  for p in (root/'map').glob('*_*.bin'):

@@ -45,6 +45,12 @@ Known: terrain covers a corner of I-76 at (-6797,-9207); I-76 has a 1.3 m hump a
 
 Run `node raw/rig/ramps.cjs 7` with the server up to walk a sample of the joints both ways.
 
+## Where a highway ribbon meets a street
+
+- A highway on the ground stands about 10 cm above it. Where the land beside it was up to 1.2 m lower, its edge was a ledge nobody could step over, also across a street's lanes where a ramp leaves. `HighwayPhase.level` (called by `js/rebuild.js` after `Cuts.banks`) brings that land up to the road, one 4 m square past its edge. It leaves tracks, stairs, water and hand-made ground alone, and never lifts land through a road.
+- `clearOf` in `js/highway-phase.js` ends parapets and dividers where another road crosses at the same height and at an angle. Drawing and collision use the same pieces.
+- [missing.py](../raw/rebuild/missing.py) holds bridges the map compiler lacks: City Ave eastbound over the I-76 ramps and the west end of Girard Ave's bridge over the Main Line. Run it after grade.py; bridges.py restores the street behind them.
+
 ## Roads below highways
 
 Every street or ramp that runs below a highway gets an open underpass. `python3 raw/rebuild/under.py <scratch>` (about 3 minutes) writes `map/under/`: ground heights under decks and along the streets through them, embankment pieces that become open decks, ramp ends joined to their street, and the inside of the covered stretches of I-95. It only ever lowers ground, and leaves alone the ground around station stairs and the deck beside 30th Street. Run it after grade.py, and again whenever `map/rails.bin` changes.

@@ -10,7 +10,7 @@ the fewest jumps. A road under a bridge sees only the bridge: it keeps its own
 height, because going up there and down again costs more. With places given,
 only runs that come within r metres of one are changed. Safe to run again.
 """
-import json,math,sys
+import heapq,json,math,sys
 from collections import defaultdict
 from pathlib import Path
 import numpy as np
@@ -21,7 +21,7 @@ from graph import pack,unpack,root
 hand=lambda x,z:-1790<x<900 and -1290<z<200 or x<-7500 and z>7000 or 5950<x<6170 and -6250<z<-6080
 # Highway pieces buried inside the bridge that js/east.js draws whole. Their
 # walls stood in PATCO's way.
-buried=lambda s:1382<(s[0][0]+s[1][0])/2<1480 and -330<(s[0][2]+s[1][2])/2<-280 and s[5].startswith('motorway')
+buried=lambda s:s[5].startswith('motorway') and (1382<(s[0][0]+s[1][0])/2<1480 and -330<(s[0][2]+s[1][2])/2<-280 or 2490<max(s[0][0],s[1][0])<2510 and -80<s[0][2]<-30)
 # Decks the map has no bridge for: Belmont Ave over the Main Line at Girard.
 # [mode, width, [x, y, z], ...], heights from the survey.
 MISSING=[['secondary',12,[-4146.6,39.1,-2307.6],[-4145.3,39.1,-2303.4],[-4144.7,39.1,-2299],[-4144.1,39.1,-2295],[-4143.5,39.1,-2291],[-4143,39.1,-2287],[-4142.4,39.1,-2283],[-4141.8,39.05,-2279],[-4141.3,39,-2275],[-4140.7,38.95,-2271]]]
@@ -40,6 +40,8 @@ def main():
  scratch=Path(sys.argv[1]);write='--write' in sys.argv;spots=[tuple(map(float,a.split(','))) for a in sys.argv[2:] if ',' in a]
  R=np.load(scratch/'survey.npz')['rows'];T=cKDTree(R[:,:2])
  names=json.loads((root/'map/transit/index.json').read_text());pages={n:unpack(root/f'map/transit/{n}.bin') for n in names}
+ # The first two tiles past the city line are in outer.bin; the same roads run on.
+ outer=unpack(root/'map/outer.bin');names.append('outer');pages['outer']={k:{'way':v} for k,v in outer.get('way',{}).items()}
  S={};N=defaultdict(list)
  for P in pages.values():
   for t in P.values():
@@ -111,7 +113,20 @@ def main():
   w=max(g,key=lambda p:abs(new[p]-Y[p]));hit=not spots or any(math.dist(p,s[:2])<s[2] for p in g for s in spots)
   step=max((abs(new.get(k2(S[i][1-e]),S[i][1-e][1])-new[p])/max(.5,math.dist(k2(S[i][1-e]),p)) for p in g for i,e in N[p]),default=0)
   if hit and max(abs(new[p]-Y[p]) for p in g)>1.2:
-   take.update((p,new[p]) for p in g);s=S[N[w][0][0]];print(f'({w[0]:.0f}, {w[1]:.0f}) {s[5]} {s[7] or "deck"}: {len(g)} joints, {Y[w]:.1f} to {new[w]:.1f}, steepest {step:.0%}')
+   # A road on the ground can't sink a little: the land beside it stays up.
+   take.update((p,new[p]) for p in g if new[p]>Y[p]-.3 or new[p]<Y[p]-2.5 or p in span);s=S[N[w][0][0]];print(f'({w[0]:.0f}, {w[1]:.0f}) {s[5]} {s[7] or "deck"}: {len(g)} joints, {Y[w]:.1f} to {new[w]:.1f}, steepest {step:.0%}')
+ # Beyond a corrected run the change fades out at 2.5%, so its end is no step.
+ q=[(-abs(take[p]-Y[p]),p,take[p]-Y[p]) for p in take];heapq.heapify(q);done=set(take);fade={}
+ while q:
+  _,p,v=heapq.heappop(q)
+  if p in fade and fade[p]!=v:continue
+  for i,e in N[p]:
+   b=k2(S[i][1-e]);w=min([max(0,abs(v)-.025*math.dist(p,b))]+[max(0,math.copysign(1,v)*(c-Y[b])) for c in C[b]])
+   if b not in done and w>max(.05,abs(fade.get(b,0))) and not hand(*b):fade[b]=math.copysign(w,v);heapq.heappush(q,(-w,b,fade[b]))
+ take.update((p,round(Y[p]+v,2)) for p,v in fade.items())
+ # js/east.js ends at x 2512, a metre under the survey: rise from there.
+ for p in take:
+  if 2490<p[0]<2590 and -80<p[1]<-20:f=max(0,min(1,(p[0]-2508)/80));take[p]=round(46.21+(take[p]-46.21)*f,2)
  if write:
   size={n:sum(len(t['way']) for t in P.values()) for n,P in pages.items()};add(pages)
   for n,P in pages.items():
@@ -123,5 +138,6 @@ def main():
      if s[7] and all(k2(p) in take and k2(p) in span for p in s[:2]):s[7]='';ch=True
      for e in(0,1):
       if k2(s[e]) in take:s[e][1]=take[k2(s[e])];ch=True
-   if ch:pack(root/f'map/transit/{n}.bin',P)
+   if ch and n=='outer':outer['way']={k:t['way'] for k,t in P.items()};pack(root/'map/outer.bin',outer)
+   elif ch:pack(root/f'map/transit/{n}.bin',P)
 if __name__=='__main__':main()

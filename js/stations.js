@@ -166,7 +166,7 @@ const Stations=(()=>{
    g.quad([a[0],a[1]+LIFT+.004,a[2]],[b[0],b[1]+LIFT+.004,b[2]],[b[0]+m[0]*.07,b[1]+LIFT+.004,b[2]+m[1]*.07],[a[0]+m[0]*.07,a[1]+LIFT+.004,a[2]+m[1]*.07],'#d7d4ca');if(k!==1)shade(g,k)
   }
   let sinceName=0;
-  for(const [kind,h,line] of st.W){const pts=kind==='t'?clear(st,line):line;if(kind==='t'&&L)Tilework.run(skin,L,L.name||nameOf(st),pts,h,h<=3,(a,b)=>inward(st,a,b),k);
+  for(const [kind,h,line] of st.W){const pts=kind==='t'?clear(st,line):kind==='f'&&!U?short(line):line;if(kind==='t'&&L)Tilework.run(skin,L,L.name||nameOf(st),pts,h,h<=3,(a,b)=>inward(st,a,b),k);
   else for(let i=1;i<pts.length;i++){
    const a=pts[i-1],b=pts[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l<.02)continue;
    if(kind==='t'){
@@ -272,6 +272,15 @@ const Stations=(()=>{
    if(!edge(a,[(b[0]-a[0])/far(a,b),(b[2]-a[2])/far(a,b)]))continue;
    let r=ROOM;while(at.length>2&&far(at[0],at[1])<=r){r-=far(at[0],at[1]);at.shift()}
    const l=far(at[0],at[1]),f=Math.min(r,l*.9)/l;at[0]=at[0].map((v,i)=>lerp(v,at[1][i],f))
+  }
+  return at
+ }
+ // A fence across an open platform's end stops where a car would brush it.
+ function short(pts){
+  const at=pts.map(p=>[...p]),hit=p=>Rails.below(p[0],p[1]+1,p[2],1.95,0);
+  for(let k=0;k<2;k++,at.reverse()){
+   const [a,b]=at,l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l<.3||!hit(a))continue;
+   for(let s=.1;s<Math.min(1.2,l-.1);s+=.1){const p=a.map((v,i)=>lerp(v,b[i],s/l));if(!hit(p)){at[0]=p;break}}
   }
   return at
  }
