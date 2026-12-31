@@ -111,7 +111,9 @@ function trafficBodyBlocked(c,x,z,a,y,solids=true,from=c){
   const fx=Math.sin(a),fz=Math.cos(a),N=Math.max(1,Math.ceil(2*(L-w)/1.5));
   const apart=o=>Math.hypot(x-o.x,z-o.z)>Math.hypot(from.x-o.x,from.z-o.z)+1e-4 && c.f>.05;
   const around=[], bus=Around.busWithin(x,z,16)&&!(c.way&&BusForce.parting(c,x,z,from));
-  if(!(c.ghost>0))Around.visit(x,z,8,o=>{if(o!==c&&o.f>.3&&Math.abs(y-o.y)<2.1)around.push(o);});
+  // Easing past somebody means past whoever stands across or beside it, never into the back of its own queue.
+  const mine=o=>Math.cos(o.a-a)>.7&&(o.x-x)*fx+(o.z-z)*fz>2.2;
+  Around.visit(x,z,8,o=>{if(o!==c&&o.f>.3&&Math.abs(y-o.y)<2.1&&(!(c.ghost>0)||mine(o)))around.push(o);});
   for(let i=0;i<=N;i++){
     const t=lerp(-L+w,L-w,i/N),X=x+fx*t,Z=z+fz*t;
     // Already closer to a bus than anyone likes: only the bodies themselves count, or neither could ever leave.
