@@ -50,7 +50,6 @@ Scratch folder first in each command; all scripts are in `raw/rebuild`. Needed a
 
 ## Not done
 
-- Riding Indego bikes. They only stand there.
 - Stops on bridges have no pole. 120 of about 16,560 calls found no stop along the route.
 - Routes are cut where our map ends.
 - 51 places where the measured height jumps (a road over another, a step in a road) are evened out into a slope, so a bus may float or sink there. The largest: route 44 at (-3075, -6019), 441 at (-182, -668), 310 at (2170, -22370), 442 at (-6368, -12157). `busheights.py` lists them.
