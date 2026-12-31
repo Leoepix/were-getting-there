@@ -47,7 +47,7 @@ const Tunes=(()=>{
   if(audio.paused&&performance.now()>tried){tried=performance.now()+4e3;audio.play()?.catch(()=>{})}
  }
  // The menu stops the game's own clock, so the music looks for itself.
- setInterval(()=>{if(cur&&(Hud.paused||document.hidden))hush()},250);
+ setInterval(()=>{if(cur&&(Hud.paused||MiniHost.on||document.hidden))hush()},250);
  return {add:e=>on.add(e),remove(e){on.delete(e);if(cur===e)hush()},mix,spatial,list,get title(){return cur?.title||''},get on(){return cur},get audio(){return audio},parties:on}
 })();
 

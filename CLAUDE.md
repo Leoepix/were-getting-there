@@ -67,6 +67,7 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - Adding cars, cops or other models: put a car in `MOTORS` with a `car_*` kit model facing -z, and it gets the look, theft, driving and multiplayer without more code. Anything with its own `MeshStandardMaterial` needs `Gfx.adopt(mesh, kind)` once. Plain `MeshBasicMaterial` will look flat beside the rest.
 - events.js, events-party.js, disasters-city.js, css/events.css (1:1 map, after trouble.js): random events. `Events.LEVEL` is the only place that says from which XP level each starts; each kind is a part in `Events.parts` (`update`, `hand`, `pins`, `clear`). `Tunes` plays party-catalog.js. `Traffic.shut` closes a street. The older party-events.js, takeovers.js and streetlife.js do not run on this map. See docs/events.md.
 - hud.js and css/hud.css (1:1 map, loaded last): everything on screen, the Esc menu and the shared look (`--u-*` colors). See docs/hud.md.
+- mini-host.js and stamps.js (1:1 map): the 30 stamp minigames, any `UI.card`, and the XP boost a stamp gives. See docs/minigames.md.
 - operator.js (1:1 map): the driver's seat of trains and trolleys, and super speed on F. clear-way.js blows up vehicles in the way at super speed. See docs/driving-trains.md.
 - ui.js: `Inp.wants()` is the only rule for capturing the pointer. game.js, play.js, nav.js.
 

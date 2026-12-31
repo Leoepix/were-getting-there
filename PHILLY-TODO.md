@@ -45,7 +45,7 @@ A suggestion, not the owner's decision.
 - [x] Quest list with markers, nearest first
 - [ ] The other seven skills. They need enemies, stamina, crouching or shops
 - [ ] Friend quests that pay XP instead of a stamp, so players explore freely
-- [ ] Tie the 30 stamps into leveling and progression. So far a food spot's signature dish gives its stamp and 100 XP
+- [x] Tie the 30 stamps into leveling and progression: every star is 100 XP for a skill the player picks, and a stamp is 100 XP toward the character level (docs/minigames.md)
 - [ ] Decide what opens the bosses. In the main game the stamp count opens line bosses, lieutenants and many events, so paying XP instead changes when they appear
 
 ### Police and people
@@ -97,7 +97,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | Kind | In the original | Works in the 1:1 build |
 | --- | --- | --- |
 | Story bosses and dungeon floors | 5 line bosses, 6 lieutenants, 7 floors, 4 Gridlock fights | 0 |
-| Stamp minigames | 30 | 0. The 30 places are marked and sell food; signature dishes give stamps |
+| Stamp minigames | 30 | 30 |
 | Friend quests | 12 | 0. The friends are on the street |
 | Musician missions and side stories | 7 | 0 |
 | Neighborhood minigames | 13 | 0 |
@@ -161,52 +161,52 @@ Needs all 11 boss keys and all 12 friend quests.
 
 ### The 30 stamps
 
-Each is a place with its own minigame, up to three stars and food to buy. Ten of them also give a permanent perk.
+Each is a place with its own minigame, up to three stars and food to buy. Ten of them also give a permanent perk in the original. Those perks are not given here: a stamp boosts a skill instead (docs/minigames.md).
 
 #### The El
 
-- [ ] Tower Theater, Upper Darby: Headline the Tower, a four-lane rhythm game
-- [ ] University City Food Trucks: Lunch Rush, build platters in ticket order (perk: +50% cash)
-- [ ] The Art Museum Steps: Seventy-Two Steps, run up and hop the tourists
-- [ ] Dilworth Park Ice Rink: Skate City Hall
-- [ ] Reading Terminal Market: Hoagie Architecture, stack the layers
-- [ ] Independence Hall Quizzo: Quizzo with Ben, eight questions
-- [ ] Spruce Street Harbor Park: Boardwalk Skee-Ball
-- [ ] Fishtown Arcade Bar: Trolley Invaders
-- [ ] Port Richmond Pierogi House: Babcia's Pinch Test (perk: slow health recovery)
-- [ ] The Pretzel Works, Frankford Ave: Do the Twist, trace the knot (perk: throw 25% faster)
+- [x] Tower Theater, Upper Darby: Headline the Tower, a four-lane rhythm game
+- [x] University City Food Trucks: Lunch Rush, build platters in ticket order (perk: +50% cash)
+- [x] The Art Museum Steps: Seventy-Two Steps, run up and hop the tourists
+- [x] Dilworth Park Ice Rink: Skate City Hall
+- [x] Reading Terminal Market: Hoagie Architecture, stack the layers
+- [x] Independence Hall Quizzo: Quizzo with Ben, eight questions
+- [x] Spruce Street Harbor Park: Boardwalk Skee-Ball
+- [x] Fishtown Arcade Bar: Trolley Invaders
+- [x] Port Richmond Pierogi House: Babcia's Pinch Test (perk: slow health recovery)
+- [x] The Pretzel Works, Frankford Ave: Do the Twist, trace the knot (perk: throw 25% faster)
 
 #### Broad Street Line
 
-- [ ] Germantown & Erie Steaks: The Two-Foot Steak, an eating contest with Big Lou (perk: +25 health)
-- [ ] Cecil B. Moore Hoops: Big 5 Shootout
-- [ ] Chinatown Friendship Gate: Steam Table Reflexes, grab dumplings and dodge chili (perk: mustard splash)
-- [ ] Avenue of the Arts: Guest Conductor, a memory game
-- [ ] Magic Gardens: Fix the Mosaic, rotate the tiles
-- [ ] 9th & Passyunk: Work the Window, serve steaks (perk: +30% pretzel damage)
-- [ ] Snyder Ave Roast Pork: Work the Slicer (perk: 20% chance of a double hit)
-- [ ] Oregon Ave Water Ice: Scoop School (perk: +2 water ice)
-- [ ] South Philly Sports Complex: Home Run Derby
+- [x] Germantown & Erie Steaks: The Two-Foot Steak, an eating contest with Big Lou (perk: +25 health)
+- [x] Cecil B. Moore Hoops: Big 5 Shootout
+- [x] Chinatown Friendship Gate: Steam Table Reflexes, grab dumplings and dodge chili (perk: mustard splash)
+- [x] Avenue of the Arts: Guest Conductor, a memory game
+- [x] Magic Gardens: Fix the Mosaic, rotate the tiles
+- [x] 9th & Passyunk: Work the Window, serve steaks (perk: +30% pretzel damage)
+- [x] Snyder Ave Roast Pork: Work the Slicer (perk: 20% chance of a double hit)
+- [x] Oregon Ave Water Ice: Scoop School (perk: +2 water ice)
+- [x] South Philly Sports Complex: Home Run Derby
 
 #### Girard trolley
 
-- [ ] Memorial Hall Train Room: Switch Tower, route the trains
-- [ ] The Philadelphia Zoo: Zoo Photo Safari
-- [ ] Eastern State Penitentiary: Cellblock 12, find three keys and avoid the wardens
-- [ ] Penn Treaty Park Pier: Shad Run, fishing
+- [x] Memorial Hall Train Room: Switch Tower, route the trains
+- [x] The Philadelphia Zoo: Zoo Photo Safari
+- [x] Eastern State Penitentiary: Cellblock 12, find three keys and avoid the wardens
+- [x] Penn Treaty Park Pier: Shad Run, fishing
 
 #### PATCO
 
-- [ ] Franklin Square Mini Golf: Philly Mini Golf, three holes
-- [ ] Camden Waterfront Aquarium: Shark Tunnel Shift, collect pearls
-- [ ] The Silver Rail Diner, Collingswood: Short-Order Shift (perk: 25% less damage)
-- [ ] Haddonfield Dino Dig: Marl Pit, 1858
-- [ ] Atlantic City Boardwalk: Defend the Fries from gulls, in its own scene reached from Lindenwold
+- [x] Franklin Square Mini Golf: Philly Mini Golf, three holes
+- [x] Camden Waterfront Aquarium: Shark Tunnel Shift, collect pearls
+- [x] The Silver Rail Diner, Collingswood: Short-Order Shift (perk: 25% less damage)
+- [x] Haddonfield Dino Dig: Marl Pit, 1858
+- [x] Atlantic City Boardwalk: Defend the Fries from gulls, in its own scene reached from Lindenwold
 
 #### Norristown High Speed Line
 
-- [ ] King of Prussia Mall Dash: Twenty Minutes to Close, a three-lane cart run
-- [ ] Main Street Zeps, Norristown: Zep Certification, never the lettuce (perk: move 15% faster)
+- [x] King of Prussia Mall Dash: Twenty Minutes to Close, a three-lane cart run
+- [x] Main Street Zeps, Norristown: Zep Certification, never the lettuce (perk: move 15% faster)
 
 ### Quests and missions
 

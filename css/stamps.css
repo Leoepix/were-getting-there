@@ -1,0 +1,16 @@
+/* Minigames (js/mini-host.js) and the stamp card (js/stamps.js). */
+#mini-host{display:none}
+/* The city's own display waits while a game or a card is up. Messages stay. */
+body.minigame :is(#mini-city,#hero-health,#where,#ride,#goal,#act,#heat,#guns,#dials,#keys,#look,#skill-bar,#cab,#thief,#cross,#scope,.board,.ask){display:none!important}
+#mini{touch-action:none}
+#mq{z-index:7}
+.stamped{text-align:center}
+.stamped .row{justify-content:center}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.paths button{background:var(--c);color:var(--on);padding:14px 12px;border:2px solid transparent;border-radius:10px;text-align:center}
+.paths button:hover,.paths button:focus-visible{background:var(--c);border-color:#fff}
+.paths b,.paths span{display:block}
+.paths b{font-size:20px}
+.paths span{font-size:15px;margin-top:4px;opacity:.9}
+.stamped .rub{display:block;width:fit-content;max-width:calc(100% - 150px);margin:6px auto 24px;padding:10px 26px;transform:rotate(-2deg)}
+.stamped .rub b{font-size:28px;line-height:1.1}

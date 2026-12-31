@@ -57,7 +57,7 @@ const Bag=(()=>{
  function quests(){
   const s=S(),P=Game.P,L=Quests.open().map(q=>({q,d:Math.hypot((q.spot||q).x-P.x,(q.spot||q).z-P.z),done:Quests.done(q)})).filter(o=>filter==='all'||(filter==='food'?o.q.food:o.q.kind===filter)).sort((a,b)=>(b.q.id===s.track)-(a.q.id===s.track)||a.done-b.done||a.d-b.d);
   const far=d=>d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km';
-  const say=o=>o.done?o.q.kind==='food'?'Stamped':'Done':o.q.kind==='food'?'Stamp: eat “'+o.q.sig+'”':o.q.kind==='fun'?'Food now. The game comes later':o.q.kind==='friend'?s.met[o.q.id]?'Met. Their quest comes later':'Say hello':o.q.food?'Food':'Clothes that help';
+  const say=o=>o.q.game?Stamps.note(o.q):o.done?'Done':o.q.kind==='friend'?s.met[o.q.id]?'Met. Their quest comes later':'Say hello':o.q.food?'Food':'Clothes that help';
   return `<p class="status">${Object.keys(s.stamps).length} of ${HUBS.length} stamps. Follow a place and a beam shows the way.</p><div class="pick">${[['all','All'],['food','Food'],['friend','Friends'],['shop','Shops']].map(([k,n])=>`<button type="button" data-do="filter" data-k="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div><ul>`
    +L.map(o=>row(`<i class="dot ${o.q.kind}"></i>`,o.q.n,[o.q.area,far(o.d),say(o)].filter(Boolean).join(' · '),(Dev.on?button('Go','go',o.q.id):'')+button(o.q.id===s.track?'Following':'Follow','track',o.q.id),(o.q.id===s.track?'on ':'')+(o.done?'done':''))).join('')+'</ul>'
  }
@@ -69,16 +69,17 @@ const Bag=(()=>{
  }
  function stand_(){
   const s=S(),c=Ride.cash,note=`<p class="status">${esc(at.say||'')}</p>`;
-  return note+(at.food?`<ul>${at.food.map(([n])=>{const f=FOOD_[n],have=s.bag[n]||0;return row('',n+(have?' ×'+have:''),good(f)+(at.kind==='food'&&n===at.sig&&!s.stamps[at.id]?'. Eat this one here for the stamp':''),
+  return note+(at.game?`<ul>${row('',MGS[at.game].title,Stamps.stars(at.id)+(at.kind==='food'?'The game here. It pays, and three stars fill the stamp':'The game here. Win it for the stamp'),button('Play','play',at.id))}</ul>`:'')+(at.food?`<ul>${at.food.map(([n])=>{const f=FOOD_[n],have=s.bag[n]||0;return row('',n+(have?' ×'+have:''),good(f)+(at.kind==='food'&&n===at.sig&&!s.stamps[at.id]?'. Eat this one here for the stamp':''),
     button('Eat · '+$n(f.price),'buyeat',n,c<f.price)+button('Bag it','buy',n,c<f.price||have>=FULL))}).join('')}</ul>`:'')
    +(at.sell?`<ul>${at.sell.map(k=>row('',ITEMS[k][0],ITEMS[k][2],button(s.items[k]?'Yours':'Buy · '+$n(ITEMS[k][1]),'wear',k,s.items[k]||c<ITEMS[k][1]))).join('')}</ul>`:'')
  }
  function eat(f){Hero.heal(Math.min(hp(),S().hp+f.heal));if(f.fast)Game.buff.speed=BUFF;Snd.play('eat');Quests.wear()}
  const DO={
   eat(k){const b=S().bag;if(!b[k])return;if(!--b[k])delete b[k];eat(FOOD_[k]);Ride.store()},
-  buyeat(k){if(!Ride.pay(FOOD_[k].price))return;eat(FOOD_[k]);Quests.ate(at,k);Ride.store()},
+  buyeat(k){if(!Ride.pay(FOOD_[k].price))return;const q=at;eat(FOOD_[k]);if(q.kind==='food'&&k===q.sig&&!S().stamps[q.id])dialog.close();Quests.ate(q,k);Ride.store()},
   buy(k){const b=S().bag;if((b[k]||0)>=FULL||!Ride.pay(FOOD_[k].price))return;b[k]=(b[k]||0)+1;Ride.store()},
   wear(k){if(S().items[k]||!Ride.pay(ITEMS[k][1]))return;S().items[k]=1;Quests.wear();UI.toast(ITEMS[k][0],ITEMS[k][2],3);Ride.store()},
+  play(k){const q=Quests.by[k];dialog.close();Stamps.play(q)},
   arm(k){Guns.equip(k)},
   filter(k){filter=k},
   track(k){Quests.track(k)},

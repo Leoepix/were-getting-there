@@ -25,7 +25,10 @@ const run=async(b,part)=>{
   assert.equal(o.near,o.id);const {id,sig}=o;
   if(shot){await E(()=>{P=Game.P;window.renderFrame=draws;tick(3)});await p.screenshot({path:shot})}
   await E(()=>{Game.save.cash=60;Game.save.hp=50});await p.keyboard.press('KeyE');
-  await p.click(`#inventory button[data-do=buyeat][data-k="${sig}"]`);await p.click('#inventory button[data-do=buy]:not(:disabled)');
+  await p.click(`#inventory button[data-do=buyeat][data-k="${sig}"]`);
+  // the stamp's boost is put off for later, and the counter opened again
+  await p.click('#card #mx');assert.equal(await E(()=>Game.save.boost),100);await E(()=>tick(20));await p.keyboard.press('KeyE');await p.waitForTimeout(200);await E(()=>tick(2)); // a frame lets go of the mouse
+ await p.click('#inventory button[data-do=buy]:not(:disabled)');
   if(shot)await p.screenshot({path:shot.replace('.png','-stand.png')});
   await p.keyboard.press('Escape');o=await E(()=>({cash:Ride.cash,hp:Game.save.hp,bag:Game.save.bag,st:Game.save.stamps,xp:Game.save.levels.xp,track:Game.save.track}));await step('bought',o);
   assert.ok(o.cash<60&&o.hp>50&&o.st[id]&&o.xp>=100&&!o.track&&Object.keys(o.bag).length);
