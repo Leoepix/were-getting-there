@@ -90,7 +90,8 @@ const parts={
   assert.equal(await p.evaluate(()=>W.scene.children.some(c=>c.name==='Dev lines')||!W.scene.children.find(c=>c.name==='Plants').visible),false)
  },
  async guns(p){
-  await p.keyboard.press('Backquote');await p.keyboard.press('t');await tab(p,'You');
+  await p.evaluate(()=>Guns.give('shotgun'));await p.keyboard.press('Backquote');await p.keyboard.press('t');await tab(p,'You');
+  await btn(p,'Boulevard Buzzer').click();assert.equal(await p.evaluate(()=>Guns.gun),'smg','dev mode hands out guns the player lacks');
   await btn(p,'Kensington Pump').click();assert.equal(await p.evaluate(()=>Guns.gun),'shotgun');
   await btn(p,'Practice targets').click();assert(await p.evaluate(()=>Guns.marks.length)>0);await shot(p,'guns');
   // A click on the city with the panel open looks around, it doesn't shoot.
@@ -98,7 +99,8 @@ const parts={
   const fire=()=>p.evaluate(async()=>{let n=0;const f=Arms.use;Arms.use=function(g,w){const a=Game.save.mag[w];f.apply(this,arguments);if(Game.save.mag[w]<a)n++};Guns.press('fire');await new Promise(r=>setTimeout(r,250));Guns.press('fire',false);await new Promise(r=>setTimeout(r,900));Arms.use=f;return n});
   await p.keyboard.press('Escape');assert.equal(await fire(),1);assert.equal(await mag(),full-1);
   await p.keyboard.press('t');await btn(p,'Never reload').click();await p.keyboard.press('Escape');assert.equal(await fire(),1);assert.equal(await mag(),full);
-  await p.keyboard.press('Backquote');assert.equal(await p.evaluate(()=>Dev.on),0);assert.equal(await fire(),1);assert.equal(await mag(),full-1)
+  await p.keyboard.press('Backquote');assert.equal(await p.evaluate(()=>Dev.on),0);assert.equal(await fire(),1);assert.equal(await mag(),full-1);
+  assert.equal(await p.evaluate(()=>!!Game.save.items.smg),false,'and takes them back')
  },
  async reports(p){
   await p.keyboard.press('Backquote');await p.keyboard.press('b');await p.waitForSelector('#report[open]');
@@ -118,7 +120,7 @@ const parts={
  try{await Promise.all(Object.keys(parts).filter(k=>!only||only.split(',').includes(k)).map(async k=>{
   const c=await b.newContext({viewport:{width:out?1280:640,height:out?760:420}}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.stack));
   await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:')?r.continue():r.fulfill({body:''}));
-  try{await p.goto(site);await p.waitForFunction(()=>typeof Game!=='undefined'&&Game.mode==='street'&&document.querySelector('#report'),null,{timeout:150000});await p.waitForTimeout(500);
+  try{await p.goto(site+"?nofilm");await p.waitForFunction(()=>typeof Game!=='undefined'&&Game.mode==='street'&&document.querySelector('#report'),null,{timeout:150000});await p.waitForTimeout(500);
    // Drawing is slow without a graphics card, and only the reports and pictures need it.
    if(!out&&k!=='reports')await p.evaluate(()=>{renderFrame=()=>{}});
    const t=Date.now();await parts[k](p);assert.deepEqual(errors,[]);console.log(k,'passed',Math.round((Date.now()-t)/1000)+' s')}
