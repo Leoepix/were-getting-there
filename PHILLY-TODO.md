@@ -105,7 +105,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | Other minigames | 5 | 0 |
 | Jobs, shifts, courier runs and races | 21 | 0 |
 | Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 0 |
-| Random events | 34 | 3 |
+| Random events | 34 | 34 |
 | Places to go inside | 25, plus 19 homes | 0 |
 
 ### Main story and bosses
@@ -404,8 +404,8 @@ These are not in the count of 34, but the city needs them to feel the same.
 - [x] Bystanders with guns, and panic that spreads
 - [x] Crowds that follow the hour
 - [x] Car traffic that turns, queues and makes room for police (inside the city line)
-- [x] 31 railroad crossings with gates, where trains hit whoever stays on the track
-- [x] Goon types: Cone-Head, Boot Crab, Rogue Pigeon, Road Rager, Delay Phantom, Ticket Bandit, Out-of-Town Fan, Repo Man, Red Light Camera, Riot Plate and the Tow Crew
+- [ ] 31 railroad crossings with gates, where trains hit whoever stays on the track
+- [ ] Goon types: Cone-Head, Boot Crab, Rogue Pigeon, Road Rager, Delay Phantom, Ticket Bandit, Out-of-Town Fan, Repo Man, Red Light Camera, Riot Plate and the Tow Crew (Delay Phantom and the Tow Crew are still missing; the others come in ambushes and fights)
 
 ### Everything else to do
 
