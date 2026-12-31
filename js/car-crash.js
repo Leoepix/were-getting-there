@@ -68,7 +68,7 @@ const CarCrash=(()=>{
  const aim=(b,h)=>{b.c=Math.cos(h);b.s=Math.sin(h)};
  /* The solids of a standing car: the body up to the hood, and the cabin on top of it. Both can be stood on. */
  function solid(v,yes){
-  for(const o of v.cols||[])rmCol(o);v.cols=null;if(!yes)return;
+  for(const o of v.cols||[])rmCol(o);v.cols=v.col=null;if(!yes)return;
   const S=size(v.K),y=v.h0;let hood=S.H,a=0,b=0;
   if(S.top&&S.H<2.3){
    const at=[];for(let i=0;i<=40;i++)at.push([S.L*.9*(i/20-1),S.top(S.L*.9*(i/20-1))]);
@@ -76,7 +76,7 @@ const CarCrash=(()=>{
    if(up.length>4&&up.length<40){const flat=at.filter(p=>p[1]<=low+.28);hood=flat.reduce((n,p)=>n+p[1],0)/flat.length;a=up[0][0];b=up[up.length-1][0]}
   }
   const put=(off,w,d,h,cabin)=>{const o=addCol(v.x+Math.sin(v.h)*off,v.z+Math.cos(v.h)*off,w,d,v.h,'car');o.y0=y-.3;o.y1=y+h;o.car=v;o.cabin=cabin;v.cols.push(o)};
-  v.cols=[];put(0,S.w,S.L,hood,false);if(b>a)put((a+b)/2,S.w*.86,(b-a)/2,S.H,true)
+  v.cols=[];put(0,S.w,S.L,hood,false);if(b>a)put((a+b)/2,S.w*.86,(b-a)/2,S.H,true);v.col=v.cols[0]
  }
  /* A parked car out of CarModels becomes a real one once something hits it hard enough. */
  function loosen(o,b,speed){
@@ -136,7 +136,7 @@ const CarCrash=(()=>{
    if(!what.car){
     let over=1e9,X=0,Z=0;
     for(const [x,z] of[[-nz,nx],[what.c,-what.s],[what.s,what.c]]){
-     if(Math.abs(x*nx+z*nz)>.7)continue;const off=(b.x-what.x)*x+(b.z-what.z)*z,o=reach(b,x,z)+reach(what,x,z)-Math.abs(off);
+     if(Math.abs(x*nx+z*nz)>.7||Math.abs(dx*x+dz*z)>.5*Math.hypot(dx,dz))continue;const off=(b.x-what.x)*x+(b.z-what.z)*z,o=reach(b,x,z)+reach(what,x,z)-Math.abs(off);
      if(o<over){over=o;X=off<0?-x:x;Z=off<0?-z:z}
     }
     if(over<CLIP){

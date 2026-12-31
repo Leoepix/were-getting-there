@@ -23,8 +23,10 @@ const go=async(p,start)=>{await p.goto(`http://127.0.0.1:${port}/?nosound&start=
  window.drive=(t,...k)=>{const K=new Set(k);for(let i=0;i<t*30;i++){Driver.update(1/30,K);Driver.prompt(1/30,true)}};
  window.at=(id,x,z,yaw,v,y)=>{const c=Driver.spawn(id,{x,z,yaw,y});Driver.enter(c);c.rd.vx=-Math.sin(yaw)*v;c.rd.vz=-Math.cos(yaw)*v;c.rd.forward=v;return c};
  window.inside=(x,z)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const [,rings] of Survey.data.tiles[tkey(Math.floor(x/128)+a,Math.floor(z/128)+b)]?.b||[]){let hit=false;for(const ring of rings)for(let n=0,m=ring.length-1;n<ring.length;m=n++){const [u,v]=ring[n],[c,d]=ring[m];if((v>z)!==(d>z)&&x<u+(c-u)*(z-v)/(d-v))hit=!hit}if(hit)return true}return false}});await p.waitForTimeout(300)};
+/* Into whatever is there with the wheel turned, foot down for two seconds, then back out of it. */
+const out=()=>{const P=Game.P,{x,y,z}=P,R={bad:[],n:0};for(let a=0;a<24;a++){const v=at('commuter',x,z,a*Math.PI/12,15,y);drive(4,'KeyW',a%2?'KeyA':'KeyD');v.hp=100;const X=v.x,Z=v.z;let far=0;for(const k of['KeyA','KeyD','']){for(let i=0;i<4;i++){drive(.5,'KeyS',k);far=Math.max(far,Math.hypot(v.x-X,v.z-Z))}if(far>1.5)break;drive(.5,'KeyW')}R.n++;if(far<1.5)R.bad.push([a,+X.toFixed(1),+Z.toFixed(1),+far.toFixed(1)]);Driver.remove(v);Hero.heal();Object.assign(P,{x,y,z});Rebuild.level=0}return R};
 /* From where the start puts you, 24 ways at 3 speeds: never into a house, never far below or above. */
-const spray=high=>{const P=Game.P,{x,y,z}=P,R={bad:[],hits:0,top:0};for(const speed of[12,30,60])for(let a=0;a<24;a++){const v=at('commuter',x,z,a*Math.PI/12,speed,y);let last=v.h0;for(let i=0;i<90;i++){drive(1/30,'KeyW');if(inside(v.x,v.z)){R.bad.push(['inside',speed,a,+v.x.toFixed(1),+v.z.toFixed(1)]);break}if(high&&v.h0<last-1.5||v.rd.vx!==v.rd.vx){R.bad.push(['fell',speed,a,+v.x.toFixed(1),+v.h0.toFixed(1),+v.z.toFixed(1)]);break}last=v.h0}R.hits+=v.hits||0;R.top=Math.max(R.top,v.hardest||0);Driver.remove(v);Hero.heal();Object.assign(P,{x,y,z});Rebuild.level=0}return R};
+const spray=high=>{const P=Game.P,{x,y,z}=P,pier=inside(x,z),R={bad:[],hits:0,top:0};for(const speed of[12,30,60])for(let a=0;a<24;a++){const v=at('commuter',x,z,a*Math.PI/12,speed,y);let last=v.h0;for(let i=0;i<90;i++){drive(1/30,'KeyW');if(!pier&&inside(v.x,v.z)){R.bad.push(['inside',speed,a,+v.x.toFixed(1),+v.z.toFixed(1)]);break}if(high&&v.h0<last-1.5||v.rd.vx!==v.rd.vx){R.bad.push(['fell',speed,a,+v.x.toFixed(1),+v.h0.toFixed(1),+v.z.toFixed(1)]);break}last=v.h0}R.hits+=v.hits||0;R.top=Math.max(R.top,v.hardest||0);Driver.remove(v);Hero.heal();Object.assign(P,{x,y,z});Rebuild.level=0}return R};
 const cars=()=>{ // on the way the start faces: one car into another, then on foot
  const P=Game.P,O={},{x,z}=P,s=Rebuild.nearestStreet(x,z),h=s[3],f=[-Math.sin(h),-Math.cos(h)],b=Driver.spawn('commuter',{x:s[1]+f[0]*14,z:s[2]+f[1]*14,yaw:h+Math.PI/2}),a=at('charger20',s[1],s[2],h,16);
  const from=[b.x,b.z];drive(2.5);O.after=[+a.v.toFixed(1),+Math.hypot(b.x-from[0],b.z-from[1]).toFixed(1),+Math.hypot(b.rd.vx,b.rd.vz).toFixed(2),+a.hp.toFixed(0),+b.hp.toFixed(0),+(a.hardest||0).toFixed(1)];
@@ -44,11 +46,12 @@ const garage=()=>{const P=Game.P,q=CarModels.nearest(P.x,P.y,P.z,40);if(!q)retur
  const b=await chromium.launch({args:['--enable-unsafe-swiftshader']}),err=[],only=process.env.ONLY?.split(',');
  const run=async(n,start,f,arg)=>{if(only&&!only.includes(n))return;const p=await b.newPage({viewport:{width:160,height:100}});p.on('pageerror',e=>err.push(n+' '+e.message));await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:')?r.continue():r.fulfill({body:''}));await go(p,start);const o=await p.evaluate(f,arg);console.log(n,JSON.stringify(o));await p.close();return o};
  try{
-  const [w,c,h,i95,br,t,g]=await Promise.all([run('walls','clarion',walls),run('cars','walnut',cars),run('houses','clarion',spray),run('i95','i95',spray,true),run('bridge','bridge',spray,true),run('trunk','walnut',trunk),run('garage','parkingdeck',garage)]);
+  const [w,c,h,i95,br,t,g,o,pier]=await Promise.all([run('walls','clarion',walls),run('cars','walnut',cars),run('houses','clarion',spray),run('i95','i95',spray,true),run('bridge','bridge',spray,true),run('trunk','walnut',trunk),run('garage','parkingdeck',garage),run('out','clarion',out),run('pier','racestreet',spray,true)]);
   assert.deepEqual(err,[]);
   if(w){assert.deepEqual(w.through,[]);assert.deepEqual(w.deep,[]);assert.ok(w.curve[0]>15&&w.curve[1],'slides along a bent barrier');assert.ok(w.pole[0]<19&&w.pole[1]<5,'a pole stops it');assert.ok(w.clip[0]>25,'a corner slips past')}
   if(c){assert.ok(c.after[1]>.5&&c.after[4]<100,'the other car is shoved');assert.ok(c.apart&&c.at);assert.deepEqual(c.walked,[]);assert.ok(c.hood>.6&&c.hood<1.2,'stands on the hood')}
-  for(const s of[h,i95,br])if(s){assert.deepEqual(s.bad,[]);assert.ok(s.hits>10)}
+  for(const s of[h,i95,br,pier])if(s){assert.deepEqual(s.bad,[]);assert.ok(s.hits>10)}
+  if(o)assert.ok(o.bad.length<2,'backs out of what it hit');
   if(t){assert.ok(t.tried>0);assert.equal(t.hit,t.tried)}
   if(g){assert.equal(g.loose,1)}
   console.log('Crashes passed')
