@@ -242,3 +242,13 @@ What was estimated rather than taken from a record is listed in `docs/suburb-hom
 ## Gun and rocket sounds
 
 The recordings in audio/sfx (AK, rocket, headshot and hit marker) were added by a contributor. The project team says they are free to use. Where each one came from is not recorded here yet.
+
+## Speeds of the real cars
+
+Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/car-specs.js` are generally known figures or estimates from similar vehicles.
+
+- [Jeep Grand Cherokee Trackhawk](https://www.slashgear.com/1814002/jeep-grand-cherokee-trackhawk-top-speed/), [and against a Corvette C8](https://www.hotcars.com/hennessey-races-jeep-trackhawk-vs-c8-corvette/)
+- [Dodge Scat Pack, 0 to 60](https://www.slashgear.com/1818535/scat-pack-dodge-0-60-speed-acceleration-time)
+- [Nissan Altima 2018](https://autozine.org/Archive/Nissan/new/Altima_2018.html)
+- [Polaris Slingshot 2023](https://www.slashgear.com/1284265/how-fast-is-the-2023-polaris-slingshot)
+- [Yamaha Raptor 700R](https://www.slashgear.com/1643054/yamaha-raptor-700r-top-speed/)

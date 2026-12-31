@@ -570,6 +570,7 @@ const Rebuild=(()=>{
  }
  /** Hold the free camera at one point, looking at another. */
  async function eye([x,y,z],[a,b,c]){
+  if(driving())Driver.leave();
   const current=++journey;loading=true;
   try{
    await Geography.near(x,z);if(current!==journey)return;overview=false;

@@ -223,7 +223,7 @@ const Driver=(()=>{
  let panel,note,noteT=0,ask;
  function ui(){
   if(panel)return;const box=(css)=>{const e=document.createElement('div');e.style.cssText='position:fixed;z-index:1000;color:#fff;font:14px/1.3 system-ui;pointer-events:none;'+css;document.body.append(e);return e};
-  panel=box('right:24px;bottom:24px;background:#10252bdd;border-radius:12px;padding:12px 18px 14px;min-width:150px;text-align:right;display:none');panel.id='dials';
+  panel=box('right:22px;bottom:210px;background:#10252bdd;border-radius:12px;padding:12px 18px 14px;min-width:150px;text-align:right;display:none');panel.id='dials';
   panel.innerHTML='<div style="font:700 44px/1 system-ui;font-variant-numeric:tabular-nums"><span>0</span><small style="font:600 13px system-ui;margin-left:6px;color:#c6dadb">mph</small></div><div style="display:flex;gap:10px;align-items:center;margin-top:8px"><b style="font-size:16px;color:#ffcf79;width:14px">1</b><div style="flex:1;height:6px;background:#ffffff26;border-radius:3px;overflow:hidden"><i style="display:block;height:100%;width:0;background:#d4e3e1"></i></div></div><div style="height:3px;background:#ffffff1c;border-radius:2px;margin-top:7px;overflow:hidden"><i style="display:block;height:100%;width:100%;background:#5ec8ff"></i></div>';
   ask=box('left:50%;bottom:16%;transform:translateX(-50%);background:#10252bdd;border-radius:9px;padding:9px 16px;display:none')
  }

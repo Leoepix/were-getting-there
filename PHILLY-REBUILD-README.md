@@ -162,7 +162,7 @@ The numbers are the owner's phase order.
 5. **Street details.** Take the 18th & Walnut demo citywide: signals, lights, and a name sign for each road.
 6. **Vehicles, people and transit.**
    - Buses, **on hold until the roads are free of clipping** (spec below).
-   - The car models from `main` are in and stand in the parking garages; `?start=cars` shows them all (`docs/cars.md`). They don't drive yet.
+   - The car models from `main` are in and stand in the parking garages; `?start=cars` shows them all (`docs/cars.md`). All of them drive, with real top speeds: E gets in, C calls one, or the Vehicles tab of dev mode.
    - Traffic and pedestrians.
    - Time skipping. "lets get a working 1 to 1 build with real times, but eventually we will need to speed everything up to like much faster intervals."
 7. **Bring back the original gameplay,** quests and interiors.
@@ -255,7 +255,7 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | Guns | `docs/guns.md` | `js/guns.js`, `js/arms.js` |
 | Parks | `docs/parks.md` | `js/parks.js`, `js/wild.js` |
 | Street details | `docs/street-details.md` | `js/street-details.js` |
-| Vehicles | `docs/cars.md` | `js/car-models.js` |
+| Vehicles and driving | `docs/cars.md` | `js/driver.js`, `js/car-specs.js`, `js/drive-physics.js`, `js/car-models.js` |
 | PHL airport | `docs/airport.md` | `js/airport.js`, `map/airport/` |
 
 Generated map data is in `map/`, and the Python scripts that make it are in `raw/rebuild/`. On the road side, `under.py` opens underpasses (writes `map/under/`) and `markings.py` makes the crosswalks and lane lines (writes `map/markings/`).

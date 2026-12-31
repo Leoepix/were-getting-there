@@ -12,7 +12,7 @@ const basic=async()=>{
  const c=Driver.call('commuter');if(!c)return{fail:'no car came'};
  P.x=c.x+1.6*Math.cos(c.h);P.z=c.z-1.6*Math.sin(c.h);Driver.key('KeyE');R.in=Driver.on===c;
  const x=P.x,z=P.z;run(2,['KeyW']);R.mph=+(c.v*2.237).toFixed(1);R.metres=+Math.hypot(P.x-x,P.z-z).toFixed(1);run(2,['KeyS','Space']);run(1,['Space']);Driver.key('KeyE');R.out=!Driver.on;
- R.bad=[];for(const [id] of Driver.kinds())try{const v=Driver.spawn(id,{x:P.x,z:P.z});if(!v){R.bad.push(id+' would not stand');continue}Driver.enter(v);run(.2,['KeyW']);for(const m of [true,false]){Driver.chase=m;Driver.camera(W.cam,.03)}if(!Driver.leave())R.bad.push(id+' no way out');Driver.remove(v)}catch(e){R.bad.push(id+' '+e.message)}
+ R.bad=[];for(const [id] of Driver.kinds())try{const v=Driver.spawn(id,{x:P.x,z:P.z});if(!v){R.bad.push(id+' would not stand');continue}Driver.enter(v);run(.2,['KeyW']);for(const m of [true,false]){Game.save.chase=m;Driver.camera(W.cam,.03)}if(!Driver.leave())R.bad.push(id+' no way out');Driver.remove(v)}catch(e){R.bad.push(id+' '+e.message)}
  return R
 };
 const follow=async([x,z,kind,high])=>{
@@ -23,10 +23,12 @@ const follow=async([x,z,kind,high])=>{
   else for(const [c,p,,k] of D.s||[])if(c<9&&!/^(TRL|EXPY|RAMP|PED|WALK|STEP)/.test(k||''))for(let n=1;n<p.length;n++)l.push([[p[n-1][0],0,p[n-1][1]],[p[n][0],0,p[n][1]]],[[p[n][0],0,p[n][1]],[p[n-1][0],0,p[n-1][1]]])}return l};
  const cell=v=>Math.floor(v/2),key=p=>cell(p[0])+','+cell(p[2]),out=p=>{const l=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const s of map.get((cell(p[0])+a)+','+(cell(p[2])+b))||[])if(Math.hypot(s[0][0]-p[0],s[0][2]-p[2])<1.6)l.push(s);return l};let map=new Map();
  const refresh=()=>{map=new Map();for(const s of ways()){const k=key(s[0]);if(!map.has(k))map.set(k,[]);map.get(k).push(s)}};
- let best=null,d=1e9;for(const s of ways())if(!s[2]&&Math.hypot(s[1][0]-s[0][0],s[1][2]-s[0][2])>3){const e=Math.hypot(s[0][0]-x,s[0][2]-z);if(e<d&&(best=s))d=e}
- refresh();{const l=ways().filter(s=>!s[2]&&Math.hypot(s[1][0]-s[0][0],s[1][2]-s[0][2])>3).sort((a,b)=>Math.hypot(a[0][0]-x,a[0][2]-z)-Math.hypot(b[0][0]-x,b[0][2]-z));best=null;for(const s of l.slice(0,60)){let q=s,n=0;for(;n<9;n++){const o=out(q[1]).find(o=>Math.hypot(o[1][0]-q[0][0],o[1][2]-q[0][2])>2);if(!o)break;q=o}if(n>8){best=s;break}}}
- if(!best)return{fail:'no road'};
- const path=[best[0],best[1]],grow=()=>{while(path.length<90){const a=path[path.length-2],b=path[path.length-1],u=Math.atan2(b[0]-a[0],b[2]-a[2]);let q=null,c=high?.7:1.75;for(const s of out(b)){const l=Math.hypot(s[1][0]-b[0],s[1][2]-b[2]);if(l<.5)continue;const e=Math.abs(Math.atan2(Math.sin(Math.atan2(s[1][0]-b[0],s[1][2]-b[2])-u),Math.cos(Math.atan2(s[1][0]-b[0],s[1][2]-b[2])-u)))+(s[2]?.3:0);if(e<c){c=e;q=s}}if(!q)break;path.push(q[1])}};grow();
+ refresh();
+ // On from the end of a path, the straightest way each time, but never into a dead end if there is a choice.
+ const turn=(a,b,c)=>Math.abs(Math.atan2((b[0]-a[0])*(c[2]-b[2])-(b[2]-a[2])*(c[0]-b[0]),(b[0]-a[0])*(c[0]-b[0])+(b[2]-a[2])*(c[2]-b[2])));
+ const lengthen=(path,most)=>{while(path.length<most){const a=path[path.length-2],b=path[path.length-1];let q=null,c=high?.7:1.75;for(const s of out(b)){if(Math.hypot(s[1][0]-b[0],s[1][2]-b[2])<.5)continue;const e=turn(a,b,s[1])+(s[2]?.3:0)+(high||out(s[1]).length>1?0:1);if(e<c){c=e;q=s}}if(!q)break;path.push(q[1])}return path};
+ let path=[];for(const s of ways().filter(s=>!s[2]&&Math.hypot(s[1][0]-s[0][0],s[1][2]-s[0][2])>3).sort((a,b)=>Math.hypot(a[0][0]-x,a[0][2]-z)-Math.hypot(b[0][0]-x,b[0][2]-z)).slice(0,300)){const l=lengthen([s[0],s[1]],30);if(l.length>path.length)path=l;if(path.length>29)break}
+ if(path.length<5)return{fail:'no road'};const grow=()=>lengthen(path,90);grow();
  // From a road's middle to its right-hand lane; motorway decks are one-way already.
  const side=high?0:1.7,at=(i,f=0)=>{const a=path[i],b=path[Math.min(path.length-1,i+1)],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1;return[a[0]+dx*f-dz/l*side,a[2]+dz*f+dx/l*side]};
  const [X,Z]=at(0,.5),yaw=Math.atan2(-(path[1][0]-path[0][0]),-(path[1][2]-path[0][2])),y=high?(HighwayPhase.floor(X,Z,(path[0][1]+path[1][1])/2+.075,1.2)??Rebuild.surface(X,Z)):undefined;
@@ -52,7 +54,7 @@ const follow=async([x,z,kind,high])=>{
   if(Math.abs(s)<.4&&f>60)stuck++;else stuck=0;if(stuck>60){R.end='stuck';break}R.m+=Math.max(0,s)/30
  }
  R.ms.sort((a,b)=>a-b);R.load.sort((a,b)=>a-b);const q=(l,p)=>+(l[Math.min(l.length-1,Math.floor(l.length*p))]||0).toFixed(1);
- Object.assign(R,{drive:[q(R.ms,.5),q(R.ms,.99)],load:[q(R.load,.5),q(R.load,.95),q(R.load,1)],near:+R.near.toFixed(0),m:Math.round(R.m),top:Math.round(R.top),at:[P.x,v.h0,P.z].map(n=>+n.toFixed(1)),n:R.hits.length,hits:R.hits.slice(0,12)});delete R.ms;Driver.leave();return R
+ Object.assign(R,{drive:[q(R.ms,.5),q(R.ms,.99)],load:[q(R.load,.5),q(R.load,.95),q(R.load,1)],near:Math.round(R.near||0),m:Math.round(R.m),top:Math.round(R.top),at:[P.x,v.h0,P.z].map(n=>+n.toFixed(1)),n:R.hits.length,hits:R.hits.slice(0,12)});delete R.ms;Driver.leave();return R
 };
 (async()=>{
  const b=await chromium.launch({args:['--enable-unsafe-swiftshader']}),jobs=[];

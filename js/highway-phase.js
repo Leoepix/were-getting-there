@@ -686,7 +686,9 @@ const HighwayPhase=(()=>{
  // roof over the lanes. Walt Whitman Bridge, 14 lanes (OpenStreetMap 1044593728).
  // Booths, columns and lane spacing are a guess.
  const PLAZAS=new Set([191]);
+ const PIERS=new Set([5780]);   // a pier of the Market St bridge the City files as a building
  function plaza(t,fid,ring,h){
+  if(PIERS.has(fid))return true;
   if(!PLAZAS.has(fid))return false;
   let e=[0,0,0];ring.forEach(([a,b],i)=>{const [c,d]=ring[(i+1)%ring.length],l=Math.hypot(c-a,d-b);if(l>e[2])e=[Math.atan2(d-b,c-a),i,l]});
   const [q,,L]=e,ux=Math.cos(q),uz=Math.sin(q),along=ring.map(p=>p[0]*ux+p[1]*uz),across=ring.map(p=>p[1]*ux-p[0]*uz);
