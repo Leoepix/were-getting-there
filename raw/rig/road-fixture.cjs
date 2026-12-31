@@ -22,7 +22,7 @@ async function setup(fine, all) {
   });
   if (fine) Object.assign(ctx, { window: ctx, location: { search: '?fine' }, document: { createElement: () => ({ getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'measureText' ? () => ({ width: 9 }) : () => ({ addColorStop() {} }), set: (o, k, v) => (o[k] = v, true) }) }), head: { append(s) { run(src('mesheshq')); s.onload(); } } } });
   const run = s => vm.runInContext(s, ctx);
-  for (const f of ['util', 'meshes', 'meshes6', 'meshesYard', ...(all ? ['meshes85'] : []), 'kit']) run(src(f));
+  for (const f of ['util', 'meshes', 'meshes6', 'meshesYard', ...(all ? ['meshes85'] : []), 'kit', 'builds']) run(src(f));
   run('signTex = () => new T3.Texture()');
   run(src('places').split('\n').find(line => line.startsWith('function carMesh(')));
   run(src('play').split('/* anything you park')[0].slice(src('play').indexOf('const VEH =')));
@@ -31,7 +31,7 @@ async function setup(fine, all) {
   run(src('city').slice(src('city').indexOf('function collideLive('),src('city').indexOf('/* ---------------- pedestrians:')));
   for (const f of ['rides6', 'drive-physics', 'm3', 'real-fleet', 'gravity', 'sandbox', 'coachwork', 'vehicle-realism', 'contact', 'impact']) run(src(f));
   await run('loadKit()');
-  return run('({Game, Inp, Drive, MOTORS, CGEO, RealFleet, F80, disposeTree, V3, W, KIT, Phys, Folk, Hit, Impact, Coachwork, Contact, sb, addCol, rmCol, collide, collideLive, Sta, Cars, Hail, Wreck, whois, FX8})');
+  return run('({Game, Inp, Drive, MOTORS, CGEO, RealFleet, F80, disposeTree, V3, W, KIT, Phys, Folk, Hit, Impact, Coachwork, Contact, sb, addCol, rmCol, collide, collideLive, Sta, Cars, Hail, Wreck, whois, personParts, Build, FX8})');
 }
 module.exports = setup;
 

@@ -70,7 +70,7 @@ const Owners = {
   /* The gun follows the hand: held where officers hold theirs (law.js), moved by the elbow and shoulder angles of codes 3 and 4 in kit.js. */
   pose(e) {
     const p = e.p, k = p.sc || 1, el = e.aim ? .16 : 1.22, sh = e.aim ? 1.36 : .08, turn = (y, z, y0, a) => [y0 + (y - y0) * Math.cos(a) + z * Math.sin(a), -(y - y0) * Math.sin(a) + z * Math.cos(a)];
-    const l = !e.aim && running(gait(p.gv || 0)) ? LEAN : 0, [y1, z1] = turn(.8, .03, JOINT.el, el), [y2, z2] = turn(y1, z1, JOINT.sh, sh), [y, z] = turn(y2, z2, JOINT.hip, -l), s = Math.sin(p.a), c = Math.cos(p.a), f = z * k, r = -.235 * k;
+    const l = !e.aim && running(gait(p.gv || 0)) ? LEAN : 0, [y1, z1] = turn(.8, .03, JOINT.el, el), [y2, z2] = turn(y1, z1, JOINT.sh, sh), [y, z] = turn(y2, z2, JOINT.hip, -l), s = Math.sin(p.a), c = Math.cos(p.a), f = z * k, r = -(.235 + (p.wide || 0)) * k;
     e.m.visible = p.f > .3; e.m.position.set(p.x + s * f + c * r, p.y + .04 + y * k, p.z + c * f - s * r); e.m.rotation.set(el + sh - l - Math.PI / 2, p.a + Math.PI, 0, 'YXZ'); e.m.scale.setScalar(k);
   }
 };

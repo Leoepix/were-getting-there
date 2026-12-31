@@ -96,7 +96,7 @@ wss.on('connection', w => {
     if (++me.n > RATE) return; let m; try { m = JSON.parse(d); } catch (e) { return; } if (!m || typeof m !== 'object') return;
     if (m.t === 'join' && !me.room) {
       const k = text(m.room, 24).toLowerCase() || room || 'philly'; let R = rooms.get(k); if (!R) { if (rooms.size >= ROOMS) return tell(w, { t: 'no', why: 'The server is full.' }); rooms.set(k, R = new Map()); } if (R.size >= ROOM) return tell(w, { t: 'no', why: 'That room is full.' });
-      me.key = k; me.room = R; me.name = text(m.name, 16) || 'Rider ' + me.id; me.look = Math.max(0, Math.min(5, m.look | 0));
+      me.key = k; me.room = R; me.name = text(m.name, 16) || 'Rider ' + me.id; me.look = Math.max(0, Math.min(7, m.look | 0));
       me.credit = 4; me.lastChat = Date.now();
       R.set(me.id, me); tell(w, { t: 'hi', id: me.id, room: k, name: me.name, world: 1 }); roster(R);
       street.join(me, m);
