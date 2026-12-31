@@ -1,10 +1,10 @@
 # The guns
 
-The original game's 21 guns on the 1:1 map: `js/guns.js`. The guns, their numbers, sounds, recoil and first person hands are `js/arms.js`, the wheel `js/loadout.js`, the models `js/meshesYard.js`, the recordings `audio/sfx`. All four are main's newest copies; `arms.js` only had its table of barrel lengths moved out so the third person gun can use it.
+The original game's 21 guns on the 1:1 map: `js/guns.js`. The guns, their numbers, sounds, recoil and first person hands are `js/arms.js`, the wheel `js/weapon-wheel.js`, recordings and racking `js/gun-sounds.js`, flames, bowstrings and arrows `js/gun-effects.js`, the models `js/meshesYard.js`, the recordings `audio/sfx`. All four are main's newest copies; `arms.js` only had its table of barrel lengths moved out so the third person gun can use it.
 
 | Key | Action |
 | --- | --- |
-| Z | Weapon wheel |
+| Z | Weapon wheel: tap and click, or hold and let go on a gun. Z, Esc or right click closes it |
 | H | Put the gun away, take it out |
 | Left click, right click | Shoot, aim (scopes on the carbine and the Barrett) |
 | R | Reload. With empty hands R still reports an issue; B always does |
@@ -17,9 +17,14 @@ The original game's 21 guns on the 1:1 map: `js/guns.js`. The guns, their number
 - An X on the crosshair for a hit: white, yellow for the head, red when they go down. The original only had the sound and the number.
 - In third person the gun is in the player's hand, held low until used. The original didn't draw it there.
 - Bullets go where the crosshair is, and sights line up with it.
+- Hits are decided from the eyes; the tracer, rocket or arrow is drawn from the muzzle.
+- Every gun is racked each time it comes out. Shooting cuts the sound short.
+- An arrow leaves the bow and the next is put on the string.
+- Guns without a recording of their own use free ones, listed in SOURCES.md.
+- Rockets, flares and arrows burst or stick on streets, bridges, platforms, and station walls and tracks.
 - Every gun is there from the start and reserves never run out, until shops and pickups are back.
 - The targets are Tow Crew stand-ins with 60 health, like a passer-by in the original. They don't move or shoot, and get up after 6 seconds.
-- Buildings and poles stop bullets but don't break. Underground station walls and passing trains don't stop them yet. Shooting inside a moving train is not tested.
+- Buildings and poles stop bullets but don't break. Underground station walls (for bullets) and passing trains don't stop them yet. Shooting inside a moving train is not tested.
 - No police, no crowd running away: neither is in this build yet.
 
 ## For skills, enemies and dev mode

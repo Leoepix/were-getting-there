@@ -56,10 +56,18 @@ const Guns=(()=>{
   }
   return far
  }
+ /* In a station the walls, tracks and roof are only drawn, so look along the flight for
+    them, 15 m at a time. A platform's edge is no wall: past it are the tracks. */
+ const looker=new T3.Raycaster();
+ function shell(r,d,L){
+  if(!(r.clear>L)){looker.camera=W.cam;looker.set(r.p,d);looker.far=L+15;const h=looker.intersectObjects([Stations.root,Metro.root,Rails.root].filter(Boolean)).find(q=>q.object.visible);if(h&&h.distance<=L)return h.distance;r.clear=h?h.distance:L+15}
+  r.clear-=L;return null
+ }
  /* What a slow, falling thing lands on: streets, the road below an underpass, bridges,
     platforms, decks, wherever the player is. r.p is where it is, r.over which of the
     two ground levels it is still above. Bullets are too many for this. */
  function floorHit(r,d,L){
+  if(Hero.inside()&&!Hero.riding()){const t=shell(r,d,L);if(t!==null)return t}
   const n=Math.max(1,Math.ceil(L/.3)),level=(x,z,l)=>l?Rebuild.sample(x,z,1):Rebuild.sample(x,z)??Rebuild.surface(x,z);
   r.over??=[0,1].map(l=>{const g=level(r.p.x,r.p.z,l);return g===null||r.p.y>=g-.05});
   for(let i=1,y=r.p.y;i<=n;i++){
@@ -72,7 +80,6 @@ const Guns=(()=>{
    }
    const decks=[Rebuild.deckAt(q.x,q.z,q.y),Stations.floor(q.x,q.z,q.y)?.y],m=Metro.locate(q.x,q.z);if(m)decks.push(Metro.floor(m.s,m.v,q.y)?.f);
    if(decks.some(h=>h!=null&&q.y<=h&&y>=h-.02))return u;
-   if(Hero.inside()&&!Hero.riding()&&!Hero.free(q.x,q.y,q.z))return u;
    y=q.y
   }
   return null
