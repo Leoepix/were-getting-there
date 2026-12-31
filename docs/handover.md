@@ -1,12 +1,14 @@
 # Handover: where the 1:1 build stands and what is left
 
-For an agent that has seen none of this. State of December 30, 2026, 8 PM Eastern, on `dox-branch-map-rebuild`. Read [the handoff README](../PHILLY-REBUILD-README.md) first for the goal and the owner's rules, then this file.
+For an agent that has seen none of this. State of December 31, 2026, on `dox-branch-map-rebuild`. Read [the handoff README](../PHILLY-REBUILD-README.md) first for the goal and the owner's rules, then this file.
 
 - Small test tools that are not in the repo: [handover-tools.md](handover-tools.md)
 - Highways and interchanges: [highways-todo.md](highways-todo.md), written separately
 - The PHL airport model belongs to another agent of the owner's. Leave it alone.
 
-**Nothing here has been checked in Safari, which is the owner's default test browser.** Every check below ran in headless Chromium.
+Every check below ran in headless Chromium. The owner dropped the Safari check.
+
+**What the owner wants first (December 31):** roads you can drive on: no steps, holes, barriers across lanes or ground poking through. Lanes only have to be roughly right; do no more work on them. Pillars and other scenery details are for a later update.
 
 Coordinates are x (east), z (south) in meters. Camera links go after `http://127.0.0.1:8172/`: `?cam=x,y,z,yaw,pitch`. Yaw 0 looks north, positive yaw turns west.
 
@@ -28,6 +30,7 @@ Coordinates are x (east), z (south) in meters. Camera links go after `http://127
 | Cheltenham at Rowland, City Ave at I-76, the river under the Walt Whitman | `raw/rebuild/under.py`, `patch.py`, `suburb/river.py`, `Suburbs.meet` |
 | Ben Franklin Bridge from mid-river to Camden: out of the river, on piers, down to the ground at (3750, 350). I-76 across from Manayunk: on its viaduct, up to 15 m higher | `raw/rebuild/resurvey.py` (now reads `map/outer.bin` too), then `raw/rig/camden.cjs` and `raw/rebuild/suburb/camden.py` for `map/highway/2_-1`, `2_0`, `3_0` |
 | Roosevelt Boulevard: Cottman Ave corner (2281, -12139) back at street level, hole in Broad St (1256, -7464) closed, ground under the river bridges (-2530, -6045) at water level | `raw/rebuild/unpit.py`, run after `under.py` and `bridges.py` |
+| Single street bridge ends, Fox St junction, second Cotton St bridge, Roosevelt median barriers at (-559, -7303), ramp over I-76 at (-2600, -2380) | `raw/rebuild/bridgefix.py`, run last (after `under.py`, `bridges.py`, `patch.py`, `unpit.py`); `bridgeends.cjs` walks and ranks every bridge end |
 | No pavement in a river under a highway deck | `wet` in `js/roads.js` |
 | Railway bridges under a road bridge have no tunnel walls in the air: (-2526, -5992), (4472, -2812) | `raw/rebuild/railspan.py`, run after `railpack.py` |
 | Black patches on road joints everywhere: a quad whose first corner collapses takes its direction from the diagonals | `GB.quad` in `js/util.js` |
@@ -38,6 +41,13 @@ Coordinates are x (east), z (south) in meters. Camera links go after `http://127
 | Land raised to a highway's edge, so ramps no longer stop a walker; no barriers across another road | `level`, `clearOf` in `js/highway-phase.js` |
 | 12 of the worst bridge ends | `map/under`, copied with `patch.py` |
 | Fast mode: 0 overlaps, in all four modes | `raw/rebuild/carspace.cjs`, `fast.cjs` |
+| Interchange ramps and side streets: City Ave at I-76, Roosevelt (846, -7568), Woodhaven Road over the creek (16958, -13858) and others | `raw/rebuild/rampends.py`, `.json` |
+| Tunnels under Broad St (-1000, 5800), Passyunk Ave over the 26th St road (-2300, 3395), Penn's Landing, University Ave, Penrose Ave, the toll plaza | `raw/rebuild/rampends_south.py`, `.json` |
+| Lane counts and tapers from the map, joined forks | `raw/rebuild/lanes.py`, `js/highway-phase.js` |
+
+**Fix scripts run in this order**, each after the one before: `under.py`, `bridges.py`, `patch.py` (never a whole new run, see below), `unpit.py`, `resurvey.py` and `camden.py`, `rampends.py`, `rampends_south.py`, `bridgefix.py`, `lanes.py`. When `suburb/highways.py` has run, run `rampends.py` and all after it again. `railspan.py` and `stationfix.py` come after `railpack.py`. Each can run twice without harm.
+
+**Drive test:** `node raw/rig/drive.cjs OUT.json PORT highways PART PARTS` drives over every joint of every highway in up to three lines, `streets` does the same for city streets, `AT="x,z,r"` one area. It lists where a car is stopped (`stuck`), jumps more than 0.25 m (`step`) or leaves the road's height (`off`). December 31: 212,000 drives on the highways, 7 places left, none of which stops a car (Franklin Bridge plaza (1367, -314) and (1350, -312), steps of 0.4 m; (-5463, -5363); (-5208, 765)). At (-1335, -828) the test starts beside the deck: false alarm.
 
 **How to change `map/under`.** Never commit a whole new run. Copy the repository, run `under.py` and `bridges.py` there, then take over single places with `python3 raw/rebuild/patch.py COPY x,z,r ...` and look at each one.
 
@@ -53,18 +63,12 @@ All 1,544 blocks, about 86,000 places: 115 blocked. The four known ones are fixe
 
 - **87 are tree crowns** past the city line, mostly M1 and MED-WTR. `list` in `js/suburb-trees.js` keeps trunks 5 m off but does not limit the crown; `room` in `js/city-trees.js` does. For the trees agent.
 - Embankment ends, city bridge walls and the house by D1/D2 are fixed (`overTrack` in `js/highway-phase.js`, `footprints` in `js/suburb-rail.js`) and scan clear.
-- Small ones left: PAO-LAN (-9288, -5613), a platform end 0.1 m too close. T3 (-7645, 3124), street 0.2 m above the rail, under the floor. TRE-CHE (-3781, -14281), the train stops 1 to 2 m into its bumper.
+- Small ones left: PAO-LAN (-9288, -5613), a platform end 0.1 m too close. TRE-CHE (-3781, -14281) is a false alarm: the scan looks past the last stop.
 - Airport line (-7200, 8510): the terminal's far model has no opening. For the airport agent.
 
 ### 3. Bridge ends that still look wrong
 
-Known bad ones:
-
-- (2281, -12136): 1 m step; a rebuild opens a hole there, so it was left out
-- (-4643, -11436): 0.6 m step
-- (-1236, -7798): coping of the railway cut stands across the junction
-- near (6774, -8843)
-- a small wing wall at JFK Blvd over 21st St, `?cam=-940.23,22.99,-294.31,2.361,-0.473`
+The known bad ones are fixed. `bridges.py --ends ENDS.json`, then `node raw/rebuild/bridgeends.cjs ENDS.json OUT.json PORT all` (about 18 min) walks all 704 and ranks them. Most of the 162 without an approach are fine as they are.
 
 Ground comes from `approach.py` (the `lift` heights in `map/under/`), the decks from `bridges.py`. Fix the rule, not one bridge.
 
@@ -77,9 +81,14 @@ Ground comes from `approach.py` (the `lift` heights in `map/under/`), the decks 
 
 ### 5. Roads
 
-- A walker gets stuck on a ramp at (-1607, -6601). It was already stuck there before the merge.
-- The older list in the handoff README still stands: Roosevelt Blvd (-559, -7303), I-76 at (-6797, -9207) and (-5215, -7893), bridges at (2279, -12139), Wissahickon trails at (-4628, -11295) and (-4097, -10403).
-- Steep banks at the city line: airport ramps near (-7515, 8480) and (-8278, 8440). The Knights Road bridge was added by hand and has no railings or center line.
+- Ground through I-76: (-4655, -7415), (-4625, -7380). A sliver at (-5470, -8060).
+- No barrier for a few metres near (-5220, -7903).
+- Deck (-3497, 7231) to (-3469, 7206) about 3.5 m below the survey.
+- Torn pavement at the Woodhaven Road creek, (16975, -13853).
+- Bridge ends where a walker is partly stopped: (-1908, -3160), (-6514, 1368), (-6238, 2056), (15480, -11256).
+- Jagged tunnel roofs at Broad St (-1000, 5800). Looks only.
+- There may be more false pits under highways: pieces tagged `road` with the ground over 1 m below.
+- Steep banks at the city line: airport ramps near (-7515, 8480) and (-8278, 8440).
 - Buses stay on hold until the roads have no clipping.
 
 ### 6. Trains
@@ -90,7 +99,6 @@ Ground comes from `approach.py` (the `lift` heights in `map/under/`), the decks 
 
 1. **The citywide clearance scan** (`raw/rig/railclip.cjs`). The last full pass predates the current `map/rails.bin`, and 11 of its 12 parts finished. Run it in 12 parts, two or three at a time. One full pass took over an hour. See the memory trap below.
 2. **`under.cjs` and `ramps.cjs`** have not been run since the train clearing, Arch St and 30th St changes.
-3. **Safari**, for everything.
 
 Last results: `train-gap.cjs` 0 overlaps; `metro.cjs` and `corridor.cjs` pass; `rails.cjs` passes at North Broad, Wayne Junction, Carpenter, Torresdale, 15th St, Wyndmoor and Wissahickon; walks through Arch St and the 30th St corner pass. `rails.cjs` gives a known false alarm at Chestnut Hill East, and 11 of 2,182 train doors have no floor.
 

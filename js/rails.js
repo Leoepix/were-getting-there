@@ -113,10 +113,14 @@ const Rails=(()=>{
     b.strip(at(q,0,0,.05),at(q,0,e*r,.05),at(q,1,e*r,.05),at(q,1,0,.05),q.s,q.s+q.l,1,1,1);
     if(v>0){
      const n=Math.max(1,Math.ceil(q.l/4)),y=[];
-     for(let i=0;i<=n;i++){const p=at(q,i/n,e*(r+.3),0),h=Rebuild.surface(p[0],p[2]);y.push(Cuts.front(p[0],p[2])?.05:Math.max(.05,(h??p[1])-p[1]+.03))}
+     for(let i=0;i<=n;i++){const p=at(q,i/n,e*(r+.3),0),h=Rebuild.surface(p[0],p[2]);let v=Cuts.front(p[0],p[2])?.05:Math.max(.05,(h??p[1])-p[1]+.03);
+      // Under a street bridge the wall stops below the deck, or its coping lies across the road.
+      const deck=v>1&&HighwayPhase.planned(p[0],p[2],h,1.2);if(deck)v=Math.max(.05,Math.min(v,deck-p[1]-1));y.push(v)}
      const tall=Math.max(...y)>.8;
+     // Under a street bridge the wall stops below the deck, not on the road.
+     const deck=v=>{const p=at(q,v,e*(r+.2),0),h=Rebuild.surface(p[0],p[2]),d=h===null||h===undefined?null:HighwayPhase.planned(p[0],p[2],h,1.4);return d===null||d===undefined?99:d-p[1]-.7},roof=y.map((_,i)=>deck(i/n));
      for(let i=0;i<n;i++){
-      const f=i/n,f1=(i+1)/n,h=y.slice(i,i+2).map(v=>Math.min(v,9)+(tall?.35:0));
+      const f=i/n,f1=(i+1)/n,lid=tall?Math.min(roof[i],roof[i+1],deck((i+.5)/n)):99,h=y.slice(i,i+2).map(v=>Math.max(.05,Math.min(Math.min(v,9)+(tall?.35:0),lid)));
       const c=tall?'#a49f93':'#7b746a',m=tall&&at(q,(f+f1)/2,e*r,3);
       // Where two lines join, one's wall would stand in the other's trains.
       if(m&&below(m[0],m[1],m[2],1.66,0))continue;
@@ -375,7 +379,8 @@ const Rails=(()=>{
  /** Height the car stands on: ballast level, or as if there were ballast under a street rail. */
  // No answer until the street here and the decks beside it are drawn. Trains keep
  // the first one they get, and one read too early left cars metres under a bridge.
- const drawn=(x,z)=>!Survey.at(x,z)?Outer.height(x,z)!==null:[-16,16].every(a=>[-16,16].every(b=>!Survey.at(x+a,z+b)||Rebuild.tiles.has(key(x+a,z+b))));
+ const coming=(x,z)=>{const p=Math.floor(x/1024)+'_'+Math.floor(z/1024);return Geography.available.has(p)&&!Geography.resident.has(p)}; // the city's own page is not here yet
+ const drawn=(x,z)=>!Survey.at(x,z)?!coming(x,z)&&Outer.height(x,z)!==null:[-16,16].every(a=>[-16,16].every(b=>!Survey.at(x+a,z+b)||Rebuild.tiles.has(key(x+a,z+b))));
  const flush=(x,z,y)=>{const q=seek(x,z,y);if(!q||q.kind!==STREET)return y;return drawn(x,z)?deckAt(x,z,y)+.056-.17:undefined};
  function init(){root=new T.Group();root.name='Railway tunnels';W.scene.add(root);materials()}
  return {load,init,lid,seek,below,grade,kindAt,flush,build,clip,footprints,floor,stream,inside,holes,quadHole,EDGE,CEIL,get data(){return D},get root(){return root},get lit(){return lit},get beds(){return [bed,tubeBed]},open,tubes}

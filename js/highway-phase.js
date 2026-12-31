@@ -7,8 +7,9 @@ const HighwayPhase=(()=>{
  const run=p=>Math.hypot(p[1][0]-p[0][0],p[1][2]-p[0][2]);
 
  // All paint uses the unbroken distance along a source path, in metres.
- function markings(w,s,len,mode,stripe){
-  const lanes=Math.max(1,Math.round((w-1.1)/3.45)),edge=w/2-.42;
+ const lanesOf=w=>Math.max(1,Math.round((w-1.1)/3.45));
+ function markings(w,s,len,mode,stripe,lanes=lanesOf(w)){
+  const edge=w/2-.42;
   stripe(-edge,.15,major(mode)?yellow:white,0,1);
   stripe(edge,.15,white,0,1);
   for(let i=1;i<lanes;i++){
@@ -196,6 +197,81 @@ const HighwayPhase=(()=>{
   }
   return true
  }
+ const meets=(p,q)=>p[0]===q[0]&&p[2]===q[2]&&p[1]===q[1];
+ // Half of a divided road: another big road runs the other way beside it.
+ function divided(seg,nearby){
+  if(seg[5]!=='trunk'&&seg[5]!=='primary')return major(seg[5]);
+  // Kept for one tile: the roads around a piece further out are not all known.
+  const known=nearby.half??=new Map(),big=nearby.big??=nearby.filter(o=>o[5]==='trunk'||o[5]==='primary'||o[5]==='motorway');
+  if(known.has(seg))return known.get(seg);
+  const [a,b]=seg,L=run(seg)||1,ux=(b[0]-a[0])/L,uz=(b[2]-a[2])/L,reach=seg[5]==='trunk'?45:22;
+  const half=big.some(o=>{
+   const x=(o[0][0]+o[1][0]-a[0]-b[0])/2,z=(o[0][2]+o[1][2]-a[2]-b[2])/2;
+   if(Math.abs(x)>47||Math.abs(z)>47||Math.abs(x*ux+z*uz)>9||x*x+z*z>reach*reach)return false;
+   return (o[1][0]-o[0][0])*ux+(o[1][2]-o[0][2])*uz<-.8*run(o)
+  });
+  known.set(seg,half);return half
+ }
+ // lay.py widens the deck over 45 m where a road gains a lane, half on either
+ // side, so the lanes would jump sideways there. The lanes that go on keep to
+ // the edge away from the new one: how far each ribbon's lanes move at its ends.
+ const TAPER=45;
+ // A road of three lanes that forks into two and one: each keeps its own.
+ function fork(joint,fade,nearby){
+  const one=joint.find(([,e])=>joint.filter(q=>q[1]===e).length===1);
+  if(!one||joint.some(([q])=>!q[8]||q.cityId||!divided(q,nearby)))return;
+  const p=one[0][one[1]],[l0,l1,r0,r1]=one[0][8][one[1]],W=Math.hypot(r0-l0,r1-l1),u=(r0-l0)/W,v=(r1-l1)/W;
+  const at=([q,e])=>{
+   const E=q[8][e],n=lanesOf(q[2]),half=q[2]/2-.42,mid=(E[4]-p[0])*u+(E[5]-p[2])*v;
+   return {q,e,n,half,mid,left:(E[0]-p[0])*u+(E[1]-p[2])*v}
+  };
+  const S=at(one),[A,B]=joint.filter(q=>q!==one).map(at).sort((a,b)=>a.mid-b.mid);
+  if(S.n!==A.n+B.n)return;
+  const a=S.mid-S.half-A.mid+A.half,b=S.mid+S.half-B.mid-B.half;
+  if(Math.abs(a)>1.5||Math.abs(b)>1.5)return;
+  fade(A.q,A.e,a);fade(B.q,B.e,b);
+  fade(B.q,B.e,S.mid-S.half+2*S.half*A.n/S.n-B.left,2)
+ }
+ function tapers(nodes,nearby,X,Z){
+  const moves=new Map(),ease=t=>t>=1?0:1-t*t*(3-2*t);
+  const walk=(seg,near,limit)=>{
+   const out=[];let s=0;
+   for(let e=near;seg&&s<limit;){
+    const L=run(seg);out.push([seg,e,s,s+L]);s+=L;
+    const j=nodes.get(seg[1-e].join()),q=j?.length===2&&j.find(([o])=>o!==seg);
+    out.end=[seg,1-e,j];if(!q)break;[seg,e]=q
+   }
+   return out
+  };
+  // Lets a move at one end of a road fade away along it. Slot 2: its left edge.
+  const fade=(seg,e,move,slot=0)=>{
+   const path=walk(seg,e,TAPER),T=Math.min(TAPER,path.at(-1)[3])||1;
+   for(const [o,near,s,S] of path){
+    if(!moves.has(o))moves.set(o,[0,0,0,0]);
+    const m=moves.get(o);m[slot+near]+=move*ease(s/T);m[slot+1-near]+=move*ease(S/T)
+   }
+  };
+  for(const joint of nodes.values()){
+   const [[p,n]]=joint;if(joint.length<2||Math.abs(p[n][0]-X)>115||Math.abs(p[n][2]-Z)>115)continue;
+   if(joint.length===3)fork(joint,fade,nearby);
+   if(joint.length!==2)continue;
+   let [[a,i],[b,j]]=joint;
+   if(i===j||!a[8]||!b[8]||a.cityId||b.cityId||lanesOf(a[2])===lanesOf(b[2]))continue;
+   if(!divided(a,nearby)||!divided(b,nearby))continue;
+   if(!i)[a,b]=[b,a];
+   // The lane comes on the right, unless it leads to a ramp on the left.
+   const wide=b[2]>a[2]?walk(b,0,75):walk(a,1,75),[last,end,arms]=wide.end;let side=1;
+   if(arms?.length===3){
+    const p=last[end],q=last[1-end],to=arms.filter(([o])=>o!==last).sort((o,u)=>o[0][2]-u[0][2]).map(([o,e])=>[o[1-e][0]-p[0],o[1-e][2]-p[2]]);
+    const [[x,z],[X,Z]]=to,dx=p[0]-q[0],dz=p[2]-q[2];
+    // Its turn from the wider arm, seen the way the traffic goes.
+    if(x*dx+z*dz>0&&X*dx+Z*dz>0&&(X*z-Z*x)*(end?1:-1)<0)side=-1
+   }
+   const d=side*(b[2]-a[2])/4;
+   fade(a,1,-d);fade(b,0,d)
+  }
+  return moves
+ }
  // At a fork, the line merge in the source can make two outbound roads
  // look like a U-turn. Keep both deck branches. Leave out any parapet that
  // would lie inside another lane at the same level.
@@ -203,7 +279,8 @@ const HighwayPhase=(()=>{
   for(const f of [.05,.5,.95]){
    const [x,y,z]=pt(f,offset,0);
    for(const other of nearby){
-    if(other===seg)continue;
+    // In a bend the inner edge lies over the piece before or after: its own road.
+    if(other===seg||meets(other[0],seg[1])||meets(other[1],seg[0]))continue;
     const [a,b,w]=body(other),r=w*.5-.18;
     if(Math.abs(a[0]-x)>r+6.1||Math.abs(a[2]-z)>r+6.1)continue;
     const dx=b[0]-a[0],dz=b[2]-a[2],L2=dx*dx+dz*dz||1;
@@ -216,12 +293,14 @@ const HighwayPhase=(()=>{
  }
  // Traffic can move between two ribbons that run the same way side by side,
  // so nothing stands between them. Opposing roads keep their barrier.
+ // The next or last piece of the same road is not beside this one, though in a
+ // bend its edge comes just as near: barriers had gaps there.
  function beside(seg,pt,offset,nearby){
   const [P,Q]=[pt(0,0,0),pt(1,0,0)],ux=Q[0]-P[0],uz=Q[2]-P[2];
   for(const f of [.05,.5,.95]){
    const [x,y,z]=pt(f,offset,0);
    for(const other of nearby){
-    if(other===seg)continue;
+    if(other===seg||meets(other[0],seg[1])||meets(other[1],seg[0]))continue;
     const [a,b,w]=body(other),reach=w*.5+.7;
     if(Math.abs(a[0]-x)>reach+6.1||Math.abs(a[2]-z)>reach+6.1)continue;
     const dx=b[0]-a[0],dz=b[2]-a[2],L2=dx*dx+dz*dz||1,k=((x-a[0])*dx+(z-a[2])*dz)/L2;
@@ -348,7 +427,8 @@ const HighwayPhase=(()=>{
   }
  }
  function build(t,D){
-  const local=(i,j,source=tile(i,j)?.transit?.way||Outer.ways(i,j))=>typeof Interchange==='undefined'?source:Interchange.ways(i,j,source);
+  // Past the city line a tile can hold ribbons of both: its own and map/outer's.
+  const local=(i,j,source=(tile(i,j)?.transit?.way||[]).concat(Outer.ways(i,j)))=>typeof Interchange==='undefined'?source:Interchange.ways(i,j,source);
   const ways=local(t.i,t.j,D.transit?.way||[]);
   const slabs=(D.ride||[]).filter(r=>r.length>14&&Math.floor((r[0]+r[3])/256)===t.i&&Math.floor((r[1]+r[4])/256)===t.j);
   if(!ways?.length&&!D.transit?.mouth&&!D.bore&&!slabs.length)return;
@@ -362,6 +442,7 @@ const HighwayPhase=(()=>{
     nodes.get(id).push([piece,n])
    }
   }
+  const moves=tapers(nodes,nearby,t.i*128+64,t.j*128+64);
   for(const seg of ways){
    const [,,own,bridge,s,mode]=seg,[a,b,w]=body(seg),len=Math.hypot(b[0]-a[0],b[2]-a[2]);
    if(!bridge||len<.03)continue;
@@ -391,9 +472,16 @@ const HighwayPhase=(()=>{
    }
    // Lanes keep their width where the deck widens for a ramp beside them.
    const wn=edges?(seg.cityId?Math.min(own,11.45):own):w;
+   // A record with a lane count of its own (seg[9]) may be narrower
+   // than its lanes: they share what there is.
+   const count=!seg.past&&seg[9]>1?seg[9]:lanesOf(wn),shift=moves.get(seg)||[0,0,0,0];
    const lane=(f,o)=>{
-    const [E,F]=edges,at=e=>{const l=Math.hypot(e[2]-e[0],e[3]-e[1]);return [e[4]+(e[2]-e[0])/l*o,e[5]+(e[3]-e[1])/l*o]};
-    const p=at(E),q=at(F);return [lerp(p[0],q[0],f),lerp(a[1],b[1],f)+.099,lerp(p[1],q[1],f)]
+    const at=(e,m)=>{
+     const l=Math.hypot(e[2]-e[0],e[3]-e[1]),u=(e[2]-e[0])/l,v=(e[3]-e[1])/l;
+     const at=o*(seg[9]>1?Math.min(1,(l-.84)/(wn-.84)):1)+m;
+     return [e[4]+u*at,e[5]+v*at]
+    };
+    const p=at(edges[0],shift[0]),q=at(edges[1],shift[1]);return [lerp(p[0],q[0],f),lerp(a[1],b[1],f)+.099,lerp(p[1],q[1],f)]
    };
    // A street bridge has its street's own paint (RoadSurface lifts it) and sidewalks.
    const walks=seg.wide;
@@ -405,18 +493,30 @@ const HighwayPhase=(()=>{
     if(walks.bare===2)for(const u of [-.16,.16])strip(m+u-.06,m+u+.06,.099,yellow);
     else for(let j=Math.floor(s/12.2)*12.2;j<s+len;j+=12.2)if(j+3.05>s)strip(m-.06,m+.06,.099,white,Math.max(0,(j-s)/len),Math.min(1,(j+3.05-s)/len))
    }
-   if(seg[9]!==0&&!walks)markings(wn,s,len,seg[9]===2?'motorway':mode,(o,width,color,l,r,inner)=>{
-    if(!inner&&edges)o=Math.sign(o)*(edge-.42);
+   const clearance=Math.min(a[1]-Rebuild.surface(a[0],a[2]),b[1]-Rebuild.surface(b[0],b[2]));
+   // A concrete divider on the left of every highway, on the ground too. A
+   // road with junctions gets one only where the other direction is right there.
+   // Past the city line raw/rebuild/suburb/highways.py says where one stands.
+   // None on a piece without lane lines: a toll plaza.
+   const median=seg.past?seg.median:seg[9]!==0&&(mode==='motorway'||mode==='trunk'&&clearance>1&&opposed(seg,pt,-edge,nearby))&&!beside(seg,pt,-edge,nearby);
+   // A new lane gets its line once it is wide enough to drive in.
+   const opens=(f,o)=>{const [x,,z]=lane(f,o),[X,,Z]=pt(f,-edge,0),[u,,v]=pt(f,edge,0),l=Math.hypot(u-X,v-Z),at=((x-X)*(u-X)+(z-Z)*(v-Z))/l;return at>2.6&&at<l-2.6};
+   if(seg[9]!==0&&!walks)markings(wn,s,len,(seg.past?seg[9]===2:divided(seg,nearby))?'motorway':mode,(o,width,color,l,r,inner)=>{
+    if(!inner&&edges)o=Math.sign(o)*(edge-(o<0&&median?.72:.42));
+    if(inner&&(shift[0]||shift[1])&&!opens((l+r)/2,o))return;
     if((seg.cityId||edges)&&!inner&&crossesLane(seg,pt,o,nearby))return;
     if(edges&&!inner&&beside(seg,pt,Math.sign(o)*edge,nearby)){
      // Lanes that run on side by side are divided by a dashed line.
      if(o<0)for(let j=Math.floor(s/12.2)*12.2;j<s+len;j+=12.2)if(j+3.05>s)
-      strip(-edge-.075,-edge+.075,.103,white,Math.max(0,(j-s)/len),Math.min(1,(j+3.05-s)/len));
+{
+      const l=Math.max(0,(j-s)/len),r=Math.min(1,(j+3.05-s)/len),at=(f,o)=>pt(f,lerp(shift[2],shift[3],f)-edge+o,.103);
+      g.quad(at(l,-.075),at(l,.075),at(r,.075),at(r,-.075),white)
+     }
      return
     }
     if(inner&&edges)g.quad(lane(l,o-width/2),lane(l,o+width/2),lane(r,o+width/2),lane(r,o-width/2),color);
     else strip(o-width/2,o+width/2,.099,color,l,r)
-   });
+   },count);
    // A fill is a road on an embankment (raw/rebuild/grade.py). Its walls
    // reach the ground, so no gap shows where the terrain falls away.
    const fill=filled(seg);
@@ -433,11 +533,6 @@ const HighwayPhase=(()=>{
     const l=foot(-edge),r=foot(edge);
     if(p[1]-Math.min(l[1],r[1])>.6){const u=pt(f,-edge,.075),v=pt(f,edge,.075);if(f)g.quad(l,r,v,u,'#aeaba2');else g.quad(r,l,u,v,'#aeaba2')}
    }
-   const clearance=Math.min(a[1]-Rebuild.surface(a[0],a[2]),b[1]-Rebuild.surface(b[0],b[2]));
-   // A concrete divider on the left of every highway, on the ground too. A
-   // road with junctions gets one only where the other direction is right there.
-   // Past the city line raw/rebuild/suburb/highways.py says where one stands.
-   const median=seg.past?seg.median:(mode==='motorway'||mode==='trunk'&&clearance>1&&opposed(seg,pt,-edge,nearby))&&!beside(seg,pt,-edge,nearby);
    if(median)for(const [f,F] of clearOf(seg,pt,-edge+.23,nearby)){
     const l=-edge-.04,r=-edge+.5,m=(l+r)/2,h=.075,H=.9;
     const side=(o,O,u,U)=>g.quad(pt(f,o,u),pt(f,O,U),pt(F,O,U),pt(F,o,u),'#b9b6aa');
@@ -480,13 +575,14 @@ const HighwayPhase=(()=>{
   }
   // Portals where a highway goes under a covered stretch: a concrete head
   // from the opening back to the land above, and the dark behind it.
-  for(const [x,y,z,ux,uz,w,rise] of D.transit?.mouth||[]){
-   const ry=Math.atan2(-uz,ux),top=Math.max(rise+.15,6),clear=Math.min(top-.8,5.4),half=w/2+.6;
+  // A ramp's own small tunnel gives its length (deep) and height (raw/rebuild/rampends_south.py).
+  for(const [x,y,z,ux,uz,w,rise,deep=16,room] of D.transit?.mouth||[]){
+   const ry=Math.atan2(-uz,ux),top=room?rise:Math.max(rise+.15,6),clear=room||Math.min(top-.8,5.4),half=w/2+.6,side=Math.min(10,deep);
    const at=(d,o)=>[x+ux*d-uz*o,z+uz*d+ux*o];
-   for(const o of [-half-.5,half+.5]){const p=at(5,o);g.bx(p[0],y-.5,p[1],10,top+.5,1,'#a5a299',{ry})}
-   const h=at(8,0);g.bx(h[0],y+clear,h[1],16,top-clear,half*2,'#aaa99f',{ry});
+   for(const o of [-half-.5,half+.5]){const p=at(side/2,o);g.bx(p[0],y-.5,p[1],side,top+.5,1,'#a5a299',{ry})}
+   const h=at(deep/2,0);g.bx(h[0],y+clear,h[1],deep,top-clear,half*2,'#aaa99f',{ry});
    // The road inside is bored() below. Walls of the head, for whoever walks.
-   for(const o of [-half-.5,half+.5]){const p=at(5,o),c=addCol(p[0],p[1],5,.5,ry,'parapet');c.y0=y-1;c.y1=y+top;t.colO.push(c)}
+   for(const o of [-half-.5,half+.5]){const p=at(side/2,o),c=addCol(p[0],p[1],side/2,.5,ry,'parapet');c.y0=y-1;c.y1=y+top;t.colO.push(c)}
   }
   for(const r of slabs)approachSlab(t,g,r);
   if(D.bore)bored(t,g,D.bore);
@@ -542,35 +638,60 @@ const HighwayPhase=(()=>{
  // The inside of a covered highway: road, walls, ceiling and lamps.
  const CLEAR=5.4;
  function bored(t,g,pieces){
-  for(const [a,b,w,s,mode] of pieces){
+  for(const [a,b,w,s,mode,room=CLEAR] of pieces){
    const H=w/2+.6,len=Math.hypot(b[0]-a[0],b[2]-a[2]);
    const pt=(f,o,h)=>[lerp(a[0]+a[3]*o,b[0]+b[3]*o,f),lerp(a[1],b[1],f)+h,lerp(a[2]+a[4]*o,b[2]+b[4]*o,f)];
    const strip=(u,v,h,col,l=0,r=1)=>g.quad(pt(l,u,h),pt(l,v,h),pt(r,v,h),pt(r,u,h),col);
    const deck=[pt(0,-H,.075),pt(0,H,.075),pt(1,H,.075),pt(1,-H,.075)];
    g.quad(...deck,asphalt);register(t,deck);
    markings(w,s,len,mode,(o,width,color,l,r)=>strip(o-width/2,o+width/2,.099,color,l,r));
-   strip(H,-H,CLEAR,'#8f8c84');
+   strip(H,-H,room,'#8f8c84');
    // Seen from above only where the land over the tunnel is thin.
-   strip(-H-.6,H+.6,CLEAR+.5,'#a5a299');
+   strip(-H-.6,H+.6,room+.5,'#a5a299');
    for(const q of [-1,1]){
-    const o=q*H,e=[pt(0,o,-.2),pt(0,o,CLEAR),pt(1,o,CLEAR),pt(1,o,-.2)];
+    const o=q*H,e=[pt(0,o,-.2),pt(0,o,room),pt(1,o,room),pt(1,o,-.2)];
     g.quad(...(q>0?e:e.slice().reverse()),'#c3bfb3');
     const k=[pt(0,o-q*.03,.1),pt(0,o-q*.03,1.1),pt(1,o-q*.03,1.1),pt(1,o-q*.03,.1)];
     g.quad(...(q>0?k:k.slice().reverse()),'#8b8880');
-    if(Math.floor(s/12)!==Math.floor((s+len)/12)){const x=q*w*.27;g.quad(pt(.2,x+.3,CLEAR-.03),pt(.2,x-.3,CLEAR-.03),pt(.8,x-.3,CLEAR-.03),pt(.8,x+.3,CLEAR-.03),'#fff1cf',1.8)}
+    if(Math.floor(s/12)!==Math.floor((s+len)/12)){const x=q*w*.27;g.quad(pt(.2,x+.3,room-.03),pt(.2,x-.3,room-.03),pt(.8,x-.3,room-.03),pt(.8,x+.3,room-.03),'#fff1cf',1.8)}
     const p=pt(0,o+q*.15,0),r=pt(1,o+q*.15,0),c=addCol((p[0]+r[0])/2,(p[2]+r[2])/2,len/2,.15,Math.atan2(p[2]-r[2],r[0]-p[0]),'parapet');
-    c.y0=Math.min(a[1],b[1])-1;c.y1=Math.max(a[1],b[1])+CLEAR;t.colO.push(c)
+    c.y0=Math.min(a[1],b[1])-1;c.y1=Math.max(a[1],b[1])+room;t.colO.push(c)
    }
   }
  }
  // The land has one height per point, so its face stands across each mouth.
  function open(t){
   const holes=[];
-  for(let i=t.i-1;i<=t.i+1;i++)for(let j=t.j-1;j<=t.j+1;j++)for(const [a,b,w] of Survey.data.tiles[tkey(i,j)]?.bore||[]){
+  for(let i=t.i-1;i<=t.i+1;i++)for(let j=t.j-1;j<=t.j+1;j++)for(const [a,b,w,,,room=CLEAR] of Survey.data.tiles[tkey(i,j)]?.bore||[]){
    const H=w/2+.65,e=.02,p=(q,o,u)=>[q[0]+q[3]*o+(b[0]-a[0])*u,q[2]+q[4]*o+(b[2]-a[2])*u];
-   holes.push(Object.assign(Rails.quadHole([p(a,-H,-e),p(b,-H,e),p(b,H,e),p(a,H,-e)],Math.min(a[1],b[1])+.1,Math.max(a[1],b[1])+CLEAR),{all:true}))
+   holes.push(Object.assign(Rails.quadHole([p(a,-H,-e),p(b,-H,e),p(b,H,e),p(a,H,-e)],Math.min(a[1],b[1])+.1,Math.max(a[1],b[1])+room),{all:true}))
   }
   t.group.traverse(m=>{if(m.isMesh&&/^(Street|Street surface|Curbs)/.test(m.name)){m.updateWorldMatrix(true,false);Metro.punch(m,holes)}})
+ }
+ // Buildings of the City's file that a highway runs through: a toll plaza is a
+ // roof over the lanes. Walt Whitman Bridge, 14 lanes (OpenStreetMap 1044593728).
+ // Booths, columns and lane spacing are a guess.
+ const PLAZAS=new Set([191]);
+ function plaza(t,fid,ring,h){
+  if(!PLAZAS.has(fid))return false;
+  let e=[0,0,0];ring.forEach(([a,b],i)=>{const [c,d]=ring[(i+1)%ring.length],l=Math.hypot(c-a,d-b);if(l>e[2])e=[Math.atan2(d-b,c-a),i,l]});
+  const [q,,L]=e,ux=Math.cos(q),uz=Math.sin(q),along=ring.map(p=>p[0]*ux+p[1]*uz),across=ring.map(p=>p[1]*ux-p[0]*uz);
+  const s0=Math.min(...along),o0=Math.min(...across),W=Math.max(...across)-o0,ry=Math.atan2(-uz,ux),g=new GB();
+  const at=(s,o)=>[(s0+s)*ux-(o0+o)*uz,(s0+s)*uz+(o0+o)*ux],n=Math.round(L/5.2),mid=at(L/2,W/2);
+  const roof=Rebuild.surface(...mid)+h;
+  g.box(mid[0],roof-.45,mid[1],L,.9,W,'#d9d6cb',{ry});g.box(mid[0],roof-.98,mid[1],L-1.2,.16,W-1.2,'#8f8c84',{ry});
+  for(let i=0;i<=n;i++){
+   const s=clamp(i*L/n,.8,L-.8),[x,z]=at(s,W/2),y=Rebuild.surface(x,z)+.05;
+   g.bx(x,y-.3,z,1.5,.5,W+6,'#b9b6aa',{ry});
+   for(const o of [1.2,W-1.2]){const p=at(s,o);g.bx(p[0],y,p[1],.45,roof-1-y,.45,'#a5a299',{ry})}
+   if(i%n){
+    g.bx(x,y+.2,z,1.25,1.05,3,'#3f6f86',{ry});g.bx(x,y+1.25,z,1.2,1,2.9,'#2a3a44',{ry});g.bx(x,y+2.25,z,1.35,.25,3.2,'#d9d6cb',{ry});
+    // One lamp over every lane.
+    const p=at(s+L/n/2,W/2);if(i<n)g.box(p[0],roof-1.1,p[1],.5,.08,3,'#fff1cf',{ry,glow:1.4})
+   }
+   const c=addCol(x,z,.75,W/2,ry,'parapet');c.y0=y-1;c.y1=roof;t.colO.push(c)
+  }
+  const m=g.mesh();m.name='Toll plaza';t.group.add(m);return true
  }
  // Is a highway ribbon within r of this point of tile t?
  function near(t,x,z,r){
@@ -581,5 +702,5 @@ const HighwayPhase=(()=>{
   }
   return false
  }
- return {build,level,drop,floor,planned,paint,near,tooClose,register}
+ return {build,level,drop,floor,planned,paint,near,tooClose,register,plaza}
 })();

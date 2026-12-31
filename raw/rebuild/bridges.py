@@ -14,8 +14,10 @@ those stop at its ends, just before and after it, and adds to map/under/:
        approach.py.
 
 Run after under.py:  python3 raw/rebuild/bridges.py
+With --ends OUT.json it only lists the ends, and why approach.py left some
+alone; raw/rebuild/bridgeends.cjs measures them in the game.
 """
-import json,math,zlib
+import json,math,sys,zlib
 from collections import defaultdict
 from pathlib import Path
 from approach import Ends
@@ -114,10 +116,11 @@ def main():
  mt=sh.STRtree(sh.points(M[use]));rows=defaultdict(list);wide=0;size={}
  for i in use:
   a,b=lo[i],hi[i];sl=sr=2.4;pl=pr=1;y0=(S[i][0][1]+S[i][1][1])/2
-  # The nearest pieces first: twin decks may end some metres apart.
+  # The nearest pieces first: twin decks may end some metres apart, or join
+  # there in one node, which puts both in the same chain.
   for q in sorted(mt.query(sh.Point(M[i]).buffer(26),predicate='intersects'),key=lambda q:abs((M[use[q]]-M[i])@D[i])):
    j=use[q];v=M[j]-M[i];along=abs(v@D[i]);o=v@N[i]
-   if j==i or group[j]==group[i] or along>9 or abs(D[i]@D[j])<.97 or abs((S[j][0][1]+S[j][1][1])/2-y0)>1.2 or abs(o)<2:continue
+   if j==i or along>9 or abs(D[i]@D[j])<.97 or abs((S[j][0][1]+S[j][1][1])/2-y0)>1.2 or abs(o)<2:continue
    same=D[i]@D[j]>0
    if o<0:
     if pl==0:continue
@@ -154,6 +157,7 @@ def main():
    n+=1;E.end(p,D[i]*sg,h,g*sg,*((a,b,sl,sr) if sg>0 else (b,a,sr,sl)),st.geometries[street[i][1]])
  for r in E.slabs:put(r)
  print('ends',n,'with an approach',len(E.slabs),'left alone',dict(E.skip))
+ if '--ends' in sys.argv:json.dump(E.all,open(sys.argv[sys.argv.index('--ends')+1],'w'));return
  for n,pages in under.items():
   for t in pages.values():
    for k in('ride','lift','flat'):t.pop(k,None)
