@@ -20,7 +20,7 @@ Nothing new starts during a fight, a mission, a disaster or a police chase. Play
 
 ## Different from the original
 
-- Pictures are taken with E near the scene and pay at once. There is no phone camera or tip line on this map yet.
+- Pictures are taken with E near the scene or with the phone's camera, and pay when you send them on the phone's tip line.
 - Standing with somebody who is harassed is one press of E. How it ends depends on chance, on a passer-by and on how often you have done it.
 - The corner crowd wants 4 seconds of drift, donut or burnout. There are no wheelies here yet.
 - You can't go inside a house party or a rave. Interiors are a task of their own.

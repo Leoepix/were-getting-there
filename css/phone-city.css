@@ -1,0 +1,38 @@
+/* phone-city.css: the phone on the 1:1 map (js/phone-city.js). The apps themselves keep their own style sheets. */
+#phone{display:contents}
+#phone:not([open]){display:none}
+#phone #card{z-index:1000;background:#0c0e1159}
+#phone~#say,#phone~.toast{z-index:1001}
+.sheet:has(#handset){background:#162841;border-radius:34px}
+#handset svg{box-sizing:border-box;aspect-ratio:1}
+#handset h2,#handset h3{color:#fff}
+#handset.campus h3{color:#73102a}
+/* pages with a list */
+#handset.list{text-align:left}
+#handset.list p{margin:10px 0;font-size:15px;line-height:1.4;color:#d6deef}
+#handset.list .lead{font-size:16px;color:#fff}
+#handset.list .row1{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff1c}
+#handset.list .row1>span{flex:1;min-width:0}
+#handset.list .row1 b,#handset.list .row1 small{display:block;overflow-wrap:anywhere}
+#handset.list .row1 b{font-size:16px;line-height:1.2;color:#fff}
+#handset.list small{font:500 13px/1.35 var(--b);color:#b8c4de}
+#handset.list .row1 em{font:700 17px var(--d);color:#94ffcc}
+#handset.list .row1 button{flex:none;min-height:36px;padding:7px 13px;border-radius:18px;background:#ffffff1c;font:600 14px/1.2 var(--b)}
+#handset.list .row1 button[aria-pressed=true]{background:#94ffcc;color:#10291f}
+#handset.list .row1 button:disabled{opacity:.45}
+#handset.list .done{opacity:.55}
+#handset.list .now b{color:#ffb45e}
+#handset.list .send{display:block;width:100%;margin:14px 0;background:#94ffcc;color:#10291f;text-align:center}#handset.list .send:disabled{background:#ffffff1c;color:#b8c4de}
+#handset .album{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#handset .album figure{margin:0}
+#handset .album img,#handset .album figure>div{display:grid;place-items:center;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:#ffffff12;color:#ffffff50;font:700 26px var(--d)}
+#handset .album b{display:block;margin-top:5px;font-size:14px;line-height:1.2}
+#handset .bar{display:grid;grid-template-columns:1fr auto;gap:5px;margin:13px 0}
+#handset .bar em{font-style:normal;color:#b8c4de}
+#handset .bar i{grid-column:1/-1;height:7px;border-radius:4px;background:#ffffff1c;overflow:hidden}
+#handset .bar u{display:block;height:100%;background:#94ffcc}
+/* the camera */
+body.camera :is(#guns,#keys,#look,#hero-health,#where,#ride,#mini-city){display:none!important}
+#vf button{display:none;position:absolute;left:50%;bottom:34px;width:62px;height:62px;margin-left:-31px;padding:0;border:5px solid #ffffffb0;border-radius:50%;background:#fff;pointer-events:auto}
+.touch #vf button{display:block}
+#pm-volume{min-width:0}.pm-player label:has(#pm-volume),label:has(#pm-volume){white-space:nowrap}

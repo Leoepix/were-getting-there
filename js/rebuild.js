@@ -244,7 +244,7 @@ const Rebuild=(()=>{
     menu (js/hud.js). Dialogs (R, G) free it while open.
     Dragging still works on touch screens and where the browser refuses. */
  const mouse={
-  want:true,refused:0,canvas:null,
+  want:true,refused:0,canvas:null,gave:false,
   locked(){return !!this.canvas&&document.pointerLockElement===this.canvas},
   grab(){
    if(this.locked()||Inp.free||document.querySelector('dialog[open],#wheel')||!this.canvas.requestPointerLock)return;
@@ -268,8 +268,8 @@ const Rebuild=(()=>{
     const now=this.locked();
     if(now)this.refused=0;
     // Lost without a dialog opening: the player pressed Esc or left the window.
-    else if(held)Hud.open();
-    held=now;controls()
+    else if(held&&!this.gave)Hud.open();
+    held=now;this.gave=false;controls()
    });
    document.addEventListener('pointerlockerror',()=>{
     // A refusal right after Esc is normal; only repeated clicks count.
@@ -278,12 +278,12 @@ const Rebuild=(()=>{
    for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{if(this.want)this.grab()})
   },
   key(e){
-   if(this.want&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!['Escape','KeyG','KeyR','KeyB','KeyZ','KeyK'].includes(e.code))this.grab()
+   if(this.want&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!['Escape','KeyG','KeyR','KeyB','KeyZ','KeyK','KeyY'].includes(e.code))this.grab()
   },
   // Runs every frame, so any dialog gets a cursor however it was opened.
   // Inp.free: dev mode's panel is open and needs the cursor.
   // The weapon wheel works with the mouse captured (weapon-wheel.js).
-  check(){if(this.locked()&&(Inp.free||document.querySelector('dialog[open]')))document.exitPointerLock()}
+  check(){if(this.locked()&&(Inp.free||document.querySelector('dialog[open]'))){this.gave=true;document.exitPointerLock()}}
  };
  function nearestStreet(x,z){
   let best=Infinity,place=null;
@@ -494,7 +494,7 @@ const Rebuild=(()=>{
   if(foot)Hero.end();
   Guns.update(dt,foot&&!overview);
   if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview;Crowd.update(dt,view);Police.update(dt,live);Heavy.update(dt,live);Trouble.update(dt,live);if(typeof Events!=='undefined')Events.update(dt,live)}
-  Ride.update(dt);Quests.update(dt,foot&&!overview&&!loading);if(!loading&&typeof FriendQuests!=='undefined'){Bosses.update(dt);FriendKit.update(dt);FriendQuests.update(dt);CityJobs.update(dt)}
+  Ride.update(dt);Quests.update(dt,foot&&!overview&&!loading);if(!loading&&typeof FriendQuests!=='undefined'){Bosses.update(dt);FriendKit.update(dt);FriendQuests.update(dt);CityJobs.update(dt)}if(typeof PhoneCity!=='undefined')PhoneCity.update(dt);
   if(flight||overview||!foot)Hero.away(dt);else Hero.camera(dt);
   if(driving()&&!flight&&!overview)Driver.camera(cam,dt);
   if(Operator.on&&!flight&&!overview)Operator.camera(cam,dt);
@@ -583,7 +583,7 @@ const Rebuild=(()=>{
    await Geography.near(x,z);
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
-  Report.init();SkillMap.init(section);Quests.init();Stamps.init(section);Bag.init(section);GunPerks.init();if(typeof FriendQuests!=='undefined'){FriendQuests.init();Bosses.init();CityJobs.init()}mouse.init(canvas);Guns.start(canvas,mouse,controls);
+  Report.init();SkillMap.init(section);Quests.init();Stamps.init(section);Bag.init(section);GunPerks.init();if(typeof FriendQuests!=='undefined'){FriendQuests.init();Bosses.init();CityJobs.init();PhoneCity.init()}mouse.init(canvas);Guns.start(canvas,mouse,controls);
   Hud.load(1);Dev.near(P.x,P.z);$('menu').classList.add('off');setTimeout(()=>$('menu').style.display='none',800);$('fade').style.display='';frame(performance.now())
  }
  /** Hold the free camera at one point, looking at another. */

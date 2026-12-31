@@ -61,7 +61,7 @@ const Portable = (() => {
   const pose = Me.pose;
   Me.pose = function (q) { pose.call(this, q); if (equipped) wear(q.head); };
 
-  const available = () => !CarRadio.active && !Game.veh && !(typeof RoomPlay !== 'undefined' && RoomPlay.driver) && !Game.down && !document.hidden &&
+  const available = () => !CarRadio.active && !Game.veh && !(typeof Driver !== 'undefined' && (Driver.on || Operator.on || Hud.paused || MiniHost.on)) && !(typeof RoomPlay !== 'undefined' && RoomPlay.driver) && !Game.down && !document.hidden &&
     ['street', 'platform', 'train', 'hub'].includes(Game.mode) && !Cab.on && !Snd.score && !Snd.beatSession && Snd.combat !== 'boss';
   const playing = () => started && !audio.paused && !audio.ended;
   function mix(speech) {
@@ -259,7 +259,7 @@ const Portable = (() => {
             <button id="pm-delete">Delete empty playlist</button></div>
         </div>
       </div>
-      <small>K opens the player · J plays or pauses · , / . changes track · − / = adjusts volume</small>
+      <small>With the headphones on: , and . change the track · − and = the volume</small>
     </section>`, true);
     field('close').onclick = () => UI.card(null);
     field('back').hidden = typeof back !== 'function';
@@ -317,5 +317,9 @@ const Portable = (() => {
     }
     return keyDown.call(this, k);
   };
-  return { open, get playing() { return playing(); }, get equipped() { return equipped; } };
+  /* One of the keys J , . - = on the 1:1 map, where Game.onKey is not used. */
+  function press(k) {
+    if (k === 'j') toggle(); else if (k === ',' || k === '.') skip(k === ',' ? -1 : 1); else if (k === '-' || k === '=') volume(deck.volume + (k === '-' ? -.05 : .05));
+  }
+  return { open, key: press, get playing() { return playing(); }, get equipped() { return equipped; } };
 })();

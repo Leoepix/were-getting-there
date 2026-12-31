@@ -76,8 +76,8 @@ const Bag=(()=>{
  }
  function eat(f){Hero.heal(Math.min(hp(),S().hp+f.heal));if(f.fast)Game.buff.speed=BUFF;Snd.play('eat');Quests.wear()}
  const DO={
-  eat(k){const b=S().bag;if(!b[k])return;if(!--b[k])delete b[k];eat(FOOD_[k]);Ride.store()},
-  buyeat(k){if(!Ride.pay(FOOD_[k].price))return;const q=at;eat(FOOD_[k]);if(q.kind==='food'&&k===q.sig&&!S().stamps[q.id])dialog.close();Quests.ate(q,k);Ride.store()},
+  eat(k){const b=S().bag;if(!b[k])return;if(!--b[k])delete b[k];eat(FOOD_[k]);Cornhub.ate(k);Ride.store()},
+  buyeat(k){if(!Ride.pay(FOOD_[k].price))return;const q=at;eat(FOOD_[k]);Cornhub.ate(k);if(q.kind==='food'&&k===q.sig&&!S().stamps[q.id])dialog.close();Quests.ate(q,k);Ride.store()},
   buy(k){const b=S().bag;if((b[k]||0)>=FULL||!Ride.pay(FOOD_[k].price))return;b[k]=(b[k]||0)+1;Ride.store()},
   wear(k){if(S().items[k]||!Ride.pay(ITEMS[k][1]))return;S().items[k]=1;Quests.wear();UI.toast(ITEMS[k][0],ITEMS[k][2],3);Ride.store()},
   play(k){const q=Quests.by[k];dialog.close();Stamps.play(q)},

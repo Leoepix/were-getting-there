@@ -27,3 +27,13 @@
  #handset .phone-stats { margin:5px 0 9px; padding:4px 12px; font-size:16px }
  #handset footer { padding-top:8px }
 }
+#handset.campus { background:linear-gradient(155deg,#9d1535,#541329 65%,#241721) }
+#handset.campus section { background:#fffaf4; color:#281925; border-radius:16px; overflow:hidden; margin:26px 0; padding:0 18px 20px; text-align:left }
+#handset.campus .temple { background:#810d2b; color:white; padding:16px 18px; margin:0 -18px 20px; font:23px Georgia,serif }
+#handset.campus h3 { color:#73102a; margin:6px 0; overflow-wrap:anywhere }
+#handset.campus .owl,#handset.campus .allocation { display:flex; align-items:center; gap:15px }
+#handset.campus .owl span { background:#991b3c; color:white; padding:9px 16px; font:700 48px Georgia,serif }
+#handset.campus .allocation { justify-content:space-between; border-block:1px solid #dccac9; padding:15px 0; margin:18px 0 10px }
+#handset.campus strong { font:700 24px var(--d); color:#851336 }
+#handset.campus section button { display:block; width:100%; background:#841638; color:white; margin-top:14px; border-radius:9px }
+#handset.campus section p { color:#503844; line-height:1.4 }

@@ -14,17 +14,17 @@ const Hud=(()=>{
  /* Every key, by what you are doing. The number says how many of a group show up on
     screen the first times you do it. */
  const KEYS={
-  foot:['On foot',[['Shift','Sprint'],['Z','Weapons'],['G','Map'],['Esc','Menu'],['W A S D','Walk'],['Space','Jump'],['X','Dodge'],['E','Use or get in'],['Tab','Inventory'],['L','Quests'],['C','Call a car'],['V','First or third person']],4],
+  foot:['On foot',[['Shift','Sprint'],['Z','Weapons'],['G','Map'],['Esc','Menu'],['W A S D','Walk'],['Space','Jump'],['X','Dodge'],['E','Use or get in'],['Tab','Inventory'],['L','Quests'],['C','Call a car'],['Y','Phone'],['V','First or third person']],4],
   gun:['Weapons',[['Click','Shoot'],['Right-click','Aim'],['R','Reload'],['H','Put away'],['Z','Choose another'],['Scroll','Next one']],4],
   car:['Driving',[['Space','Handbrake'],['Shift','Boost'],['V','Camera'],['E','Get out'],['W A S D','Drive'],['H','Horn']],4],
   ride:['On board',[['F','Hold for super speed'],['E','Drive, from the front'],['V','First or third person']],2],
   cab:['Driving a train or bus',[['W','Power'],['S','Brake'],['F','Hold for super speed'],['E','Hand back the controls'],['H','Horn']],4],
   fly:['Freecam',[['E','Up'],['Q','Down'],['Shift','Faster'],['F','Land here'],['W A S D','Fly']],4],
-  any:['Any time',[['G','City map'],['K','Skills'],['F','Freecam'],['M','View from above'],['1 to 0','Jump to a place'],['B','Report a problem'],['F2','Dev mode'],['Esc','This menu']],0]
+  any:['Any time',[['G','City map'],['Y','Phone'],['K','Skills'],['F','Freecam'],['M','View from above'],['1 to 0','Jump to a place'],['B','Report a problem'],['F2','Dev mode'],['Esc','This menu']],0]
  };
  let menu,where,keys,look,nav,opened=0,held=-1e3,paused=false,told={},shown='',hide=0,late=0,wasAt='';
  /* ---- the menu ---- */
- const ORDER=['Resume','Open city map','Skills','Inventory','Bag','Quests','Saved game','Outfit','Sprint','Freecam','Targets','Report'],NAME={'Open city map':'City map',Sprint:'Always sprint',Targets:'Practice targets',Report:'Report a problem'},LESS=6;
+ const ORDER=['Resume','Open city map','Phone','Skills','Inventory','Bag','Quests','Saved game','Outfit','Sprint','Freecam','Targets','Report'],NAME={'Open city map':'City map',Sprint:'Always sprint',Targets:'Practice targets',Report:'Report a problem'},LESS=7;
  const STAY=/^(Always sprint|Outfit)/;
  function tidy(){
   const box=nav.querySelector('section');box.querySelector('hr')?.remove();
@@ -44,7 +44,7 @@ const Hud=(()=>{
   return {street:st||(s.r&&s.r.d<45&&!/^unnamed/.test(s.r.n)?s.r.n:''),hood:s.h||''}
  }
  function open(){
-  if(!menu||menu.open||document.querySelector('dialog[open],#wheel')||Inp.free||UI.open||['card','talk'].some(k=>$(k).style.display!=='none')||performance.now()-held<300)return;
+  if(!menu||menu.open||document.querySelector('dialog[open],#wheel')||typeof Snapshot!=='undefined'&&Snapshot.on||Inp.free||UI.open||['card','talk'].some(k=>$(k).style.display!=='none')||performance.now()-held<300)return;
   // Lets go of every key and quiets the engine.
   dispatchEvent(new Event('blur'));Snd.ctx?.suspend?.();const at=place();
   menu.querySelector('h2').textContent=at.street||at.hood||'Philadelphia';menu.querySelector('h2+p').textContent=[at.street&&at.hood,DevUI.clock()].filter(Boolean).join(', ');

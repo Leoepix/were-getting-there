@@ -37,6 +37,7 @@ const StreetApps = (() => {
     if (!b.active) b.look = Game.save.look || 0;
     b.active = profile?.id || '';
     Game.save.look = profile ? profile.look : b.look;
+    if (typeof Hero !== 'undefined') Hero.dress(Game.save.look);
     Game.store(); identities();
   }
   const pause = UI.pause;
@@ -115,14 +116,18 @@ const StreetApps = (() => {
   }
 
   const boxes = new Map();
-  function mount(P, id, name) {
-    const x = Math.min(3.1, P.w * .31), g = new GB(), mesh = new T3.Group();
+  /* The box on the wall: a panel with amber lights, and the green ones that come on. */
+  function light() {
+    const g = new GB(), mesh = new T3.Group();
     g.box(0, 0, 0, .86, .54, .16, '#1b2437');
     for (let i = -1; i <= 1; i++) g.box(i * .22, 0, .11, .15, .31, .08, '#ffad4b', { glow: 1 });
     const idle = g.mesh(MAT.vc, false); mesh.add(idle);
     const lights = new GB();
     for (let i = -1; i <= 1; i++) lights.box(i * .22, 0, .18, .16, .32, .08, '#32ffc1', { glow: 3 });
-    const flash = lights.mesh(MAT.vc, false); flash.visible = false; mesh.add(flash);
+    const flash = lights.mesh(MAT.vc, false); flash.visible = false; mesh.add(flash); return mesh;
+  }
+  function mount(P, id, name) {
+    const x = Math.min(3.1, P.w * .31), mesh = light(), flash = mesh.children[1];
     mesh.position.set(x, 2.92, .32); P.G.add(mesh);
     const p = L2W(P, x, 1.55);
     boxes.set(id, { id, name, x: p.x, y: P.y, z: p.z, flash, until: 0 });
@@ -132,15 +137,15 @@ const StreetApps = (() => {
     if (Soundstage.site) mount(Soundstage.site.P, 'studio', Soundstage.site.name);
   });
   function flash(id) {
-    const box = boxes.get(id); if (!box || box.flash.visible) return;
+    const box = boxes.get(id); if (!box?.flash || box.flash.visible) return;
     box.flash.visible = true;
-    if (outside() && Math.hypot(Game.P.x - box.x, Game.P.z - box.z) < 54) {
-      Folk.panic(box.x, box.z); Snd.play('alarm');
+    if (Math.hypot(Game.P.x - box.x, Game.P.z - box.z) < 54) {
+      Crowd.alarm(box.x, box.z, 40); Snd.play('alarm');
     }
-    setTimeout(() => { box.flash.visible = false; }, 6500);
+    const lit = box.flash; setTimeout(() => { lit.visible = false; }, 6500);
   }
   const distance = box => Math.hypot(Game.P.x - box.x, Game.P.y - box.y, Game.P.z - box.z);
-  const near = box => outside() && !Home.in && !Inn.deck && !Game.veh && !RoomPlay.driver && !Combat.on && distance(box) < 20;
+  const near = box => !!box.flash && Rebuild.mode() === 'on foot' && !Hero.inside() && !Combat.on && distance(box) < 20;
   function pulse(box) {
     if (!near(box) || box.until > Game.save.stats.time) return;
     // Each tile cycles itself and its neighbour. Every starting layout has
@@ -150,7 +155,7 @@ const StreetApps = (() => {
     panel('Pulse box', `<h3 id="pulse-location"></h3><p>Hack the lights. Tap a pad to cycle it and the next pad. The last wraps to the first.</p>
       <p>Amber → Violet → Green. Turn all three green to trigger a diversion.</p>
       <div id="pulse-grid"></div>
-      <label>Bonus <select id="pulse-reward"><option value="speed">12 seconds of fast feet</option><option value="boo">Recharge BOO</option></select></label>`);
+      <p>It pays 12 seconds of fast feet.</p>`);
     $('pulse-location').textContent = box.name;
     const pads = state.map((_,i) => {
       const b = document.createElement('button');
@@ -160,12 +165,10 @@ const StreetApps = (() => {
         redraw(); Snd.play('ui');
         if (!state.every(c => c === 2)) return;
         box.until = Game.save.stats.time + 40;
-        const speed = $('pulse-reward').value === 'speed';
-        if (speed) Game.buff.speed = Math.max(Game.buff.speed || 0, 12);
-        else Game.addBoo(100);
+        Game.buff.speed = Math.max(Game.buff.speed || 0, 12);
         flash(box.id);
         if (Net.id && Net.world) Net.send({ t: 'pulse', id: box.id });
-        close(); UI.toast('Diversion triggered', speed ? 'Fast feet for 12 seconds.' : 'BOO recharged.', 3);
+        close(); UI.toast('Diversion triggered', 'Fast feet for 12 seconds.', 3);
       };
       $('pulse-grid').append(b); return b;
     });
@@ -173,16 +176,16 @@ const StreetApps = (() => {
     redraw();
   }
   function scanner() {
-    panel('Street hacks', `<p>Look for three amber lights above a storefront. On foot, use a nearby pulse box to scatter the crowd and earn a boost.</p><div id="pulse-sites"></div>`);
-    const here = Game.mapPos() || Game.P;
-    const range = p => Math.hypot(p.x - here.x, p.z - here.z);
-    for (const box of [...boxes.values()].sort((a,b) => range(a) - range(b)).slice(0, 7)) {
+    panel('Street hacks', `<p>Look for three amber lights on a food stand that has a game. On foot, use a nearby pulse box to scatter the crowd and earn a boost.</p><div id="pulse-sites"></div>`);
+    const range = p => Math.hypot(p.x - Game.P.x, p.z - Game.P.z);
+    const all = PhoneCity.food().filter(q => Quests.by[q.id].game).map(q => boxes.get(q.id) || { id: q.id, name: q.n, x: q.x, y: 0, z: q.z, until: 0 });
+    for (const box of all.sort((a,b) => range(a) - range(b)).slice(0, 7)) {
       const row = document.createElement('button'), inside = near(box), wait = box.until - Game.save.stats.time;
-      row.textContent = box.name + ' · ' + (inside ? wait > 0 ? 'Cooling down' : 'Hack' : 'Route here');
+      row.textContent = box.name + ' · ' + (inside ? wait > 0 ? 'Cooling down' : 'Hack' : 'Follow · ' + PhoneCity.far(range(box)));
       row.disabled = inside && wait > 0;
-      row.onclick = () => inside ? pulse(box) : route(box);
+      row.onclick = () => { if (inside) pulse(box); else { PhoneCity.follow(box.id); close(); } };
       $('pulse-sites').append(row);
     }
   }
-  return { studio, identities, scanner, rider, flash, boxes };
+  return { studio, identities, scanner, rider, flash, boxes, light };
 })();

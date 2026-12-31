@@ -12,7 +12,7 @@ Philly FM plays every track; City Routes, Local Legends and After Hours are titl
 
 ## On the rebuilt map
 
-The songs and js/friend-songs.js load here, but nothing plays them yet. Rebuild.frame does not call Game.step, which drives the car radio, headphones and friend songs, and the friends are not placed on this map. raw/rig/friend-songs.cjs tests the original map, so it only runs on main. FriendSongs.play(track, {kind}) followed by FriendSongs.tick(dt) and CarRadio.mix(true) each frame does play a song here.
+The car radio and headphones play here; js/phone-city.js gives them their time and keys (docs/phone.md). js/friend-songs.js loads, but nothing plays friend songs yet, because Rebuild.frame does not call Game.step. raw/rig/friend-songs.cjs tests the original map, so it only runs on main. FriendSongs.play(track, {kind}) followed by FriendSongs.tick(dt) and CarRadio.mix(true) each frame does play a song here.
 
 ## Optional personal music
 

@@ -64,7 +64,7 @@ const CityJobs=(()=>{
  /* Stars, money and XP. Half again on the first go of the day. */
  function pay(id,n,st,money,say){
   const w=S().work[id]||{b:0,n:0,d:-1},first=w.d!==today(),sum=Math.round(money*(first?1.5:1)),xp=XP.again+Math.max(0,st-w.b)*XP.star;
-  S().work[id]={b:Math.max(w.b,st),n:w.n+1,d:today()};Ride.earn(sum,n,true);Skills.award(xp);Snd.play('win');
+  S().work[id]={b:Math.max(w.b,st),n:w.n+1,d:today()};Ride.earn(sum,n,true);Skills.award(xp);Game.awardPrint();Snd.play('win');
   UI.toast(`${'★'.repeat(st)} ${n}: +${$n(sum)}`,`${say||pick(['Same time tomorrow?','Cash, folded once.','They asked for you by name.'])}${first?' First shift of the day pays half again.':''} +${xp} XP`,5);
   if([...Object.keys(JOB85),'cake'].every(best)&&!S().items.union){S().items.union=1;setTimeout(()=>{Snd.play('win');Ride.earn(800,'',true);UI.toast('A card in every local','You’ve worked all ten jobs. +$800, and everybody’s cousin knows your name.',6);Ride.store()},5200)}
   Ride.store()
@@ -226,10 +226,10 @@ const CityJobs=(()=>{
    const o=L[j];go({txt:r.stops>1?`Drop ${j+1} of ${r.stops}: ${o.name}`:o.name,n:o.name,x:o.kx,z:o.kz,r:3.4,time:bag?0:time(o),fn:()=>{
     hot();
     if(bag){
-     Miss.end();const tip=late?0:Math.round(left/T*(6+o.m/200));Ride.earn((late?2:6+o.m/160+tip)*boost(),late?'Late. They noticed.':pick(['“Still hot! Look at that.”','“You’re a lifesaver.”','“Keep the change, hon.”','“That was QUICK.”'])+(tip?` $${tip} tip`:''));Skills.award(XP.again/2);Snd.play('good');Ride.store();return
+     Miss.end();const tip=late?0:Math.round(left/T*(6+o.m/200));Ride.earn((late?2:6+o.m/160+tip)*boost(),late?'Late. They noticed.':pick(['“Still hot! Look at that.”','“You’re a lifesaver.”','“Keep the change, hon.”','“That was QUICK.”'])+(tip?` $${tip} tip`:''));Skills.award(XP.again/2);Game.awardPrint();Snd.play('good');Ride.store();return
     }
     if(j+1<r.stops){Snd.play('coin');UI.toast('Delivered',pick(['“Still hot! Look at that.”','“Keep the change, hon.”']),2);return leg(j+1)}
-    Miss.end();const c=S().courier,first=!c.done[r.id],sum=Math.round(r.pay*boost()),xp=XP.again+(first?XP.star:0);c.done[r.id]=1;Ride.earn(sum,'',true);Skills.award(xp);Snd.play('win');Ride.store();
+    Miss.end();const c=S().courier,first=!c.done[r.id],sum=Math.round(r.pay*boost()),xp=XP.again+(first?XP.star:0);c.done[r.id]=1;Ride.earn(sum,'',true);Skills.award(xp);Game.awardPrint();Snd.play('win');Ride.store();
     UI.toast(`${r.n}: +${$n(sum)}`,(first&&ROUTES[i+1]?`${ROUTES[i+1].n} is open now. `:'')+`+${xp} XP`,4.5)
    }})
   };leg(0)

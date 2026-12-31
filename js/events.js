@@ -315,7 +315,7 @@ const Events=(()=>{
    {v:{seed:176,body:'m',skin:'#6a4029',w:{top:'braids'}},l:['I’m calling somebody about you!','What are you even doing here?'],a:'Waiting for the bus. Like everybody.'},
    {v:{seed:219,body:'h',w:{shirt:'#2f8f5a',x:['pack']}},l:['Speak English!','This is America!'],a:'I speak three languages. You’re struggling with one.'}
   ],PRIDE=['#e8303a','#f58a1f','#f7d02c','#2fa35a','#2f6fd0','#7a3fb0'];
-  let on=null,t=45,last='',told=0,grudge=0,fuse=0,white=null;
+  let on=null,t=45,last='',told=0,fuse=0,white=null;
   const at=(E,u,v)=>{const a=E.q.out;return {x:E.x+Math.cos(a)*u+Math.sin(a)*v,z:E.z-Math.sin(a)*u+Math.cos(a)*v}};
   function person(E,u,v,a,o){const q=at(E,u,v),p=actor(q.x,Rebuild.ground(q.x,q.z,E.y+.1,0)?.h??E.y,q.z,a,o);E.L.push(p);return p}
   function spawn(kind,k,near){
@@ -345,11 +345,12 @@ const Events=(()=>{
   }
   function flash(){if(!white){white=document.createElement('div');white.id='snap';document.body.append(white)}white.classList.remove('on');void white.offsetWidth;white.classList.add('on');Snd.play('shutter')}
   const sees=(E,r)=>{const A=E.A;if(!A||!here(A)||!A.up||dist(A,P)>r||Math.abs(A.y-P.y)>4||!inView(A.x,A.z))return false;const o=V3(P.x,P.y+1.6,P.z),d=V3(A.x-P.x,A.y+1.2-P.y-1.6,A.z-P.z),l=d.length();return l<1||Guns.wall(o,d.divideScalar(l),l)>l-1.2};
-  /* One picture goes straight to the tip line. Closer pays more. */
-  function snap(E){
-   const d=dist(E.A,P),q=d<6?3:d<11?2:1,n=Math.round((E.kind==='crime'?E.D.pay:65)*[0,.6,1,1.6][q]);flash();E.shot=1;S().tips++;Ride.earn(n,'',true);Skills.award(XP);UI.toast(`Anonymous tip: +$${n}`,`${E.kind==='crime'?E.D.n:'Harassment, on camera'}, ${E.st}. ${'★'.repeat(q)}${'☆'.repeat(3-q)}`,4);Ride.store();
-   if(++grudge>=4){grudge=0;fuse=rnd(50,110)}
-   if(E.kind!=='crime')return;if(d<13&&Math.random()<.55){E.made=.9}else E.bye=rnd(4,8)
+  const name=E=>E.kind==='crime'?E.D.n:'Harassment';
+  /* A picture is evidence for the tip line on your phone (Tips in phone-city.js). Closer pays more, and a better one of the same replaces it. */
+  function snap(E,q){
+   const d=dist(E.A,P),old=E.ev;q??=d<6?3:d<11?2:1;if(old){if(q>old.q&&Tips.s.ev.includes(old)){old.q=q;Ride.store()}return name(E)}
+   E.shot=1;S().tips++;E.ev=Tips.add(name(E),E.kind==='crime'?E.D.pay:65,q,E.st);UI.toast('Evidence saved: '+name(E),`Worth ${$n(Tips.worth(E.ev))}. Send it from the tip line on your phone (Y). ${'★'.repeat(q)}${'☆'.repeat(3-q)}`,4.5);
+   if(E.kind==='crime'){if(d<13&&Math.random()<.55)E.made=.9;else E.bye=rnd(4,8)}return name(E)
   }
   function brawl(E,win){const {x,y,z}=E.A;gone(E.A);E.A=null;start(['suspect'],{at:{x,y,z},max:1,win,lose:()=>end()})}
   /* Being there is most of it. */
@@ -362,7 +363,7 @@ const Events=(()=>{
   }
   function settle(E,t){if(E.done||on!==E)return;E.done=1;E.t=0;E.life=14;S().stood++;mend(20);Skills.award(XP*2);Snd.play('crowd');UI.toast('You stood with them',t,5);E.thanks=1.3;Ride.store()}
   function end(){const E=on;if(!E)return;on=null;for(const p of E.L)if(here(p)&&p.up&&!p.flat)dist(p,P)<80&&p!==E.A?release(p):gone(p);else if(p.mesh)gone(p);if(E.G)disposeTree(E.G);if(E.v&&E.v!==driving()&&Driver.cars.includes(E.v)&&dist(E.v,P)>25)Driver.remove(E.v)}
-  return {k:'scenes',CRIMES,HATE,spawn,end,get on(){return on},off(k){if(k==='scenes')end()},
+  return {k:'scenes',CRIMES,HATE,spawn,end,flash,name,photo:snap,/* the scene, when the one to blame is in plain sight within r */look:r=>on&&!on.gone&&!on.done&&sees(on,r)?on:null,/* too many tips were sent */wonder(){fuse=rnd(50,110)},get on(){return on},off(k){if(k==='scenes')end()},
    /* somebody of ours was hit: true, and it is no crime, when it is the one doing wrong */
    struck(p){const E=on;if(!E||p!==E.A)return false;if(!E.shot&&!E.paid){E.paid=1;Ride.thanks()}if(E.kind==='hate')settle(E,'He won’t be back on this block.');else E.bye??=0;return true},
    update(dt){
@@ -384,8 +385,8 @@ const Events=(()=>{
     if(E.B&&here(E.B)){if(E.done||d<8)go(E.B,at(E,1.1,1.2),1.7,dt,.35);else E.B.v=0;if(d<8&&!E.bs){E.bs=1;shout(E.B,'I’m with you. Both of you.','#9affc8')}}
     for(const p of E.L)if(here(p)&&p.mesh)stand(p)
    },
-   hand(){const E=on;if(!E||driving()||fight)return null;if(E.kind==='hate'){if(!E.done&&dist(E.V,P)<3.2)return ['Stand with them',()=>stand_(E)];return !E.done&&!E.shot&&dist(E,P)<18&&sees(E,18)?['Take a picture',()=>snap(E)]:null}
-    return !E.shot&&!E.gone&&E.bye===undefined&&sees(E,18)?['Take a picture',()=>snap(E)]:null},
+   hand(){const E=on;if(!E||driving()||fight)return null;if(E.kind==='hate'){if(!E.done&&dist(E.V,P)<3.2)return ['Stand with them',()=>stand_(E)];return !E.done&&!E.shot&&dist(E,P)<18&&sees(E,18)?['Take a picture',()=>{flash();snap(E)}]:null}
+    return !E.shot&&!E.gone&&E.bye===undefined&&sees(E,18)?['Take a picture',()=>{flash();snap(E)}]:null},
    pins:()=>[],clear(){end();fuse=0}}
  })();
 

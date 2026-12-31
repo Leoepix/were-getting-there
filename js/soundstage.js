@@ -8,7 +8,8 @@ const Soundstage = (() => {
   const takes = () => Game.save.beats || (Game.save.beats = []);
   let site, draft, bus, pattern = '', next = 0, beat = 0, run = 0;
   const screen = () => $('beat-room');
-  const atDesk = () => site && outside() && !Game.veh && !RoomPlay.driver && !Home.in && !Combat.on &&
+  // On the 1:1 map the studio is an app on the phone.
+  const atDesk = () => typeof PhoneCity !== 'undefined' ? PhoneCity.on : site && outside() && !Game.veh && !RoomPlay.driver && !Home.in && !Combat.on &&
     Math.abs(Game.P.y - site.y) < 2 && Math.hypot(Game.P.x - site.x, Game.P.z - site.z) < 2.3;
   function hit(row, at, target, strength = 1) {
     const opts = v => ({ bus: target, at, v: v * strength });

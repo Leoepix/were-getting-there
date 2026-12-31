@@ -486,13 +486,13 @@ The interiors need a rebuild; the tasks are what to keep.
 - [ ] BOO meter, style and hoagie-to-cannon street fighting
 - [ ] Food effects: too many cheesesteaks and pretzels back you up and slow you down, and five pharmacies sell remedies
 - [ ] Career perks: a point per promotion for health, ice capacity, healing or pay, plus one equipped keepsake
-- [ ] Rider IDs: other names and outfits to switch between
+- [x] Rider IDs: other names and outfits to switch between
 - [ ] Dismemberment and ragdolls, scorched wreckage, and a switch to turn gore off (guns already leave blood)
 - [ ] Map filters, and question marks that get their name when you visit
 - [ ] Phone version with touch controls
 - [ ] Dealers, body shops, garage and car boosts: seven dealers and three body shops
 - [ ] Bank account, seven ATMs, debit, three made-up stocks and a 401(k) with a job match
-- [ ] In-game phone (Y) with apps: jobs, leads, tip line, social feed, music and rider IDs
+- [x] In-game phone (Y) with apps: jobs, leads, tip line, social feed, music and rider IDs
 - [ ] Sandbox: ramps, trampolines, crates, barrels, walls, cones and city repair
 - [ ] Breaking the city: rockets and explosions that take down buildings
 - [ ] Friends' songs, radio stations and music on foot

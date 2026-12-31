@@ -10,6 +10,7 @@ const CarRadio = (() => {
   const KEY='wgt-car-radio-v1', DB='wgt-private-radio', STORE='tracks';
   const audio=new Audio();audio.preload='metadata';
   let portable=null;
+  const ride=()=>typeof Driver!=='undefined'?Driver.on:Game.veh; // the 1:1 map has its own driving
   const defaults={power:true,paused:false,volume:.58,station:'all',track:null,time:0,shuffle:false,stationOverrides:{}};
   let settings={...defaults}, tracks=[], db=null, active=null, current=null, objectURL=null, blocked=false, fault='', status='', loaded=false, version=0, menuKey='', lastMix=-1, epoch=0, pendingSeek=null, seekDirty=0, screenTick=0;
   try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');settings={...defaults,...s};}catch(e){}
@@ -322,7 +323,7 @@ const CarRadio = (() => {
   function enter(v){
     quietStreet();
     if(v)portable?.suspend();
-    if(!v||v.type!=='car'||v.K?.noRadio)return;
+    if(!v||v.type!=='car'||v.K?.noRadio||v.K?.ride)return;
     active=v;screen(v);if(settings.power&&!settings.paused&&current)play();
     if(loaded&&!tracks.length&&!CarRadio.hint){CarRadio.hint=true;UI.toast('Car radio',(Inp.touch?'Tap Radio':'Press K')+' to open the stereo and import your songs.',4);}
   }
@@ -331,7 +332,7 @@ const CarRadio = (() => {
     if(menu())UI.card(null);
   }
   function tick(dt){
-    if(active&&(!Game.veh||Game.veh!==active||Game.mode!=='street'))exit();
+    if(active&&(ride()!==active||Game.mode!=='street'))exit();
     portable?.sync();
     mix();screenTick-=dt;
     if(screenTick<=0){screenTick=.16;if(active?.c?.userData?.carRadio)paint(active.c.userData.carRadio);}
