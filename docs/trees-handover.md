@@ -14,6 +14,7 @@ For whoever continues this. Each piece of work has its own section. How the park
 
 **Left.**
 - A spike in the terrain at (-4604,-10102), about 15 m wide and 65 m high where the ground is 43 m, blocks the trail under the Henry Avenue Bridge. It looks like a bridge pier left in the ground heights. For whoever does the terrain.
+- The trail ending at (-3037,-8938) meets a raised road there; the walk test reports it, but you can carry on along the road.
 - A train wire pole stands on the Lincoln Drive Trail at (-3680,-7006). You can walk round it. In the photo there is no pole on the trail. For whoever does the railways.
 - Landmarks have their own section below. `wissahickon.py` keeps trees and rocks out of the rings in `raw/parks/landmarks.json`; run it again after changing the file.
 - Speed on a software renderer, against 60e078a at two spots on Forbidden Drive: an ordinary frame costs the same (about 0.2 s both), a frame that redraws the shadows about twice as much (0.96 s against 0.49 s). Probably because the surveyed trees are taller; not looked into. Not measured on a real graphics card, not checked in Safari.

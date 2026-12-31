@@ -36,7 +36,7 @@ for u in range(BOX[0] // 1024, -(-BOX[2] // 1024)):
 mine = [q for q in mine if q in have]; land = sh.union_all([sh.box(i * 128, j * 128, i * 128 + 128, j * 128 + 128) for i, j in mine]); sh.prepare(land)
 creek = sh.union_all([sh.make_valid(g) for d, g in water if 'Polygon' in g.geom_type and d['subtype'] not in ('human_made',) and name(d) not in ("Devil's Pool", 'Schuylkill River') and g.intersects(land)])
 pool = next(g for d, g in water if name(d) == "Devil's Pool"); creek = creek.difference(pool)
-streams = [sh.intersection(g, near) for d, g in water if 'Line' in g.geom_type and d['subtype'] == 'stream' and not g.within(creek)]
+streams = [sh.intersection(g, near) for d, g in water if 'Line' in g.geom_type and d['subtype'] == 'stream' and not g.within(creek) and dict(d['source_tags'] or []).get('tunnel', 'no') == 'no']   # not those in a pipe
 keep = []; roads = []; mid = []; lane = []   # lane: park drives the city lists as streets and OpenStreetMap as paths
 for q in {(i + a, j + b) for i, j in mine for a in (-1, 0, 1) for b in (-1, 0, 1)} & set(have):
     t = have[q]; keep += [sh.Polygon(r[0]).buffer(3.5) for _, r, *_ in t.get('b', [])]

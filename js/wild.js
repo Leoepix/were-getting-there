@@ -51,9 +51,10 @@ const Wild=(()=>{
     level across, but never more than a step above its middle. */
  function bench(s,i){
   const c=s.p.lift??=[];if(c[i])return c[i];
-  const [x,z]=s.p[i],[u,v]=normal(s.p,i),h=s.w/2,one=(x,z)=>{const m=ground(x,z);return Math.min(Math.max(m,ground(x+u*h,z+v*h),ground(x-u*h,z-v*h)),m+.3)};
+  const [x,z]=s.p[i],[u,v]=normal(s.p,i),h=s.w/2,last=i===0||i===s.p.length-1,one=(x,z)=>{const m=ground(x,z);if(last)return m;return Math.min(Math.max(m,ground(x+u*h,z+v*h),ground(x-u*h,z-v*h)),m+.3)};
   let y=0;for(let k=-1;k<2;k++){const q=s.p[Math.max(0,Math.min(s.p.length-1,i+k))];y+=one(...q)/3}
-  const edge=o=>Math.max(y,ground(x+u*o,z+v*o))+.06;
+  // an open end comes down to the ground instead of stopping as a step
+  const edge=o=>last?ground(x+u*o,z+v*o)+.06:Math.max(y,ground(x+u*o,z+v*o))+.06;
   return c[i]=[x-u*h,edge(-h),z-v*h,x,Math.max(y,ground(x,z))+.06,z,x+u*h,edge(h),z+v*h,u,v]
  }
  function trails(c,g){
