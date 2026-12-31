@@ -4,7 +4,7 @@
    Controls follow the original game's map (js/map.js): wheel or pinch zooms on
    the cursor, dragging moves it. */
 const CityMap=(()=>{
- const X0=-10752,Z0=-21120,WX=28672,WZ=31360,[BX,BZ,BW,BH]=OuterMap.on?OuterMap.BOX:[X0,Z0,WX,WZ],CELL=1024,MAX=5,FONT='system-ui,sans-serif';
+ const X0=-10752,Z0=-21120,WX=28672,WZ=31360,[BX,BZ,BW,BH]=OuterMap.on?OuterMap.BOX:[X0,Z0,WX,WZ],CELL=1024,MAX=5,FONT='"Barlow UI",system-ui,sans-serif';
  const COLOR={L:'#2aa7ee',B:'#f26a1b',P:'#ff4d5e',R:'#a9bcf0',T:'#63c23c',G:'#f5c800',bus:'#4f8fd8',bike:'#7be08a'};
  const NAMES={L:'El',B:'Broad St Line',P:'PATCO',T:'Trolleys',G:'G1',R:'Regional Rail',bus:'Buses',bike:'Indego'};
  let c,g,img,land,d=1,x=0,z=0,k=0,min=0,asked=false,streets,lines,stations,stops,halfPicture;

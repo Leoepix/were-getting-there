@@ -56,6 +56,7 @@
   // Standing still at P.y, but a platform deep down is only found again with its height.
   here(n){const v=view();return {n,x:v.x,y:Rebuild.flight?undefined:Hero.floor,z:v.z,a:v.yaw}},
   mark(){if(Hero.riding())return;this.past.push(this.here('Last spot'));if(this.past.length>20)this.past.shift()},
+  near:(x,z)=>({r:road(x,z),h:town(x,z)}),
   hide(v,clean){this.hid=v?1:0;this.clean=v&&clean?1:0;if(v&&DevUI.on)DevUI.close();this.panel(true);if(v&&!clean)UI.toast('Dev mode hidden','It’s still on. U brings it back.',2.5)},
   setFly(v){if(!!Rebuild.flight!==!!v)return Rebuild.toggleFlight()},
   where(){

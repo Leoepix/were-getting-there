@@ -12,7 +12,7 @@ const Bag=(()=>{
  function init(section){
   for(const f of[...HUBS.flatMap(h=>h.food||[]),...STORES.flatMap(s=>s.menu||[])])FOOD_[f[0]]??={n:f[0],price:f[1],heal:f[2],fast:f[3]==='speed'};
   dialog=document.createElement('dialog');dialog.id='inventory';dialog.setAttribute('aria-label','Inventory');
-  dialog.innerHTML='<header><h2></h2><nav role="tablist"></nav><span class="money"></span><button class="shut" type="button">Close · Esc</button></header><div class="body"></div>';document.body.append(dialog);main=dialog.querySelector('.body');
+  dialog.innerHTML='<header><h2></h2><nav role="tablist"></nav><span class="money"></span><button class="shut" type="button">Close<kbd>Esc</kbd></button></header><div class="body"></div>';document.body.append(dialog);main=dialog.querySelector('.body');
   dialog.querySelector('.shut').onclick=()=>dialog.close();
   dialog.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.tab)};
   main.onclick=e=>{const b=e.target.closest('button[data-do]');if(b&&!b.disabled)act(b.dataset.do,b.dataset.k,b)};

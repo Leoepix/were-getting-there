@@ -288,6 +288,9 @@ Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/c
 - Signs: SEPTA on [its new signs](https://wwww.septa.org/news/5-ways-we-are-making-septas-bus-signs-better/) and [maps and signs](https://wwww.septa.org/initiatives/bus/maps-signs/). Shelters: [Philadelphia Magazine](https://www.phillymag.com/news/2015/11/18/new-septa-bus-shelters/), the City's [slim shelter plans](https://www.phila.gov/media/20210827091725/Micro-bus-shelter-submission.pdf).
 - Indego: the [City](https://www.phila.gov/2026-12-04-indego-system-improves-wayfinding-experience-for-users-as-it-celebrates-record-breaking-year/) and [Billy Penn](https://billypenn.com/2026/09/30/indego-ebikes-philadelphia-bike-share-electric-vs-regular-bikes/). Facts only, no pictures copied.
 
+## Interface font
+- Barlow, by The Barlow Project Authors (https://github.com/jpt/barlow), SIL Open Font License 1.1, in css/barlow-latin-*.woff2 with its license beside it.
+
 ## Car traffic
 
 - Cars a day: FHWA Highway Performance Monitoring System, as listed at [Statistics of the World](https://statisticsoftheworld.com/demographics/traffic-count/pennsylvania/philadelphia-county), and DVRPC's [report 23108](https://www.dvrpc.org/Reports/23108.pdf) for Center City (2019).

@@ -135,7 +135,7 @@ const Quests=(()=>{
    }
    near=null;if(active&&!Hero.inside()&&!Hero.down&&Rebuild.mode()==='on foot'){let l=NEAR;for(const q of list)if(q.g){const d=dist(q.spot);if(d<l&&Math.abs(q.spot.y-P.y)<2){l=d;near=q}}}
    if(line&&near!==line.q)hush();
-   const s=near&&!Trouble.hand()?'E · '+label(near):'';if(s!==told){told=s;ask.firstChild.textContent=s;ask.classList.toggle('on',!!s)}
+   const s=near&&!Trouble.hand()?'E · '+label(near):'';if(s!==told){told=s;Hud.ask(ask,s);ask.classList.toggle('on',!!s)}
   }
   if(todo&&settle(todo)){show(todo);todo=null}
   for(const q of list)if(q.g){

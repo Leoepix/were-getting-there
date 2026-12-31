@@ -10,7 +10,7 @@
 const Operator=(()=>{
  const P=Game.P,FAST=3.6,MPH=CityScale.mph,limit=(v,a,b)=>Math.max(a,Math.min(b,v));
  let on=null,next=null,phase='run',timer=0,power=0,streak=0,horned=false,note='';
- let speed=1,held=false,latch=false,undo=false,pressed=0,aboard=false,since=0,rolled=0,still=0,seen=0,fov=72,panel,ask,shown='',asked='';
+ let speed=1,held=false,latch=false,undo=false,pressed=0,aboard=false,since=0,rolled=0,still=0,seen=0,fov=72,panel,ask,shown='';
  const vehicle=()=>Trains.ride?Trains:Metro.ride?Metro:Buses.ride?Buses:null;
  /* ---- super speed: hold F, or tap it to keep it on ---- */
  function press(){pressed=performance.now();held=true;undo=latch;latch=false}
@@ -103,7 +103,7 @@ const Operator=(()=>{
  function show(){
   if(!panel){
    panel=$('cab');document.body.append(panel);panel.style.position='fixed';panel.style.zIndex=9;
-   ask=document.createElement('div');ask.id='ride-ask';ask.style.cssText='position:fixed;z-index:1000;color:#fff;font:14px/1.3 system-ui;pointer-events:none;left:50%;bottom:16%;transform:translateX(-50%);background:#10252bdd;border-radius:9px;padding:9px 16px;display:none';document.body.append(ask)
+   ask=Hud.line()
   }
   let t='';
   if(on){
@@ -117,7 +117,7 @@ const Operator=(()=>{
   if(speed>1.3)t+='<u class="mid">Super speed</u>';
   if(t!==shown){shown=t;panel.innerHTML=t;panel.style.display=t?'flex':'none'}
   const r=!on&&aboard&&Hero.riding(),q=!r||speed>1.3?'':(r.i===0||r.b&&Buses.front)?'E  ·  Drive this '+(r.b?'bus':Trains.ride?.q.mode==='T'?'trolley':'train')+'      F  ·  Super speed':r.b?since<9?'E rings for the next stop. Hold F for super speed. The driver’s seat is at the front.':'':since<9?'Hold F for super speed. The driver’s seat is in the first car.':'';
-  if(q!==asked){asked=q;ask.textContent=q;ask.style.display=q?'block':'none'}
+  Hud.ask(ask,q)
  }
  return {tick,update,camera,key,take,leave,press,lift,get on(){return on},get phase(){return phase},get next(){return next},get speed(){return speed},
   help:'W power · S or Space brake · Hold F super speed, tap to keep it · H horn · E hand back the controls',
