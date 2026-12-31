@@ -378,7 +378,11 @@ const HighwayPhase=(()=>{
    // The end of a barrier that stops at a road.
    const stop=(o,O,H,l,r,col)=>{if(l>0)g.quad(pt(l,o,.075),pt(l,O,.075),pt(l,O,H),pt(l,o,H),col);if(r<1)g.quad(pt(r,o,.075),pt(r,O,.075),pt(r,O,H),pt(r,o,H),col)};
    const deck=[pt(0,-edge,.075),pt(0,edge,.075),pt(1,edge,.075),pt(1,-edge,.075)];
-   g.quad(...deck,asphalt);register(t,deck);
+   // In a tight bend a piece can fold over itself. Both halves still face up.
+   const up=(p,q,r)=>(q[2]-p[2])*(r[0]-p[0])-(q[0]-p[0])*(r[2]-p[2])>=0,[D0,D1,D2,D3]=deck;
+   if(up(D0,D1,D2)===up(D0,D2,D3))g.quad(...deck,asphalt);
+   else for(const v of [[D0,D1,D2],[D0,D2,D3]]){if(!up(...v))v.reverse();g.quad(...v,v[2],asphalt)}
+   register(t,deck);
    // Three roads cannot share one bisector, nor can a sharp turn.
    // Close the middle of the joint.
    for(const [p,t0,N] of [[a,0,A],[b,1,B]])if(!edges&&!seg.cityId&&N.loose){
