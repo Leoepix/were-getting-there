@@ -1,0 +1,67 @@
+"""Cuts audio/sfx/gun-*.wav from the recordings Maddox supplied, one mp3 per gun
+that plays through its sounds one after another. The mp3s are not in this repo.
+  python3 raw/sound/supplied.py FOLDER_WITH_MP3S     needs ffmpeg and numpy
+A source is found by a word in its file name. An output is a list of pieces:
+(from, to, where it starts in the output, volume). Pieces leave out the long
+pauses, so a reload fits the gun's reload time without being sped up much."""
+import subprocess, sys, wave, pathlib
+import numpy as np
+R = 44100
+OUT = pathlib.Path(__file__).parents[2] / 'audio/sfx'
+# All of them also hold silenced shots, which no gun in the game uses.
+CUTS = {
+    'L96': {
+        'barrett-1': [(4.25, 5.75, 0, 1)], 'barrett-2': [(12.0, 13.5, 0, 1)],
+        # Handle up, back and forward. Played after a shot.
+        'bolt': [(7.95, 8.03, 0, 1), (8.21, 8.72, .1, 1)],
+        'rack-barrett': [(1.88, 2.15, 0, 2), (7.95, 8.03, .3, 1), (8.21, 8.72, .4, 1)],
+        'reload-barrett': [(41.15, 43.7, 0, 1)],
+    },
+    'Revolver': {
+        'revolver-1': [(4.05, 5.15, 0, 1)], 'revolver-2': [(6.85, 7.85, 0, 1)],
+        'rack-revolver': [(1.78, 2.12, 0, 2), (18.91, 19.1, .3, 1)],
+        'reload-revolver': [(16.59, 16.88, 0, 1), (17.31, 17.82, .36, 1.3), (18.22, 18.47, .93, 1), (18.91, 19.12, 1.26, 1)],
+    },
+    'Pump': {
+        # The pump is part of the shot.
+        'shotgun-1': [(4.5, 5.95, 0, 1)], 'shotgun-2': [(7.65, 9.1, 0, 1)],
+        'pump': [(1.96, 2.84, 0, 1)],
+        # Open, five shells, close. The shells are very quiet in the recording.
+        'reload-shotgun': [(20.38, 20.8, 0, 1)] + [(a, a + .22, .42 + i * .22, 2.5) for i, a in enumerate((21.45, 21.98, 22.54, 23.16, 23.72))] + [(24.24, 24.5, 1.54, 1)],
+    },
+}
+
+
+def cut(a, pieces):
+    out = np.zeros(int(max(at + e - s for s, e, at, _ in pieces) * R) + 1)
+    for s, e, at, v in pieces:
+        p = a[int(s * R):int(e * R)] * v
+        k = min(int(.02 * R), len(p) // 4)
+        p[:88] *= np.linspace(0, 1, 88); p[-k:] *= np.linspace(1, 0, k)
+        i = int(at * R); out[i:i + len(p)] += p
+    return out
+
+
+def trim(a):
+    """Nothing before the bang, or the shot would lag behind the trigger."""
+    return a[max(0, int(np.argmax(np.abs(a) > .12 * np.abs(a).max())) - R // 400):]
+
+
+if __name__ == '__main__':
+    for word, cuts in CUTS.items():
+        src = [f for f in pathlib.Path(sys.argv[1]).iterdir() if word in f.name]
+        if not src: print('no recording for', word); continue
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(src[0]), '-map', '0:a', '-ac', '1', '-ar', str(R), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+        a = np.frombuffer(raw, np.float32).astype(float)
+        for name, pieces in cuts.items():
+            x = cut(a, pieces); shot = name[-2] == '-'
+            if shot: x = trim(x)
+            x /= np.abs(x).max()
+            # Handling is all short clicks: round off the peaks until the rest is as loud as the other guns'.
+            while not shot and np.sqrt((x ** 2).mean()) < .085: x = np.tanh(x * 1.2); x /= np.abs(x).max()
+            x *= .92
+            k = int((.3 if shot else .03) * R); x[-k:] *= np.linspace(1, 0, k) ** 2
+            with wave.open(str(OUT / f'gun-{name}.wav'), 'wb') as w:
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(R)
+                w.writeframes((x * 32767).astype('<i2').tobytes())
+            print(f'{name:18}{len(x)/R:.2f} s  body {np.sqrt((x[:R//8]**2).mean()):.2f}')
