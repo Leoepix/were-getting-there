@@ -43,6 +43,15 @@ const Cuts=(()=>{
     The banks are even concrete slabs. The land under them starts to climb 4 m
     later, or its 4 m folds would stand up through the concrete. */
  const BANKED=[[3145,-4393,.76,-.65,12.95,19.4,[-22,-13],[4,10.5],2.8,14,22]];
+ /* Streets under a railway where the survey had one bank from side to side (the
+    ground: raw/rebuild/hand/part1.json). [x,z where they cross, the street's way
+    (ux,uz), half its width, how far the bank reaches along it, height of the bank].
+    The track is a bridge there (js/rails.js), on a wall at each side. */
+ const UNDER=[[-4614,-7798.2,.76,-.65,8,5.5,24.95],[-4702.3,-7884.4,.716,-.698,8,5.5,25.35],[-5677.5,-8522.3,.665,-.747,7.5,5.5,21.05]];
+ const passes=(x,z)=>UNDER.filter(q=>Math.hypot(x-q[0],z-q[1])<200);
+ // Beside these stretches of street the railway's cut keeps off the pavement.
+ const HOLD=[[-4176.3,-7290.1,-4186.9,-7304.1],[-4186.9,-7304.1,-4197.6,-7319.9],[-4197.6,-7319.9,-4206,-7334.8],[-4206,-7334.8,-4215.8,-7354.4],[-4215.8,-7354.4,-4240,-7395.6],[-3648.8,-14261.3,-3636.1,-14257.5],[-3636.1,-14257.5,-3623.4,-14252.4],[-3623.4,-14252.4,-3588,-14225.9]];
+ const hold=(x,z)=>HOLD.some(([a,b,c,d])=>Math.abs(x-a)<60&&Math.abs(z-b)<60&&HighwayPhase.tooClose(x,z,[[a,b],[c,d]],4.3));
  const corner=(a,b)=>{const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;return x>CORNER[0]&&x<CORNER[2]&&z>CORNER[1]&&z<CORNER[3]};
  function grade(t,D){
   if(t.i>=-14&&t.i<=-13&&t.j>=-4&&t.j<=-3){
@@ -204,6 +213,16 @@ const Cuts=(()=>{
     g.quad(p(0,-W,-.8),p(0,W,-.8),p(0,W),p(0,-W),wall)
    }
   }
+  for(const [x0,z0,ux,uz,w,l,top] of UNDER){
+   if(Math.floor(x0/128)!==t.i||Math.floor(z0/128)!==t.j)continue;
+   const at=(d,a,y)=>[x0+ux*d-uz*a,y,z0+uz*d+ux*a];
+   for(const e of[-1,1]){
+    const a=e*w,b=e*(w+3.6),lo=Math.min(...[-l,0,l].map(d=>Rebuild.sample(...at(d,a,0).filter((_,i)=>i!==1))??top-6))-.8;
+    g.quad(at(-l,a,lo),at(-l,a,top),at(l,a,top),at(l,a,lo),wall);g.quad(at(-l,a,top),at(-l,b,top),at(l,b,top),at(l,a,top),'#8a857b');
+    for(const d of[-l,l])g.quad(at(d,a,lo),at(d,a,top),at(d,b,top),at(d,b,lo),wall);
+    const m=at(0,e*(w+.15),0),c=addCol(m[0],m[2],l,.15,Math.atan2(-uz,ux),'wall');c.y0=lo;c.y1=top;t.colO.push(c)
+   }
+  }
   park(t);
   if(g.p.length){const m=g.mesh();m.name='Retaining walls';t.group.add(m)}
  }
@@ -265,5 +284,5 @@ const Cuts=(()=>{
  const guard=(x,z)=>x>-1500&&x<-1380&&z>-800&&z<-520;
  // Under a street bridge with banks of its own nothing of the street lies on the ground.
  const under=(x,z)=>BANKED.some(([x0,z0,ux,uz,,,w,e,mid,full])=>{const d=(x-x0)*ux+(z-z0)*uz,a=(z-z0)*ux-(x-x0)*uz-mid;return d>w[0]&&d<e[1]&&Math.abs(a)<full});
- return {banks,fitted,grade,draw,guard,under,holes,front}
+ return {passes,hold,banks,fitted,grade,draw,guard,under,holes,front}
 })();
