@@ -60,6 +60,8 @@ PITS=[
 ]
 # Ground points in metres: [x, z, height].
 GROUND=[
+ # Chester Avenue's deck ended 0.7 m above its own street. Any higher and the game digs the ground out again below the slab.
+ (-4552,940,29.7),(-4556,940,29.75),(-4552,944,29.75),
  # Ramp from Roosevelt Boulevard west of Broad Street: a pit where it reaches the land.
  *((x,-7464,y) for x,y in((1492,34.5),(1496,37.2),(1500,37.2),(1508,37.3),(1512,37.2),(1516,37.3),(1520,37.2),(1524,37.2),(1528,36.7))),
  *((x,-7460,y) for x,y in((1492,35),(1508,37.2),(1512,37.2),(1516,37.2),(1520,36.5),(1524,36),(1528,35),(1532,34.6),(1536,34.4))),
