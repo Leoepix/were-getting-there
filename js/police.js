@@ -95,6 +95,7 @@ const Police=(()=>{
    const foot=!!o.cop;if(foot?!o.up||o.bye:o.bye||o.men){o.los=false;continue}
    if((o.look-=dt)<0){o.look=.12+Math.random()*.05;o.los=facing(o,o.los?1.5:foot?.95:.75)&&sight(o,(foot?48:65)*(ct>-20&&stage>3?1.3:1))||foot&&dist(o,P)<2.5&&sight(o,3)}if(o.los)seen=true
   }
+  if(typeof Heavy!=='undefined'&&Heavy.sees())seen=true; // the helicopter and the tank tell everybody
   if(seen)last={x:P.x,z:P.z};return seen
  }
  /* ---- on foot ---- */

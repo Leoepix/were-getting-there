@@ -47,3 +47,16 @@ Dev mode has buttons for the crowd, the wanted level and patrol cars in the Worl
 `node raw/rig/npcs.cjs [PORT]` with `play.py` running, half a minute. It draws nothing, so look at the game too.
 
 Tried once on December 31, 2026 in WebKitGTK 2.52 (Ubuntu's `webkit2gtk-driver`), which shares its engine with Safari but is not Safari on a Mac: the page loads, the crowd fills up, a crime brings patrol cars and officers, no script or shader errors. It drew in software, so it says nothing about speed.
+
+## Handover, 2026-12-31
+
+Every part is on `claude/project-thread-kmb5ku`, made to be merged into
+`dox-branch-map-rebuild`. `js/heavy-rebuild.js` holds the helicopters (4 dots)
+and the tank (5 dots), `js/trouble.js` the knife attackers, shooters, armed
+bystanders, pickpockets and the police who come for them. The parts were checked
+one by one with scripts; together they only had a short run.
+
+Known: the tank goes through poles and thin trunks; trees don't hide anybody;
+the road on Anderson Avenue in Ardmore climbs a railway bank and police cars
+stick there; a person clips a house corner near (-277, 2444) now and then;
+the port has nobody on foot.

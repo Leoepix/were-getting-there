@@ -249,7 +249,7 @@
  DevUI.add('sky',function(){
   const T=typeof Trouble==='undefined'?null:Trouble,H=typeof Heavy==='undefined'?null:Heavy;if(!T&&!H)return '';const go=f=>()=>{if(land())f()};
   return this.h('Trouble')+this.seg([...(T?[this.b('Somebody with a knife',go(()=>T.knife())),this.b('Knife attack on the crowd',go(()=>T.knife(true))),this.b('Shooter',go(()=>T.shooter())),this.b('Pickpocket',go(()=>T.pickpocket())),this.b('Trouble by itself',()=>{T.on=!T.on},T.on)]:[]),
-   ...(H?[this.b('Police helicopter',go(()=>H.call('heli'))),this.b('SWAT truck',go(()=>H.call('swat')))]:[]),this.b('Clear the trouble',()=>{T?.clear();H?.clear()})])
+   ...(H?[this.b('Police helicopter',go(()=>H.call('heli'))),this.b('Police tank',go(()=>H.call('tank')))]:[]),this.b('Clear the trouble',()=>{T?.clear();H?.clear()})])
  });
 
  /* ---- keys. First in line, so a key for the panel doesn't also hand the mouse to the city ---- */

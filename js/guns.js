@@ -104,6 +104,8 @@ const Guns=(()=>{
  /* o.burn: fire on somebody already hit. o.up: how hard they are thrown upward. */
  function hurt(q,dmg,part,d,f,w,o={}){
   if(!q.up&&!q.flat)return;
+  // Vehicles have parts instead of a body, and know themselves what a hit does (heavy-rebuild.js).
+  if(q.struck){const e={q,dmg,part,d,f,gun:w,kind:kind(w),distance:Math.hypot(q.x-P.x,q.y-P.y,q.z-P.z),burn:!!o.burn,blast:!!o.blast},was=q.hp;hook.damage?.(e);q.struck(e);const n={gun:w,kind:e.kind,part,damage:e.dmg,took:Math.max(0,was-Math.max(0,q.hp)),target:q,distance:e.distance};tell('hit',n);if(was>0&&q.hp<=0)tell('down',n);return}
   dmg*=part==='head'?q.head||4:part==='chest'?1:/Arm/.test(part)?.75:.6;
   const e={q,dmg,part,d,f,gun:w,kind:kind(w),distance:Math.hypot(q.x-P.x,q.y-P.y,q.z-P.z),up:f*.3,burn:!!o.burn,blast:!!o.blast};
   hook.damage?.(e);dmg=e.dmg;const took=Math.min(dmg,q.hp);q.hp-=dmg;q.jolt=1;
@@ -394,5 +396,5 @@ const Guns=(()=>{
  }
  /* Shooting or loading brings a sprint down to a walk. Perks lift that (hook.sprints). */
  const steady=()=>{const w=equipped();return !!w&&(clock-fired<.45||Arms.rl>0&&Arms.rw===w)&&!hook.sprints?.(w,Arms.rl>0&&Arms.rw===w)};
- return {hook,BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
+ return {hook,grounded,BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
 })();
