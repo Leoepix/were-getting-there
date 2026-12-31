@@ -47,7 +47,7 @@ module.exports = function street(tell, broadcast, clock = Date) {
     if (q.car && (q.car !== seats || q.model !== q.k)) empty(q);
     q.car = seats; q.model = q.k;
     const a = m.radio;
-    q.radio = seats && nums(a,3) && int(a[0],0,13) && int(a[1],0,864000) && int(a[2],1,100) ? a : null;
+    q.radio = seats && nums(a,3) && int(a[0],0,63) && int(a[1],0,864000) && int(a[2],1,100) ? a : null;
     const units = m.units;
     // [local ID, kind (cruiser/officer/armored), x,y,z, yaw, speed, appearance seed]
     q.units = q.open && Array.isArray(units) && units.length <= 14 &&

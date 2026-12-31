@@ -22,6 +22,13 @@
 #pause-menu .opts input { flex-shrink:0 }
 #pause-menu .keys { grid-template-columns:1fr 1fr; gap:12px 18px }
 #pause-menu .row { gap:6px; margin-top:16px }
+#pause-menu .pause-actions { display:flex; gap:8px; flex-wrap:wrap }
+#pause-menu .pause-actions button { margin-top:12px; padding:9px 14px; font-size:17px }
+#pause-menu:not(.filtering):not([data-panel="settings"]) .pause-actions { display:none }
+@media(max-width:500px) {
+  #pause-menu .pause-actions { gap:0 }
+  #pause-menu .pause-actions button { width:100%; margin-top:7px }
+}
 #pause-menu #p-new { color:#ffb2ac; order:5; background:transparent }
 #pause-menu .net { margin-top:12px; width:100%; gap:12px }
 #pause-menu .net h3 { font-size:21px }
