@@ -333,7 +333,7 @@ const Trouble=(()=>{
  }
  /* The player attacked one of them: they are all Police's now. */
  function turn(){
-  Police.men.push(...men.splice(0));Police.cars.push(...cars.splice(0));for(const c of Police.cars){c.bye=0;c.ft=0}for(const e of L)e.want=0;Police.crime(Math.max(0,2-Police.n),'Assaulting an officer')
+  Police.men.push(...men.splice(0));Police.cars.push(...cars.splice(0));for(const c of Police.cars){c.bye=0;c.ft=0}for(const e of L)e.want=0;Police.crime(Math.max(0,2-Police.n),'Assaulting an officer',true)
  }
  function wipe(){for(const o of[...men])lose(o);for(const c of[...cars])scrap(c)}
  /* ---- pickpockets ----

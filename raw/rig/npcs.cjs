@@ -25,7 +25,8 @@ const people=()=>{
  o.off=Crowd.a.filter(p=>{if(p.mode==='sit')return false;const g=Rebuild.ground(p.x,p.z,p.y,0);return !g||Math.abs(g.h-p.y)>.6}).map(say);return o
 };
 const crime=()=>{
- const o={};Police.crime(2,'Test');o.heat=Police.n;let i=0;
+ const o={};for(const p of [...Crowd.a])if(p.cop)Crowd.drop(p); // one on their round would make the arrest first
+ Police.set(2);o.heat=Police.n;let i=0;
  while(i++<90&&!Police.cars.length)tick(30);o.car=i;while(i++<150&&!Police.men.some(m=>m.car))tick(30);o.men=i;o.cars=Police.cars.length;o.officers=Police.men.length;
  Police.clear();tick(5);o.left=[Police.n,Police.cars.length,Police.men.length];Crowd.amount=0;Crowd.clear();tick(30);o.crowd=Crowd.a.length;
  o.meshes=W.scene.children.filter(m=>m.name==='Patrol car'||m.name==='Officer').length;return o

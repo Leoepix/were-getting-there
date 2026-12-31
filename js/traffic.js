@@ -314,7 +314,7 @@ const Traffic=(()=>{
   const k=Math.cos(c.a),s=Math.sin(c.a),x=c.x+k*(c.W+.6),z=c.z-s*(c.W+.6),y=Rebuild.ground(x,z,c.y+.1,0)?.h,v=loosen(c);if(!v)return null;
   if(y!=null&&typeof Crowd!=='undefined'&&Crowd.amount){let w=null,m=20;for(const r of Walkways.near(x,z,30))for(const q of r.sides||[]){const u=Walkways.where(q,x,z),o=Walkways.spot(q,u,.5,{}),d=Math.hypot(o.x-x,o.z-z);if(d<m){m=d;w=[q,u]}}
    if(w){const p=Crowd.person(Math.floor(Math.random()*Crowd.LOOK),x,y,z,{way:w[0],s:w[1],mode:'walk',a:c.a});Crowd.scare(p,{x:P.x,z:P.z,far:60});Crowd.talk(p,pick(['My car!','Yo! That’s my car!','HELP!','Are you serious?!']),'#ffd8c8')}}
-  if(typeof Police!=='undefined'&&typeof Crowd!=='undefined')Police.crime(Police.n?0:1,'Car taken from its driver');return v
+  if(typeof Police!=='undefined'&&typeof Crowd!=='undefined'){if(!Police.n)Police.crime(1,'Car taken from its driver')};return v
  }
  /* ---- every frame ---- */
  function update(dt,view){
