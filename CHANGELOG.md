@@ -16,6 +16,12 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 - New gun sounds, a weapon wheel you point at with the mouse (Z), bowstrings and arrows that move, and a proper flame.
 - PATCO's stations out to Lindenwold stand in the 1:1 city. Natural disasters and the friends' songs work there too.
 - Fixed: in the 1:1 city bullets, flares and rockets went through everybody.
+- The three stadiums in South Philadelphia and the rave in Chamounix Woods stand in the full-size city.
+- Explosions bring down buildings and street furniture in the full-size city too. "Repair the city" puts them back.
+- House parties, warehouse raves and people going in and out of shops are back, at real buildings.
+- Fixed in the full-size city: the first mission stopped at the Tower's door, and the El put you off at 69th Street instead of turning round. On a phone the buttons were missing. Loading a save forgot your SEPTA+ lines and your graphics setting.
+- Also fixed there: cars pushed a stopped bus along the road, some cash machines and the trading floor were out of reach, SEPTA+ found no street near a new station, and distances and speeds were shown in the old map's scale. Long missions now give you enough time for the real distance, and the flying bullet train goes 200 mph.
+- Fixed: Ally Lotti's raid counted as a failure when you left with all four boxes. Juice WRLD no longer gets stuck behind buildings on the walk back.
 - Cars keep to the real curbs, drive the right way down one-way streets and obey the signals you see.
 
 - Pause now puts **Natural disasters** and **Skip tutorial** at the top of Settings during First stop. Choose an event and press **Start disaster** to launch it without skipping the lesson.

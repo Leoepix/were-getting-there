@@ -7,7 +7,7 @@ const path = require('node:path');
 function fixture() {
   const env = vm.createContext({
     V3: () => ({}), realLots() {}, Mini2: { terrain: {} }, Near: { m: new Map() },
-    TrackView: {}, SPOTS: [], _keepH: null, MapV: {}, Tiles: new Map()
+    CityScale: { factor: 1, units: 1, metric: false }, TrackView: {}, SPOTS: [], _keepH: null, MapV: {}, Tiles: new Map()
   });
   for (const file of ['lines.js', 'air.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../../js', file), 'utf8'), env, { filename: file });

@@ -68,10 +68,12 @@
       LivePlaces.done(); LiveRail.doors(); { const h = HUBS.find(q => q.id === 'fishing'), Q = h.P || PLACES.find(q => q.h === h), p = L2W(Q, 0, 1.2); Q.mark = [0, 1.2]; h.pos.x = p.x; h.pos.z = p.z; } // cast from the foot of the pier: it has no floor to walk on here
       await msg('Waking up the regulars'); await loadArt(); bindHubs(); Inp.init(canvas); sizeMini(); addEventListener('resize', sizeMini); if (!Game.hand) Game.buildHand(); Game.hand.visible = false; Game.bootExtra(); Wake.init?.(canvas);
       for (const t of [...Rebuild.tiles.values()]) if (this.makeRoom(Survey.data.tiles[tkey(t.i, t.j)] || {}, t.i, t.j)) Rebuild.remake(t);
-      this.on = true; document.body.classList.add('live'); scenery = ['El', 'Stations', 'Trains', 'Railway tunnels'].map(n => W.scene.getObjectByName(n)).filter(Boolean);
+      this.on = true; document.body.classList.add('live'); $('menu').classList.add('off'); // a phone's buttons wait for this
+      scenery = ['El', 'Stations', 'Trains', 'Railway tunnels'].map(n => W.scene.getObjectByName(n)).filter(Boolean);
       const here = [P.x, P.z, P.yaw]; let saved = null; try { saved = JSON.parse(localStorage.getItem(CityScale.save)); } catch (e) { }
-      Game.save = { ...SAVE0(), ...saved, stats: { ...SAVE0().stats, ...saved?.stats } }; Game.saved = saved; Game.save.look ??= 0; LiveSkills.init(); Me.build(); Me.G.name = 'Player';
-      Snd.musicVol = Game.save.musicVol; Snd.sfxVol = Game.save.sfxVol; Snd.voice = Game.save.voice; W.day = saved?.day || .42; W.dayRate = this.rate; UI.show('hud', true);
+      Game.save = { ...SAVE0(), ...saved, stats: { ...SAVE0().stats, ...saved?.stats } }; Game.saved = saved; if (Phone.on) addEventListener('touchend', () => Phone.full(), { once: true });
+      Game.save.look ??= 0; LiveSkills.init(); Me.build(); Me.G.name = 'Player';
+      Snd.musicVol = Game.save.musicVol; Snd.sfxVol = Game.save.sfxVol; Snd.voice = Game.save.voice; this.starting = 1; try { Game.begin(!!saved); } finally { this.starting = 0; } /* what the other files do when a game begins: picture setting, SEPTA+ lines, level, keepsakes */ W.day = saved?.day || .42; W.dayRate = this.rate; UI.show('hud', true);
       const at = placed || !saved?.pos ? here : saved.pos; const fresh = !placed && !saved; if (fresh) at.splice(0, 3, ...Learn.start9());
       Game.line = LN.L; Game.toStreet(...at); while (this.hold) await new Promise(r => setTimeout(r, 30)); Game.resume(); UI.weapons(); UI.hud();
       if (fresh) { P.pitch = .1; Learn.begin(1); } else if (o9().step > 0 && o9().step < 6) Learn.again(); // Dolores and the first mission
