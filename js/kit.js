@@ -51,13 +51,32 @@ function kitPerson(o = {}) {
   const w = whois(o), g = fuse(personParts(w, o.lod), { limb: 1, shared: false }); posed(g, o.pose || 'stand'); g.deleteAttribute('limb'); const m = new T3.Mesh(g, MAT.soft); m.castShadow = m.receiveShadow = true; m.scale.setScalar(w.h); m.userData.bob = ((o.seed || 1) * 7919 % 628) / 100;
   if (w.hat === 'conductor' || w.hat === 'ben') { const q = new GB(); if (w.hat === 'conductor') { q.cyl(0, 1.715, 0, .1, .07, '#1b2a44'); q.cyl(0, 1.775, 0, .118, .02, '#1b2a44'); q.box(0, 1.722, .115, .13, .012, .07, '#101820'); q.box(0, 1.75, .1, .045, .03, .012, '#ffd34d'); } else { q.add('sph', 0, 1.66, -.02, .098, .11, .11, '#cfcabd'); for (const s of [-1, 1]) { q.add('torusT', s * .032, 1.657, .1, .022, .022, .03, '#d4af37'); q.box(s * .09, 1.6, -.02, .03, .16, .1, '#cfcabd'); } } m.add(q.mesh()); } return m;
 }
-/* walking people: hips, knees, shoulders and elbows all move, worked out on the graphics chip. aPh = phase, stride, fade */
+/* walking people: hips, knees, shoulders and elbows all move, worked out on the graphics chip. aPh = phase, stride code, fade.
+   The code: below 0 is somebody sitting. Otherwise it is 10 x what they hold + how they move.
+   Holding: 0 nothing, 1 a knife, 2 a knife arm drawn back (0) to stretched out (1), 3 a gun at the ready, 4 a gun aimed, 5 and 6 the same with a rifle,
+   7 a phone, 8 their own folded arms, 9 talking with a hand (js/crowd.js).
+   Moving: 0 to 1.9 walking, longer steps as it grows, 3 and up running. Always make it with gait().
+   The beat must not depend on the length of the stride: it is multiplied by the whole time played, so the least change of pace used to spin the legs.
+   Running has a quicker beat, so whoever starts or stops running shifts their phase with it (runPhase). */
+const BEAT = { walk: 7.6, run: 11 };
+const gait = (g, hold = 0) => hold * 10 + (g > 2 ? 3 + Math.min(1.6, .5 + g * .22) : clamp(g, 0, 1.7));
+const running = code => code >= 0 && code % 10 > 2.9;
+const runPhase = (ph, run) => (((ph + (run ? BEAT.walk - BEAT.run : BEAT.run - BEAT.walk) * U.time.value) % TAU) + TAU) % TAU;
+/* how far the upper body leans into a run, as in the shader */ const LEAN = .13;
 function walkMat() {
   const m = makeVC({ side: T3.FrontSide }), f = m.onBeforeCompile, J = JOINT, V = `attribute vec3 limb;attribute vec3 aPh;uniform float uT;varying float vFade;
 void rx(inout vec3 p,inout vec3 n,float y,float a){float c=cos(a),s=sin(a);vec2 q=vec2(p.y-y,p.z);p.y=y+q.x*c-q.y*s;p.z=q.x*s+q.y*c;q=n.yz;n.y=q.x*c-q.y*s;n.z=q.x*s+q.y*c;}
-void step1(inout vec3 p,inout vec3 n){float k=abs(limb.x),sd=sign(limb.x),t=uT*(5.6+aPh.y*2.4)+aPh.x,a=min(aPh.y,1.6);if(k<.5){p.y+=abs(cos(t))*.028*a-.014*a;return;}
-if(k<1.5){rx(p,n,${J.knee.toFixed(2)},max(0.,cos(t)*sd)*1.05*a*limb.z);rx(p,n,${J.hip.toFixed(2)},-sin(t)*sd*.52*a*limb.y);p.y+=abs(cos(t))*.028*a-.014*a;}
-else{rx(p,n,${J.el.toFixed(2)},-(.18+.4*a)*limb.z);rx(p,n,${J.sh.toFixed(2)},sin(t)*sd*.5*a*limb.y);p.y+=abs(cos(t))*.028*a-.014*a;}}`;
+void bend(inout vec3 p,inout vec3 n,float el,float sh){rx(p,n,${J.el.toFixed(2)},-el*limb.z);rx(p,n,${J.sh.toFixed(2)},-sh*limb.y);}
+void step1(inout vec3 p,inout vec3 n){float k=abs(limb.x),sd=sign(limb.x),hold=aPh.y<0.?0.:floor(aPh.y*.1+.0001),m=aPh.y-hold*10.;
+bool run=hold!=2.&&m>2.9;float t=uT*(run?${BEAT.run.toFixed(1)}:${BEAT.walk.toFixed(1)})+aPh.x,a=hold==2.?0.:run?min(m-3.,1.6):clamp(m,0.,1.6);
+if(aPh.y<-.5){if(k>.5&&k<1.5){rx(p,n,${J.knee.toFixed(2)},1.5*limb.z);rx(p,n,${(J.hip - .02).toFixed(2)},-1.5*limb.y);}else if(k>1.5)bend(p,n,1.05,.28);p.y-=.44;return;}
+float up=run?abs(cos(t))*.06*a-.05*a:abs(cos(t))*.028*a-.014*a;
+if(k<.5){if(run)rx(p,n,${J.hip.toFixed(2)},${LEAN});p.y+=up;return;}
+if(k<1.5){float lift=max(0.,cos(t)*sd);rx(p,n,${J.knee.toFixed(2)},(run?.3+1.25*lift*a:lift*1.05*a)*limb.z);rx(p,n,${J.hip.toFixed(2)},-(run?sin(t)*sd*.68*a+.16:sin(t)*sd*.52*a)*limb.y);p.y+=up;return;}
+float el=run?1.5:.18+.4*a,sh=-sin(t)*sd*(run?.62:.5)*a;
+if(sd<0.){if(hold==1.){el=1.35;sh=.2;}else if(hold==2.){el=1.35-1.05*m;sh=.2+.8*m;}else if(hold==3.||hold==5.){el=1.22;sh=.08+sh*.16;}else if(hold==7.){el=2.;sh=.62;p.x+=.1*limb.z;}else if(hold==8.){el=1.45;sh=.46;float fd=max(0.,${J.el.toFixed(2)}-p.y);p.x-=sd*fd*.92;p.y+=fd*.6;}else if(hold==9.){el=1.25+.4*sin(uT*2.3+aPh.x);sh=.42+.22*sin(uT*1.6+aPh.x*2.);}else if(hold>3.){el=.16;sh=1.36;}}
+else if(hold==4.||hold==6.){el=.3;sh=1.28;p.x-=.2*limb.z;}else if(hold==5.){el=1.02;sh=.5;p.x-=.2*limb.z;}else if(hold==8.){el=1.75;sh=.3;float fd=max(0.,${J.el.toFixed(2)}-p.y);p.x-=sd*fd*.92;p.y+=fd*.6;}
+bend(p,n,el,sh);if(run)rx(p,n,${J.hip.toFixed(2)},${LEAN});p.y+=up;}`;
   m.onBeforeCompile = s => { f(s); s.uniforms.uT = U.time; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + V).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{vec3 pp=position;step1(pp,objectNormal);}').replace('#include <begin_vertex>', '#include <begin_vertex>\n{vec3 nn=vec3(0.,1.,0.);step1(transformed,nn);}vFade=aPh.z;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFade;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + DITHER); }; return m;
 }
 /* fade by screen-door dots: no sorting, no transparency cost */

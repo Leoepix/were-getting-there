@@ -15,7 +15,7 @@ The original game's dev mode on the 1:1 map. ` or F2 turns it on and off. The pa
 - **You:** no damage, fast feet, high jump, fly, health, outfits, any gun, no reloading, practice targets.
 - **Vehicles** (`js/dev-cars.js`): all 35 vehicles and the patrol car, each with its picture, real figures and paints. Drive puts you at the wheel, also from one car into another; Park puts one in front of you, or, in freecam, on the ground the camera points at. "Out in the city" lists the cars that stand around, to go to, drive or remove; the last eight stay. Go to takes the car you drive along. Cars stay when dev mode ends. A vehicle added to `MOTORS` shows up by itself.
 - **Trains:** board a moving train on any line, or skip the timetable to the next train or stop. All lines' clocks move together.
-- **World:** time, clock, weather, game speed, street outlines, walls that stop you, layers on and off.
+- **World:** time, clock, weather, game speed, street outlines, walls that stop you, layers on and off. People (how many), Police (wanted level, on or off, a patrol car, clear) and Trouble ([npcs.md](npcs.md)). Leaving with "Undo changes" sends the police away and puts the crowd back to normal.
 - **Reports:** what the reporter saved, with its picture and a button to fly to the same view. Needs `play.py`, which serves the folder to this game only.
 
 "Undo changes" at the foot puts health, outfit, time and weather back when you leave; "Keep them" doesn't. Your position always stays.
@@ -30,6 +30,6 @@ Tabs are `go`, `you`, `cars`, `trains`, `sky` and `rep`. Load the file after dev
 
 ## Left out until the game has them
 
-Missions, money, police heat, homes, traffic, bicycles and buses to drive.
+Missions, money, homes, traffic, bicycles and buses to drive.
 
 Test: `node raw/rig/dev-mode.cjs FOLDER [PORT] [PART]`, see the top of the file. The Vehicles tab: `node raw/rig/dev-cars.cjs [PORT]`.
