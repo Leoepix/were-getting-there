@@ -23,7 +23,7 @@ function cityPicker(panel,visit,starts){
  {
   const b=control('Transit',()=>{CityMap.transit=!CityMap.transit;key.hidden=!CityMap.transit;b.setAttribute('aria-pressed',String(CityMap.transit))}),key=document.createElement('div');
   b.setAttribute('aria-pressed','true');b.style.setProperty('--tint','#7fd0ff');key.id='transit-key';
-  key.innerHTML=Object.entries(CityMap.NAMES).map(([k,v])=>'<b style="color:'+CityMap.COLOR[k]+'">● '+v+'</b>').join(' ');dialog.querySelector('figcaption').append(key)
+  key.innerHTML=Object.entries(CityMap.NAMES).map(([k,v])=>'<b style="white-space:nowrap;color:'+CityMap.COLOR[k]+'">● '+v+'</b>').join(' ');dialog.querySelector('figcaption').append(key)
  }
  for(const [id,label,color] of [['cycling','Bike lanes','#54efbc'],['elevated','Road bridges','#ff9459'],['railways','All tracks','#f2aafa'],['uses','Building use','#ffc353'],['zones','OPA zoning','#73d993']]){
   const layer=new Image();layer.src='map/'+id+'.png';layer.alt='';
@@ -95,17 +95,19 @@ function cityPicker(panel,visit,starts){
   if(!img.naturalWidth)return;
   const x=180-view.x*.16,z=180-view.z*.16;
   ctx.fillStyle='#132833';ctx.fillRect(0,0,360,360);
-  ctx.drawImage(img,x-10752*.16,z-21120*.16,28672*.16,31360*.16);
+  ctx.drawImage(CityMap.bright(),x-10752*.16,z-21120*.16,28672*.16,31360*.16);
   const past=OuterMap.mini(view.x,view.z);if(past)ctx.drawImage(past.c,x+past.x*.16,z+past.z*.16);
   for(const layer of layers)if(!layer.hidden&&layer.naturalWidth)
    ctx.drawImage(layer,x-10752*.16,z-21120*.16,28672*.16,31360*.16);
+  ctx.save();ctx.setTransform(.16,0,0,.16,x,z);CityMap.lanes(ctx,view.x,view.z,1150);ctx.restore();
   if(CityMap.transit)ctx.drawImage(CityMap.small(),x-10752*.16,z-21120*.16,28672*.16,31360*.16);
+  CityMap.captions(ctx,view.x,view.z,.16,180);
   function dot(p,col){
    ctx.save();ctx.translate(x+p.x*.16,z+p.z*.16);ctx.rotate(-p.yaw);
    ctx.fillStyle=col;ctx.strokeStyle='#0a2635';ctx.lineWidth=5;
    ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(15,16);ctx.lineTo(0,10);ctx.lineTo(-15,16);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()
   }
   dot(player,'#ffce68');if(view!==player)dot(view,'#5ef4ed');
-  ctx.fillStyle='#fff';ctx.font='bold 26px system-ui';ctx.fillText('N',171,37)
+  ctx.fillStyle='#fff';ctx.textAlign='start';ctx.textBaseline='alphabetic';ctx.font='bold 26px system-ui';ctx.fillText('N',171,37)
  }
 }

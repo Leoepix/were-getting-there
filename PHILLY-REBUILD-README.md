@@ -42,7 +42,7 @@ What you play today is a map you can walk, fly over and ride trains in, with the
 - **Realism first.** "the most important part of this process is striving for realism, basing all of our decisions off of a realistic version of philly, using real data from whatever sources are available to solve issues."
 - **Road clipping is the oldest problem.** "major road clipping still has persisted over numberous generations." Fix the pattern across the whole city, not only the reported spot.
 - **Underpass rule.** "we should just make as a general rule, if a road runs under the highway or interstate, just add a underpass to it to avoid clipping."
-- **Buses wait for the roads.** "i think we need to hold back on the bus update until we can make sure every road is working fine without clipping".
+- **Buses waited for the roads** and are in now. "i think we need to hold back on the bus update until we can make sure every road is working fine without clipping".
 - **It has to run well.** "we need this to run properly you know".
 - **Follow the numbered phase order** in the to-do list below. "always consult to the numbered deploy order".
 - Earlier notes also say small shifts in position or height are fine where exact data looks wrong, as long as they are done carefully.
@@ -161,7 +161,7 @@ The numbers are the owner's phase order.
    - Walkable piers.
 5. **Street details.** Take the 18th & Walnut demo citywide: signals, lights, and a name sign for each road.
 6. **Vehicles, people and transit.**
-   - Buses, **on hold until the roads are free of clipping** (spec below).
+   - Buses, bus stops and Indego stations: in (`docs/buses.md`). Riding the bikes is not.
    - The car models from `main` are in and stand in the parking garages; `?start=cars` shows them all (`docs/cars.md`). All of them drive, with real top speeds: E gets in, C calls one, or the Vehicles tab of dev mode.
    - Traffic and pedestrians.
    - Time skipping. "lets get a working 1 to 1 build with real times, but eventually we will need to speed everything up to like much faster intervals."
@@ -173,14 +173,13 @@ The numbers are the owner's phase order.
 
 - **Transit station overhaul.** Added by the owner on December 31, 2026. Go through every small station, compare it with reference photos of the real one, and match how it takes up space in the city: "some are in buildings, some are separate buildings, and some are just simple stairs downward." Not started, and the owner hasn't said when it should start.
 
-### Bus spec, for when the hold ends
+### Bus spec (built, see `docs/buses.md`)
 
 - Every stop modeled after the real one, with signs.
 - Every route has a rideable bus at normal intervals, driving its real route on the road.
 - Accurate route numbers and rotating destination signs on the buses.
 - Riders sometimes get on and off at stops. "just look at the original game and how bus's worked there and use those features."
-- Unfinished route tracing is saved in the repo: `raw/rebuild/busmatch.py`, `buslanes.py`, `busshape.py`.
-- SEPTA changes its bus network on February 21, 2027. Routes 1, 30, 92, 150, 201, 204 and 206 end and others move, so decide which network to build.
+- It is SEPTA's network of December 2026, the owner's choice, not the one that starts on February 21, 2027.
 
 ### Wissahickon plan (approved; the drive, trails and bridges are built)
 
@@ -253,6 +252,7 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | Ground surfaces | `docs/ground.md` | `js/ground-cover.js`, `js/surface-detail.js` |
 | Buildings | `docs/buildings.md` | `js/model-stream.js`, `js/block-types.js`, `js/home-types.js`, `js/landmarks-real.js` |
 | Trains, trolleys, stations | `docs/rail.md` | `js/rails.js`, `js/stations.js`, `js/trains.js` |
+| Buses, stops, Indego | `docs/buses.md` | `js/buses.js`, `js/buscars.js`, `js/bus-stops.js`, `js/bike-share.js` |
 | The El | `docs/metro.md` | `js/metro.js` |
 | The player, movement, health | `docs/player.md` | `js/hero.js`, `js/player.js` |
 | Guns | `docs/guns.md` | `js/guns.js`, `js/arms.js`, `js/gun-sounds.js`, `js/gun-effects.js`, `js/weapon-wheel.js` |

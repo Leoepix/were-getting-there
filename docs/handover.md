@@ -26,6 +26,7 @@ Coordinates are x (east), z (south) in meters. Camera links go after `http://127
 | Arch St junction on the City's curb lines. Lane lines there are estimates | `BEND` in `js/station-roads.js` |
 | 30th St and JFK Blvd corner over the rail yard | `CORNER`, `BACK`, `WALLS` in `js/cuts.js` |
 | N 5th St parking lot beside PATCO: level, with the cut's own wall as its edge. The bike lane is no longer painted across the plaza | `LOT` in `js/cuts.js`, `PLAZA` in `raw/rebuild/markings.py` |
+| Buses on 141 routes, 10,685 stops, 272 Indego stations | [buses.md](buses.md) |
 | B St bridge: even concrete banks under the deck | `BANKED` and `under` in `js/cuts.js` |
 | Cheltenham at Rowland, City Ave at I-76, the river under the Walt Whitman | `raw/rebuild/under.py`, `patch.py`, `suburb/river.py`, `Suburbs.meet` |
 | Ben Franklin Bridge from mid-river to Camden: out of the river, on piers, down to the ground at (3750, 350). I-76 across from Manayunk: on its viaduct, up to 15 m higher | `raw/rebuild/resurvey.py` (now reads `map/outer.bin` too), then `raw/rig/camden.cjs` and `raw/rebuild/suburb/camden.py` for `map/highway/2_-1`, `2_0`, `3_0` |
@@ -100,7 +101,6 @@ Ground comes from `approach.py` (the `lift` heights in `map/under/`), the decks 
 - Jagged tunnel roofs at Broad St (-1000, 5800). Looks only.
 - There may be more false pits under highways: pieces tagged `road` with the ground over 1 m below.
 - Steep banks at the city line: airport ramps near (-7515, 8480) and (-8278, 8440).
-- Buses stay on hold until the roads have no clipping.
 
 ### 6. Trains
 

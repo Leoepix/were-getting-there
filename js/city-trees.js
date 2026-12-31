@@ -10,7 +10,7 @@
 'use strict';
 const CityTrees=(()=>{
  const T=T3,on=typeof location==='undefined'||!['nocitytrees','noparks'].some(k=>new URLSearchParams(location.search).has(k));
- const WIDE=[14,14,12,9,6.8,4.5],SETS=['street','park'],pages=new Map(),stats={dropped:0,listed:0};
+ const CLEAR=4.6,BUS=3.3,WIDE=[14,14,12,9,6.8,4.5],SETS=['street','park'],pages=new Map(),stats={dropped:0,listed:0};
  let known=null,names,wide,pit,soil;
  async function load(){
   if(!on)return;
@@ -40,10 +40,10 @@ const CityTrees=(()=>{
   // Roadway without a kerb outline: paths, bike lanes, widened street bridges.
   for(const s of t?.s||[])for(let k=1;k<s[1].length;k++)L.push([...s[1][k-1],...s[1][k],(WIDE[s[0]]||4)*.4]);
   for(const b of t?.transit?.bike||[])for(let k=1;k<b[2].length;k++)L.push([...b[2][k-1],...b[2][k],b[1]/2+.5]);
-  for(const q of t?.ride||[])L.push([q[0],q[1],q[3],q[4],Math.max(q[6]+q[8],q[7]+q[9])+1]);
   for(const q of t?.pave||[])for(const r of q)P.push(r);
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){
    const t=Survey.data.tiles[tkey(i+a,j+b)];
+   for(const q of t?.ride||[])L.push([q[0],q[1],q[3],q[4],Math.max(q[6]+q[8],q[7]+q[9])+1]);
    for(const q of t?.transit?.way||[])if(q[8])L.push([q[0][0],q[0][2],q[1][0],q[1][2],Math.max(...q[8].flatMap(([a,b,c,d,x,z])=>[Math.hypot(a-x,b-z),Math.hypot(c-x,d-z)]).filter(Number.isFinite))+1.5]);
    // Homes from past the line, which the packer has not seen.
    for(const h of t?.b||[])if(typeof h[3]==='string'){const R=h[1][0],x=R.map(p=>p[0]),z=R.map(p=>p[1]);if(Math.max(...x)>X-2&&Math.min(...x)<X+130&&Math.max(...z)>Z-2&&Math.min(...z)<Z+130)H.push(R)}
@@ -73,12 +73,44 @@ const CityTrees=(()=>{
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){
    const k=tkey(i+a,j+b);
    for(const q of Rails.open.get(k)||[])if(q.kind!==2)L.push([q.a[0],q.a[2],q.b[0],q.b[2],3.6]);
-   for(const q of Survey.data.tiles[k]?.transit?.way||[])if(q[0][1]>Rebuild.surface(q[0][0],q[0][2])+2.5)L.push([q[0][0],q[0][2],q[1][0],q[1][2],q[2]/2+1])
+   for(const q of (Survey.data.tiles[k]?.transit?.way||[]).concat(Outer.ways(i+a,j+b)))if(q[0][1]>Rebuild.surface(q[0][0],q[0][2])+2.5)L.push([q[0][0],q[0][2],q[1][0],q[1][2],q[2]/2+1.6]);
+   for(const q of Survey.data.tiles[k]?.ride||[])if(Math.max(q[2],q[5])>Rebuild.surface(q[0],q[1])+2.5)L.push([q[0],q[1],q[3],q[4],Math.max(q[6]+q[8],q[7]+q[9])+1.6])
   }
   return (x,z)=>{
    let r=30;for(const [a,b,c,d,w] of L)r=Math.min(r,Math.sqrt(off(x,z,a,b,c,d))-w);
    const e=Metro.locate(x,z);if(e&&Metro.rail(e.s)>Rebuild.surface(x,z)-4.6)r=Math.min(r,Math.abs(e.v)-Metro.half(e.s)-1.2);return r
   }
+ }
+ /* How far the closest roadway is, and how much higher it lies than the ground here. */
+ function roads(i,j){
+  const X=i*128,Z=j*128,L=[],G=10,put=(a,b,c,d,w)=>{const r=G+w;if(Math.max(a,c)>X-r&&Math.min(a,c)<X+128+r&&Math.max(b,d)>Z-r&&Math.min(b,d)<Z+128+r)L.push([a,b,c,d,w])};
+  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){
+   const t=Survey.data.tiles[tkey(i+a,j+b)];
+   for(const s of t?.s||[])if(s[3]!=='TRL')for(let k=1;k<s[1].length;k++)put(...s[1][k-1],...s[1][k],(WIDE[s[0]]||4)/2);
+   for(const q of t?.pave||[])for(const r of q)for(let n=0,m=r.length-1;n<r.length;m=n++)put(...r[m],...r[n],0);
+   for(const q of t?.ride||[])put(q[0],q[1],q[3],q[4],Math.max(q[6]+q[8],q[7]+q[9]));
+   for(const q of (t?.transit?.way||[]).concat(Outer.ways(i+a,j+b)))put(q[0][0],q[0][2],q[1][0],q[1][2],q[2]/2)
+  }
+  return (x,z)=>{
+   let best=G,q=null;
+   for(const s of L){
+    const [a,b,c,d,w]=s,m=best+w;if(Math.min(a,c)-m>x||Math.max(a,c)+m<x||Math.min(b,d)-m>z||Math.max(b,d)+m<z)continue;
+    const e=Math.sqrt(off(x,z,a,b,c,d))-w;if(e<best){best=e;q=s}
+   }
+   if(!q)return null;
+   const u=q[2]-q[0],v=q[3]-q[1],f=clamp(((x-q[0])*u+(z-q[1])*v)/(u*u+v*v||1)),X=q[0]+u*f,Z=q[1]+v*f;
+   return [Math.max(0,best),clamp(Rebuild.surface(X,Z)-Rebuild.surface(x,z),0,2.5)]
+  }
+ }
+ /* Branches over a roadway start above the traffic, as the City prunes them. A tree
+    too low even for a bus gets a narrower crown as well. Sets [5], the radius, and [7], the height of the lowest leaves. */
+ function prune(L,i,j){
+  const near=roads(i,j);
+  for(const t of L){
+   const [kind,x,z,h]=t,r=t[5]||h/Parks.kinds[kind].h*spread(kind),q=near(x,z);if(!q||q[0]>r*1.45)continue;
+   const need=CLEAR+q[1],most=h*.55;t[7]=Math.min(need,most);if(most<BUS+q[1])t[5]=Math.min(r,Math.max(r*.5,q[0]/1.45))
+  }
+  return L
  }
  const off=(x,z,a,b,c,d)=>{const u=c-a,v=d-b,f=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1));return (a+u*f-x)**2+(b+v*f-z)**2};
  /* [kind, x, z, height, turn, crown radius, set] of every tree of one tile */
@@ -117,5 +149,5 @@ const CityTrees=(()=>{
   for(const s of Survey.data.tiles[tkey(Math.floor(x/128),Math.floor(z/128))]?.s||[])for(let k=1;k<s[1].length;k++){const [c,d]=s[1][k-1],[e,f]=s[1][k],u=e-c,v=f-d,t=clamp(((x-c)*u+(z-d)*v)/(u*u+v*v||1)),q=(c+u*t-x)**2+(d+v*t-z)**2;if(q<best){best=q;a=Math.atan2(-v,u)}}
   return a
  }
- return {load,ready,covers,list,spread,pits,stats,pages,get on(){return on}}
+ return {load,ready,covers,list,prune,room,spread,pits,stats,pages,get on(){return on}}
 })();

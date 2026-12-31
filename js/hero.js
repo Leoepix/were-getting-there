@@ -6,6 +6,8 @@
    Between frames Game.P.y is where the feet are. While Rebuild runs its step it
    is the floor below them, and `lift` is how far above that floor they are.
    `perch` is the top of a stoop, crate or other low solid under them, if any.
+   Solids with walk:1 are steps and porch floors (js/model-stream.js): walking is
+   enough to get up on them, other solids need a jump.
    Later systems (skills, perks) raise a number through Hero.bonus and react to
    Hero.on('hop'|'dash'|'land'|'hurt'|'ko', f). */
 'use strict';
@@ -13,8 +15,8 @@ const Hero=(()=>{
  const P=Game.P,KEEP=CityScale.save+'-player',R=.32,STEP=.42,MAXHP=100;
  const BASE={walk:5,platform:4.4,car:3.1,sprint:1.6,jump:4.7,dash:11,dashEvery:.85,health:MAXHP};
  const bonus={},boost={},stat=k=>BASE[k]*(bonus[k]||1)*(boost[k]||1),calls={},tell=(k,v)=>{for(const f of calls[k]||[])f(v)};
- let lift=0,vy=0,perch=0,floor=0,shown=[NaN,0,0],spot=null,hop=BunnyHop.fresh(),tap=false,dash=0,dashCd=0,dashDir=[0,0],calm=0,back=0,own=false,fov=72,down=false,ring,flash=0;
- const riding=()=>Trains.ride||Metro.ride,inside=()=>!!(riding()||Metro.on||Stations.on);
+ let lift=0,vy=0,perch=0,floor=0,shown=[NaN,0,0],spot=null,hop=BunnyHop.fresh(),tap=false,dash=0,dashCd=0,dashDir=[0,0],calm=0,back=0,own=false,stood=true,fov=72,down=false,ring,flash=0;
+ const riding=()=>Trains.ride||Metro.ride||Buses.ride,inside=()=>!!(riding()||Metro.on||Stations.on);
  const save=()=>{try{localStorage.setItem(KEEP,JSON.stringify({chase:Game.save.chase,look:Game.save.look}))}catch(e){}};
  async function init(){
   Game.save={...SAVE0(),...Game.save};
@@ -29,25 +31,25 @@ const Hero=(()=>{
  }
  /* Somebody else moved the player (map, freecam, a start): stand there. */
  function begin(){
-  if(P.x!==shown[0]||P.y!==shown[1]||P.z!==shown[2]){lift=vy=dash=perch=0;spot=null;P.kx=P.kz=0;hop=BunnyHop.fresh();Me.yaw=P.yaw+Math.PI}
+  if(P.x!==shown[0]||P.y!==shown[1]||P.z!==shown[2]){lift=vy=dash=perch=0;stood=true;spot=null;P.kx=P.kz=0;hop=BunnyHop.fresh();Me.yaw=P.yaw+Math.PI}
   else P.y=floor
  }
  function end(){floor=P.y;P.y+=lift;shown=[P.x,P.y,P.z]}
  const over=(x,z,y)=>{const f=Rebuild.footing(x,z,y,1);return f&&!f.metro&&!f.station?f:null};
  // Solids are tested this far above the feet: over a kerb when walking, close to the shoes in a jump.
- const shin=()=>Math.max(.15,.5-lift);
+ const shin=()=>Math.max(.15,.5-Math.max(0,lift-perch));
  /* How far above the floor the top of a solid holds the player up here. */
  function ledge(){
-  let top=0;const y=P.y+lift;
+  let top=0;const up=Math.max(lift,stood?perch:0),y=P.y+up;
   for(const o of COL.get(ckey(Math.floor(P.x/CC),Math.floor(P.z/CC)))||[]){
-   if(o.y1>y+shin()||o.y1<=P.y+top||Math.min(o.w,o.d)<.2)continue;
+   if(!up&&!o.walk||o.y1>y+(stood?STEP:shin())||o.y1<=P.y+top||Math.min(o.w,o.d)<.2)continue;
    const dx=P.x-o.x,dz=P.z-o.z;if(Math.abs(dx*o.c-dz*o.s)<o.w+.1&&Math.abs(dx*o.s+dz*o.c)<o.d+.1)top=o.y1-P.y
   }
   return top
  }
  /* One small step through the air. The feet keep their height, the floor changes. */
  function glide(dx,dz){
-  const y=P.y+lift,q={x:P.x+dx,z:P.z+dz,y:y+shin()};collide(q,R);
+  const y=P.y+lift,q={x:P.x+dx,z:P.z+dz,y:Math.max(y,stood?P.y+perch:0)+shin()};collide(q,R);
   // Pushed out of the far side of something is not a step.
   if(Math.hypot(q.x-P.x-dx,q.z-P.z-dz)>R+.15)return false;
   const f=Rebuild.footing(q.x,q.z,y,1);
@@ -67,7 +69,7 @@ const Hero=(()=>{
   return glide(dx,dz)
  }
  function stride(dx,dz){
-  if(lift>0&&!inside())return glide(dx,dz)||glide(dx,0)||glide(0,dz);
+  if((lift>0||vy>0||stood&&perch>0)&&!inside())return glide(dx,dz)||glide(dx,0)||glide(0,dz);
   if(Rebuild.move(dx,dz))return true;
   if(!inside()&&edge(dx,dz))return true;
   // Slide along whatever stopped us, unless that is only the smaller part of the way.
@@ -85,21 +87,25 @@ const Hero=(()=>{
   if(run&&Guns.steady())run=0;
   const l=Math.max(1,Math.hypot(f,r)),on=riding(),wait=inside(),base=stat(on?'car':wait?'platform':'walk'),sp=base*(run?stat('sprint'):1);
   const s=Math.sin(P.yaw),c=Math.cos(P.yaw),vx=(c*r-s*f)/l*sp,vz=(-s*r-c*f)/l*sp;
-  const ground=lift<=perch+.03&&vy<=0,h=BunnyHop.update(hop,P,{dt,grounded:ground,eligible:!wait&&dash<=0&&!down,tap:tap&&!down,vx,vz,speed:sp});tap=false;
+  const ground=stood||lift<=perch+.03&&vy<=0,h=BunnyHop.update(hop,P,{dt,grounded:ground,eligible:!wait&&dash<=0&&!down,tap:tap&&!down,vx,vz,speed:sp});tap=false;
   if(h.x!==null){P.kx=h.x;P.kz=h.z}else{P.kx=damp(P.kx,vx,13,dt);P.kz=damp(P.kz,vz,13,dt)}
   dash=Math.max(0,dash-dt);dashCd=Math.max(0,dashCd-dt);if(dash>0)[P.kx,P.kz]=dashDir;
   const x=P.x,z=P.z,dx=P.kx*dt,dz=P.kz*dt,d=Math.hypot(dx,dz);
   if(d>1e-4){
-   const n=Math.ceil(d/.3);for(let i=0;i<n;i++)if(!stride(dx/n,dz/n))break;
+   const n=Math.ceil(d/.3);for(let i=0;i<n;i++){if(!stride(dx/n,dz/n))break;if(stood&&!inside())perch=ledge()}
    // Speed lost to a wall is gone. A moving train carries the player as well, so not there.
    if(!on&&!riding()){const u=(P.x-x)/dt,v=(P.z-z)/dt;if(Math.hypot(u-P.kx,v-P.kz)>1.2){P.kx=u;P.kz=v;hop.chain=0;const k=Math.hypot(u,v);if(k>stat('dash')*1.2){P.kx*=stat('dash')/k;P.kz*=stat('dash')/k}}}
   }
   // Lower ceilings on trains and in stations.
   if(h.jump&&ground){vy=on?2:wait?3.6:stat('jump');Snd.play('jump');tell('hop',hop.chain)}
-  perch=lift>0&&!inside()?ledge():0;
-  if(lift>perch||vy>0){vy=Math.max(-60,vy-Phys.g*dt);lift+=vy*dt;if(lift<=perch)land()}else lift=perch;
+  stood=ground&&vy<=0;perch=inside()?0:ledge();
+  // On foot, up and down steps: the feet follow quickly instead of jumping or falling.
+  if(stood&&Math.abs(lift-perch)<=STEP){
+   const k=Math.max(3,Math.hypot(P.kx,P.kz))*dt;lift=lift<perch?Math.min(perch,lift+k):Math.max(perch,lift-k);
+   if(!lift&&spot){Rebuild.settle(spot);spot=null}
+  }else if(stood=false,lift>perch||vy>0){vy=Math.max(-60,vy-Phys.g*dt);lift+=vy*dt;if(lift<=perch&&vy<=0)land()}else lift=perch;
   const v=Math.hypot(P.kx,P.kz);
-  if(v>.6&&lift<=perch+.01){P.bob+=dt*v*2.1;const n=Math.floor(P.bob/Math.PI);if(n!==P.sn){P.sn=n;Snd.play('step')}}
+  if(v>.6&&(stood||lift<=perch+.01)){P.bob+=dt*v*2.1;const n=Math.floor(P.bob/Math.PI);if(n!==P.sn){P.sn=n;Snd.play('step')}}
   // Food will do the healing once it is back. Until then rest does.
   if((calm+=dt)>6&&!down&&Game.save.hp<stat('health')){Game.save.hp=Math.min(stat('health'),Game.save.hp+5*dt);UI.health(Game.save.hp,stat('health'))}
   fov=damp(fov,Game.ads||72+(run&&v>2?3:0),Game.ads?18*(Hero.quick||1):12,dt);flash=Math.max(0,flash-dt*1.6);$('flash').style.opacity=flash*.55
@@ -118,7 +124,7 @@ const Hero=(()=>{
  }
  /* May the camera be here? y is its height. */
  function free(x,y,z){
-  const t=Trains.ride,m=Metro.ride;
+  const t=Trains.ride,m=Metro.ride;if(Buses.ride)return Buses.inside(x,z);
   if(t||m){const o=(t||m).pose,c=Math.cos(o.yaw),s=Math.sin(o.yaw),a=x-o.x,b=z-o.z;return Math.abs(a*c-b*s)<(t?t.q.spec.W/2-.2:1.3)&&Math.abs(a*s+b*c)<(t?t.q.spec.L/2:9)-.6}
   if(Metro.on){const q=Metro.locate(x,z);return !!(q&&Metro.floor(q.s,q.v,floor,1.6))}
   if(Stations.on)return !!Stations.floor(x,z,floor,1.6)||!Stations.on.u;

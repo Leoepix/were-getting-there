@@ -35,7 +35,7 @@ const Driver=(()=>{
  function settle(v,time){const keep=[P.x,P.z];P.x=v.x;P.z=v.z;v.rd.y=v.h0;for(let t=0;t<time;t+=.05)RoadDrive.suspension(v,v.rd,.05,(x,z)=>under(v,x,z,v.h0)?.h??v.h0);[P.x,P.z]=keep}
  function enter(v){
   if(on)leave();if(!v)return null;
-  Metro.reset();Stations.reset();Trains.reset();solid(v,false);on=v;last=v.id;
+  Metro.reset();Stations.reset();Trains.reset();Buses.reset();solid(v,false);on=v;last=v.id;
   P.x=v.x;P.z=v.z;P.y=v.h0;P.yaw=v.h;P.pitch=-.05;Rebuild.level=v.level;
   look=turn=0;seenYaw=P.yaw;camYaw=v.h;v.v=0;v.rd.h=v.h;v.rd.vx=v.rd.vz=0;
   v.c=cockpit(v.K.ride?'bike':'car',v.col0,v.K);VehicleRealism.outside(v);W.cam.add(v.c);

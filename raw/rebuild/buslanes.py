@@ -45,7 +45,10 @@ n=np.maximum(1,np.ceil(np.hypot(curb[:,2]-curb[:,0],curb[:,3]-curb[:,1])/.4)).as
 f=(np.arange(len(w))-np.repeat(np.cumsum(n)-n,n))/n[w]
 CP=curb[w,:2]+(curb[w,2:]-curb[w,:2])*f[:,None];KT=cKDTree(CP)
 ML=sh.linestrings(main[:,:4].reshape(-1,2,2));MT=sh.STRtree(ML)
-inside=lambda p:math.floor(p[0]/128)*4096+math.floor(p[1]/128) in tiles
+pages=set(map(tuple,json.load(open(root/'map/suburb/index.json'))['pages']))
+inside=lambda p:math.floor(p[0]/128)*4096+math.floor(p[1]/128) in tiles or (math.floor(p[0]/1024),math.floor(p[1]/1024)) in pages
+# how far right of the centerline a bus drives past the city line, by road class: [two-way, one-way]
+SUB={'motorway':[5.1,1.9],'trunk':[5.1,1.9],'primary':[4.2,1.8],'secondary':[4,1.6],'tertiary':[2.4,1.2],'residential':[1.75,.4],'unclassified':[1.75,.4],'living_street':[1.2,.3],'service':[1.1,0],'link':[1.75,0]}
 def ray(P,D,far,K=4):
  """metres from each point to the first K curbs in its direction"""
  L=sh.linestrings(np.stack([P,P+D*far],1));I,J=CT.query(L,predicate='intersects');d=np.full((len(P),K),np.inf)
@@ -67,6 +70,8 @@ def lanes(P,R,one):
 def along(line,S):
  L=line.length;c=lambda s:sh.get_coordinates(sh.line_interpolate_point(line,np.clip(s,0,L)))
  P=c(S);T=c(S+1.5)-c(S-1.5);T/=np.maximum(1e-9,np.hypot(*T.T))[:,None];return P,T
+# Not SEPTA's public bus network: a sports shuttle, and the night buses that stand in for the two subways keep their route.
+SKIP={'FOX_BUS'}
 WIDE={'EXPY':5.6,'BLVD':5.6,'RAMP':2.6,'PKWY':5.4}
 EVERY=3.
 def driven(ed):
@@ -85,6 +90,7 @@ def driven(ed):
  return out,how
 def want(e,r,l,S):
  """how far right of the centerline a bus drives on this block"""
+ if E[e][4] in bm.CLASS:return SUB[bm.CLASS[E[e][4]]][not two[E[e][4]]],'past'
  L=lines[e];one=not two[E[e][4]];mid=L.interpolate(.5,normalized=True);m=(S>min(6,LEN[e]*.2))&(S<LEN[e]-min(6,LEN[e]*.2))
  if m.sum()<2:m[:]=True
  r=r[m];l=l[m]
@@ -128,7 +134,7 @@ def join(a,b,id):
 if __name__=='__main__':
  dest=Path(sys.argv[1]);chains={}
  for id in M:
-  if id.startswith('FOX'):continue
+  if id in SKIP:continue
   P=cycle(id);c=[]
   for i,p in enumerate(P):
    c+=p;c+=join(p[-1],P[(i+1)%len(P)][0],id)

@@ -15,9 +15,11 @@ const open=async(b,start)=>{
 };
 const roam=()=>{
  const P=Game.P,{x,y,z}=P,bad=[],inside=(x,z)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const [,rings] of Survey.data.tiles[tkey(Math.floor(x/128)+a,Math.floor(z/128)+b)]?.b||[]){let hit=false;for(const ring of rings)for(let n=0,m=ring.length-1;n<ring.length;m=n++){const [u,v]=ring[n],[c,d]=ring[m];if((v>z)!==(d>z)&&x<u+(c-u)*(z-v)/(d-v))hit=!hit}if(hit)return true}return false};
+ // A porch lies inside its building's outline: standing on its floor, or over it in a jump, is fine.
+ const porch=()=>(COL.get(ckey(Math.floor(P.x/CC),Math.floor(P.z/CC)))||[]).some(o=>o.walk&&P.y>o.y1-.1&&P.y<o.y1+1.2&&Math.abs((P.x-o.x)*o.c-(P.z-o.z)*o.s)<o.w+.12&&Math.abs((P.x-o.x)*o.s+(P.z-o.z)*o.c)<o.d+.12);
  for(let a=0;a<48;a++){
   Rebuild.settle({level:0});Metro.reset();Stations.reset();Object.assign(P,{x,y,z,yaw:a*Math.PI/24});let last=y;
-  for(let i=0;i<14;i++){if(i%3===1)Hero.jump();if(i%3===2)Hero.dodge(1,0);steps(8,1,0,1);if(inside(P.x,P.z)){bad.push(['inside',a,P.x,P.y,P.z]);break}if(P.y<last-3){bad.push(['fell',a,P.x,P.y,P.z]);break}last=P.y}
+  for(let i=0;i<14;i++){if(i%3===1)Hero.jump();if(i%3===2)Hero.dodge(1,0);steps(8,1,0,1);if(inside(P.x,P.z)&&!porch()){bad.push(['inside',a,P.x,P.y,P.z]);break}if(P.y<last-3){bad.push(['fell',a,P.x,P.y,P.z]);break}last=P.y}
  }
  return bad
 };

@@ -71,8 +71,8 @@ const Wild=(()=>{
   }
  }
  /* What holds the player up on a trail, easing off beyond its edge. */
- function floor(x,z,y){
-  if(busy)return null;const on=WildPlaces.floor(x,z,y);if(on!==null)return on;
+ function floor(x,z,y,exact){
+  if(busy)return null;const on=WildPlaces.floor(x,z,y,exact);if(on!==null)return on;
   const c=chunks.get(key(Math.floor(x/128),Math.floor(z/128)));if(!c?.grid)return null;
   let best=null;const reach=v=>Math.abs(v-y)<=.45;
   for(const s of c.grid.get(Math.floor(x/6)*4096+Math.floor(z/6))||[]){
@@ -86,7 +86,7 @@ const Wild=(()=>{
    v=Math.max(v,ground(x,z));if(best===null||(reach(v)===reach(best)?v>best:reach(v)))best=v
   }
   // Where another trail's bank is too high to step on, you pass on the ground.
-  if(best===null||reach(best))return best;const g=ground(x,z);
+  if(best===null||exact||reach(best))return best;const g=ground(x,z);
   return Math.abs(g-y)<.42?null:Math.abs(best-y)<1.8?y+Math.sign(best-y)*.44:best
  }
 

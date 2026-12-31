@@ -197,7 +197,21 @@ const CarCrash=(()=>{
   if(c&&c.scrape>5&&v.spark<=0){v.spark=.05;FX8.emit(2,V3(c.at[0],v.h0+v.lift+.5,c.at[1]),{c:'#ffb350',sp:2.4,life:.35,s:.035,g:8})}v.contact=null;
   v.fume=(v.fume||0)-dt;
   if((v.hp??100)<30&&v.fume<=0){v.fume=.16;const L=size(v.K).L*.75;FX8.emit(1,V3(v.x-Math.sin(v.h)*L,v.h0+v.lift+.95,v.z-Math.cos(v.h)*L),{k:1,c:v.hp<=0?'#2c2b2b':'#8a8886',sp:.4,life:2,s:.42,g:-.6})}
+  tyres(v,dt)
  }
+ /* Smoke off the tyres that spin or slide: a burnout (W and S together), donuts, drifts, a locked handbrake. Dust where the ground is loose. */
+ function tyres(v,dt){
+  const s=v.rd,spd=Math.hypot(s.vx,s.vz),spin=s.burnout||s.donut?1:s.wspin>.45&&s.gas>.4?limit(s.wspin,0,1)*.6:0,skid=spd>3?Math.max(s.drift>.28?s.drift:0,s.lockRear&&spd>4?.6:0,s.slip>.4?limit(s.slip,0,1)*.7:0):0,k=s.grounded&&v.lift<.12?Math.max(spin,skid):0;
+  // A burnout thickens over its first second.
+  v.heat=limit((v.heat||0)+(k>.05?dt*1.1:-dt*1.6),0,1);v.puff=Math.min(v.puff||0,.05)-dt;if(k<=.05||v.puff>0)return;v.puff=.045;
+  const loose=!v.deck&&SOFT.has(GroundCover.at(v.x,v.z)),wet=W.weather==='rain'||W.weather==='snow',S=size(v.K),bike=v.K.ride&&S.w<.6,fx=-Math.sin(s.h),fz=-Math.cos(s.h),front=spin>=skid&&s.p.drive==='FWD',ends=spin>=skid&&s.p.drive==='AWD'?[1,-1]:[front?1:-1];
+  const c=loose?'#a08a6c':wet?'#c3cad0':'#f0eeea',size0=(.45+.5*v.heat)*(.6+.4*k)*(wet?.7:1);
+  for(const e of ends)for(const w of bike?[0]:[-1,1]){
+   const x=v.x+fx*S.L*.6*e-fz*S.w*.8*w,z=v.z+fz*S.L*.6*e+fx*S.w*.8*w;
+   FX8.emit(k>.5?3:1,V3(x,v.h0+v.lift+.14,z),{k:1,c,sp:.9,life:1.4+1.9*v.heat*k,s:size0,g:-.35,r:.16,v:V3(s.vx*.25-fx*(1.6*spin),.35,s.vz*.25-fz*(1.6*spin))})
+  }
+ }
+ const SOFT=new Set(['lawn','rough','garden','wood','soil','earth','infield','marsh','sand','green','ballast','none']);
  return {move:(v,s,dt)=>{done=1;if(moving.size)shove(dt);return move(v,s,dt)},shore,solid,size,box,meet,touch,blow,tick,feel,trail,health,harm,moving,around}
 })();
 if(typeof module!=='undefined')module.exports=CarCrash;

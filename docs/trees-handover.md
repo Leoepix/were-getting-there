@@ -46,6 +46,10 @@ Files and camera links: [wissahickon-landmarks.md](wissahickon-landmarks.md).
 | `raw/trees/street.py` | Places and packs them |
 | `raw/rig/city-trees.cjs` | Looks under and over every trunk at nine places, or at `x,z` places you name |
 
+### Branches over roads (December 31, 2026)
+
+About a quarter of the street trees hung into the lanes at car height, because the models' crowns start at 20 to 30% of their height. `prune` in `js/city-trees.js` now raises the lowest leaves of any tree whose crown reaches a roadway to 4.6 m, as far as its height allows (55% of it); small trees that stay under 3.3 m get a crown up to half as wide too. `js/parks.js` does the lifting in the leaf shader: `lift` per tree, `crown` per point. The shadow keeps the old shape. Trees also keep clear of road decks that come from `map/outer` (`Outer.ways`), and crowns stay off raised roads past the city line too. Trees away from roads are unchanged.
+
 ### West Philadelphia and Center City, redone (December 31, 2026)
 
 They looked overgrown, Drexel most of all. The first finder read a thin sample of the survey: it split big crowns into several trees, and took roof edges, awnings and poles for trees (some 40 m tall against towers). `crowns.py` reads four times the points and keeps one tree for each crown. 132,006 trees became 80,635 on those 60 pages; Drexel's core 883 became 559, Penn's 1,695 became 1,153, Center City from Broad to about 5th Street 3,056 became 1,828.
@@ -69,7 +73,6 @@ python3 raw/trees/street.py SCRATCH       # about a minute, needs numpy, scipy, 
 **Left**
 
 - 14 of 3,250 checked trees touch a house or awning, because the model is wider than the building's outline. The check gave places for nine: (-577, 163), (-613, 450), (-541, 396), (-468, 294), (-4129, -2397), (-4944, -533), (9312, -10283), (9315, -10282), (9350, -10179). The fix belongs in the packer: more than 0.75 m between trunk and outline.
-- Near (-7120, -9420), past the city line, about ten of the suburbs' own trees stand on a bridge deck. js/suburb-trees.js does not know that deck.
 - 95,166 trees have the City's recorded kind. Other kinds are estimates, and twelve models stand for all species.
 - Not checked: Safari, a real graphics card, and trunks anywhere but the nine places.
 
