@@ -28,6 +28,19 @@ Use the same browser profile, hostname and port to keep your local save. An in-g
 
 The launcher stages browser files in `runtime/releases` and checks each file against the GitHub tree before activation. It leaves the original folder contents, audio and Node server intact. For changes to the launcher, server or audio, download a fresh ZIP. To revert to the bundled browser files, stop the server and move `runtime/releases` out of the game folder. Static hosting (including `python3 -m http.server 8123`) still supports play and saves, but in-game installation requires the local Node host. Developer branches and edited builds are excluded.
 
+## All Hands on the Schuylkill
+
+Find **Tailgate radio** on the map just north of the Sports Complex game marker near NRG Station. Walk up, press **E** and send the chant. At the river, broadcast on all three channels to bring in the neighborhood crews.
+
+Protect the **Pennsport** through three waves. If it sinks, the three stadiums are permanently replaced by ruins and the Pretzel Marshal on that save. The home run derby and passport stamp stay available. Leaving a live battle through the pause menu lets you return to the radio and try again.
+
+| Station | Controls |
+| --- | --- |
+| **1** Battleship | **W/S** ahead and reverse, **A/D** rudder. The guns track your selected target. |
+| **2** Shore battery | Aim at groups for splash damage. Allow time for shells to land. |
+| **3** Fighter | **W/S** throttle, **A/D** bank, **↑/↓** climb and dive, **Q/E** yaw, **Shift** boost. Point the nose toward the target. The jet turns back at the edge of the fight. |
+| Any station | **Tab** cycles targets. Hold **Space** or click to fire. **R** or right-click launches a missile. **F** deploys decoys. **Esc** pauses. Touch controls appear on the battle screen. |
+
 ## Losing the police
 
 Check the minimap or open the passport map. Triangles mark patrol SUVs and dots mark officers. Gold cones show where they’re looking. Red means they see you. Break sight around a corner or behind a parked car. Police search your last reported position while the heat timer counts down. A new sighting or crime resets the timer.
