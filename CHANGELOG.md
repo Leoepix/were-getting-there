@@ -4,7 +4,7 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
-- Several attacks at once: police stay until the last attacker is dealt with, and there is no limit on how many officers are out of their cars. All police take 30% longer to arrive, also when they are after you.
+- Several attacks at once: police stay until the last attacker is dealt with, and there is no limit on how many officers are out of their cars. All police arrive 30% sooner, also when they are after you.
 - Shoot somebody who is attacking people and you get no stars and nobody draws on you. Police go after the attacker, and you get $5 to $15 for each one you stop.
 - Shooters shoot back at police, and can kill officers. Being shot at makes them run and turn round to fire. With two or more officers on them they don't get away.
 - Attackers go for whoever is closest, not only for you.

@@ -3,10 +3,10 @@
    Attack one of them and they all turn on you: turn() hands them over to Heat and Law. */
 'use strict';
 const Posse = {
-  LATE: 1.3, /* how much longer police take to come than they first did, also after you (cars.js) */
+  WAIT: .7, /* police take 30% less time to come than they first did, also after you (cars.js) */
   SHOOT: 10, /* more victims than this, and they open fire */ cars: [], men: [], si: 0,
   /* somebody rang: one car, two for a spree, more when it goes on and on. Each attack has its own: e.want cars, the next in e.wait seconds. */
-  call(e) { if (!sb().cops) return; if (!e.want) e.wait = (e.high ? 60 : e.big ? rnd(12, 18) : rnd(2.5, 5)) * this.LATE; e.want = Math.max(e.want || 0, e.n > 25 ? 4 : e.n > 10 ? 3 : e.n > 1 || e.left > 1 ? 2 : 1); },
+  call(e) { if (!sb().cops) return; if (!e.want) e.wait = (e.high ? 60 : e.big ? rnd(12, 18) : rnd(2.5, 5)) * this.WAIT; e.want = Math.max(e.want || 0, e.n > 25 ? 4 : e.n > 10 ? 3 : e.n > 1 || e.left > 1 ? 2 : 1); },
   /* which attack a car or an officer is on: their own, or the nearest other one that is still going */
   on(o, L) {
     const mine = L.includes(o.e) ? o.e : null; if (mine && (mine.phase !== 'held' || mine.by === o)) return mine;
@@ -25,7 +25,7 @@ const Posse = {
     for (const e of all) if (e.want && e.phase !== 'held' && (e.wait -= dt) <= 0) {
       const q = Knife.where(e.a), own = this.cars.filter(c => !c.bye && c.e === e), n = this.cars.length; e.wait = 1;
       /* a crew that was left far behind on foot no longer counts */
-      if (own.filter(c => !c.men || this.men.some(o => o.patrol === c && Math.hypot(o.x - q.x, o.z - q.z) < 55)).length < e.want) { Heat.spawn(P, q, this.cars); if (this.cars.length > n) { this.cars[n].e = e; e.wait = 5 * this.LATE; } }
+      if (own.filter(c => !c.men || this.men.some(o => o.patrol === c && Math.hypot(o.x - q.x, o.z - q.z) < 55)).length < e.want) { Heat.spawn(P, q, this.cars); if (this.cars.length > n) { this.cars[n].e = e; e.wait = 5 * this.WAIT; } }
     }
     if ([...this.cars].some(c => c.fuse > 0)) { this.turn(); return; }
     let loud = 1e9;
@@ -93,7 +93,7 @@ const Posse = {
   hit(o, dmg, D, e) {
     if (!this.men.includes(o)) return; Impact.hit(o.x, o.y, o.z, 'chest', dmg, D); o.hp -= dmg; o.cd = Math.max(o.cd, .3); if (Math.hypot(o.x - EYE.p.x, o.z - EYE.p.z) < 60) Snd.play('hit'); if (o.hp > 0) return;
     Folk.body(o.m.userData.w, 'c' + Math.random(), o.x, o.y, o.z, o.a, D, 4, { up: 1.2 }); Arms.drop(o.x, o.z, Game.save.items[o.gun] ? 'ammo' : o.gun);
-    if (o.patrol) o.patrol.lost = (o.patrol.lost || 0) + 1; this.drop(o); e.cops = (e.cops || 0) + 1; e.want = (e.want || 1) + 1; e.wait = Math.min(e.wait, 3 * this.LATE);
+    if (o.patrol) o.patrol.lost = (o.patrol.lost || 0) + 1; this.drop(o); e.cops = (e.cops || 0) + 1; e.want = (e.want || 1) + 1; e.wait = Math.min(e.wait, 3 * this.WAIT);
     if (Math.hypot(o.x - Game.P.x, o.z - Game.P.z) < 110) { Dispatch.shout('Officer down! Officer down!'); UI.toast('Officer down', 'More police are on the way.', 2.6); }
   },
   arrest(e, o) {

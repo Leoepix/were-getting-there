@@ -177,7 +177,7 @@ const Steal = {
 const Heat = {
   n: 0, t: 0, cops: [], box: 0,
   el() { let e = $('heat'); if (!e) { e = document.createElement('div'); e.id = 'heat'; $('hud').append(e); } return e; },
-  add(k, why) { const was = this.n; this.n = Math.min(5, this.n + k); this.t = 0; if (was) Dispatch.last = {x:Game.P.x,z:Game.P.z}; if (!was) { Dispatch.report(Game.P); this.sp = 2.5 * Posse.LATE; this.age = 0; this.met = 0; Snd.play('alarm'); UI.toast('Heat', `${why}. Avoid the gold cones on your map. Red means spotted.`, 4.5); } else if (this.n > was) UI.toast('Heat ' + '●'.repeat(this.n), why, 2.4); this.draw(); },
+  add(k, why) { const was = this.n; this.n = Math.min(5, this.n + k); this.t = 0; if (was) Dispatch.last = {x:Game.P.x,z:Game.P.z}; if (!was) { Dispatch.report(Game.P); this.sp = 2.5 * Posse.WAIT; this.age = 0; this.met = 0; Snd.play('alarm'); UI.toast('Heat', `${why}. Avoid the gold cones on your map. Red means spotted.`, 4.5); } else if (this.n > was) UI.toast('Heat ' + '●'.repeat(this.n), why, 2.4); this.draw(); },
   clear(a, b) { const had = this.n; this.n = 0; this.t = 0; this.box = 0; Dispatch.reset(); for (const c of this.cops) c.bye = 1; if (had && a) { UI.toast(a, b || '', 3.4); Snd.play('good'); } this.draw(); },
   wipe() { this.clear(); this.cops.forEach(c => disposeTree(c.m)); this.cops = []; },
   see(x, z, X, Z) { const d = Math.hypot(X - x, Z - z), n = Math.ceil(d / 3); for (let i = 1; i < n; i++) { const o = solidAt(lerp(x, X, i / n), lerp(z, Z, i / n), -.1); if (o && o.tag !== 'car' && o.tag !== 'prop' && o.tag !== 'near' && o.tag !== 'share') return false; } return true; },
@@ -227,7 +227,7 @@ const Heat = {
       this.sp-=dt;
       if(this.sp<=0 && (!this.met || seen) && this.cops.filter(c=>!c.bye&&!c.dead).length<Math.min(4,this.n)) {
         const before=this.cops.length;
-        this.spawn(P); this.sp=this.cops.length===before?1:4.5*Posse.LATE;
+        this.spawn(P); this.sp=this.cops.length===before?1:4.5*Posse.WAIT;
       }
     }
     let close=Infinity;
