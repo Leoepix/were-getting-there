@@ -31,7 +31,7 @@ WORK=Path('/root/patco')
 # 1: a viaduct all the way; 0: a bank, bridges only where they are mapped.
 HOLD=[(4536,9.6,4768,9.2,1),(4768,9.2,5340,11.4,0),(8230,14.2,8972,14.4,1),(9560,17.2,10100,21.8,1),(10700,16.5,10760,15.8,0),(10760,15.8,10866,16.1,0)]
 # Height of the land at the foot of each way in, read in the running game (Rebuild.sample) where the plan misses it.
-FEET={'Ferry Av':[8.44],'Haddonfield':[15.8,16.5],'Woodcrest':[15.82,None],'Ashland':[23.2,16.96],'Lindenwold':[24.72,24.15]}
+FEET={'Ferry Av':[8.44],'Haddonfield':[16.5],'Woodcrest':[15.82,None],'Ashland':[23.2,16.96],'Lindenwold':[24.72,24.15]}
 STOPS=[('Ferry Av',6112,3279),('Collingswood',8455,4308),('Westmont',9971,5021),('Haddonfield',10817,6105),('Woodcrest',13004,9124),('Ashland',13177,10408),('Lindenwold',13914,13154)]
 EAST_=[(3954,1048),(5730,2977),(5941,3155),(9108,4575),(9311,4658),(11558,7682),(11796,7931),(12822,8810),(13110,9452),(13692,12566),(13699,12589),(13991,13276),(14070,13377)]
 def main():
@@ -112,6 +112,18 @@ def main():
  pickle.dump(D,open(f,'wb'))
  if 'heights' in sys.argv:return
  rb.drops=lambda:[];rb.stops=lambda r,o:STOPS if o else STOPS[::-1];rb.LINES=dict(PATCO=('PATCO',0));rb.ROOFED=True;rb.dest=WORK
+ # An island platform's far edge follows the other track's own line, so that people can step across on a curve too.
+ X=pickle.load(open(R/'net.pkl','rb'))['net']['M']['X'];lines=[sh.LineString(X[rh.nodes(g,e)][:,[0,2]]) for e in(one,two)];S=rb.stations;plain=S.Station.platform
+ def platform(s,L,side,*a,**k):
+  p=plain(s,L,side,*a,**k)
+  if p['isl']:
+   c=sh.Point(L.p[len(L.p)//2]);o=max(lines,key=c.distance)
+   for i,(q,n) in enumerate(zip(L.p,L.n)):
+    x=sh.LineString([q+n*p['g']*2.5,q+n*p['g']*16]).intersection(o)
+    if not x.is_empty:p['far'][i]=c_(q,x)-S.EDGE['S']
+   p['B']=L.p+L.n*(p['far']*p['g'])[:,None];p['poly']=S.band(p['A'],p['B'])
+  return p
+ c_=lambda q,x:float(sh.Point(q).distance(x));S.Station.platform=platform
  rb.LOOK['M']=dict(style='concrete',roof='#c9c5ba',post='#b9b5aa',fence='#6f7b80',island=1);el.make=lambda:None;rb.main();D=unpack(WORK/'rails.bin')
  for st in D['stations']:
   for q,y in zip(st['S'],FEET.get(st['n'],())):
