@@ -15,7 +15,7 @@ For whoever continues this. Each piece of work has its own section. How the park
 - A power pole stands on the Lincoln Drive Trail at (-3680,-7006); it comes from the train wires.
 - One bridge end by the Schuylkill, (-3666,-6943), and trails at (-4607,-10098), (-3340,-7021), (-3037,-8938) and (-4156,-10091), still stop the player.
 - Landmarks have their own section below. `wissahickon.py` keeps trees and rocks out of the rings in `raw/parks/landmarks.json`; run it again after changing the file.
-- Not checked in Safari or on a real graphics card.
+- Speed on a software renderer, against 60e078a at two spots on Forbidden Drive: an ordinary frame costs the same (about 0.2 s both), a frame that redraws the shadows about twice as much (0.96 s against 0.49 s). Probably because the surveyed trees are taller; not looked into. Not measured on a real graphics card, not checked in Safari.
 
 **To run it again.** `python3 raw/trees/lidar.py fetch DIR`, then `find DIR` (8 GB, about 25 minutes), `python3 raw/parks/fetch.py OV`, then `python3 raw/parks/wissahickon.py OV DIR/tops` (half a minute).
 
