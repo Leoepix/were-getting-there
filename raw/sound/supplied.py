@@ -93,6 +93,12 @@ CUTS = {
         # Lid open, belt out, belt in, lid shut, bolt back and forward.
         'reload-carbine': [(25.95, 26.2, 0, 1), (26.58, 27.05, .27, 1), (28.4, 28.58, .76, 1), (29.12, 29.3, .97, 1), (30.5, 30.72, 1.18, .6), (30.82, 31.05, 1.43, .6)],
     },
+    'Nailgun': {
+        # Only bursts in this one: the last nail of two of them, which rings out.
+        'nailer-1': [(9.284, 9.56, 0, 1)], 'nailer-2': [(12.174, 12.45, 0, 1)],
+        'rack-nailer': [(.21, .78, 0, 1)],
+        'reload-nailer': [(4.77, 5.2, 0, 1), (5.75, 5.97, .42, 1), (6.27, 6.6, .74, 1)],
+    },
     'Pump': {
         # The pump is part of the shot.
         'shotgun-1': [(4.5, 5.95, 0, 1)], 'shotgun-2': [(7.65, 9.1, 0, 1)],
@@ -131,7 +137,7 @@ if __name__ == '__main__':
             # Handling is all short clicks: round off the peaks until the rest is as loud as the other guns'.
             while not shot and np.sqrt((x ** 2).mean()) < .085: x = np.tanh(x * 1.2); x /= np.abs(x).max()
             x *= .92
-            k = int((.3 if shot else .03) * R); x[-k:] *= np.linspace(1, 0, k) ** 2
+            k = int((min(.3, len(x) / R / 3) if shot else .03) * R); x[-k:] *= np.linspace(1, 0, k) ** 2
             with wave.open(str(OUT / f'gun-{name}.wav'), 'wb') as w:
                 w.setnchannels(1); w.setsampwidth(2); w.setframerate(R)
                 w.writeframes((x * 32767).astype('<i2').tobytes())
