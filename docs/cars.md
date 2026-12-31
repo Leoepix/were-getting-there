@@ -44,9 +44,20 @@ In dev mode the Vehicles tab puts any of the 36 in front of you or under you (do
 - The airport's garage roofs and drop-off lanes still have their own simple cars (`carShape`, `vehicle` in `js/airport.js`), and so do the lots in `js/industry.js`.
 - Left on `main`: changes to walking people in `kit.js`, and to police and theft in `cars.js` and `law.js`. They need files this build doesn't have.
 
+## Crashes
+
+`js/car-crash.js`. The car's body is one box the size of the model, moved up to the first solid in its way, so speed can't carry it through a thin wall. The solids are the ones that stop the player on foot (`COL`), plus the outlines of homes that are still being built.
+
+- A blow pushes and turns the car depending on where it lands. A corner that only catches the last 34 cm of something slips past it, which also covers loose joints between barrier pieces.
+- Standing cars have a body and a cabin (`v.cols`, `v.col` is the first), so you can climb on the hood and roof. Hit one and it slides off, by weight. Cars from `CarModels.field` (garages, the lineup) turn into real ones when hit at 3 m/s or more; their solids need the tag `car` or `parked`.
+- `v.hp` is 0 to 100: about 30 mph into a wall costs a fifth, 60 mph half, 110 all of it. Under 30 the car smokes and limps, at 0 it crawls. There is no repair yet; call or pick another. Above 22 m/s (49 mph) the driver is hurt too.
+- Water, ledges and holes have no wall: `advance` in `js/driver.js` looks at the ground under the middle and under the end that goes first.
+- Not done: dents in the body, poles and signs that break, riders thrown off bikes.
+
 ## Checks
 
 - `node raw/rig/driving.cjs 8172 basic`: get in, drive, brake, get out, every kind once. `highway` and `street` send a robot driver down real roads for a minute and list what it hits.
 - `node raw/rig/dev-cars.cjs 8172`: the Vehicles tab with real clicks.
 
 With the repository served on 8172: `node raw/rig/car-models.cjs` (sizes, noses, colliders, cars touching, drawing cost) and `node raw/rig/parking-decks.cjs 0 50` (walks one or two garages, which is enough for a change to the cars).
+- `node raw/rig/car-crash.cjs 8172`: made-up walls at 7 to 250 mph, a bent barrier, a shoved car, a garage, trunks, I-95, the Ben Franklin Bridge, a pier, backing out, and walking round a car. `ONLY=walls,cars` picks parts.

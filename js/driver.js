@@ -9,7 +9,7 @@ const Driver=(()=>{
  let on=null,last='commuter',fov=72,root,near=null,look=0,still=0,turn=0,seenYaw=0,camYaw=0,camLow=0;
  const idOf=k=>MOTORS[k]?k:Object.keys(MOTORS).find(id=>MOTORS[id].k===k&&!MOTORS[id].animal);
  /* half length, half width and height of the drawn car */
- const size=M=>M.k==='patrol'?{L:2.5,w:1.05,H:1.8}:Coachwork.shapes.get(M.k)||{L:M.L,w:.5,H:1.3};
+ const size=CarCrash.size,solid=CarCrash.solid;
  function body(id,col){
   const M=MOTORS[id];if(M.k==='patrol')return Patrol.mesh();
   if(M.k===F80.id)return F80.drivingMesh(col);
@@ -17,16 +17,12 @@ const Driver=(()=>{
   const m=motorMesh(id,col);if(!M.ride)RealFleet.rigKitCar(m,M.k);return m
  }
  const under=(v,x,z,y)=>Rebuild.ground(x,z,y,v.level);
- function solid(v,yes){
-  if(v.col){rmCol(v.col);v.col=null}
-  if(yes){const s=size(v.K);v.col=addCol(v.x,v.z,s.w,s.L,v.h,'car');v.col.y0=v.h0-.3;v.col.y1=v.h0+s.H}
- }
  function pose(v){const s=v.rd;v.m.position.set(v.x,v.h0+v.lift+.04+s.heave,v.z);v.m.rotation.set(s.pitch,v.h,s.roll-(v.K.ride&&!v.K.offroad&&v.K.L<1.2?v.lean||0:0),'YXZ')}
  /** Put a car somewhere: kind or MOTORS id, {x,z,yaw,y,col,level}. Returns the car, or null where nothing holds it up. */
  function spawn(kind,{x,z,yaw=0,y,col,level=0}={}){
   const id=idOf(kind),K=MOTORS[id];if(!K||!CarModels.ready)return null;
   const g=Rebuild.ground(x,z,y??Rebuild.surface(x,z),level);if(!g)return null;
-  const v={id,K,name:K.n,col0:col||K.cols[0],type:'car',x,z,h:yaw,v:0,h0:g.h,lift:0,ball:g.h,rise:0,level:g.level,nos:1,d:0,L:K.L,mot:id};
+  const v={id,K,name:K.n,col0:col||K.cols[0],type:'car',x,z,h:yaw,v:0,h0:g.h,lift:0,ball:g.h,rise:0,level:g.level,nos:1,d:0,L:K.L,mot:id,hp:100};
   v.rd=RoadDrive.state(CarSpecs.profile(id,K),yaw,0,g.h);v.m=body(id,v.col0);
   if(!root||!root.parent){root=new T.Group();root.name='Cars to drive';W.scene.add(root)}
   root.add(v.m);settle(v,.6);pose(v);solid(v,true);cars.push(v);
@@ -75,37 +71,31 @@ const Driver=(()=>{
   return (v.K.offroad?Math.min(1,k*1.4):k)*(W.weather==='snow'?.44:W.weather==='rain'?.75:1)
  }
  const loaded=(x,z)=>Rebuild.tiles.has(tkey(Math.floor(x/128),Math.floor(z/128)));
- /* One short piece of the way. The body is a row of circles along the car, as in the original sweep(). */
+ /* One short piece of the way. Walls, poles and other cars are js/car-crash.js; the ground is looked at here. */
  function advance(v,s,dt){
-  const ox=v.x,oz=v.z,x=ox+s.vx*dt,z=oz+s.vz*dt,q0={x,z};
+  const ox=v.x,oz=v.z,x=ox+s.vx*dt,z=oz+s.vz*dt;
   if(!loaded(x,z)){
    // Land that is still loading: wait for it, at speed. Where the map ends it is a wall.
    const i=Math.floor(x/1024),j=Math.floor(z/1024),id=i+'_'+j;
    if(Geography.available.has(id)||Suburbs.has(id)){v.wait=true;return}
    s.vx=s.vz=0;v.edge=2;return
   }
-  const fx=-Math.sin(s.h),fz=-Math.cos(s.h),S=size(v.K),r=Math.min(v.K.r||1,S.w+.05),len=Math.max(0,S.L-r*.92),n=Math.max(1,Math.ceil(2*len/(r*1.3)));
-  let hit=false;
-  for(let j=0;j<=n;j++){
-   const a=len*(1-2*j/n),q={x:q0.x+fx*a,z:q0.z+fz*a,y:v.h0+v.lift+.5+Math.tan(s.pitch)*a},u=q.x,w=q.z;
-   if(collide(q,r)){hit=true;q0.x+=q.x-u;q0.z+=q.z-w}
+  const y=v.h0,force=CarCrash.move(v,s,dt);if(force)bump(v,force);
+  const fx=-Math.sin(s.h),fz=-Math.cos(s.h),way=s.vx*fx+s.vz*fz<0?-1:1,nose=(size(v.K).L-.35)*way,rise=limit(s.grade||0,-.3,.3);
+  let g=under(v,v.x,v.z,y);
+  const bar=(g,h,most)=>!g||g.h-h>most&&v.lift<g.h-h,front=(x,z)=>under(v,x+fx*nose,z+fz*nose,y+rise*nose);
+  const flat=bar(g,y,g?.deck?.46:.42),tip=!flat&&v.lift<.3&&bar(front(v.x,v.z),y+rise*nose,.95)&&!bar(front(ox,oz),y+rise*nose,.95);
+  if(flat||tip){
+   // Water, a ledge or a hole, under the middle or the end that goes first: slide along its edge.
+   const a=tip?fx*nose:0,b=tip?fz*nose:0,h=tip?y+rise*nose:y,n=CarCrash.shore(ox+a,oz+b,(x,z)=>!bar(under(v,x,z,h),h,.7));
+   const ok=(x,z)=>!bar(under(v,x,z,y),y,.42)&&(!tip||!bar(front(x,z),h,.95));let to=[ox,oz];
+   if(n){
+    const into=s.vx*n[0]+s.vz*n[1];if(into<0){s.vx-=into*n[0]*1.1;s.vz-=into*n[1]*1.1;const rub=1-limit(-into*.03,0,.35);s.vx*=rub;s.vz*=rub;s.yaw*=.8;bump(v,-into)}
+    const q=[ox+s.vx*dt,oz+s.vz*dt];if(ok(...q))to=q
+   }else{const V=Math.hypot(s.vx,s.vz);s.vx*=.2;s.vz*=.2;bump(v,V*.8)}
+   [v.x,v.z]=to;g=under(v,v.x,v.z,y)||{h:y,level:v.level,deck:v.deck}
   }
-  let g=under(v,q0.x,q0.z,v.h0);
-  const y=v.h0,climb=g&&g.h-y>(g.deck?.46:.42)&&v.lift<g.h-y;
-  if(!g||climb){
-   // Water, a ledge or a hole: slide along it if one of the two ways is free.
-   hit=true;g=null;
-   for(const [a,b] of [[q0.x,oz],[ox,q0.z]]){const t=under(v,a,b,y);if(t&&t.h-y<=.42){g=t;q0.x=a;q0.z=b;break}}
-   if(!g){q0.x=ox;q0.z=oz;g=under(v,ox,oz,y)||{h:y,level:v.level,deck:v.deck}}
-  }
-  if(hit){
-   const nx=q0.x-x,nz=q0.z-z,L=Math.hypot(nx,nz);
-   if(L>1e-4){
-    const ux=nx/L,uz=nz/L,into=s.vx*ux+s.vz*uz;
-    if(into<0){s.vx-=into*ux*1.12;s.vz-=into*uz*1.12;const rub=1-limit(-into*.03,0,.35);s.vx*=rub;s.vz*=rub;s.yaw*=.8;bump(v,-into)}
-   }
-  }
-  v.x=q0.x;v.z=q0.z;v.level=g.level;v.deck=g.deck;
+  v.level=g.level;v.deck=g.deck;
   const go=(v.x-ox)*fx+(v.z-oz)*fz;RoadDrive.rollWheels(v,s,go,(v.z-oz)*fx-(v.x-ox)*fz,dt);v.d+=go;
   fall(v,s,g.h,dt)
  }
@@ -125,7 +115,7 @@ const Driver=(()=>{
   }
   v.h0=h
  }
- function bump(v,force){if(force<1.6||v.bumped>0)return;v.bumped=.3;v.shake=limit(force*.02,.03,.3);v.hits=(v.hits||0)+1;v.hardest=Math.max(v.hardest||0,force);thump(limit(force/14,.15,1))}
+ function bump(v,force){if(force<1.6||v.bumped>0)return;v.bumped=.3;v.shake=limit(force*.02,.03,.3);v.hits=(v.hits||0)+1;v.hardest=Math.max(v.hardest||0,force);thump(limit(force/14,.15,1));CarCrash.feel(v,force)}
  /* ---------- every frame at the wheel ---------- */
  function update(dt,keys){
   const v=on,s=v.rd,k=c=>keys.has(c);if(!(dt>0))return;
@@ -134,8 +124,9 @@ const Driver=(()=>{
   v.boosting=boost;v.bumped=Math.max(0,(v.bumped||0)-dt);v.edge=Math.max(0,(v.edge||0)-dt);v.wait=false;v.mu=grip(v);
   // Never more than half a metre between two looks at what is ahead.
   const n=Math.max(1,Math.ceil(dt*75),Math.ceil(Math.hypot(s.vx,s.vz)*dt/.5)),d=dt/n;
-  for(let i=0;i<n&&!v.wait;i++){RoadDrive.step(s,{gas,brake,steer,hand,boost},v.mu,s.grade,d);advance(v,s,d)}
+  for(let i=0;i<n&&!v.wait;i++){RoadDrive.step(s,{gas,brake,steer,hand,boost},v.mu,s.grade,d,CarCrash.health(v));advance(v,s,d)}
   P.x=v.x;P.z=v.z;P.y=v.h0;Rebuild.level=v.level;s.y=v.h0;
+  CarCrash.trail(v,dt);
   if(!v.wait)RoadDrive.suspension(v,s,dt,(x,z)=>under(v,x,z,v.h0)?.h??v.h0);
   v.lean=ease(v.lean||0,limit(s.ay*.09,-.6,.6),7,dt);
   // Looking around turns with the car, and drifts back to the road once the mouse rests.
@@ -236,6 +227,7 @@ const Driver=(()=>{
  }
  let wait=0,text='';
  function prompt(dt,free){
+  CarCrash.tick(dt,(v,rest)=>{if(rest)settle(v,.3);pose(v)});
   ui();noteT-=dt;wait-=dt;
   if(wait<=0){wait=.15;near=!on&&free&&!Hero.inside()?closest():null;for(const v of cars)if(v!==on)v.m.visible=Math.hypot(v.x-W.cam.position.x,v.z-W.cam.position.z)<420}
   let t=noteT>0?note:near?'E  ·  Drive the '+(near.v?near.v.name:MOTORS[idOf(near.o.k)].n):on?.edge>0?'The map ends here':'';
