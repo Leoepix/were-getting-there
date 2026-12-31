@@ -4,15 +4,20 @@
    It relays player actions and holds a temporary street map for each room. No accounts or chat history. Everyone keeps their own save. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), os = require('os'), dgram = require('dgram'), { WebSocketServer } = require('./lib/ws.js'), qrcode = require('./lib/qrcode.js');
-const ROOT = path.resolve(__dirname, '..'), PORT = +process.env.PORT || 8123, ROOM = 16, ROOMS = 200, RATE = 50, LOCAL = process.argv.includes('--local'), SHOW = process.argv.includes('--open');
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' };
-const OPEN = /^\/(index\.html|models\.html|manifest\.webmanifest|(js|css|lib|img|map(?:\/[a-z]+){0,2}|audio\/(?:radio|voice|parties|ambience|sfx))\/[\w.-]+)$/, cache = new Map();
+const ROOT = process.env.WGT_ROOT || path.resolve(__dirname, '..'), PORT = +process.env.PORT || 8123, ROOM = 16, ROOMS = 200, RATE = 50, LOCAL = process.argv.includes('--local'), SHOW = process.argv.includes('--open');
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.webp':'image/webp', '.wasm':'application/wasm', '.json':'application/json' };
+const OPEN = /^\/(index\.html|classic\.html|models\.html|manifest\.webmanifest|(js|css|lib|img|map|audio\/(?:radio|voice|parties|ambience|sfx))\/(?:[\w-]+\/)*[\w-][\w.-]*)$/, cache = new Map();
+const updates = LOCAL ? require('./updates.js')(ROOT) : null;
 const serve = (q, s) => {
   let u; try { u = decodeURIComponent(q.url.split('?')[0]); } catch (e) { u = ''; } if (u === '/') u = '/index.html';
+  if (u === '/updates') {
+    if (updates && here(q)) return updates.handle(q,s);
+    s.writeHead(403); return s.end();
+  }
   if (u === '/lan') return lan(q, s);
   if (q.method !== 'GET' && q.method !== 'HEAD' || !OPEN.test(u)) { s.writeHead(404); return s.end('Not found'); }
-  const f = path.join(ROOT, u); fs.stat(f, (e, st) => {
-    if (e || !st.isFile()) { s.writeHead(404); return s.end('Not found'); } const ext = path.extname(f), tag = `"${st.size}-${st.mtimeMs | 0}"`, h = { 'content-type': TYPE[ext] || 'application/octet-stream', etag: tag, 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', vary: 'accept-encoding' };
+  const f = updates ? updates.file(u) : path.join(ROOT, u); fs.stat(f, (e, st) => {
+    if (e || !st.isFile()) { s.writeHead(404); return s.end('Not found'); } const ext = path.extname(f), tag = `"${updates?.tag || 0}-${st.size}-${st.mtimeMs | 0}"`, h = { 'content-type': TYPE[ext] || 'application/octet-stream', etag: tag, 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', vary: 'accept-encoding' };
     /* songs go out in the pieces the player asks for: Safari won't play them any other way */
     if (ext === '.mp3') {
       h['accept-ranges'] = 'bytes'; const m = /^bytes=(\d*)-(\d*)$/.exec(q.headers.range || ''), n = st.size; let a = 0, b = n - 1, code = 200;
@@ -29,7 +34,7 @@ const serve = (q, s) => {
     };
     // Riders often load the large city and character scripts together. Share
     // one read and compression job per file version and encoding.
-    const key = f + gz, cached = cache.get(key);
+    const key = u + gz, cached = cache.get(key);
     if (cached?.tag === tag) {
       if (cached.b) return send(cached.b);
       return cached.waiting.push(send);
@@ -45,7 +50,7 @@ const serve = (q, s) => {
     fs.readFile(f, (e, b) => e || !gz ? done(e, b) : zlib.gzip(b, done));
   });
 };
-const rooms = new Map(), wss = new WebSocketServer({ noServer: true, path: '/play', maxPayload: 4096 }); let ids = 0;
+const rooms = new Map(), wss = new WebSocketServer({ noServer: true, path: '/play', maxPayload: 12288 }); let ids = 0;
 /* one door per address; they all lead to the same rooms */
 const door = (host, wifi, up, fail) => {
   const d = http.createServer(serve); d.on('upgrade', (q, sock, head) => { if (!wss.shouldHandle(q)) return sock.destroy(); wss.handleUpgrade(q, sock, head, w => { w.wifi = wifi; wss.emit('connection', w, q); }); });

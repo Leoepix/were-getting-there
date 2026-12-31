@@ -4,7 +4,11 @@
 const Handset = (() => {
   const drafts = [], liked = new WeakSet();
   const icons = {
+    tuid: 'M3 5h18v14H3zM6 15h5m-2.5-3a2 2 0 1 0 0-4 2 2 0 1 0 0 4M14 9h4m-4 4h3',
+    tuportal: 'M3 8l9-5 9 5H3zm3 3v6m6-6v6m6-6v6M3 21h18',
     courier: 'M3 6h12v13H3zm12 4h3l3 4v5h-6M6 19a2 2 0 1 0 4 0m7 0a2 2 0 1 0 4 0',
+    leads: 'M12 3a7 7 0 0 1 4 12.7V19H8v-3.3A7 7 0 0 1 12 3M9 22h6',
+    tips: 'M3 9v6h4l9 5V4L7 9zM19 8q3 4 0 8',
     map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15',
     chat: 'M3 4h18v13H9l-5 4v-4H3zM7 9h10m-10 4h6',
     bank: 'M2 9l10-6 10 6H2zm3 3v6m5-6v6m4-6v6m5-6v6M3 21h18',
@@ -19,6 +23,7 @@ const Handset = (() => {
     stamp: 'M3 5h18v14H3zM7 5v14m5-7 2 2 4-5',
     photo: 'M3 3h18v18H3zM3 17l6-6 4 4 3-3 5 5M17 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
     gear: 'M4 8h16v13H4zM8 8V5a4 3 0 0 1 8 0v3m-9 7h10m-5-2v4',
+    stomach: 'M9 2v5q0 3-2 5a6 6 0 0 0 4 10q9 1 10-8 0-6-5-6-3 0-3-3V2M8 21q-2 0-3 1',
     camera: 'M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
     tools: 'M3 7l9-5 9 5-9 5zM3 7v10l9 5 9-5V7m-9 5v10',
     players: 'M2 9q10-10 20 0M5 13q7-7 14 0M8 17q4-4 8 0M12 20v1',
@@ -73,6 +78,36 @@ const Handset = (() => {
       update(); row.append(name, body, like); list.append(row);
     }
   }
+  SAVE0_EXTRA.printAllocation = 0;
+  Game.awardPrint = function () {
+    if (Dev.on || Math.random() >= .3) return;
+    this.save.printAllocation = (this.save.printAllocation || 0) + 250;
+    UI.toast('+$2.50 print allocation', 'Phone · TUID', 4);
+  };
+  function campus(portal) {
+    const balance = (Game.save.printAllocation || 0) / 100;
+    const student = esc(StreetApps.rider());
+    const header = portal ? 'TUportal' : 'TUID';
+    const allocation = `<div class="allocation">Print allocation<strong>$${balance.toFixed(2)}</strong></div>`;
+    UI.card(`<article id="handset" class="campus">
+      <header><button id="apps-back">Apps</button><b>${header}</b><button id="apps-close">Close</button></header>
+      <section><div class="temple">Temple University</div>
+      ${portal ? `<h3>Welcome, ${student}</h3>
+        <small>Student tools</small>${allocation}
+        <p>Complete jobs and delivery missions around Philadelphia for a chance to earn print credit.</p>
+        <button id="campus-jobs">Courier missions →</button>` :
+        `<div class="owl"><span>T</span><div><small>Student • Main Campus</small><h3>${student}</h3>OWLcard</div></div>
+        ${allocation}<small>Philadelphia • Fictional in-game ID</small>`}
+      <button id="campus-switch">${portal ? 'Show TUID' : 'Open TUportal'} →</button>
+      </section></article>`);
+    $('apps-back').onclick = open;
+    $('apps-close').onclick = () => UI.card(null);
+    $('campus-switch').onclick = () => campus(!portal);
+    if (portal) {
+      $('campus-jobs').disabled = Final.on || GuestFight.on;
+      $('campus-jobs').onclick = () => Courier.open(() => campus(true));
+    }
+  }
   function open() {
     const S = Game.save, back = () => UI.card(null), tab = id => () => { UI.card(null, false, true); UI.passport(id); };
     const live = fn => () => { back(); fn(); };
@@ -81,9 +116,11 @@ const Handset = (() => {
       ['map','Map',tab('map'),limited], ['bank','Bank',() => Bank.open()], ['music','Music',() => Portable.open(open)], ['social','On Broad',feed],
       ['studio','Studio',StreetApps.studio,limited], ['alias','Rider IDs',StreetApps.identities],
       ['pulse','Hacks',StreetApps.scanner,limited], ['career','Career',() => Career.open(open)], ['courier','Courier',() => Courier.open(open),limited],
+      ['leads','Leads',() => Leads.open(open),limited], ['tips','Tip line',() => TipLine.open(open),limited],
+      ['tuid','TUID',() => campus(false)], ['tuportal','TUportal',() => campus(true)],
       ['chat','Chat',() => { if (!Net.id || !Net.modern) pause('friends'); else RoomChat.open(); }],
       ['people','Friends',tab('friends'),limited], ['city','City',tab('city'),limited], ['stamp','Stamps',tab('stamps'),limited],
-      ['photo','Photos',tab('photos'),limited], ['gear','Gear',tab('perks'),limited],
+      ['photo','Photos',tab('photos'),limited], ['gear','Gear',tab('perks'),limited], ['stomach','Stomach',() => Stomach.open(open)],
       ['camera','Camera',live(() => Game.onKey('c')),limited || !!Game.veh],
       ['tools','Sandbox',live(() => Sand.menu()),limited || !outside()],
       ['settings','Settings',() => pause('settings')], ['controls','Controls',() => pause('controls')],

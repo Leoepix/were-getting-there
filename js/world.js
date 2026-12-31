@@ -193,11 +193,13 @@ function groundTile(T, G) {
 
 /* ---------------- real skyline (OSM footprints + heights) ---------------- */
 const TOWERS = [[39.9547, -75.1686, 297, 'glass', 'flat'], [39.9526, -75.1681, 288, 'blue', 'spire'], [39.9517, -75.1688, 258, 'blue', 'chisel'], [39.9537, -75.17, 241, 'stone', 'pyr'], [39.9552, -75.17, 225, 'red', 'step'], [39.9537, -75.1716, 190, 'dark', 'flat']];
+/* Streets keep the map's 0.3 scale, but height is person scale: a person is 1.77 units, a floor about 3 to 3.7, a tower its real height in meters. The baked outlines (PHL.fit) hold heights at 0.3, so they are multiplied by this. */
+const TALL = 1 / .3;
 function buildSkyline() {
   const P = [], N = [], F = [], S = [], K = [], c3 = new T3.Color(); const tint = { glass: '#7f95a6', blue: '#5b7d9c', stone: '#b7a68c', red: '#8e6a5c', dark: '#5d6670' };
   const tri0 = (a, b, c, n, f, st, col) => { for (const [p, q] of [[a, f[0]], [b, f[1]], [c, f[2]]]) { P.push(...p); N.push(...n); F.push(...q); S.push(...st); K.push(col.r, col.g, col.b); } };
   const ext = (g, m, h, style, seed, col, lit) => { const y0 = ext.y || 0, tri = (a, b, c, n, f, st, col) => tri0([a[0], a[1] + y0, a[2]], [b[0], b[1] + y0, b[2]], [c[0], c[1] + y0, c[2]], n, f, st, col); if (!m) { m = -6; /* foundations stop above a tunnel or station */ const k = g.length / 2; for (let i = 0; i < k; i++) { const ax = g[i * 2], az = g[i * 2 + 1], bx = g[(i + 1) % k * 2] - ax, bz = g[(i + 1) % k * 2 + 1] - az, c = Math.max(1, Math.ceil(Math.hypot(bx, bz) / 4)); for (let e = 0; e < c; e++) { const y = Sub.roof(ax + bx * e / c, az + bz * e / c); if (y !== null) m = Math.max(m, Math.min(-.4, y - y0 - .1)); } } }
-    let A = 0; const n = g.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n; A += g[i * 2] * g[j * 2 + 1] - g[j * 2] * g[i * 2 + 1]; } const pts = []; for (let i = 0; i < n; i++) pts.push([g[i * 2], g[i * 2 + 1]]); if (A < 0) pts.reverse(); const st = [style, seed, .72, lit]; col = c3.set(col).clone(); let u = 0;
+    let A = 0; const n = g.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n; A += g[i * 2] * g[j * 2 + 1] - g[j * 2] * g[i * 2 + 1]; } const pts = []; for (let i = 0; i < n; i++) pts.push([g[i * 2], g[i * 2 + 1]]); if (A < 0) pts.reverse(); const st = [style, seed, 1, lit]; col = c3.set(col).clone(); let u = 0;
     for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < .05) continue; const nn = [dz / L, 0, -dx / L], u2 = u + L; tri([a[0], m, a[1]], [a[0], h, a[1]], [b[0], h, b[1]], nn, [[u, m, 0, h], [u, h, 0, h], [u2, h, 0, h]], st, col); tri([a[0], m, a[1]], [b[0], h, b[1]], [b[0], m, b[1]], nn, [[u, m, 0, h], [u2, h, 0, h], [u2, m, 0, h]], st, col); u = u2; }
     const T = T3.ShapeUtils.triangulateShape(pts.map(p => new T3.Vector2(p[0], p[1])), []); for (const t of T) { const q = t.map(i => pts[i]); tri([q[0][0], h, q[0][1]], [q[2][0], h, q[2][1]], [q[1][0], h, q[1][1]], [0, 1, 0], q.map(p => [p[0], p[1], 1, h]), st, col); }
   };
@@ -218,9 +220,9 @@ function buildSkyline() {
     g.cyl(x, tip-14, z, .28, 14, '#dfe8f0', {glow:-1.5});
     return base;
   }
-  PHL.fit.forEach((b, i) => { ext.y = terr(b.o[0], b.o[1]); const r = hash2(i, 5), tall = b.h > 30, st = tall ? (r < .55 ? 3 : 4) : r < .25 ? 3 : r < .85 ? 4 : 0; ext(b.g, b.m || 0, roof(b), st, r * 50, st === 3 ? pick2(r, ['#8aa0b0', '#6d8799', '#93a6ae', '#7a8b94']) : pick2(r, ['#c2b49b', '#a89a86', '#b98d75', '#d0c8b8', '#8f7a6c']), .55); });
+  PHL.fit.forEach((b, i) => { ext.y = terr(b.o[0], b.o[1]); const r = hash2(i, 5), tall = b.h > 100, st = tall ? (r < .55 ? 3 : 4) : r < .25 ? 3 : r < .85 ? 4 : 0; ext(b.g, b.m || 0, roof(b), st, r * 50, st === 3 ? pick2(r, ['#8aa0b0', '#6d8799', '#93a6ae', '#7a8b94']) : pick2(r, ['#c2b49b', '#a89a86', '#b98d75', '#d0c8b8', '#8f7a6c']), .55); });
   if (!CityScale.metric) for (const [la, lo, h, ty, cr] of TOWERS) {
-    const [x, z] = geoXZ(la, lo), H = h * CityScale.units, r = 6.4 * CityScale.factor, sq = (r, a = .166) => { const q = []; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { q.push(x + (i * Math.cos(a) - j * Math.sin(a)) * r, z + (i * Math.sin(a) + j * Math.cos(a)) * r); } return q; }, st = ty === 'stone' || ty === 'red' ? 4 : 3, o = { ry: -.166 }; ext.y = terr(x, z); g.base = new T3.Matrix4().makeTranslation(0, ext.y, 0);
+    const [x, z] = geoXZ(la, lo), H = h, r = 6.4, sq = (r, a = .166) => { const q = []; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { q.push(x + (i * Math.cos(a) - j * Math.sin(a)) * r, z + (i * Math.sin(a) + j * Math.cos(a)) * r); } return q; }, st = ty === 'stone' || ty === 'red' ? 4 : 3, o = { ry: -.166 }; ext.y = terr(x, z); g.base = new T3.Matrix4().makeTranslation(0, ext.y, 0);
     if (cr === 'flat') { ext(sq(r), 0, H * .93, st, h, tint[ty], .7); ext(sq(r * .72), H * .93, H, st, h, tint[ty], 1); }
     if (cr === 'spire') { ext(sq(r), 0, H * .74, st, h, tint[ty], .6); for (let i = 0; i < 4; i++) g.pyr(x, H * (.74 + i * .045), z, r * (1 - i * .2), H * .1, '#7aa0c0', { ...o, glow: -.5 }); g.cyl(x, H * .93, z, .25, H * .13, '#dfe8f0', { glow: -2 }); }
     if (cr === 'chisel') { ext(sq(r), 0, H * .84, st, h, tint[ty], .6); g.pyr(x, H * .84, z, r, H * .12, '#7aa0c0', { ...o, glow: -.4 }); g.cyl(x, H * .95, z, .2, H * .06, '#dfe8f0', { glow: -2 }); }
@@ -228,8 +230,8 @@ function buildSkyline() {
     if (cr === 'step') { ext(sq(r), 0, H * .7, st, h, tint[ty], .5); ext(sq(r * .78), H * .7, H * .84, st, h, tint[ty], .5); ext(sq(r * .52), H * .84, H * .94, st, h, tint[ty], .9); g.pyr(x, H * .94, z, r * .5, H * .08, '#c9a58e', { ...o, glow: -.8 }); }
   }
   // Comcast Technology Center light blade + PSFS sign
-  if (!CityScale.metric) { const [x, z] = geoXZ(39.955, -75.1706); g.base = new T3.Matrix4().makeTranslation(0, terr(x, z), 0); g.bx(x, 88*CityScale.factor, z, 3*CityScale.factor, 16*CityScale.factor, 3*CityScale.factor, '#e8f2ff', { glow: -1.6, ry: -.166 }); g.bx(x, 104*CityScale.factor, z, .4, 9*CityScale.factor, .4, '#dfe8f0', { glow: -1.5 }); }
-  { const [x, z] = geoXZ(39.9515, -75.1603); const p = panel(signTex('PSFS', { bg: '#1a1a1c', ink: '#ff3b30', center: true, w: 256, h: 96 }), 12, 4.6, 1.5, { double: true, shared: true }); p.position.set(x, 48.5 * CityScale.factor + terr(x, z), z); p.rotation.y = 1.4; W.far.add(p); const q = p.clone(); q.rotation.y = -.166; W.far.add(q); }
+  if (!CityScale.metric) { const [x, z] = geoXZ(39.955, -75.1706); g.base = new T3.Matrix4().makeTranslation(0, terr(x, z), 0); g.bx(x, 293, z, 3, 50, 3, '#e8f2ff', { glow: -1.6, ry: -.166 }); g.bx(x, 342, z, .4, 12, .4, '#dfe8f0', { glow: -1.5 }); }
+  { const [x, z] = geoXZ(39.9515, -75.1603); const p = panel(signTex('PSFS', { bg: '#1a1a1c', ink: '#ff3b30', center: true, w: 256, h: 96 }), 12, 4.6, 1.5, { double: true, shared: true }); p.position.set(x, 48.5 + terr(x, z), z); p.rotation.y = 1.4; W.far.add(p); const q = p.clone(); q.rotation.y = -.166; W.far.add(q); }
   // City Hall with William Penn
   const q = new T3.BufferGeometry(); q.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); q.setAttribute('normal', new T3.Float32BufferAttribute(N, 3)); q.setAttribute('aFac', new T3.Float32BufferAttribute(F, 4)); q.setAttribute('aStyle', new T3.Float32BufferAttribute(S, 4)); q.setAttribute('aCol', new T3.Float32BufferAttribute(K, 3)); M2.sky.side = T3.DoubleSide; W.skyline = new T3.Mesh(q, M2.sky); W.far.add(W.skyline, g.mesh(MAT.vc, false));
 }
@@ -466,7 +468,7 @@ function resize() {
   if (W.r.getPixelRatio() !== pr) W.r.setPixelRatio(pr);
   const canvas = W.r.domElement;
   if (canvas.width !== a || canvas.height !== b) W.r.setSize(w, h, false);
-  const samples = Gfx.q && Gfx.q.aa || (W.quality > .4 ? 4 : 2);
+  const samples = Gfx.q?.aa ?? (W.quality > .4 ? 4 : 2);
   const changed = samples !== Post.main.samples;
   Post.main.samples = samples;
   if (Post.main.width !== a || Post.main.height !== b) Post.main.setSize(a, b);

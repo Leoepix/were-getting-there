@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Philadelphia street audit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e6edf3;background:#101720;font:15px/1.5 system-ui}
+main{display:grid;grid-template-columns:275px 1fr;height:100dvh}
+aside{padding:22px;background:#192433;overflow:auto}
+h1{font-size:22px;line-height:1.2;margin:8px 0 24px}
+label{display:block;margin:10px 0}select,button{background:#22344a;color:inherit;border:1px solid #4b6683;border-radius:6px;padding:8px;font:inherit}
+select{width:100%}button{cursor:pointer}canvas{width:100%;height:100%;touch-action:none;cursor:grab;min-width:0;min-height:0}
+small,p{color:#b3c6db}input{accent-color:currentColor}output{display:block;margin:16px 0}
+@media(max-width:650px){main{grid-template-columns:1fr;grid-template-rows:34dvh 66dvh}aside{padding:12px}}
+</style>
+<main><aside>
+<small>PHILADELPHIA · GIS REVIEW</small>
+<h1>Street coverage</h1>
+<label>Neighborhood<select id="area"><option value="">All neighborhoods</option></select></label>
+<label>Street type<select id="kind"><option value="">All classes</option></select></label>
+<label>Block estimates<select id="density">
+<option value="">Off</option>
+<option value="6">Original frontage</option><option value="9">Proposed frontage</option>
+<option value="5">Original coverage</option><option value="8">Proposed coverage</option>
+</select></label>
+<small id="scale" hidden>0% <span style="display:inline-block;width:120px;height:9px;background:linear-gradient(90deg,#ac593c,#e5b863,#4bc6a4)"></span> 100%<br>Select a block for estimates before runtime exclusions.</small>
+<label>Frontage review<select id="review">
+<option value="">Off</option><option value="parcel">Potential infill sites</option>
+<option value="gap">Frontage gaps</option><option value="orientation">Check street alignment</option>
+<option value="entrance">Check door clearance</option></select></label>
+<small id="reviewCount"></small><div id="layers"></div>
+<label>Connectivity<select id="mode"><option value="walk">Walking</option><option value="drive">Driving</option></select></label>
+<button id="fit">Fit selection</button> <button id="plus">+</button> <button id="minus">−</button>
+<details id="sources"><summary>Local GIS overlays</summary>
+<small id="hint">Run overlays.py first. Zoom in to inspect block detail.</small>
+<div id="gis"></div></details>
+<output id="status">Loading survey…</output>
+<p id="street"></p>
+<small>Drag to pan. Scroll to zoom. Select a line for details. Survey lines show source matches. Yellow overlay follows actual isolated game streets. Building outlines show proposed lots before runtime exclusions.</small>
+</aside><canvas aria-label="Street audit map"></canvas></main>
+<script src="../../js/district-data.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const colors={present:'#51d49a',added:'#50a5ff',unresolved:'#ff606c',terrain:'#ff606c',excluded:'#87909e',restored:'#ef87fa',issue:'#ffda54',lots:'#ae96cb'};
+const enabled=new Set(),labels={present:'Existing match',added:'New match',unresolved:'Missing',terrain:'Terrain conflict',excluded:'Excluded',restored:'Reconnected since a92bcb8',issue:'Isolated group',lots:'New building sites'};
+let survey=[],groups=[],rows=[],issues=[],restored=[],x=0,y=0,k=.12,w=1,h=1,drag;
+const palette={parcels:'#7eb4a8',footprints:'#e7c486',retained:'#86b8f8',removed:'#e28e71',protected:'#ff96d2'};
+const cache=new Map();
+let index;
+$('sources').ontoggle=async()=>{
+  if(index || !$('sources').open)return;
+  try{
+    index=new Set(await (await fetch('cache/overlay/index.json')).json());
+    for(const key in palette){
+      const label=document.createElement('label'),input=document.createElement('input');
+      input.type='checkbox';input.onchange=()=>{if(input.checked)enabled.add(key);else enabled.delete(key);draw()};
+      label.style.color=palette[key];label.append(input,' '+key);$('gis').append(label);
+    }
+  }catch{$('hint').textContent='Generate the optional tiles with python overlays.py.'}
+};
+function overlays(){
+  if(!index || k<2 || !Object.keys(palette).some(key=>enabled.has(key)))return;
+  for(let i=Math.floor((x-w/2/k)/128);i<=(x+w/2/k)/128;i++)
+    for(let j=Math.floor((y-h/2/k)/128);j<=(y+h/2/k)/128;j++){
+      const id=i+','+j;
+      if(!index.has(id))continue;
+      if(!cache.has(id)){
+        cache.set(id,null);
+        fetch('cache/overlay/'+id+'.json').then(r=>r.json()).then(data=>{
+          cache.set(id,data);
+          if(cache.size>160)cache.delete(cache.keys().next().value);
+          requestAnimationFrame(draw);
+        }).catch(()=>$('hint').textContent='Could not load tile '+id);
+      }
+      const tile=cache.get(id);
+      if(!tile)continue;
+      for(const key in palette)if(enabled.has(key)){
+        ctx.beginPath();ctx.lineWidth=.9/k;ctx.strokeStyle=palette[key];
+        for(const p of tile[key]||[]){ctx.moveTo(...p[0]);for(let n=1;n<p.length;n++)ctx.lineTo(...p[n])}
+        ctx.stroke();
+      }
+    }
+}
+let blocks=[],reviews=[];
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
+  const d=devicePixelRatio;
+  ctx.setTransform(k*d,0,0,k*d,(w/2-x*k)*d,(h/2-y*k)*d);
+  const field=+$('density').value;
+  $('scale').hidden=!field;
+  if(field)for(const [row,path] of blocks){
+    if($('area').value && row[0]!==$('area').value)continue;
+    const value=Math.min(1,row[field]/100),t=value<.5?value*2:value*2-1;
+    const [a,b]=value<.5?[[172,89,60],[229,184,99]]:[[229,184,99],[75,198,164]];
+    ctx.fillStyle='rgba('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+',.78)';
+    ctx.fill(path,'evenodd');
+  }
+  overlays();
+  const review=$('review').value;
+  let count=0;
+  if(review){
+    ctx.fillStyle='#ff9962';ctx.strokeStyle='#2a100c';ctx.lineWidth=.75/k;
+    for(const [type,a,b,zone] of reviews){
+      if(review!==type || $('area').value && $('area').value!==zone)continue;
+      count++;
+      if(Math.abs(a-x)*k>w/2+5||Math.abs(b-y)*k>h/2+5)continue;
+      ctx.beginPath();ctx.arc(a,b,3.25/k,0,Math.PI*2);ctx.fill();ctx.stroke();
+    }
+  }
+  $('reviewCount').textContent=review?count+' candidates · estimates before in-game exclusions.':'';
+  if(enabled.has('lots')){
+    ctx.strokeStyle=colors.lots;ctx.lineWidth=.55/k;ctx.beginPath();
+    for(const tile of Object.values(DISTRICTS.tiles))for(const [a,b,width,depth,angle,,id] of tile){
+      if(Math.abs(a-x)>w/2/k+12||Math.abs(b-y)>h/2/k+12||$('area').value && DISTRICTS.names[id]!==$('area').value)continue;
+      ctx.save();ctx.translate(a,b);ctx.rotate(-angle);
+      const rear=DISTRICTS.rear?.[Math.round(a*100)+','+Math.round(b*100)],yard=rear?depth*.33:0;
+      ctx.rect(-width/2,-depth/2+yard,width,depth-yard);
+      if(rear && rear!=='yard')ctx.rect(rear==='left'?-width/2:rear==='center'?-width*.3:-width*.1,-depth/2,width*.6,yard-.025);
+      ctx.restore();
+    }
+    ctx.stroke();
+  }
+  for(const key of ['excluded','present','added','terrain','unresolved','restored','issue']){
+    if(!enabled.has(key))continue;
+    ctx.lineWidth=(['present','added','excluded'].includes(key)?1.3:3.5)/k;
+    ctx.strokeStyle=colors[key];ctx.beginPath();
+    for(const [,,,state,p] of key==='issue'?issues:key==='restored'?restored:rows){
+      if(state!==key)continue;
+      ctx.moveTo(...p[0]);for(let i=1;i<p.length;i++)ctx.lineTo(...p[i]);
+    }
+    ctx.stroke();
+  }
+}
+function resize(){
+  w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*devicePixelRatio;canvas.height=h*devicePixelRatio;draw();
+}
+function fit(){
+  const filter=r=>(!$('area').value||r[0]===$('area').value)&&(!$('kind').value||r[1]===$('kind').value);
+  rows=survey.filter(filter);
+  issues=groups[$('mode').value].isolated.flat().map(([id])=>{
+    const [n,t,,p]=DISTRICTS.roads[-id-1];
+    return [hood.get(id),t,n,'issue',p];
+  }).filter(filter);
+  const graph=groups[$('mode').value];
+  restored=(graph.recovered||[]).map(id=>{
+    const [n,t,,p]=DISTRICTS.roads[-id-1];
+    return [graph.restoredDistricts[id],t,n,'restored',p];
+  }).filter(filter);
+  let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;
+  for(const r of [...rows,...restored,...issues])for(const [u,v] of r[4]){
+    a=Math.min(a,u);b=Math.min(b,v);c=Math.max(c,u);d=Math.max(d,v);
+  }
+  if(isFinite(a)){x=(a+c)/2;y=(b+d)/2;k=.9*Math.min(w/Math.max(1,c-a),h/Math.max(1,d-b))}
+  const eligible=rows.filter(r=>r[3]!=='excluded');
+  $('status').textContent=eligible.filter(r=>['present','added'].includes(r[3])).length+' / '+eligible.length+' matched · '+issues.length+' isolated pieces · '+restored.length+' reconnected';
+  $('street').textContent='';draw();
+}
+const hood=new Map();
+async function start(){
+  const load=async name=>(await fetch('evidence/'+name+'.json')).json();
+  const [lines,network,faces,checks]=await Promise.all([load('survey'),load('connectivity'),load('blocks'),load('frontage')]);
+  reviews=checks;$('review').onchange=draw;
+  survey=lines;groups=network;
+  blocks=faces.map(([row,rings])=>{
+    const path=new Path2D();
+    for(const ring of rings){
+      path.moveTo(...ring[0]);
+      for(let i=1;i<ring.length;i++)path.lineTo(...ring[i]);
+      path.closePath();
+    }
+    return [row,path];
+  });
+  $('density').onchange=()=>{$('street').textContent='';draw()};
+  for(const [id,col] of [['area',0],['kind',1]]) {
+    for(const v of [...new Set(survey.map(r=>r[col]))].sort())$(id).add(new Option(v.replaceAll('_',' '),v));
+    $(id).onchange=fit;
+  }
+  for(const [key,title] of Object.entries(labels)){
+    const el=document.createElement('label'),box=document.createElement('input');
+    box.type='checkbox';box.checked=key!=='lots';if(box.checked)enabled.add(key);
+    box.onchange=()=>{if(box.checked)enabled.add(key);else enabled.delete(key);draw()};
+    el.style.color=colors[key];el.append(box,' '+title);$('layers').append(el);
+  }
+  for(const graph of Object.values(groups))for(const [id] of graph.isolated.flat())hood.set(id,graph.districts[id]);
+  $('mode').onchange=$('fit').onclick=fit;
+  $('plus').onclick=()=>{k*=1.6;draw()};$('minus').onclick=()=>{k/=1.6;draw()};
+  canvas.onwheel=e=>{e.preventDefault();const old=k;k=Math.max(.02,Math.min(100,k*Math.exp(-e.deltaY*.0015)));x+=(e.offsetX-w/2)*(1/old-1/k);y+=(e.offsetY-h/2)*(1/old-1/k);draw()};
+  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,y]};
+  canvas.onpointermove=e=>{if(drag){x=drag[2]-(e.clientX-drag[0])/k;y=drag[3]-(e.clientY-drag[1])/k;draw()}};
+  canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+  canvas.onclick=e=>{
+    const a=x+(e.offsetX-w/2)/k,b=y+(e.offsetY-h/2)/k;let best=9/k,description='';
+    for(const [zone,type,n,state,p] of [...rows,...restored,...issues])if(enabled.has(state))for(let i=1;i<p.length;i++){
+      const [u,v]=p[i-1],dx=p[i][0]-u,dy=p[i][1]-v,t=Math.max(0,Math.min(1,((a-u)*dx+(b-v)*dy)/(dx*dx+dy*dy||1)));
+      const d=Math.hypot(a-u-t*dx,b-v-t*dy);
+      if(d<=best){best=d;description=[n||'Unnamed',type,zone,labels[state]].join(' · ')}
+    }
+    if($('density').value){
+      const hit=blocks.find(([row,path])=>(!$('area').value||row[0]===$('area').value) &&
+        ctx.isPointInPath(path,e.offsetX*devicePixelRatio,e.offsetY*devicePixelRatio,'evenodd'));
+      if(hit){
+        const [zone,,,,n,c,f,n2,c2,f2]=hit[0];
+        description=[description,zone.replaceAll('_',' '),n+' → '+n2+' lots',c+'% → '+c2+'% coverage',f+'% → '+f2+'% frontage'].filter(Boolean).join(' · ');
+      }
+    }
+    $('street').textContent=description;
+  };
+  resize();fit();new ResizeObserver(resize).observe(canvas);
+}
+start().catch(e=>$('status').textContent='Generate the evidence and serve the repository over HTTP. '+e);
+</script></html>

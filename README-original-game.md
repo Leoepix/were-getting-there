@@ -6,17 +6,42 @@ This is version 8.5. See [CHANGELOG.md](CHANGELOG.md) for what each version adde
 
 ## Play it
 
-You need a desktop browser with WebGL 2. There is nothing to install or build.
+**On a phone, right now:** open **[We're Getting There on your phone](https://claude.ai/artifact/1rkf6ZobUXmnbi4eTbPztZ)**. Nothing to download. It's updated by hand, so it can be a little behind `main`, and it's for playing on your own.
+
+On a computer, you need a desktop browser with WebGL 2. There is nothing to install or build.
 
 **Windows:** download the repository (Code > Download ZIP), unzip it, and double-click `PLAY.bat`. Leave the black window open while you play.
 
-**Mac or Linux:** run a local web server in this folder, then open <http://localhost:8123>.
+**Mac or Linux:** for updates and local multiplayer, use Node.js 18 or newer in this folder, then open <http://localhost:8123>.
 
 ```sh
-python3 -m http.server 8123
+node server/server.js --local
 ```
 
-Progress is saved in your browser, so it doesn't move with the folder.
+## Updates and saves
+
+Use **PLAY.bat** or the Node command above from an unzipped game or a clean checkout of `main`. The host checks GitHub’s `main` branch shortly after launch and every five minutes while visible. Choose **Later** to skip that revision until the next launch. **Check for updates** on the right of the title menu installs a new build immediately if available. In Pause → Settings you can check and confirm before installing.
+
+The repository is public, so updates need no Git, GitHub CLI or account. Older desktop builds that ask for GitHub CLI need one more download from the releases page.
+
+Use the same browser profile, hostname and port to keep your local save. An in-game update verifies the existing `wgt` save before downloading and automatically continues after reload. Street positions and facing are saved. On board, you return to a nearby stop. Active fights and other temporary encounters reset. Completed bosses, money and rewards remain saved. No save data goes to GitHub.
+
+The launcher stages browser files in `runtime/releases` and checks each file against the GitHub tree before activation. It leaves the original folder contents, audio and Node server intact. For changes to the launcher, server or audio, download a fresh ZIP. To revert to the bundled browser files, stop the server and move `runtime/releases` out of the game folder. Static hosting (including `python3 -m http.server 8123`) still supports play and saves, but in-game installation requires the local Node host. Developer branches and edited builds are excluded.
+
+## All Hands on the Schuylkill
+
+Find **Tailgate radio** on the map just north of the Sports Complex game marker near NRG Station. Walk up, press **E** and send the chant. At the river, broadcast on all three channels to bring in the neighborhood crews.
+
+Protect the **Pennsport** through three waves. Move clear of the red impact circles, divert incoming missiles and focus fire on the flagship during its countdown to interrupt the barrage. If the Pennsport sinks, the three stadiums are permanently replaced by ruins and the Pretzel Marshal on that save. The home run derby and passport stamp stay available. Leaving a live battle through the pause menu lets you return to the radio and try again.
+
+| Station | Controls |
+| --- | --- |
+| **1** Battleship | **W/S** ahead and reverse, **A/D** rudder. Hold **Shift** to zoom. Guns track your selected target. |
+| **2** Shore battery | Hold **Shift** to zoom. Aim shells at groups of ships for splash damage. Use missiles against fighters. |
+| **3** Fighter | **W/S** throttle, **A/D** bank, **↑/↓** climb and dive, **Q/E** yaw, **Shift** boost, **B** airbrake. Toggle mouse steering with **M** and cockpit view with **V**. Hold **C** to pursue a target and line up another pass. |
+| Any station | **Tab** cycles targets. Hold **Space** or click to fire. **R** or right-click launches a missile once locked. **F** deploys decoys. **G** repairs up to 32 hull points once per battle. **Esc** pauses. Touch controls include a flight stick. |
+
+Both endings include a bright flash. Press **Enter** or tap **Skip** to go straight to the debrief. Replay your ending there or return to the radio after a win or the bronze plaque after a loss. Replays preserve your result and rewards.
 
 ## Losing the police
 
@@ -74,6 +99,8 @@ You have 100 seconds to get three bags into the van. Hold **E** at the marked wa
 
 ## Play on a phone, or with friends
 
+**On your own:** open the [phone link](https://claude.ai/artifact/1rkf6ZobUXmnbi4eTbPztZ) in the phone's browser. Your progress is saved on that phone.
+
 **On your Wi-Fi:** one computer runs the game and everyone else joins it.
 
 1. Start the game with `PLAY.bat` on Windows. On a Mac or Linux, install [Node.js](https://nodejs.org) 18 or newer and run `node server/server.js --local --open` in this folder.
@@ -123,4 +150,4 @@ In the game, press <kbd>`</kbd> for dev mode and then <kbd>T</kbd> for a menu th
 - Terrain: USGS 3D Elevation Program, public domain.
 - [three.js](https://threejs.org), MIT license. The game server includes [ws](https://github.com/websockets/ws) and [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), both MIT ([licenses](server/lib/LICENSES.txt)).
 
-Unofficial fan game. Not affiliated with SEPTA, PATCO, NJ Transit or any business shown. Musicians appear as fictional cameos; they aren't affiliated with this game and haven't endorsed it.
+Unofficial fan game. Not affiliated with SEPTA, PATCO, NJ Transit or any business shown. Musicians and other public figures appear as fictional cameos; they aren't affiliated with this game and haven't endorsed it.

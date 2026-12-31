@@ -29,14 +29,84 @@ function takeShare(i) { const c = SHARES[i], S = Game.save; if (!c.own && !c.lin
 function dropOwn(k) { const i = SHARES.findIndex(c => c.own === k); if (i >= 0) clearShare(i); }
 function parkShare(v, x, z) { if (v.gone || v.test) return; let i = v.src - 1; if (!(i >= 0)) { const own = v.hot ? 'hot' : v.mot || v.type === 'car' ? 'car' : v.own ? 'bike' : 'dock'; i = SHARES.findIndex(c => c.own === own); if (i < 0) i = SHARES.push({ own }) - 1; else clearShare(i); } Object.assign(SHARES[i], { x, z, h: v.h + Math.PI, col: v.col, taken: 0, y: Game.P.y, mot: v.mot, gid: v.gid, hp: v.hp }); }
 /* ---------------- surface transit you hail from the kerb ---------------- */
+/* How long between two buses of a line, from SEPTA's weekday timetable for this hour, played at four times the speed: a bus every ten minutes comes every two and a half.
+   Nobody is made to wait more than six minutes. The next one is a time on a clock that keeps running, so walking away and back doesn't bring it sooner. */
+const Schedule = {
+  clock: 0, most: 360,
+  on() { return typeof TIMETABLE !== 'undefined' && !(typeof Dev !== 'undefined' && Dev.on); },
+  gap(l) { const t = TIMETABLE[l.id]; if (!t) return 150; const n = parseInt(t[Math.floor(W.day * 24) % 24], 36) / 2; return n ? clamp(3600 / n / 4, 20, this.most) : this.most; },
+  /* seconds to the next one here */
+  due(st, d) { const g = this.gap(st.line), o = Math.abs(Math.sin(st.s * 12.9898 + (d > 0 ? 4 : 9) + st.i * 78.233) * 43758.5453) % 1; return g - (this.clock + o * g) % g; }
+};
 const Hail = {
   a: [], t: 0, clear(keep) { this.a.forEach(h => { if (h.T && h.T !== keep) Game.kill(h.T); }); this.a = []; },
   /* the pole a line pulls up at on this side of the street, and where along its route that is: a pole that had to move along the kerb takes the bus with it */
   pole(s, d) { return s.sp && s.sp[d < 0 ? 1 : 0] || s; },
   dock(s, d) {
-    const l = s.line, p = this.pole(s, d), v = V3(), near = u => { l.pos(u, 0, v); return Math.hypot(v.x - p.x, v.z - p.z); };
-    let b = s.s, m = near(b); for (let u = Math.max(0, s.s - 60); u <= Math.min(l.len, s.s + 60); u += 2) { const e = near(u); if (e < m - .5) { m = e; b = u; } }
-    const o = l.st[s.i + d]; return Math.abs(b - s.s) < 10 || o && (o.s - b) * d < 40 ? s.s : b;
+    const l = s.line, p = this.pole(s,d);
+    // Streetcars still use the centre of the car at a relocated kerb.
+    if (l.kind !== 'bus' && l.kind !== 'tless') {
+      const v = V3(), near = u => { l.pos(u,0,v); return Math.hypot(v.x-p.x,v.z-p.z); };
+      let mark = s.s, distance = near(mark);
+      for (let u=Math.max(0,s.s-60); u<=Math.min(l.len,s.s+60); u+=2) {
+        const e = near(u);
+        if (e < distance) { distance=e; mark=u; }
+      }
+      const next = l.st[s.i+d];
+      return Math.abs(mark-s.s)<10 || next && (next.s-mark)*d<40 ? s.s : mark;
+    }
+    const key = d > 0 ? 'forwardDock' : 'reverseDock';
+    const old = s[key];
+    if (old && old.x === p.x && old.z === p.z && old.s === s.s) return old.target;
+    // Search on this leg only. The lead car is positioned by its centre.
+    const left = l.st[s.i-1], right = l.st[s.i+1];
+    const lo = Math.max(0,s.s-85,left ? (left.s+s.s)/2+.1 : 0);
+    const hi = Math.min(l.len,s.s+85,right ? (right.s+s.s)/2-.1 : l.len);
+    const front = V3(), rear = V3(), half = dim(l).L/2;
+    let target = s.s, best = Infinity, miss = Infinity;
+    // Match placeCar's two axle samples. On a bend the bumper swings
+    // away from the route centreline, so score its actual longitudinal error.
+    const consider = (u, fine) => {
+      const a = u+4*d, b = u-4*d;
+      l.pos(a,d*l.off(a),front);
+      l.pos(b,d*l.off(b),rear);
+      const dx = front.x-rear.x, dz = front.z-rear.z;
+      const length = Math.hypot(dx,dz);
+      if (!length) return;
+      const x = p.x-(front.x+rear.x)/2, z = p.z-(front.z+rear.z)/2;
+      // On a hill only the horizontal projection of the nose reaches the pole.
+      const rise = fine && l.y ? l.y(a)-l.y(b) : 0;
+      const along = (x*dx+z*dz)/length-half*length/Math.hypot(length,rise);
+      const across = (x*dz-z*dx)/length;
+      const score = 12*along*along + across*across + Math.abs(u-s.s)*.01;
+      if (score < best) { target = u; best = score; miss = Math.abs(along); }
+    };
+    for (let u=lo; u<hi; u+=.5) consider(u,false);
+    consider(hi,false);
+    const centre = target;
+    best = Infinity;
+    for (let i=-10; i<=10; i++) consider(clamp(centre+i*.05,lo,hi),true);
+    s[key] = {x:p.x,z:p.z,s:s.s,target,miss};
+    return target;
+  },
+  berth(h) {
+    const first = this.dock(h.st,h.d);
+    if (h.l.kind !== 'bus' && h.l.kind !== 'tless') return first;
+    const direction = h.l.tan?.(first);
+    let target = first;
+    for (const other of this.a) {
+      if (!other.T || other.ph === 'out' || Math.hypot(h.p.x-other.p.x,h.p.z-other.p.z)>9) continue;
+      const tangent = other.l.tan?.(other.s);
+      const aligned = direction && tangent ? direction.dot(tangent)*h.d*other.d>.9 : h.d===other.d;
+      if (!aligned) continue;
+      const centre = other.l.pos(other.s);
+      const origin = h.l.pos(first);
+      const ahead = direction ? ((centre.x-origin.x)*direction.x+(centre.z-origin.z)*direction.z)*h.d : (other.s-first)*h.d;
+      const gap = (dim(h.l).L+dim(other.l).L)/2+2.5;
+      if (ahead < gap) target = first+h.d*Math.min((target-first)*h.d,ahead-gap);
+    }
+    if (Math.abs(first-target)>dim(h.l).L+5 || target<0 || target>h.l.len) return null;
+    return target;
   },
   entry(st, d, o) { return { st, d, l: st.line, s: this.dock(st, d), p: this.pole(st, d), w: 0, n: 0, ph: 'wait', ...o }; },
   far(s, d) { const P = Game.P, p = this.pole(s, d); return Math.min(Math.hypot(s.x - P.x, s.z - P.z), Math.hypot(p.x - P.x, p.z - P.z)); },
@@ -44,7 +114,7 @@ const Hail = {
   led(h) { const g = Game.guide; return !!g && !!g.line && g.line === h.l && g.dir === h.d; },
   /* Three vehicles at a time serve the kerbs around you, and every line there gets its turn: whoever has waited longest goes next,
      the ride you are following goes first. A vehicle that has pulled away no longer counts. */
-  busy() { let n = 0; for (const h of this.a) if (h.T && !(h.ph === 'out' && Math.abs(h.T.s - h.s) > 45)) n++; return n; },
+  busy() { let n = 0; for (const h of this.a) if (h.T && !(h.ph === 'out' && Math.abs(h.T.s - h.st.s) > 45)) n++; return n; },
   turn(h) { return h.w + (this.led(h) ? 1e4 : 0) + (h.n ? 0 : 15) - (this.a.some(q => q !== h && q.T && q.ph !== 'out' && Math.hypot(q.p.x - h.p.x, q.p.z - h.p.z) < 14) ? 12 : 0); },
   /* when each line that is still waiting should turn into the street, for the arrivals board */
   board() {
@@ -53,36 +123,62 @@ const Hail = {
     for (const h of this.a.filter(q => !q.T).sort((a, b) => this.led(b) - this.led(a) || (b.t <= 0) - (a.t <= 0) || (a.t <= 0 ? this.turn(b) - this.turn(a) : a.t - b.t))) { free.sort((a, b) => a - b); h.eta = Math.max(h.t, free[0], 0); free[0] = h.eta + 30; }
   },
   /* Forward along the route. A real line always has a way through, so nothing holds a vehicle up for good: near its stop it opens its doors where it stands,
-     a driver who waits for the bus that waits for them drives off, of two buses in each other's way the one that waited longer goes first,
-     and past something that never moves it squeezes by. Where a jam has shut the street it turns back after a while and the next line gets its turn. */
+     of buses that only wait for each other one backs up and lets the others through,
+     and past something that never moves it squeezes by. Where a jam has shut the street it waits. Only one that nobody can see is taken off, so the next line gets its turn. */
   go(h, by, dt) {
-    const T = h.T; if (busAdvance(T, by)) { T.held = 0; return; } const q = T.by; T.held = (T.held || 0) + dt; if (T.held < 1.5) return;
-    if (h.ph === 'in' && !q.bus && Math.abs(h.s - T.s) < 16) { h.s = T.s; return; } if (T.held < 3) return;
-    if (q.car) { if (q.car.v < .3 && !q.car.heldBy && !q.car.hold) q.car.out = 1; } else if (!q.bus) T.sure = 1; else if (q.bus.held > 1 && q.bus.by && q.bus.by.bus === T && q.bus.past !== T) T.past = q.bus;
-    const p = T.car.root.position; if (T.held > (inView(p.x, p.z) ? 40 : 20)) this.back(h);
+    const T = h.T; if (T.give && this.yields(T, dt)) return; if (typeof StreetLights!=='undefined' && Math.abs(by)>0 && StreetLights.stop(T,by)) { T.v=0; return; } if (typeof RightOfWay!=='undefined' && RightOfWay.bus(T,by)) { T.held = (T.held || 0) + dt; if (T.held < 12 || typeof FedUp !== 'undefined' && FedUp.stops(T, BusForce.body(T)) < 9) { T.v = 0; return; } } if (busAdvance(T, by)) { T.held = 0; return; } const q = T.by; if(q.player)return; T.held = (T.held || 0) + dt; if (T.held < 1.5) return;
+    if (h.ph === 'in' && !q.bus && !q.car && Math.abs(h.s - T.s) < 3) { h.s = T.s; return; } if (T.held < 3) return;
+    if (q.car) {
+      /* A car in the way makes room: BusForce.makeWay asks it to roll forward or back. Only after that does the bus ease past it, in a room; on your own it waits for its lasers (bus-force.js). */
+      const c = q.car; if (c.v < .4 && !c.heldBy && !c.hold) { const a = (T.car.root.rotation?.y || 0) + Math.PI; if (typeof Net !== 'undefined' && Net.id && T.held > (Math.cos((c.a || 0) - a) < .6 ? 6 : 16)) { c.ghost = 4; c.backed = 0; } }
+    } else if (!q.bus) T.sure = 1; else if (T.held > 4 && !(T.stay > U.time.value) && this.knot(T)) T.give = { to: q.bus, u: 0, t: 0 }; // never permission to drive through a bus
+    const p = T.car.root.position; if ((!q.car || Net.id) && T.held > 20 && this.unseen(p)) this.back(h);
   },
-  /* off the street, and to the end of the queue */
-  back(h) { Game.kill(h.T); h.T = null; h.ph = 'wait'; h.w = 0; h.t = rnd(5, 11) * (Game.save.items.key ? .5 : 1); h.s = this.dock(h.st, h.d); },
-  update(dt) {
-    const P = Game.P, key = Game.save.items.key ? .5 : 1; this.t -= dt;
-    if (this.t < 0) {
-      this.t = .4; const by = q => Math.abs(q.x - P.x) <= 30 && Math.abs(q.z - P.z) <= 30;
-      for (const s of nearbyStops(P.x, P.z, 90, 'curb')) for (const d of [1, -1]) if (s.line.st[s.i + d] && (by(s) || by(this.pole(s, d))) && !this.a.some(h => h.st === s && h.d === d)) this.a.push(this.entry(s, d, { t: rnd(2.5, 7) * (d > 0 ? 1 : 1.5) * key }));
-      this.a = this.a.filter(h => { const far = this.far(h.st, h.d) > (h.T ? 120 : 48); if (far && h.T) Game.kill(h.T); return !far; }); this.board();
+  unseen: p => !inView(p.x, p.z, 8) && Math.hypot(p.x - Game.P.x, p.z - Game.P.z) > 70,
+  /* do these buses wait for each other in a ring, and does nobody in it give way yet? */
+  knot(T) { let o = T, n = 0; do { o = o.by?.bus; if (!o || o !== T && (!(o.held > 2) || o.give)) return false; } while (o !== T && ++n < 6); return o === T; },
+  /* The one that gives way rolls back up to a bus length and a half, then stands until the other one is gone. True while it does. */
+  yields(T, dt) {
+    const g = T.give, o = g.to, p = T.car.root.position; g.t += dt; T.held = 0;
+    if (!o.car?.root.parent || g.t > 40) { T.give = null; return false; } const q = o.car.root.position, far = Math.hypot(q.x - p.x, q.z - p.z);
+    if (g.u < 16 && !g.stop && far < 26) {
+      const st = 1.7 * dt, was = T.s; T.sure = 1; if (T.s - T.dir * st > 0 && T.s - T.dir * st < T.line.len && busAdvance(T, -T.dir * st)) { g.u += Math.abs(T.s - was); T.v = 0; g.w = 0; return true; }
+      T.v = 0; const c = T.by?.car; if (c && typeof BusForce !== 'undefined') BusForce.backUp(c, c.a || 0, 6, .6);
+      if ((g.w = (g.w || 0) + dt) < (c ? 5 : 1)) return true; g.stop = 1; if (g.u < 1.5) { T.give = null; T.stay = U.time.value + 12; return false; } // no room behind: somebody else's turn
     }
-    let nx = null, nv = -1e9; for (const h of this.a) { h.t -= dt; if (h.ph !== 'wait') continue; if (h.eta > 0) h.eta -= dt; if (h.t > 0) continue; h.w += dt; if (h.rest > 0) { h.rest -= dt; continue; } const v = this.turn(h); if (v > nv) { nv = v; nx = h; } }
+    T.v = 0; T.by = null; if (g.to.v > .5) g.moved = 1;
+    if (g.t > 6 && (far > dim(T.line).L / 2 + dim(o.line).L / 2 + 7 || g.moved && o.v < .1 && g.t > 22)) { T.give = null; return false; } return true;
+  },
+  /* It leaves early enough to arrive on time. The one the route guide sends you to never takes more than a minute. */
+  due(st, d) { const t = Schedule.due(st, d) * (Game.save.items.key ? .5 : 1); return Math.max(1, Math.min(t, this.led({ l: st.line, d }) ? 60 : 1e9) - 24); },
+  /* gone once it is well down the street or out of sight */
+  gone(T) { const p = T.car.root.position, d = Math.hypot(p.x - Game.P.x, p.z - Game.P.z); return d > 190 || d > 105 && !inView(p.x, p.z, 8); },
+  /* off the street, and to the end of the queue */
+  back(h, served) { Game.kill(h.T); h.T = null; h.ph = 'wait'; h.w = 0; h.t = served && Schedule.on() ? this.due(h.st, h.d) : rnd(5, 11) * (Game.save.items.key ? .5 : 1); h.s = this.dock(h.st, h.d); },
+  update(dt) {
+    const P = Game.P, key = Game.save.items.key ? .5 : 1, real = Schedule.on(); this.t -= dt; Schedule.clock += dt;
+    if (this.t < 0) {
+      this.t = .4; const by = q => Math.abs(q.x - P.x) <= 47 && Math.abs(q.z - P.z) <= 47;
+      for (const s of nearbyStops(P.x, P.z, 90, 'curb')) for (const d of [1, -1]) if (s.line.st[s.i + d] && (by(s) || by(this.pole(s, d))) && !this.a.some(h => h.st === s && h.d === d)) this.a.push(this.entry(s, d, { t: real ? this.due(s, d) : rnd(2.5, 7) * (d > 0 ? 1 : 1.5) * key }));
+      this.a = this.a.filter(h => { const far = this.far(h.st, h.d) > (h.T ? 140 : 72) && !(real && h.T && !this.gone(h.T)); if (far && h.T) Game.kill(h.T); return !far; }); this.board();
+    }
+    let nx = null, nv = -1e9; for (const h of this.a) { h.t -= dt; if (h.ph !== 'wait') continue; if (h.eta > 0) h.eta -= dt; if (h.t > 0) continue; h.w += dt; if (h.rest > 0) { h.rest -= dt; continue; } const berth = this.berth(h); if (berth === null) continue; h.s = berth; const v = this.turn(h); if (v > nv) { nv = v; nx = h; } }
     if (nx && this.busy() < (this.led(nx) ? 4 : 3)) {
-      const h = nx, l = h.l, from = [95, 110, 80, 125, 65, 50].map(u => clamp(h.s - h.d * u, 0, l.len)), free = from.filter(u => busClear(l, u, h.d, null)), sure = (h.no || 0) > 2;
-      /* it sets off where nothing fixed stands between it and the stop, if there is such a place */ const open = u => { for (let s = u; (h.s - s) * h.d > 14; s += h.d * 3) { const b = busBlock(l, s, h.d, null); if (b && !b.car && !b.bus) return false; } return true; }, start = sure ? from[0] : free.find(open) ?? free[0];
+      const h = nx, l = h.l, near = u => { const p = l.pos(u), d = Math.hypot(p.x - P.x, p.z - P.z); return d < 125 && (d < 45 || inView(p.x, p.z, 8)); }, steps = [95, 110, 80, 125, 65, 50, 36, 22, 12, 5, 0],
+        /* It comes from up the street, not out of the air in front of you. Close by only when the line starts there. */
+        from = (real ? [150, 170, 135, 190, 210, 120, 230, ...steps] : steps).map(u => clamp(h.s - h.d * u, 0, l.len)).filter((u, i, a) => !real || h.no > 4 || !near(u) || a.every(near)), free = from.filter(u => busClear(l, u, h.d, null)), sure = (h.no || 0) > 2;
+      /* it sets off where nothing fixed stands between it and the stop, if there is such a place */ const open = u => { for (let s = u; (h.s - s) * h.d > 14; s += h.d * 3) { const b = busBlock(l, s, h.d, null); if (b && !b.car && !b.bus) return false; } return true; }, start = sure ? from.find(u => busClear(l,u,h.d,{sure:true})) : free.find(open) ?? free[0];
       if (start === undefined) { h.rest = 2; h.no = (h.no || 0) + 1; }
-      else { const T = makeTrain(l, h.d, true); T.side = 1; T.sure = sure; T.s = railLeadS(l,h.d,start); T.v = 11; h.T = T; h.ph = 'in'; h.w = h.no = 0; h.n++; fillRiders(T, 5); ledText(T.car.parts, `${l.id} ${h.d > 0 ? l.ends[1] : l.ends[0]}`); setDoors(T, 0); placeTrain(T); const p = panel(signTex(`${l.id}  ${h.d > 0 ? l.ends[1] : l.ends[0]}`, { bg: '#0d0906', ink: '#ff9a2e', w: 512, h: 72 }), 2.3, .33, 1.3); p.position.set(0, 2.16, -dim(l).L / 2 - .06); p.rotation.y = Math.PI; T.car.root.add(p); }
+      else { const T = makeTrain(l, h.d, true); T.side = 1; T.sure = sure; T.s = railLeadS(l,h.d,start); T.v = 11; h.T = T; h.ph = 'in'; h.w = h.no = 0; h.n++; if (typeof Flow === 'undefined' || !Flow.exchange(T,h.st,true)) fillRiders(T,5); ledText(T.car.parts, `${l.id} ${h.d > 0 ? l.ends[1] : l.ends[0]}`); setDoors(T, 0); placeTrain(T); const p = panel(signTex(`${l.id}  ${h.d > 0 ? l.ends[1] : l.ends[0]}`, { bg: '#0d0906', ink: '#ff9a2e', w: 512, h: 72 }), 2.3, .33, 1.3); p.position.set(0, 2.16, -dim(l).L / 2 - .06); p.rotation.y = Math.PI; T.car.root.add(p); }
     }
     for (const h of this.a) {
       const T = h.T, l = h.l; if (!T) continue; const D = (h.s - T.s) * h.d;
-      if (h.ph === 'in') { T.v = Math.min(T.v+2.2*dt,11,Math.sqrt(Math.max(0, 2 * 2.8 * D)) + .12); this.go(h,h.d*Math.min(T.v*dt,Math.max(D,0)),dt); if (D < .06) { T.v = 0; h.ph = 'dock'; h.t = 11; Snd.play('open'); Snd.play('chime'); } placeTrain(T); }
+      if (h.ph === 'in') { T.v = Math.min(T.v+2.2*dt,11,Math.sqrt(Math.max(0, 2 * 2.8 * D)) + .12); this.go(h,h.d*Math.min(T.v*dt,Math.max(D,0)),dt); if (!h.T) continue; if (D < .06) { T.v = 0; h.ph = 'dock'; h.t = 15; if(typeof Flow !== 'undefined') Flow.exchange(T,h.st); Snd.play('open'); Snd.play('chime'); } placeTrain(T); }
       else if (h.ph === 'dock') { setDoors(T, damp(T.doors, 1, 5, dt)); if (h.t <= 0) { h.ph = 'close'; h.t = 1; Snd.play('close'); } }
       else if (h.ph === 'close') { setDoors(T, damp(T.doors, 0, 6, dt)); if (h.t <= 0) h.ph = 'out'; }
-      else if (h.ph === 'out') { T.v = Math.min(l.vmax, T.v + 2.2 * dt); this.go(h,h.d*T.v*dt,dt); placeTrain(T); if (Math.abs(T.s - h.s) > 110 || T.s < -45 || T.s > l.len + 45) this.back(h); }
+      else if (h.ph === 'out') {
+        if (T.dir>0 ? T.s>=l.len : T.s<=0) { this.back(h, 1); continue; }
+        T.v = Math.min(l.vmax, T.v + 2.2 * dt); this.go(h,h.d*Math.min(T.v*dt,h.d>0?l.len-T.s:T.s),dt); if (!h.T) continue; placeTrain(T); if (real ? this.gone(T) && Math.abs(T.s - h.s) > 30 : Math.abs(T.s - h.s) > 110) this.back(h, 1); }
       ledTick(T.car.parts, dt);
     }
   },
@@ -112,7 +208,9 @@ Object.assign(Game, {
   playing() { return ['platform', 'train', 'hub', 'street'].includes(this.mode) && !UI.open; },
   maxHp() { return 100 + (this.perk('hp') ? 25 : 0) + (this.save.items.calm ? 25 : 0); }, maxIce() { return 2 + (this.perk('ice') ? 2 : 0) + (this.save.items.cooler ? 2 : 0); },
   store() { if (this.noSave || !this.space) return; const S = this.save; if (this.mode === 'street') S.pos = [Math.round(this.P.x * 10) / 10, Math.round(this.P.z * 10) / 10, this.P.yaw]; else if (this.line && (this.st || this.T)) { S.pos = null; const q = this.st || this.line.near(this.T.s); S.loc = [this.line.id, q.i, q.name]; } S.day = W.day; try {
-      localStorage.setItem(CityScale.save, JSON.stringify(S));
+      const data = JSON.stringify(S);
+      localStorage.setItem(CityScale.save, data);
+      this.lastStoredRide = data;
       if (this.saveFailed) { this.saveFailed = false; UI.toast('Ride saved', 'Saving is working again.'); }
     } catch {
       if (!this.saveFailed) UI.toast('Ride could not be saved', 'Check browser storage and free space before closing the game.', 7);
@@ -194,6 +292,16 @@ Object.assign(Game, {
   reguide() {
     if (!this.space || this.mode === 'title' || this.mode === 'end') return; const P = this.P, m = this.mode, T = this.T; if (m === 'hub') { this.guide = null; UI.goal(this.save.stamps[this.hub.id] ? 'Stamped! The train back is behind you.' : 'Step onto the <b>gold circle</b> to play.'); return; } const at = m === 'platform' ? this.st : m === 'train' ? (T.next || T.at) : null; Trip.run(at ? { st: at } : { x: P.x, z: P.z }, this.veh ? (this.veh.K || this.veh.type === 'car' ? 14 : 8.5) : 4.8); const g = this.goalOf(); if (!g) { this.guide = null; UI.goal('<b>You did it all.</b> The whole city’s yours.'); return; }
     const N = `<b>${esc(g.n)}</b>`, L = l => l.id === 'P' ? 'PATCO' : l.kind === 'rail' ? bul(l) + ' Line' : l.kind === 'sky' ? 'Skytrain ' + l.id : l.kind === 'bullet' ? 'Bullet train ' + l.id : l.kind === 'metro' ? 'the ' + l.id : (l.kind === 'bus' ? 'Bus ' : l.kind === 'tless' ? 'Trackless ' : 'Trolley ') + l.id, tow = (l, d) => d > 0 ? l.ends[1] : l.ends[0]; if (g.boss && at && at.line.id === g.boss) { this.guide = null; UI.goal(`${N} is on this line. Ride any ${g.boss === 'P' ? 'PATCO' : g.boss} train to face him.`); UI._s = ''; return; }
+    if(m==='street' && this.save.wp && !this.save.wp.job){
+      const path=StreetGPS.update(P,this.save.wp,!!this.veh);
+      if(path && path.length>3){
+        const next=path.turn, target=next?.p||path.points.at(-1);
+        this.guide={wx:target.x,wz:target.z};
+        const cue=next ? next.action+' <b>'+esc(next.n)+'</b> in '+Math.round(next.d/.3)+' m. ' : '';
+        UI.goal(N+' · '+(path.drive?'Drive':'Walk')+' · '+cue+Math.round(path.length/.3)+' m by street.'+(path.walk?' Then walk about '+Math.round(path.walk/.3)+' m.':''));
+        return;
+      }
+    }
     let end = g.st, legs, direct = false; if (!end && !g.h?.st?.line || g.x !== undefined) { if (g.h && !g.h.pos) end = g.h.st; else { const r = Trip.to(g.x, g.z); if (!r.st) direct = true; end = r.st; } } legs = end && !direct ? Trip.path(end) : []; const last = end, walkEnd = !direct && g.x !== undefined && !(g.h && !g.h.pos);
     if (m === 'street') { const d = g.x !== undefined ? Math.round(Math.hypot(g.x - P.x, g.z - P.z) / .3) : 0; if (direct) { this.guide = { wx: g.x, wz: g.z }; UI.goal(`${N}: ${d > 950 ? (d / 1000).toFixed(1) + ' km' : d + ' m'} that way.`); return; } const w = legs[0], r = legs.find(l => l.t === 'ride'), a = r ? r.from : w ? w.to : end, wp = a.curb ? a.sp[r && r.dir < 0 ? 1 : 0] : a.ent; this.guide = { wx: wp.x, wz: wp.z, dir: r && r.dir, off: r && r.to, line: r && r.line, st: a }; const nx = legs[legs.indexOf(r) + 1], nr = legs.slice(legs.indexOf(r) + 1).find(l => l.t === 'ride'); UI.goal(r ? `${N}: walk to <b>${esc(a.name)}</b>, take <b>${L(r.line)}</b> toward ${esc(tow(r.line, r.dir))}, off at ${esc(r.to.name)}${nr ? `, then ${L(nr.line)}` : ''}.` : `${N}: head to <b>${esc(a.name)}</b>.`); return; }
     const f = legs[0]; if (m === 'platform') { if (g.gabe && at === g.st) { this.guide = null; UI.goal('Gabe: look for the sealed archive hatch on this platform.'); return; } if (!f) { this.guide = g.h && !g.h.pos ? { x: 1, off: at, hub: 1 } : { exit: 1, off: at }; UI.goal(g.h && !g.h.pos ? `Take <b>NJ Transit</b> by the stairs to ${N}.` : `${N} is upstairs and out. Take the <b>stairs to the street</b>.`.replace('upstairs', at.under ? 'upstairs' : 'downstairs')); } else if (f.t === 'xfer') { this.guide = { x: f.to, off: at }; UI.goal(`${N}: transfer to <b>${L(f.to.line)}</b> by the stairs.`); } else if (f.t === 'walk') { this.guide = { exit: 1, off: at }; UI.goal(`${N}: go to the <b>street</b> and walk to ${esc(f.to.name)}.`); } else { this.guide = { dir: f.dir, off: f.to, line: f.line }; const n = legs.slice(1).find(l => l.t === 'ride'); UI.goal(`${N}: board toward <b>${esc(tow(f.line, f.dir))}</b>, off at ${esc(f.to.name)}${n ? `, then ${L(n.line)}` : ''}.`); } }

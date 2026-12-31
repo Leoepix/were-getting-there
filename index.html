@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/banking.css">
 <link rel="stylesheet" href="css/ride-ui.css">
 <link rel="stylesheet" href="css/handset.css">
+<link rel="stylesheet" href="css/stomach.css">
 <link rel="stylesheet" href="css/progression.css">
 <link rel="stylesheet" href="css/streetapps.css">
 <link rel="stylesheet" href="css/pulse.css">
@@ -56,7 +57,7 @@
 <div id="vf" style="display:none"><span></span><span></span><span></span><span></span><b id="vft"></b><em>Click to shoot · scroll to zoom · C to put away</em></div>
 <div id="pola"></div>
 <div id="say" style="display:none"></div>
-<div id="toasts"></div>
+<div id="toasts"></div><div id="fares" aria-hidden="true"></div>
 <div id="pops"></div>
 <div id="tb"><button id="b-a">Throw</button><button id="b-e">Use</button><button id="b-q">Ice</button><button id="b-j">Jump</button><button id="b-c">Photo</button><button id="b-m">Map</button><button id="b-w">Swap</button><button id="b-x">Dodge</button><button id="b-b">Boo</button><button id="b-f">Go</button></div>
 <button id="b-p">Pause</button><button id="b-r">Radio</button>
@@ -70,6 +71,7 @@
 <div id="pass" style="display:none"></div>
 
 <div id="menu">
+  <button id="check-release" data-update disabled>Check for updates</button>
   <div class="title">
     <h1><span>We’re</span><span>Getting</span><span>There</span></h1>
     <p>Philadelphia 1:1 · Citywide map rebuild</p>
@@ -78,9 +80,16 @@
     <label id="lan-name" hidden><span id="lan-room">Join as</span><input id="lan-rider" placeholder="Your name" maxlength="16" autocomplete="off"></label>
     <div id="ride-warning" role="status"></div>
     <div class="btns"><button class="big" id="go2" style="display:none"></button><button class="big" id="go" style="display:none">New ride</button><button id="cancel-ride" hidden>Cancel</button></div>
-    <small>Unofficial fan game. Not affiliated with SEPTA, PATCO, NJ Transit or any business shown. Musicians appear as fictional cameos; they aren’t affiliated with this game and haven’t endorsed it. Streets, routes and building data © OpenStreetMap contributors and Overture Maps Foundation. Terrain: USGS 3D Elevation Program.</small>
+    <small>Unofficial fan game. Not affiliated with SEPTA, PATCO, NJ Transit or any business shown. Musicians and other public figures appear as fictional cameos; they aren’t affiliated with this game and haven’t endorsed it. Streets, routes and building data © OpenStreetMap contributors and Overture Maps Foundation. Terrain: USGS 3D Elevation Program.</small>
   </div>
 </div>
+<dialog id="release" aria-labelledby="release-title" aria-describedby="release-note">
+  <small>WE’RE GETTING THERE</small>
+  <h2 id="release-title"></h2>
+  <p id="release-note" role="status"></p>
+  <select hidden id="release-list" aria-label="Choose a game build from GitHub"></select>
+  <div><button id="release-history" hidden>Version history</button><button id="release-back" hidden>Restore previous build</button><button id="release-later">Later</button><button class="big" id="release-install">Update &amp; reload</button></div>
+</dialog>
 <div id="fade"></div>
 
 <script>/* check every map file for a newer copy, so an update never mixes old data with new code */
@@ -116,11 +125,28 @@
 <script src="js/world.js"></script>
 <script src="js/land-grid.js"></script>
 <script src="js/land-use.js"></script>
+<script src="js/greenway-data.js"></script>
+<script src="js/greenways.js"></script>
 <script src="js/city.js"></script>
+<script src="js/district-data.js"></script>
+<script src="js/district.js"></script>
+<script src="js/infill-data.js"></script>
+<script src="js/infill.js"></script>
+<script src="js/local-routing.js"></script>
+<script src="js/district-junctions.js"></script>
+<script src="js/street-gps.js"></script>
 <script src="js/highway.js"></script>
 <script src="js/knit.js"></script>
 <script src="js/fixes.js"></script>
 <script src="js/under9.js"></script>
+<script src="js/flow-data.js"></script>
+<script src="js/timetable-data.js"></script>
+<script src="js/flow.js"></script>
+<script src="js/signals.js"></script>
+<script src="js/street-service.js"></script>
+<script src="js/right-of-way.js"></script>
+<script src="js/corner.js"></script>
+<script src="js/hours.js"></script>
 <script src="js/life.js"></script>
 <script src="js/burb.js"></script>
 <script src="js/town85.js"></script>
@@ -222,6 +248,22 @@
 <script src="js/holes9.js"></script>
 <script src="js/clear9.js"></script>
 <script src="js/takeovers.js"></script>
+<script src="js/bus-force.js"></script>
+<script src="js/adaptive-lights.js"></script>
+<script src="js/street-drama.js"></script>
+<script src="js/posse.js"></script>
+<script src="js/crossings.js"></script>
+<script src="js/pursuit.js"></script>
+<script src="js/on-foot.js"></script>
+<script src="js/panic.js"></script>
+<script src="js/fed-up.js"></script>
+<script src="js/pickpocket.js"></script>
+<script src="js/owners.js"></script>
+<script src="js/shootings.js"></script>
+<script src="js/aboard.js"></script>
+<script src="js/force.js"></script>
+<script src="js/heavy.js"></script>
+<script src="js/wake.js"></script>
 <script src="js/party-catalog.js"></script>
 <script src="js/party-events.js"></script>
 <script src="js/voicelines.js"></script>
@@ -235,6 +277,20 @@
 <script src="js/knife-anim.js"></script>
 <script src="js/airport-library.js"></script>
 <script src="js/city-games.js"></script>
+<script src="js/stomach.js"></script>
+<script src="js/streetlife.js"></script>
+<script src="js/rivers.js"></script>
+<script src="js/nightdump.js"></script>
+<script src="js/headliners.js"></script>
+<script src="js/spa.js"></script>
+<script src="js/flight.js"></script>
+<script src="js/river-models.js"></script>
+<script src="js/river-cloud.js"></script>
+<script src="js/river-skyline.js"></script>
+<script src="js/river-finale.js"></script>
+<script src="js/river-battle.js"></script>
+<script src="js/river-hud.js"></script>
+<script src="js/river-quest.js"></script>
 <script src="js/pace.js"></script>
 <script src="js/surface-detail.js"></script>
 <script src="js/ground-cover.js"></script>

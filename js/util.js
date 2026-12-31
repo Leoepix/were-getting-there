@@ -109,7 +109,7 @@ class GB {
   mesh(mat = MAT.vc, shadow = true) { if (!this.p.length) return new T3.Object3D(); const m = new T3.Mesh(this.geo(), mat); m.castShadow = m.receiveShadow = shadow; return m; }
 }
 function disposeTree(o) {
-  o.traverse(c => { if (c.isInstancedMesh) c.dispose(); if (c.geometry && !c.geometry.userData.shared) c.geometry.dispose(); if (c.material && c.material.userData && c.material.userData.own) { if (c.material.map) c.material.map.dispose(); c.material.dispose(); } });
+  o.traverse(c => { if (c.releaseParking) c.releaseParking(); if (c.isInstancedMesh) c.dispose(); if (c.geometry && !c.geometry.userData.shared) c.geometry.dispose(); if (c.material && c.material.userData && c.material.userData.own) { if (c.material.map) c.material.map.dispose(); c.material.dispose(); } });
   if (o.parent) o.parent.remove(o);
 }
 

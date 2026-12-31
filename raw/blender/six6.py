@@ -70,7 +70,7 @@ def boxy(kind, lo=False):
             for z in (.95, 1.3, 1.6): cube(bm, s * 1.07, 1.0, z, .025, 6.45, .05, mat=5)
             [cube(bm, s * x, -3.02 if 0 else -2.62, 2.62, .16, .1, .12, mat=m) for x, m in ((.86, 2), (.62, 8))]; [cube(bm, s * x, 4.27, 2.5, .16, .06, .14, mat=m) for x, m in ((.86, 2), (.62, 8))]
         cube(bm, 0, 4.26, 1.95, 1.2, .03, .7, mat=1); cube(bm, 0, 4.26, 1.2, .9, .03, .8, mat=0); cube(bm, 0, -4.12, 1.0, 1.3, .06, .4, mat=5); [cube(bm, 0, -4.15, .88 + i * .1, 1.2, .02, .04, mat=7) for i in range(4)]
-        cyl(bm, (-1.12, -1.95, 1.45), (-1.16, -1.95, 1.45), .24, .24, 8, 9); cube(bm, -1.17, -1.95, 1.45, .012, .3, .08, mat=11); cube(bm, 0, -2.62, 2.62, .9, .06, .16, mat=5); wheels((-3.1, 2.7)); ends(-4.1, 4.25, .95, 1.0)
+        cyl(bm, (-1.12, -1.95, 1.45), (-1.16, -1.95, 1.45), .24, .24, 8, 9, hard=True); cube(bm, -1.17, -1.95, 1.45, .012, .3, .08, mat=11); cube(bm, 0, -2.62, 2.62, .9, .06, .16, mat=5); wheels((-3.1, 2.7)); ends(-4.1, 4.25, .95, 1.0)
     if kind == 'icecream':
         cab(-2.6, -1.3, 2.2, w=1.02); cube(bm, 0, .7, 1.72, 2.1, 4.0, 2.05, bevel=b(.1), mat=11); cube(bm, 0, .7, 1.0, 2.13, 4.02, .5, mat=0)
         for i in range(10): cube(bm, 1.13 + .12, -.5 + i * .24, 2.42, .46, .12, .04, R(.42, 'Y'), mat=9 if i % 2 else 11)
@@ -119,6 +119,7 @@ def house(k, lo=False):
         fs = loft(bm, [[rot(p) for p in ((s * a, -b, 0), (s * a, 0, h), (s * a, b, 0), (s * a, b, -t), (s * a, 0, h - t), (s * a, -b, -t))] for s in (-1, 1)], mat)
         for f in fs: f.smooth = False
         for s in (-1, 1): f = bm.faces.new([bm.verts.new(rot(p)) for p in ((s * (a - ov), -b + ov, -.001), (s * (a - ov), 0, h * (b - ov) / b), (s * (a - ov), b - ov, -.001))]); f.material_index = wall
+        if HQ[0] and not lo: hq.courses(bm, rot, a, b, h, mat)
     def hip(w, d, z, h, x=0, y=0, ridge=.3, ov=.05, mat=1):
         a, b = w / 2 + ov, d / 2 + ov; r = ridge * w / 2; v = [bm.verts.new(p) for p in ((x - a, y - b, z), (x + a, y - b, z), (x + a, y + b, z), (x - a, y + b, z), (x - r, y, z + h), (x + r, y, z + h))]
         for q in ((0, 1, 5, 4), (1, 2, 5), (2, 3, 4, 5), (3, 0, 4)): f = bm.faces.new([v[i] for i in q]); f.material_index = mat
@@ -128,8 +129,9 @@ def house(k, lo=False):
             if side: q = [(side * abs(y) + side * .004, x + side * a * w / 2, z + b * h / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
             else: q = [(x + a * w / 2, y - .004, z + b * h / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
             f = bm.faces.new([bm.verts.new(p) for p in q]); f.material_index = 2; return
-        if side: X = side * abs(y); box(X, x, z, .012, w + .026, h + .026, 3); box(X + side * .005, x, z, .012, w, h, 2); return
+        if side: X = side * abs(y); box(X, x, z, .012, w + .026, h + .026, 3); box(X + side * .005, x, z, .012, w, h, 2); (HQ[0] and hq.sash(cube, bm, x, y, z, w, h, side)); return
         box(x, y, z, w + .026, .012, h + .026, 3); box(x, y - .005, z, w, .012, h, 2)
+        if HQ[0]: hq.sash(cube, bm, x, y, z, w, h)
         if w > .13: box(x, y - .012, z, .009, .006, h, 3)
         if sh: [box(x + s * (w / 2 + .032), y - .003, z, .032, .012, h + .02, 6) for s in (-1, 1)]
     def door(x, y, z=0, w=.1, h=.25): box(x, y - .003, z + h / 2 + .01, w + .035, .012, h + .03, 3); box(x, y - .008, z + h / 2, w, .016, h, 4)
@@ -282,6 +284,8 @@ def build():
     for k in ('boxtruck', 'schoolbus', 'icecream', 'mail', 'trash'): sv(boxy(k), 'car_' + k); o = boxy(k, True); decimate(o, 380); sv(o, 'car_' + k + '1')
     sv(taxi(0), 'taxi'); sv(taxi(1), 'taxi1')
     for k in ('scoot', 'cart'): sv(small(k), 'ride_' + k)
+    if HQ[0]: HQ[0] = 2
     for k in range(3, 11): Mesh().add(house(k), mi, flat=True).save(f'house{k}'); Mesh().add(house(k, True), mi, flat=True).save(f'house{k}b')
     for k in ('gable', 'hip', 'dormer', 'turret', 'chimney', 'garage'): Mesh().add(cap(k), mi, flat=True).save('cap_' + k)
+    if HQ[0]: HQ[0] = 1
     for k in YARD: sv(yard(k), 'y_' + k)

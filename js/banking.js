@@ -102,6 +102,7 @@ const Bank = (() => {
         UI.toast('+' + money(extra) + ' career bonus', pct + '% on ' + (eligible ? 'this paycheck' : 'this prize'), 3);
       }
     }
+    if (eligible && this.save.cash > old) this.awardPrint?.();
     if (eligible) payroll(Math.round(this.save.cash - old));
   };
   function redeem() {

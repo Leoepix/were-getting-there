@@ -1,22 +1,27 @@
 /* kit.js — unpacks the Blender models (meshes.js) and turns them into people, trees, cars, houses and street furniture */
 'use strict';
-const KIT = { m: {}, mid: {}, tex: null }; /* mid: the plain cars, for the ones a little way off when FINE has put close-up models in m */
+const KIT = { m: {}, mid: {}, tex: null }; /* mid: the plain cars, for the parked ones a little way off when FINE has put close-up models in m */
 /* the game drives every vehicle nose first towards -z. These came out of Blender (raw/blender/six6.py) facing +z, so they are turned round as they are unpacked */
 const NOSEFIX = /^(car_(wagon|minivan|muscle|micro|roadster|boxtruck|schoolbus|icecream|mail|trash)|ride_(scoot|cart))1?$/;
-/* Close-up cars with several times the shapes: js/meshescars.js (raw/blender/carshq.cjs). They take the place of the plain ones as they are unpacked; the far versions stay the same.
-   Phones and the lightest picture settings never fetch them. ?plain leaves them out, ?fine puts them in */
+/* Close-up models with several times the shapes: mesheshq.js, made by raw/blender/buildhq.py. They take the place of the plain ones as they are unpacked; the far versions stay the same.
+   Phones and the two lightest picture settings never fetch them, so a change of setting counts from the next start. ?plain leaves them out, ?fine puts them in */
 const FINE = (() => {
   try {
     if (/[?&]plain\b/.test(location.search)) return false; if (/[?&]fine\b/.test(location.search)) return true; if (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 900) return false;
     let g; try { g = JSON.parse(localStorage.getItem('wgt') || '{}').gfx; } catch (e) { } return !['low', 'phone', 'lite'].includes(g);
   } catch (e) { return false; }
 })();
+/* the turned shapes the game builds by itself, rounder too */
+function fineShapes() {
+  const g = { cyl6: new T3.CylinderGeometry(1, 1, 1, 8), cyl: new T3.CylinderGeometry(1, 1, 1, 18), cyl24: new T3.CylinderGeometry(1, 1, 1, 36), cone: new T3.ConeGeometry(1, 1, 16), sph: new T3.SphereGeometry(1, 20, 13), dome: new T3.SphereGeometry(1, 28, 12, 0, TAU, 0, Math.PI / 2), torus: new T3.TorusGeometry(1, .16, 12, 34), torusT: new T3.TorusGeometry(1, .06, 8, 40) };
+  for (const k in g) { const q = g[k]; TPL[k] = { p: q.attributes.position.array, n: q.attributes.normal.array, i: q.index.array, c: q.attributes.position.count }; }
+}
 /* reads the models out of one mesh file, or only those want(name) picks. A file loadKit has been through is in KIT.m already */
 async function unpackKit(D, want) {
   if (!D.bin) return; const b = await unpack(D.bin, Uint8Array); for (const k in D.dir) { if (want && !want(k)) continue; let [o, nv, ni, s, uv, lm] = D.dir[k]; const take = (T, n) => { const a = new T(b.buffer.slice(o, o + n * T.BYTES_PER_ELEMENT)); o += n * T.BYTES_PER_ELEMENT; o += o % 2; return a; }, P = take(Int16Array, nv * 3), I = take(Uint16Array, ni), N = take(Int8Array, nv * 3), S = take(Uint8Array, nv), p = new Float32Array(nv * 3), n = new Float32Array(nv * 3); for (let i = 0; i < p.length; i++) { p[i] = P[i] / 32000 * s; n[i] = N[i] / 127; } const M = { p, n, i: I, s: S, nv }; if (uv) { const u = take(Uint16Array, nv * 2); M.uv = new Float32Array(u.length); for (let i = 0; i < u.length; i++) M.uv[i] = u[i] / 65535; } if (lm) { const l = take(Int8Array, nv * 3); M.l = new Float32Array(l.length); for (let i = 0; i < l.length; i++) M.l[i] = l[i] / 60; } if (NOSEFIX.test(k)) for (let i = 0; i < p.length; i += 3) { p[i] *= -1; p[i + 2] *= -1; n[i] *= -1; n[i + 2] *= -1; } if (KIT.m[k] && /^car_/.test(k)) KIT.mid[k] = KIT.m[k]; KIT.m[k] = M; }
 }
 async function loadKit() {
-  const sets = [MESHD, MESHD6, MESHD85]; if (FINE) { await new Promise(r => { const s = document.createElement('script'); s.src = 'js/meshescars.js'; s.onload = s.onerror = r; document.head.append(s); }); if (window.MESHDCARS) sets.push(window.MESHDCARS); }
+  const sets = [MESHD, MESHD6, MESHD85, MESHDYard]; if (FINE) { fineShapes(); await new Promise(r => { const s = document.createElement('script'); s.src = 'js/mesheshq.js'; s.onload = s.onerror = r; document.head.append(s); }); if (window.MESHDHQ) sets.push(window.MESHDHQ); }
   for (const D of sets) { await unpackKit(D); D.bin = null; }
   await new Promise(r => { const im = new Image(); im.onload = im.onerror = () => { const t = KIT.tex = new T3.Texture(im); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = T3.LinearMipmapLinearFilter; t.needsUpdate = true; r(); }; im.src = MESHD.atlas; MESHD.atlas = null; });
   buildKit();
@@ -51,13 +56,31 @@ function kitPerson(o = {}) {
   const w = whois(o), g = fuse(personParts(w, o.lod), { limb: 1, shared: false }); posed(g, o.pose || 'stand'); g.deleteAttribute('limb'); const m = new T3.Mesh(g, MAT.soft); m.castShadow = m.receiveShadow = true; m.scale.setScalar(w.h); m.userData.bob = ((o.seed || 1) * 7919 % 628) / 100;
   if (w.hat === 'conductor' || w.hat === 'ben') { const q = new GB(); if (w.hat === 'conductor') { q.cyl(0, 1.715, 0, .1, .07, '#1b2a44'); q.cyl(0, 1.775, 0, .118, .02, '#1b2a44'); q.box(0, 1.722, .115, .13, .012, .07, '#101820'); q.box(0, 1.75, .1, .045, .03, .012, '#ffd34d'); } else { q.add('sph', 0, 1.66, -.02, .098, .11, .11, '#cfcabd'); for (const s of [-1, 1]) { q.add('torusT', s * .032, 1.657, .1, .022, .022, .03, '#d4af37'); q.box(s * .09, 1.6, -.02, .03, .16, .1, '#cfcabd'); } } m.add(q.mesh()); } return m;
 }
-/* walking people: hips, knees, shoulders and elbows all move, worked out on the graphics chip. aPh = phase, stride, fade */
+/* walking people: hips, knees, shoulders and elbows all move, worked out on the graphics chip. aPh = phase, stride code, fade.
+   The code: below 0 is somebody sitting. Otherwise it is 10 x what they hold + how they move.
+   Holding: 0 nothing, 1 a knife, 2 a knife arm drawn back (0) to stretched out (1), 3 a gun at the ready, 4 a gun aimed, 5 and 6 the same with a rifle.
+   Moving: 0 to 1.9 walking, longer steps as it grows, 3 and up running. Always make it with gait().
+   The beat must not depend on the length of the stride: it is multiplied by the whole time played, so the least change of pace used to spin the legs.
+   Running has a quicker beat, so whoever starts or stops running shifts their phase with it (runPhase). */
+const BEAT = { walk: 7.6, run: 11 };
+const gait = (g, hold = 0) => hold * 10 + (g > 2 ? 3 + Math.min(1.6, .5 + g * .22) : clamp(g, 0, 1.7));
+const running = code => code >= 0 && code % 10 > 2.9;
+const runPhase = (ph, run) => (((ph + (run ? BEAT.walk - BEAT.run : BEAT.run - BEAT.walk) * U.time.value) % TAU) + TAU) % TAU;
+/* how far the upper body leans into a run, as in the shader */ const LEAN = .13;
 function walkMat() {
   const m = makeVC({ side: T3.FrontSide }), f = m.onBeforeCompile, J = JOINT, V = `attribute vec3 limb;attribute vec3 aPh;uniform float uT;varying float vFade;
 void rx(inout vec3 p,inout vec3 n,float y,float a){float c=cos(a),s=sin(a);vec2 q=vec2(p.y-y,p.z);p.y=y+q.x*c-q.y*s;p.z=q.x*s+q.y*c;q=n.yz;n.y=q.x*c-q.y*s;n.z=q.x*s+q.y*c;}
-void step1(inout vec3 p,inout vec3 n){float k=abs(limb.x),sd=sign(limb.x),t=uT*(5.6+aPh.y*2.4)+aPh.x,a=min(aPh.y,1.6);if(k<.5){p.y+=abs(cos(t))*.028*a-.014*a;return;}
-if(k<1.5){rx(p,n,${J.knee.toFixed(2)},max(0.,cos(t)*sd)*1.05*a*limb.z);rx(p,n,${J.hip.toFixed(2)},-sin(t)*sd*.52*a*limb.y);p.y+=abs(cos(t))*.028*a-.014*a;}
-else{rx(p,n,${J.el.toFixed(2)},-(.18+.4*a)*limb.z);rx(p,n,${J.sh.toFixed(2)},sin(t)*sd*.5*a*limb.y);p.y+=abs(cos(t))*.028*a-.014*a;}}`;
+void bend(inout vec3 p,inout vec3 n,float el,float sh){rx(p,n,${J.el.toFixed(2)},-el*limb.z);rx(p,n,${J.sh.toFixed(2)},-sh*limb.y);}
+void step1(inout vec3 p,inout vec3 n){float k=abs(limb.x),sd=sign(limb.x),hold=aPh.y<0.?0.:floor(aPh.y*.1+.0001),m=aPh.y-hold*10.;
+bool run=hold!=2.&&m>2.9;float t=uT*(run?${BEAT.run.toFixed(1)}:${BEAT.walk.toFixed(1)})+aPh.x,a=hold==2.?0.:run?min(m-3.,1.6):clamp(m,0.,1.6);
+if(aPh.y<-.5){if(k>.5&&k<1.5){rx(p,n,${J.knee.toFixed(2)},1.5*limb.z);rx(p,n,${(J.hip - .02).toFixed(2)},-1.5*limb.y);}else if(k>1.5)bend(p,n,1.05,.28);p.y-=.44;return;}
+float up=run?abs(cos(t))*.06*a-.05*a:abs(cos(t))*.028*a-.014*a;
+if(k<.5){if(run)rx(p,n,${J.hip.toFixed(2)},${LEAN});p.y+=up;return;}
+if(k<1.5){float lift=max(0.,cos(t)*sd);rx(p,n,${J.knee.toFixed(2)},(run?.3+1.25*lift*a:lift*1.05*a)*limb.z);rx(p,n,${J.hip.toFixed(2)},-(run?sin(t)*sd*.68*a+.16:sin(t)*sd*.52*a)*limb.y);p.y+=up;return;}
+float el=run?1.5:.18+.4*a,sh=-sin(t)*sd*(run?.62:.5)*a;
+if(sd<0.){if(hold==1.){el=1.35;sh=.2;}else if(hold==2.){el=1.35-1.05*m;sh=.2+.8*m;}else if(hold==3.||hold==5.){el=1.22;sh=.08+sh*.16;}else if(hold>3.){el=.16;sh=1.36;}}
+else if(hold==4.||hold==6.){el=.3;sh=1.28;p.x-=.2*limb.z;}else if(hold==5.){el=1.02;sh=.5;p.x-=.2*limb.z;}
+bend(p,n,el,sh);if(run)rx(p,n,${J.hip.toFixed(2)},${LEAN});p.y+=up;}`;
   m.onBeforeCompile = s => { f(s); s.uniforms.uT = U.time; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + V).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{vec3 pp=position;step1(pp,objectNormal);}').replace('#include <begin_vertex>', '#include <begin_vertex>\n{vec3 nn=vec3(0.,1.,0.);step1(transformed,nn);}vFade=aPh.z;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFade;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + DITHER); }; return m;
 }
 /* fade by screen-door dots: no sorting, no transparency cost */
@@ -74,6 +97,7 @@ function treeMat() {
 const CARK = ['sedan', 'suv', 'hatch', 'sedan', 'van', 'suv', 'pickup', 'hatch'], CGEO = {};
 /* A parked car is switched off: its lamps keep their colour but don't shine. The same shape with other glow values, made once for each. */
 const DARKG = new WeakMap(), darkCar = g => { let d = DARKG.get(g); if (!d) { d = new T3.BufferGeometry(); for (const k in g.attributes) if (k !== 'glow') d.setAttribute(k, g.attributes[k]); d.setAttribute('glow', new T3.BufferAttribute(new Float32Array(g.attributes.glow.count), 1)); d.setIndex(g.index); d.userData = { ...g.userData, shared: true, dark: 1 }; DARKG.set(g, d); } return d; };
+const lightsOff = o => { o.traverse(m => { const g = m.geometry, w = g?.attributes.glow; if (!w || g.userData.dark) return; let d = DARKG.get(g); if (!d) { d = new T3.BufferGeometry(); for (const k in g.attributes) if (k !== 'glow') d.setAttribute(k, g.attributes[k]); d.setAttribute('glow', new T3.BufferAttribute(new Float32Array(w.count), 1)); d.setIndex(g.index); d.userData = { ...g.userData, shared: true, dark: 1 }; DARKG.set(g, d); } m.geometry = d; }); return o; };
 const carCol = s => [['#ffffff'], ['#141b22'], ['#b81a14', -2.2], ['#9aa0a6'], ['#f0ecdc'], ['#141416'], ['#fff2c8', -3.4], ['#c8ccd0'], ['#f0a020', -2], ['#c8202a'], ['#2f8f5a'], ['#f2f1ec'], ['#7a4e2e']][s], houseCol = v => s => [['#ffffff'], [['#4a4038', '#54484a', '#3d4248'][v % 3]], ['#6d8494', -1.55], ['#f1ece0'], [['#7a2a24', '#2f4a3a', '#24406a'][v % 3]], ['#8a5140'], [['#22302a', '#3a2a26', '#26324a'][v % 3]], ['#8a857a'], ['#b0aa9c']][s], propCol = s => [['#c8302a'], ['#23262a'], ['#8a6242'], ['#234f9a'], ['#d9ab22'], ['#4c7a3f'], ['#a49e92'], ['#f0ece2'], ['#d9702a'], ['#f07aa0'], ['#ffd27a', -2.4], ['#cfae62'], ['#17181b'], ['#9db4bd']][s];
 /* instance colour paints only the body, not the glass or tyres */
 function paintMat(o) { const m = makeVC(o), f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('#include <color_vertex>', '#if defined(USE_INSTANCING_COLOR)\nvColor=color;if(color.r>.99&&color.g>.99&&color.b>.99)vColor*=instanceColor.xyz;\n#else\nvColor=color;\n#endif'); }; return m; }

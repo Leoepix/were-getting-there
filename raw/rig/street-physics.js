@@ -55,8 +55,14 @@ for(const [vehicle,m] of [[MOTORS.wiss.k,cjCar()],['flatbed',flatbed()]]) {
 Game.save.chase=true;
 Drive.on('car',x,z,0,{mot:'commuter',hush:1});
 const car=Game.veh;
-check(car.c.userData.kitDash && car.c.userData.radioAnchor && car.c.userData.needles.length===2,'live dashboard');
+check(car.c.userData.realisticCabin && car.c.userData.radioAnchor && car.c.userData.needles.length===2,'live dashboard');
+const idleNeedle=car.c.userData.needles[0].rotation.z;
+car.v=9;
 Drive.update(.016);
+check(Number.isFinite(car.c.userData.needles[0].rotation.z) &&
+      car.c.userData.needles[0].rotation.z!==idleNeedle,'speedometer responds');
+car.v=0;
+Object.assign(P,{x,y,z,yaw:0});
 Drive.off(1);
 for(let i=0;i<20;i++) streamNear(point);
 const slot=SHARES.find(c=>c.x===x && c.z===z && !c.taken);

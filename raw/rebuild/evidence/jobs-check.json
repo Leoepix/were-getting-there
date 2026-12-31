@@ -1,0 +1,72 @@
+{
+  "median": [
+    2,
+    "$86",
+    107,
+    1,
+    "street"
+  ],
+  "pump": [
+    3,
+    "$615",
+    185,
+    1,
+    "street"
+  ],
+  "crane": [
+    3,
+    "11 boxes",
+    230,
+    1,
+    "street"
+  ],
+  "mural": [
+    3,
+    "100%",
+    182,
+    1,
+    "street"
+  ],
+  "scrap": [
+    2,
+    "$283",
+    110,
+    1,
+    "street"
+  ],
+  "busk": [
+    "beat game",
+    1,
+    "Play for Change"
+  ],
+  "dogs": [
+    3,
+    "t32s",
+    170,
+    "cards0",
+    "over",
+    "left -1"
+  ],
+  "guide": [
+    2,
+    "t45s",
+    137,
+    "cards4",
+    "over",
+    "left 8"
+  ],
+  "haul": [
+    3,
+    "t152s",
+    165,
+    "cards0",
+    "over",
+    "left 10"
+  ],
+  "shifts": {
+    "taxi": "Cab shift",
+    "cream": "Ice cream route",
+    "bus": "School run",
+    "cake": "Snack cake route"
+  }
+}

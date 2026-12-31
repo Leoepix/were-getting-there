@@ -23,10 +23,12 @@ def car(kind):
     C = CARS[kind]; L, W = C['L'], C['W']; bm = bmesh.new(); rings = []
     for i, (y, h) in enumerate(C['belt']):
         e = .8 if i in (0, len(C['belt']) - 1) else 1; w = W * (.86 if e < 1 else 1); lo = .3 if e == 1 else .36; rings.append([(-w * .5, y, h + .045 * e), (-w * .9, y, h + .005), (-w, y, h - .12), (-w, y, .46), (-w * .93, y, lo), (w * .93, y, lo), (w, y, .46), (w, y, h - .12), (w * .9, y, h + .005), (w * .5, y, h + .045 * e)])
+    if HQ[0]: rings = hq.dense(rings, 4)
     loft(bm, rings); cb = C['cab']; q = [[(-w, y, z), (-w * .86, y, z + (.03 if i in (1, 2) else 0)), (w * .86, y, z + (.03 if i in (1, 2) else 0)), (w, y, z)] for i, (y, w, z) in enumerate(cb)]; V = [[bm.verts.new(p) for p in r] for r in q]; gl = []
     for a, b, k in ((0, 1, 'w'), (1, 2, 'r'), (2, 3, 'w')):
         A, B = V[a], V[b]; f = bm.faces.new((A[0], A[3], B[3], B[0])) if k == 'w' else None
         if k == 'w': gl.append((f, .055))
+        elif HQ[0]: hq.roof(bm, cb[1], cb[2])
         else:
             for i in range(3): bm.faces.new((A[i], A[i + 1], B[i + 1], B[i])).smooth = True
     for r in V[1:3]: pass
@@ -39,12 +41,14 @@ def car(kind):
     wb = L * .61; wr = .33 if kind in ('sedan', 'hatch') else .38
     for y in (-wb, wb):
         for s in (-1, 1):
+            if HQ[0]: hq.arch(bm, s, y, wr, W); hq.wheel(bm, s, y, wr, W); continue
             cyl(bm, (s * (W + .012), y, wr + .02), (s * (W - .05), y, wr + .02), wr + .07, wr + .07, 10, 5); cyl(bm, (s * (W - .2), y, wr), (s * (W + .03), y, wr), wr, wr, 10, 5); cyl(bm, (s * (W + .02), y, wr), (s * (W + .045), y, wr), wr * .6, wr * .52, 6, 3)
     h0, h1 = C['belt'][1][1], C['belt'][-2][1]
     for s in (-1, 1):
         cube(bm, s * W * .62, -L + .06, h0 - .1, W * .4, .16, .13, mat=6); cube(bm, s * W * .66, L - .05, h1 - .12, W * .34, .14, .15, mat=2); cube(bm, s * (W + .06), cb[0][0] + .42, cb[0][2] + .1, .17, .09, .12, mat=0); cube(bm, s * (W - .08), cb[0][0] + .43, cb[0][2] + .05, .26, .04, .04, mat=5); cube(bm, s * (W + .004), -.05, h1 - .26, .02, .16, .03, mat=7)
     cube(bm, 0, -L + .02, .4, W * 1.7, .12, .16, mat=5); cube(bm, 0, L - .02, .42, W * 1.7, .12, .16, mat=5); cube(bm, 0, -L + .05, h0 - .12, W * .7, .1, .12, mat=5); cube(bm, 0, L + .03, h1 - .16 if kind != 'pickup' else .62, .3, .02, .11, mat=4)
     if kind == 'pickup': cube(bm, 0, 1.65, 1.02, W * 1.62, 1.75, .06, mat=5)
+    if HQ[0]: hq.carbits(bm, cube, cyl, W, L, C['belt'], cb, (-wb, wb), wr, 1 if kind == 'pickup' else 2)
     bm.normal_update(); o = obj_from_bm(bm, kind); o.matrix_world = Matrix.Rotation(math.pi, 4, 'Z'); bpy.context.view_layer.update(); return o
 
 def house(k, lo=False):
@@ -56,11 +60,13 @@ def house(k, lo=False):
         for f in fs: f.smooth = False
         g = [[rot((s * (a - ov), -b + ov, -.001)), rot((s * (a - ov), 0, h * (b - ov) / b)), rot((s * (a - ov), b - ov, -.001))] for s in (-1, 1)]
         for r in g: f = bm.faces.new([bm.verts.new(p) for p in r]); f.material_index = 0
+        if HQ[0] and not lo: hq.courses(bm, rot, a, b, h, mat)
     def win(x, z, y=-.5, w=.105, h=.105, sh=True, side=0):
         if lo:
             q = [(x - w / 2, y - .004, z - h / 2), (x + w / 2, y - .004, z - h / 2), (x + w / 2, y - .004, z + h / 2), (x - w / 2, y - .004, z + h / 2)] if not side else [(side * .504, x + side * a * w / 2, z + b_ * h / 2) for a, b_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; f = bm.faces.new([bm.verts.new(p) for p in q]); f.material_index = 2; return
-        if side: cube(bm, side * .5, x, z, .012, w + .03, h + .03, mat=3); cube(bm, side * .505, x, z, .012, w, h, mat=2); return
+        if side: cube(bm, side * .5, x, z, .012, w + .03, h + .03, mat=3); cube(bm, side * .505, x, z, .012, w, h, mat=2); (HQ[0] and hq.sash(cube, bm, x, .5, z, w, h, side)); return
         cube(bm, x, y, z, w + .03, .012, h + .03, mat=3); cube(bm, x, y - .005, z, w, .012, h, mat=2)
+        if HQ[0]: hq.sash(cube, bm, x, y, z, w, h)
         if sh: [cube(bm, x + s * (w / 2 + .036), y - .003, z, .034, .012, h + .02, mat=6) for s in (-1, 1)]
     cube(bm, 0, 0, -.2, .99, .99, .44, mat=7); cube(bm, 0, 0, H / 2, 1, 1, H, mat=0)
     if k == 0:  # centre-hall colonial
@@ -96,5 +102,7 @@ def prop(k):
 def build():
     mi = lambda c, f: f.material_index
     for k in CARS: o = car(k); Mesh().add(o, mi).save('car_' + k); decimate(o, 170); Mesh().add(o, mi).save('car_' + k + '1')
+    if HQ[0]: HQ[0] = 2  # houses are stretched by the game: no softened edges
     for k in range(3): Mesh().add(house(k), mi, flat=True).save(f'house{k}'); Mesh().add(house(k, True), mi, flat=True).save(f'house{k}b')
+    if HQ[0]: HQ[0] = 1
     for k in ('hydrant', 'bench', 'bin', 'mailbox', 'newsbox', 'planter', 'rack', 'cone'): Mesh().add(prop(k), mi).save('prop_' + k)

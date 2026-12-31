@@ -25,8 +25,11 @@ test('budgeted loading, fallback on the disposal frame, and collider cleanup', (
       T.col2 = [addCol(T.i*128+5, T.j*128, 1, 1, 0, 'prop')];
       return new T3.Group().add(T.t2 = new T3.Group(), T.c2 = new T3.Group(), T.h2 = new T3.Group());
     };
+    layer1Steps = layer2Steps = undefined;
     ({ streamTiles, Tiles, Gfx, solidAt })`);
   const pos = d => ({ x: 64 + d * 128, z: 64 });
+  assert.ok(streamTiles(pos(0), false, 0) > 0);
+  assert.ok(!Tiles.get(0), 'planned in one frame, built in the next');
   assert.ok(streamTiles(pos(0), false, 0) > 0);
   const t = Tiles.get(0);
   assert.ok(t.t0.visible && !t.g1);
@@ -55,6 +58,29 @@ test('budgeted loading, fallback on the disposal frame, and collider cleanup', (
   assert.equal(streamTiles(pos(-18), false, Infinity), 6);
   assert.equal(streamTiles(pos(-18), false, Infinity), 0);
   assert.ok(Tiles.get(-18 * 4096).g2);
+});
+
+test('a detail layer is built a step at a time, and an unfinished one leaves nothing behind', () => {
+  const run = city();
+  const { streamTiles, Tiles, solidAt, steps } = run(`
+    const steps = { n: 0 };
+    planTile = (i, j) => ({ i, j, colO: [] });
+    layer0 = () => new T3.Group();
+    layer1Steps = function* () { for (let k = 0; k < 5; k++) { steps.n++; yield; } return new T3.Group(); };
+    layer2Steps = function* (T) { T.col2 = [addCol(T.i*128+5, T.j*128, 1, 1, 0, 'prop')]; for (;;) { yield; if (steps.last) return new T3.Group(); } };
+    ({ streamTiles, Tiles, solidAt, steps })`);
+  const at = { x: 64, z: 64 };
+  for (let i = 0; i < 9 && !Tiles.get(0); i++) streamTiles(at, false, 0);
+  const t = Tiles.get(0);
+  streamTiles(at, false, 0);
+  assert.equal(steps.n, 1); assert.ok(!t.g1);
+  for (let i = 0; i < 12 && !t.g1; i++) streamTiles(at, false, 2);
+  assert.ok(t.g1);
+  for (let i = 0; i < 4; i++) streamTiles(at, false, 0);
+  assert.ok(t.job2 && !t.g2 && solidAt(5, 0));
+  steps.last = 1;
+  streamTiles({ x: 64 + 20 * 128, z: 64 }, false, 0);
+  assert.ok(!Tiles.has(0) && !solidAt(5, 0));
 });
 
 test('parking boxes and building setbacks span cell edges and refresh on edited player lines', () => {

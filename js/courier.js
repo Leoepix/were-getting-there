@@ -55,6 +55,7 @@ const Courier = (() => {
         q.done[r.id]=true; q.orders=(Number(q.orders)||0)+r.stops;
         S.stats.del=(S.stats.del||0)+r.stops;
         const pay=Math.round(r.reward*(S.items.tote?1.4:1)*(S.items.partner?1.3:1)*(Game.veh?.K?.haul?1.25:1));
+        Game.awardPrint?.();
         Game.earn(pay,first?'Courier milestone completed':'Route completed'); Game.store(); Game.reguide(); UI.hud();
         Snd.play('win'); UI.toast(first?'New courier stamp':'Delivery complete',r.n+' · '+r.stops+' order'+(r.stops>1?'s':''),4); return;
       }

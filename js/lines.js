@@ -76,7 +76,11 @@ class Line {
   ug(s) { if (this.kd(s) !== 2) return 0; let a = 0; for (let k = 1; k <= 9; k++) { if (this.kd(s + k * 4) !== 2 || s + k * 4 > this.len + 30) break; a = k; } let b = 0; for (let k = 1; k <= 9; k++) { if (this.kd(s - k * 4) !== 2) break; b = k; } return clamp(Math.min(a, b) / 7 + .12); }
   pos(s, o = 0, out) {
     out = out || V3(); const X = this.X, Z = this.Z, n = this.n, f = s / DS; let i = Math.floor(f), t = f - i; if (i < 0) { t = f; i = 0; } if (i > n - 2) { t = f - (n - 2); i = n - 2; }
-    const dx = X[i + 1] - X[i], dz = Z[i + 1] - Z[i]; out.x = X[i] + dx * t; out.z = Z[i] + dz * t; out.y = 0; if (o) {
+    const dx = X[i + 1] - X[i], dz = Z[i + 1] - Z[i]; out.x = X[i] + dx * t; out.z = Z[i] + dz * t; out.y = 0; if (o && this.laneX) {
+      const u=clamp(t);
+      out.x+=lerp(this.laneX[i],this.laneX[i+1],u)*o;
+      out.z+=lerp(this.laneZ[i],this.laneZ[i+1],u)*o;
+    } else if (o) {
       const length = Math.hypot(dx,dz) || 1;
       let nx=-dz/length, nz=dx/length;
       if (DS>2 && this.O && !this.rails) {
@@ -95,7 +99,12 @@ class Line {
     return out;
   }
   tan(s, out) { const a = this.pos(s - 2.5), b = this.pos(s + 2.5); return (out || V3()).set(b.x - a.x, 0, b.z - a.z).normalize(); }
-  off(s) { let m = 0; for (const q of this.st) { if (q.curb) continue; const d = Math.abs(s - q.s); if (d < 70) m = Math.max(m, 1 - smooth(33, 66, d)); } if (this.O) {
+  off(s) {
+    if (this.laneX) {
+      const f=clamp(s/DS,0,this.n-1), i=Math.floor(f);
+      return lerp(this.O[i],this.O[Math.min(i+1,this.n-1)],f-i);
+    }
+    let m = 0; for (const q of this.st) { if (q.curb) continue; const d = Math.abs(s - q.s); if (d < 70) m = Math.max(m, 1 - smooth(33, 66, d)); } if (this.O) {
       if(DS>2 && !this.rails) {
         const f=clamp(s/DS,0,this.n-1),i=Math.min(this.n-2,Math.floor(f));
         return lerp(this.O[i],this.O[i+1],f-i);

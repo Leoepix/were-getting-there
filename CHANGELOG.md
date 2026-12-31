@@ -4,6 +4,84 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- The streets follow the clock. How many people and cars are out at each hour comes from real counts: 1,010 places on foot and 446 streets in Philadelphia. Busiest around five in the afternoon, a second peak at lunch downtown, and nearly empty at three in the morning.
+- Four stars bring helicopters. Two come at first and one more every 40 seconds, up to six. Each has three officers with rifles in one door and a marksman in the other; a red line shows where the marksman aims. You can shoot the crew or bring the helicopter down.
+- Five stars bring a tank. It shells you when it sees you, blows up whatever is in the way, police cars included, and drives over cars to reach you. Rockets and grenades hurt it, bullets hardly do.
+- From four stars on, one more police car comes every 20 seconds, up to twelve.
+- Police cars run people over, you too. They crash into traffic and traffic crashes into them. A crew stuck in a jam for 10 to 30 seconds gets out and walks, whoever they are after.
+- Pickpockets are 30% faster. Hurt one and they drop the bag: pick it up to get your money back. They run on, and if you kill them you find $5 to $30 in other people's wallets.
+- Several attacks at once: police stay until the last attacker is dealt with, and there is no limit on how many officers are out of their cars. All police arrive 30% sooner, also when they are after you.
+- Shoot somebody who is attacking people and you get no stars and nobody draws on you. Police go after the attacker, and you get $5 to $15 for each one you stop.
+- Shooters shoot back at police, and can kill officers. Being shot at makes them run and turn round to fire. With two or more officers on them they don't get away.
+- Attackers go for whoever is closest, not only for you.
+- People who carry a gun shoot at a shooter. Every further shooter makes it more likely, and police leave them alone.
+- Attacks, police and the cheats for them work while you ride a bus or trolley on the street, and whoever a bus hits falls over instead of standing still.
+- Cars never drive through each other or a bus. They wait, and a car that blocks a bus for a minute is blown up. In a room, where buses have no lasers, they still ease past.
+- Traffic lights notice who is waiting. A green nobody uses ends early and one with a queue still moving stays a little longer, so cars stand still less. In a room the lights keep their fixed clock.
+- Cars no longer drive into the car in front when a queue takes too long.
+- Shootings. Every five minutes on the street there is a 3% chance that somebody pulls a gun and shoots at people, mostly one, at most four. Everybody runs, the police come and shoot back, and if you are close and in sight they may fire at you too. Stopping them is not a crime. Not in a room; dev mode, World tab, starts one.
+- Some people shoot back. How many own a gun follows survey figures for the kind of place: 20% in the city, 30% in the suburbs, 47% in the country. Few carry it, about 2 in 100 people in the city and 4 or 5 in the suburbs. Attack somebody they can see and they draw, take a second to aim, fire up to seven rounds and leave. Get out of sight and they stop. Dev mode, World tab, shows the figures where you stand. Not in a room.
+- Pickpockets. Now and then somebody near you takes 1 to 20% of your cash. You have a minute to find them: black backpack, orange arrow over their head, orange dot on the map. Grab them with E or hit them and you get all of it back.
+- Two buses stuck on each other no longer make one of them vanish. One backs up, the other goes through, and then it drives on.
+- Police find their way: officers run around buildings, parked cars and station entrances, and patrol cars plan their route over the streets. When it is over, officers walk back to their car and it waits for them, also after a chase with you.
+- A knife spree can be anything from 1 to 100 people. Somebody who comes after you also gets whoever stands in between. The cheats in dev mode work as often as you like, several at once, with a new one for 50 to 100 people and one that stops them all.
+- People run from a knife or a gun from 1.3 times as far, and keep running 1.3 times as far.
+- The game comes back after your computer slept. A laptop that goes to sleep can switch the graphics off, which left the picture frozen. The ride is now saved and paused when that happens, and carries on once the graphics are back. If they stay away, a Reload button appears. One error no longer freezes the picture either.
+- Nobody blocks a street for good. Buses now stop for you on foot. Stand or park in front of a car or bus for 22 seconds and the driver warns you, at 30 they drive into you and you go up in a fireball. Buses take a minute, with the warning at 52 seconds. The same happens to other people who block a car. Not in multiplayer.
+- People on foot find their way round whatever stands in their way: station entrances, planters, stopped cars. Before, one in five around City Hall was stuck walking on the spot. They no longer step off the curb while a car or bus stands across the way over, and somebody who is already crossing waits for whatever drives by in front of them.
+- Hurt somebody with a knife and everyone close by runs, with a gun from three times as far. Whoever stands next to somebody who runs does too, and they don't stop until they are well away. Buses don't stop where people are running from you, and police make you out from further off after you fire a gun.
+- People who run from a stabbing keep running until they are out of sight instead of vanishing on the street. Everybody who runs has a proper run, and nobody runs sitting down any more.
+- A knife spree can pass ten victims. When it does, the police shoot, and arrest the attacker once they are down. Police hold their guns right, running or aiming. Police cars that are done drive away until nobody can see them.
+- The map shows a red dot for somebody stabbing people and blue dots for police.
+- Nobody sits in cars. The driver appears when you take one, and shooting at the windows only damages the car.
+- Bus lasers run on a one-minute ticker that nothing sets back. The car is thrown off the bus's way and is gone 30 seconds later. Cars no longer back up and drive back in over and over.
+- Railroad crossings: 31 places where a street crosses Regional Rail at street level now have lamps, a bell and gates, and trains run past while you are on the street. Cars, buses, police and people on foot wait. One driver in seven rolls onto the track behind a queue, and a car the train catches there blows up, yours too. You can drive through a gate arm.
+- Driving a bus pays $1 to $10 more at every stop, on top of the fares.
+- One person in a hundred who comes to a curb while the cars have green walks out anyway. Drivers don't see them, and it ends badly.
+- People sit down at bus stops, three to a bench, and stay there until their bus is in. Stops without a shelter get a bench where there is room for one.
+- Every five minutes on the street there is a 30% chance that somebody pulls a knife on somebody else. Usually they stab one person and run, sometimes they go on. Get close and they come after you too. Stopping them is not a crime.
+- Police come for whoever did it, chase them on foot, arrest them and take them to the car. If they get away, the police drive off.
+- Parked cars have their lights off.
+- Traffic pulls over for police who are after you and waits before crossing their path. Police steer around cars in their way and no longer block each other nose to nose.
+- Traffic lights stand where the real ones do, from Philadelphia Streets Department and PennDOT records: about 1,000 corners gained a light and about 400 that no agency lists lost theirs, many of them stop-sign corners in real life. Big and divided junctions have one set of lights, four at most, that change together.
+- Lights have a clear yellow. Drivers ease off when it comes on and are standing at the line for red. Fewer than 1 car in 1,000 still slips through.
+- Traffic obeys its lights. Drivers stop at the line before red, clear the crossing if they are already in it, and don't enter one they can't get out of. Side streets give way where there is no light.
+- About three times as many people and cars in busy places, City Hall most of all. City Hall also draws about a quarter less than before, and loading new blocks no longer takes one long pause.
+- Choose how busy the city is in Pause, under Crowds and traffic: Very low, Low, Medium, High (the default) or Very high.
+- Cars get out of a stuck bus's way: they roll forward or back, whichever is shorter, and the queue ahead moves up. Cars told to back up no longer stay where they are.
+- Cars follow a smooth curve round corners and slow down for it.
+- Crowds and traffic has a new setting, Mega. Quiet places get about two and a half times as many people as on High, the busiest nearly twice as many.
+- Cars leave a turning bus the room it needs, and back up if they are already in the way. A bus stuck behind the same car for 35 seconds to a minute blows it up with lasers from its roof.
+- A bus brakes for people on the road for two seconds, then goes. Whoever is still in front of it is run over.
+- A minute into a street takeover, buses drive straight through it. Once somebody is hit, everyone else runs away screaming, with the screams written over their heads if you are close, and is gone a few seconds later. If nobody is hit, the crowd walks off along different streets when it ends.
+- People wait at every curb until the cars they cross have a red light, also when they walk straight on, and drivers stop for anyone on the road. Someone who is run over by traffic falls the same way as when you do it. Walking no longer speeds up into a sprint at corners.
+- Bus riders are real. They wait at the stop before you get there, walk on through the front door and take a seat, and leave by the rear door. Twice as many get on and off, and each fare shows for a second as you earn it.
+- Buses follow SEPTA's timetable at a quarter of the real wait, six minutes at most, and drive in from down the street. In dev mode they come as often as before.
+- People take the stairs down to the subway and come up again, walk to and from the trains, and go in and out of shops.
+- Cars you don't need any more drive off instead of vanishing.
+- About 80 bus stop poles that stood across a roadway from their bus moved next to it. Routes 4, 64, 126 and the B1 Owl pull up at their poles, and Route 123 stays on the road at the Mid-County Expressway.
+- Checking for updates no longer needs Git or GitHub's command line tool.
+
+- Skyscrapers now stand at their real height next to people, and City Hall rises to its real 548 feet. Thousands of large buildings got the height of the real building on that spot.
+- Tens of thousands of new buildings fill empty street frontage in Philadelphia, the Pennsylvania suburbs, New Jersey and Delaware, placed from mapped buildings. Parks, golf courses, cemeteries and parking lots stay open.
+- The campus apps on your phone now belong to the made-up Broad Street College. Check for updates only shows where the game can update itself.
+- What you eat matters. Menus show low fiber, some fiber or fiber-rich. Too many cheesesteaks and pretzels in a row and you're backed up: slower on foot, and food heals less.
+- Five Keep It Movin’ Pharmacies (green + on the map) sell glycerin suppositories, a lemon laxative drink, milk of magnesia, laxative tablets, stool softener, fiber powder and prune juice. Some work right away, some take a while, and the tablets work while you sleep.
+- The new Stomach app on your phone shows your fiber, what's in your bag and the way to a pharmacy. New fiber-rich food: fruit salad at the food trucks, bean salad at Jawn Mart, and a snack rack in every pharmacy. Turn it all off in Pause if you'd rather not.
+
+- Lite uses a faster edge smoothing pass. Street directions now calculate across frames to keep the map responsive.
+- Find more rowhouses along short blocks, stoops and fire escapes, rooftop equipment, rear wings and produce stands. Crossings now have breaks in the curb.
+
+- Explore 4,637 more local street, alley, service and walking segments across Center City, South Philadelphia and North Philadelphia. The zoom map distinguishes narrow paths, and the minimap shows nearby connections.
+- More side streets now connect to the main network, including a Navy Yard route via Biddle Road. GPS and traffic can use level junctions on raised road foundations.
+- Drop a pin to see street directions and the next turn on foot or in a vehicle. Switch back to transit in the map panel.
+- Look for painted crossings, rear yards and narrower back extensions, rooftop crowns, illuminated storefronts and neighborhood-specific awnings.
+- Traffic and pedestrians look ahead for routes out of side streets to avoid dead ends. Police can route around blocked sightlines on foot and in cars.
+- Fixed a memory leak that kept groups of parked cars in memory after leaving their blocks.
+- New street-facing buildings follow city parcel, footprint and height data. Look for painted doors, stone and brick fronts, lit shops, cornices and rooftop setbacks. Dev mode highlights new streets and loaded buildings on the map.
+
+Models have more shapes, about three and a half times as many up close. Cars have real wheels, door seams, handles, wipers and grilles; people have fingers, softer faces and locks of hair; houses have tiled roofs, gutters and window bars; street furniture, furniture and landmark pieces are rounder. Phones and the Low setting keep the light ones. Changing the graphics setting to or from those takes effect the next time you start.
+
 Surfaces have more to them up close. Pavement, asphalt, grass and flat roofs have fine relief, worn patches and uneven shine, and the same patch no longer repeats down the street. Shadows from the sun are sharp where they touch and soft further away, and fade out in the distance instead of stopping at a line. Corners, and the ground under cars and awnings, are shaded better, now on Medium too. Low and Phone, fastest look as they did.
 
 Fixed: the story could not go past Level 4 under City Hall. The Waiting Room has its missing door back, so you can reach Dot and the way down. You can no longer drop past a locked gate from the stairs, and the presses on Level 5 stay below their ceiling.

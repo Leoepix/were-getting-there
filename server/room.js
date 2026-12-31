@@ -150,7 +150,7 @@ module.exports = function street(tell, broadcast, clock = Date) {
   // to the group. Only a currently reported spawn can receive a remote action.
   function pool(q,m) {
     if (!q.followers || !q.open || q.leader !== q.id) return;
-    const cars = m.t === 'traffic', a = m.a, n = cars ? 40 : 48, now = clock.now();
+    const cars = m.t === 'traffic', a = m.a, n = cars ? 40 : 144, now = clock.now();
     if (now < q[m.t+'At'] || !Array.isArray(a) || a.length > n) return;
     const seen = new Set();
     for (const row of a) {

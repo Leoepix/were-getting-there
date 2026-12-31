@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'unsafe-inline'"><title>Philly Local</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fbf4dc;background:linear-gradient(120deg,#101c31,#172e47);font:16px system-ui;border-top:6px solid #ffca32;padding:32px 7%}b{color:#ffca32;letter-spacing:3px;font-size:12px}h1{font-size:36px;letter-spacing:-1px;margin:8px 0 22px}label{display:block;font-size:14px;color:#c4d2df;margin-bottom:12px}input,select,button{font:inherit;background:#0d192a;border:1px solid #577086;color:white;padding:11px;border-radius:9px;width:100%;margin-top:5px}button{cursor:pointer;font-weight:bold}button:hover{border-color:white}#go{background:#ffca32;color:#121f33;font-size:18px}#note{color:#ffda88;font-size:14px}small{color:#b8cbdd}
+</style>
+<b>PHILLY LOCAL &nbsp; / &nbsp; DESKTOP</b><h1>We’re Getting There</h1>
+<label>Play mode<select id="mode"><option value="solo">Single player</option><option value="host">Host on my local network</option><option value="join">Join by server IP</option></select></label>
+<div id="multi" hidden><label>Rider name<input id="rider" maxlength="16" value="Rider"></label><label>Room<input id="room" maxlength="24" value="philly"></label><label id="ip">Server IP<input id="address" placeholder="192.168.1.42:8123"></label></div>
+<button id="go">Launch game →</button><p id="note" role="status"></p><small>Close the game window to return to the launcher.</small><script src="launcher.js"></script></html>

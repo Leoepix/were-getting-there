@@ -30,6 +30,7 @@ test('NPC bus rejects a wall or another bus, allows different decks, resumes aft
   run('wall=true');assert(!run('busAdvance(T,5)'));assert.equal(run('T.s'),2);
   run('wall=false; const other={line:l,cars:[{root:new T3.Group()}]};other.cars[0].root.position.set(0,.72,12);Hail.a.push({T:other,l});');
   assert(!run('busAdvance(T,2)'));
+  assert(!run('busAdvance(T,30)'),'a long step cannot jump past the other bus');assert.equal(run('T.s'),2);
   run('other.cars[0].root.position.y=10');assert(run('busAdvance(T,2)'));
 });
 test('clearance padding crosses spatial-cell boundaries',()=>{

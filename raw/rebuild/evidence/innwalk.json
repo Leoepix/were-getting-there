@@ -1,0 +1,170 @@
+{
+  "cityhall": {
+    "cells": 3363,
+    "uses": 12,
+    "miss": [],
+    "esc": 0,
+    "box": 43
+  },
+  "market": {
+    "cells": 6178,
+    "uses": 15,
+    "miss": [],
+    "esc": 0,
+    "box": 72
+  },
+  "station": {
+    "cells": 7235,
+    "uses": 11,
+    "miss": [],
+    "esc": 0,
+    "box": 42
+  },
+  "wana": {
+    "cells": 5684,
+    "uses": 6,
+    "miss": [],
+    "esc": 0,
+    "box": 70
+  },
+  "art": {
+    "cells": 6813,
+    "uses": 8,
+    "miss": [],
+    "esc": 0,
+    "box": 43
+  },
+  "indy": {
+    "cells": 1851,
+    "uses": 10,
+    "miss": [],
+    "esc": 0,
+    "box": 38
+  },
+  "frank": {
+    "cells": 7822,
+    "uses": 7,
+    "miss": [],
+    "esc": 0,
+    "box": 42
+  },
+  "cells": {
+    "cells": 2863,
+    "uses": 10,
+    "miss": [],
+    "esc": 0,
+    "box": 31
+  },
+  "kop": {
+    "cells": 18789,
+    "uses": 25,
+    "miss": [],
+    "esc": 0,
+    "box": 227
+  },
+  "ale": {
+    "cells": 1208,
+    "uses": 5,
+    "miss": [],
+    "esc": 0,
+    "box": 39
+  },
+  "ralphs": {
+    "cells": 1047,
+    "uses": 6,
+    "miss": [],
+    "esc": 0,
+    "box": 34
+  },
+  "dal": {
+    "cells": 316,
+    "uses": 5,
+    "miss": [],
+    "esc": 0,
+    "box": 32
+  },
+  "friendscentral": {
+    "cells": 1193,
+    "uses": 5,
+    "miss": [],
+    "esc": 0,
+    "box": 16
+  },
+  "manayunk": {
+    "cells": 1562,
+    "uses": 6,
+    "miss": [],
+    "esc": 0,
+    "box": 39
+  },
+  "velvet": {
+    "cells": 902,
+    "uses": 6,
+    "miss": [],
+    "esc": 0,
+    "box": 24
+  },
+  "pulse": {
+    "cells": 851,
+    "uses": 5,
+    "miss": [],
+    "esc": 0,
+    "box": 12
+  },
+  "parkwaylibrary": {
+    "cells": 1814,
+    "uses": 3,
+    "miss": [],
+    "esc": 0,
+    "box": 19
+  },
+  "fishtownlibrary": {
+    "cells": 667,
+    "uses": 3,
+    "miss": [],
+    "esc": 0,
+    "box": 15
+  },
+  "headhousebooks": {
+    "cells": 667,
+    "uses": 3,
+    "miss": [],
+    "esc": 0,
+    "box": 15
+  },
+  "westphillybooks": {
+    "cells": 667,
+    "uses": 3,
+    "miss": [],
+    "esc": 0,
+    "box": 15
+  },
+  "phla": {
+    "cells": 2410,
+    "uses": 4,
+    "miss": [],
+    "esc": 0,
+    "box": 12
+  },
+  "phlb": {
+    "cells": 2410,
+    "uses": 4,
+    "miss": [],
+    "esc": 0,
+    "box": 12
+  },
+  "phlcd": {
+    "cells": 2410,
+    "uses": 4,
+    "miss": [],
+    "esc": 0,
+    "box": 12
+  },
+  "phlef": {
+    "cells": 2410,
+    "uses": 4,
+    "miss": [],
+    "esc": 0,
+    "box": 12
+  }
+}

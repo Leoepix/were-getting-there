@@ -3,7 +3,7 @@ Everything here is written in the game's own axes (x right, y up, z towards the 
 prop slots: 0 red 1 dark metal 2 wood 3 blue 4 yellow 5 green 6 grey 7 white 8 orange 9 pink 10 warm light 11 straw 12 black. house slots: 0 wall 1 roof 2 glass 3 trim 4 door 5 brick 6 shutters 7 stone 8 concrete"""
 import math, bmesh
 from mathutils import Matrix, Vector
-from kit import cube, cyl, ball, obj_from_bm, Mesh, decimate
+from kit import cube, cyl, ball, obj_from_bm, Mesh, decimate, HQ, hq
 from things import loft
 import six6
 bm = None
@@ -15,15 +15,16 @@ def c(p, q, r0, r1=None, m=0, n=10, cap=True): cyl(bm, (p[0], -p[2], p[1]), (q[0
 def v(x, y, z, r, h, m=0, n=10, r1=None): c((x, y, z), (x, y + h, z), r, r1, m, n)                                                                    # upright cylinder
 def o(x, y, z, rx, ry, rz, m=0, u=10, w=7): ball(bm, x, -z, y, rx, rz, ry, u, w, m)
 def ring(x, y, z, R, r, m=0, n=14, axis='y', a0=0, a1=math.tau):
-    P = []
+    n = n * 2 if HQ[0] and n < 24 else n; P = []
     for i in range(n + 1):
         a = a0 + (a1 - a0) * i / n; p = (math.cos(a) * R, math.sin(a) * R); P.append((x + p[0], y, z + p[1]) if axis == 'y' else (x + p[0], y + p[1], z) if axis == 'z' else (x, y + p[0], z + p[1]))
-    for i in range(n): c(P[i], P[i + 1], r, r, m, 6, False)
+    for i in range(n): c(P[i], P[i + 1], r, r, m, 4 if HQ[0] and r < .015 else 6, False)
 def poly(rows, m=0, smooth=False):
     fs = loft(bm, [[(x, -z, y) for x, y, z in r] for r in rows], m)
     for f in fs: f.smooth = smooth
 def lathe(x, z, prof, m=0, n=14, smooth=True):
     """a turned shape: [(radius, height)..]"""
+    n = n * 2 if HQ[0] and smooth and n < 24 else n
     vs = [[bm.verts.new((x + math.cos(i / n * math.tau) * r, -z + math.sin(i / n * math.tau) * r, y)) for i in range(n)] for r, y in prof]
     for a, d in zip(vs, vs[1:]):
         for i in range(n): f = bm.faces.new((a[i], a[(i + 1) % n], d[(i + 1) % n], d[i])); f.material_index = m; f.smooth = smooth
@@ -136,11 +137,12 @@ def house(k, lo=False):
         A, B = (w / 2 + ov, d / 2 + ov) if al == 'x' else (d / 2 + ov, w / 2 + ov); rot = (lambda p: (p[0] + x, p[1] + y, p[2] + z)) if al == 'x' else (lambda p: (-p[1] + x, p[0] + y, p[2] + z))
         for f in loft(bm, [[rot(p) for p in ((e * A, -B, 0), (e * A, 0, h), (e * A, B, 0), (e * A, B, -t), (e * A, 0, h - t), (e * A, -B, -t))] for e in (-1, 1)], mat): f.smooth = False
         for e in (-1, 1): f = bm.faces.new([bm.verts.new(rot(p)) for p in ((e * (A - ov), -B + ov, -.001), (e * (A - ov), 0, h * (B - ov) / B), (e * (A - ov), B - ov, -.001))]); f.material_index = wall
+        if HQ[0] and not lo: hq.courses(bm, rot, A, B, h, mat)
     def win(x, z, y=-.5, w=.1, h=.11, side=0, sh=False):
         if lo:
             q = [(side * abs(y) + side * .004, x + side * a * w / 2, z + e * h / 2) if side else (x + a * w / 2, y - .004, z + e * h / 2) for a, e in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; f = bm.faces.new([bm.verts.new(p) for p in q]); f.material_index = 2; return
-        if side: X = side * abs(y); bx(X, x, z, .012, w + .026, h + .026, 3); bx(X + side * .005, x, z, .012, w, h, 2); return
-        bx(x, y, z, w + .026, .012, h + .026, 3); bx(x, y - .005, z, w, .012, h, 2); bx(x, y - .012, z, w, .006, .008, 3)
+        if side: X = side * abs(y); bx(X, x, z, .012, w + .026, h + .026, 3); bx(X + side * .005, x, z, .012, w, h, 2); (HQ[0] and hq.sash(cube, bm, x, y, z, w, h, side)); return
+        bx(x, y, z, w + .026, .012, h + .026, 3); bx(x, y - .005, z, w, .012, h, 2); (HQ[0] and hq.sash(cube, bm, x, y, z, w, h)); bx(x, y - .012, z, w, .006, .008, 3)
         if sh: [bx(x + e * (w / 2 + .03), y - .003, z, .03, .012, h + .02, 6) for e in (-1, 1)]
     def door(x, y, z=0, w=.09, h=.23): bx(x, y - .003, z + h / 2 + .01, w + .035, .012, h + .03, 3); bx(x, y - .008, z + h / 2, w, .016, h, 4)
     def garage(x, y, w=.24, h=.2): bx(x, y - .004, h / 2, w + .03, .012, h + .02, 3); bx(x, y - .01, h / 2, w, .012, h, 3 if lo else 8)
@@ -320,6 +322,8 @@ def build():
     for i in range(4): sv(f'q_dog{i}', dog, i); sv(f'q_scrap{i}', scrapbits, i)
     for k, f in HOME.items(): sv('f_' + k, f)
     for k, f in INSIDE.items(): sv('i_' + k, f)
+    if HQ[0]: HQ[0] = 2
     for k in range(11, 16): sv(f'house{k}', house, k, flat=True); sv(f'house{k}b', house, k, True, flat=True)
+    if HQ[0]: HQ[0] = 1
     for k, f in FRONT.items(): sv('r_' + k, f, False); sv('r_' + k + 'b', f, True)
     for k, f in BUILD.items(): sv('b_' + k, f)

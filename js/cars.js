@@ -160,7 +160,7 @@ const Steal = {
   },
   alarm(x, z) { this.al = { x, z, t: 11 }; UI.toast('Alarm!', '', 1.4); if (this.seen(38) >= 1 || Math.random() < .5) Heat.add(1, 'Somebody heard that'); },
   jack(c) {
-    c.hold = 1; const id = K2M[c.k], M = MOTORS[id]; const easy = this.first(); this.begin({ title: `“Out. Please. Quickly.”`, seq: ['tug'], drag: easy ? .14 : M.t === 'l' ? .3 : .2, max: easy ? 7 : 4.5, car: c, quit: () => { c.hold = 0; }, bad: () => { c.hold = 0; c.v = c.vm = 14; Snd.play('honk'); UI.say('Driver', pick(['Absolutely NOT.', 'I got a CASSEROLE in here!', 'Get a JOB! I’ll give you a ride to one!'])); if (!easy) Heat.add(1, 'They called it in'); return false; }, done: () => {
+    c.hold = 1; const id = K2M[c.k], M = MOTORS[id]; const easy = this.first(); this.begin({ title: `Taking a ${M.n}`, seq: ['tug'], drag: easy ? .14 : M.t === 'l' ? .3 : .2, max: easy ? 7 : 4.5, car: c, quit: () => { c.hold = 0; }, bad: () => { c.hold = 0; c.v = c.vm = 14; Snd.play('honk'); UI.toast('It got away', 'Pull faster next time.', 2.4); if (!easy) Heat.add(1, 'They called it in'); return false; }, done: () => {
       if (!c.r) return; const x = c.x, z = c.z, h = c.a + Math.PI; const q = new T3.Color(); Cars.k[c.k][0].getColorAt(c.j, q); c.hold = 0; c.r = null; c.out = 0; c.f = 0; c.x = 1e6; for (const m of Cars.k[c.k]) { m.setMatrixAt(c.j, NOCAR); m.instanceMatrix.needsUpdate = true; } this.run(x - Math.cos(c.a) * -1.7, z + Math.sin(c.a) * -1.7, c.a); Drive.on('car', x, z, h, { col: '#' + q.getHexString(), mot: id, hot: 1, hp: rnd(75, 100), hush: 1 }); Snd.play('open'); Game.save.stats.jack = (Game.save.stats.jack || 0) + 1; UI.toast(`${M.n}. Very hot.`, 'Get out of sight, or get it to a body shop.', 4); UI.say('Driver', pick(['Take it! The transmission’s shot anyway! JOKE’S ON YOU!', 'My podcast was just getting GOOD!', 'There’s a hoagie in the back seat, at least let me have the HOAGIE!', 'I just had it WASHED!', 'You know what? I’ll take the bus. The bus is NICE.'])); if (!easy) Heat.add(this.seen(26) > 2 ? 2 : 1, 'Carjacking reported');
     } });
   },
@@ -177,13 +177,13 @@ const Steal = {
 const Heat = {
   n: 0, t: 0, cops: [], box: 0,
   el() { let e = $('heat'); if (!e) { e = document.createElement('div'); e.id = 'heat'; $('hud').append(e); } return e; },
-  add(k, why) { const was = this.n; this.n = Math.min(5, this.n + k); this.t = 0; if (was) Dispatch.last = {x:Game.P.x,z:Game.P.z}; if (!was) { Dispatch.report(Game.P); this.sp = 2.5; this.age = 0; this.met = 0; Snd.play('alarm'); UI.toast('Heat', `${why}. Avoid the gold cones on your map. Red means spotted.`, 4.5); } else if (this.n > was) UI.toast('Heat ' + '●'.repeat(this.n), why, 2.4); this.draw(); },
+  add(k, why) { const was = this.n; this.n = Math.min(5, this.n + k); this.t = 0; if (was) Dispatch.last = {x:Game.P.x,z:Game.P.z}; if (!was) { Dispatch.report(Game.P); this.sp = 2.5 * Posse.WAIT; this.age = 0; this.met = 0; Snd.play('alarm'); UI.toast('Heat', `${why}. Avoid the gold cones on your map. Red means spotted.`, 4.5); } else if (this.n > was) UI.toast('Heat ' + '●'.repeat(this.n), why, 2.4); this.draw(); },
   clear(a, b) { const had = this.n; this.n = 0; this.t = 0; this.box = 0; Dispatch.reset(); for (const c of this.cops) c.bye = 1; if (had && a) { UI.toast(a, b || '', 3.4); Snd.play('good'); } this.draw(); },
   wipe() { this.clear(); this.cops.forEach(c => disposeTree(c.m)); this.cops = []; },
   see(x, z, X, Z) { const d = Math.hypot(X - x, Z - z), n = Math.ceil(d / 3); for (let i = 1; i < n; i++) { const o = solidAt(lerp(x, X, i / n), lerp(z, Z, i / n), -.1); if (o && o.tag !== 'car' && o.tag !== 'prop' && o.tag !== 'near' && o.tag !== 'share') return false; } return true; },
   mesh() { return Patrol.mesh(); },
-  spawn(P) {
-    const target=Dispatch.last, road=roadAt(target.x,target.z,32);
+  spawn(P,target=Dispatch.last,list=this.cops) {
+    const road=roadAt(target.x,target.z,32);
     // roadAt reuses a scratch object. Copy its fields before probing other roads.
     const main=road && {r:road.r,s:road.s};
     for(let i=0;i<32;i++) {
@@ -193,15 +193,17 @@ const Heat = {
       if(!f || !f.r.c || f.r.c>5 || f.s<3 || f.s>f.r.len-3 || f.r.lifted(f.s)) continue;
       const {x,z}=f.r.pos(f.s);
       if(Math.hypot(x-P.x,z-P.z)<70 || inView(x,z) || isWater(x,z) || solidAt(x,z,1.4) ||
-         this.cops.some(c=>Math.hypot(c.x-x,c.z-z)<9)) continue;
+         list.some(c=>Math.hypot(c.x-x,c.z-z)<9)) continue;
       const y=groundY(x,z), m=this.mesh(), heading=f.r.ang(f.s);
       const reverse=Math.cos(heading)*(target.z-z)+Math.sin(heading)*(target.x-x)<0;
       m.position.set(x,y+.05,z); W.city.add(m);
-      this.cops.push({x,z,y,m,a:heading+(reverse?Math.PI:0),v:3,st:0,stk:0});
+      list.push({x,z,y,m,a:heading+(reverse?Math.PI:0),v:3,st:0,stk:0});
       return;
     }
   },
   route(c,target) {
+    const waypoint=LocalRouting.waypoint(c,target);
+    if(waypoint) return waypoint;
     const f=roadAt(c.x,c.z,24);
     if(!f || Dispatch.distance(c,target)<18) return target;
     const r=f.r,s=f.s;
@@ -210,22 +212,32 @@ const Heat = {
     return Dispatch.distance(c,next)<4 ? target : next;
   },
   need() { return 9 + this.n*2; },
+  /* one police car moves a tick towards (tx, tz), at most as fast as go. d is how far the player is, list the cars it belongs with. False once it gave up and is gone. */
+  roll(c, tx, tz, go, dt, d, list) {
+    const want = Sirens.steer(c, Math.atan2(tx - c.x, tz - c.z)), e = angDiff(c.a, want); go *= Math.max(.28, Math.cos(clamp(e, -1.4, 1.4))); if (c.rev > 0) { c.rev -= dt; go = -6; } c.v = damp(c.v, go, go < c.v ? 3.4 : 1.5, dt); c.a += clamp(e, -1, 1) * 2.6 * clamp(c.v / 6, -1, 1) * dt; const ox = c.x, oz = c.z; c.x += Math.sin(c.a) * c.v * dt; c.z += Math.cos(c.a) * c.v * dt; let hit = false; for (const s of [1.4, -1.4]) { const q = { x: c.x + Math.sin(c.a) * s, z: c.z + Math.cos(c.a) * s, y: c.y + .1 }, a = q.x, b = q.z; if (collide(q, .95)) { c.x += q.x - a; c.z += q.z - b; hit = true; } } for (const o of list) if (o !== c && !c.men) { const dx = c.x - o.x, dz = c.z - o.z, k = Math.hypot(dx, dz); if (k < 3.4 && k > .01) { c.x += dx / k * (3.4 - k) * .5; c.z += dz / k * (3.4 - k) * .5; } }
+    if ((c.bt = (c.bt || 0) - dt) < 0 && Net.id /* solo: Force.crash */) for (const o of Cars.a) if (o.r && o.f > .5 && Math.abs(o.x - c.x) < 4.4 && Math.abs(o.z - c.z) < 4.4 && Sirens.bump(c, o) && Math.abs((o.y || 0) - c.y) < 2) { c.bt = 2.2; c.v *= .15; if (d < 50) Snd.play('honk'); break; } if (isWater(c.x, c.z) && !deckAt(c.x, c.z, c.y)) { c.x = ox; c.z = oz; hit = true; } const mv = Math.hypot(c.x - ox, c.z - oz) / Math.max(dt, .001); if (hit && mv < Math.abs(c.v) * .5) { c.v *= 1 - 3 * dt; } c.st = go > 2 && mv < 1 && d > 8 ? c.st + dt : 0; if (c.st > 1.1) { c.st = 0; if (c.stk++ > (Net.id ? 2 : 14) && !inView(c.x, c.z)) { disposeTree(c.m); list.splice(list.indexOf(c), 1); return false; } c.rev = 1; c.a += rnd(-.5, .5); }
+    const f = groundY(c.x + Math.sin(c.a) * 1.4, c.z + Math.cos(c.a) * 1.4, c.y + .5), b = groundY(c.x - Math.sin(c.a) * 1.4, c.z - Math.cos(c.a) * 1.4, c.y + .5); c.y = damp(c.y, (f + b) / 2, 12, dt); c.m.position.set(c.x, c.y + .05, c.z); c.m.rotation.set(Math.atan2(f - b, 2.8), c.a + Math.PI, 0, 'YXZ'); const fl = U.time.value * 5 % 1 < .5; c.m.userData.L[0].visible = fl; c.m.userData.L[1].visible = !fl;
+    return true;
+  },
   update(dt, P) {
     const G=Game, v=G.veh, spv=v?Math.abs(v.v):0;
     const seen=this.n && Dispatch.observe(dt,P);
+    const units=Force.units(this.n,dt);
     if(this.n) {
       this.age+=dt;
       this.sp-=dt;
-      if(this.sp<=0 && (!this.met || seen) && this.cops.filter(c=>!c.bye&&!c.dead).length<Math.min(4,this.n)) {
+      if(this.sp<=0 && (!this.met || seen) && this.cops.filter(c=>!c.bye&&!c.dead).length<units) {
         const before=this.cops.length;
-        this.spawn(P); this.sp=this.cops.length===before?1:4.5;
+        this.spawn(P); this.sp=this.cops.length===before?1:4.5*Posse.WAIT;
       }
     }
     let close=Infinity;
     for(const c of [...this.cops]) {
       const d=Dispatch.distance(c,P);
-      if(c.bye) c.ft=(c.ft||0)+dt;
-      if((c.bye && (d>90 || c.ft>16 || c.ft>5 && !inView(c.x,c.z))) || d>220) {
+      // Its crew is still on the way back: it doesn't drive off without them.
+      const waits=c.bye && !c.dead && Law.a.some(o=>o.patrol===c);
+      if(c.bye && !waits) c.ft=(c.ft||0)+dt;
+      if(c.bye ? !waits && Posse.away(c,d) || d>260 : d>220) {
         disposeTree(c.m); this.cops.splice(this.cops.indexOf(c),1); continue;
       }
       if(!c.bye) close=Math.min(close,d);
@@ -234,22 +246,23 @@ const Heat = {
         c.goal=c.eye?target:this.route(c,target); c.rt=.55;
       }
       c.rt=(c.rt||0)-dt;
-      const tx=c.bye?c.x+Math.sin(c.a)*10:c.goal.x;
-      const tz=c.bye?c.z+Math.cos(c.a)*10:c.goal.z;
+      const {x:tx,z:tz}=c.bye?Posse.off(c):c.goal;
       const pursuit=c.eye && v && spv>6;
-      let go=c.bye?9:Math.min(pursuit?Math.min(23,spv+2):9+this.n*.5,
+      let go=c.bye?11:Math.min(pursuit?Math.min(23,spv+2):9+this.n*.5,
         Math.max(0,(remaining-(c.eye&&!pursuit?13:4))*1.3));
-      if((c.men && !c.bye) || c.dead) {go=0;c.rev=0;}
+      if((c.men && !c.bye) || c.dead || waits) {go=0;c.rev=0;}
+      let held=false;
       // Queue behind a stopped unit instead of pushing the lead SUV into the player.
       if(!c.bye && go>0) for(const o of this.cops) {
-        if(o===c || o.bye) continue;
+        if(o===c || o.bye || Sirens.first(c,o) || (o.men || o.dead) && remaining>20) continue;
         const x=o.x-c.x,z=o.z-c.z, sn=Math.sin(c.a),cs=Math.cos(c.a);
         const ahead=x*sn+z*cs;
         if(ahead>0 && Math.abs(x*cs-z*sn)<2.4) go=Math.min(go,Math.max(0,(ahead-5.6)*1.65));
+        // Two that only wait for each other: the one that has to give way backs off.
+        if(ahead>0 && ahead<6.5 && Math.abs(x*cs-z*sn)<2.4 && !o.men && Math.abs(o.v)<1.5) held=true;
       }
-      const want = Math.atan2(tx - c.x, tz - c.z), e = angDiff(c.a, want); go *= Math.max(.28, Math.cos(clamp(e, -1.4, 1.4))); if (c.rev > 0) { c.rev -= dt; go = -6; } c.v = damp(c.v, go, go < c.v ? 3.4 : 1.5, dt); c.a += clamp(e, -1, 1) * 2.6 * clamp(c.v / 6, -1, 1) * dt; const ox = c.x, oz = c.z; c.x += Math.sin(c.a) * c.v * dt; c.z += Math.cos(c.a) * c.v * dt; let hit = false; for (const s of [1.4, -1.4]) { const q = { x: c.x + Math.sin(c.a) * s, z: c.z + Math.cos(c.a) * s, y: c.y + .1 }, a = q.x, b = q.z; if (collide(q, .95)) { c.x += q.x - a; c.z += q.z - b; hit = true; } } for (const o of this.cops) if (o !== c && !c.men) { const dx = c.x - o.x, dz = c.z - o.z, k = Math.hypot(dx, dz); if (k < 3.4 && k > .01) { c.x += dx / k * (3.4 - k) * .5; c.z += dz / k * (3.4 - k) * .5; } }
-      if ((c.bt = (c.bt || 0) - dt) < 0) for (const o of Cars.a) if (o.r && o.f > .5 && Math.abs(o.x - c.x) < 3.4 && Math.abs(o.z - c.z) < 3.4 && Math.hypot(o.x - c.x, o.z - c.z) < 3.2 && Math.abs((o.y || 0) - c.y) < 2) { c.bt = 2.2; c.v *= .15; if (d < 50) Snd.play('honk'); break; } if (isWater(c.x, c.z) && !deckAt(c.x, c.z, c.y)) { c.x = ox; c.z = oz; hit = true; } const mv = Math.hypot(c.x - ox, c.z - oz) / Math.max(dt, .001); if (hit && mv < Math.abs(c.v) * .5) { c.v *= 1 - 3 * dt; } c.st = go > 2 && mv < 1 && d > 8 ? c.st + dt : 0; if (c.st > 1.1) { c.st = 0; if (c.stk++ > 2 && !inView(c.x, c.z)) { disposeTree(c.m); this.cops.splice(this.cops.indexOf(c), 1); continue; } c.rev = 1; c.a += rnd(-.5, .5); }
-      const f = groundY(c.x + Math.sin(c.a) * 1.4, c.z + Math.cos(c.a) * 1.4, c.y + .5), b = groundY(c.x - Math.sin(c.a) * 1.4, c.z - Math.cos(c.a) * 1.4, c.y + .5); c.y = damp(c.y, (f + b) / 2, 12, dt); c.m.position.set(c.x, c.y + .05, c.z); c.m.rotation.set(Math.atan2(f - b, 2.8), c.a + Math.PI, 0, 'YXZ'); const fl = U.time.value * 5 % 1 < .5; c.m.userData.L[0].visible = fl; c.m.userData.L[1].visible = !fl;
+      if((c.qt=held?(c.qt||0)+dt:0)>1.5) {c.qt=0;c.rev=1.4;c.a+=rnd(-.4,.4);}
+      if(!this.roll(c,tx,tz,go,dt,d,this.cops)) continue;
       if (!c.bye && v && d < 4.4 && v.t <= 0 && c.v > 8 && Math.abs(c.v - spv) > 5) { v.t = 1.3; v.v *= .76; Snd.play('hit'); G.shake(.4); if (v.K) Motor.crash(v, 8); }
     }
     if (this.n) {
@@ -294,7 +307,7 @@ INTER.push((add, a, m, P) => {
   for (const p of PLACES) { if (p.dist > 60) continue; if (p.dealer && !v) p.spots.forEach(([x, z, k]) => { const q = L2W(p, x, z); add(q.x, q.z, 2.3, `Look at the ${MOTORS[k].n} (${$n(MOTORS[k].price)})`, () => { Snd.play('ui'); Deal.show(p.dealer, k); }); }); if (p.body && slow) { const q = L2W(p, -2.6, v ? -2 : -5); add(q.x, q.z, v ? 6 : 3.6, v ? 'Body shop' : 'Body shop: sell a car', () => Deal.body(p.body), v ? -8 : .5); } }
   if (v && v.K && slow && !v.test && !Miss.on) for (const R of RACES) if (R.p) add(R.x, R.z, 11, 'Race: ' + R.n, () => Race.card(R), -12);
   if (v || Heat.box > 1) return; Steal.pt = (Steal.pt || 0) - 1; if (Steal.pt < 0) { Steal.pt = 6; Steal.pk = Steal.parked(P); } const q = Steal.pk; if (q && Math.hypot(q[2][0] - P.x, q[2][1] - P.z) < 4.6) a.push([1.1 + q.d * .5, `Steal this ${MOTORS[K2M[parkKind(q[2][0], q[2][1])]].s}`, () => { const k = Steal.parked(Game.P); if (k) Steal.hotwire(k); }, near(q.d, 1.7)]);
-  for (const c of Cars.a) if (c.r && c.f > .8 && c.v < 6 && Math.abs((c.y || 0) - P.y) < 2 && Math.abs(c.x - P.x) < 7 && Math.abs(c.z - P.z) < 7) { const dx = P.x - c.x, dz = P.z - c.z, sn = Math.sin(c.a), cs = Math.cos(c.a), d = Math.hypot(Math.max(0, Math.abs(dx * cs - dz * sn) - .9), Math.max(0, Math.abs(dx * sn + dz * cs) - 2.1)); if (d < 2.4) a.push([1 + d * .5, `Take this ${MOTORS[K2M[c.k]].s} from its driver`, () => Steal.jack(c), near(d, 2.4)]); }
+  for (const c of Cars.a) if (c.r && c.f > .8 && c.v < 6 && Math.abs((c.y || 0) - P.y) < 2 && Math.abs(c.x - P.x) < 7 && Math.abs(c.z - P.z) < 7) { const dx = P.x - c.x, dz = P.z - c.z, sn = Math.sin(c.a), cs = Math.cos(c.a), d = Math.hypot(Math.max(0, Math.abs(dx * cs - dz * sn) - .9), Math.max(0, Math.abs(dx * sn + dz * cs) - 2.1)); if (d < 2.4) a.push([1 + d * .5, `Take this ${MOTORS[K2M[c.k]].s}`, () => Steal.jack(c), near(d, 2.4)]); }
 });
 {
   const st = Game.street; Game.street = function (dt) { st.call(this, dt); const P = this.P, v = this.veh; this.pT = (this.pT || 0) - dt; if (this.pT < 0) { this.pT = .4; Props.stream(P); } Steal.update(dt, P); Heat.update(dt, P); if (v) { Motor.smoke(v, dt); if (v.K && v.K.charm && v.v > 3) this.save.hp = Math.min(this.maxHp(), this.save.hp + dt * 1.2); } else if (Motor.sm) Motor.sm.visible = false; for (const p of PLACES) if (p.tube && p.dist < 90) { const t = U.time.value; p.tube.userData.s.forEach((m, i) => { m.rotation.z = Math.sin(t * 3.1 + i * .7) * .16 + Math.sin(t * 7.3 + i) * .05; m.rotation.x = Math.cos(t * 2.3 + i * .5) * .14; }); } };

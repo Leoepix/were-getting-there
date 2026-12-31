@@ -1,0 +1,50 @@
+district,class,street,status,x0,z0,x1,z1
+WASHINGTON_SQUARE,small,Cypress St,unresolved,-3.46,197.05,-12.72,195.59
+WASHINGTON_SQUARE,small,S Watts St,unresolved,-12.72,195.59,-18.56,230.48
+HAWTHORNE,small,S Alder St,unresolved,112.54,331.8,110.06,346.29
+HAWTHORNE,small,Kenilworth St,unresolved,-36.71,335.43,-54.25,332.47
+BELLA_VISTA,small,Catharine St,unresolved,140.29,418.98,131.38,417.68
+BELLA_VISTA,small,Catharine St,unresolved,169.27,423.77,151.3,421.01
+BELLA_VISTA,small,S Percy St,unresolved,140.29,418.98,135.79,444.42
+FAIRMOUNT,local,Poplar St,terrain,-371.47,-669.9,-383.47,-672.03
+LOGAN_SQUARE,avenue,N 20Th St,terrain,-240.44,-74.72,-238.37,-89.2
+RITTENHOUSE,small,Manning St,unresolved,-191.95,140.88,-232.12,134.09
+LOGAN_SQUARE,avenue,Benjamin Franklin Pkwy,terrain,-217.2,-213.13,-259.8,-250.39
+LOGAN_SQUARE,avenue,Vine St,terrain,-94.31,-195.39,-134.76,-202.01
+LOGAN_SQUARE,avenue,Vine St,terrain,-53.2,-189.36,-94.31,-195.39
+LOGAN_SQUARE,avenue,Vine St,terrain,-13.77,-184.43,-53.2,-189.36
+LOGAN_SQUARE,small,Commerce St Tunl,unresolved,-178.79,-51.11,-200.73,-54.31
+WEST_POPLAR,small,Mount Vernon St,unresolved,119.89,-378.95,83.51,-384.75
+OLD_CITY,small,Filbert St,unresolved,498.88,43.69,490.97,42.09
+OLD_CITY,small,N American St,unresolved,495.68,60.27,498.88,43.69
+WASHINGTON_SQUARE,avenue,Sansom St,unresolved,42.16,85.07,16.21,80.85
+WASHINGTON_SQUARE,small,Quince St,unresolved,94.8,142.14,92.19,157.99
+OLD_CITY,small,New St,terrain,487.13,-96.46,446.78,-102.62
+CENTER_CITY,avenue,Vine St,terrain,145.16,-156.43,136.25,-157.93
+WASHINGTON_SQUARE,small,S Watts St,unresolved,-4.48,115.24,-5.79,122.73
+CENTER_CITY,avenue,Vine St,terrain,125.11,-159.79,84.1,-166.35
+CENTER_CITY,avenue,Vine St,terrain,136.25,-157.93,125.11,-159.79
+OLD_CITY,small,Florist St,terrain,483.26,-71.99,443.33,-81.01
+CALLOWHILL,avenue,Vine Street Expy Ramp 8061E,terrain,319.88,-158.09,291.34,-163.55
+CENTER_CITY,small,Cuthbert St,unresolved,41.37,-45.45,37.38,-46.12
+CENTER_CITY,small,N Juniper St,unresolved,34.48,-28.4,37.38,-46.12
+CHINATOWN,avenue,Vine St,terrain,164.46,-153.1,145.16,-156.43
+CHINATOWN,avenue,Vine St,terrain,248.4,-139.21,205.42,-146.14
+CHINATOWN,avenue,Vine St,terrain,205.42,-146.14,164.46,-153.1
+OLD_CITY,avenue,N 5Th St,terrain,404.95,-95.4,402.13,-104.59
+WASHINGTON_SQUARE,small,Clover St,unresolved,129.64,57.84,89.35,50.41
+GLENWOOD,local,N 17Th St,terrain,117.79,-1546.18,135.25,-1557.93
+HARTRANFT,local,N 13Th St,terrain,275.46,-1285.2,277.36,-1296.49
+TIOGA,small,W Abbottsford Ave,terrain,-332.22,-2092.38,-371.39,-2062.68
+ALLEGHENY_WEST,small,W Abbottsford Ave,terrain,-452.18,-1990.73,-474.41,-1970.78
+TIOGA,small,W Abbottsford Ave,terrain,-220.37,-2167.73,-278.15,-2135.47
+ALLEGHENY_WEST,small,W Abbottsford Ave,terrain,-371.39,-2062.68,-385.9,-2049.76
+ALLEGHENY_WEST,small,W Abbottsford Ave,terrain,-385.9,-2049.76,-452.18,-1990.73
+TIOGA,small,W Abbottsford Ave,terrain,-278.15,-2135.47,-323.67,-2100.27
+TIOGA,small,W Abbottsford Ave,terrain,-323.67,-2100.27,-332.22,-2092.38
+OLD_CITY,walk,Ben Franklin Bridge Walkway (North),terrain,415.02,-97.54,409.31,-102.05
+OLD_CITY,walk,Ben Franklin Bridge Walkway (South),terrain,414.0,-89.12,439.63,-83.47
+OLD_CITY,alley,North American Street,unresolved,495.74,60.23,498.94,43.59
+OLD_CITY,walk,Ben Franklin Bridge Walkway (North),terrain,441.4,-91.59,415.02,-97.54
+CHINATOWN,service,Vine Street Ramp,terrain,148.98,-155.89,148.31,-152.24
+BELLA_VISTA,alley,South Percy Street,unresolved,135.84,444.75,140.37,419.29

@@ -88,6 +88,10 @@ Still not checked against a photograph, because none could be had (the Library h
 The opening film is made of the game's own city and characters. Dolores and everything she says is invented.
 The recorded voices in audio/voice were made with ElevenLabs (elevenlabs.io) from the game's own lines, with stock voices from its library, on a free plan. None imitates a real person. ElevenLabs asks for credit and allows only non-commercial use of what is made on a free plan, so selling the game would need a paid plan and new takes. The film's song is Same Old Route from the game's radio.
 
+## Gun and rocket sounds
+
+The recordings in audio/sfx (AK, rocket, headshot and hit marker) were added by a contributor. The project team says they are free to use. Where each one came from is not recorded here yet.
+
 ## Chamounix Woods
 
 The [Fairmount Park Conservancy](https://myphillypark.org/chamounixwoods/) identifies the woodland between Chamounix Drive, Greenland Drive and Ford Road in West Fairmount Park. The clearing is placed using the game's existing street and park data. The event and its characters are fictional.
@@ -97,6 +101,13 @@ The Leor and CJ rigs in js/guestModels.js use proportions and outfit details fro
 ## Additional activities
 
 [Friends' Central School directions](https://www.friendscentral.org/about/directions) locates the City Avenue campus. The game uses an original, simplified building and library activity. Switchback Apartments, the Velvet Room, Pulse and Heavy Rotation are fictional.
+
+## Philadelphia paths, bikeways and terrain
+
+- [Philadelphia Parks & Recreation trails](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/PPR_Trails/FeatureServer/0) supplies existing centerlines, trail systems and hard/soft surfaces. [Friends of the Wissahickon](https://fow.org/visit-the-park/) and [park photographs](https://en.wikipedia.org/wiki/Wissahickon_Valley_Park) informed the valley canopy, gravel, leaf litter and timber details. Scenery is interpretive. The game does not encode trail access regulations.
+- [Philadelphia Bike Network](https://opendataphilly.org/datasets/bike-network/) supplies facilities, grouping, side and flow. [Street Centerline](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Street_Centerline/FeatureServer/0) supplies one-way directions by segment. [Bicycle Coalition of Greater Philadelphia](https://bicyclecoalition.org/a-work-in-progress-w-chestnut-street-parking-protected-bike-lane/) documents the parking-protected West Chestnut corridor. Lane dimensions, barriers and parking adapt to the compressed road network. Run `python3 raw/gen/greenways.py` from the project root to refresh `js/greenway-data.js`.
+- [City spot elevations](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Topo_Spot_Elevations_2004/FeatureServer/0) consulted for topographic context. Terrain uses the existing USGS 3DEP grid with isolated one-cell spikes and pits limited before street grading.
+- [Temple OWLcard](https://its.temple.edu/owlcard) and [TUportal](https://tuportal.temple.edu/) inspired the fictional student phone screens. The rewards and balances exist only in the game.
 
 ## Airport and reading locations
 - SEPTA Airport Line official route/stops/transfers: https://schedules.septa.org/current/AIR.pdf — reuses existing game track and adds the absent Terminal B platform at an interpolated game-scale position.
@@ -252,3 +263,46 @@ Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/c
 - [Nissan Altima 2018](https://autozine.org/Archive/Nissan/new/Altima_2018.html)
 - [Polaris Slingshot 2023](https://www.slashgear.com/1284265/how-fast-is-the-2023-polaris-slingshot)
 - [Yamaha Raptor 700R](https://www.slashgear.com/1643054/yamaha-raptor-700r-top-speed/)
+
+## District reconstruction
+
+- [Philadelphia Neighborhoods](https://opendataphilly.org/datasets/philadelphia-neighborhoods/) © Robert Cheetham, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Selected, combined and reprojected neighborhood polygons from the [OpenDataPhilly archive](https://github.com/opendataphilly/odp-data-storage/tree/master/philadelphia-neighborhoods).
+- City of Philadelphia [Street Centerline](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Street_Centerline/FeatureServer/0), [PWD Parcels](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/PWD_PARCELS/FeatureServer/0) and [L&I Building Footprints](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/LI_BUILDING_FOOTPRINTS/FeatureServer/0). Street labels, class, one-way flags, street and parcel geometry, approximate heights and counts of linked parcels. Game widths, massing, colors, fronts and shop treatments are interpretations. No parcel IDs, owners or addresses in the game layer.
+- Local shortcuts from the [BBBike Philadelphia extract](https://download.bbbike.org/osm/bbbike/Philadelphia/), © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). The derived map database in js/district-data.js, js/district-junctions.js and the street audit viewer is offered under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See [the bake notes](raw/rebuild/README.md) for transformations.
+
+## Pedestrians, road traffic and bus passenger estimates
+
+- [SEPTA Fall 2025 Stop Summary (Bus)](https://www.arcgis.com/home/item.html?id=1759615aaf08464796ec9b14398ddc97) provides weekday boardings and alightings by direction. Group nearby stops on the same route around retained game stops, preferring matching names. Skip distant branches. Direction follows the end-to-end route axis. Assignment, per-bus occupancy, time-of-day peaks and passenger turnover are estimates. Unmatched lines and directions use variable simulated loads.
+- [DVRPC pedestrian counts, archived ArcGIS copy](https://www.arcgis.com/home/item.html?id=6c477f2d06974fad93f6edd2b16ed26b) supplies annual average daily pedestrians from 2010–2018. [DVRPC Traffic Counts](https://www.arcgis.com/home/item.html?id=2da3cf2a0b2e4b26be975d9857c327e1) supplies annual average daily vehicles from Philadelphia counts through 2020. These historical surveys cover selected locations.
+- [US Census Bureau 2020 tracts](https://tigerweb.geo.census.gov/arcgis/rest/services/Census2020/Tracts_Blocks/MapServer/0) provides Philadelphia County population and land area at tract internal points. The game combines local density with nearby counts on a grid of roughly 333 metres. Cells use the latest available survey year. Areas without coverage retain the prior crowd and car baseline.
+- To regenerate, open the game with the browser rig and run `./j -f flow-stops.js > stops.json` in raw/rig. From the root, run `python3 raw/gen/flow.py raw/rig/stops.json`. Only js/flow-data.js is bundled. Regenerate after changing which stops a route retains.
+
+## Real heights and infill buildings
+
+Building footprints, heights, kinds and land use: Overture Maps Foundation, release 2026-12-16, buildings and base themes, read from tiles.overturemaps.org. © OpenStreetMap contributors, Microsoft and Overture Maps Foundation, Open Database License (ODbL). No Google Street View or Google Earth data was used. Steps are in raw/scan/README.md.
+
+### Bus frequency
+- js/timetable-data.js counts trips per hour from the [SEPTA GTFS release v202612200](https://github.com/septadev/GTFS/releases) (bus feed, weekday service on 13 January 2027, 150 routes). The game waits a quarter of the average real gap, between 20 seconds and 6 minutes. Rebuild with `python3 raw/gen/timetable.py`.
+
+### Street signals and driver fares
+- Which corners have a signal: in Philadelphia, the Streets Department's [Intersection Controls](https://opendataphilly.org/datasets/intersection-controls/) (3,390 signalized junctions, edited September 2026, City of Philadelphia open data terms); in the Pennsylvania suburbs, PennDOT's Traffic Signal Asset Management System ([TSAMS map service](https://gis.penndot.gov/arcgis/rest/services/tsams/tsams/MapServer), signals marked Operational), split at PennDOT's county boundaries. Read on 2026-12-30. Of the 420 mapped signals in neither list, 110 are all-way stops in the city's data. They were left out.
+- Where the heads of a divided junction are, and all signals in New Jersey and Delaware, come from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, via the [BBBike Philadelphia extract](https://download.bbbike.org/osm/bbbike/Philadelphia/Philadelphia.osm.pbf). These were not checked against a state record. Run `python3 raw/gen/signals.py Philadelphia.osm.pbf` with pyosmium, then `python3 raw/gen/official-signals.py`.
+- The game models phases, approach orientation and stop lines. They are not measured signal plans. Junctions too close for a car to wait between share one light, though the real ones may be separate.
+- The [FTA 2024 SEPTA profile](https://www.transit.dot.gov/sites/fta.dot.gov/files/transit_agency_profile_doc/2024/30019.pdf) reports $122,928,038 in bus fares over 105,093,533 unlinked trips and $2,588,023 over 3,840,931 trolleybus trips. The game divides each average by a $2 reference fare for a simulated chance of a paid boarding. Passes, discounts and transfers affect revenue. These ratios do not measure fare evasion.
+
+### The med spa
+- Fountain of Youth Med Spa is made up, and so is the Injector. The building, the rooms, both characters and the furniture are original models (raw/blender/spa_people.py, spa_props.py). Shukun is in the game with his agreement, as the game’s owner reports.
+- audio/sfx/spa-*.mp3 were made with ElevenLabs (elevenlabs.io) with the stock voice "Callum", on a free plan. The terms noted above for audio/voice apply to them too: credit, and no commercial use.
+
+## Gun owners
+
+Looked up December 30, 2026, through web search summaries; the pages themselves could not be opened from the build environment.
+- Share of adults who own a gun, 20% urban, 30% suburban, 47% rural: Pew Research Center, survey of June 5 to 11, 2023, pewresearch.org/short-reads/2024/07/24/key-facts-about-americans-and-guns/
+- These are national figures by kind of place. No count by Philadelphia neighborhood, ZIP code or street was found, and OpenDataPhilly's list of data sets has none. Pennsylvania law bars a registry of firearms (18 Pa.C.S. 6111.4, from general knowledge).
+- Which zone counts as city or suburb is our own sorting. The 25% for parts of the city with yards and driveways is a guess half way between the two. How many carry their gun is a game rule, not a statistic.
+
+## Time of day
+
+- People and cars on city streets: [DVRPC travel monitoring counts](https://www.dvrpc.org/traffic/), read through the public [counts API](https://cloud.dvrpc.org/api/traffic-counts/v1/docs) and the [count locations](https://arcgis.dvrpc.org/portal/rest/services/transportation/pedestriancounts/FeatureServer). Weekdays only: 1,010 pedestrian locations in Philadelphia (2010 to 2021; 356 of them in Center City, roughly river to river from South to Spring Garden) and 446 streets from a random sample of vehicle counts since 2022. js/hours.js holds the share of the day in each hour, busiest places weighing most. Weekends look different (later, and livelier after midnight) but the game has no weekdays.
+- Expressways: [2024 Pennsylvania Traffic Data, Table 350](https://gis.penndot.gov/BPR_PDF_FILES/Documents/Traffic/Traffic_Information/Annual_Report/2024/Table_350_Hourly_Percent_Total_Vehicles.pdf), pattern group 1, urban interstates, statewide.
+- Regenerate with `python3 raw/gen/hours.py <empty folder>`. The downloads are not in the repository.

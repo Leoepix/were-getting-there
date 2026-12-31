@@ -70,8 +70,53 @@ function placeCar(o, l, s, dir) {
 }
 const LINESAY = { L: ['Yo, you seen the Love Letter murals? Out past 46th. Got me every time.', 'If the doors don’t close, it’s ’cause somebody’s holdin’ ’em. It’s always somebody.', '95’s a parkin’ lot. Look at ’em. LOOK at ’em.', '11th Street’s closed for renovations. Don’t even think about it.'], B: ['Subway to the game! GO BIRDS!', 'Up at Erie they got a cheesesteak that’ll change your whole personality.', 'They paint them tunnel murals so you know what’s above ya.', 'I once caught a ghost train at Ridge Spur. True story.'], G: ['This trolley’s older than me, hon, and she looks better.', 'Somebody double-parked. SOMEBODY’S ALWAYS DOUBLE-PARKED.', 'Zoo balloon’s up! That’s how you know it’s a good day.', 'Watch the river when we cross — Boathouse Row’s just down there.'], P: ['Sit up front goin’ over the bridge. Trust me on that one.', 'They found a whole dinosaur in Haddonfield. A DINOSAUR.', 'I’m goin’ down the shore. Lindenwold, then the Jersey train.', 'Somethin’ with wings been followin’ this train. Don’t look up.'], M: ['Third-rail interurban, baby. They don’t make ’em like this no more.', 'You ain’t lived till you ate a zep in Norristown.', 'Bridge at the end’s the best part. Way up over the Schuylkill.', 'Leaves on the track. Every. Single. October.'] };
 const SAY = ['Whole city’s one big jawn, ya know?', 'You gettin’ them stamps? My cousin tried that. Got as far as Girard.', 'Them cone-head things? Work for somebody. Won’t say who. Hit ’em wit’ a pretzel.', 'Honk if you love — nah. NO honking on the train.', 'I’m not lost. I’m takin’ the scenic route.', 'Pretzels heal ya, but they also fly real good.', 'Water ice freezes ’em solid. Science.', 'Go Birds.', 'It’s “wooder.” Say it right.', 'You take the train, you get to look at stuff. That’s the whole deal.', 'My knee says it’s gonna snow.', 'Used to be a token cost less than a soda. Now what’s a soda cost?', 'Press C, take a picture. It’ll last longer.', 'You hungry? You look hungry. Everybody on this train is hungry.', 'I seen a guy eat a whole rotisserie chicken on this line. Every day.', 'Youse goin’ to the Harbor? Get the crab fries.'];
-function fillRiders(T, n) {
-  T.riders.forEach(r => disposeTree(r.m)); T.riders = []; const slots = []; const D = dim(T.line), hl = D.L / 2; for (const sd of [-1, 1]) for (let z = -hl + 2.6; z < hl - .6; z += .66) if (D.doors.every(d => Math.abs(d - z) > 1)) slots.push([sd, z]); const S = shuffle(slots).slice(0, n); for (const [sd, z] of S) { const stand = Math.random() < .12, m = person({ pose: stand ? 'stand' : 'sit', lod: T.car.parts.led && Math.abs(z) < hl ? 0 : 1 }); m.position.set(sd * (stand ? .82 : 1.12), 0, z); m.rotation.y = -sd * Math.PI / 2 + rnd(-.2, .2); T.car.root.add(m); T.riders.push({ m, line: pick(Math.random() < .55 && LINESAY[T.line.id] || SAY), y0: m.rotation.y, stand }); }
+// Riders wear the outfits of the people on the street, so whoever sits down is whoever got on.
+const RIDER_GEO = new Map();
+function riderGeo(v,pose,lod) {
+  const k=v+pose+lod;
+  if(!RIDER_GEO.has(k)){
+    const g=posed(fuse(personParts(Peds.w[v],lod),{limb:1,shared:false}),pose);
+    g.deleteAttribute('limb');g.userData.shared=true;RIDER_GEO.set(k,g);
+  }
+  return RIDER_GEO.get(k);
+}
+function dressRider(r,v,lod=r.lod) {
+  if(r.look===v && r.lod===lod)return;
+  r.look=v;r.lod=lod;r.m.geometry=riderGeo(v,r.stand?'stand':'sit',lod);r.m.scale.setScalar(Peds.w[v].h);
+}
+// Close-up bodies only in the bus the player is in or beside.
+function riderDetail(T,near) {
+  for(const r of T.riders)if(r.look!==undefined)dressRider(r,r.look,near?0:1);
+}
+function fillRiders(T,n,keep=0,leaving=null) {
+  // Remove only riders who leave. Everyone else keeps their seat and outfit.
+  const D=dim(T.line), hl=D.L/2, slots=[];
+  T.riders=shuffle(T.riders);
+  for (const r of T.riders.splice(Math.min(n,keep))) if(leaving)leaving.push(r); else disposeTree(r.m);
+  const own=typeof Peds!=='undefined' && Peds.w && KIT.m.body_m;
+  for (const sd of [-1,1]) for (let z=-hl+2.6; z<hl-.6; z+=.66) {
+    if (D.doors.every(d=>Math.abs(d-z)>1) && !T.riders.some(r=>r.slot===sd && Math.abs(r.m.position.z-z)<.5)) slots.push([sd,z]);
+  }
+  const seats=shuffle(slots).slice(0,n-T.riders.length);
+  // No seat left: hold on to a pole in the aisle.
+  if(own && ['bus','tless'].includes(T.line.kind))for(let z=-hl+3.2;z<hl-1.5 && T.riders.length+seats.length<n;z+=.75)
+    for(const sd of [-.36,.36])if(T.riders.length+seats.length<n && !T.riders.some(r=>r.slot===sd && Math.abs(r.m.position.z-z)<.5))seats.push([sd,z]);
+  for (const [sd,z] of seats) {
+    const aisle=Math.abs(sd)<1, stand=aisle||Math.random()<.12;
+    if(own){
+      const r={slot:sd,line:pick(Math.random()<.55 && LINESAY[T.line.id] || SAY),stand,m:new T3.Mesh(riderGeo(0,'stand',1),MAT.soft)};
+      dressRider(r,Math.floor(Math.random()*Peds.v),T.car.parts.led && (T.line.kind!=='bus'&&T.line.kind!=='tless' || T===Game.T || T===Game.veh?.T)?0:1);
+      r.m.receiveShadow=true;r.m.userData.bob=Math.random()*6;
+      r.m.position.set(aisle?sd:sd*(stand?.82:1.12),0,z);r.m.rotation.y=r.y0=-Math.sign(sd)*Math.PI/2+rnd(-.2,.2);
+      T.car.root.add(r.m);T.riders.push(r);
+      continue;
+    }
+    const m=person({pose:stand?'stand':'sit',lod:T.car.parts.led && Math.abs(z)<hl?0:1});
+    m.position.set(sd*(stand?.82:1.12),0,z);
+    m.rotation.y=-sd*Math.PI/2+rnd(-.2,.2);
+    T.car.root.add(m);
+    T.riders.push({m,slot:sd,line:pick(Math.random()<.55 && LINESAY[T.line.id] || SAY),y0:m.rotation.y,stand});
+  }
 }
 /* the shaped end of a skytrain or bullet train (modelled in Blender), front or back */
 function noseMesh(l, z, back) { const M = new Merge(), c = l.car, P = [[c.stripe], ['#1a2430', .1], [c.shell], ['#2b2d31'], ['#9aa3a8'], ['#fff4d8', back ? 0 : 7], ['#ff3020', back ? 5 : 1], ['#ffd9a0', 2]]; if (back) { P[5] = ['#ff3020', 5]; } M.add('nose_' + l.kind, 0, 0, z, 1, 1, 1, back ? 0 : Math.PI, s => P[s] || P[2]); const m = M.mesh(MAT.shiny); m.userData.nose = 1; return m; }
@@ -119,20 +164,38 @@ function busBlock(l,s,dir,self){
     const dx=x-ox,dz=z-oz,c=Math.cos(oa),s=Math.sin(oa);
     return Math.abs(dx*c-dz*s)<w+1.25&&Math.abs(dx*s+dz*c)<len+1.25;
   };
+  // Separating axes of both vehicles, including the corners on turns.
+  for (const h of Hail.a) if (h.T && h.T !== self) for (const car of h.T.cars) {
+    const q = car.root.position, angle = car.root.rotation.y;
+    if (Math.abs(fy - (q.y - dim(h.l).fl)) > 2.7) continue;
+    const dx = q.x-p.x, dz = q.z-p.z, half = dim(h.l).L/2;
+    const separated = axis => {
+      const reach = (yaw,length) => Math.abs(Math.cos(axis-yaw))*length + Math.abs(Math.sin(axis-yaw))*1.36;
+      return Math.abs(dx*Math.sin(axis)+dz*Math.cos(axis)) > reach(a,L)+reach(angle,half)+.35;
+    };
+    if (![a,a+Math.PI/2,angle,angle+Math.PI/2].some(separated)) return {bus:h.T};
+  }
   const N=Math.max(1,Math.ceil((2*L-2)/2));
+  // A car at its tail does not hold a bus that is pulling away from it.
+  const was=self&&self.car&&self.car.root,wp=was&&was.position,ws=was?Math.sin(was.rotation.y):0,wc=was?Math.cos(was.rotation.y):0;
+  const leaving=(c,x,z,t)=>was&&Math.hypot(x-c.x,z-c.z)>Math.hypot(wp.x+ws*t-c.x,wp.z+wc*t-c.z)+1e-3;
   for(let i=0;i<=N;i++){const t=-L+1+i*(2*L-2)/N;
     const x=p.x+sn*t,z=p.z+cs*t;
     for(const y of [fy+.85,fy+2.25])if(self&&self.sure?busParked(x,z,y):collide({x,z,y},1.3))return {};
-    for(const h of Hail.a)if(h.T&&h.T!==self&&!(self&&self.past===h.T))for(const c of h.T.cars){
-      const q=c.root.position;if(other(x,z,fy,q.x,q.z,q.y-dim(h.l).fl,c.root.rotation.y,1.4,dim(h.l).L/2))return {bus:h.T};
-    }
-    for(const c of Cars.a)if(c.r&&c.f>.2&&other(x,z,fy,c.x,c.z,c.y,c.a,.95,2.35+(c.L6||0)))return {car:c};
+    if(typeof Game!=='undefined' && Game.veh && Game.veh.T!==self &&
+       other(x,z,fy,Game.P.x,Game.P.z,Game.P.y,Game.veh.h,Game.veh.T?1.42:.96,Game.veh.L))return {player:true};
+    for(const c of Cars.a)if(c.r&&c.f>.2&&!Traffic.eases(c)&&other(x,z,fy,c.x,c.z,c.y,c.a,.95,2.35+(c.L6||0))&&!leaving(c,x,z,t))return {car:c};
   }
   return null;
 }
 function busClear(l,s,dir,self){return !busBlock(l,s,dir,self);}
 function busAdvance(T,delta){
-  T.by=busBlock(T.line,T.s+delta,T.dir,T);if(T.by){T.v=0;return false;}
+  // Sweep the same oriented body through turns and long simulation steps.
+  const steps=Math.max(1,Math.ceil(Math.abs(delta)/.65));
+  for(let i=1;i<=steps;i++){
+    T.by=busBlock(T.line,T.s+delta*i/steps,T.dir,T);
+    if(T.by){T.v=0;return false;}
+  }
   T.s+=delta;return true;
 }
 function setDoors(T, o) { T.doors = o; const u = o * o * (3 - 2 * o); T.cars.forEach(c => c.parts.doors.forEach(d => { const e = d.userData.sx === (T.side || -1) ? u : 0; d.position.z = d.userData.z0 + d.userData.s * e * .62; d.position.x = d.userData.sx * (CAR.W / 2 + e * .07); })); }
