@@ -24,14 +24,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),port
      const c=await till(()=>Traffic.a.length>1&&Buses.way()?.v>4&&Traffic.a[0]),d=Traffic.a.find(o=>o!==c),w=Buses.way(),q=w.at(12),t=w.at(13),ux=t[0]-q[0],uz=t[2]-q[2],a=Math.atan2(ux,uz),n=Phys.a.filter(q=>q.wreck).length;
      Object.assign(c,{x:q[0],y:q[1],z:q[2],a,v:0});Object.assign(d,{x:q[0]+uz*3,y:q[1],z:q[2]-ux*3,a:a+Math.PI,v:5});ClearWay.tick(3.6);r.traffic=!Traffic.a.includes(c)&&Phys.a.filter(q=>q.wreck).length>n;r.spared=Traffic.a.includes(d)}
     if(kind==='bus'){ // the next bus on the same route, right in front
-     const me=Buses.ride.b,o=Buses.start(me.R,(me.k+1)%me.R.N,me.s+45);o.v=0;o.stop=me.R.stops[0];o.stay=1e3;r.other=!!await till(()=>!Buses.live.includes(o),25);r.back=Buses.live.some(b=>b.R===o.R&&b.k===o.k)}
+     const me=Buses.ride.b,k=(me.k+1)%me.R.N,twin=Buses.live.filter(b=>b.R===me.R&&b.k===k);r.twin=twin.length;twin.forEach(Buses.end);const o=Buses.start(me.R,k,me.s+45);o.v=0;o.stop=me.R.stops[0];o.stay=1e3;r.other=!!await till(()=>!Buses.live.includes(o),25);await wait(2500);r.back=Buses.live.some(b=>b.R===o.R&&b.k===o.k)}
     if(kind==='el'){const w=on.way(),a=w.at(0),z=w.at(20),y=Metro.trains.find(p=>p.k===Metro.ride.k).cars[0];r.nose=+Math.hypot(a[0]-y.x,a[2]-y.z).toFixed(1);r.step=+Math.hypot(a[0]-z[0],a[2]-z[2]).toFixed(1);
      const q=w.at(26),t={k:-5,v:0,cars:[{x:q[0],y:q[1]+1.2,z:q[2],yaw:Metro.ride.pose.yaw}]};const f=Metro.update;Metro.trains.push(t);ClearWay.tick(3.6);r.other=!Metro.trains.includes(t)}
     r.hurt=hp-Game.save.hp;r.police=Police.n;r.aboard=!!on.ride;return r},kind);
    console.log(JSON.stringify(r));
    if(out&&kind==='bus'){await p.evaluate(async()=>{Game.P.pitch=-.05;if(Buses.ride){Game.P.yaw=Buses.ride.b.p.yaw}const c=put(Buses,38);await till(()=>!Driver.cars.includes(c),25);await wait(120);renderFrame=draw});await p.waitForTimeout(900);await p.screenshot({path:out+'/super-speed-bus.png'});await p.evaluate(()=>{renderFrame=()=>{}})}
    if(errors.length)console.log(errors.slice(0,3).join('\n'));
-   assert(r.aboard&&r.swift&&!r.slow&&!r.hurt&&!r.police);if(kind!=='el')assert(r.gone&&r.wreck);if(kind==='bus')assert(r.traffic&&r.spared);if(kind!=='trolley')assert(r.other);await p.evaluate(()=>fast(false))
+   assert(r.aboard&&r.swift&&!r.slow&&!r.hurt&&!r.police);if(kind!=='el')assert(r.gone&&r.wreck);if(kind==='bus')assert(r.traffic&&r.spared&&!r.back);if(kind!=='trolley')assert(r.other);await p.evaluate(()=>fast(false))
   }
   assert(!errors.length)
  }finally{await b.close()}
