@@ -10,6 +10,10 @@ The catalog is in `js/radio-catalog.js`, loaded before `js/car-radio.js`. Audio 
 
 Philly FM plays every track; City Routes, Local Legends and After Hours are title-based groupings, not genre classification. The playlist still supports manual station assignment, persisted locally.
 
+## On the rebuilt map
+
+The songs and js/friend-songs.js load here, but nothing plays them yet. Rebuild.frame does not call Game.step, which drives the car radio, headphones and friend songs, and the friends are not placed on this map. raw/rig/friend-songs.cjs tests the original map, so it only runs on main. FriendSongs.play(track, {kind}) followed by FriendSongs.tick(dt) and CarRadio.mix(true) each frame does play a song here.
+
 ## Optional personal music
 
 Press K and choose Import folder or Add songs to add extra tracks. These additional files are stored locally in the browser, never uploaded. If browser storage is unavailable, custom imports last for that session; bundled tracks always work when the game folder is served. Previously imported copies of the exact bundled files are suppressed without removing personal files or existing settings.

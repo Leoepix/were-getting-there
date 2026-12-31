@@ -18,7 +18,7 @@ const open=async(b,query,stop=true)=>{
 };
 const street=async b=>{
  const p=await open(b,'start=clarion'),o=await p.evaluate(()=>{
-  const o={},P=Game.P,up=()=>{const q=Guns.marks[0];if(!q.up){step(200)}q.hp=60;return q};
+  const o={},P=Game.P,up=()=>{const q=Guns.marks[0];if(!q.up){step(200)}q.hp=q.max;return q};
   o.placed=Guns.targets();o.names=GUNS.length;o.miss=[];o.head=[];
   for(const chase of[true,false]){
    Game.save.chase=chase;step(5);
@@ -28,10 +28,10 @@ const street=async b=>{
     if(!log.some(e=>e.k==='hit'))o.miss.push([w,chase]);if(Game.save.mag[w]>=mag&&GUN[w].mag>2)o.miss.push([w,'magazine']);
     if(w==='flamer'||w==='eoka'){Guns.clear();Guns.targets()}
    }
-   Guns.equip('rifle');step(20);const q=up();face(q,1.67);log.length=0;fire();o.head.push(log.find(e=>e.k==='hit')?.part,log.some(e=>e.k==='down'));
+   Guns.equip('barrett');step(20);const q=up();face(q,1.67);log.length=0;fire();o.head.push(log.find(e=>e.k==='hit')?.part,log.some(e=>e.k==='down'));
   }
   // Down, then back up in the same place.
-  step(5);o.down=!Guns.marks[0].up;step(200);o.back=Guns.marks[0].up&&Guns.marks[0].hp===60&&Guns.marks[0].m.visible;
+  step(5);o.down=!Guns.marks[0].up;step(200);o.back=Guns.marks[0].up&&Guns.marks[0].hp===Guns.marks[0].max&&Guns.marks[0].m.visible;
   // The magazine empties, reloads by itself and stops at its size.
   Guns.equip('pistol');step(20);P.pitch=1;log.length=0;Game.save.mag.pistol=12;fire(12);o.shots=log.filter(e=>e.k==='shot').length;Arms.reload('pistol');step(60);o.mag=Game.save.mag.pistol;
   // Straight up hits nothing, straight down the street, sideways a house.
@@ -59,7 +59,7 @@ const keys=async b=>{
  await p.waitForFunction(()=>document.pointerLockElement);await p.waitForTimeout(700);await p.mouse.move(160,60);await p.mouse.down();await p.waitForFunction(()=>Game.save.mag.pistol===4);await p.mouse.up();
  await p.mouse.down({button:'right'});await p.waitForFunction(()=>Game.ads&&Hero.first);await p.mouse.up({button:'right'});await p.waitForFunction(()=>!Game.ads);
  await p.keyboard.press('r');await p.waitForFunction(()=>Game.save.mag.pistol===12);assert.equal((await gun())[2],false,'R reloads instead of reporting');
- await p.keyboard.press('z');await p.waitForFunction(()=>document.querySelector('#wheel')&&!document.pointerLockElement);await p.keyboard.press('7');await p.waitForFunction(()=>Guns.gun&&Guns.gun!=='pistol'&&!document.querySelector('#wheel'));
+ await p.keyboard.press('z');await p.waitForFunction(()=>document.querySelector('#wheel'));assert.ok(await p.evaluate(()=>!!document.pointerLockElement),'the wheel keeps the mouse');await p.keyboard.press('7');await p.waitForFunction(()=>Guns.gun&&Guns.gun!=='pistol'&&!document.querySelector('#wheel'));
  await p.waitForFunction(()=>document.pointerLockElement);await p.mouse.wheel(0,100);const was=(await gun())[0];await p.waitForTimeout(400);
  await p.keyboard.press('b');await p.waitForFunction(()=>document.querySelector('dialog[open]'));await p.evaluate(()=>document.querySelector('dialog[open]').close());
  await p.keyboard.press('h');await p.waitForFunction(()=>!Guns.gun);await p.keyboard.press('r');await p.waitForFunction(()=>document.querySelector('dialog[open]'));

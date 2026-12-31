@@ -14,6 +14,7 @@ const Metro=(()=>{
  async function load(){
   const r=await fetch('map/metro.bin');if(!r.ok)throw Error('El line missing');
   const D=await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json();
+  unfold(D);
   if(typeof SuburbRail!=='undefined')west=await SuburbRail.el(D);
   L=D.line;omit=new Set(D.omit);trim=D.trim;lids=D.lid;poke=new Set(D.poke);n=L.length;bents=D.bents;
   [X,Y,Z,HW,GR,K]=[0,1,2,3,4,5].map(k=>Float64Array.from(L,p=>p[k]));
@@ -25,6 +26,18 @@ const Metro=(()=>{
   }
   stations=D.stations.map(station);ready=true;
   [portal]=portals();schedule()
+ }
+ /* Near Huntingdon the traced line runs 25 m back over itself and then on again, and every
+    train did the same. Leave the doubled piece out and move up what is counted along it. */
+ function unfold(D){
+  const l=D.line,turns=(a,b)=>(b[0]-a[0])*(a[0]-a[3])+(b[2]-a[2])*(a[2]-a[4])<0;
+  for(let i=2;i<l.length;i++){
+   const p=l[i-1],q=l[i-2],back=[p[0],0,p[2],q[0],q[2]];if(!turns(back,l[i]))continue;
+   let j=i;while(j<l.length&&(turns(back,l[j])||Math.hypot(l[j][0]-p[0],l[j][2]-p[2])<1.5))j++;
+   const k=j-i,up=v=>v===null?v:v>=j*3?v-k*3:v;l.splice(i,k);
+   D.poke=D.poke.filter(v=>v<i||v>=j).map(v=>v<i?v:v-k);D.bents=D.bents.filter(b=>b[0]<i||b[0]>=j).map(b=>b[0]<i?b:[b[0]-k,...b.slice(1)]);
+   D.stations=D.stations.map(([n,s,c,u,y,doors])=>[n,up(s),c,u,y,doors.map(([d,g,b,...o])=>[d,g,up(b),...o])])
+  }
  }
  const cell=(x,z)=>Math.floor(x/32)*65536+Math.floor(z/32);
  let portal,omit,trim,lids,poke,west=0;   // stations before the city line
@@ -552,12 +565,12 @@ const Metro=(()=>{
  }
  const has=(k,u)=>{for(let i=k*CH;i<=Math.min(n-1,k*CH+CH);i++)if(!K[i]===!!u)return true;return false};
  /* ---- trains: position is a pure function of time ---- */
- let line=[],cycle=1,trains=0,cross0=0,cross1=0,protos;
+ let line=[],cycle=1,trains=0,cross0=0,cross1=0,protos,cap;
  const shift=s=>1-2*smooth(0,1,(s-cross0)/(cross1-cross0));
  function schedule(){
   const last=stations.length-1,sF=stations[last].s;cross0=sF-200;cross1=sF-95;
   // Speed limit from curvature, then the usual two passes for braking.
-  const cap=new Float64Array(n);
+  cap=new Float64Array(n);
   for(let i=0;i<n;i++){
    const a=Math.max(0,i-6),b=Math.min(n-1,i+6),dot=clamp(NX[a]*NX[b]+NZ[a]*NZ[b],-1,1),c=Math.acos(dot)/((b-a)*STEP);
    cap[i]=Math.min(23,Math.sqrt(1.05/Math.max(c,.0005)))
@@ -581,10 +594,53 @@ const Metro=(()=>{
   if(!west)leg(stations[0].s,56,-1,0,20);
   trains=fast?2*Math.ceil((t+5)/120):Math.round((t+40)/330);cycle=fast?trains*60:Math.max(t+40,trains*300);line.end=t;clock=Date.now()/1000%cycle
  }
+ /* The train the player drives or has driven, as in js/trains.js: `o` is where it is while
+    they do; afterwards it keeps its timetable, shifted by `base`, until nobody is near. */
+ let own=null;const cut=new Set();
  function state(k){
-  const t=((clock+k*cycle/trains)%cycle+cycle)%cycle;if(t>=line.end)return null;
+  if(own?.k!==k)return timed(k,((clock+k*cycle/trains)%cycle+cycle)%cycle);
+  if(own.o)return {...own.o,k,q:-1};const p=timed(k,((clock-own.base)%cycle+cycle)%cycle,true);if(p)p.s+=own.ds;return p
+ }
+ function tend(dt,view){
+  if(!own||own.o)return;own.base+=dt*(1-own.f);own.f+=(1-own.f)*-Math.expm1(-dt*.7);own.ds*=Math.exp(-dt*.25);
+  if(ride?.k===own.k)return;const near=p=>{if(!p)return false;const a=at(p.s,0);return Math.hypot(a[0]-view.x,a[2]-view.z)<900},k=own.k;
+  if(!near(state(k))&&!near(timed(k,((clock+k*cycle/trains)%cycle+cycle)%cycle))){own=null;cut.clear()}
+ }
+ // Others on the same piece of track make way for it: they are not drawn.
+ function meets(p,o){
+  if(!o||p.k===o.k)return false;const hit=Math.abs(p.s-o.s)<CARS*CAR+(cut.has(p.k)?30:4)&&Math.abs(side(p,p.s)-side(o,o.s))<.7;
+  if(hit)cut.add(p.k);else cut.delete(p.k);return hit
+ }
+ function sinceStart(o){
+  let last=0;
+  for(const q of line){
+   if(q.dir!==o.dir)continue;if(q.stop!==undefined){if(q.stop===o.stop)return q.t+3;last=q.t+3;continue}
+   if(o.stop!==undefined)continue;const d=(o.s-q.s)*q.dir,l=q.v*q.dt+q.a*q.dt*q.dt/2;if(d<-.01||d>l+.01)continue;
+   return q.t+clamp(Math.abs(q.a)<1e-4?d/q.v:(-q.v+Math.sqrt(Math.max(0,q.v*q.v+2*q.a*d)))/q.a,0,q.dt)
+  }
+  return last
+ }
+ /** Hands the player the controls, from the first car. For js/operator.js. */
+ function wheel(){
+  const p=ride&&!ride.i&&state(ride.k);if(!p)return null;const k=ride.k,o={s:p.s,v:p.v,dir:p.dir,stop:p.stop,open:p.open,left:1e3},me={k,o};own=me;cut.clear();
+  const sit=()=>{ride.i=0;ride.dir=o.dir;ride.w=.86;ride.u=-6.88;ride.pose=pose(o,0);settle()};sit();
+  return {o,name:'train',eye:1.5,color:'#0a8fd8',acc:1.35,brk:1.35,dwell:10,
+   get valid(){return own===me&&ride?.k===k&&ride.i===0},get yaw(){return ride.pose.yaw},
+   label:q=>q.name,at:()=>stations[o.stop]||null,halt:q=>{o.stop=q?q.id:undefined},
+   first:()=>(o.dir>0?stations.find(q=>q.s>o.s-.5):[...stations].reverse().find(q=>q.s<o.s+.5))||null,
+   after:q=>stations[q.id+o.dir]||null,away:q=>(q.s-o.s)*o.dir,move:m=>{o.s+=m*o.dir},
+   limit:m=>cap[clamp(Math.round((o.s+m*o.dir)/STEP),0,n-1)],
+   ahead(){let d=Infinity;for(const p of now)if(p.k!==k&&p.dir===o.dir){const g=(p.s-o.s)*o.dir;if(g>0)d=Math.min(d,Math.max(0,g-CARS*CAR-12))}return d},
+   turn(){o.dir=-o.dir;o.v=0;cut.clear();sit();P.yaw=ride.pose.yaw},
+   release(){
+    if(own!==me)return;const t=sinceStart(o),v=timed(k,t,true);own={k,o:null,base:clock-t,ds:v&&v.dir===o.dir&&Math.abs(o.s-v.s)<9?o.s-v.s:0,f:o.stop!==undefined?1:clamp(o.v/Math.max(1,v?.v||1),0,1.6)};
+    if(ride?.k===k&&!ride.i){ride.w=0;ride.u=-6;settle()}
+   }}
+ }
+ function timed(k,t,every){
+  if(t>=line.end)return null;
   let a=0,b=line.length-1;while(a<b){const m=(a+b+1)>>1;if(line[m].t<=t)a=m;else b=m-1}
-  const q=line[a],u=t-q.t;if(q.odd&&k%2)return null;
+  const q=line[a],u=t-q.t;if(q.odd&&k%2&&!every)return null;
   const p={k,s:q.s+q.dir*(q.v*u+q.a*u*u/2),v:q.v+q.a*u,dir:q.dir,stop:q.stop,open:0,q:a};
   if(q.stop!==undefined){
    const last=stations.length-1,left=q.stop===last&&q.dir>0||west&&!q.stop&&q.dir<0?1e3:q.dt-u,into=q.stop===last&&q.dir<0||west&&!q.stop&&q.dir>0?1e3:u;
@@ -666,12 +722,12 @@ const Metro=(()=>{
  let now=[];
  function update(dt,view){
   if(!ready)return;
-  clock+=dt;stream(view);
+  clock+=dt;stream(view);tend(dt,view);const lead=own&&state(own.k);
   const old=ride&&{...ride.pose};
   now=[];
   const under=buried(view);
   for(let k=0;k<trains;k++){
-   const p=state(k),far=p?Math.hypot(...[at(p.s,0)].flatMap(q=>[q[0]-view.x,q[2]-view.z])):Infinity;
+   let p=state(k);if(p&&lead&&ride?.k!==k&&meets(p,lead))p=null;const far=p?Math.hypot(...[at(p.s,0)].flatMap(q=>[q[0]-view.x,q[2]-view.z])):Infinity;
    const dark=p&&!kind(p.s),mine=ride&&ride.k===k;
    if(!p||!mine&&(far>720||dark&&!under&&Math.min(Math.abs(p.s-portal[0]),Math.abs(p.s-portal[1]))>110&&!stations.some(q=>q.under&&Math.abs(q.s-p.s)<90&&far<90))){const c=sets.get(k);if(c)c.grp.visible=false;if(!p&&mine)leaveCar();continue}
    const c=consist(k);c.grp.visible=true;p.cars=[];now.push(p);
@@ -802,7 +858,7 @@ const Metro=(()=>{
  }
  function reset(){on=false;ride=null}
  const spot=(i,v,o=0,up=PLAT)=>{const st=stations[i];return at(st.s+o,v??(st.island?0:st.edge+1),up)};
- return {due,pick,aboard,load,init,footprints,punch,art,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,roomy,rail,half,wait,
+ return {wheel,due,pick,aboard,load,init,footprints,punch,art,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,roomy,rail,half,wait,
   get stations(){return stations},get trains(){return now},get on(){return on},get ride(){return ride},
   get portal(){return portal},get lengths(){return n*STEP},advance:t=>{clock+=t},get root(){return root}}
 })();

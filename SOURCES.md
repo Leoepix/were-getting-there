@@ -256,6 +256,17 @@ What was estimated rather than taken from a record is listed in `docs/suburb-hom
 
 The recordings in audio/sfx (AK, rocket, headshot and hit marker) were added by a contributor. The project team says they are free to use. Where each one came from is not recorded here yet.
 
+### Gun sounds from recordings (audio/sfx/gun-*.wav)
+
+All public domain ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)), fetched 2026-12-31 and cut by `raw/sound/guns.py`. None come from another game's files.
+
+- Shots: [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney, single takes from [this copy](https://github.com/blkpanfa/sidekick-sounds), the silenced .22 from [this one](https://github.com/buddingmonkey/FreeFirearmsSFXLibrary). Which real gun is heard:
+  Broad Street 9: Walther PPQ, 9 mm. Revolver: S&W 642, .38, slowed. Pump: Winchester Model 12 and Benelli Nova. Double barrel: Charles Daly and Mossberg 12 gauge. Buzzer: Carl Gustav M45, 9 mm. MP5: Bersa .380. Custom SMG: PPSh. Thompson: 1911, the same .45 cartridge. Nailgun: silenced .22 pistol. Carbine: Savage 10, .300 Blackout. M4: AR-15. LR-300: AR-15 from further off and a Tikka. SAR: SKS. Barrett: M1917 .30-06, slowed.
+- Crossbow and hunting bow: [Medieval sound effects, weapon textures](https://opengameart.org/content/medieval-sound-effects-weapon-textures) by Ben Jaszczak and Brian Nelson.
+- Eoka: "Black Powder" from [Gunshots](https://opengameart.org/content/gunshots) by kurt. Flare gun: [Flare ignition](https://opengameart.org/content/flare-ignition) by qubodup.
+- Flamethrower: flame-thrower.wav from [Superpowers assets](https://opengameart.org/content/superpowers-assets-sound-effects) and "fire seamless" from [Some sounds](https://opengameart.org/content/some-sounds-0) by Ziph.
+- Reloads and racking: [Gun reload sounds](https://opengameart.org/content/gun-reload-sounds) by SpringySpringo, [Gun reload sound effects](https://opengameart.org/content/gun-reload-sound-effects) by BMacZero, [Catching fire](https://opengameart.org/content/catching-fire) by themightyglider, [Handgun reload](https://opengameart.org/content/handgun-reload-sound-effect) and [Shotgun reload](https://opengameart.org/content/shotgun-reload-sound-effects) by zer0_sol, [Toy double barrel shotgun](https://opengameart.org/content/toy-double-barrel-shotgun-sounds) by JumboSizedFish.
+
 ## Speeds of the real cars
 
 Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/car-specs.js` are generally known figures or estimates from similar vehicles.
@@ -265,6 +276,7 @@ Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/c
 - [Nissan Altima 2018](https://autozine.org/Archive/Nissan/new/Altima_2018.html)
 - [Polaris Slingshot 2023](https://www.slashgear.com/1284265/how-fast-is-the-2023-polaris-slingshot)
 - [Yamaha Raptor 700R](https://www.slashgear.com/1643054/yamaha-raptor-700r-top-speed/)
+- PATCO from Camden to Lindenwold (raw/rebuild/suburb/patco.py, lindenwold.py): track, platforms, streets, buildings and land use from Overture Maps 2026-12-16 (© OpenStreetMap contributors, ODbL, and the providers Overture lists); ground from USGS 3DEP 1/3 arc second. Station names and order as on [nycsubway.org](https://nycsubway.org/wiki/PATCO_High-Speed_Line). Station roofs, steps and colors are estimates, not checked against photos.
 
 ## District reconstruction
 

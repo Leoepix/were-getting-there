@@ -4,3 +4,5 @@
 #hero-health #hpn{position:relative}
 /* the original game's own HUD is up (js/live.js) */
 body.live #navigator,body.live #mini-city,body.live #hero-health{display:none}
+/* The train driver's panel (js/operator.js) clears the navigator on narrow windows. */
+@media (max-width:1240px) { body > #cab { bottom:236px; } }

@@ -51,7 +51,7 @@
       for (const t of [...Rebuild.tiles.values()]) if (this.makeRoom(Survey.data.tiles[tkey(t.i, t.j)] || {}, t.i, t.j)) Rebuild.remake(t);
       this.on = true; document.body.classList.add('live'); scenery = ['El', 'Stations', 'Trains', 'Railway tunnels'].map(n => W.scene.getObjectByName(n)).filter(Boolean);
       const here = [P.x, P.z, P.yaw]; let saved = null; try { saved = JSON.parse(localStorage.getItem(CityScale.save)); } catch (e) { }
-      Game.save = { ...SAVE0(), ...saved, stats: { ...SAVE0().stats, ...saved?.stats } }; Game.saved = saved; Game.save.look ??= 0; Me.build(); Me.G.name = 'Player';
+      Game.save = { ...SAVE0(), ...saved, stats: { ...SAVE0().stats, ...saved?.stats } }; Game.saved = saved; Game.save.look ??= 0; LiveSkills.init(); Me.build(); Me.G.name = 'Player';
       Snd.musicVol = Game.save.musicVol; Snd.sfxVol = Game.save.sfxVol; Snd.voice = Game.save.voice; W.day = saved?.day || .42; W.dayRate = this.rate; UI.show('hud', true);
       const at = placed || !saved?.pos ? here : saved.pos; const fresh = !placed && !saved; if (fresh) at.splice(0, 3, ...Learn.start9());
       Game.line = LN.L; Game.toStreet(...at); while (this.hold) await new Promise(r => setTimeout(r, 30)); Game.resume(); UI.weapons(); UI.hud();
@@ -139,7 +139,7 @@
     frame(dt) {
       this.trains = 0; Geography.near(P.x, P.z, false); if (Game.mode === 'street' && !SceneSpace.at(P.x, P.z) || Game.mode === 'train' || Game.mode === 'platform') { const p = Game.mode === 'street' ? P : W.cam.getWorldPosition(_live3); Geography.scout(p); Rebuild.streamTest(p); }
       const rail = this.rail(Game.line) && Game.mode !== 'street'; for (const o of scenery) o.visible = !rail;
-      if (!this.hold) Wake.run(() => Game.step(dt)); // aboard a bus the seat is not the place in the city; indoors and on the rails the city's own trains stay out of it
+      if (!this.hold && !LiveSkills.paused) Wake.run(() => Game.step(dt)); // aboard a bus the seat is not the place in the city; indoors and on the rails the city's own trains stay out of it
       if (!this.trains) { const away = rail || SceneSpace.at(P.x, P.z) || Home.in || Under(); if (away) W.city.visible = true; else { const c = W.cam.getWorldPosition(_live3), v = { x: c.x, y: c.y - CityScale.eye, z: c.z, yaw: P.yaw }; Metro.update(dt, v); Trains.update(dt, v); } }
       W.scene.fog.density = Math.min(W.scene.fog.density, .0031); Game.draw(dt);
     }

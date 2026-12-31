@@ -22,7 +22,7 @@ const RailPlan=(()=>{
   const DW=quick?QUICK:DWELL,turn=quick?6:20;
   const art=sv.art,mode=art==='P'||art==='K'?art:sv.mode,half=sv.cars*PITCH[art]/2,runs=sv.runs.map(r=>path(r.p)),two=runs.length>1,ring=sv.ends[0]==='ring';
   if(ring)runs[0].ring=true;
-  const T=[],R=[],S=[],W=[],A=[],Q=[],stops=[];let t=0;
+  const T=[],R=[],S=[],W=[],A=[],Q=[],stops=[],limits=[];let t=0;
   const put=(dt,r,s,v,a,q=-1)=>{T.push(t);R.push(r);S.push(s);W.push(v);A.push(a);Q.push(q);t+=dt};
   const gap=(r,s)=>two?r===0?sv.ends[0]:sv.ends[1]:sv.ends[0];
   runs.forEach((p,r)=>{
@@ -35,7 +35,7 @@ const RailPlan=(()=>{
     cap[i]=Math.max(3.2,Math.min(V[mode]*(sv.id==='B2'?1.12:1),Math.sqrt(LAT[mode]/Math.max(1e-4,ang/w))))
    }
    // The whole train keeps to a curve's limit, not just its middle.
-   const k=Math.round(half*.9/D),lim=mode==='T'?cap:cap.map((_,i)=>{let m=99;for(let j=Math.max(0,i-k);j<=Math.min(N,i+k);j++)m=Math.min(m,cap[j]);return m});
+   const k=Math.round(half*.9/D),lim=mode==='T'?cap:cap.map((_,i)=>{let m=99;for(let j=Math.max(0,i-k);j<=Math.min(N,i+k);j++)m=Math.min(m,cap[j]);return m});limits.push(lim);
    let st=sv.runs[r].st.map(([name,s,id,side],i)=>({name,s:Math.min(hi,Math.max(lo,s-(id<0?4.5:0)*(s>6?1:0))),id,side,run:r,i}));
    if(ring&&st.length>1&&st[0].name===st[st.length-1].name&&p.L-st[st.length-1].s+st[0].s<60)st.pop();
    st=st.filter((q,i)=>!i||q.s-st[i-1].s>3);
@@ -63,7 +63,7 @@ const RailPlan=(()=>{
    else if(sEnd==='turn')put(1,r,s,0,0)
   });
   const trains=Math.max(1,Math.round(t/sv.head)),cycle=t;
-  return {sv,id:sv.id,art,mode:sv.mode,half,pitch:PITCH[art],cars:sv.cars,runs,ring,two,stops,cycle,head:sv.head,split:sv.runs[0].split,T:Float64Array.from(T),R:Uint8Array.from(R),S:Float64Array.from(S),W:Float32Array.from(W),A:Float32Array.from(A),Q:Int16Array.from(Q)}
+  return {sv,id:sv.id,art,mode:sv.mode,half,pitch:PITCH[art],cars:sv.cars,runs,ring,two,stops,limits,cycle,head:sv.head,split:sv.runs[0].split,T:Float64Array.from(T),R:Uint8Array.from(R),S:Float64Array.from(S),W:Float32Array.from(W),A:Float32Array.from(A),Q:Int16Array.from(Q)}
  }
  /** Where a train is t seconds into its round trip, or null off the map. */
  function state(q,t){
@@ -72,8 +72,17 @@ const RailPlan=(()=>{
   if(o.stop){const left=o.stop.dt-u;o.open=Math.min(1,Math.max(0,(u-.8)/1.5))*Math.min(1,Math.max(0,(left-.8)/1.5));o.left=left}
   return o
  }
+ /** The time in the round trip at which a train passes s on run r, or stands at that stop with its doors open. */
+ function when(q,r,s,stop){
+  if(stop)return stop.t+2.4;
+  for(let i=0;i<q.T.length-1;i++){
+   if(q.R[i]!==r||q.Q[i]!==-1||!q.W[i]&&!q.A[i])continue;const dt=q.T[i+1]-q.T[i],w=q.W[i],a=q.A[i],d=s-q.S[i];if(d<-.01||d>w*dt+a*dt*dt/2+.01)continue;
+   return q.T[i]+Math.min(dt,Math.max(0,Math.abs(a)<1e-4?d/w:(-w+Math.sqrt(Math.max(0,w*w+2*a*d)))/a))
+  }
+  const last=q.stops.filter(p=>p.run===r).at(-1);return last?last.t+2.4:0
+ }
  /** When each piece of the trip ends. A piece is the way to a stop and the wait there; the last is what follows the last stop. */
  const pieces=q=>Float64Array.from([...q.stops.map(s=>s.t+s.dt),q.cycle]);
- return {plan,state,at,path,pieces,PITCH}
+ return {plan,state,when,at,path,pieces,PITCH}
 })();
 if(typeof module!=='undefined')module.exports=RailPlan;

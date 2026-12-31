@@ -6,6 +6,10 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 - The whole game now runs in the full-size Philadelphia (branch wish-dox): traffic, people, all bus lines and stops, trains, police with helicopters and tanks, shops, food hubs, friends, missions, homes, minigames, money and saves. The city itself is the new 1:1 map. The original map is still there at `/classic.html`, and `/?maponly` shows the city without the game.
 - About two and a half times as many people are out in the bigger city, over a wider stretch of street. The hours still follow the real counts.
+- Gun skills and perks are in the full game. Using a gun raises its skill, levels give perk points, and **I** (or Pause) opens the map to spend them on. Enemies, police officers and attackers give XP, bystanders don't. They are saved with your game.
+- New gun sounds, a weapon wheel you point at with the mouse (Z), bowstrings and arrows that move, and a proper flame.
+- PATCO's stations out to Lindenwold stand in the 1:1 city. Natural disasters and the friends' songs work there too.
+- Fixed: in the 1:1 city bullets, flares and rockets went through everybody.
 - Cars keep to the real curbs, drive the right way down one-way streets and obey the signals you see.
 
 - Pause now puts **Natural disasters** and **Skip tutorial** at the top of Settings during First stop. Choose an event and press **Start disaster** to launch it without skipping the lesson.
