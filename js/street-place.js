@@ -235,10 +235,11 @@ const StreetPlace=(()=>{
    for(const c of pick){
     let h=host(c,4.5);if(!h&&c.stop)h=c.stop;
     if(!h){const p=R.settle(c.x,c.z,.6,1);if(!p)continue;put('stop',p[0],p[1],0);h=[p[0],p[1],.05]}
-    const base=h===c.stop?3.03:3.02;
+    // clear of the signal head on the same post: two names under it, a third above; on a short post all above
+    const m=c.post,at=k=>!m?3.02+.27*k:m.short?3.9+.27*k:k<2?2.98+.265*k:4.7;
     list.forEach((name,k)=>{
      const l=[c.a,c.b].find(l=>l.name===name)||legs.find(l=>l.name===name),n=[-l.z,l.x];
-     for(const s of [1,-1])put('sign',h[0]+n[0]*s*(h[2]+.02),h[1]+n[1]*s*(h[2]+.02),face(n[0]*s,n[1]*s),{y:base+.27*k,w:1.02,h:.25,t:'name|'+name+'|'+(l.hundred?l.hundred*100:'')})
+     for(const s of [1,-1])put('sign',h[0]+n[0]*s*(h[2]+.02),h[1]+n[1]*s*(h[2]+.02),face(n[0]*s,n[1]*s),{y:at(k),w:1.02,h:.25,t:'name|'+name+'|'+(l.hundred?l.hundred*100:'')})
     });
     c.named=true
    }
