@@ -14,8 +14,11 @@ const RiverBattle = (() => {
   const alive = S => S.enemies.filter(u => u.hp > 0);
   const origin = (S, p) => p.clone().applyMatrix4(S.g.matrixWorld);
   const muzzle = (S, gun, x = 0) => S.g.worldToLocal(gun.gun.localToWorld(V3(x, 0, -4.8)));
-  const speed = (u, target) => u.air || target.air ? 285 : u.land ? 56 : 115;
+  const speed = (u, target) => u.air || target.air ? 285 : u.land ? 54 : u.foe ? 65 : 115;
   const incoming = S => S.rounds.some(r => r.foe && r.guided && !r.spoof);
+  function signal(S, text, seconds = 1.4) {
+    S.feedback = text; S.feedbackEnd = S.t + seconds;
+  }
   function unit(S, model, name, x, y, z, hp, extra = {}) {
     const u = { ...model, name, hp, max: hp, cool: 0, reload: 0, salvo: 0, v: V3(), ...extra };
     pos(u).set(x, y, z);
@@ -28,19 +31,20 @@ const RiverBattle = (() => {
     const group = S.wave === 1 ? [[0,-68],[-15,-107]] : S.wave === 2 ? [[9,-83],[-17,-105]] : [[-13,-61],[9,-91],[-20,-124]];
     group.forEach(([x,z], i) => {
       const heavy = S.wave === 3 && i === 0;
-      const u = unit(S, RiverModels.ship(true, !heavy), heavy ? 'FLAGSHIP' : 'FRIGATE ' + (i + 1), x, 0, z, heavy ? 270 : 115,
+      const u = unit(S, RiverModels.ship(true, !heavy), heavy ? 'FLAGSHIP' : 'FRIGATE ' + (i + 1), x, 0, z, heavy ? 330 : 125,
         { foe: true, x, z, i, heavy, cool: 3 + i * 2.6, salvo: i });
+      if (heavy) { S.boss = u; u.charge = 4.5; u.armor = 87; }
       u.root.scale.setScalar(heavy ? 1.04 : .76);
       u.root.rotation.y = Math.PI;
       S.enemies.push(u);
     });
     for (let i = 0; i < (S.wave === 1 ? 0 : S.wave - 1); i++) {
       S.enemies.push(unit(S, RiverModels.fighter(true), 'FIGHTER ' + (i + 1), 0, 46, -160, 55,
-        { foe: true, air: true, i, cool: 7 + i * 3 }));
+        { foe: true, air: true, i, cool: 4.8 + i * 4 }));
     }
-    S.target = alive(S)[0];
+    S.target = S.wave === 2 ? S.enemies.at(-1) : alive(S)[0];
     S.start = S.t;
-    S.message = ['First contact  /  Russian frigates', 'Air raid  /  Use missiles on fighters', 'Last line  /  Sink the flagship'][S.wave - 1];
+    S.message = ['First contact   /   Move out of marked salvos', 'Air raid   /   Stop the fighter before it fires', 'Last line   /   Break the flagship’s charge'][S.wave - 1];
     S.until = S.t + 3;
     Snd.play('alarm');
   }
@@ -57,19 +61,24 @@ const RiverBattle = (() => {
   function loop(S, u, dt) {
     const t = S.t - S.start, old = pos(u).clone();
     if (u.air) {
-      const a = t * .32 + u.i * 2.9, sign = u.i ? -1 : 1;
-      pos(u).set(Math.sin(a) * 76 * sign, 33 + Math.cos(a * 2) * 11, -30 - Math.cos(a) * 132);
-      u.root.rotation.set(-.14 * Math.sin(2 * a), Math.atan2(-76 * Math.cos(a) * sign, -132 * Math.sin(a)), .64 * sign, 'YXZ');
+      // Alternating diving passes. Pull up on the far side of the escorts.
+      const a = t * .42 + u.i * 2.9, sign = u.i ? -1 : 1;
+      pos(u).set(Math.sin(a*2) * 62 * sign, 48 + Math.cos(a*2)*18, -30 - Math.cos(a) * 139);
+      const vx = 124 * Math.cos(2*a)*sign, vz = 139*Math.sin(a);
+      u.root.rotation.set(Math.atan2(-36*Math.sin(2*a),Math.hypot(vx,vz)),
+        Math.atan2(-vx,-vz), .87 * sign * Math.cos(a), 'YXZ');
+      u.flame.scale.z = 1.4 + .5*Math.cos(a*2);
     } else {
       pos(u).x = u.x + Math.sin(t * .18 + u.i) * 2;
       pos(u).z = u.z + Math.min(31, t * 1.3);
       u.root.rotation.y = Math.PI + Math.cos(t * .18 + u.i) * .08;
     }
-    u.v.subVectors(pos(u), old).divideScalar(dt || 1);
+    if (u.moving) u.v.subVectors(pos(u), old).divideScalar(dt || 1);
+    u.moving = true;
   }
   function helm(S, dt, input) {
     const u = S.ship, p = pos(u), h = S.seat === 0;
-    u.thrust = damp(u.thrust, h ? input.throttle * 6 : 0, 1.25, dt);
+    u.thrust = damp(u.thrust, h ? input.throttle * 9 : 0, 2.25, dt);
     u.root.rotation.y = damp(u.root.rotation.y, h ? -input.bank * .39 : 0, 1.8, dt);
     const x = clamp(p.x - Math.sin(u.root.rotation.y) * u.thrust * dt, -10, 10);
     const z = clamp(p.z - Math.cos(u.root.rotation.y) * u.thrust * dt, 30, 82);
@@ -78,40 +87,65 @@ const RiverBattle = (() => {
   }
   function fly(S, dt, input) {
     const f = S.pilot, u = S.jet, radius = Math.hypot(f.x, f.z);
+    const floor = Math.max(16 + 10 * smooth(9, 28, Math.abs(f.x)), groundY(center.x - f.x, center.z - f.z) + 12);
+    S.following = false;
+    if (!input.pursue || S.pass !== S.target) S.pass = null;
     if (S.seat !== 2) {
-      const a = S.t * .33;
-      f.x = -Math.cos(a) * 106; f.z = -Math.sin(a) * 106; f.y = 46;
-      f.yaw = -a; f.pitch = 0; f.bank = .62;
+      // Continue from the last pilot position, even when the player goes
+      // straight from a boosted dive to operating the shore guns.
+      const angle = Math.atan2(f.z,f.x) + .66;
+      input = Flight.steer(f, {x: Math.cos(angle)*118, z: Math.sin(angle)*118, y: 49});
     } else {
-      // Keep this sortie over the river. The controller itself is unbounded.
-      if (radius > 184) S.returning = true;
+      if (radius > 184) { S.returning = true; S.pass = null; }
       if (S.returning && radius < 158) S.returning = false;
       if (S.returning) {
-        const e = angDiff(f.yaw, Math.atan2(f.x, f.z));
-        input = { bank: -e * 2, rudder: clamp(-e * 2, -1, 1) };
+        input = Flight.steer(f, {x:0, y:50, z:0});
+      } else {
+        const manual = input.bank || input.pitch || input.rudder;
+        if (manual) S.assist = 0;
+        if (S.target && (input.pursue || S.assist > S.t)) {
+          const point = aim(S.target);
+          const range = Math.hypot(point.x-f.x,point.z-f.z);
+          // On a close pass the ship can be directly below the nose. Fly
+          // out and climb before banking back for another firing window.
+          if (input.pursue && !S.target.air && range < Math.max(34,f.speed*.8)) S.pass = S.target;
+          if (range > 86) S.pass = null;
+          if (S.pass) {
+            input.bank = input.rudder = 0;
+            input.pitch = clamp((45-f.y)/44,-.2,.5);
+          } else {
+            point.addScaledVector(S.target.v,Math.min(.66,point.distanceTo(pos(u))/175));
+            if (!S.target.air) point.y += 3;
+            Object.assign(input, Flight.steer(f,point));
+          }
+          S.following = true;
+        }
       }
-      Flight.step(f, input, dt);
-      const floor = Math.max(16 + 10 * smooth(9, 28, Math.abs(f.x)), groundY(center.x - f.x, center.z - f.z) + 12);
-      if (f.y < floor || f.y > 129) { f.y = clamp(f.y, floor, 129); f.pitch = 0; }
     }
+    // Ease out of a dive ahead of the floor, with a hard safety net at the limit.
+    const ceiling = 137;
+    input.pitch *= input.pitch < 0 ? smooth(0,16,f.y-floor) : smooth(0,14,ceiling-f.y);
+    Flight.step(f, input, dt);
+    if (f.y < floor || f.y > ceiling) { f.y = clamp(f.y, floor, ceiling); f.pitch = 0; }
     Flight.pose(f, u.root);
-    u.flame.scale.z = 1 + (input.boost ? 2 : 0) + .14 * Math.cos(S.t * 43);
+    u.flame.scale.z = 1 + f.burner*2.7 + .14 * Math.cos(S.t * 43);
+    if (S.seat === 2 && (f.burner>.4 || Math.abs(f.bank)>.72)) for (const side of [-1,1]) {
+      const p = V3(side*4.8,0,2.7).applyQuaternion(u.root.quaternion).add(pos(u));
+      spark(S,p,1,.21,true);
+    }
   }
   function select(S, i) {
     if (S.seat === i) return;
-    S.seat = i; S.returning = false;
-    if (i === 2) {
-      const f = S.pilot, dest = S.target ? aim(S.target) : V3();
-      f.yaw = Math.atan2(f.x - dest.x, f.z - dest.z);
-      f.pitch = Math.atan2(dest.y - f.y, Math.hypot(f.x - dest.x, f.z - dest.z));
-      f.bank = 0;
-    }
+    S.seat = i; S.returning = false; S.assist = S.t + 2.2;
+    S.stick = null; S.mouse = false;
     Snd.play('sel');
   }
   function lock(S, u) {
     if (u !== S.jet) return 1;
     if (!S.target) return 0;
-    return aim(S.target).sub(pos(u)).normalize().dot(V3(0, 0, -1).applyQuaternion(u.root.quaternion));
+    const dest = aim(S.target);
+    dest.addScaledVector(S.target.v,dest.distanceTo(pos(u))/285);
+    return dest.sub(pos(u)).normalize().dot(V3(0, 0, -1).applyQuaternion(u.root.quaternion));
   }
   function track(u, target, dt) {
     if (!u.guns) return;
@@ -120,8 +154,8 @@ const RiverBattle = (() => {
       const offset = m.ring.position.clone().multiply(u.root.scale).applyQuaternion(u.root.quaternion);
       const v = aim(target).sub(pos(u)).sub(offset);
       v.y -= .9;
-      const time = v.length() / speed(u, target);
-      v.addScaledVector(target.v, time);
+      const time = travelTime(u,target,v.length());
+      if (!u.foe) v.addScaledVector(target.v, time);
       const yaw = Math.atan2(-v.x, -v.z) - u.root.rotation.y;
       const d = Math.hypot(v.x, v.z), pitch = Math.atan2(v.y + Phys.g * time * time / 2, d);
       const stern = m.ring.position.z > 0;
@@ -134,6 +168,10 @@ const RiverBattle = (() => {
       ready ||= m.ready;
     }
     return ready;
+  }
+  function travelTime(u,target,distance) {
+    const t = distance / speed(u,target);
+    return u.foe && !u.air ? Math.max(2.25,t) : t;
   }
   function spark(S, p, n, force, cold = false) {
     for (let i = 0; i < n && S.puffs.length < 290; i++) {
@@ -169,12 +207,13 @@ const RiverBattle = (() => {
       for (let i = 0; i < n; i++) {
         const start = m ? muzzle(S, m, (i - (n - 1) / 2) * .79) :
           pos(u).clone().add(V3(jet ? 2 : 0, jet ? -.3 : 4, jet ? -2 : 4).applyQuaternion(u.root.quaternion));
-        const end = aim(target), t = start.distanceTo(end) / (guided ? u.foe ? 58 : 94 : speed(u, target));
-        if (!guided) end.addScaledVector(target.v, t);
+        const end = aim(target), d = start.distanceTo(end);
+        const t = guided ? Math.max(u.foe ? 1.85 : .24,d / (u.foe ? 58 : 108)) : travelTime(u,target,d);
+        if (!guided && !u.foe) end.addScaledVector(target.v, t);
         const mesh = (guided ? S.missile : S.tracer).clone();
         mesh.position.copy(start); S.g.add(mesh);
         S.rounds.push({ start, end, mesh, time: Math.max(.08, t), age: 0, target, guided,
-          foe: u.foe, damage: damage / count, big, g: Phys.g, battery });
+          foe: u.foe, damage: damage / count, big, g: Phys.g, battery, player, first: i === 0 && m === mounts[0] });
         spark(S, start, big ? 7 : 2, big ? .75 : .32);
       }
       if (m) m.gun.position.z = -.42;
@@ -182,7 +221,10 @@ const RiverBattle = (() => {
     if (player || u.foe) {
       const level = player ? 1 : .35;
       Snd.nz(guided ? .64 : big ? .53 : .11, guided ? 2400 : big ? 220 : 1150, { v: .44 * level, to: 100 });
-      if (big) Snd.tone(108, .72, { to: 26, v: .33 * level });
+      if (big) {
+        Snd.tone(108, .72, { to: 26, v: .33 * level });
+        Snd.nz(.59,320,{v:.28*level,to:76,del:.18});
+      }
       if (player) S.kick = big ? .54 : .09;
     }
     if (guided && u.foe) Snd.play('alarm');
@@ -192,12 +234,23 @@ const RiverBattle = (() => {
     if (u.hp <= 0 || S.over) return;
     u.hp = Math.max(0, u.hp - n);
     if (u.hp < .01) u.hp = 0;
+    if (u.heavy && u.armor > 0 && u.hp) {
+      u.armor = Math.max(0,u.armor-n);
+      if (!u.armor) {
+        signal(S,'Barrage interrupted',2.3); Snd.play('good');
+        u.cool = 3.5; u.charge = 14; S.intercepts++;
+        spark(S,aim(u),44,1.8);
+      }
+    }
     if (u === S.ship) { S.hurt = .6; S.kick = .6; }
     if (!u.hp) {
       spark(S, aim(u), 80, 3);
       Snd.nz(.99, 170, { v: .76, to: 40 });
       Snd.tone(82, 1.14, { v: .32, to: 20 });
-      if (u.foe) { S.score++; u.sink = 0; }
+      if (u.foe) {
+        S.score++; u.sink = 0;
+        signal(S,u.name + (u.air ? ' down' : ' sunk'));
+      }
       else finish(S, false);
     }
   }
@@ -207,14 +260,25 @@ const RiverBattle = (() => {
       if (r.guided && !r.spoof) r.end.copy(aim(r.target));
       const p = r.start.clone().lerp(r.end, t);
       p.y += (r.guided ? 45 : r.g * r.time * r.time * .5) * t * (1 - t);
-      if (r.guided) spark(S, m.position, 1, .4, true);
+      if (r.guided) {
+        const steps = Math.min(7,Math.ceil(p.distanceTo(m.position)/1.2));
+        for (let j=0;j<steps;j++) spark(S,m.position.clone().lerp(p,j/steps),1,.36,true);
+      }
       m.lookAt(p); m.rotateY(Math.PI); m.position.copy(p);
       if (t < 1) continue;
       const goal = aim(r.target);
       const direct = !r.spoof && p.distanceTo(goal) < (r.target.air ? 7 : 6.5);
-      if (direct) hit(S, r.target, r.damage);
+      if (direct) {
+        hit(S, r.target, r.damage);
+        if (r.player) S.confirm = S.t+.23;
+      } else if (r.first && r.foe && !r.guided) {
+        signal(S,'Salvo dodged'); S.evaded++;
+      }
       if (r.battery) for (const u of alive(S)) if (u !== r.target && !u.air && pos(u).distanceTo(p) < 36) hit(S, u, r.damage * .52);
       spark(S, p, r.big || r.guided ? 14 : 3, direct ? 1 : 1.4, !direct);
+      if (r.big && r.first) {
+        spark(S,p,20,1.75,true); Snd.nz(.38,720,{v:.29,to:90});
+      }
       m.removeFromParent(); S.rounds.splice(i, 1);
       if (S.over) return;
     }
@@ -225,32 +289,58 @@ const RiverBattle = (() => {
     for (const u of [S.ship, S.jet]) for (const s of [-1,1]) spark(S, aim(u).add(V3(s * 4, 1)), 21, 1.45, true);
     Snd.nz(.46, 3600, { v: .34 });
   }
+  function aimWeapons(S,u,dt,request) {
+    if (S.tracked !== S.target || u !== S.operator) {
+      S.tracked = S.target; S.operator = u; S.acquisition = 0; S.request = 0;
+    }
+    if (request) S.request = .85;
+    else S.request -= dt;
+    const prev = S.acquisition;
+    const tracking = S.target && (!u.air || lock(S,u) > .67);
+    S.acquisition = clamp(prev + (tracking ? u.air ? 1.85 : 2.55 : -4)*dt);
+    if (S.acquisition === 1 && prev < 1 && u.air && u.reload <= 0) Snd.tone(1170,.085,{v:.085});
+  }
+  function broadside(S,dt) {
+    const b = S.boss;
+    if (!b?.hp) return;
+    b.charge -= dt;
+    if (b.charge <= 4.5 && !b.armor) {
+      b.armor = 87; Snd.play('alarm');
+    }
+    if (b.charge <= 0) {
+      b.armor = 0; b.charge = 14;
+      fire(S,b,S.ship,true,Game.save.easy ? 19 : 30);
+      b.cool = 1.7;
+    }
+  }
   function barrage(S, dt, I) {
     const target = S.target, u = station(S);
     const launch = I.key('r') || I.tap('r') || I.rhit || S.buttons.has('r') || S.action === 'r';
     const shoot = I.key(' ') || I.tap(' ') || S.buttons.has(' ') || S.action === ' ' ||
       (I.down || I.hit) && !S.uiHit && !Inp.touch;
     S.ready = false;
+    aimWeapons(S,u,dt,launch);
+    broadside(S,dt);
     for (const q of [S.ship, S.jet, S.shore, ...S.escorts, ...alive(S)]) {
       q.cool -= dt; q.reload -= dt;
       const enemy = q.foe ? S.ship : target;
       if (!enemy) continue;
       const ready = track(q, enemy, dt);
       if (q === u) {
-        S.ready = q.air ? lock(S, q) > .945 : ready && !(q.land && target.air);
-        if (q.reload <= 0 && lock(S, q) > .46 && launch) {
+        S.ready = q.air ? lock(S, q) > .963 : ready && !(q.land && target.air);
+        if (q.reload <= 0 && S.acquisition === 1 && S.request > 0) {
           fire(S, q, target, true, 64, true);
-          q.reload = q.air ? 2.2 : 6;
+          q.reload = q.air ? 2.2 : 6; S.request = 0; S.acquisition = 0;
         }
         if (q.cool <= 0 && S.ready && shoot) {
-          fire(S, q, target, false, q.air ? 6 : q.land ? 85 : target.air ? 10 : 51, true);
+          fire(S, q, target, false, q.air ? 8 : q.land ? 85 : target.air ? 10 : 51, true);
           q.cool = q.air ? .11 : q.land ? 3.8 : target.air ? .36 : 2.15;
         }
-      } else if (q.cool <= 0 && q.foe) {
+      } else if (q.cool <= 0 && q.foe && !q.armor) {
         const guided = q.air || q.salvo % 2 === 1;
         if (guided || ready) {
           fire(S, q, S.ship, guided, (q.heavy ? 18 : guided ? 12 : 8) * (Game.save.easy ? .65 : 1));
-          q.salvo++; q.cool = q.air ? 10 : q.heavy ? 5 : 7.5;
+          q.salvo++; q.cool = q.air ? 7.48 : q.heavy ? 5 : 7.5;
         }
       } else if (q.cool <= 0 && q.escort && ready) {
         fire(S, q, enemy, false, 6); q.cool = 5.7;
@@ -258,6 +348,7 @@ const RiverBattle = (() => {
     }
     if (S.cover > 0) for (const r of S.rounds) if (r.guided && r.foe && !r.spoof) {
       r.spoof = true; r.end.add(V3(19, -2, -14));
+      S.diverted++; signal(S,'Missile diverted');
     }
   }
   function animate(S, dt) {
@@ -265,6 +356,7 @@ const RiverBattle = (() => {
       if (q.hp <= 0 && q.foe) {
         q.sink += dt;
         q.root.rotation.z += dt * .29;
+        if (q.sink < 1.45 && Math.random() < dt*6) sparkingWreck(S,q);
         pos(q).y -= q.air ? Phys.g * q.sink * dt : dt * 2.8;
         if (q.sink > 4.5 || pos(q).y < -12) q.root.visible = false;
         continue;
@@ -280,6 +372,11 @@ const RiverBattle = (() => {
       if (q.guns) for (const m of q.guns) m.gun.position.z = damp(m.gun.position.z, -.8, 6, dt);
     }
     clouds(S, dt);
+  }
+  function sparkingWreck(S,q) {
+    const p = aim(q).add(V3(rnd(-2,2),1,q.air ? 0 : rnd(-12,12)));
+    spark(S,p,9,1.43);
+    if (!q.air) spark(S,p,5,2,true);
   }
   function camera(S, dt) {
     const u = station(S), p = pos(u), c = W.cam;
@@ -298,8 +395,12 @@ const RiverBattle = (() => {
       eye = p.clone().add(V3(33 * Math.cos(a), 10, 34 * Math.sin(a)));
       at = aim(S.ship);
     } else if (u.air) {
-      eye = V3(0, 6.4, 16).applyQuaternion(u.root.quaternion).add(p);
-      at = V3(0, 0, -100).applyQuaternion(u.root.quaternion).add(p);
+      const f = S.pilot;
+      // Give the chase camera less roll than the wings. The velocity
+      // vector and gunsight stay in front of the player throughout turns.
+      const chase = new T3.Quaternion().setFromEuler(new T3.Euler(f.pitch,f.yaw,-f.bank*.27,'YXZ'));
+      eye = (S.cockpit ? V3(0,1,-5.7) : V3(0,5.9,16+f.burner*3.5)).applyQuaternion(chase).add(p);
+      at = V3(0,0,-100).applyQuaternion(chase).add(p);
     } else {
       const dir = S.target ? aim(S.target).sub(p) : V3(0, 0, -1);
       const yaw = Math.atan2(-dir.x, -dir.z);
@@ -314,13 +415,16 @@ const RiverBattle = (() => {
     c.position.copy(origin(S, eye));
     if (S.kick > 0) c.position.y += Math.sin(S.t * 76) * S.kick;
     c.lookAt(origin(S, at));
-    if (u.air) c.rotateZ(-S.pilot.bank * .31);
+    if (u.air) c.rotateZ(-S.pilot.bank * (S.cockpit ? .81 : .27));
+    const fov = !u.air && S.zoom ? 33 : u.air ? (S.cockpit ? 77 : 69) + S.pilot.burner*10 : 65;
+    c.fov = damp(c.fov,fov,7,dt);
+    c.updateProjectionMatrix();
     c.updateMatrixWorld();
     updateShadow(origin(S, p));
   }
   function finish(S, win) {
     if (S.over) return;
-    S.over = win ? 2.3 : 6.7; S.win = win;
+    S.over = RiverFinale.duration(win); S.win = win;
     RiverQuest.resolve(win);
   }
   function tick(S, dt, I) {
@@ -330,15 +434,34 @@ const RiverBattle = (() => {
       if (S.called < 3 && (I.tap('e') || S.action === 'call')) rally(S);
       if (S.go && S.t >= S.go) formation(S);
     }
-    const axes = Flight.axes(k => I.key(k) || S.buttons.has(k));
+    const held = k => I.key(k) || S.buttons.has(k);
+    const axes = Flight.axes(held);
     if (S.wave) {
       for (let i = 0; i < 3; i++) if (I.tap(String(i + 1)) || S.action === String(i + 1)) select(S, i);
       const targets = alive(S);
       if (targets.length) {
         if (I.tap('tab') || S.action === 'target') S.target = targets[(targets.indexOf(S.target) + 1) % targets.length];
-        if (!S.target?.hp) S.target = targets[0];
+        if (!S.target?.hp) S.target = (S.seat === 2 && targets.find(t => t.air)) || targets[0];
       }
       if (I.tap('f') || S.action === 'screen') screen(S);
+      if ((I.tap('g') || S.action === 'repair') && S.repair && S.ship.hp < 100) {
+        S.ship.hp = Math.min(100,S.ship.hp+32);
+        S.repair = false; Snd.play('good'); signal(S,'Damage control complete');
+      }
+      if (S.seat === 2) {
+        if (I.tap('v') || S.action === 'view') S.cockpit = !S.cockpit;
+        if (I.tap('m') && !Inp.touch) S.mouse = !S.mouse;
+        if (S.mouse || S.stick) {
+          const stick = S.stick || Flight.stick((I.x-640)/270,(I.y-360)/214);
+          axes.bank ||= stick.bank; axes.pitch ||= stick.pitch;
+        }
+        axes.pursue = held('c');
+        if (S.t > S.engine) {
+          Snd.nz(.32,320+S.pilot.speed*8,{v:.064+S.pilot.burner*.1,a:.08});
+          S.engine = S.t+.14;
+        }
+      }
+      S.zoom = S.seat !== 2 && held('shift');
       for (const u of targets) loop(S, u, dt);
       helm(S, dt, axes);
     }
@@ -362,7 +485,8 @@ const RiverBattle = (() => {
   }
   function init(S) {
     Object.assign(S, { wave: 0, called: 0, nextCall: 0, seat: 0, enemies: [], rounds: [], puffs: [], buttons: new Set(),
-      fingers: new Map(), kick: 0, hurt: 0, shield: 0, cover: 0, bearing: 0, start: 0, pilot: Flight.create(0, 45, 0) });
+      fingers: new Map(), kick: 0, hurt: 0, shield: 0, cover: 0, bearing: 0, start: 0, pilot: Flight.create(-103, 49, 0),
+      acquisition: 0, engine: 0, repair: true, diverted: 0, evaded: 0, intercepts: 0 });
     S.g.position.copy(center); S.g.rotation.y = heading; S.g.updateMatrixWorld();
     W.group.visible = true;
     streamWorld(null, 0, center, true); streamNear(center);

@@ -28,9 +28,20 @@ for (let i = 0; i < 2500 && Mini.cur; i++) {
   steps(1);
 }
 check(!Mini.cur && UI.open && Game.mode === 'street', 'No debrief');
-$('mno').click();
 const outcome = win ? 'won' : 'lost';
 check(JSON.parse(localStorage.wgt).river.phase === outcome, 'Wrong result in storage');
+const cash = Game.save.cash;
+$('riverReplay').click();
+steps(win ? 250 : 45);
+check(Mini.S.film && Mini.S.win === win && !!W.miniScene === win, 'Replay scene mismatch');
+$('mq').click(); steps(1);
+check(!Mini.cur && UI.open && !W.miniScene && Game.save.cash === cash, 'Skip leaked scene or paid twice');
+$('mno').click();
+RiverQuest.prompt();
+$('riverReplay').click(); steps(35);
+Inp.t.add('enter'); steps(1);
+check(!Mini.cur && Game.save.river.phase === outcome && Game.save.cash === cash, 'Street replay changed outcome');
+$('mno').click();
 RiverQuest.sync();
 check(sites.every(q => !!q.G.parent === win && q.solids.every(o => !!solid(o) === win)), 'Stadium or collision mismatch');
 check(h.P.landmark.visible === win, 'Ballpark entrance mismatch');
