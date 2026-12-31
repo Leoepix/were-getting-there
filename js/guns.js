@@ -296,7 +296,7 @@ const Guns=(()=>{
   if(!third){third=new T3.Group();third.matrixAutoUpdate=false;flash=new T3.Mesh(flashGeo,MAT.vc);flash.scale.setScalar(1.6);third.add(flash);third.guns={}}
   if(third.parent!==Me.m)Me.m.add(third);
   for(const k in third.guns)third.guns[k].visible=k===w;
-  if(!third.guns[w]){let m;if(Bows.has(w))m=Bows.make(w);else{const g=new GB();GUNM[w](g);m=g.mesh(MAT.vc);m.frustumCulled=false}third.add(third.guns[w]=m)}
+  if(!third.guns[w]){let m;if(Bows.has(w))m=Bows.make(w);else if(GunSkin.has(w))m=GunSkin.mesh(w);else{const g=new GB();GUNM[w](g);m=g.mesh(MAT.vc);m.frustumCulled=false}third.add(third.guns[w]=m)}
   if(Bows.has(w))Bows.set(third.guns[w],Bows.state(w));
   // The same bends as Me.pose, on the right arm: the barrel lies along the forearm.
   const q=Me.q,turn=(y,a)=>new T3.Matrix4().makeTranslation(0,y,0).multiply(new T3.Matrix4().makeRotationX(a)).multiply(new T3.Matrix4().makeTranslation(0,-y,0));
@@ -342,7 +342,7 @@ const Guns=(()=>{
  }
  /* After the camera has moved: the hands in first person, the gun on the body in third. */
  function show(dt){
-  if(!ready)return;const w=equipped(),seen=Me.G?.visible&&!Hero.first;
+  if(!ready)return;const w=equipped();if(w)GunSkin.load(w);const seen=Me.G?.visible&&!Hero.first;
   $('guns').classList.toggle('out',!!w&&!Rebuild.flight&&Rebuild.mode()==='on foot');
   Game.hand.visible=!!w&&Hero.first;for(const k in Game.hands)Game.hands[k].visible=k===w;
   if(w&&Hero.first){
@@ -365,7 +365,7 @@ const Guns=(()=>{
  async function init(){
   Game.save={...SAVE0(),...Game.save};for(const w of GUNS)give(w);
   Game.arms=()=>['hands',...Arms.mine()];Loadout.names.hands='Empty hands';Loadout.paths.hands='M13 27V13Q13 10 15 10T17 13V5Q17 3 19 3T21 5V12V4Q21 2 23 2T25 4V13V7Q25 5 27 5T29 7V19Q29 27 21 27Z';
-  await unpackKit(MESHDYard);const old=W.cam.children.length;Game.buildHand();for(const o of W.cam.children.slice(old))o.visible=false;Game.hand.visible=false;Bows.hands();
+  await Promise.all([unpackKit(MESHDYard),unpackKit(MESHDGUNS)]);const old=W.cam.children.length;Game.buildHand();for(const o of W.cam.children.slice(old))o.visible=false;Game.hand.visible=false;Bows.hands();
   const box=document.createElement('div');box.id='guns';mark=document.createElement('div');mark.id='hitmark';mark.innerHTML='<i></i><i></i><i></i><i></i>';box.append($('scope'),$('cross'),mark,$('loadout'));document.body.append(box);
   let was;try{was=JSON.parse(localStorage.getItem(KEEP))?.gun}catch(e){}
   Game.wpn=Math.max(0,Game.arms().indexOf(was));if(Game.wpn)last=Game.wpn

@@ -241,6 +241,10 @@ What was estimated rather than taken from a record is listed in `docs/suburb-hom
 - City neighborhood outlines, used for counting: [OpenDataPhilly](https://github.com/opendataphilly/open-geo-data) (Azavea).
 - Which stores are "best known" is an estimate from how well each is recorded, plus a hand-written list of famous names. Businesses may have closed or moved.
 
+## Gun models
+
+The SAR, HMLMG, revolver, Custom SMG, AK, hunting bow, Eoka, MP5 and Thompson (`js/meshesguns.js`, `img/guns`) are made by `raw/blender/guns_pack.py` from 3D models Maddox supplied on 2026-12-31. The project team says it has the licensing for them.
+
 ## Gun and rocket sounds
 
 The recordings in audio/sfx (AK, rocket, headshot and hit marker) were added by a contributor. The project team says they are free to use. Where each one came from is not recorded here yet.
