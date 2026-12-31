@@ -13,7 +13,8 @@ const Operator=(()=>{
  let speed=1,held=false,latch=false,undo=false,pressed=0,aboard=false,since=0,rolled=0,still=0,seen=0,fov=72,panel,ask,shown='';
  const vehicle=()=>Trains.ride?Trains:Metro.ride?Metro:Buses.ride?Buses:null;
  /* ---- super speed: hold F, or tap it to keep it on ---- */
- function press(){pressed=performance.now();held=true;undo=latch;latch=false}
+ const boss=()=>typeof Bosses!=='undefined'&&!!Bosses.on; // he has the train now (js/bosses.js)
+ function press(){if(boss())return;pressed=performance.now();held=true;undo=latch;latch=false}
  function lift(){if(held&&!undo&&performance.now()-pressed<260&&Hero.riding())latch=true;held=false}
  // Don't outrun the city: wait while the land here is still loading.
  function loaded(){
@@ -49,7 +50,7 @@ const Operator=(()=>{
   if(!on)return;const h=on;on=null;h.release();P.pitch=-.04;Rebuild.controls();if(msg)UI.toast('The operator takes over',msg,2.6)
  }
  function key(code){
-  if(!on){if(code!=='KeyE')return false;return take()}
+  if(!on){if(code!=='KeyE'||boss())return false;return take()}
   if(code==='KeyE'&&!UI.fading)leave('Thanks for the ride.');
   if(code==='KeyH')Snd.play('horn');
   return true
@@ -116,7 +117,7 @@ const Operator=(()=>{
   }
   if(speed>1.3)t+='<u class="mid">Super speed</u>';
   if(t!==shown){shown=t;panel.innerHTML=t;panel.style.display=t?'flex':'none'}
-  const r=!on&&aboard&&Hero.riding(),q=!r||speed>1.3?'':(r.i===0||r.b&&Buses.front)?'E  ·  Drive this '+(r.b?'bus':Trains.ride?.q.mode==='T'?'trolley':'train')+'      F  ·  Super speed':r.b?since<9?'E rings for the next stop. Hold F for super speed. The driver’s seat is at the front.':'':since<9?'Hold F for super speed. The driver’s seat is in the first car.':'';
+  const r=!on&&aboard&&!boss()&&Hero.riding(),q=!r||speed>1.3?'':(r.i===0||r.b&&Buses.front)?'E  ·  Drive this '+(r.b?'bus':Trains.ride?.q.mode==='T'?'trolley':'train')+'      F  ·  Super speed':r.b?since<9?'E rings for the next stop. Hold F for super speed. The driver’s seat is at the front.':'':since<9?'Hold F for super speed. The driver’s seat is in the first car.':'';
   Hud.ask(ask,q)
  }
  return {tick,update,camera,key,take,leave,press,lift,get on(){return on},get phase(){return phase},get next(){return next},get speed(){return speed},

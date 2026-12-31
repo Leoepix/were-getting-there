@@ -147,12 +147,14 @@ const FriendKit=(()=>{
  /* ---- goons ---- */
  const body=new Map();let fight=null;
  function entry(e){
-  let q=body.get(e);if(q)return q;const D=e.D,k=(D.scale||1),p=e.m.position;
+  let q=body.get(e);if(q)return q;const D=e.D,k=(D.scale||1),v=V3(),car=()=>Combat.parent!==W.scene&&Combat.parent;
+  // A fight in a moving car is held in the car's own space, and shots come from the world's.
+  const p={get at(){const G=car();return G?v.copy(e.m.position).applyMatrix4(G.matrixWorld):e.m.position},get x(){return this.at.x},get y(){return this.at.y},get z(){return this.at.z}};
   q={goon:e,cop:0,level:Skills.me(),jolt:0,burn:null,sc:D.fly&&D.h<1.7?.55:Math.max(.55,D.h/1.8)*k,max:e.max,w:{},m:e.m,
-   get x(){return p.x},get y(){return p.y-(D.fly&&D.h<1.7?.35:0)},get z(){return p.z},get a(){return e.m.rotation.y},get hp(){return e.hp},set hp(v){},get up(){return !e.dead&&!(e.st==='in'&&e.t>.4)},flat:false,
+   get x(){return p.x},get y(){return p.y-(D.fly&&D.h<1.7?.35:0)},get z(){return p.z},get a(){return e.m.rotation.y+(car()?.rotation.y||0)},get hp(){return e.hp},set hp(v){},get up(){return !e.dead&&!(e.st==='in'&&e.t>.4)},flat:false,
    struck(h){
     const head=h.part==='head';h.dmg*=head?1.8:1;const n=h.dmg;world(()=>Combat.hit(e,n,head,h.burn));
-    if(!e.dead&&h.d){const l=Math.hypot(h.d.x,h.d.z)||1,f=h.blast?7:h.melee?6:1.2;e.push={x:h.d.x/l*f,z:h.d.z/l*f}}
+    if(!e.dead&&h.d){const l=Math.hypot(h.d.x,h.d.z)||1,f=h.blast?7:h.melee?6:1.2;const r=car()?.rotation.y||0,c=Math.cos(r),s=Math.sin(r),x=h.d.x/l*f,z=h.d.z/l*f;e.push={x:x*c-z*s,z:x*s+z*c}}
    }};
   body.set(e,q);return q
  }
@@ -166,10 +168,23 @@ const FriendKit=(()=>{
   fight={cx,cz,R,lose:o.onLose};body.clear();Crowd.alarm(cx,cz,45);
   world(()=>Combat.start(W.scene,{x0:cx-R-8,x1:cx+R+8,z0:cz-R-8,z1:cz+R+8,gy:floor(),street:1,spawn},list,{...o,onWin(){fight=null;o.onWin?.()}}));return true
  };
+ /* The same in the car the player rides. G moves with the car, B is its floor in its own space, me() where the
+    player is in there, or null once they are out of it. */
+ function carFight(G,B,o,me){
+  fight={cx:P.x,cz:P.z,R:12,lose:o.onLose,me};body.clear();
+  world(()=>Combat.start(G,B,o.list||[],{...o,onWin(){fight=null;o.onWin?.()}}));return true
+ }
+ const face=new T3.Quaternion(),cq=new T3.Quaternion();
  function lose(){if(!fight)return;const f=fight.lose;fight=null;world(()=>Combat.end(true));f?.()}
  function brawl(dt){
   if(!Combat.on&&!Combat.fx.length&&!Combat.shots.length&&!Combat.foe.length)return;
   if(!Combat.on)Combat.root?.parent||W.scene.add(Combat.root??=new T3.Group());
+  if(fight?.me){
+   const me=fight.me();if(!me){lose();return}
+   world(()=>{solidAt=()=>null;Combat.update(dt,me)});
+   W.cam.getWorldQuaternion(cq);for(const e of Combat.list)if(e.bar)e.bar.quaternion.copy(e.m.getWorldQuaternion(face).invert()).multiply(cq);
+   return
+  }
   world(()=>Combat.update(dt,{x:P.x,y:P.y,z:P.z}));
   if(!fight)return;
   if(Hero.inside()||dist(fight.cx,fight.cz)>fight.R+32){UI.toast('You lost ’em','They can’t run for beans.',2);lose()}
@@ -221,5 +236,5 @@ const FriendKit=(()=>{
   if(Game.buff.power>0)Game.buff.power-=dt;
   if((wait-=dt)<=0){wait=.15;look();const s=near&&!Quests.near?'E  ·  '+near.label:'';if(s!==told){told=s;Hud.ask(ask,s)}}
  }
- return {init,update,card,ground,loaded,onStreet,open,world,uses,XP,lose,trail,goons,shut,get fight(){return fight},get box(){return box}}
+ return {init,update,card,carFight,ground,loaded,onStreet,open,world,uses,XP,lose,trail,goons,shut,get fight(){return fight},get box(){return box}}
 })();

@@ -1,0 +1,8 @@
+/* The boss's name and health, his title, and Dot's radio, clear of the round map. */
+body>#boss{position:fixed;top:18px;z-index:9;pointer-events:none;width:min(430px,60vw);zoom:var(--hud);text-shadow:0 1px 8px #000,0 0 3px #000}
+body>#boss b{font:700 28px/1.1 var(--d);color:#ffb0a0}
+body>#boss span{font:500 16px/1.4 var(--d)}
+body>#boss div{height:12px;border-radius:6px;overflow:hidden}
+body.bossfight .board{visibility:hidden}
+body.paused>:is(#boss,#radio8){visibility:hidden}
+body>#radio8{bottom:calc(var(--u-map) + 2*var(--u-edge) + 14px);z-index:9}

@@ -13,7 +13,7 @@
    #goal, and a pin on both maps. Quests.add({...}) puts in another. */
 'use strict';
 const Quests=(()=>{
- const P=Game.P,SEE=150,GONE=190,NEAR=2.7,KIND={food:['Food','#ff9b3d'],fun:['Food and a game','#ffd23f'],friend:['Friend','#ff7ac0'],shop:['Shop','#5cd6ff']};
+ const P=Game.P,SEE=150,GONE=190,NEAR=2.7,KIND={food:['Food','#ff9b3d'],fun:['Food and a game','#ffd23f'],friend:['Friend','#ff7ac0'],shop:['Shop','#5cd6ff'],boss:['Boss','#ff5a3a']};
  // Places the first game set by hand instead of by coordinates.
  const AT={dilworth:[39.9524,-75.1652],chinatown:[39.9538,-75.1566],eastern:[39.9683,-75.1727],fishing:[39.9660,-75.1287],charlie:[40.0541,-75.3247]};
  const list=[],by={};let near=null,line=null,beam=null,text='',told='',ask,wait=0,turn=0,todo=null;
@@ -90,7 +90,7 @@ const Quests=(()=>{
  }
  function hide(q){if(q.g)disposeTree(q.g);if(q.col)rmCol(q.col);q.g=q.m=q.bob=q.col=null}
  /* ---- what they do ---- */
- const done=q=>q.kind==='friend'?(S().q[q.id]||0)>=99:q.kind==='shop'?false:!!S().stamps[q.id];
+ const done=q=>q.over?q.over():q.kind==='friend'?(S().q[q.id]||0)>=99:q.kind==='shop'?false:!!S().stamps[q.id];
  const label=q=>q.run?q.act||'Start':q.kind==='friend'?(line?.q===q?'Next':'Talk to '+q.n):q.food?q.act||'Buy food':'Look through the rack';
  function use(q){
   if(q.run)return q.run(q);if(q.kind!=='friend')return Bag.stand(q);

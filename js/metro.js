@@ -620,12 +620,13 @@ const Metro=(()=>{
   }
   return last
  }
- /** Hands the player the controls, from the first car. For js/operator.js. */
- function wheel(){
-  const p=ride&&!ride.i&&state(ride.k);if(!p)return null;const k=ride.k,o={s:p.s,v:p.v,dir:p.dir,stop:p.stop,open:p.open,left:1e3},me={k,o};own=me;cut.clear();
-  const sit=()=>{ride.i=0;ride.dir=o.dir;ride.w=.86;ride.u=-6.88;ride.pose=pose(o,0);settle()};sit();
+ /** Hands the player the controls, from the first car. For js/operator.js. With `guest` somebody else drives and
+     the player stays where they are, in any car (js/bosses.js). */
+ function wheel(guest){
+  const p=ride&&(guest||!ride.i)&&state(ride.k);if(!p)return null;const k=ride.k,o={s:p.s,v:p.v,dir:p.dir,stop:p.stop,open:p.open,left:1e3},me={k,o};own=me;cut.clear();
+  const sit=()=>{ride.i=0;ride.dir=o.dir;ride.w=.86;ride.u=-6.88;ride.pose=pose(o,0);settle()};if(!guest)sit();
   return {o,name:'train',eye:1.5,color:'#0a8fd8',acc:1.35,brk:1.35,dwell:10,
-   get valid(){return own===me&&ride?.k===k&&ride.i===0},get yaw(){return ride.pose.yaw},
+   get valid(){return own===me&&ride?.k===k&&(!!guest||ride.i===0)},get yaw(){return ride.pose.yaw},
    label:q=>q.name,at:()=>stations[o.stop]||null,halt:q=>{o.stop=q?q.id:undefined},
    first:()=>(o.dir>0?stations.find(q=>q.s>o.s-.5):[...stations].reverse().find(q=>q.s<o.s+.5))||null,
    after:q=>stations[q.id+o.dir]||null,away:q=>(q.s-o.s)*o.dir,move:m=>{o.s+=m*o.dir},
@@ -634,7 +635,7 @@ const Metro=(()=>{
    turn(){o.dir=-o.dir;o.v=0;cut.clear();sit();P.yaw=ride.pose.yaw},
    release(){
     if(own!==me)return;const t=sinceStart(o),v=timed(k,t,true);own={k,o:null,base:clock-t,ds:v&&v.dir===o.dir&&Math.abs(o.s-v.s)<9?o.s-v.s:0,f:o.stop!==undefined?1:clamp(o.v/Math.max(1,v?.v||1),0,1.6)};
-    if(ride?.k===k&&!ride.i){ride.w=0;ride.u=-6;settle()}
+    if(!guest&&ride?.k===k&&!ride.i){ride.w=0;ride.u=-6;settle()}
    }}
  }
  function timed(k,t,every){
