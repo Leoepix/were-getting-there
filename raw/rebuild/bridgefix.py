@@ -109,8 +109,43 @@ def medians():
        q=new.get((p[0],p[2]))
        if q and math.dist(e[:2],q)>.03:e[:2]=q;n+=1
    if n:f.write_bytes(pack(P));print('transit',f.stem,n,'edges moved')
+# A ramp whose bridge lay flat on the highway it crosses: from I-76 westbound up
+# and over to Lansdowne Drive. Node x, z and height, the median of the survey's
+# points on the deck itself (class 1 there, which resurvey.py does not read).
+RAMP=[(-2528.92,-2169.42,8.76),(-2529.67,-2173,8.85),(-2530.44,-2176.85,8.98),(-2531.21,-2180.71,9.1),(-2531.98,-2184.56,9.21),(-2532.75,-2188.42,9.33),(-2533.52,-2192.27,9.44),(-2534.29,-2196.13,9.55),(-2535.06,-2199.98,9.66),(-2535.84,-2203.84,9.78),(-2536.61,-2207.69,9.9),(-2537.38,-2211.54,10.01),(-2538.15,-2215.4,10.13),(-2538.92,-2219.25,10.25),(-2539.69,-2223.11,10.38),(-2540.46,-2226.96,10.5),(-2541.23,-2230.82,10.61),(-2542,-2234.67,10.73),
+ (-2543.14,-2240.29,10.84),(-2544.27,-2245.92,10.98),(-2545.41,-2251.55,11.18),(-2546.55,-2257.18,11.4),(-2547.69,-2262.8,11.6),(-2548.82,-2268.43,11.79),(-2549.96,-2274.06,11.95),(-2551.1,-2279.69,12.13),(-2552.24,-2285.31,12.33),(-2553.37,-2290.94,12.53),(-2554.51,-2296.57,12.73),(-2555.65,-2302.2,12.92),(-2556.78,-2307.82,13.08),(-2557.92,-2313.45,13.25),(-2559.06,-2319.08,13.43),(-2560.2,-2324.71,13.61),(-2561.33,-2330.33,13.78),(-2562.33,-2334.17,13.95),(-2563.33,-2338,14.09),(-2564.67,-2341.67,14.23),(-2566,-2345.33,14.38),(-2567.5,-2348.67,14.53),(-2569,-2352,14.7),(-2570.83,-2355,14.83),(-2572.67,-2358,14.93),(-2574.67,-2360.67,15.03),(-2576.67,-2363.33,15.13),(-2578.83,-2365.67,15.24),(-2581,-2368,15.33),(-2583.5,-2370.17,15.42),(-2586,-2372.33,15.51),(-2590.67,-2375.67,15.62),(-2595.57,-2378.52,15.7),(-2600.48,-2381.38,15.76),(-2605.38,-2384.24,15.8),(-2610.29,-2387.1,15.83),(-2615.19,-2389.95,15.83),(-2620.1,-2392.81,15.79),
+ (-2625,-2395.67,15.72),(-2627.67,-2397.22,15.67),(-2630.33,-2398.78,15.62),(-2633,-2400.33,15.56),(-2635.84,-2402.16,15.49),(-2638.67,-2404,15.41),(-2641.17,-2405.84,15.34),(-2643.67,-2407.67,15.27),(-2645.5,-2409.67,15.22),(-2647.33,-2411.67,15.19),(-2649.5,-2414.34,15.16),(-2651.67,-2417,15.13),(-2653.67,-2419.66,15.12),(-2655.67,-2422.33,15.14),(-2657.36,-2425.19,15.19),(-2659.05,-2428.06,15.27),(-2660.73,-2430.92,15.37)]
+LAND={}
+def land(page,id):
+ if page not in LAND:LAND[page]=unpack(root/f'map/{page}.bin')
+ return LAND[page][id]['h']
+def ramp():
+ """Its heights, and the banks that carry it at either end."""
+ Y={(x,z):y for x,z,y in RAMP};pages={f:unpack(f) for f in (root/'map/transit').glob('-3_-*.bin') if f.stem in('-3_-3',)};ways=[]
+ for f,P in pages.items():
+  n=0
+  for t in P.values():
+   for w in t['way']:
+    own=0
+    for p in w[:2]:
+     y=Y.get((p[0],p[2]))
+     if y is not None:
+      own+=1
+      if w[5]=='motorway_link' and p[1]!=y:p[1]=y;n+=1
+    ways.append((w,own==2 and w[5]=='motorway_link'))
+  if n:f.write_bytes(pack(P));print('transit',f.stem,n,'heights set')
+ def off(w,x,z):
+  a,b=w[:2];u,v=b[0]-a[0],b[2]-a[2];k=((x-a[0])*u+(z-a[2])*v)/((u*u+v*v) or 1);c=min(1,max(0,k))
+  return math.hypot(a[0]+u*c-x,a[2]+v*c-z)-w[2]/2,abs(k-c)*math.hypot(u,v),a[1]+(b[1]-a[1])*c
+ mine=[w for w,o in ways if o and w[7]=='road'];rest=[w for w,o in ways if not o and abs(w[0][0]+2590)<90 and abs(w[0][2]+2300)<160];out=[]
+ for u in range(-2676//4,-2510//4):
+  for v in range(-2440//4,-2160//4):
+   x,z=u*4,v*4;best=min((off(w,x,z) for w in mine),default=(99,0,0))
+   if best[0]>9 or best[1]>1.2 or any(d<1.2 and past<1.5 for d,past,_ in (off(w,x,z) for w in rest)):continue
+   out.append((x,z,best[2]-.07-max(0,best[0]-1.6)*.5))
+ return out
 def main():
- medians()
+ medians();bank=ramp()
  for f in sorted((root/'map/under').glob('*_*.bin')):
   P=unpack(f);n=0
   for id,t in P.items():
@@ -132,6 +167,11 @@ def main():
    for x,z,y in GROUND:
     u,v=x/4-i,z/4-j
     if 0<=u<=32 and 0<=v<=32:d[int(u+33*v)]=round(y*100)
+   for x,z,y in bank:
+    u,v=x//4-i,z//4-j
+    if 0<=u<=32 and 0<=v<=32:
+     k=u+33*v;now=pairs(t.get('h',[])).get(k,land(f.stem,id)[k])
+     if y*100>now:d[k]=round(y*100)
    if d!=was:n+=1;t['lift']=[w for q in sorted(d) for w in(q,d[q])]
   if n:f.write_bytes(pack(P));print(f.stem,n,'records changed')
 if __name__=='__main__':main()
