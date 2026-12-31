@@ -242,6 +242,6 @@ float wv(vec2 p){return wh(p*.9+vec2(uT*.25,uT*.6))+.5*wh(p*2.3-vec2(uT*.4,-uT*.
   })
 
  }
- const floor=(x,z,y)=>typeof Wild!=='undefined'?Wild.floor(x,z,y):null;
+ const floor=(x,z,y,exact)=>typeof Wild!=='undefined'?Wild.floor(x,z,y,exact):null;
  return {init,idle:()=>!job&&!!kinds&&(typeof Wild==='undefined'||!Wild.busy()),claim,load,update,settle,floor,stats,parks,woods,pools,plant,rnd,solid,get mats(){return mats},get kinds(){return kinds},touch(){dirty=true},NEAR,MID,FAR}
 })();

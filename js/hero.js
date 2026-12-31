@@ -69,7 +69,7 @@ const Hero=(()=>{
   return glide(dx,dz)
  }
  function stride(dx,dz){
-  if((lift>0||stood&&perch>0)&&!inside())return glide(dx,dz)||glide(dx,0)||glide(0,dz);
+  if((lift>0||vy>0||stood&&perch>0)&&!inside())return glide(dx,dz)||glide(dx,0)||glide(0,dz);
   if(Rebuild.move(dx,dz))return true;
   if(!inside()&&edge(dx,dz))return true;
   // Slide along whatever stopped us, unless that is only the smaller part of the way.
@@ -103,7 +103,7 @@ const Hero=(()=>{
   if(stood&&Math.abs(lift-perch)<=STEP){
    const k=Math.max(3,Math.hypot(P.kx,P.kz))*dt;lift=lift<perch?Math.min(perch,lift+k):Math.max(perch,lift-k);
    if(!lift&&spot){Rebuild.settle(spot);spot=null}
-  }else if(stood=false,lift>perch||vy>0){vy=Math.max(-60,vy-Phys.g*dt);lift+=vy*dt;if(lift<=perch)land()}else lift=perch;
+  }else if(stood=false,lift>perch||vy>0){vy=Math.max(-60,vy-Phys.g*dt);lift+=vy*dt;if(lift<=perch&&vy<=0)land()}else lift=perch;
   const v=Math.hypot(P.kx,P.kz);
   if(v>.6&&(stood||lift<=perch+.01)){P.bob+=dt*v*2.1;const n=Math.floor(P.bob/Math.PI);if(n!==P.sn){P.sn=n;Snd.play('step')}}
   // Food will do the healing once it is back. Until then rest does.
