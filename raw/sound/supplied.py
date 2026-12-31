@@ -79,6 +79,12 @@ CUTS = {
         # Magazine out, magazine in, bolt.
         'reload-custom': [(22.9, 23.18, 0, 1), (24.42, 24.88, .4, 1), (25.58, 25.98, .97, 1)],
     },
+    'Hunting_Bow': {
+        'longbow-1': [(4.88, 5.35, 0, 1)], 'longbow-2': [(14.8, 15.27, 0, 1)],
+        'rack-longbow': [(1.86, 2.16, 0, 1.5), (3.4, 3.58, .3, 1)],
+        # Arrow on the string, string drawn.
+        'reload-longbow': [(3.78, 3.93, 0, 1), (4.0, 4.5, .14, 1)],
+    },
     'Pump': {
         # The pump is part of the shot.
         'shotgun-1': [(4.5, 5.95, 0, 1)], 'shotgun-2': [(7.65, 9.1, 0, 1)],
