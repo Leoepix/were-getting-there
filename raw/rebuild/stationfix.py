@@ -11,6 +11,7 @@ found by name, so their order may change.
    roads inside its outline, and the walkways to it cross over the tracks.
  - Chestnut Hill East: the trains end between the two platforms at the house.
  - 30th Street: the third platform, and the roof over all six tracks.
+ - Country Lane's bridge (10738, -15727), which the outlines have as a house.
  - Station houses at Olney, Cheltenham, Stenton and Chestnut Hill East.
 """
 import json,math,zlib
@@ -181,6 +182,8 @@ th['W']+=[['f',1.1,[R3[0],R3[3]]],['f',1.1,[R3[1],mid(R3[1])]],['f',1.1,[mid(R3[
 for p in th['P']:p.update(roof=[[9000,9001]],cover=1)
 th['shed']=dict(ring=[[-1682.6,-503.2],[-1494.4,-477.6],[-1501.8,-434.2],[-1689.3,-460.6]],y=r2(max(c[2] for p in th['P'] for c in p['c'])+7.2))
 out['set'].append(th);out['extra']=[]
+# The City's outlines count the bridge of Country Lane over the creek as a house, 10.4 m tall.
+out['omit'].append(17785)
 out['poles']=[[-1690,-1494,-506,-433]]
 # Outlines that railpack.py trimmed lost their inner yards.
 for x,z,fid in((2356,-1894,6703),):

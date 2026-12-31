@@ -377,7 +377,8 @@ const Rails=(()=>{
  /** Height the car stands on: ballast level, or as if there were ballast under a street rail. */
  // No answer until the street here and the decks beside it are drawn. Trains keep
  // the first one they get, and one read too early left cars metres under a bridge.
- const drawn=(x,z)=>!Survey.at(x,z)?Outer.height(x,z)!==null:[-16,16].every(a=>[-16,16].every(b=>!Survey.at(x+a,z+b)||Rebuild.tiles.has(key(x+a,z+b))));
+ const coming=(x,z)=>{const p=Math.floor(x/1024)+'_'+Math.floor(z/1024);return Geography.available.has(p)&&!Geography.resident.has(p)}; // the city's own page is not here yet
+ const drawn=(x,z)=>!Survey.at(x,z)?!coming(x,z)&&Outer.height(x,z)!==null:[-16,16].every(a=>[-16,16].every(b=>!Survey.at(x+a,z+b)||Rebuild.tiles.has(key(x+a,z+b))));
  const flush=(x,z,y)=>{const q=seek(x,z,y);if(!q||q.kind!==STREET)return y;return drawn(x,z)?deckAt(x,z,y)+.056-.17:undefined};
  function init(){root=new T.Group();root.name='Railway tunnels';W.scene.add(root);materials()}
  return {load,init,lid,seek,below,grade,kindAt,flush,build,clip,footprints,floor,stream,inside,holes,quadHole,EDGE,CEIL,get data(){return D},get root(){return root},get lit(){return lit},get beds(){return [bed,tubeBed]},open,tubes}
