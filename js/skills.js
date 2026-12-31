@@ -186,6 +186,8 @@ const Skills=(()=>{
  /* For testing and dev mode. */
  function set(k,n){if(by[k]?.on){s().lv[k]=clamp(Math.round(n),LOW,TOP);s().x[k]=0;changed()}}
  function gift(n){s().gift=Math.max(0,s().gift+n);changed()}
- return {S,T,by,RANK,STOP,TOP,PICKS,init,update,store,level,cost,part:k=>level(k)>=TOP?1:(s().x[k]||0)/cost(level(k)),retired:k=>s().r[k]||0,me,points,picks,spent,picked:k=>s().picks[k],perks,has,change,power,foe,lock,buy,refund,clear,pick,retire,fighting,fought(){hurtAt=now()},gain,hit,down,set,gift,
+ return {S,T,by,RANK,STOP,TOP,PICKS,init,update,store,level,cost,part:k=>level(k)>=TOP?1:(s().x[k]||0)/cost(level(k)),retired:k=>s().r[k]||0,me,points,picks,spent,picked:k=>s().picks[k],perks,has,change,power,foe,lock,buy,refund,clear,pick,retire,fighting,fought(){hurtAt=now()},gain,
+  /* Character XP for something other than a skill: a stamp, a quest. */
+  award(xp){if(!(xp>0))return;const was=me();Game.save.levels.xp+=Math.round(xp);changed();if(me()>was)up(was)},hit,down,set,gift,
   get slug(){return !!s().slug},set slug(v){s().slug=v?1:0;changed()},on(k,f){(calls[k]??=[]).push(f)}}
 })();

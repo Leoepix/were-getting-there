@@ -238,7 +238,7 @@ const Rebuild=(()=>{
   flyButton.setAttribute('aria-pressed',String(!!flight));
   runButton.setAttribute('aria-pressed',String(sprint));
   const look=mouse.locked()?'Mouse looks · Esc frees the cursor':mouse.refused>2?'Drag to look':'Click the city to look with the mouse';
-  hint.textContent=(flight?'WASD fly · E up · Q down · Shift boost · F land here':Operator.on?Operator.help:Hero.riding()?Operator.ride:driving()?Driver.help:'WASD walk · Shift sprint · Space jump · X dodge · V '+(Game.save.chase?'first':'third')+' person · M aerial view'+' · E drive a car · C call one'+Guns.hint())+' · '+look
+  hint.textContent=(flight?'WASD fly · E up · Q down · Shift boost · F land here':Operator.on?Operator.help:Hero.riding()?Operator.ride:driving()?Driver.help:'WASD walk · Shift sprint · Space jump · X dodge · V '+(Game.save.chase?'first':'third')+' person · M aerial view'+' · E drive a car · C call one · Tab inventory · L quests'+Guns.hint())+' · '+look
  }
  /* The mouse looks around by itself once the browser hands it over, which it
     only does on a click or key press. Esc gives the cursor back, and it then
@@ -492,6 +492,7 @@ const Rebuild=(()=>{
   if(foot)Hero.end();
   Guns.update(dt,foot&&!overview);
   if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview;Crowd.update(dt,view);Police.update(dt,live);Heavy.update(dt,live);Trouble.update(dt,live)}
+  Ride.update(dt);Quests.update(dt,foot&&!overview&&!loading);
   if(flight||overview||!foot)Hero.away(dt);else Hero.camera(dt);
   if(driving()&&!flight&&!overview)Driver.camera(cam,dt);
   if(Operator.on&&!flight&&!overview)Operator.camera(cam,dt);
@@ -515,7 +516,7 @@ const Rebuild=(()=>{
   }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
   W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Guns.init();Skills.init();await Hero.init();
+  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Guns.init();Skills.init();await Hero.init();Ride.init();
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();if(typeof Parks!=='undefined')await Parks.load();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
   panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small></small>';
@@ -552,7 +553,9 @@ const Rebuild=(()=>{
   });
   addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyF')Operator.lift()});addEventListener('blur',()=>keys.clear());
   const params=new URLSearchParams(location.search);
-  overview=params.has('aerial');await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington','rittenhousesq','valleygreen','forbidden','devilspool','69th','lansdowne','ardmore','brynmawr','villanova','wayne','kop','conshohocken','norristown','media','swarthmore','jenkintown','haddonfield','packer','tioga','southport','racestreet','pennslanding','chemical','parkingdeck','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
+  overview=params.has('aerial');
+  // Where the saved game left off, unless the address names a place.
+  if(['start','station','cam','view','aerial'].some(k=>params.has(k))||!await Ride.resume())await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington','rittenhousesq','valleygreen','forbidden','devilspool','69th','lansdowne','ardmore','brynmawr','villanova','wayne','kop','conshohocken','norristown','media','swarthmore','jenkintown','haddonfield','packer','tioga','southport','racestreet','pennslanding','chemical','parkingdeck','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
   // Stand on a station platform by name: ?station=Susquehanna-Dauphin&line=S (S subway, R Regional Rail, T trolley).
   const stop=params.get('station'),line=params.get('line')||'S';
   if(stop&&Stations.list.some(s=>s.n.startsWith(stop)&&s.P.length&&s.m===line)){
@@ -579,7 +582,7 @@ const Rebuild=(()=>{
    await Geography.near(x,z);
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
-  Report.init();SkillMap.init(section);GunPerks.init();mouse.init(canvas);Guns.start(canvas,mouse,controls);
+  Report.init();SkillMap.init(section);Quests.init();Bag.init(section);GunPerks.init();mouse.init(canvas);Guns.start(canvas,mouse,controls);
   $('menu').style.display='none';$('fade').style.display='none';frame(performance.now())
  }
  /** Hold the free camera at one point, looking at another. */
