@@ -431,9 +431,9 @@ const HighwayPhase=(()=>{
    }
    const clearance=Math.min(a[1]-Rebuild.surface(a[0],a[2]),b[1]-Rebuild.surface(b[0],b[2]));
    // A concrete divider on the left of every highway, on the ground too. A
-   // road with junctions gets one only where the other direction is right there,
-   // and so does any highway past the city line: most have a wide grass median.
-   const median=(mode==='motorway'&&!seg.past||(mode==='motorway'||mode==='trunk'&&clearance>1)&&opposed(seg,pt,-edge,nearby))&&!beside(seg,pt,-edge,nearby);
+   // road with junctions gets one only where the other direction is right there.
+   // Past the city line raw/rebuild/suburb/highways.py says where one stands.
+   const median=seg.past?seg.median:(mode==='motorway'||mode==='trunk'&&clearance>1&&opposed(seg,pt,-edge,nearby))&&!beside(seg,pt,-edge,nearby);
    if(median)for(const [f,F] of clearOf(seg,pt,-edge+.23,nearby)){
     const l=-edge-.04,r=-edge+.5,m=(l+r)/2,h=.075,H=.9;
     const side=(o,O,u,U)=>g.quad(pt(f,o,u),pt(f,O,U),pt(F,O,U),pt(F,o,u),'#b9b6aa');

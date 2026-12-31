@@ -9,12 +9,14 @@
  step     the height changes by over 8 cm where two pieces meet
  steep    over 9% (highways and ramps) or 13% (streets)
  bump     the grade changes by over 5 points within one joint
- low      a ribbon less than 4.8 m over a street that passes under it"""
+ low      a ribbon less than 4.8 m over a street that passes under it
+ rail     a ribbon less than 5.3 m over a track
+ bank     ground over .3 m above the rails (js/rails.js cuts most of it back)"""
 import sys
 from highways import *
 def main():
  plain='plain' in sys.argv;P=json.load(open(root/'map/suburb/index.json'));pool=mp.Pool(4);R=dict(pool.map(one,P['pages'],chunksize=16))
- land=Land(R);W=[]
+ land=Land(R);W=[];G=[]
  if plain:land.h=np.where(np.isnan(land.raw),land.h,land.raw)
  for (u,v),p in R.items():
   f=dest/f'{u}_{v}.bin';d=unpack(f) if f.exists() and not plain else {}
@@ -57,7 +59,9 @@ def main():
  hit['same']=[(area[i],*c[i]) for i in np.flatnonzero((dy<=.35)&(area>2)) if (a[i],b[i]) not in touch]
  for q in N.values():
   if len(q)!=2 or q[0][1]==q[1][1]:continue
-  (i,e),(j,f)=q;p,r=V[i,6+4*e:10+4*e],V[j,6+4*f:10+4*f];d=max(math.dist(p[:2],r[:2]),math.dist(p[2:],r[2:]))
+  (i,e),(j,f)=q
+  if (B[i]-A[i])@(B[j]-A[j])<0:continue        # the two halves of a divided road end here
+  p,r=V[i,6+4*e:10+4*e],V[j,6+4*f:10+4*f];d=max(math.dist(p[:2],r[:2]),math.dist(p[2:],r[2:]))
   if d>.5:hit['jump'].append((d,*p[:2]))
   v=abs((yb if e else ya)[i]-(yb if f else ya)[j])
   if v>.08:hit['step'].append((v,*p[:2]))
@@ -68,7 +72,15 @@ def main():
   for k,_,_,q in p['streets']:T.append(sh.LineString(q));C.append(k)
  T=np.array(T);inner=sh.buffer(quad,-1);i,t=sh.STRtree(T).query(inner,predicate='intersects');x=sh.intersection(T[t],inner[i]);m=sh.length(x)>2;i,x=i[m],x[m];c=np.column_stack([sh.get_x(sh.centroid(x)),sh.get_y(sh.centroid(x))]);d=lev(i)-land(c)
  hit['low']=[(d[k],*c[k]) for k in np.flatnonzero((d>.6)&(d<4.8))]
- for k in('buried','stacked','same','jump','step','steep','bump','low'):
+ # railways: a car is 4.6 m high and 3.2 wide
+ for m_,k_,p in tracks(unpack(root/'map/suburb/rails.bin')):
+  if k_==3:continue
+  G.append(np.hstack([p[:-1],p[1:]]))
+ K=np.vstack(G);i,t=sh.STRtree(sh.linestrings(K[:,[0,2,3,5]].reshape(-1,2,2))).query(sh.buffer(quad,1.4),predicate='intersects');c=[]
+ x=sh.intersection(sh.linestrings(K[t][:,[0,2,3,5]].reshape(-1,2,2)),sh.buffer(quad[i],1.4));c=np.column_stack([sh.get_x(sh.centroid(x)),sh.get_y(sh.centroid(x))]);f=along(np.arange(len(t)),c,K[t][:,[0,2]],K[t][:,[3,5]]);gap=lev(i)-(K[t][:,1]*(1-f)+K[t][:,4]*f)
+ hit['rail']=[(gap[q],*c[q]) for q in np.flatnonzero((gap>.4)&(gap<5.3))]
+ q=np.vstack([K[:,:3],(K[:,:3]+K[:,3:])/2]);d=land(q[:,[0,2]])-q[:,1];hit['bank']=[(d[k],q[k,0],q[k,2]) for k in np.flatnonzero((d>.3)&(d<6))]
+ for k in('rail','bank','buried','stacked','same','jump','step','steep','bump','low'):
   done=[]
   for d,x,z in sorted(hit[k],reverse=True):
    for g in done:
