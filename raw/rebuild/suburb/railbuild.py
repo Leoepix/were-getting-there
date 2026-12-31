@@ -17,6 +17,7 @@ GROUND,BRIDGE,STREET,SHELL,CUT=0,1,2,3,4;WIRE,FILL,OWN=1,2,4
 LOOK=dict(PRR=dict(style='victorian',roof='#54483f',post='#2f4d3d',fence='#3d5146'),RDG=dict(style='victorian',roof='#5b4a42',post='#6b2e2a',fence='#4b4038'),NEW=dict(style='modern',roof='#a7b0b4',post='#7c878c',fence='#6f7b80'),M=dict(style='plain',roof='#6b4a8a',post='#5b5f66',fence='#59666a'),D=dict(style='plain',roof='#5c4a44',post='#5b4a44',fence='#59666a'))
 # Extra seconds a train stands at a stop: small stations are quick; the trolleys wait at 69th Street, not on the single track at their far ends.
 WAIT=dict(D1=570,D2=370)
+ROOFED=False                                       # PATCO's tunnels have a roof; M1 has none worth the name
 HIGH={'Ardmore','Villanova','Radnor','Secane','Primos','Elwyn','Conshohocken','Norristown Transit Center','Fort Washington','Cornwells Heights'}
 PENN={'PAO','MED','WIL','TRE','CYN'}
 def land1(x,z):return float(ground([(x,z)])[0])
@@ -172,7 +173,8 @@ def main():
    if m=='T' and not(i in live and f=='b'):
     on,up=road.along(x,z,tt[i])
     if on or i in v['cross']:kind[i]=STREET;continue
-   if f=='t' and top>y+3.6:kind[i]=SHELL if m!='S' else CUT;continue
+   if f=='t' and top>y+3.6:kind[i]=SHELL if m!='S' or ROOFED else CUT;continue
+   if ROOFED and f=='' and bot>y+4.6:kind[i]=SHELL;continue           # a street bridge over the cut, solid in the survey
    if f in('b','c') and y>bot+.8:
     kind[i]=BRIDGE;own[i]=True;continue
    if i in v['cross'] and abs(top-y)<.5:kind[i]=STREET;continue
@@ -245,6 +247,7 @@ def main():
  data=dict(drop=sorted(drops()),tracks=tracks,piers=piers,poles=poles,stations=out,services=sv,ext=ext,to=real,turn=[r['line'] for r in runs if r['v'] is not None and not r['off']],dig=[[round(float(q),2) for q in d[:6]] for d in D['digs']],omit=sorted(omit),el=el.make())
  from graph import pack
  pack(dest/'rails.bin',data);print((dest/'rails.bin').stat().st_size//1024,'KB',{k:len(zlib.compress(json.dumps(v,separators=(',',':')).encode()))//1024 for k,v in data.items()});pickle.dump(dict(kind={m:v['kind'] for m,v in N.items()},mine={m:v['mine'] for m,v in N.items()}),open(RAIL/'kinds.pkl','wb'))
+ if not ROOFED:import patco;patco.add()                              # the file starts empty of PATCO
 def stretch(e,mine,n):
  """Runs of a path over our own track."""
  out=[];cur=[]

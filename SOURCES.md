@@ -252,3 +252,4 @@ Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/c
 - [Nissan Altima 2018](https://autozine.org/Archive/Nissan/new/Altima_2018.html)
 - [Polaris Slingshot 2023](https://www.slashgear.com/1284265/how-fast-is-the-2023-polaris-slingshot)
 - [Yamaha Raptor 700R](https://www.slashgear.com/1643054/yamaha-raptor-700r-top-speed/)
+- PATCO from Camden to Lindenwold (raw/rebuild/suburb/patco.py, lindenwold.py): track, platforms, streets, buildings and land use from Overture Maps 2026-12-16 (© OpenStreetMap contributors, ODbL, and the providers Overture lists); ground from USGS 3DEP 1/3 arc second. Station names and order as on [nycsubway.org](https://nycsubway.org/wiki/PATCO_High-Speed_Line). Station roofs, steps and colors are estimates, not checked against photos.
