@@ -129,7 +129,7 @@ void picture(const wchar_t *name, void (*then)()) {
 void test() {
   static constexpr const wchar_t *LOOK = LR"JS((() => {
     const w = window.__smoke ||= { errors: [], from: performance.now() };
-    if (!w.on) { w.on = 1; addEventListener('error', e => w.errors.push(String(e.message))); }
+    if (!w.on) { w.on = 1; addEventListener('error', e => w.errors.push(String(e.error?.stack || e.message).slice(0, 600))); }
     let gl = ''; try { gl = Game.R ? '' : ''; const c = document.createElement('canvas').getContext('webgl2'), x = c.getExtension('WEBGL_debug_renderer_info'); gl = w.gl ||= x ? c.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'webgl2'; } catch (e) { gl = 'none: ' + e.message; }
     const load = document.getElementById('load');
     return { ready: typeof Game === 'object' && !!load && load.style.display === 'none', mode: typeof Game === 'object' ? Game.mode : '', playing: typeof Game === 'object' && !!Game.space && Game.playing(),
