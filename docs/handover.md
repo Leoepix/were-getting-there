@@ -26,6 +26,7 @@ Coordinates are x (east), z (south) in meters. Camera links go after `http://127
 | N 5th St parking lot beside PATCO: level, with the cut's own wall as its edge. The bike lane is no longer painted across the plaza | `LOT` in `js/cuts.js`, `PLAZA` in `raw/rebuild/markings.py` |
 | B St bridge: even concrete banks under the deck | `BANKED` and `under` in `js/cuts.js` |
 | Cheltenham at Rowland, City Ave at I-76, the river under the Walt Whitman | `raw/rebuild/under.py`, `patch.py`, `suburb/river.py`, `Suburbs.meet` |
+| Ben Franklin Bridge from mid-river to Camden: out of the river, on piers, down to the ground at (3750, 350). I-76 across from Manayunk: on its viaduct, up to 15 m higher | `raw/rebuild/resurvey.py` (now reads `map/outer.bin` too), then `raw/rig/camden.cjs` and `raw/rebuild/suburb/camden.py` for `map/highway/2_-1`, `2_0`, `3_0` |
 | Heights that sagged up to 8 m: Girard at Belmont, I-676 at 5th St, I-95 ramp at Broad | `raw/rebuild/resurvey.py` |
 | Bridges the map lacked: Belmont and Girard over the Main Line, City Ave over the I-76 ramps | `MISSING` in `resurvey.py`, `missing.py` |
 | All seven train blockages, PATCO balconies, Wyndmoor, the tunnel mouths at North Philadelphia | `approachSlab` in `js/highway-phase.js`, `short` in `js/stations.js`, `brushed` in `js/block-types.js`, `WALLS` in `js/cuts.js` |
@@ -37,7 +38,7 @@ Coordinates are x (east), z (south) in meters. Camera links go after `http://127
 
 ## For the owner to decide
 
-- Ben Franklin Bridge from mid-river (x 2495) to New Jersey lies on the water, and I-76 across from Manayunk is 8 to 15 m too low. Both need the suburb side raised with the city's half. Suburban highways are on hold.
+- I-95 by the airport (-8536, 8440) is drawn at 0.7 m and should be about 11 m. Left for whoever does the airport.
 
 ## Still to fix
 
