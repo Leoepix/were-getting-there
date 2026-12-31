@@ -162,11 +162,16 @@ The numbers are the owner's phase order.
 5. **Street details.** Take the 18th & Walnut demo citywide: signals, lights, and a name sign for each road.
 6. **Vehicles, people and transit.**
    - Buses, **on hold until the roads are free of clipping** (spec below).
+   - The car models from `main` are in and stand in the parking garages; `?start=cars` shows them all (`docs/cars.md`). They don't drive yet.
    - Traffic and pedestrians.
    - Time skipping. "lets get a working 1 to 1 build with real times, but eventually we will need to speed everything up to like much faster intervals."
 7. **Bring back the original gameplay,** quests and interiors.
    - The map past the city line is in place now. 23 of the 71 original landmarks are out there, and "large parts of gameplay relied on these outer regions too." D1, D2 and M1 also need it.
 8. **Citywide inspection.** Includes an optimization update and a graphics update.
+
+**Later, not placed in the order yet:**
+
+- **Transit station overhaul.** Added by the owner on December 31, 2026. Go through every small station, compare it with reference photos of the real one, and match how it takes up space in the city: "some are in buildings, some are separate buildings, and some are just simple stairs downward." Not started, and the owner hasn't said when it should start.
 
 ### Bus spec, for when the hold ends
 
@@ -251,6 +256,7 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | Skills | `docs/skills.md` | `js/skills.js`, `js/gun-perks.js`, `js/skill-map.js` |
 | Parks | `docs/parks.md` | `js/parks.js`, `js/wild.js` |
 | Street details | `docs/street-details.md` | `js/street-details.js` |
+| Vehicles | `docs/cars.md` | `js/car-models.js` |
 | PHL airport | `docs/airport.md` | `js/airport.js`, `map/airport/` |
 
 Generated map data is in `map/`, and the Python scripts that make it are in `raw/rebuild/`. On the road side, `under.py` opens underpasses (writes `map/under/`) and `markings.py` makes the crosswalks and lane lines (writes `map/markings/`).

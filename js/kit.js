@@ -1,14 +1,23 @@
 /* kit.js — unpacks the Blender models (meshes.js) and turns them into people, trees, cars, houses and street furniture */
 'use strict';
-const KIT = { m: {}, tex: null };
+const KIT = { m: {}, mid: {}, tex: null }; /* mid: the plain cars, for the ones a little way off when FINE has put close-up models in m */
 /* the game drives every vehicle nose first towards -z. These came out of Blender (raw/blender/six6.py) facing +z, so they are turned round as they are unpacked */
 const NOSEFIX = /^(car_(wagon|minivan|muscle|micro|roadster|boxtruck|schoolbus|icecream|mail|trash)|ride_(scoot|cart))1?$/;
-/* reads the models out of one mesh file, or only those want(name) picks */
+/* Close-up cars with several times the shapes: js/meshescars.js (raw/blender/carshq.cjs). They take the place of the plain ones as they are unpacked; the far versions stay the same.
+   Phones and the lightest picture settings never fetch them. ?plain leaves them out, ?fine puts them in */
+const FINE = (() => {
+  try {
+    if (/[?&]plain\b/.test(location.search)) return false; if (/[?&]fine\b/.test(location.search)) return true; if (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 900) return false;
+    let g; try { g = JSON.parse(localStorage.getItem('wgt') || '{}').gfx; } catch (e) { } return !['low', 'phone', 'lite'].includes(g);
+  } catch (e) { return false; }
+})();
+/* reads the models out of one mesh file, or only those want(name) picks. A file loadKit has been through is in KIT.m already */
 async function unpackKit(D, want) {
-  const b = await unpack(D.bin, Uint8Array); for (const k in D.dir) { if (want && !want(k)) continue; let [o, nv, ni, s, uv, lm] = D.dir[k]; const take = (T, n) => { const a = new T(b.buffer.slice(o, o + n * T.BYTES_PER_ELEMENT)); o += n * T.BYTES_PER_ELEMENT; o += o % 2; return a; }, P = take(Int16Array, nv * 3), I = take(Uint16Array, ni), N = take(Int8Array, nv * 3), S = take(Uint8Array, nv), p = new Float32Array(nv * 3), n = new Float32Array(nv * 3); for (let i = 0; i < p.length; i++) { p[i] = P[i] / 32000 * s; n[i] = N[i] / 127; } const M = { p, n, i: I, s: S, nv }; if (uv) { const u = take(Uint16Array, nv * 2); M.uv = new Float32Array(u.length); for (let i = 0; i < u.length; i++) M.uv[i] = u[i] / 65535; } if (lm) { const l = take(Int8Array, nv * 3); M.l = new Float32Array(l.length); for (let i = 0; i < l.length; i++) M.l[i] = l[i] / 60; } if (NOSEFIX.test(k)) for (let i = 0; i < p.length; i += 3) { p[i] *= -1; p[i + 2] *= -1; n[i] *= -1; n[i + 2] *= -1; } KIT.m[k] = M; }
+  if (!D.bin) return; const b = await unpack(D.bin, Uint8Array); for (const k in D.dir) { if (want && !want(k)) continue; let [o, nv, ni, s, uv, lm] = D.dir[k]; const take = (T, n) => { const a = new T(b.buffer.slice(o, o + n * T.BYTES_PER_ELEMENT)); o += n * T.BYTES_PER_ELEMENT; o += o % 2; return a; }, P = take(Int16Array, nv * 3), I = take(Uint16Array, ni), N = take(Int8Array, nv * 3), S = take(Uint8Array, nv), p = new Float32Array(nv * 3), n = new Float32Array(nv * 3); for (let i = 0; i < p.length; i++) { p[i] = P[i] / 32000 * s; n[i] = N[i] / 127; } const M = { p, n, i: I, s: S, nv }; if (uv) { const u = take(Uint16Array, nv * 2); M.uv = new Float32Array(u.length); for (let i = 0; i < u.length; i++) M.uv[i] = u[i] / 65535; } if (lm) { const l = take(Int8Array, nv * 3); M.l = new Float32Array(l.length); for (let i = 0; i < l.length; i++) M.l[i] = l[i] / 60; } if (NOSEFIX.test(k)) for (let i = 0; i < p.length; i += 3) { p[i] *= -1; p[i + 2] *= -1; n[i] *= -1; n[i + 2] *= -1; } if (KIT.m[k] && /^car_/.test(k)) KIT.mid[k] = KIT.m[k]; KIT.m[k] = M; }
 }
 async function loadKit() {
-  for (const D of [MESHD, MESHD6, MESHD85]) { await unpackKit(D); D.bin = null; }
+  const sets = [MESHD, MESHD6, MESHD85]; if (FINE) { await new Promise(r => { const s = document.createElement('script'); s.src = 'js/meshescars.js'; s.onload = s.onerror = r; document.head.append(s); }); if (window.MESHDCARS) sets.push(window.MESHDCARS); }
+  for (const D of sets) { await unpackKit(D); D.bin = null; }
   await new Promise(r => { const im = new Image(); im.onload = im.onerror = () => { const t = KIT.tex = new T3.Texture(im); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = T3.LinearMipmapLinearFilter; t.needsUpdate = true; r(); }; im.src = MESHD.atlas; MESHD.atlas = null; });
   buildKit();
 }
@@ -63,6 +72,8 @@ function treeMat() {
 }
 /* ---------------- cars, houses, street furniture ---------------- */
 const CARK = ['sedan', 'suv', 'hatch', 'sedan', 'van', 'suv', 'pickup', 'hatch'], CGEO = {};
+/* A parked car is switched off: its lamps keep their colour but don't shine. The same shape with other glow values, made once for each. */
+const DARKG = new WeakMap(), darkCar = g => { let d = DARKG.get(g); if (!d) { d = new T3.BufferGeometry(); for (const k in g.attributes) if (k !== 'glow') d.setAttribute(k, g.attributes[k]); d.setAttribute('glow', new T3.BufferAttribute(new Float32Array(g.attributes.glow.count), 1)); d.setIndex(g.index); d.userData = { ...g.userData, shared: true, dark: 1 }; DARKG.set(g, d); } return d; };
 const carCol = s => [['#ffffff'], ['#141b22'], ['#b81a14', -2.2], ['#9aa0a6'], ['#f0ecdc'], ['#141416'], ['#fff2c8', -3.4], ['#c8ccd0'], ['#f0a020', -2], ['#c8202a'], ['#2f8f5a'], ['#f2f1ec'], ['#7a4e2e']][s], houseCol = v => s => [['#ffffff'], [['#4a4038', '#54484a', '#3d4248'][v % 3]], ['#6d8494', -1.55], ['#f1ece0'], [['#7a2a24', '#2f4a3a', '#24406a'][v % 3]], ['#8a5140'], [['#22302a', '#3a2a26', '#26324a'][v % 3]], ['#8a857a'], ['#b0aa9c']][s], propCol = s => [['#c8302a'], ['#23262a'], ['#8a6242'], ['#234f9a'], ['#d9ab22'], ['#4c7a3f'], ['#a49e92'], ['#f0ece2'], ['#d9702a'], ['#f07aa0'], ['#ffd27a', -2.4], ['#cfae62'], ['#17181b'], ['#9db4bd']][s];
 /* instance colour paints only the body, not the glass or tyres */
 function paintMat(o) { const m = makeVC(o), f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('#include <color_vertex>', '#if defined(USE_INSTANCING_COLOR)\nvColor=color;if(color.r>.99&&color.g>.99&&color.b>.99)vColor*=instanceColor.xyz;\n#else\nvColor=color;\n#endif'); }; return m; }
