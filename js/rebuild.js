@@ -504,7 +504,8 @@ const Rebuild=(()=>{
   for(const [label,o,yaw] of [['El · 15th St',20,1.41],['El · 46th St',-20,1.41],['El · 5th St',20,1.41],['El · 63rd St',-20,-1.96]]){
    const at=Metro.spot(Metro.stations.findIndex(s=>s.name.startsWith(label.slice(5))),null,o);starts.push([label,at[0],at[2],0,yaw,at[1]])
   }
-  for(const [label,name,mode] of [['Broad St Line · City Hall','15th St/City Hall','S'],['PATCO · 8th-Market','8th-Market','S'],['Regional Rail · Suburban','Suburban','R'],['Trolley · 13th St','13th St','T'],['Regional Rail · Chestnut Hill East','Chestnut Hill East','R']]){
+  for(const [label,name,mode] of [['Broad St Line · City Hall','15th St/City Hall','S'],['PATCO · 8th-Market','8th-Market','S'],['Regional Rail · Suburban','Suburban','R'],['Trolley · 13th St','13th St','T'],['Regional Rail · Chestnut Hill East','Chestnut Hill East','R'],['PATCO · Haddonfield','Haddonfield','S'],['PATCO · Lindenwold','Lindenwold','S']]){
+   if(!Stations.list.some(s=>s.n===name))continue;   // ?nosuburbs
    const q=Stations.spot(name,12,0,mode);starts.push([label,q.x,q.z,0,q.yaw,q.y])
   }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
