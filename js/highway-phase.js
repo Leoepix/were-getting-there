@@ -121,6 +121,18 @@ const HighwayPhase=(()=>{
   }
   return result
  }
+ // The same from the map alone, for a deck whose tile is not built yet.
+ function planned(x,z,y,reach){
+  const i=Math.floor(x/128),j=Math.floor(z/128);let result=null;
+  for(let u=i-1;u<=i+1;u++)for(let v=j-1;v<=j+1;v++)for(const w of tile(u,v)?.transit?.way||[]){
+   if(!w[3]||Math.abs(w[0][0]-x)>24||Math.abs(w[0][2]-z)>24)continue;
+   const [a,b,wide]=body(w),dx=b[0]-a[0],dz=b[2]-a[2],k=((x-a[0])*dx+(z-a[2])*dz)/(dx*dx+dz*dz||1);
+   if(k<0||k>1||Math.hypot(a[0]+dx*k-x,a[2]+dz*k-z)>wide/2)continue;
+   const h=lerp(a[1],b[1],k)+.075;
+   if(Math.abs(h-y)<reach){result=h;reach=Math.abs(h-y)}
+  }
+  return result
+ }
  function drop(t){
   for(const [id,p] of t.highwayContacts||[]){
    const set=spans.get(id);set.delete(p);if(!set.size)spans.delete(id)
@@ -220,6 +232,28 @@ const HighwayPhase=(()=>{
   }
   return false
  }
+ // The stretches of an edge that no road crosses at its own height. A barrier
+ // stands only there: where a street or ramp comes in at an angle it stops.
+ function clearOf(seg,pt,offset,nearby){
+  const P=pt(0,offset,0),Q=pt(1,offset,0),ux=Q[0]-P[0],uz=Q[2]-P[2],L=Math.hypot(ux,uz),across=[];
+  for(const other of nearby){
+   if(other===seg||!other[3])continue;
+   const [a,b,w]=body(other);
+   if(Math.abs((a[0]+b[0]-P[0]-Q[0])/2)>w+L+6||Math.abs((a[2]+b[2]-P[2]-Q[2])/2)>w+L+6)continue;
+   const dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz);
+   if(l<.03||Math.abs(dx*ux+dz*uz)>.96*l*L)continue;
+   across.push([a,b,w/2-.3,dx,dz,l*l])
+  }
+  if(!across.length)return [[0,1]];
+  const n=Math.max(2,Math.ceil(L/.4)),out=[];
+  for(let i=0;i<n;i++){
+   const f=(i+.5)/n,x=P[0]+ux*f,y=lerp(P[1],Q[1],f),z=P[2]+uz*f;
+   if(across.some(([a,b,r,dx,dz,l2])=>{const k=((x-a[0])*dx+(z-a[2])*dz)/l2;return k>=0&&k<=1&&Math.abs(lerp(a[1],b[1],k)-y)<.6&&Math.hypot(x-a[0]-k*dx,z-a[2]-k*dz)<r}))continue;
+   const last=out.at(-1);
+   if(last&&Math.abs(last[1]-i/n)<1e-6)last[1]=(i+1)/n;else out.push([i/n,(i+1)/n])
+  }
+  return out.filter(([l,r])=>(r-l)*L>.7||r-l>.99)
+ }
  // Is a road for the other direction right beside this edge?
  function opposed(seg,pt,offset,nearby){
   const [P,Q]=[pt(0,0,0),pt(1,0,0)],ux=Q[0]-P[0],uz=Q[2]-P[2],[x,y,z]=pt(.5,offset,0);
@@ -264,6 +298,46 @@ const HighwayPhase=(()=>{
  }
  // An embankment cannot stand on a railway: over open track such a piece is part of the bridge.
  const filled=seg=>(seg[7]==='fill'||seg[7]==='road')&&!(seg.spans??=(seg[8]||[]).some((e,i)=>[0,2,4].some(k=>Rails.below(e[k],seg[i][1],e[k+1],2.2,4.5))));
+ // A highway on the ground stands about 10 cm above it. Where the land beside it
+ // lies up to 1.2 m lower, its edge is a ledge that nothing can cross, and it
+ // runs on through a street wherever a ramp leaves. Such land comes up to the
+ // road, one square past its edge. Tracks, stairs and hand-made ground stay.
+ function level(t,D){
+  if(Rebuild.vine.mesh[tkey(t.i,t.j)]||typeof Interchange==='undefined')return;
+  const X=t.i*128,Z=t.j*128,ways=[],at=new Map();
+  for(let i=t.i-1;i<=t.i+1;i++)for(let j=t.j-1;j<=t.j+1;j++)for(const w of Interchange.ways(i,j,tile(i,j)?.transit?.way||[])){
+   const [a,b,wide]=body(w);if(Math.hypot(b[0]-a[0],b[2]-a[2])>.03)ways.push([a,b,wide/2,w])
+  }
+  for(const [a,b,half,w] of ways){
+   const ground=w[7]==='road'&&w[3]&&!w.cityId,r=half+4.1,dx=b[0]-a[0],dz=b[2]-a[2],L2=dx*dx+dz*dz;
+   const u0=Math.max(0,Math.ceil((Math.min(a[0],b[0])-r-X)/4)),u1=Math.min(32,Math.floor((Math.max(a[0],b[0])+r-X)/4));
+   const v0=Math.max(0,Math.ceil((Math.min(a[2],b[2])-r-Z)/4)),v1=Math.min(32,Math.floor((Math.max(a[2],b[2])+r-Z)/4));
+   for(let v=v0;v<=v1;v++)for(let u=u0;u<=u1;u++){
+    const x=X+u*4-a[0],z=Z+v*4-a[2],q0=(x*dx+z*dz)/L2,f=clamp(q0),d=Math.hypot(x-dx*f,z-dz*f)-half;
+    if(d>4||Math.abs(q0-f)*Math.sqrt(L2)>1.5)continue; // nor past its end
+    const k=v*33+u,y=lerp(a[1],b[1],f)-.06;let e=at.get(k);if(!e)at.set(k,e={sum:0,n:0,cap:1e9});
+    if(ground){const q=1/(.2+Math.max(0,d));e.sum+=y*q;e.n+=q}
+    // Never up through a road: the squares across an edge slope under it too,
+    // so a point just outside may be little higher, one 4 m away anything.
+    // Only the piece it lies beside: on a slope the next one is lower.
+    if(Math.abs(q0-f)*Math.sqrt(L2)<.3)e.cap=Math.min(e.cap,y+(d>0?.1*4.1/(4.1-d)-.1:0))
+   }
+  }
+  if(!at.size)return;
+  const stairs=Stations.list.flatMap(s=>(s.S||[]).filter(q=>q[0]==='s'&&Math.abs(q[1]-X-64)<130&&Math.abs(q[3]-Z-64)<130));
+  // Next to land that already comes up over a road, nothing is raised.
+  const over=k=>{const e=at.get(k);return e&&D.h0[k]>e.cap*100+6},high=new Set();
+  for(const k of at.keys())if(over(k))for(const i of [-34,-33,-32,-1,0,1,32,33,34])high.add(k+i);
+  for(const [k,e] of at){
+   if(high.has(k))continue;
+   const h=D.h[k],y=Math.round(Math.min(e.cap,e.sum/e.n)*100);
+   if(!e.n||!(y-h>4)||y-h>120)continue;
+   const x=X+k%33*4,z=Z+Math.floor(k/33)*4;
+   if(Cuts.fitted(x,z)||Metro.owns(x,z)||stairs.some(([,a,,b,c,,d,w])=>tooClose(x,z,[[a,b],[c,d]],w+6)))continue;
+   if(D.water?.some(p=>inside(x,z,p[0]))||D.rail.some(([p])=>tooClose(x,z,p,6))||(D.transit?.track||[]).some(([a,b])=>tooClose(x,z,[[a[0],a[2]],[b[0],b[2]]],6)))continue;
+   D.h[k]=y
+  }
+ }
  function build(t,D){
   const local=(i,j,source=tile(i,j)?.transit?.way||Outer.ways(i,j))=>typeof Interchange==='undefined'?source:Interchange.ways(i,j,source);
   const ways=local(t.i,t.j,D.transit?.way||[]);
@@ -291,7 +365,9 @@ const HighwayPhase=(()=>{
     return [lerp(lerp(E[0],E[2],u),lerp(F[0],F[2],u),f),lerp(a[1],b[1],f)+h,lerp(lerp(E[1],E[3],u),lerp(F[1],F[3],u),f)]
    }:(f,o,h)=>[a[0]+dx*f+lerp(A[0],B[0],f)*o,lerp(a[1],b[1],f)+h,a[2]+dz*f+lerp(A[1],B[1],f)*o];
    const strip=(u,v,h,col,l=0,r=1)=>g.quad(pt(l,u,h),pt(l,v,h),pt(r,v,h),pt(r,u,h),col);
-   const face=(o,h,H,col)=>g.quad(pt(0,o,h),pt(0,o,H),pt(1,o,H),pt(1,o,h),col);
+   const face=(o,h,H,col,l=0,r=1)=>g.quad(pt(l,o,h),pt(l,o,H),pt(r,o,H),pt(r,o,h),col);
+   // The end of a barrier that stops at a road.
+   const stop=(o,O,H,l,r,col)=>{if(l>0)g.quad(pt(l,o,.075),pt(l,O,.075),pt(l,O,H),pt(l,o,H),col);if(r<1)g.quad(pt(r,o,.075),pt(r,O,.075),pt(r,O,H),pt(r,o,H),col)};
    const deck=[pt(0,-edge,.075),pt(0,edge,.075),pt(1,edge,.075),pt(1,-edge,.075)];
    g.quad(...deck,asphalt);register(t,deck);
    // Three roads cannot share one bisector, nor can a sharp turn.
@@ -348,11 +424,11 @@ const HighwayPhase=(()=>{
    // A concrete divider on the left of every highway, on the ground too. A
    // road with junctions gets one only where the other direction is right there.
    const median=(mode==='motorway'||mode==='trunk'&&clearance>1&&opposed(seg,pt,-edge,nearby))&&!beside(seg,pt,-edge,nearby);
-   if(median){
+   if(median)for(const [f,F] of clearOf(seg,pt,-edge+.23,nearby)){
     const l=-edge-.04,r=-edge+.5,m=(l+r)/2,h=.075,H=.9;
-    const side=(o,O,u,U)=>g.quad(pt(0,o,u),pt(0,O,U),pt(1,O,U),pt(1,o,u),'#b9b6aa');
-    side(m-.09,l,H,h);side(r,m+.09,h,H);strip(m-.09,m+.09,H,'#cfcbbf');
-    const p=pt(0,m,0),q=pt(1,m,0),wall=addCol((p[0]+q[0])/2,(p[2]+q[2])/2,Math.hypot(q[0]-p[0],q[2]-p[2])/2,.2,Math.atan2(p[2]-q[2],q[0]-p[0]),'barrier');
+    const side=(o,O,u,U)=>g.quad(pt(f,o,u),pt(f,O,U),pt(F,O,U),pt(F,o,u),'#b9b6aa');
+    side(m-.09,l,H,h);side(r,m+.09,h,H);strip(m-.09,m+.09,H,'#cfcbbf',f,F);stop(m-.17,m+.17,H,f,F,'#b9b6aa');
+    const p=pt(f,m,0),q=pt(F,m,0),wall=addCol((p[0]+q[0])/2,(p[2]+q[2])/2,Math.hypot(q[0]-p[0],q[2]-p[2])/2,.2,Math.atan2(p[2]-q[2],q[0]-p[0]),'barrier');
     wall.y0=Math.min(a[1],b[1]);wall.y1=Math.max(a[1],b[1])+.9;t.colO.push(wall)
    }
    const kept=mode==='motorway'&&Cuts.guard(a[0],a[2]);
@@ -365,11 +441,13 @@ const HighwayPhase=(()=>{
     if(!fill)face(o,-.51,.075,'#969790');
     if(walks&&(side<0?walks.pl:walks.pr)<1||side<0&&median||!kept&&!walks?.rail&&(clearance<(fill?1.2:.5)||level(o+side*1.2))||(walks?false:edges?beside(seg,pt,o,nearby):crossesLane(seg,pt,o,nearby)))continue;
     const inward=o-side*.25;
-    face(o,.075,.91,'#aaa99f');face(inward,.075,.91,'#b6b4a8');
-    strip(o,inward,.91,'#cac7bb');
-    const p=pt(0,(o+inward)/2,0),q=pt(1,(o+inward)/2,0);
-    const wall=addCol((p[0]+q[0])/2,(p[2]+q[2])/2,Math.hypot(q[0]-p[0],q[2]-p[2])/2,.125,Math.atan2(p[2]-q[2],q[0]-p[0]),'barrier');
-    wall.y0=Math.min(a[1],b[1]);wall.y1=Math.max(a[1],b[1])+.91;t.colO.push(wall)
+    for(const [f,F] of clearOf(seg,pt,(o+inward)/2,nearby)){
+     face(o,.075,.91,'#aaa99f',f,F);face(inward,.075,.91,'#b6b4a8',f,F);
+     strip(o,inward,.91,'#cac7bb',f,F);stop(o,inward,.91,f,F,'#aaa99f');
+     const p=pt(f,(o+inward)/2,0),q=pt(F,(o+inward)/2,0);
+     const wall=addCol((p[0]+q[0])/2,(p[2]+q[2])/2,Math.hypot(q[0]-p[0],q[2]-p[2])/2,.125,Math.atan2(p[2]-q[2],q[0]-p[0]),'barrier');
+     wall.y0=Math.min(a[1],b[1]);wall.y1=Math.max(a[1],b[1])+.91;t.colO.push(wall)
+    }
    }
    if(fill||clearance<4)continue;
    for(const side of [-1,1]){
@@ -408,6 +486,14 @@ const HighwayPhase=(()=>{
   const L=Math.hypot(bx-ax,bz-az),dx=(bx-ax)/L,dz=(bz-az)/L,n=wl.length,R={ay,by,tilt};
   const pt=(f,o,h)=>[ax+dx*L*f-dz*o,RoadSurface.slabHeight(R,f,o)+h,az+dz*L*f+dx*o];
   const left=f=>-lerp(lo,lo2,f),right=f=>lerp(hi,hi2,f);
+  const across=(f,u)=>lerp(left(f)-sl,right(f)+sr,u);
+  // Where tracks cross at a skew they run on under the slab's near end. There
+  // the slab is part of the bridge, and its walls start behind the tracks.
+  const N=8,M=Math.max(4,Math.ceil(L/.4)),from=Array.from({length:N+1},(_,i)=>{
+   for(let m=M;m>=0;m--){const p=pt(m/M,across(m/M,i/N),0);if(Rails.below(p[0],p[1],p[2],2.3,2.5))return (m+1)/M}
+   return 0
+  });
+  const spans=from.some(f=>f>0),under=-.585;
   let deep=0;
   for(let j=0;j<n;j++){
    const f=j/n,k=(j+1)/n,A=left(f)-sl,B=right(f)+sr,C=left(k)-sl,E=right(k)+sr;
@@ -425,16 +511,19 @@ const HighwayPhase=(()=>{
     }
     // The wall beside it, down into the land.
     const top=sw>.3&&walk[j]==='1'?u=>lerp(.125,.02,u):()=>0,foot=(u,o)=>{const v=pt(u,o,0),y=Rebuild.surface(v[0],v[2]);deep=Math.max(deep,v[1]-y);v[1]=Math.min(v[1],y)-.35;return v};
-    g.quad(foot(f,P),pt(f,P,top(f)),pt(k,Q,top(k)),foot(k,Q),'#a5a299')
+    const start=from[q<0?0:N],c=clamp(start,f,k),m=(c-f)/(k-f),o=lerp(P,Q,m);
+    if(c<k)g.quad(foot(c,o),pt(c,o,top(c)),pt(k,Q,top(k)),foot(k,Q),'#a5a299');
+    if(c>f)g.quad(pt(f,P,under),pt(f,P,top(f)),pt(c,o,top(c)),pt(c,o,under),'#969790')
    }
   }
-  // The abutment under the deck's end, between those walls.
-  if(deep>.5)for(let i=0;i<4;i++){
-   const w=u=>lerp(left(0)-sl,right(0)+sr,u),foot=o=>{const v=pt(0,o,0);v[1]=Math.min(v[1],Rebuild.surface(v[0],v[2]))-.35;return v},o=w(i/4),q=w(i/4+.25);
-   g.quad(foot(o),foot(q),pt(0,q,-.03),pt(0,o,-.03),'#aeaba2')
+  // The abutment under the deck's end, or behind the tracks under the slab, between those walls.
+  if(deep>.5)for(let i=0;i<N;i++){
+   const at=j=>{const f=Math.min(from[j],1);return [f,across(f,j/N)]},foot=([f,o])=>{const v=pt(f,o,0);v[1]=Math.min(v[1],Rebuild.surface(v[0],v[2]))-.35;return v},o=at(i),q=at(i+1);
+   if(from[i]>1&&from[i+1]>1)continue;
+   g.quad(foot(o),foot(q),pt(...q,-.03),pt(...o,-.03),'#aeaba2')
   }
   // Seen from below only where the land falls away under it.
-  if(deep>1.2){const s=(f,o)=>pt(f,o,-.585);g.quad(s(0,left(0)-sl),s(0,right(0)+sr),s(1,right(1)+sr),s(1,left(1)-sl),'#797a76')}
+  if(deep>1.2||spans){const s=(f,o)=>pt(f,o,under);g.quad(s(0,left(0)-sl),s(0,right(0)+sr),s(1,right(1)+sr),s(1,left(1)-sl),'#797a76')}
  }
  // The inside of a covered highway: road, walls, ceiling and lamps.
  const CLEAR=5.4;
@@ -478,5 +567,5 @@ const HighwayPhase=(()=>{
   }
   return false
  }
- return {build,drop,floor,paint,near,tooClose,register}
+ return {build,level,drop,floor,planned,paint,near,tooClose,register}
 })();

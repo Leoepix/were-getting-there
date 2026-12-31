@@ -21,7 +21,7 @@ Cheltenham at Rowland, City Ave at I-76 and the Walt Whitman Bridge are done. Wh
 
 Still to bring over or look at, by size of the pit: (-2548, -6036), (-2396, -4656), (232, -7532), (-1808, -1292), (1244, -7464), (-1632, -6580), (-2804, 1000), (-2628, -6612), (-1900, -6428), (-2660, -2540).
 
-**A barrier across the road where a ramp leaves.** Walking City Ave stops at (-3801, -6371), (-3772, -6444) and (-4003, -6251): the ramp's edge runs on across the street's lanes.
+**City Ave stops, done in code.** (-3801, -6371) and (-4003, -6251) were ledges of 0.45 to 0.7 m, not barriers (`HighwayPhase.level`). At (-3772, -6444) the bridge itself was missing (`missing.py`).
 
 **Heights that were plain wrong.** `raw/rebuild/resurvey.py SCRATCH` lists roads that sag away from the height the survey saw at the same spot, and with `--write x,z,r` corrects them. Done: Girard at Belmont (Belmont now has its deck over the Main Line), I-676 from 5th to 7th, the I-95 ramp at Broad. Not done, because the half past the city line has to rise with them:
 - Ben Franklin Bridge, x 2495 to 2561: the road lies on the river, and so does the New Jersey half.

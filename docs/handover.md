@@ -74,7 +74,6 @@ Ground comes from `approach.py` (the `lift` heights in `map/under/`), the decks 
 
 ### 6. Trains
 
-- `?trains=fast` has one small overlap left: T5 with T5 at Woodland and 49th, up to 0.7 m.
 - `raw/rebuild/yard.cjs` fails as committed. It needs `js/rail-phase.js`, which `index.html` no longer loads.
 
 ## Checks still owed
