@@ -2,7 +2,7 @@
    metres in a local frame: u along a wall, y up, d out from the wall.
    One material draws every surface. `skin` = [kind, u, v] tells it which. */
 'use strict';
-const FINISH={plain:0,brick:1,stone:2,slate:3,glass:4,curtain:5,siding:6,rubble:7,panes:8,ribbon:9,glazed:10,sash:11,metal:12,grid:13};
+const FINISH={plain:0,brick:1,stone:2,slate:3,glass:4,curtain:5,siding:6,rubble:7,panes:8,ribbon:9,glazed:10,sash:11,metal:12,grid:13,seat:14,stand:15,lamp:16};
 const Mason=(()=>{
  const T=T3;
  const HEAD=`
@@ -11,8 +11,15 @@ float mh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fr
 float mbox(vec2 f,vec2 a,vec2 z,vec2 e){vec2 b=smoothstep(a-e,a+e,f)*(1.-smoothstep(z-e,z+e,f));return b.x*b.y;}
 float mline(float x,float w,float f){return 1.-smoothstep(w,w+f,min(x,1.-x));}`;
  const PAINT=`
-float kind=floor(vSkin.x+.5),mGlow=0.,mRough=.88,mSky=0.,mSeed=vSkin.y;vec2 q=vSkin.yz,fw=fwidth(q)+1e-5;
-if(kind<.5){diffuseColor.rgb*=.97+.06*mh(floor(q*1.7));}
+float kind=floor(vSkin.x+.5),mGlow=0.,mLamp=0.,mRough=.88,mSky=0.,mSeed=vSkin.y;vec2 q=vSkin.yz,fw=fwidth(q)+1e-5;
+if(kind>13.5){ /* js/stadiums.js: a row of chairs, a whole bank of them from afar, floodlights */
+ if(kind<14.5){float f=fract(q.x),n=1.-smoothstep(.15,.5,fw.x);diffuseColor.rgb*=1.-n*.72*mline(f,.05,fw.x);diffuseColor.rgb*=.9+.2*n*mh(floor(q)+3.);mRough=.55;}
+ else if(kind<15.5){
+  float n=1.-smoothstep(.25,.7,fw.y),r=fract(q.y),con=.64;vec3 c=diffuseColor.rgb*.8,k=vec3(.44,.43,.4);
+  vec3 row=mix(k,c,smoothstep(.3,.42,r));row*=1.-.45*(1.-smoothstep(.0,.16,r));
+  c=mix(mix(k,c,.66)*.92,row,n);diffuseColor.rgb=mix(c,vec3(.56,.55,.51),1.-smoothstep(.055,.055+fw.x,min(q.x,1.-q.x)*2.));
+ }else{vec2 f=fract(q)-.5;float n=1.-smoothstep(.2,.6,max(fw.x,fw.y));diffuseColor.rgb*=mix(.8,1.-.5*smoothstep(.36,.44,length(f)),n);mLamp=1.;}
+}else if(kind<.5){diffuseColor.rgb*=.97+.06*mh(floor(q*1.7));}
 else if(kind<1.5){
  vec2 s=vec2(.21,.072),g=q/s;float row=floor(g.y);g.x+=mod(row,2.)*.5;vec2 id=floor(g),f=fract(g),e=fw/s;
  float near=1.-smoothstep(.3,1.3,max(e.x,e.y));
@@ -99,7 +106,7 @@ else if(kind<1.5){
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mRough;')
     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 {vec3 V=normalize(vViewPosition);float fr=pow(1.-clamp(abs(dot(normal,V)),0.,1.),3.);
-totalEmissiveRadiance+=uSky*mSky*(.16+.75*fr)*(1.-.88*uNight)+mix(vec3(1.,.5,.2),vec3(1.,.68,.36),fract(mSeed*17.3))*mGlow*(.38+.3*fract(mSeed*29.7));}`);
+totalEmissiveRadiance+=vec3(1.,.97,.9)*mLamp*(.12+2.4*uNight)*diffuseColor.rgb+uSky*mSky*(.16+.75*fr)*(1.-.88*uNight)+mix(vec3(1.,.5,.2),vec3(1.,.68,.36),fract(mSeed*17.3))*mGlow*(.38+.3*fract(mSeed*29.7));}`);
   };
   return mat;
  }
