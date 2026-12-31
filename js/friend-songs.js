@@ -1,6 +1,6 @@
 /* friend-songs.js — songs at the moments they are about. RADIO_CATALOG says which song belongs where:
    friend: whose song it is (plays when their story ends, and when asked for afterwards)
-   moment: 'finale'      ride: a line's id      place: the start of a station's name
+   moment: 'finale' (the last one listed wins)      ride: a line's id      place: the start of a station's name
    Everything plays through one audio element and gives way to the car radio, headphones and fights. */
 'use strict';
 const FriendSongs = (() => {
@@ -48,7 +48,7 @@ const FriendSongs = (() => {
     if (now || UI.open || Game.save.exploreMusic === 'off') return;
     const L = Game.line, st = Game.st;
     if (Game.mode === 'train' && L) once(has('ride', L.id)[0], () => Game.mode === 'train' && Game.line === L);
-    else if (Game.mode === 'platform' && st) once(RADIO_CATALOG.find(t => t.place && st.n.startsWith(t.place)), () => ['platform', 'train'].includes(Game.mode));
+    else if (Game.mode === 'platform' && st) once(RADIO_CATALOG.find(t => t.place && st.name.startsWith(t.place)), () => ['platform', 'train'].includes(Game.mode));
   }
   function goal() {
     if (busy() || now.keep && !now.keep() || now.secs && audio.currentTime > now.secs) return 0;
@@ -61,7 +61,7 @@ const FriendSongs = (() => {
     if (!now) return;
     const to = goal(), rate = busy() ? .25 : to < level ? 1.6 : .7;
     level += (to - level) * Math.min(1, dt / rate);
-    if (audio.ended || !to && level < .01 && now.kind !== 'party') stop();
+    if (audio.ended || !to && level < .03 && now.kind !== 'party') stop();
   }
   /* called by CarRadio.mix, which turns the game's own soundtrack down while this is heard */
   function mix(speech) {
@@ -73,7 +73,7 @@ const FriendSongs = (() => {
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   const done = Pals.finish; Pals.finish = function (id, ...a) { done.call(this, id, ...a); finish(id); };
   const end = Game.finale; Game.finale = function () {
-    end.call(this); setTimeout(() => { if (Game.save.done && Game.mode === 'end') play(has('moment', 'finale')[0], { kind: 'finale', keep: () => Game.mode === 'end' }); }, 4000);
+    end.call(this); setTimeout(() => { if (Game.save.done && Game.mode === 'end') play(has('moment', 'finale').at(-1), { kind: 'finale', keep: () => Game.mode === 'end' }); }, 4000);
   };
   const step = Game.step; Game.step = function (dt) { step.call(this, dt); tick(dt); };
   return { choices, party, finish, stop, tick, mix, play, next, get playing() { return playing(); }, get current() { return now?.t || null; }, get kind() { return now?.kind || null; }, get level() { return level; } };
