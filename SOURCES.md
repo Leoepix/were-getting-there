@@ -169,8 +169,8 @@ City of Philadelphia layers on services.arcgis.com (org fLeGjb7u4uXqeF9q): Bike_
 
 ### Street furniture demo, 18th and Walnut
 
-- City of Philadelphia [Street Poles](https://opendataphilly.org/datasets/street-poles/) (streetlights and signal posts, 203,140 citywide), [Intersection Controls](https://catalog.data.gov/dataset/intersection-controls) and Bigbelly waste baskets, through the City feature service. City of Philadelphia License, the city keeps its rights in the database.
-- Bus shelters, bins, bike racks, hydrants and Indego stations: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), through Overture Maps release 2026-12-16.0. `map/street/` is derived from it and stays under the ODbL.
+- City of Philadelphia [Street Poles](https://opendataphilly.org/datasets/street-poles/) (streetlights, wood poles and signal posts, 203,140 citywide), Street Centerline (block numbers, street class), [Intersection Controls](https://catalog.data.gov/dataset/intersection-controls) and Bigbelly waste baskets, through the City feature service. City of Philadelphia License, the city keeps its rights in the database.
+- Bus shelters, bins, bike racks, hydrants and Indego stations: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), through Overture Maps release 2026-12-16.0. `map/street/-1_0.json` is derived from it and stays under the ODbL.
 - Signal colours, post heights, mounting heights and sign placement: Philadelphia Streets Department [traffic engineering standards](https://www.phila.gov/media/20220210142438/Streets-traffic-engineering-standards.pdf). Sidewalk light height: [CNU](https://cnu.org/node/1955). Hydrant colour: [Inquirer](https://inquirer.com/philly/news/think-you-cant-park-there-take-a-closer-look-at-that-fire-hydrant-20170824.html).
 - Bus routes at the stops: SEPTA GTFS already in raw/gtfs8.json.
 
