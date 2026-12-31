@@ -330,7 +330,11 @@ const Airport=(()=>{
   if(!s.y&&!curbside&&gap===null)apronBase(g,w,y,k0,e.i);
   for(let k=0;k<n;k++){const a=w*k/n,b=w*(k+1)/n,p=v[k],q=v[k+1],K=k0,open=gap!==null&&[a,b].some(u=>railBy(...g.at(u,0)));
    {const k0=open?Math.min(gap+7.3,p-1.2,q-1.2):K;if(gap!==null&&!open)g.face(a,b,s.g-1,k0,0,DARK,S.plain);
-   g.poly([[a,k0,0],[b,k0,0],[b,Math.max(k0,q-1),0],[a,Math.max(k0,p-1),0]],[0,0,1],0x7f9ba6,S.glazed,[[a/1.8,0],[b/1.8,0],[b/1.8,(q-1-k0)/2.6],[a/1.8,(p-1-k0)/2.6]]);
+   const strip=(l,h,m,n,col,kind)=>{const t=(v,f)=>Math.max(k0,Math.min(v,f));if(t(m,p-1)-k0<=t(l,p-1)-k0)return;g.poly([[a,t(l,p-1),0],[b,t(l,q-1),0],[b,t(m,q-1),0],[a,t(m,p-1),0]],[0,0,1],col,kind,kind===S.glazed?[[a/1.8,0],[b/1.8,0],[b/1.8,h],[a/1.8,h]]:undefined)};
+   if(s.n==='Customs hall'){                                   // insulated aluminum panels with strips of window; glass is the ticket hall's
+    const Y=[k0,y+5,y+7.6,y+11.2,y+13.8,99];Y.slice(1).forEach((m,i)=>strip(Y[i],1,m,0,i%2?0x7f9ba6:0xc4cacd,i%2?S.glazed:0));
+    if(!g.lod)for(const h of[y+3,y+9.4,y+15.5])if(h<Math.min(p,q)-1.2&&h>k0)g.face(a,b,h-.03,h+.03,.02,0x8f9699)
+   }else g.poly([[a,k0,0],[b,k0,0],[b,Math.max(k0,q-1),0],[a,Math.max(k0,p-1),0]],[0,0,1],0x7f9ba6,S.glazed,[[a/1.8,0],[b/1.8,0],[b/1.8,(q-1-k0)/2.6],[a/1.8,(p-1-k0)/2.6]]);
    g.poly([[a,Math.max(k0,p-1.1),.12],[b,Math.max(k0,q-1.1),.12],[b,q+.1,.12],[a,p+.1,.12]],[0,0,1],0xf2f4f3,0);
    if(!g.lod&&(gap===null||k%3===0||open))g.box(a-.16,a+.16,k0,p,0,.5,0xf4f5f3)}
   }
@@ -547,15 +551,15 @@ const Airport=(()=>{
   for(const j of D.jet)if(!j.dock)for(let k=1;k<j.length;k++){const f=along(j[k-1],j[k],(x,z)=>D.plane.every(P=>Math.abs(P[1]-x)>90||Math.abs(P[2]-z)>90||gap(P,x,z)>2.6));if(f<1){const a=j[k-1],b=j[k],l=Math.hypot(b[0]-a[0],b[2]-a[2]),g=Math.max(0,f-1/l);j.cut=true;j.length=k;if(g*l>1.5||k<2)j.push(a.map((v,i)=>v+(b[i]-v)*Math.max(g,.05)));break}}
  }
  /* ground vehicles stand on the right-hand side, away from the bridge, and only where there is room */
- const SIZE={tug:[-11.8,1.8,1],belt:[-3.9,4,1],cater:[-3.9,3.5,1.25],fuel:[-4.7,4.6,1.2]};
+ const SIZE={tug:[-11.8,1.8,1],belt:[-3.9,4,1],cater:[-3.9,3.5,1.25],stairs:[-6.6,2.6,1.15],fuel:[-4.7,4.6,1.2]};
  function service(){
   const all=[],pts=([k,x,z,a])=>{const [p,q,w]=SIZE[k],o=[],c=Math.cos(a),s=Math.sin(a);for(let i=0;i<=6;i++)for(const v of[-w,0,w]){const u=p+(q-p)*i/6;o.push([x+u*c-v*s,z+u*s+v*c])}return o};
   const hits=([k,x,z,a],[X,Z])=>{const [p,q,w]=SIZE[k],u=(X-x)*Math.cos(a)+(Z-z)*Math.sin(a),v=(Z-z)*Math.cos(a)-(X-x)*Math.sin(a);return u>p-.5&&u<q+.5&&Math.abs(v)<w+.5};
   for(const P of D.plane){
-   const [t,x,z,h,ref]=P,[L,sp,w,,sw,,at]=TYPE[t],r=hash2(x|0,z|0);P.cars=[];if(!ref)continue;
-   for(const [ok,k,u,d,a] of[[r<.8,'belt',L*.25,w/2+5,Math.PI/2],[r>.3,'fuel',at*L+(sw+1)*.72-6,sp*.36,Math.PI],[r>.5&&t!=='crj','cater',L*.7,w/2+4.4,Math.PI/2],[r<.65,'tug',L*.22,w/2+13,-.2]]){
-    if(!ok)continue;const v=[k,...beside(P,u,-d),h+a],Q=pts(v);
-    if(Q.every(q=>cls(...q)>1&&D.plane.every(o=>Math.abs(o[1]-q[0])>90||Math.abs(o[2]-q[1])>90||gap(o,...q)>.6)&&!D.b.some(s=>Math.abs(s.x-q[0])<300&&Math.abs(s.z-q[1])<300&&inside(s.r[0],...q)))&&!all.some(o=>Math.hypot(o[1]-v[1],o[2]-v[2])<28&&(Q.some(q=>hits(o,q))||pts(o).some(q=>hits(v,q))))&&D.jet.every(j=>j.every((e,i)=>!i||along(j[i-1],e,(X,Z)=>Q.every(q=>Math.hypot(q[0]-X,q[1]-Z)>2.6))===1))){all.push(v);P.cars.push(v)}
+   const [t,x,z,h,ref]=P,[L,sp,w,,sw,,at]=TYPE[t],r=hash2(x|0,z|0);P.cars=[];const steps=!P.bridge&&!/UPS|FedEx/.test(ref)&&(ref||r<.5);if(!ref&&!steps)continue;
+   for(const [ok,k,u,d,a] of[[r<.8,'belt',L*.25,w/2+5,Math.PI/2],[r>.3,'fuel',at*L+(sw+1)*.72-6,sp*.36,Math.PI],[r>.5&&t!=='crj','cater',L*.7,w/2+4.4,Math.PI/2],[r<.65,'tug',L*.22,w/2+13,-.2],[steps,'stairs',w*1.35+.45,-w/2-2.75,-Math.PI/2]]){
+    if(!ok||!ref&&k!=='stairs')continue;const v=[k,...beside(P,u,-d),h+a,TYPE[t][7]-w*.21],Q=pts(v);
+    if(Q.every(q=>cls(...q)>1&&D.plane.every(o=>o===P&&k==='stairs'||Math.abs(o[1]-q[0])>90||Math.abs(o[2]-q[1])>90||gap(o,...q)>.6)&&!D.b.some(s=>Math.abs(s.x-q[0])<300&&Math.abs(s.z-q[1])<300&&inside(s.r[0],...q)))&&!all.some(o=>Math.hypot(o[1]-v[1],o[2]-v[2])<28&&(Q.some(q=>hits(o,q))||pts(o).some(q=>hits(v,q))))&&D.jet.every(j=>j.every((e,i)=>!i||along(j[i-1],e,(X,Z)=>Q.every(q=>Math.hypot(q[0]-X,q[1]-Z)>2.6))===1))){all.push(v);P.cars.push(v)}
    }
   }
  }
@@ -577,9 +581,13 @@ const Airport=(()=>{
   for(const [a,b,t] of[[[-7170,8027.9],[-7148.6,8049.2],['DEPARTURES','ARRIVALS']],[[-7050.3,8111.9],[-7066.5,8094.7],['TERMINALS A B C','TERMINALS D E F']]]){put(a[0],a[1],'gantry',[a,b,t]);t.forEach(v=>wantSign(v,BLUE))}
  }
  const lvl=(x,z)=>Rebuild.surface(x,z);
- function vehicle(g,kind,x,z,a){
+ function vehicle(g,kind,x,z,a,sill=3){
   const c=Math.cos(a),s=Math.sin(a),y=lvl(x,z);g.frame(x,z,c,s,-s,c);const wh=(L,q=.38,o=.88)=>{for(const u of L)for(const d of[-1,1]){const P=Array.from({length:8},(_,k)=>[u+q*Math.cos((k+.5)*TAU/8),y+q*.93+q*Math.sin((k+.5)*TAU/8)]);g.poly(P.map(p=>[...p,d*o]),[0,0,d],0x17181a);P.forEach((p,k)=>{const n=P[(k+1)%8];g.poly([[...p,d*o],[...n,d*o],[...n,d*(o-.3)],[...p,d*(o-.3)]],[p[0]+n[0]-2*u,p[1]+n[1]-2*(y+q*.93),0],0x232427)})}};
   if(kind==='tug'){g.box(-1.7,1.7,y+.4,y+1.1,-.85,.85,0xe8e6df,0,'');g.box(-.4,.5,y+1.1,y+1.9,-.7,.7,0x2b343a,0,'');g.box(-.5,.6,y+1.9,y+2,-.8,.8,0xe8e6df,0,'');wh([-1.1,1.1]);for(let k=1;k<4;k++){const u=-1.7-k*3.3;g.box(u,u+2.6,y+.5,y+.7,-.8,.8,0x5b6065,0,'');g.box(u+.1,u+2.5,y+1.9,y+2,-.8,.8,0x3d5f86,0,'');for(const p of[u+.1,u+2.45])for(const d of[-.75,.7])g.box(p,p+.06,y+.7,y+1.9,d,d+.05,0x3d5f86,0,'');for(let q=0;q<4;q++)g.box(u+.2+q*.56,u+.68+q*.56,y+.7,y+1.05+hash2(q+k,x|0)*.7,-.6,.55,[0x26282c,0x2c4a78,0x7a2a2c,0x4b5a3a][q],0,'');wh([u+.5,u+2.1],.27,.78)}}
+  // boarding stairs on a small truck, for aircraft that no bridge reaches: steps up to the front door
+  if(kind==='stairs'){g.box(-6.3,1.2,y+.45,y+.75,-.95,.95,0x3a3d40,0,'');g.box(-6.5,-5,y+.75,y+1.95,-.95,.95,0xf0efe9,0,'');g.box(-6.53,-6.4,y+1.2,y+1.8,-.8,.8,0x26323a,0,'');wh([-5.4,.4]);
+   const n=Math.ceil((sill-.8)/.22),u0=-4.7,run=(1-u0)/n;for(let k=0;k<n;k++)g.box(u0+k*run,u0+(k+1)*run,y+.8+k*(sill-.8)/n,y+.8+(k+1)*(sill-.8)/n,-.75,.75,0xc9cdcf,0,'t');
+   g.box(1,2.6,y+sill-.12,y+sill,-.85,.85,0xc9cdcf,0,'');for(const d of[-.8,.8]){g.poly([[u0,y+.75,d],[1,y+sill-.1,d],[1,y+sill+1,d],[u0,y+1.85,d]],[0,0,d],0xe8eaea);g.poly([[u0,y+.75,d*.97],[1,y+sill-.1,d*.97],[1,y+sill+1,d*.97],[u0,y+1.85,d*.97]],[0,0,-d],0xe8eaea);g.box(1,2.6,y+sill,y+sill+1,d-.03,d+.03,0xe8eaea,0,'');g.bar([.6,y+.7,d],[1.6,y+sill-.1,d],.07,0x8c9194)}}
   if(kind==='belt'){g.box(-3.2,2.2,y+.45,y+.95,-.9,.9,0xdedbd2,0,'');wh([-2.4,1.4]);for(const d of[-.55,.55])g.bar([-3.8,y+.9,d],[3.9,y+2.6,d],.09,0x8a8f92);g.poly([[-3.8,y+1,-.5],[-3.8,y+1,.5],[3.9,y+2.7,.5],[3.9,y+2.7,-.5]],[0,1,0],0x222427)}
   if(kind==='fuel'){g.box(-4.6,4.4,y+.6,y+.9,-1.15,1.15,0x3a3d40,0,'');g.box(2.4,4.5,y+.9,y+2.7,-1.15,1.15,0xf0efe9,0,'');g.box(4.3,4.53,y+1.7,y+2.5,-1,1,0x26323a,0,'');tube(g,[[-4.75,0,0,y+1.9],[-4.7,.8,.7,y+1.9],[-4.4,1.15,1.05,y+1.9],[1.95,1.15,1.05,y+1.9],[2.2,.8,.7,y+1.9],[2.25,0,0,y+1.9]],12,()=>0xe9e8e2);wh([-3.4,-2.2,3.3],.5,1.17)}
   if(kind==='cater'){g.box(-3.6,1.2,y+2.6,y+5,-1.2,1.2,0xf3f2ed,S.siding,'');for(const e of[-1,1])g.bar([-3.2,y+1+(e>0?0:1.6),.6],[.9,y+1+(e>0?1.6:0),.6],.08,0x8c9194);g.box(-3.8,3,y+.6,y+.95,-1.1,1.1,0x3a3d40,0,'');g.box(1.5,3.3,y+.9,y+2.5,-1.1,1.1,0xf0efe9,0,'');g.box(3.2,3.33,y+1.6,y+2.3,-.95,.95,0x26323a,0,'');wh([-2.8,2.3],.48,1.12)}
@@ -657,7 +665,7 @@ const Airport=(()=>{
    if(kind==='plane'){
     const [t,x,z,h,ref]=v,[L,sp,w,,,ch,at,cy,tall]=TYPE[t],y=lvl(x+Math.cos(h)*L*.4,z+Math.sin(h)*L*.4),m=new T.Mesh(planeMesh(t,looks(ref,t,x),1),Mason.material());m.position.set(x,y,z);m.rotation.y=-h;m.castShadow=m.receiveShadow=true;m.name='Aircraft';m.userData.look=[t,looks(ref,t,x)];m.userData.lod=1;grp.add(m);planes.push(m);
     const p=(u,d=0)=>[x+u*Math.cos(h)-d*Math.sin(h),z+u*Math.sin(h)+d*Math.cos(h)];solid(...p(L/2),L/2,w/2,-h,y+cy-w/2,y+cy+w/2);for(const d of[-1,1])solid(...p(L*at+2,d*sp*.17),2.2,1.2,-h,y,y+cy);
-    for(const [k,X,Z,a] of v.cars){vehicle(g,k,X,Z,a);const [p,q,b]=SIZE[k],m=(p+q)/2,Y=lvl(X,Z);solid(X+m*Math.cos(a),Z+m*Math.sin(a),(q-p)/2,b,-a,Y,Y+2.4)}
+    for(const [k,X,Z,a,sill] of v.cars){vehicle(g,k,X,Z,a,sill);const [p,q,b]=SIZE[k],m=(p+q)/2,Y=lvl(X,Z);solid(X+m*Math.cos(a),Z+m*Math.sin(a),(q-p)/2,b,-a,Y,Y+2.4)}
    }
    if(kind==='hold'){                        // signs beside the holding line, on the grass, read from the taxiway
     const p=v,R=p.ref.replace(/0(\d)/g,'$1').replace('/','-');

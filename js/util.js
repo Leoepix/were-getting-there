@@ -93,7 +93,12 @@ class GB {
   quad(a, b, c, d, col, glow = 0) {
     if (this.base) [a, b, c, d] = [a, b, c, d].map(p => V3(p[0], p[1], p[2]).applyMatrix4(this.base).toArray());
     const k = this.p.length / 3; col = C(col); const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
-    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; let l = Math.hypot(nx, ny, nz);
+    // Where two corners meet, the first one says nothing about the direction (the
+    // piece would light as black). The diagonals still do.
+    const px = c[0] - a[0], py = c[1] - a[1], pz = c[2] - a[2], qx = d[0] - b[0], qy = d[1] - b[1], qz = d[2] - b[2], X = py * qz - pz * qy, Y = pz * qx - px * qz, Z = px * qy - py * qx, L = Math.hypot(X, Y, Z);
+    if (l < L * .05) { nx = X; ny = Y; nz = Z; l = L; }
+    l = l || 1; nx /= l; ny /= l; nz /= l;
     if (ny < -.5) { nx = -nx; ny = -ny; nz = -nz; this.i.push(k, k + 2, k + 1, k, k + 3, k + 2); } else this.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
     for (const q of [a, b, c, d]) { this.p.push(q[0], q[1], q[2]); this.n.push(nx, ny, nz); this.c.push(col.r, col.g, col.b); this.g.push(glow); } return this;
   }
