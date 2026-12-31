@@ -66,6 +66,13 @@ CUTS = {
         # Magazine out, magazine in, slide. The flare gun keeps reload-pistol.
         'reload-nine': [(21.54, 21.9, 0, 1), (22.49, 22.62, .4, 1), (22.9, 23.39, .56, 1)],
     },
+    'Double_Barrel': {
+        'twin-1': [(4.74, 6.5, 0, 1)], 'twin-2': [(8.36, 10.12, 0, 1)],
+        # The flare gun keeps rack-twin.
+        'rack-double': [(1.94, 2.23, 0, 2), (19.13, 19.3, .3, 1)],
+        # Open, two shells out and in, shut.
+        'reload-twin': [(14.86, 15.08, 0, 1), (15.74, 16.04, .28, 1), (16.6, 16.76, .64, 1), (17.33, 17.48, .88, 1), (17.86, 18.14, 1.12, 1), (18.77, 18.95, 1.52, 1), (19.13, 19.32, 1.88, 1)],
+    },
     'Pump': {
         # The pump is part of the shot.
         'shotgun-1': [(4.5, 5.95, 0, 1)], 'shotgun-2': [(7.65, 9.1, 0, 1)],

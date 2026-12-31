@@ -1,6 +1,6 @@
 """Cuts the gun recordings in audio/sfx/gun-*.wav from the CC0 originals listed
 in SOURCES.md ("Gun sounds from recordings"). The revolver, Thompson, MP5,
-LR-300, SAR, 9 mm pistol, Eoka, crossbow, pump shotgun and Barrett come from supplied.py instead.
+LR-300, SAR, 9 mm pistol, Eoka, crossbow, both shotguns and Barrett come from supplied.py instead.
   python3 raw/sound/guns.py FOLDER_WITH_ORIGINALS     needs ffmpeg and numpy
 Each output is a list of parts: (file, take, seconds, pitch). A take is the nth
 separate bang in that file. Levels are evened out, so guns differ by character
@@ -11,7 +11,6 @@ R = 44100
 SRC, OUT = pathlib.Path(sys.argv[1]), pathlib.Path(__file__).parents[2] / 'audio/sfx'
 SHOTS = {
     'flare': [('ignition.flac', 0, 1.15, 1)],
-    'twin': [('charles-daly-12ga-near-shot1.flac', 0, 1.3, .92), ('mossberg-near-shot1.flac', 0, 1.3, .92)],
     'smg': [('carl-gustav-m45-near-shot%d.flac' % i, 0, .7, 1) for i in (1, 2)],
     'custom': [('ppsh-near-shot%d.flac' % i, 0, .7, 1) for i in (1, 2)],
     'nailer': [('marvel.wav', i, .3, 1.1) for i in (0, 2)],
@@ -23,7 +22,7 @@ SHOTS = {
 LOADS = {
     'reload-pistol': ('reload.wav', 0, 1.6), 'reload-rifle': ('assaultriflereload1_0.wav', 0, 1.55),
     'reload-smg': ('gunreload1.wav', 0, 1.55),
-    'reload-twin': ('db-reload.wav', 0, 1.6),
+   
     'reload-longbow': ('English_Longbow_Nock_Arrow.wav', 0, .65),
     # Heard each time the gun is taken out.
     'rack-rifle': ('assaultriflereload1_0.wav', .97, 1.55),
