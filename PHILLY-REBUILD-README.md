@@ -3,7 +3,7 @@
 This file is for a Claude (or any coding agent) picking up this project with no earlier context. It covers the goal, how the owner wants things done, what exists, what is broken, what comes next, and where everything lives.
 
 - **Repository:** https://github.com/Leoepix/were-getting-there (public)
-- **State described here:** December 31, 2026, about 2 PM Eastern. Fetch the branch and read the newest commits before trusting any status below.
+- **State described here:** December 31, 2026, about 3:30 PM Eastern. Fetch the branch and read the newest commits before trusting any status below.
 - **Everything left to do, including the main game's content:** [PHILLY-TODO.md](PHILLY-TODO.md)
 - **Road and rail fixes, with coordinates:** [docs/handover.md](docs/handover.md)
 - **Quotes** are the owner's own words.
@@ -34,7 +34,7 @@ The rebuild makes the city again at true 1:1, where one unit is one real meter. 
 
 > "we're making the 1;1 build remember from the ground up, where we'll paste the game on top"
 
-What you play today is a map you can walk, fly over and ride trains in, with the original game's player and movement (docs/player.md). It saves by itself, with cash, an inventory and markers for the original's places and friends (docs/ride.md). Driving, pedestrians and car traffic (docs/traffic.md) have been rebuilt for this map. The minigames and the friends' quests are not in yet.
+What you play today is a map you can walk, fly over and ride trains in, with the original game's player and movement (docs/player.md). It saves by itself, with cash, an inventory and markers for the original's places and friends (docs/ride.md). Driving, pedestrians and car traffic (docs/traffic.md) have been rebuilt for this map. The stamp minigames, friends' quests, bosses, jobs, races and random events are in too. PHILLY-TODO.md says what is still missing.
 
 ## How the owner wants it done
 
