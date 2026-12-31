@@ -242,6 +242,7 @@ const StreetLights={
       this.lamps=new T3.InstancedMesh(new T3.SphereGeometry(.18,14,10).scale(1,1,.5),new T3.MeshBasicMaterial(),200);
       this.lamps.frustumCulled=this.poles.frustumCulled=false;
       W.city.add(this.poles,this.lamps);
+      this.poles.visible=this.lamps.visible=!Live.on; // the 1:1 city has its own signals, which show these lights (street-details.js)
     }
     const m=new T3.Matrix4(),color=new T3.Color();
     let n=0;

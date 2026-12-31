@@ -7,6 +7,7 @@ const DUMPS = {
   allegheny: { n: 'The end of Allegheny Avenue', hood: 'Port Richmond', x: 1652, z: -917, re: /Allegheny/, k: 9, pay: 300, d: 'Where the avenue runs out. Truckers cut through, so keep an eye open.' },
   hog: { n: 'Hog Island Road', hood: 'Behind the airport', x: -2770, z: 2895, re: /Hog Island/, k: 12, pay: 420, d: 'A mile of nothing, with planes over it. Far, but nobody’s ever there.' }
 };
+Object.values(DUMPS).forEach(CityScale.spot);
 const tireGeo = g => g.add('torus', 0, 0, 0, .37, .37, 1.15, '#1b1c1f', { rx: Math.PI / 2 });
 const TireRun = {
   yard: null, run: null,

@@ -173,8 +173,13 @@ const StreetDetails=(()=>{
  async function load(name){pages.set(name,[]);const r=await fetch('map/street/'+name+'.json');if(!r.ok)throw Error('Missing street page '+name);pages.set(name,(await r.json()).items);last=null}
 
  /* a signal keeps real time, so every junction with the same offset agrees. 60 s: green, amber, all red for each street */
- function light(o,t){const c=((t+(o.o||0))%60+60)%60,u=(c+(o.g?30:0))%60;return u<25?'green':u<28.5?'amber':'red'}
- function walk(o,t){const c=((t+(o.o||0))%60+60)%60,u=(c+(o.g?30:0))%60;return u<12?1:u<23?(u*2|0)%2?2:0:0}
+ /* With the traffic about (js/live.js) a head shows the light its drivers obey. o.at is where it stands and the way it faces. */
+ function told(o){
+  if(!Live.on||!o.at)return -1;const [x,z,ry]=o.at,J=o.J===undefined?o.J=StreetLights.at(x,z,24):o.J;
+  return J?StreetLights.state(ry+Math.PI,undefined,J):-1
+ }
+ function light(o,t){const k=told(o);if(k>=0)return ['green','amber','red'][k];const c=((t+(o.o||0))%60+60)%60,u=(c+(o.g?30:0))%60;return u<25?'green':u<28.5?'amber':'red'}
+ function walk(o,t){const k=told(o);if(k>=0)return k?0:1;const c=((t+(o.o||0))%60+60)%60,u=(c+(o.g?30:0))%60;return u<12?1:u<23?(u*2|0)%2?2:0:0}
  const _o=new T.Object3D(),mat4=(x,y,z,ry,sx=1,sy=1,sz=1,rx=0)=>{_o.position.set(x,y,z);_o.rotation.set(rx,ry,0,'YXZ');_o.scale.set(sx,sy,sz);_o.updateMatrix();return _o.matrix};
  /* Settle one tile's things, nearest first, once the tile itself is built: its ground is only final then. */
  function settle(cam){
@@ -199,8 +204,8 @@ const StreetDetails=(()=>{
    all++;const [k,x,z,ry,o={}]=it,d=Math.hypot(x-cam.x,z-cam.z),far=FAR[k]||150;if(d>far)return;
    if(k==='sign'){if(Math.sin(ry)*(cam.x-x)+Math.cos(ry)*(cam.z-z)>-6)S.push([x,y,z,ry,o,d]);return}
    (lists[d>LOD&&PLAIN[k]?k+'~':k]??=[]).push([x,y,z,ry,o]);
-   if(k==='head'||k==='headplate'){for(const [i,c] of ['green','amber','red'].entries())L.push([x+Math.sin(ry)*(d>LOD?.21:.142),y-.36+i*.36,z+Math.cos(ry)*(d>LOD?.21:.142),ry]),signals.push([o,c])}
-   if(k==='ped')S.push([x+Math.sin(ry)*.112,y,z+Math.cos(ry)*.112,ry,{t:'hand',w:.35,h:.37,lit:1.6,ped:o},d]);
+   if(k==='head'||k==='headplate'){for(const [i,c] of ['green','amber','red'].entries())L.push([x+Math.sin(ry)*(d>LOD?.21:.142),y-.36+i*.36,z+Math.cos(ry)*(d>LOD?.21:.142),ry]),(o.at=[x,z,ry],signals.push([o,c]))}
+   if(k==='ped')o.at=[x,z,ry],S.push([x+Math.sin(ry)*.112,y,z+Math.cos(ry)*.112,ry,{t:'hand',w:.35,h:.37,lit:1.6,ped:o},d]);
    if(k==='shelter')(lists.glass??=[]).push([x,y,z,ry,o]);
    const w=GLOW[k];if(w&&d<200)G.push([x+Math.sin(ry)*w[0],y,z+Math.cos(ry)*w[0],w[1],d]);
    const s=SOLID[k];if(s&&d<60){keep.add(it);if(!solids.has(it)){const c=addCol(x,z,s[0],s[1],ry,'prop');c.y0=y-.3;c.y1=y+s[2];solids.set(it,[c])}}

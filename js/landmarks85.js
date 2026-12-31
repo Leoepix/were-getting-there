@@ -45,7 +45,7 @@ const INN = {
   },
   /* ================= 30th Street Station ================= */
   station: {
-    n: '30th Street Station', hood: 'Schuylkill Yards', hi: 'Ninety-five feet of ceiling and no hurry at all.', aim: 'the information desk is missing <b>three suitcases</b>.', at: () => L2W({ x: -473, z: -106, ry: -.166 }, 20.4, 0), ry: -.166 + PIE / 2, sky: 1.7, hue: '#fff0d4',
+    n: '30th Street Station', hood: 'Schuylkill Yards', hi: 'Ninety-five feet of ceiling and no hurry at all.', aim: 'the information desk is missing <b>three suitcases</b>.', at: () => L2W(CityScale.spot({ x: -473, z: -106, ry: -.166 }), 20.4, 0), ry: -.166 + PIE / 2, sky: 1.7, hue: '#fff0d4',
     build(B) {
       const g = B.g, tr = '#d9c8a2', H = 15; B.shell(-12, 12, -44, H, tr, { dado: '#c0ab80', trim: '#8a6a3a', dh: 4, door: 4 }); B.floor(-12, -44, 12, 0, 0, '#cdb98f', ['#b09a70', 2]);
       B.ceil(-12, -44, 12, 0, H, '#8d2f28'); for (let i = 0; i < 6; i++) for (let j = 0; j < 11; j++) { g.box(-10 + i * 4, H - .1, -2 - j * 4, 3.2, .2, 3.2, (i + j) % 2 ? '#c9a227' : '#b8433a'); g.box(-10 + i * 4, H - .22, -2 - j * 4, 1.4, .1, 1.4, '#e8dcc0'); }
@@ -116,7 +116,7 @@ const INN = {
   },
   /* ================= The Franklin Institute ================= */
   frank: {
-    n: 'The Franklin Institute', hood: 'Logan Square', hi: 'Please touch some of it.', aim: 'walk through the <b>Giant Heart</b>, the way the blood goes.', at: () => L2W({ x: -249, z: -179, ry: 6.13 }, 0, 16), ry: 6.13, sky: 1.55, hue: '#fff4e6',
+    n: 'The Franklin Institute', hood: 'Logan Square', hi: 'Please touch some of it.', aim: 'walk through the <b>Giant Heart</b>, the way the blood goes.', at: () => L2W(CityScale.spot({ x: -249, z: -179, ry: 6.13 }), 0, 16), ry: 6.13, sky: 1.55, hue: '#fff4e6',
     /* round the outside of the heart: a pulse you can take, how far your blood goes, and hearts by size */
     hall(B, X) {
       const g = B.g, I = B.I, chart = (t, f) => (c, w, h) => { c.fillStyle = '#10131a'; c.fillRect(0, 0, w, h); c.fillStyle = '#f4efe2'; c.font = `700 ${h * .13 | 0}px ${FONT}`; c.textAlign = 'center'; c.fillText(t, w / 2, h * .17); f(c, w, h); };

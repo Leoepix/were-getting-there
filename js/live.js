@@ -55,13 +55,26 @@
       const at = placed || !saved?.pos ? here : saved.pos; if (!placed && !saved) { const t = HUBS[0].P, q = L2W(t, 3, 10.5); at[0] = q.x; at[1] = q.z; at[2] = t.ry - .2; }
       Game.line = LN.L; Game.toStreet(...at); while (this.hold) await new Promise(r => setTimeout(r, 30)); Game.resume(); UI.weapons(); UI.hud();
     },
-    /* street lines follow the city's ground */
-    lines() { for (const id in LN) { const l = LN[id]; if (!l.street) continue; const old = l.y.bind(l); l.y = s => Live.on ? Live.level(l, clamp(s, 0, l.len), Math.ceil(l.len / 2), u => l.pos(u, 0, _live), old) : old(s); } },
+    /* street lines follow the city's ground; railways keep the original's height above or below it, which the scaling had stretched */
+    lines() {
+      for (const id in LN) {
+        const l = LN[id], old = l.y.bind(l);
+        l.y = l.street ? s => Live.on ? Live.level(l, clamp(s, 0, l.len), Math.ceil(l.len / 2), u => l.pos(u, 0, _live), old) : old(s) : s => Live.on ? Live.track(l, s, old) : old(s);
+      }
+    },
+    track(l, s, old) {
+      const D = 24, a = l.liveY || (l.liveY = new Map()), raw = j => {
+        if (a.has(j)) return a.get(j); const u = clamp(j * D, 0, l.len), p = l.pos(u, 0, _live), known = !!Survey.at(p.x, p.z), base = bakedTerr(p.x, p.z), v = (known ? Rebuild.surface(p.x, p.z) : base) + (old(u) - base) / CityScale.factor; if (known) a.set(j, v); return v;
+      }, soft = j => (raw(j - 1) + 2 * raw(j) + raw(j + 1)) / 4, at = u => { const i = Math.floor(u / D), f = u / D - i, k = f * f * (3 - 2 * f); return soft(i) * (1 - k) + soft(i + 1) * k; };
+      // level along the platforms
+      const st = l.liveS || (l.liveS = l.st.map(q => q.s)); let near = null, d = 160; for (const q of st) if (Math.abs(q - s) < d) { d = Math.abs(q - s); near = q; }
+      if (near === null) return at(s); const k = clamp((d - 90) / 70), e = k * k * (3 - 2 * k); return e < 1 ? at(near) * (1 - e) + (e ? at(s) * e : 0) : at(s);
+    },
     /* a jump to somewhere else: the city loads there first */
-    async arrive(x, z) {
+    async arrive(x, z, rail) {
       const n = this.hold = (this.hold || 0) + 1; $('fade').style.display = '';
       try {
-        await Geography.near(x, z); if (n !== this.hold) return; Rebuild.streamTest; Rebuild.fill({ x, y: 0, z });
+        await Geography.near(x, z); if (n !== this.hold) return; Rebuild.fill({ x, y: 0, z }); if (rail) return;
         const spot = Rebuild.land(x, Live.ground(x, z) + .5, z); if (spot) { P.x = spot.x; P.y = spot.y; P.z = spot.z; P.vy = P.kx = P.kz = 0; Rebuild.settle(spot); }
         Hero.begin(); Hero.end(); streamNear(P, 90);
       } finally { if (n === this.hold) this.hold = 0; }
@@ -87,6 +100,7 @@
   const _live = V3(), _live2 = V3(), _live3 = V3(); Live.rate = 1 / 1440;
   const move = Game.move; Game.move = function (dt) { if (Live.walks()) Live.walk(dt); else move.call(this, dt); };
   const street = Game.toStreet; Game.toStreet = function (x, z, ...a) { street.call(this, x, z, ...a); if (Live.on && !SceneSpace.at(x, z) && !(a[1]?.keep && built(x, z))) Live.arrive(this.P.x, this.P.z); };
+  const plat = Game.toPlatform; Game.toPlatform = function (s, ...a) { plat.call(this, s, ...a); if (Live.on && this.st && !built(this.st.x, this.st.z)) Live.arrive(this.st.x, this.st.z, 1); };
   /* the places were set on the old ground. Each moves onto the city's when that is built */
   const near = streamNear; streamNear = function (p, ...a) {
     if (Live.on && !SceneSpace.at(p.x, p.z)) for (const Q of PLACES) if (!Q.live && Math.abs(Q.x - p.x) < 250 && Math.abs(Q.z - p.z) < 250) { const f = L2W(Q, 0, Q.off ? 0 : 1); if (!built(f.x, f.z)) continue; Q.live = 1; const y = Live.terr(f.x, f.z), d = y - Q.y; Q.y = y; if (Q.G) Q.G.position.y += d; for (const n of Q.npcs || []) if (n.y !== undefined) n.y += d; }

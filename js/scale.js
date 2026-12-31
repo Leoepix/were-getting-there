@@ -11,7 +11,9 @@ const CityScale = (() => {
   const project = (lat, lon, scale = units) => [(lon-lon0)*east*scale, (lat0-lat)*north*scale];
   const inverse = (x,z,scale = units) => [lat0-z/(north*scale), lon0+x/(east*scale)];
   const fromLegacy = (x,z) => [x/legacy,z/legacy];
-  return Object.freeze({metric, legacy, units, factor, project, inverse, fromLegacy,
+  // spots written down in the original map's own units
+  const spot = q => { q.x*=factor; q.z*=factor; return q; };
+  return Object.freeze({metric, legacy, units, factor, project, inverse, fromLegacy, spot,
     height:1.8288, eye:metric ? 1.71 : 1.62, mile:1609.344*units,
     km:1000*units, mph:3600/1609.344,
     save:metric ? 'wgt-rebuild' : 'wgt',

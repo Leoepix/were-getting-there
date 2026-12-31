@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const js = name => fs.readFileSync(require.resolve('../../js/'+name+'.js'),'utf8');
 const load = search => {
-  const ctx = vm.createContext({geoXZ:require('../../js/scale.js').project,
+  const ctx = vm.createContext({geoXZ:require('../../js/scale.js').project,CityScale:require('../../js/scale.js'),Live:{on:false},
     location: {search}, clamp:(x,a=0,b=1)=>Math.max(a,Math.min(x,b)),
     V3:()=>({}), tkey:(i,j)=>i*4096+j, TILE:128,
     fkey:(x,z)=>Math.floor(x/32)*8192+Math.floor(z/32)
@@ -67,7 +67,7 @@ test('original map and bake modes omit district additions',()=>{
 });
 
 test('flush facade panels face outward and preserve the illuminated window',()=>{
-  const ctx=vm.createContext({
+  const ctx=vm.createContext({CityScale:require('../../js/scale.js'),
     location:{search:''},DISTRICTS:{remove:[],dress:{},tiles:{},roads:[]},
     Gfx:{q:'high',L:{lite:'lite',phone:'phone'}},
     T3:{Matrix4:class {makeRotationY(){return this}setPosition(){return this}}}
@@ -112,7 +112,7 @@ test('evicting a parent tile releases even parked groups that never updated',()=
 
 test('grouped walls respect mobile streaming range, hysteresis and damage',()=>{
   const Gfx={q:'lite',L:{lite:'lite',phone:'phone'}};
-  const lod=vm.runInNewContext(js('district')+';District.lod',{
+  const lod=vm.runInNewContext(js('district')+';District.lod',{CityScale:require('../../js/scale.js'),
     Gfx,location:{search:''},DISTRICTS:{remove:[],dress:{},tiles:{},roads:[]}
   });
   const t={shell:{},blocks:{visible:false}};

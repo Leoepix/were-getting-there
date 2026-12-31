@@ -6,7 +6,7 @@ const THREE = require('../../lib/three.min.js');
 const source = ['util', 'city', 'life'].map(f => fs.readFileSync(__dirname + '/../../js/' + f + '.js', 'utf8')).join('\n');
 function city(more = {}) {
   let tick = 0;
-  const ctx = vm.createContext({
+  const ctx = vm.createContext({ Live: { on: false },
     THREE, geoXZ: (x, z) => [x, z], TX0: -7168, performance: { now: () => ++tick },
     W: { city: new THREE.Group(), quality: 1 }, Gfx: {}, STOPS: [], DOCKS: [], ENTS: [],
     PLACES: [], CARKEEP: [], ...more

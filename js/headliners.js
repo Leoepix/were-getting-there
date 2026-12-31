@@ -13,7 +13,7 @@ const HELP10 = '<p class="dim">If pills have a hold on you or somebody you love,
 
 /* ---------------- Wheels Up ---------------- */
 const JUICE = {
-  jet: { x: -2108, z: 2620, ry: .35 }, stage: 0, at: {},
+  jet: CityScale.spot({ x: -2108, z: 2620, ry: .35 }), stage: 0, at: {},
   jetMesh() {
     const G = new T3.Group(), g = new GB(), w = '#f1f2ee'; g.add('cyl24', 0, 2, 0, 1.15, 11, 1.15, w, { rx: Math.PI / 2 }); g.add('sph', 0, 2, 5.5, 1.15, 1.15, 2.6, w); g.add('sph', 0, 2.2, -5.5, 1.1, .95, 3.2, w); g.box(0, 2.45, 6.7, 1.1, .4, .9, '#17202a', { rx: .5 }); g.box(0, 1.55, .3, 13.6, .14, 2.1, '#dfe2de'); g.box(0, 1.3, .3, 2.1, .4, 3.6, w); for (const s of [-1, 1]) { g.box(s * 6.9, 1.95, .1, .1, .9, 1.1, '#5a3ab0'); g.add('cyl24', s * 1.65, 2.5, -3.6, .55, 2.7, .55, '#c9ced2', { rx: Math.PI / 2 }); for (let i = 0; i < 6; i++) g.box(s * 1.13, 2.3, 3.3 - i * 1.05, .05, .34, .42, '#22303c'); g.cyl(s * 1.5, 0, -.2, .3, .6, '#17181b'); g.rod(V3(s * 1.5, .5, -.2), V3(s * 1.3, 1.5, -.2), .07, '#8a8f96'); }
     g.bx(0, 2.7, -6.6, .18, 2.6, 1.7, '#5a3ab0'); g.box(0, 5.2, -7, 4.6, .12, 1.1, '#dfe2de'); g.cyl(0, 0, 4.6, .24, .5, '#17181b'); g.rod(V3(0, .4, 4.6), V3(0, 1.4, 4.6), .06, '#8a8f96'); g.box(1.12, 1.95, 4.1, .06, 1.7, .9, '#17202a'); G.add(g.mesh()); const st = new GB(); for (let i = 0; i < 5; i++) st.box(2.75 - i * .36, .18 + i * .24, 4.1, .38, .08, .9, '#8a8f96'); for (const s of [-1, 1]) st.rod(V3(2.95, .95, 4.1 + s * .45), V3(1.25, 2.1, 4.1 + s * .45), .03, '#c9ced2'); const stairs = st.mesh(); G.add(stairs); G.userData.stairs = stairs; return G;

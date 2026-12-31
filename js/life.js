@@ -210,8 +210,9 @@ function updateCars(dt, P, py) {
 /* ---------------- people on foot ---------------- */
 /* how many people you would really meet on foot: by neighbourhood, time of day and weather */
 const CROWD = { cc: 18, campus: 13, old: 11, fish: 9, south: 9, yunk: 7, west: 6, north: 6, twin: 4, stone: 3, ne: 2, ind: 1, sub: 1, line: 1 };
-const Peds = { v: 12, k: Live.want ? Live.POOL : 62, span: Live.want ? Live.SPAN : 1, close: 24, a: [], m: [], say: 0, want: 0, t: 0 };
+const Peds = { v: 12, k: 62, span: 1, close: 24, a: [], m: [], say: 0, want: 0, t: 0 };
 function initPeds() {
+  if (Live.want) { Peds.k = Live.POOL; Peds.span = Live.SPAN; } // longer streets, more people
   MAT.ped = limbMat(); const g1 = new Set(); for (let i = 0; i < Peds.v; i++) { const w = whois({ seed: i * 37 + 11, body: ['m','f','h','f','m','f','m','f','h','f','m','m'][i], skin: SKIN[i * 5 % 7] });
     w.top=['beanie','bun','capb','braids','fro','bob','crop','pony','side','long','short','beanie'][i];
     w.x=w.x.filter(k=>k!=='hood' && k!=='glasses');

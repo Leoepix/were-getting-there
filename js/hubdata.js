@@ -43,12 +43,12 @@ const LBOSS = { L: 'signal', B: 'boot', G: 'derrick', P: 'devil', M: 'phantom' }
 
 /* Things worth pointing a camera at. pos resolved at boot. */
 const SIGHTS = [
-  { id: 'love', name: 'Love Letter Murals', hint: 'L, between 63rd and 46th', f: () => { const p = LN.L.pos(980, 14); return [p.x, 13, p.z]; }, r: 150, fact: 'Steve Powers’ fifty rooftop murals make one long love letter, written to be read from the train.' },
-  { id: 'sky', name: 'The Center City Skyline', hint: 'Any elevated track', f: () => [-160, 45, -10], r: 2700, min: 700, fact: 'For most of a century, nothing was allowed to stand taller than William Penn’s hat.' },
+  { id: 'love', name: 'Love Letter Murals', hint: 'L, between 63rd and 46th', f: () => { const p = LN.L.pos(980 * CityScale.factor, 14); return [p.x, 13, p.z]; }, r: 150, fact: 'Steve Powers’ fifty rooftop murals make one long love letter, written to be read from the train.' },
+  { id: 'sky', name: 'The Center City Skyline', hint: 'Any elevated track', f: () => [-160 * CityScale.factor, 45, -10 * CityScale.factor], r: 2700, min: 700, fact: 'For most of a century, nothing was allowed to stand taller than William Penn’s hat.' },
   { id: 'penn', name: 'City Hall & William Penn', hint: 'L by Spring Garden, or the bridge', f: () => [0, 38, 10], r: 1750, min: 350, fact: 'The tallest habitable building on Earth from 1894 to 1908.' },
-  { id: 'i95', name: 'Everybody Stuck on I‑95', hint: 'L at Spring Garden', f: () => { const p = LN.L.pos(3480, 14); return [p.x, 7, p.z]; }, r: 230, fact: 'The El runs down the median here so you can wave.' },
+  { id: 'i95', name: 'Everybody Stuck on I‑95', hint: 'L at Spring Garden', f: () => { const p = LN.L.pos(3480 * CityScale.factor, 14); return [p.x, 7, p.z]; }, r: 230, fact: 'The El runs down the median here so you can wave.' },
   { id: 'bfb', name: 'Benjamin Franklin Bridge', hint: 'L by Spring Garden, or PATCO', f: () => { const p = LN.P.pos(W.bridge.T[0], -12); return [p.x, 48, p.z]; }, r: 900, min: 40, fact: 'The longest suspension bridge in the world when it opened in 1926.' },
-  { id: 'river', name: 'The Delaware River', hint: 'PATCO, on the bridge', f: () => [930, 0, 700], r: 900, fact: 'Washington crossed it about thirty miles upstream. No PATCO back then.' },
+  { id: 'river', name: 'The Delaware River', hint: 'PATCO, on the bridge', f: () => [930 * CityScale.factor, 0, 700 * CityScale.factor], r: 900, fact: 'Washington crossed it about thirty miles upstream. No PATCO back then.' },
   { id: 'ship', name: 'Battleship New Jersey', hint: 'PATCO, look south', f: () => { const [x, z] = geoXZ(39.939, -75.1332); return [x, 12, z]; }, r: 800, fact: 'Launched from the Philadelphia Navy Yard in 1942.' },
   { id: 'aqua', name: 'Camden Waterfront', hint: 'PATCO, look south', f: () => { const [x, z] = geoXZ(39.9446, -75.131); return [x, 10, z]; }, r: 700, fact: 'The glass dome is the aquarium. There are sharks in there. And hippos.' },
   { id: 'walt', name: 'Walt Whitman Bridge', hint: 'PATCO, far down the river', f: () => { const [x, z] = geoXZ(39.9045, -75.1295); return [x, 30, z]; }, r: 2600, fact: 'Named for the poet, who loved riding the Camden ferries.' },
@@ -57,9 +57,10 @@ const SIGHTS = [
   { id: 'boat', name: 'Boathouse Row', hint: 'Trolley crossing the Schuylkill', f: () => { const [x, z] = geoXZ(39.9699, -75.1878); return [x, 6, z]; }, r: 620, fact: 'Victorian rowing clubs, outlined in lights every night.' },
   { id: 'museum', name: 'The Art Museum', hint: 'Trolley crossing the Schuylkill', f: () => { const [x, z] = geoXZ(39.9656, -75.181); return [x, 14, z]; }, r: 800, fact: 'A Greek temple on a hill, best known for its stairs.' },
   { id: 'esp', name: 'Eastern State’s Walls', hint: 'Trolley near Corinthian', f: () => { const [x, z] = geoXZ(39.9683, -75.1727); return [x, 12, z]; }, r: 420, fact: 'Thirty-foot walls built to look like a haunted castle. On purpose.' },
-  { id: 'leaves', name: 'Main Line in Autumn', hint: 'M, around Bryn Mawr', f: () => { const p = LN.M.pos(2480, 26); return [p.x, 5, p.z]; }, r: 170, fact: 'The “Main Line” is the old Pennsylvania Railroad main line. The trees came with it.' },
-  { id: 'viaduct', name: 'Schuylkill from the Bridgeport Viaduct', hint: 'M, just before Norristown', f: () => { const p = LN.M.pos(6330, 140); return [p.x, 0, p.z]; }, r: 330, fact: 'A steel trestle over half a mile long, carrying little one- and two-car trains.' }
+  { id: 'leaves', name: 'Main Line in Autumn', hint: 'M, around Bryn Mawr', f: () => { const p = LN.M.pos(2480 * CityScale.factor, 26); return [p.x, 5, p.z]; }, r: 170, fact: 'The “Main Line” is the old Pennsylvania Railroad main line. The trees came with it.' },
+  { id: 'viaduct', name: 'Schuylkill from the Bridgeport Viaduct', hint: 'M, just before Norristown', f: () => { const p = LN.M.pos(6330 * CityScale.factor, 140); return [p.x, 0, p.z]; }, r: 330, fact: 'A steel trestle over half a mile long, carrying little one- and two-car trains.' }
 ];
+for (const s of SIGHTS) { s.r *= CityScale.factor; if (s.min) s.min *= CityScale.factor; }
 const TRIVIA = [
   ['What do Philadelphians call bar trivia?', ['Quizzo', 'Pub quiz', 'Jeopardizing', 'Triviaroo'], 0], ['What’s “jawn”?', ['A type of roll', 'Any noun you like', 'A trolley part', 'A curse on the Mets'], 1], ['Which line did riders already call “the El”?', ['Broad Street Line', 'PATCO', 'Market–Frankford', 'Route 15'], 2], ['How tall is the William Penn statue on City Hall?', ['12 feet', '22 feet', '37 feet', '60 feet'], 2],
   ['The Philadelphia Zoo is famous for being America’s…', ['largest', 'first', 'only free zoo', 'floating zoo'], 1], ['“Whiz wit” means Cheez Whiz with…', ['mushrooms', 'mustard', 'fried onions', 'attitude'], 2], ['ENIAC, an early electronic computer, was built at…', ['Temple', 'Penn', 'Drexel', 'Villanova'], 1], ['Which dinosaur was dug up in Haddonfield, NJ?', ['T. rex', 'Triceratops', 'Hadrosaurus', 'Stegosaurus'], 2],

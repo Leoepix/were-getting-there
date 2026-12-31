@@ -6,7 +6,7 @@ VENUES.push({
   who: 'Night dispatcher', line: 'Three bags for the van. If a machine starts walking, leave it here.',
   front() {
     const G = new T3.Group(), g = new GB(), teal = '#105258', dark = '#112831', mint = '#65ffdf', amber = '#ffb751';
-    const P = { name: this.n, x: 2208.89155, z: -2339.16081, ry: 3.86659923, w: 5.32, d: .3,
+    const P = { name: this.n, x: 2208.89155 * CityScale.factor, z: -2339.16081 * CityScale.factor, ry: 3.86659923, w: 5.32, d: .3,
       G, six: this, shop: 1, npcs: [], act: [], mark: [0, 1.2] };
     const kerb = L2W(P, 0, 1.2);
     P.y = groundY(kerb.x, kerb.z);

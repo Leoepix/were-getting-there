@@ -5,6 +5,8 @@
 function assembleMetricWorld(index) {
   const f = CityScale.factor;
   const done = new Set();
+  // the mapped traffic lights, before StreetLights.load puts them on the crossings
+  if (typeof SIGNALS !== 'undefined') for (const s of SIGNALS) { s[0] *= f; s[1] *= f; }
   function expand(array) {
     if (!array || done.has(array)) return;
     done.add(array);
