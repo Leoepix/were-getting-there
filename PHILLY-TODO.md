@@ -44,8 +44,8 @@ A suggestion, not the owner's decision.
 - [x] Slow XP down
 - [x] Quest list with markers, nearest first
 - [ ] The other seven skills. They need enemies, stamina, crouching or shops
-- [ ] Friend quests that pay XP instead of a stamp, so players explore freely
-- [ ] Tie the 30 stamps into leveling and progression. So far a food spot's signature dish gives its stamp and 100 XP
+- [x] Friend quests that pay XP instead of a stamp, so players explore freely ([friend-quests.md](docs/friend-quests.md))
+- [x] Tie the 30 stamps into leveling and progression: every star is 100 XP for a skill the player picks, and a stamp is 100 XP toward the character level (docs/minigames.md)
 - [ ] Decide what opens the bosses. In the main game the stamp count opens line bosses, lieutenants and many events, so paying XP instead changes when they appear
 
 ### Police and people
@@ -57,7 +57,7 @@ A suggestion, not the owner's decision.
 - [ ] Walkers sometimes pace back and forth
 - [ ] More things for people to do: reading on benches, walking dogs, haggling in the street, plus ideas from the main game
 - [ ] Passengers on buses, trains and platforms
-- [ ] Shop, quest and story characters, and vendors. The friends stand at their spots but only say their first lines
+- [ ] Shop, quest and story characters, and vendors. The 12 friends and CJ are in
 
 ### Guns
 
@@ -97,15 +97,15 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | Kind | In the original | Works in the 1:1 build |
 | --- | --- | --- |
 | Story bosses and dungeon floors | 5 line bosses, 6 lieutenants, 7 floors, 4 Gridlock fights | 0 |
-| Stamp minigames | 30 | 0. The 30 places are marked and sell food; signature dishes give stamps |
-| Friend quests | 12 | 0. The friends are on the street |
+| Stamp minigames | 30 | 30 |
+| Friend quests | 12 | 12. Keepsakes are still missing |
 | Musician missions and side stories | 7 | 0 |
 | Neighborhood minigames | 13 | 0 |
 | City challenges | 200 (10 games, 20 levels each) | 0 |
 | Other minigames | 5 | 0 |
 | Jobs, shifts, courier runs and races | 21 | 0 |
 | Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 0 |
-| Random events | 34 | 3 |
+| Random events | 34 | 34 |
 | Places to go inside | 25, plus 19 homes | 0 |
 
 ### Main story and bosses
@@ -161,71 +161,71 @@ Needs all 11 boss keys and all 12 friend quests.
 
 ### The 30 stamps
 
-Each is a place with its own minigame, up to three stars and food to buy. Ten of them also give a permanent perk.
+Each is a place with its own minigame, up to three stars and food to buy. Ten of them also give a permanent perk in the original. Those perks are not given here: a stamp boosts a skill instead (docs/minigames.md).
 
 #### The El
 
-- [ ] Tower Theater, Upper Darby: Headline the Tower, a four-lane rhythm game
-- [ ] University City Food Trucks: Lunch Rush, build platters in ticket order (perk: +50% cash)
-- [ ] The Art Museum Steps: Seventy-Two Steps, run up and hop the tourists
-- [ ] Dilworth Park Ice Rink: Skate City Hall
-- [ ] Reading Terminal Market: Hoagie Architecture, stack the layers
-- [ ] Independence Hall Quizzo: Quizzo with Ben, eight questions
-- [ ] Spruce Street Harbor Park: Boardwalk Skee-Ball
-- [ ] Fishtown Arcade Bar: Trolley Invaders
-- [ ] Port Richmond Pierogi House: Babcia's Pinch Test (perk: slow health recovery)
-- [ ] The Pretzel Works, Frankford Ave: Do the Twist, trace the knot (perk: throw 25% faster)
+- [x] Tower Theater, Upper Darby: Headline the Tower, a four-lane rhythm game
+- [x] University City Food Trucks: Lunch Rush, build platters in ticket order (perk: +50% cash)
+- [x] The Art Museum Steps: Seventy-Two Steps, run up and hop the tourists
+- [x] Dilworth Park Ice Rink: Skate City Hall
+- [x] Reading Terminal Market: Hoagie Architecture, stack the layers
+- [x] Independence Hall Quizzo: Quizzo with Ben, eight questions
+- [x] Spruce Street Harbor Park: Boardwalk Skee-Ball
+- [x] Fishtown Arcade Bar: Trolley Invaders
+- [x] Port Richmond Pierogi House: Babcia's Pinch Test (perk: slow health recovery)
+- [x] The Pretzel Works, Frankford Ave: Do the Twist, trace the knot (perk: throw 25% faster)
 
 #### Broad Street Line
 
-- [ ] Germantown & Erie Steaks: The Two-Foot Steak, an eating contest with Big Lou (perk: +25 health)
-- [ ] Cecil B. Moore Hoops: Big 5 Shootout
-- [ ] Chinatown Friendship Gate: Steam Table Reflexes, grab dumplings and dodge chili (perk: mustard splash)
-- [ ] Avenue of the Arts: Guest Conductor, a memory game
-- [ ] Magic Gardens: Fix the Mosaic, rotate the tiles
-- [ ] 9th & Passyunk: Work the Window, serve steaks (perk: +30% pretzel damage)
-- [ ] Snyder Ave Roast Pork: Work the Slicer (perk: 20% chance of a double hit)
-- [ ] Oregon Ave Water Ice: Scoop School (perk: +2 water ice)
-- [ ] South Philly Sports Complex: Home Run Derby
+- [x] Germantown & Erie Steaks: The Two-Foot Steak, an eating contest with Big Lou (perk: +25 health)
+- [x] Cecil B. Moore Hoops: Big 5 Shootout
+- [x] Chinatown Friendship Gate: Steam Table Reflexes, grab dumplings and dodge chili (perk: mustard splash)
+- [x] Avenue of the Arts: Guest Conductor, a memory game
+- [x] Magic Gardens: Fix the Mosaic, rotate the tiles
+- [x] 9th & Passyunk: Work the Window, serve steaks (perk: +30% pretzel damage)
+- [x] Snyder Ave Roast Pork: Work the Slicer (perk: 20% chance of a double hit)
+- [x] Oregon Ave Water Ice: Scoop School (perk: +2 water ice)
+- [x] South Philly Sports Complex: Home Run Derby
 
 #### Girard trolley
 
-- [ ] Memorial Hall Train Room: Switch Tower, route the trains
-- [ ] The Philadelphia Zoo: Zoo Photo Safari
-- [ ] Eastern State Penitentiary: Cellblock 12, find three keys and avoid the wardens
-- [ ] Penn Treaty Park Pier: Shad Run, fishing
+- [x] Memorial Hall Train Room: Switch Tower, route the trains
+- [x] The Philadelphia Zoo: Zoo Photo Safari
+- [x] Eastern State Penitentiary: Cellblock 12, find three keys and avoid the wardens
+- [x] Penn Treaty Park Pier: Shad Run, fishing
 
 #### PATCO
 
-- [ ] Franklin Square Mini Golf: Philly Mini Golf, three holes
-- [ ] Camden Waterfront Aquarium: Shark Tunnel Shift, collect pearls
-- [ ] The Silver Rail Diner, Collingswood: Short-Order Shift (perk: 25% less damage)
-- [ ] Haddonfield Dino Dig: Marl Pit, 1858
-- [ ] Atlantic City Boardwalk: Defend the Fries from gulls, in its own scene reached from Lindenwold
+- [x] Franklin Square Mini Golf: Philly Mini Golf, three holes
+- [x] Camden Waterfront Aquarium: Shark Tunnel Shift, collect pearls
+- [x] The Silver Rail Diner, Collingswood: Short-Order Shift (perk: 25% less damage)
+- [x] Haddonfield Dino Dig: Marl Pit, 1858
+- [x] Atlantic City Boardwalk: Defend the Fries from gulls, in its own scene reached from Lindenwold
 
 #### Norristown High Speed Line
 
-- [ ] King of Prussia Mall Dash: Twenty Minutes to Close, a three-lane cart run
-- [ ] Main Street Zeps, Norristown: Zep Certification, never the lettuce (perk: move 15% faster)
+- [x] King of Prussia Mall Dash: Twenty Minutes to Close, a three-lane cart run
+- [x] Main Street Zeps, Norristown: Zep Certification, never the lettuce (perk: move 15% faster)
 
 ### Quests and missions
 
 #### The 12 friends
 
-Each finished quest gives a gift that changes how you play and a wearable keepsake.
+Each finished quest gives a gift that changes how you play and a wearable keepsake. The quests and gifts are in; the keepsakes are not.
 
-- [ ] Theo D, Fairmount: find a spring, gear and gauge for the Pretzel Cannon
-- [ ] Isaac, North Philly: ride all six kinds of transit, for a key that halves waits
-- [ ] James, Havertown: hit six home runs in his sandlot, for the Havertown Slugger bat
-- [ ] Luca Sella, Delancey Place: make three food deliveries, for $2 every minute you play
-- [ ] Lyle, Broomall: calm him through his first bus and El ride to City Hall, for the token finder
-- [ ] Dox, Manayunk: follow four clues to Valerie the gray sphynx, for your own bike and the cat
-- [ ] Jameo, 52nd Street: walk Winston the dog, then trade bars in a rhythm game, for Hype Man
-- [ ] Leo, Overbrook woods: walk with him and answer three questions, for +25 health
-- [ ] Gabe, University City: ride PATCO with him to a sealed tribunal and choose his fate, for a medical kit
-- [ ] Bryce, Bryn Mawr: clear the Tow Crew from three Lancaster Avenue corners, for the scoped carbine
-- [ ] Trey, Narberth: win three staged fights for his animation, then watch the premiere, for slow-motion dodges
-- [ ] Charlie and CJ, Villanova: race CJ, steal back grandpa's car, then unplug five speakers at the party while she chases you with a leaf blower
+- [x] Theo D, Fairmount: find a spring, gear and gauge for the Pretzel Cannon
+- [x] Isaac, North Philly: ride all six kinds of transit, for a key that halves waits
+- [x] James, Havertown: hit six home runs in his sandlot, for the Havertown Slugger bat
+- [x] Luca Sella, Delancey Place: make three food deliveries, for $2 every minute you play
+- [x] Lyle, Broomall: calm him through his first bus and El ride to City Hall, for the token finder
+- [x] Dox, Manayunk: follow four clues to Valerie the gray sphynx, for your own bike and the cat
+- [x] Jameo, 52nd Street: walk Winston the dog, then trade bars in a rhythm game, for Hype Man
+- [x] Leo, Overbrook woods: walk with him and answer three questions, for +25 health
+- [x] Gabe, University City: ride PATCO with him to a sealed tribunal and choose his fate, for a medical kit
+- [x] Bryce, Bryn Mawr: clear the Tow Crew from three Lancaster Avenue corners, for the scoped carbine
+- [x] Trey, Narberth: win three staged fights for his animation, then watch the premiere, for slow-motion dodges
+- [x] Charlie and CJ, Villanova: race CJ, steal back grandpa's car, then unplug five speakers at the party while she chases you with a leaf blower
 
 #### Musician missions
 
@@ -331,70 +331,70 @@ Ten games, 20 levels each, spread over the whole map as gold G markers.
 
 ### Random world events
 
-Most need the player on the street, playing solo, with no mission running. The times are the original's own settings.
+Most need the player on the street, playing solo, with no mission running. The times are the original's own settings. Ported on 2026-12-31 but not played yet: see [docs/events.md](docs/events.md) for what differs. Acts and stamps are XP levels now, all in `LEVEL` at the top of `js/events.js`.
 
 #### Neighbors in trouble
 
-One at a time, about every 3 to 5 minutes, from 2 stamps on.
+One at a time, about every 3 to 5 minutes, from XP level 1 (was 2 stamps).
 
-- [ ] Loose turkey: catch it
-- [ ] Flat tire: tighten the lug nuts
-- [ ] Free hoagies: full health and extra speed
-- [ ] String band practice: do the strut
-- [ ] Runaway stroller full of groceries
+- [x] Loose turkey: catch it
+- [x] Flat tire: tighten the lug nuts
+- [x] Free hoagies: full health and extra speed
+- [x] String band practice: do the strut
+- [x] Runaway stroller full of groceries
 
 #### Orange map marks
 
 Up to five on the map at once, from the first stamp on.
 
-- [ ] Shakedown: Cone Heads charging people to cross
-- [ ] Block party: free food, health and speed
-- [ ] Hot delivery: roast pork against the clock
-- [ ] Corner crowd: do a wheelie or five close passes
-- [ ] A minute leak: grab stolen minutes from a grate (Act 2)
-- [ ] Runaway meter: chase it down (Act 2)
-- [ ] Chrome convoy: fight Gridlock's best goons (Act 3)
+- [x] Shakedown: Cone Heads charging people to cross
+- [x] Block party: free food, health and speed
+- [x] Hot delivery: roast pork against the clock
+- [x] Corner crowd: hold a drift, donut or burnout for 4 seconds
+- [x] A minute leak: grab stolen minutes from a grate (Act 2)
+- [x] Runaway meter: chase it down (Act 2)
+- [x] Chrome convoy: fight Gridlock's best goons (Act 3)
 
 #### Crimes to photograph and report
 
 A scene about every 1 to 3 minutes: 72% crimes, 28% harassment.
 
-- [ ] Vandal spraying over a mural
-- [ ] Porch pirate
-- [ ] Car break-in
-- [ ] Catalytic converter thief
-- [ ] Tire dumper
-- [ ] Somebody being harassed: step in with words or fists. Five different victims
+- [x] Vandal spraying over a mural
+- [x] Porch pirate
+- [x] Car break-in
+- [x] Catalytic converter thief
+- [x] Tire dumper
+- [x] Somebody being harassed: step in with words or fists. Five different victims
 
 #### Natural disasters
 
 Every 8 to 14 minutes by default. Players can start one or turn them off. Each has a warning, a path on the minimap and its own way to survive, and pays $30 the first time.
 
-- [ ] Tornado
-- [ ] Volcano
-- [ ] Tsunami
-- [ ] Earthquake
-- [ ] Hurricane
-- [ ] Hailstorm
+- [x] Tornado
+- [x] Volcano
+- [x] Tsunami
+- [x] Earthquake
+- [x] Hurricane
+- [x] Hailstorm
 
 #### Parties and car meets
 
-- [ ] House party: music from a real house nearby, about every 3 to 5 minutes
-- [ ] Warehouse rave: the same, at night
-- [ ] Street takeover: about every 3 to 5 minutes. Drift in the circle for up to $300; the crowd scatters if a bus or car hits someone
+- [x] House party: music from a real house nearby, about every 3 to 5 minutes
+- [x] Warehouse rave: the same, at night
+- [x] Street takeover: about every 3 to 5 minutes. Drift in the circle for up to $300; the crowd scatters if a bus or car hits someone
 
 #### Attacks
 
-- [ ] Street ambush: goons find you every 2 to 3 minutes, from the first stamp on
-- [ ] Train fight: goons board while you ride, at least 30% per leg after two quiet legs
+- [x] Street ambush: goons find you every 2 to 3 minutes, from the first stamp on
+- [x] Train fight: goons board while you ride, at least 30% per leg after two quiet legs
 - [x] Knife attacker: 30% chance every 5 minutes
 - [x] Shooter: 3% chance every 5 minutes
 - [x] Pickpocket: 35% chance every 4 minutes. They take 1 to 20 percent of your cash, and you have a minute to get it back
 
 #### Traffic gone wrong
 
-- [ ] Daredevil: 1 in 100 people steps out on a green light
-- [ ] Fed-up driver: block a car for 30 seconds, or a bus for 60, and they ram you
+- [x] Daredevil: 1 in 100 people steps out on a green light
+- [x] Fed-up driver: block a car for 30 seconds, or a bus for 60, and they ram you
 
 #### Always running in the background
 
@@ -405,7 +405,7 @@ These are not in the count of 34, but the city needs them to feel the same.
 - [x] Crowds that follow the hour
 - [x] Car traffic that turns, queues and makes room for police (inside the city line)
 - [ ] 31 railroad crossings with gates, where trains hit whoever stays on the track
-- [ ] Goon types: Cone-Head, Boot Crab, Rogue Pigeon, Road Rager, Delay Phantom, Ticket Bandit, Out-of-Town Fan, Repo Man, Red Light Camera, Riot Plate and the Tow Crew
+- [ ] Goon types: Cone-Head, Boot Crab, Rogue Pigeon, Road Rager, Delay Phantom, Ticket Bandit, Out-of-Town Fan, Repo Man, Red Light Camera, Riot Plate and the Tow Crew (Delay Phantom and the Tow Crew are still missing; the others come in ambushes and fights)
 
 ### Everything else to do
 

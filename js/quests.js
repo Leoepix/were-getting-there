@@ -3,10 +3,11 @@
    Places are the first game's: its thirty food and game spots (HUBS) and its
    friends (FRIENDS), at their real coordinates. Each stands on the sidewalk
    nearest to those: a food cart, a clothes rack or the friend. Food can be
-   bought and the signature dish of a food spot stamps the passport. The
-   friends' stories are friend-quests.js: they give each friend `run`, a function
-   that E calls instead, `goal`, where the beam points meanwhile, `away`, whether
-   they are out, and `hint`, a line for the list. Any place can have those.
+   bought, the signature dish of a food spot stamps the passport, and each has a
+   minigame (stamps.js). The friends' stories are friend-quests.js: they give each
+   friend `run`, a function that E calls instead, `goal`, where the beam points
+   meanwhile, `away`, whether they are out, and `hint`, a line for the list. Any
+   place can have those.
 
    One place at a time is tracked: a beam over it, its name and distance in
    #goal, and a pin on both maps. Quests.add({...}) puts in another. */
@@ -26,7 +27,7 @@ const Quests=(()=>{
    // The boardwalk is a train ride past the map's end, so its stand is where that train leaves.
    const st=h.id==='shore'&&Stations.list.find(s=>s.n.startsWith('Lindenwold'));if(!at&&!st)continue;
    const [x,z]=st?st.c:CityScale.project(at[0],at[1]);
-   add({id:h.id,kind:h.kind==='food'?'food':'fun',n:h.name,area:h.area,say:h.blurb,food:h.food,sig:h.sig,npc:h.npc,x,z})
+   add({id:h.id,kind:h.kind==='food'?'food':'fun',n:h.name,area:h.area,say:h.blurb,food:h.food,sig:h.sig,npc:h.npc,game:h.mini||FOODACT[h.id],x,z})
   }
   for(const id in FRIENDS){
    const F=FRIENDS[id],at=AT[id]||F.ll||HOMES[id]?.ll;if(!at)continue;const [x,z]=CityScale.project(at[0],at[1]);
@@ -84,13 +85,13 @@ const Quests=(()=>{
  function show(q){
   const o=q.spot,G=q.g=new T3.Group();G.name='Quest';G.position.set(o.x,o.y+.02,o.z);G.rotation.y=o.a;
   if(q.kind==='friend'){q.m=friendMesh(q.id);G.add(q.m)}
-  else{for(const m of stall(q))G.add(m);q.col=addCol(o.x,o.z,.8,.42,o.a,'prop');q.col.y0=o.y-1;q.col.y1=o.y+1.05}
+  else{for(const m of stall(q))G.add(m);if(q.game)G.add(Stamps.sign(q));q.col=addCol(o.x,o.z,.8,.42,o.a,'prop');q.col.y0=o.y-1;q.col.y1=o.y+1.05}
   const g=new GB();g.add('cyl',0,.22,0,.07,.3,.07,KIND[q.kind][1],{glow:1.6});g.sph(0,0,0,.075,KIND[q.kind][1],{glow:1.6});q.bob=g.mesh(MAT.vc,false);G.add(q.bob);W.scene.add(G)
  }
  function hide(q){if(q.g)disposeTree(q.g);if(q.col)rmCol(q.col);q.g=q.m=q.bob=q.col=null}
  /* ---- what they do ---- */
  const done=q=>q.kind==='friend'?(S().q[q.id]||0)>=99:q.kind==='shop'?false:!!S().stamps[q.id];
- const label=q=>q.run?q.act||'Start':q.kind==='friend'?(line?.q===q?'Next':'Talk to '+q.n):q.food?'Buy food':'Look through the rack';
+ const label=q=>q.run?q.act||'Start':q.kind==='friend'?(line?.q===q?'Next':'Talk to '+q.n):q.food?q.act||'Buy food':'Look through the rack';
  function use(q){
   if(q.run)return q.run(q);if(q.kind!=='friend')return Bag.stand(q);
   if(!line||line.q!==q)line={q,l:words(q),i:0};
@@ -107,8 +108,7 @@ const Quests=(()=>{
  }
  /* A dish was bought here. The signature one of a food spot is what the stamp is for. */
  function ate(q,name){
-  if(q.kind!=='food'||name!==q.sig||S().stamps[q.id])return;S().stamps[q.id]=3;Snd.play('stamp');
-  UI.toast('Stamp '+Object.keys(S().stamps).length+' of '+HUBS.length,q.n+'. +100 XP',4);Skills.award(100);if(S().track===q.id)S().track=null;Ride.store()
+  if(q.kind==='food'&&name===q.sig)Stamps.win(q,1)
  }
  /* ---- following one ---- */
  function track(id){

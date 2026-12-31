@@ -170,8 +170,8 @@ const FriendQuests=(()=>{
  /* Who stands where at this point of the story. */
  function place(){
   for(const k of['cj','cjcar','gcar'])Cast.rm(k);const s=stage('charlie');
-  if(s===1&&gate){const h=HOUSE().spot,l=Math.hypot(h.x-gate.x,h.z-gate.z),fx=(h.x-gate.x)/l,fz=(h.z-gate.z)/l;Cast.put('cj',gate.x+fx*7,gate.z+fz*7,Math.atan2(fx,fz),{talk:cjTalk});Cast.put('cjcar',gate.x+fx*4.6-fz*4,gate.z+fz*4.6+fx*4,gate.yaw,{still:1,mesh:()=>motorMesh('wiss','#ff7ab8')})}
-  if(s===2&&!(Miss.on&&Miss.on.charlie)){const n=Rebuild.nearestStreet(...ARDMORE),c=Math.cos(n[3]),i=Math.sin(n[3]);gcar={x:n[1]+c*2.6,z:n[2]-i*2.6,yaw:n[3]};Cast.put('gcar',gcar.x,gcar.z,n[3],{still:1,mesh:()=>motorMesh('wiss','#4aa3b8')});Marks.clear('charlie');if(!cjf)Marks.add(gcar.x,gcar.z,{tag:'charlie',snap:'ground',color:'#4aa3b8',r:11,fn:staff})}
+  if(s===1&&gate){const h=HOUSE().spot,l=Math.hypot(h.x-gate.x,h.z-gate.z),fx=(h.x-gate.x)/l,fz=(h.z-gate.z)/l;Cast.put('cj',gate.x+fx*7,gate.z+fz*7,Math.atan2(fx,fz),{talk:cjTalk});Cast.put('cjcar',gate.x+fx*4.6-fz*4,gate.z+fz*4.6+fx*4,gate.yaw,{still:1,car:1,mesh:()=>motorMesh('wiss','#ff7ab8')})}
+  if(s===2&&!(Miss.on&&Miss.on.charlie)){const n=Rebuild.nearestStreet(...ARDMORE),c=Math.cos(n[3]),i=Math.sin(n[3]);gcar={x:n[1]+c*3.6,z:n[2]-i*3.6,yaw:n[3]};Cast.put('gcar',gcar.x,gcar.z,n[3],{still:1,car:1,mesh:()=>motorMesh('wiss','#4aa3b8')});Marks.clear('charlie');if(!cjf)Marks.add(gcar.x,gcar.z,{tag:'charlie',snap:'ground',color:'#4aa3b8',r:11,fn:staff})}
  }
  QUEST.charlie=s=>{
   if(s===0)Talk.run('charlie',['…','…You walked the whole path.','*He looks at you for a while. He seems to decide something.* …My ex. CJ. Took some things.','…The records. The car. …The quiet.','…Mostly the quiet.'],null,[['I’ll get it all back',()=>{Pals.stage('charlie',1);start('charlie');place();Talk.run('charlie',['…She’s at the end of the path. She’s been there since Tuesday. …She has a megaphone.'])}],['That’s… a lot',null]]);
@@ -218,7 +218,7 @@ const FriendQuests=(()=>{
   const home=()=>Miss.go({txt:'Lose the police, then bring it up the path',x:g.x,z:g.z,r:7,n:'Charlie’s gate',fn:()=>{
    if(Police.n||Driver.on!==v){UI.toast(Police.n?'Not with them behind you':'Bring the car',Police.n?'He likes it quiet. Shake them first.':'',3);setTimeout(()=>Miss.on&&home(),1500);return}
    Miss.end();Driver.leave();Driver.remove(v);Pals.stage('charlie',3);Snd.play('win');place();UI.toast('Grandpa’s car is home','Walk up to Charlie. Something’s thumping up there.',5)}});
-  home();Marks.a.forEach(m=>{if(m.tag==='miss')m.snap='ground'});if(Police.on)Police.crime(3,'CJ called everyone she knows',null,250);UI.say('CJ','THIEF! THIEF! That’s MY car that I STOLE!')
+  home();Marks.a.forEach(m=>{if(m.tag==='miss')m.snap='ground'});if(Police.on)Police.crime(3,'CJ called everyone she knows',true);UI.say('CJ','THIEF! THIEF! That’s MY car that I STOLE!')
  }
  function party(){
   if(Miss.busy())return;const h=HOUSE().spot,ry=gate?Math.atan2(gate.x-h.x,gate.z-h.z):h.a,to=(a,b)=>({x:h.x+Math.cos(ry)*a+Math.sin(ry)*b,z:h.z-Math.sin(ry)*a+Math.cos(ry)*b});
@@ -341,5 +341,7 @@ const FriendQuests=(()=>{
  }
  const PARTS=[[39.9660,-75.1838,'spring','the Water Works'],[39.9690,-75.1862,'gear','Boathouse Row'],[39.9698,-75.1722,'gauge','the wall behind Eastern State']],resumeTheo=()=>QUEST.theoMarks(PARTS);
  {const f=Marks.add;Marks.add=function(x,z,o){if(o.tag==='leo')o.snap='ground';return f.call(this,x,z,o)}}
- return {init,update,gifts,talk,Run,Room,lyle,race,party,staff,take,place,along,where,way,get nerve(){return nerve},set nerve(v){nerve=v},get gate(){return gate}}
+ /* Random events (events.js) wait while a story is on. */
+ const busy=()=>!!K.fight||!!Miss.on||Room.on||K.open();
+ return {busy,init,update,gifts,talk,Run,Room,lyle,race,party,staff,take,place,along,where,way,get nerve(){return nerve},set nerve(v){nerve=v},get gate(){return gate}}
 })();

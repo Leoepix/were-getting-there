@@ -8,9 +8,9 @@
 - **Cash.** You start with $15. Stopping an attacker or bringing back a stolen wallet pays $5 to $15. Pickpockets go for you once you carry $10: they take 1 to 20 percent, and you have a minute to get it back. A knockout costs 15 percent.
 - **Inventory (Tab).** Food you carry, clothes and guns.
 - **Quests (L).** All 30 food and game spots, the friends and two shops, nearest first. *Follow* puts a beam over one, its name and distance at the top, and a pin on both maps. Clicking a pin on the big map follows it too.
-- **On the street.** A food cart, a clothes rack or the friend stands on the sidewalk nearest to the real address, and E uses it. The signature dish of a food spot gives its stamp and 100 XP. The boardwalk's cart is at Lindenwold, where the train to the shore leaves.
+- **On the street.** A food cart, a clothes rack or the friend stands on the sidewalk nearest to the real address, and E uses it. The signature dish of a food spot gives its stamp with one star. The boardwalk's cart is at Lindenwold, where the train to the shore leaves.
 
-Not here yet: the minigames, so game spots sell food but give no stamp, and the friends' quests, so friends only say their first lines.
+The minigames and the stamp boost are in [minigames.md](minigames.md). The friends' quests are in [friend-quests.md](friend-quests.md).
 
 ## Adding to it
 

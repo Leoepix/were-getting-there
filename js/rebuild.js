@@ -463,6 +463,7 @@ const Rebuild=(()=>{
  }
  const again=()=>{requestAnimationFrame(t=>frame(GunPerks.clock(t)))};
  function frame(now){
+  if(MiniHost.frame()){last=now;return again()}
   if(Hud.paused){last=now;renderFrame();return again()}
   const real=clamp((now-last)/1000,0,.05),rate=Dev.on?Dev.rate:1,dt=real*rate;last=now;
   const on=k=>Number(keys.has(k)),f=on('KeyW')-on('KeyS'),r=on('KeyD')-on('KeyA');
@@ -492,7 +493,7 @@ const Rebuild=(()=>{
   Metro.update(swift,view);Trains.update(swift,view);Buses.update(swift,view);if(typeof Traffic!=='undefined'&&!loading)Traffic.update(dt,view);
   if(foot)Hero.end();
   Guns.update(dt,foot&&!overview);
-  if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview;Crowd.update(dt,view);Police.update(dt,live);Heavy.update(dt,live);Trouble.update(dt,live)}
+  if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview;Crowd.update(dt,view);Police.update(dt,live);Heavy.update(dt,live);Trouble.update(dt,live);if(typeof Events!=='undefined')Events.update(dt,live)}
   Ride.update(dt);Quests.update(dt,foot&&!overview&&!loading);if(!loading&&typeof FriendQuests!=='undefined'){FriendKit.update(dt);FriendQuests.update(dt)}
   if(flight||overview||!foot)Hero.away(dt);else Hero.camera(dt);
   if(driving()&&!flight&&!overview)Driver.camera(cam,dt);
@@ -582,7 +583,7 @@ const Rebuild=(()=>{
    await Geography.near(x,z);
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
-  Report.init();SkillMap.init(section);Quests.init();Bag.init(section);GunPerks.init();if(typeof FriendQuests!=='undefined')FriendQuests.init();mouse.init(canvas);Guns.start(canvas,mouse,controls);
+  Report.init();SkillMap.init(section);Quests.init();Stamps.init(section);Bag.init(section);GunPerks.init();if(typeof FriendQuests!=='undefined')FriendQuests.init();mouse.init(canvas);Guns.start(canvas,mouse,controls);
   Hud.load(1);Dev.near(P.x,P.z);$('menu').classList.add('off');setTimeout(()=>$('menu').style.display='none',800);$('fade').style.display='';frame(performance.now())
  }
  /** Hold the free camera at one point, looking at another. */

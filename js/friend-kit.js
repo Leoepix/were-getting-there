@@ -129,7 +129,10 @@ const FriendKit=(()=>{
     const d=dist(A.x,A.z);
     if(!A.m&&d<150){const y=A.y??ground(A.x,A.z);if(y===null)continue;A.gy=y;A.m=A.mesh?A.mesh():castMesh(A.id);A.m.rotation.y=A.ry||0;W.scene.add(A.m);if(A.talk){const g=new GB();g.add('cone4',0,.16,0,.15,-.3,.15,'#5cd8ff',{glow:1.8});A.mk=g.mesh(MAT.vc,false);W.scene.add(A.mk)}}
     else if(A.m&&d>190){disposeTree(A.m);A.m=null;if(A.mk)disposeTree(A.mk);A.mk=null}
-    if(!A.m)continue;if(A.upd)A.upd(A,dt,d);else if(!A.still)A.m.rotation.y+=angDiff(A.m.rotation.y,d<8?Math.atan2(P.x-A.x,P.z-A.z):A.ry||0)*Math.min(1,dt*4);
+    if(!A.m)continue;
+    // A parked car for a story: walk round it, not through.
+    if(A.car&&d<4&&!Driver.on&&!Hero.riding()&&Math.abs(floor()-A.gy)<1.5){const c=Math.cos(A.ry),s=Math.sin(A.ry),X=P.x-A.x,Z=P.z-A.z,u=X*c-Z*s,w=X*s+Z*c,a=1.35-Math.abs(u),b=2.75-Math.abs(w);if(a>0&&b>0){const U_=a<b?u+a*(u<0?-1:1):u,V_=a<b?w:w+b*(w<0?-1:1);P.x=A.x+U_*c+V_*s;P.z=A.z-U_*s+V_*c}}
+    if(A.upd)A.upd(A,dt,d);else if(!A.still)A.m.rotation.y+=angDiff(A.m.rotation.y,d<8?Math.atan2(P.x-A.x,P.z-A.z):A.ry||0)*Math.min(1,dt*4);
     A.m.position.set(A.x,A.gy+Math.abs(Math.sin(t*(A.bop||2)+A.x))*(A.bop?.06:.015),A.z);if(A.mk){A.mk.position.set(A.x,A.gy+2.2+Math.sin(t*3)*.08,A.z);A.mk.rotation.y=t*2}
    }
   }
