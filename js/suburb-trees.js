@@ -12,6 +12,7 @@ const SuburbTrees=(()=>{
  /* What a trunk must keep clear of: [ax,az,bx,bz,metres], and outlines. */
  function blocked(i,j,rails){ // rails: only tracks, stations and raised roads, for woods that already know their streets
   const X=i*128-6,Z=j*128-6,L=[],B=[],put=(a,b,c,d,r)=>{if(Math.max(a,c)+r>X&&Math.min(a,c)-r<X+140&&Math.max(b,d)+r>Z&&Math.min(b,d)-r<Z+140)L.push([a,b,c,d,r*r])};
+  if(typeof LivePlaces!=='undefined')LivePlaces.clear(put);
   if(!rails)for(const s of Survey.data.tiles[tkey(i,j)]?.s||[])for(let k=1;k<s[1].length;k++)put(...s[1][k-1],...s[1][k],CARS[s[0]]/2+(s[0]<5?2.9:1.4));
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){
    const k=tkey(i+a,j+b),t=Survey.data.tiles[k];

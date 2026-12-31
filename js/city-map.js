@@ -129,6 +129,13 @@ const CityMap=(()=>{
    g.lineWidth=3*d;g.strokeStyle='#0c1b23';g.stroke();g.fillStyle=p.color;g.fill();g.restore()
   }
  }
+ /* The same map on somebody else's canvas: the game's own map screen (js/map.js) puts its pins on top of it. */
+ function onto(canvas,vx,vz,vk,vd){
+  if(!img?.naturalWidth)return false;const was=[c,g,x,z,k,d,pins,spots,transit];
+  c=canvas;g=canvas.getContext('2d');x=vx;z=vz;k=vk;d=vd;pins=[];transit=true;
+  try{g.save();draw();g.restore()}finally{g.setTransform(1,0,0,1,0,0);[c,g,x,z,k,d,pins,spots,transit]=was}
+  return true
+ }
  function rails(g,width,rim){
   if(!lines)readTransit();g.lineCap=g.lineJoin='round';
   for(const {id,h} of lines){g.lineWidth=width(id)+rim*2;g.strokeStyle='#0c1b23';g.stroke(h)}
@@ -164,7 +171,7 @@ const CityMap=(()=>{
   if(!f||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();f();keep()
  }
  function mark(list){const s=list.map(p=>[p.x.toFixed(0),p.z.toFixed(0),p.yaw.toFixed(1)]).join();pins=list;if(s!==pinKey){pinKey=s;ask()}}
- return {init,open(){fit();me(k>min*1.05?0:.32)},key,zoom,me,whole,mark,ask,small,rails,layers,platform,COLOR,NAMES,
+ return {init,onto,open(){fit();me(k>min*1.05?0:.32)},key,zoom,me,whole,mark,ask,small,rails,layers,platform,COLOR,NAMES,
   get transit(){return transit},set transit(v){transit=v;ask()},get view(){return {x,z,k:k/d,min:min/d}},get stations(){if(!lines)readTransit();return stations},get stops(){if(!lines)readTransit();return stops},
   screen:(a,b)=>{const r=c.getBoundingClientRect();return [r.left+X(a)/c.width*r.width,r.top+Y(b)/c.height*r.height]}}
 })();

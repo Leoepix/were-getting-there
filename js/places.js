@@ -75,7 +75,7 @@ function fixHubMarkers(){
     h.pos=q;
     const p=V3(q.x,groundY(q.x,q.z)+.04,q.z);
     const g=new GB();g.add('cyl24',0,.06,0,1.3,.06,1.3,'#ffd23f',{glow:1.4});g.add('cyl24',0,.09,0,1.1,.06,1.1,'#2a2d33');
-    const m=g.mesh(MAT.vc,false);m.position.copy(p);W.city.add(m);
+    const m=g.mesh(MAT.vc,false);m.position.copy(p);W.city.add(m);h.disc=m;
     CARKEEP.push({x:q.x,z:q.z,r:2.2});
     KEEP.push({x:q.x,z:q.z,w:1.8,d:1.8,c:1,s:0});
   }

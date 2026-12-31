@@ -141,7 +141,7 @@ const BlockTypes=(()=>{
   g.box(u0,u1,head,top,0,.2,o.band??o.trim,0,g.lod?'blr':'b');g.box(u0,u1,top-.1,top+.06,0,.34,o.trim,0,g.lod?'blr':'b');
   if(!g.lod&&!shut){const n=Math.max(1,Math.round((w-2*k)/1.5));for(let i=1;i<n;i++){const u=lerp(u0+k,u1-k,i/n);g.box(u-.035,u+.035,gy+.45,head,0,.07,o.metal??0x2b2f32)}
    if(head-gy>2.7)g.box(u0+k,u1-k,gy+2.32,gy+2.4,0,.08,o.metal??0x2b2f32)}
-  if(door&&w>1.7){const d=w>3?.95:.5;
+  if(door&&w>1.7){const d=w>3?.95:.5;Mason.mark?.(g,m,gy,'shop');
    g.face(m-d,m+d,b.bottom,gy+2.25,.11,0x2f3d45,S.glass,[[s,0],[s,0],[s,.4],[s,.4]]);
    const c=o.door??o.metal??0x2b2f32;for(const u of d>.6?[m-d,m,m+d]:[m-d,m+d])g.box(u-.05,u+.05,gy,gy+2.3,.1,.17,c);
    g.box(m-d-.05,m+d+.05,gy+2.2,gy+2.32,.1,.18,c);g.box(m-d,m+d,gy-.1,gy+.18,.1,.16,c);

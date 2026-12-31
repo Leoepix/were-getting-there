@@ -17,7 +17,7 @@ const TireRun = {
     for (let i = 0; i < 6; i++) for (let j = 0; j < R.i(4, 8); j++) g.add('torus', 1.5 + (i % 3) * 1.15, .16 + j * .26, -5.6 + (i / 3 | 0) * 1.25, .42, .42, 1.2, '#1c1d20', { rx: Math.PI / 2 }); G.add(g.mesh());
     const s = panel(signTex('NUNZIO’S USED TIRES', { bg: '#e0b02a', ink: '#17181c', center: true, w: 512, h: 96 }), 4.4, .82, .7); s.position.set(-2.6, 3.8, -2.7); G.add(s);
     const m = kitPerson({ seed: 611, body: 'm', plain: 1, hat: 'cap', shirt: '#4a5a3a' }); m.position.set(.2, .05, -1.5); G.add(m);
-    const P = addPlace({ ...q, G, w, d, cols: [[-2.6, -4.7, 2.4, 1.8], [2.65, -5, 1.75, 1.2]], B: { staff: [], mark: [.2, .8] }, shop: 1, npcs: [{ m, line: '“I don’t know where they go. That’s the whole service.”', base: 0 }] }), p = L2W(P, .2, .4); this.yard = { P, x: p.x, z: p.z, r: ROADS[q.r], s: q.s, sd: q.sd };
+    const P = addPlace({ ...q, G, w, d, cols: [[-2.6, -4.7, 2.4, 1.8], [2.65, -5, 1.75, 1.2]], B: { staff: [], mark: [.2, .8] }, shop: 1, own9: 'tires', npcs: [{ m, line: '“I don’t know where they go. That’s the whole service.”', base: 0 }] }), p = L2W(P, .2, .4); this.yard = { P, x: p.x, z: p.z, r: ROADS[q.r], s: q.s, sd: q.sd };
     for (const id in DUMPS) { const D = DUMPS[id], f = siteOnRoad([D.x, D.z], 0, 6, 3, D.re); D.id = id; const r = ROADS[f.r]; D.sx = f.x + Math.sin(f.ry) * .5; D.sz = f.z + Math.cos(f.ry) * .5; const c = r.pos(f.s, f.sd * (r.w - 1.6)); D.rx = c.x; D.rz = c.z; D.ry = f.ry; }
     this.piles();
   },

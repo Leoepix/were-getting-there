@@ -48,7 +48,7 @@ const MapV = {
   /* the point under (x,y) on the canvas stays put while the scale changes */
   zoom(f, x, y) { const c = this.c, w = c.width, h = c.height; x = x === undefined ? w / 2 : x; y = y === undefined ? h / 2 : y; const k = clamp(this.k * f, this.min, 9 * this.d), X = (x - w / 2) / this.k + this.x, Z = (y - h / 2) / this.k + this.z; this.k = k; this.x = X - (x - w / 2) / k; this.z = Z - (y - h / 2) / k; this.keep(); },
   /* the view never drifts off the region: far out it settles in the middle, close in it can reach every edge */
-  keep() { const f = (v, a, b, h) => a + h > b - h ? (a + b) / 2 : clamp(v, a + h, b - h); this.x = f(this.x, -7200, 5900, this.c.width / 2 / this.k * .9); this.z = f(this.z, -6600, 4300, this.c.height / 2 / this.k * .9); this.ask(); },
+  keep() { const [ax, az, aw, ah] = typeof Live !== 'undefined' && Live.on ? OuterMap.BOX : [-7200, -6600, 13100, 10900], f = (v, a, b, h) => a + h > b - h ? (a + b) / 2 : clamp(v, a + h, b - h); this.x = f(this.x, ax, ax + aw, this.c.width / 2 / this.k * .9); this.z = f(this.z, az, az + ah, this.c.height / 2 / this.k * .9); this.ask(); },
   ask() {
     const c = this.c;
     if (!c || this.q === c) return;
@@ -59,16 +59,17 @@ const MapV = {
       if (UI.open === 'pass' && $('mapc') === c) this.draw();
     });
   },
+  least(c) { const B = typeof Live !== 'undefined' && Live.on && OuterMap.BOX; return B ? Math.min(c.width / B[2], c.height / B[3]) * 1.05 : Math.min(c.width / 14000, c.height / 11500) * 1.05; },
   whole() { this.k = this.min; this.keep(); }, me(k) { const p = Game.mapPos(); this.x = p.x; this.z = p.z; if (k) this.k = k * this.d; this.keep(); },
   resizeCanvas(){
     const c=this.c;if(!c||!c.isConnected)return;
     const d=this.d||1,w=Math.round(c.parentNode.clientWidth*d),h=Math.round(c.parentNode.clientHeight*d);
     if(w<2||h<2||w===c.width&&h===c.height)return;
-    c.width=w;c.height=h;this.min=Math.min(w/14000,h/11500)*1.05;
+    c.width=w;c.height=h;this.min=this.least(c);
     this.k=clamp(this.k,this.min,9*d);this.draw();
   },
   open() {
-    if (!this.S) this.build(); const c = this.c = $('mapc'), d = this.d = Math.min(2, devicePixelRatio || 1), W0 = c.parentNode; c.width = W0.clientWidth * d; c.height = W0.clientHeight * d; this.min = Math.min(c.width / 14000, c.height / 11500) * 1.05; if (!this.k) this.me(.32); this.k = clamp(this.k, this.min, 9 * d);
+    if (!this.S) this.build(); const c = this.c = $('mapc'), d = this.d = Math.min(2, devicePixelRatio || 1), W0 = c.parentNode; c.width = W0.clientWidth * d; c.height = W0.clientHeight * d; this.min = this.least(c); if (!this.k) this.me(.32); this.k = clamp(this.k, this.min, 9 * d);
     const hb = UI.sel && HUBS.find(h => h.id === UI.sel); if (hb && UI.sel !== this.was) { const p = hb.pos || hb.st.line.pos(hb.st.s); this.x = p.x; this.z = p.z; this.k = Math.max(this.k, .7 * d); this.pick = { t: 'hub', o: hb, x: p.x, z: p.z }; } this.was = UI.sel;
     const bx = document.createElement('div'); bx.id = 'mapb'; bx.innerHTML = '<button data-a="in" aria-label="Zoom in">+</button><button data-a="out" aria-label="Zoom out">−</button><button data-a="me">Me</button><button data-a="all">All</button>'; W0.append(bx); bx.querySelectorAll('button').forEach(b => b.onclick = () => { const a = b.dataset.a; if (a === 'in') this.zoom(1.6); else if (a === 'out') this.zoom(1 / 1.6); else if (a === 'me') this.me(Math.max(1.1, this.k / d)); else this.whole(); });
     const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.width, (e.clientY - r.top) / r.height * c.height]; }, F = new Map(); let mv = 0, gap = 0, lastTap = null;
@@ -132,9 +133,9 @@ const MapV = {
   draw() {
     this.q = null;
     const c = this.c, g = c.getContext('2d'), w = c.width, h = c.height, d = this.d, k = this.k, K = k / d, vx = this.x, vz = this.z, X = x => (x - vx) * k + w / 2, Z = z => (z - vz) * k + h / 2, x0 = vx - w / 2 / k, x1 = vx + w / 2 / k, z0 = vz - h / 2 / k, z1 = vz + h / 2 / k, vis = (x, z, m = 0) => x > x0 - m && x < x1 + m && z > z0 - m && z < z1 + m;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#131c28'; g.fillRect(0, 0, w, h); const world = () => g.setTransform(k, 0, 0, k, w / 2 - vx * k, h / 2 - vz * k); world(); g.fillStyle = '#1d3a2c'; g.fill(this.parks); g.fillStyle = '#17415f'; for (const p of this.water) g.fill(p); g.lineCap = g.lineJoin = 'round';
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#131c28'; g.fillRect(0, 0, w, h); const world = () => g.setTransform(k, 0, 0, k, w / 2 - vx * k, h / 2 - vz * k); const city = typeof Live !== 'undefined' && Live.on && CityMap.onto(c, vx, vz, k, d); /* the 1:1 city brings its own map: land, streets, names, tracks and stations */ world(); if (!city) { g.fillStyle = '#1d3a2c'; g.fill(this.parks); g.fillStyle = '#17415f'; for (const p of this.water) g.fill(p); } g.lineCap = g.lineJoin = 'round';
     /* wide roads always; side streets fade in as they get wide enough to read */
-    const show = [0, 0, .045, .075, .13, .17], col = ['#c98a3a', '#a9b3c2', '#8a95a6', '#6f7b8d', '#55606f', '#485363'], min = [2, 1.7, 1.5, 1.2, 1, .9], ql = [...this.S.values()].filter(q => MK.x0 + q.i * this.Q < x1 + 60 && MK.x0 + (q.i + 1) * this.Q > x0 - 60 && MK.z0 + q.j * this.Q < z1 + 60 && MK.z0 + (q.j + 1) * this.Q > z0 - 60);
+    const show = [0, 0, .045, .075, .13, .17], col = ['#c98a3a', '#a9b3c2', '#8a95a6', '#6f7b8d', '#55606f', '#485363'], min = [2, 1.7, 1.5, 1.2, 1, .9], ql = (city ? [] : [...this.S.values()]).filter(q => MK.x0 + q.i * this.Q < x1 + 60 && MK.x0 + (q.i + 1) * this.Q > x0 - 60 && MK.z0 + q.j * this.Q < z1 + 60 && MK.z0 + (q.j + 1) * this.Q > z0 - 60);
     for (const pass of K > .8 ? [0, 1] : [1]) for (let n = 5; n >= 0; n--) { if (K < show[n]) continue; g.globalAlpha = pass ? clamp((K - show[n]) / .04 + .35) : 1; g.strokeStyle = pass ? col[n] : '#0b1119'; g.lineWidth = Math.max(min[n] * d / k, RW[n] * 2 * .92 + (pass ? 0 : 2.4)); for (const q of ql) if (q.r[n]) g.stroke(q.r[n]); } g.globalAlpha = 1;
     // Local streets, walks and alleys keep separate widths and inspection colours.
     if (K>.19) for (let i=6;i<=8;i++) {
@@ -236,7 +237,7 @@ const MapV = {
     }
     for (const { l, h: p, minX, minZ, maxX, maxZ } of this.L) {
       if (maxX < x0 - pad || maxZ < z0 - pad || minX > x1 + pad || minZ > z1 + pad) continue;
-      const bus = l.kind === 'bus' || l.kind === 'tless';
+      const bus = l.kind === 'bus' || l.kind === 'tless'; if (city && !bus) continue;
       if (bus && (K < (l.kind === 'bus' ? .16 : .06) || this.hide('bus') && l.kind === 'bus')) continue;
       g.strokeStyle = l.color; g.globalAlpha = bus ? .55 : 1;
       g.lineWidth = Math.max((bus ? 1.6 : l.kind === 'metro' ? 3.4 : 2.6) * d / k, bus ? 1.2 : 3.2);
@@ -248,7 +249,7 @@ const MapV = {
     const B = [], fits = (x, y, a, b) => { if (x - a < 0 || x + a > w || y - b < 0 || y + b > h) return false; for (const q of B) if (Math.abs(q[0] - x) < q[2] + a && Math.abs(q[1] - y) < q[3] + b) return false; B.push([x, y, a, b]); return true; }, lab = (s, x, y, z, col, wt = 600) => { g.font = `${wt} ${z * d}px ${FONT}`; const a = g.measureText(s).width / 2 + 5 * d; if (!fits(x, y, a, z * d * .62)) return false; tx(g, s, x, y, z * d, col, 'center', wt, 1); return true; }, pts = this.pts = [], add = (t, o, x, z, f) => { if (!vis(x, z, 20 / k) || this.hide(t, o)) return; const a = X(x), b = Z(z); f(a, b); pts.push({ t, o, x, z, X: a, Y: b }); };
     const big = K > .12, z1_ = clamp(.75 + K * .9, .75, 1.25) * d; g.textBaseline = 'middle';
     const stops = K < .7 ? this.platforms : nearbyStops(vx, vz, (Math.max(w, h) / 2 + 20) / k);
-    for (const s of stops) { const m = s.line.kind === 'metro', bus = s.curb; if (!m && !bus && K < .1) continue; if (s.twin) continue; const p = s; add('stop', s, p.x, p.z, (x, y) => { const r = (bus ? 3.4 : m ? 5 : 4.4) * z1_; disc(g, x, y, r + 1.6 * d, '#0b1119'); disc(g, x, y, r, bus ? s.line.color : '#fff'); }); }
+    for (const s of stops) { const m = s.line.kind === 'metro', bus = s.curb; if (city && !bus) continue; if (!m && !bus && K < .1) continue; if (s.twin) continue; const p = s; add('stop', s, p.x, p.z, (x, y) => { const r = (bus ? 3.4 : m ? 5 : 4.4) * z1_; disc(g, x, y, r + 1.6 * d, '#0b1119'); disc(g, x, y, r, bus ? s.line.color : '#fff'); }); }
     for (const j of JAMS) if (Jam.live(j) && big) add('jam', j, j.x, j.z, (x, y) => { g.fillStyle = '#ff6a14'; g.beginPath(); g.moveTo(x, y - 9 * z1_); g.lineTo(x - 8 * z1_, y + 6 * z1_); g.lineTo(x + 8 * z1_, y + 6 * z1_); g.fill(); });
     const badge = (x, y, t, bg, fg, r = 9) => { disc(g, x, y, (r + 2) * z1_, '#0b1119'); disc(g, x, y, r * z1_, bg); tx(g, t, x, y + d * .5, r * 1.35 * z1_, fg, 'center', 800); };
     if (big) { for (const l of LOTS) if (Arms.live(l)) add('lot', l, l.c.x, l.c.z, (x, y) => badge(x, y, l.boss ? 'R' : 'T', '#c8202a', '#fff')); for (const s of STORES) add('store', s, s.pos.x, s.pos.z, (x, y) => badge(x, y, '$', '#8f6ae0', '#fff')); } for (const q of cityPins()) if (big || q.big) add('city', q, q.x, q.z, (x, y) => badge(x, y, q.b, q.bg, q.fg || '#fff')); for (const id in FRIENDS) { const F = FRIENDS[id], N = PN(id); add('friend', N, F.x, F.z, (x, y) => badge(x, y, N.b, N.bg, '#fff', 8)); }
@@ -262,7 +263,7 @@ const MapV = {
     if (K < .5) for (const [n, x, z] of this.H) if (vis(x, z)) lab(n.toUpperCase(), X(x), Z(z), clamp(9 + K * 22, 10.5, 16), '#dfe6ee', 700);
     if (K > .16) for (const p of pts) { if (p.t === 'hub' || p.t === 'friend' && K > .3 || (p.t === 'store' || p.t === 'jam' || p.t === 'lot' || p.t === 'city') && K > (p.o.big ? .2 : .5)) lab(p.o.name || p.o.n || '', p.X, p.Y + 19 * z1_, 13, p.t === 'friend' ? '#ff9ac8' : p.t === 'hub' ? '#ffe28a' : '#fff', 700); } if (K > .13) for (const p of pts) if (p.t === 'stop' && (K > (p.o.curb ? 1.6 : p.o.line.kind === 'metro' ? .13 : .2))) lab(p.o.name, p.X, p.Y + 14 * z1_, p.o.curb ? 11 : 12.5, '#fff', 600); if (K > .4) for (const p of pts) if (p.t === 'sight') lab(p.o.name, p.X, p.Y + 14 * z1_, 12, '#9fdcff', 600);
     /* street names lie along the street */
-    if (K > .09) {
+    if (K > .09 && !city) {
       const from = [.09, .2, .3, .45, .7, 1], used = new Map();
       // Follow the original class and length priority, even across cell seams.
       let names = this.N;

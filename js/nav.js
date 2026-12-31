@@ -17,6 +17,7 @@ const Mini2 = {
     g.save();
     g.fillStyle = '#1b222c'; g.fillRect(0, 0, half * 2, half * 2);
     g.translate(half, half); g.scale(k, k); g.translate(-p.x, -p.z);
+    if (typeof Live !== 'undefined' && Live.on && CityMap.onto(this.layer, p.x, p.z, k, 1)) { g.restore(); return this.terrain = { x: p.x, z: p.z, k, half }; }
     const q = 1024 / MK.size; g.drawImage(this.base, (p.x - r - MK.x0) * q, (p.z - r - MK.z0) * q, r * 2 * q, r * 2 * q, p.x - r, p.z - r, r * 2, r * 2);
     if (p.x < TX0 + 400) Far.mini(g);
     const seen = new Set(), n = Math.ceil(r / TILE); const ci = Math.floor(p.x / TILE), cj = Math.floor(p.z / TILE); g.lineCap = 'round'; const L = []; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const [ri] of TR.get(tkey(ci + i, cj + j)) || []) if (!seen.has(ri)) { seen.add(ri); L.push(ROADS[ri]); }

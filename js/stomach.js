@@ -341,7 +341,7 @@ const Stomach = (() => {
     if (m === 'street' && !Game.veh) for (const s of sites) {
       if (Math.abs(s.x - P.x) > 16 || Math.abs(s.z - P.z) > 16 || Math.abs(s.y - P.y) > 2) continue;
       const at = (q, r, t, f, pr) => { const w = L2W(s.P, q[0], q[1]); add(w.x, w.z, r, t, f, pr); };
-      at(s.P.B.counter, 2.3, 'Ask the pharmacist', shop); at([RACK[0] - .9, RACK[1]], 1.3, 'Snacks with fiber', () => Game.menu({ kind: 'mart', name: 'Snacks with fiber', food: SNACKS }));
+      if (!s.P.B.counter) continue; at(s.P.B.counter, 2.3, 'Ask the pharmacist', shop); at([RACK[0] - .9, RACK[1]], 1.3, 'Snacks with fiber', () => Game.menu({ kind: 'mart', name: 'Snacks with fiber', food: SNACKS }));
       at([DOOR[0], DOOR[1] - .5], 1.2, 'Use the restroom', () => { if (!busy) restroom(); });
     }
     const g = gut();

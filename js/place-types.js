@@ -28,6 +28,7 @@ const PlaceTypes=(()=>{
  const flagpole=(g,u,d,y,h=8)=>{if(g.lod)return;g.bar([u,y,d],[u,y+h,d],.05,0xd5d8da);for(let i=0;i<6;i++)g.box(u+.05,u+1.75,y+h-1.5+i*.2,y+h-1.3+i*.2,d-.01,d+.01,i%2?0xb22a35:0xf2efe6,0,'');g.box(u+.05,u+.75,y+h-.9,y+h-.3,d-.02,d+.02,0x27407a,0,'')};
  /* a door set in a wall face, no hole needed */
  function doors(g,m,half,y,h,d,col,glass){
+  Mason.mark?.(g,m,y,'door');
   g.face(m-half,m+half,y-.3,y+h,d,glass?0x2f3d45:col,glass?S.glass:0,glass?LIT:undefined);if(g.lod>1)return;
   const c=glass?0x9aa1a5:dark(col,.72);for(const u of [m-half,m,m+half])g.box(u-.05,u+.05,y,y+h,d,d+.05,c);
   g.box(m-half-.05,m+half+.05,y+h,y+h+.12,d,d+.07,c);if(!g.lod)for(const s of [-.14,.14])g.box(m+s-.025,m+s+.025,y+.9,y+1.3,d+.03,d+.1,0xd8b45a)

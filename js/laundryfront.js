@@ -87,7 +87,7 @@ VENUES.push({
     g.box(0, .105, .11, 1.04, .21, .06, dark);
     g.box(.41, 1.05, .2, .045, .46, .055, amber, { glow: .48 });
     for (const y of [.84, 1.26]) g.box(.41, y, .13, .04, .04, .1, amber);
-    G.add(g.mesh()); Gfx.adopt(G); W.city.add(G); PLACES.push(P);
+    G.add(g.mesh()); Gfx.adopt(G); const own = typeof LivePlaces !== 'undefined' && LivePlaces.at('six:lastload', {}); if (own) { Object.assign(P, own); P.y = groundY(P.x, P.z); LivePlaces.put(P); } else W.city.add(G); PLACES.push(P);
     return P;
   }
 });

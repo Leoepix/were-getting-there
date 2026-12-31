@@ -47,6 +47,7 @@
       } finally { addCol = add; }
       // the old buildings' walls are not here
       for (const o of cols) if (!SceneSpace.at(o.x, o.z)) rmCol(o);
+      LivePlaces.done();
       await msg('Waking up the regulars'); await loadArt(); bindHubs(); Inp.init(canvas); sizeMini(); addEventListener('resize', sizeMini); if (!Game.hand) Game.buildHand(); Game.hand.visible = false; Game.bootExtra(); Wake.init?.(canvas);
       for (const t of [...Rebuild.tiles.values()]) if (this.makeRoom(Survey.data.tiles[tkey(t.i, t.j)] || {}, t.i, t.j)) Rebuild.remake(t);
       this.on = true; document.body.classList.add('live'); scenery = ['El', 'Stations', 'Trains', 'Railway tunnels'].map(n => W.scene.getObjectByName(n)).filter(Boolean);
@@ -97,7 +98,7 @@
     },
     /* A shop or a venue of the game stands on its lot: the city leaves out the small buildings there. True if any went. */
     makeRoom(D, i, j) {
-      if (D.liveB || !D.b) return false; D.liveB = 1; const x0 = i * 128, z0 = j * 128, near = PLACES.filter(Q => Q.x > x0 - 90 && Q.x < x0 + 218 && Q.z > z0 - 90 && Q.z < z0 + 218 && (Q.w || Q.h || Q.shop)); if (!near.length) return false;
+      if (D.liveB || !D.b) return false; D.liveB = 1; LivePlaces.dress(D, i, j); const x0 = i * 128, z0 = j * 128, near = PLACES.filter(Q => Q.x > x0 - 90 && Q.x < x0 + 218 && Q.z > z0 - 90 && Q.z < z0 + 218 && (Q.w || Q.h || Q.shop) && !Q.baked); if (!near.length) return false;
       const n = D.b.length; D.b = D.b.filter(b => {
         const R = b[1][0]; let area = 0; for (let k = 0, m = R.length - 1; k < R.length; m = k++) area += R[m][0] * R[k][1] - R[k][0] * R[m][1]; area = Math.abs(area) / 2;
         for (const Q of near) {

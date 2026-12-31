@@ -125,7 +125,12 @@ function panel(tex, w, h, glow = .35, o = {}) {
   m.userData.own = !o.shared; const q = new T3.PlaneGeometry(w, h); if (o.double) { m.side = T3.FrontSide; const p = q.attributes.position.array, t = q.attributes.uv.array, n = q.attributes.normal.array, i = [...q.index.array], b = p.map((v, k) => k % 3 === 1 ? v : -v); q.setAttribute('position', new T3.Float32BufferAttribute([...p, ...b], 3)); q.setAttribute('uv', new T3.Float32BufferAttribute([...t, ...t], 2)); q.setAttribute('normal', new T3.Float32BufferAttribute([...n, ...n.map(v => -v)], 3)); q.setIndex([...i, ...i.map(k => k + 4)]); } return new T3.Mesh(q, m);
 }
 function fitText(g, s, maxW, size, weight = 700) { do { g.font = `${weight} ${size}px ${FONT}`; size -= 2; } while (g.measureText(s).width > maxW && size > 8); }
-function signTex(text, o = {}) {
+/* In the 1:1 city every sign is lettered like the city's own shop signs (paintSign in city.js). Null anywhere else. */
+function citySign(text, W, H) {
+  if (typeof Live === 'undefined' || !Live.want) return null; let h = 7; for (const c of String(text)) h = h * 31 + c.charCodeAt(0) >>> 0;
+  return canvasTex(W, H, (g, w, d) => { const bg = SIGNBG[h % SIGNBG.length], lt = /f2ede0|f2c12e|f6f3ea/.test(bg), m = Math.max(2, d * .06); g.fillStyle = bg; g.fillRect(0, 0, w, d); g.strokeStyle = lt ? '#b3261e' : '#ffffff66'; g.lineWidth = m; g.strokeRect(m * 1.3, m * 1.3, w - m * 2.6, d - m * 2.6); g.fillStyle = lt ? '#1c1d22' : '#fff'; g.save(); g.translate(w / 2, d * .53); g.scale(1.3, 1); g.textAlign = 'center'; g.textBaseline = 'middle'; fitText(g, text, w * .7, d * .72, h % 3 ? 800 : 700); g.fillText(text, 0, 0); g.restore(); });
+}
+function signTex(text, o = {}) { const own = o.keep || o.badge || o.bar || !o.center ? null : citySign(text, o.w || 512, o.h || 128); if (own) return own;
   const w = o.w || 512, h = o.h || 96;
   return canvasTex(w, h, g => {
     g.fillStyle = o.bg || '#14161a'; g.fillRect(0, 0, w, h); let x = 18;

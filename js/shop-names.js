@@ -55,5 +55,7 @@ const ShopNames=(()=>{
   }
   if(best)letter(best)
  }
- return {load,has,of,fit,update}
+ /* a place of the game's own that moved in: its name comes first */
+ const put=(fid,n,x,z)=>{names.push(n);at[fid]=[names.length-1,x,z,...at[fid]||[]]};
+ return {load,has,of,fit,update,put}
 })();

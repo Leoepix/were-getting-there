@@ -82,7 +82,7 @@ const Rowhomes=(()=>{
   if(o.ac){g.box(m-.32,m+.32,y0,y0+.42,-r,.34,0xd9d6cc);g.box(m-.27,m+.27,y0+.06,y0+.36,.34,.345,0x8f918d)}
  }
  function door(g,u0,u1,y0,o){
-  const h=2.12,r=.16,m=(u0+u1)/2,top=y0+h+.42;
+  const h=2.12,r=.16,m=(u0+u1)/2,top=y0+h+.42;Mason.mark?.(g,m,y0,'home');
   if(g.lod){g.face(u0,u1,y0,y0+h,0,o.door);g.face(u0,u1,y0+h,top,0,0x2c3a42,S.glass,[[.55,0],[.55,0],[.55,1],[.55,1]]);
    if(g.lod<2){g.face(u0-.13,u0,y0,top,.05,o.trim);g.face(u1,u1+.13,y0,top,.05,o.trim);g.box(u0-.2,u1+.2,top,top+.17,0,.12,o.trim,0,'blr')}return}
   for(const [a,n] of [[u0,1],[u1,-1]])g.poly([[a,y0,-r],[a,y0,0],[a,top,0],[a,top,-r]],[n,0,0],o.trim,0);
