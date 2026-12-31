@@ -75,6 +75,7 @@ const Wild=(()=>{
   const c=chunks.get(key(Math.floor(x/128),Math.floor(z/128)));if(!c?.grid)return null;
   let best=null;const reach=v=>Math.abs(v-y)<=.45;
   for(const s of c.grid.get(Math.floor(x/6)*4096+Math.floor(z/6))||[]){
+   if(s.k===0||s.k===4)continue; // these lie on the ground itself
    const a=bench(s,s.i-1),b=bench(s,s.i),dx=b[3]-a[3],dz=b[5]-a[5],q=dx*dx+dz*dz;if(q<1e-6)continue;
    const f=((x-a[3])*dx+(z-a[5])*dz)/q;if(f<-.02||f>1.02)continue;
    const m=clamp(f),o=(x-(a[3]+dx*m))*a[9]+(z-(a[5]+dz*m))*a[10],h=s.w/2,k=clamp(Math.abs(o)/h),e=o<0?1:7;
@@ -85,7 +86,7 @@ const Wild=(()=>{
   }
   // Where another trail's bank is too high to step on, you pass on the ground.
   if(best===null||reach(best))return best;const g=ground(x,z);
-  return Math.abs(g-y)<.42?null:Math.abs(best-y)<1.1?Math.max(g,y+Math.sign(best-y)*.44):best
+  return Math.abs(g-y)<.42?null:Math.abs(best-y)<1.8?y+Math.sign(best-y)*.44:best
  }
 
  /* ---------- one tile ---------- */

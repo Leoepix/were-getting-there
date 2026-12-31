@@ -7,6 +7,11 @@ import numpy as np, shapely as sh, shapely.ops, pyarrow.parquet as pq
 from scipy.spatial import cKDTree
 HERE = os.path.dirname(os.path.abspath(__file__)); MAP = os.path.join(HERE, '..', '..', 'map'); SRC, TOPS = sys.argv[1:3]
 BOX = (-6656, -14848, -1792, -6784)   # tile edges
+# outlines in the city's building file that are not buildings: the covered bridge, and two open walled places
+# with a path through them (City air photos of 2025)
+GONE = [11210, 121, 11206]
+# footbridges the city map already builds (map/transit), by the middle of the deck
+THEIRS = [(-3677.7, -6947.5), (-1878.4, -9009.6), (-2785, -12654.2)]
 OURS = {'Wissahickon Valley Park', 'Andorra Natural Area', 'Wissahickon Environmental Center', 'Carpenters Woods', 'Dodge Tract', 'Wissahickon East', 'Historic Rittenhouse Town'}
 KX = 111320 * math.cos(math.radians(39.9524)); B = sh.box(*BOX); r1 = lambda p: [[round(float(x), 1), round(float(z), 1)] for x, z in p]
 def over(f, area, skip=()):
@@ -57,7 +62,8 @@ for d, g in over('segment', near):
         if b > a and (b - a) * L > 1.5:
             q = sh.ops.substring(g, a * L, b * L)
             long = q.length > 60 and not n   # the walks of the great road bridges
-            if q.within(land) and not long and q.distance(park) < 6 and not (mid.distance(q.interpolate(.5, normalized=True)) < 7 and mid7.intersection(q).length > q.length * .6): bridges.append([max(w, 1.4), kind, q, n])
+            if any(q.distance(sh.Point(p)) < 2 for p in THEIRS): roads.append(q.buffer(w / 2 + 2.5))
+            elif q.within(land) and not long and q.distance(park) < 6 and not (mid.distance(q.interpolate(.5, normalized=True)) < 7 and mid7.intersection(q).length > q.length * .6): bridges.append([max(w, 1.4), kind, q, n])
             elif kind == 0: trails.append([w, 0, q, n])
         at = b
 # a pavement beside a street is the street's own
@@ -103,6 +109,6 @@ D = {'name': 'Wissahickon', 'at': [(BOX[0] + BOX[2]) / 2, (BOX[1] + BOX[3]) / 2]
 z = zlib.compressobj(9, zlib.DEFLATED, -15); b = z.compress(json.dumps(D, separators=(',', ':')).encode()) + z.flush(); open(os.path.join(MAP, 'parks', 'wissahickon.bin'), 'wb').write(b)
 f = os.path.join(MAP, 'parks', 'index.json'); rows = {}
 for i, j in mine: rows.setdefault(str(j), []).append(i)
-L = [p for p in json.load(open(f)) if p['file'] != 'wissahickon'] + [{'file': 'wissahickon', 'box': BOX, 'at': D['at'], 'r': 1200, 'wild': 1, 'own': rows, 'gone': [11210], 'drive': [r1(sh.get_coordinates(sh.simplify(g, .5))) for g in [*sh.get_parts(sh.line_merge(drive)), *soft]]}]; json.dump(L, open(f, 'w'), separators=(',', ':'))
+L = [p for p in json.load(open(f)) if p['file'] != 'wissahickon'] + [{'file': 'wissahickon', 'box': BOX, 'at': D['at'], 'r': 1200, 'wild': 1, 'own': rows, 'gone': GONE, 'drive': [r1(sh.get_coordinates(sh.simplify(g, .5))) for g in [*sh.get_parts(sh.line_merge(drive)), *soft]]}]; json.dump(L, open(f, 'w'), separators=(',', ':'))
 json.dump([r1(sh.get_coordinates(sh.simplify(q.exterior, 1))) for q in sh.get_parts(own.intersection(land)) if q.geom_type == 'Polygon'], open(os.path.join(TOPS, 'wild.json'), 'w'))   # raw/trees/lidar.py leaves these trees to the park
 print(len(b) // 1024, 'KB', len(mine), 'tiles', len(tiles), 'with trees', len(trails), 'trails', round(sum(g.length for w, k, g, n in trails)), 'm', 'drive', round(drive.length), 'm;', len(bridges), 'bridges', [(n, round(g.length, 1), r1([g.coords[0]])[0]) for w, k, g, n in bridges], C.Counter(p[0] for p in points), 'dams', [(n, p[0]) for n, p in dams], 'marks', marks, 'extra', extra)

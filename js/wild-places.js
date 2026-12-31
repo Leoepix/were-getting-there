@@ -68,7 +68,8 @@ const WildPlaces=(()=>{
  function floor(x,z,y){
   const L=cells.get(key(x,z));if(!L)return null;
   // where the bank stands higher than the boards you walk on the bank
-  const gy=ground(x,z);let best=null;for(const b of L){lay(b);const [d,o]=locate(b,x,z);if(o>b.w/2+.05)continue;let h=high(b,d);if(Math.abs(h-y)>=.75)continue;if(gy>h+.06&&Math.abs(gy-y)<.42)h=gy;else if(Math.abs(h-y)>.45)h=y+Math.sign(h-y)*.44;if(best===null||h>best)best=h}
+  const gy=ground(x,z);let best=null;for(const b of L){lay(b);const [d,o]=locate(b,x,z);if(o>b.w/2+.05)continue;let h=high(b,d);if(Math.abs(h-y)>=1.3)continue; // nobody fits under a deck this low
+   if(gy>h+.06&&Math.abs(gy-y)<.42)h=gy;else if(Math.abs(h-y)>.45)h=y+Math.sign(h-y)*.44;if(best===null||h>best)best=h}
   return best
  }
  const over=(x,z,r=1)=>(cells.get(key(x,z))||[]).some(b=>{lay(b);return locate(b,x,z)[1]<b.w/2+r});
@@ -84,7 +85,7 @@ const WildPlaces=(()=>{
   }
  }
  // Rails stand on the mapped bridge only: a trail may bend as soon as it is off it.
- const ends=b=>{const [p,q]=[b.p[0],b.p.at(-1)];return b.kind==='stone'?[0,b.len]:b.kind==='covered'?walls(b):[Math.hypot(b.q[0][0]-p[0],b.q[0][1]-p[1]),b.len-Math.hypot(b.q.at(-1)[0]-q[0],b.q.at(-1)[1]-q[1])]};
+ const ends=b=>{const [p,q]=[b.p[0],b.p.at(-1)];return b.kind==='covered'?walls(b):[Math.hypot(b.q[0][0]-p[0],b.q[0][1]-p[1]),b.len-Math.hypot(b.q.at(-1)[0]-q[0],b.q.at(-1)[1]-q[1])]};
  function sides(c,b,o,thick){ // what stops you walking off
   const [f,t]=ends(b),L=t-f,n=Math.max(1,Math.round(L/4));for(let i=0;i<n;i++)for(const s of [-1,1]){const [x,z,u,v]=at(b,f+L*(i+.5)/n);c.solid.push([x-v*o*s,z+u*o*s,L/n/2,thick,Math.atan2(-v,u),1.1,Math.min(high(b,f+L*i/n),high(b,f+L*(i+1)/n))])}
  }
@@ -121,11 +122,11 @@ const WildPlaces=(()=>{
    function pillar(p,q){const f=Math.min(foot,low(p),low(q))-1.5;for(const s of [-1,1])g.poly([[p,f,s*(h+.32)],[q,f,s*(h+.32)],[q,Y(q),s*(h+.32)],[p,Y(p),s*(h+.32)]],[0,0,s],STONE,S.rubble)}
   }
   // parapets, with a block at each end as on the Blue Stone Bridge
-  const m=Math.ceil(b.len/3);
+  const [f0,f1]=ends(b),m=Math.ceil((f1-f0)/3);
   for(const s of [-1,1]){
    const d0=s>0?h-.08:-h-.36,d1=s>0?h+.36:-h+.08;
-   for(let i=0;i<m;i++){const p=b.len*i/m,q=b.len*(i+1)/m,a=Y(p),e=Y(q);for(const [d,f] of [[d0,-1],[d1,1]])g.poly([[p,a-.1,d],[q,e-.1,d],[q,e+.82,d],[p,a+.82,d]],[0,0,f],STONE,S.rubble);g.poly([[p,a+.94,d0-.05],[q,e+.94,d0-.05],[q,e+.94,d1+.05],[p,a+.94,d1+.05]],[0,1,0],CAP,S.stone);for(const [d,f] of [[d0-.05,-1],[d1+.05,1]])g.poly([[p,a+.8,d],[q,e+.8,d],[q,e+.94,d],[p,a+.94,d]],[0,0,f],CAP,S.stone)}
-   for(const p of [0,b.len/2,b.len])g.box(p-.45,p+.45,Y(p)-.5,Y(p)+1.12,d0-.12,d1+.12,CAP,S.stone,'u')
+   for(let i=0;i<m;i++){const p=f0+(f1-f0)*i/m,q=f0+(f1-f0)*(i+1)/m,a=Y(p),e=Y(q);for(const [d,f] of [[d0,-1],[d1,1]])g.poly([[p,a-.1,d],[q,e-.1,d],[q,e+.82,d],[p,a+.82,d]],[0,0,f],STONE,S.rubble);g.poly([[p,a+.94,d0-.05],[q,e+.94,d0-.05],[q,e+.94,d1+.05],[p,a+.94,d1+.05]],[0,1,0],CAP,S.stone);for(const [d,f] of [[d0-.05,-1],[d1+.05,1]])g.poly([[p,a+.8,d],[q,e+.8,d],[q,e+.94,d],[p,a+.94,d]],[0,0,f],CAP,S.stone)}
+   for(const p of [f0,(f0+f1)/2,f1])g.box(p-.45,p+.45,Y(p)-.5,Y(p)+1.12,d0-.12,d1+.12,CAP,S.stone,'u')
   }
   g.world();sides(c,b,h+.14,.26)
  }
