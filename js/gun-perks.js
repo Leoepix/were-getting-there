@@ -98,23 +98,23 @@ const GunPerks=(()=>{
  /* Heads Down: whoever a rifle bullet just missed ducks. */
  H.passed=(w,o,d,far)=>{
   if(skill(w)!=='ri'||!has('ri',2,2))return;
-  for(const q of Guns.marks){if(!q.up)continue;const x=q.x-o.x,y=q.y+1.3-o.y,z=q.z-o.z,u=x*d.x+y*d.y+z*d.z;if(u<1||u>far+1)continue;if(Math.hypot(x-d.x*u,y-d.y*u,z-d.z*u)<1.3&&q.jolt<.9)q.duck=1.6}
+  for(const q of Guns.everyone()){if(!q.up)continue;const x=q.x-o.x,y=q.y+1.3-o.y,z=q.z-o.z,u=x*d.x+y*d.y+z*d.z;if(u<1||u>far+1)continue;if(Math.hypot(x-d.x*u,y-d.y*u,z-d.z*u)<1.3&&q.jolt<.9)q.duck=1.6}
  };
  H.bounce=(w,p)=>{
   if(skill(w)!=='sm'||!has('sm',2,3))return null;let best=null,far=20;
-  for(const q of Guns.marks){if(!q.up)continue;const v=V3(q.x-p.x,q.y+1.2-p.y,q.z-p.z),l=v.length();if(l>=far||l<.3)continue;v.divideScalar(l);if(Guns.wall(p,v,l)<l)continue;best=v;far=l}
+  for(const q of Guns.everyone()){if(!q.up||!q.level)continue;const v=V3(q.x-p.x,q.y+1.2-p.y,q.z-p.z),l=v.length();if(l>=far||l<.3)continue;v.divideScalar(l);if(Guns.wall(p,v,l)<l)continue;best=v;far=l}
   if(!best)return null;best.x+=rnd(-.025,.025);best.y+=rnd(-.025,.025);best.z+=rnd(-.025,.025);return best.normalize()
  };
  /* ---- blasts and fire ---- */
  H.reach=()=>has('he',1,1)?1.25:1;
  H.own=()=>has('he',1,2)?.4:1;
  H.blast=({p,R,dmg,w,child})=>{
-  if(w==='flare'&&has('he',2,2))for(const q of Guns.marks)if(Math.hypot(q.x-p.x,q.z-p.z)<12&&Math.abs(q.y-p.y)<8){q.blind=4;q.seen=10}
+  if(w==='flare'&&has('he',2,2))for(const q of Guns.everyone())if(Math.hypot(q.x-p.x,q.z-p.z)<12&&Math.abs(q.y-p.y)<8){q.blind=4;q.seen=10}
   if(child||!has('he',3))return;const a=rnd(0,6.28);
   for(let i=0;i<4;i++){const x=p.x+Math.cos(a+i*1.571)*R*.6,z=p.z+Math.sin(a+i*1.571)*R*.6;Guns.after(.16+i*.09,()=>Guns.blast({p:V3(x,p.y,z),R:R*.45,dmg:dmg*.4,w,child:1}))}
  };
  // It passes on the time it has left, so two people can't keep each other alight.
- H.burning=q=>{if(has('he',2,1))for(const o of Guns.marks)if(o!==q&&o.up&&!o.burn&&Math.hypot(o.x-q.x,o.z-q.z)<1.4)Guns.ignite(o,q.burn.w,q.burn.t)};
+ H.burning=q=>{if(has('he',2,1))for(const o of Guns.everyone())if(o!==q&&o.up&&!o.burn&&Math.hypot(o.x-q.x,o.z-q.z)<1.4)Guns.ignite(o,q.burn.w,q.burn.t)};
  Hero.on('dash',()=>{
   const w=Guns.gun;if(!w||skill(w)!=='sm'||!has('sm',2,2))return;
   const S=Game.save,n=Math.min(Math.ceil(GUN[w].mag/2),GUN[w].mag-S.mag[w],S.ammo[w]||0);if(n<1)return;S.mag[w]+=n;S.ammo[w]-=n;if(S.mag[w]>=GUN[w].mag)Arms.rl=0;Snd.nz(.05,1600,{v:.25});UI.weapons()
