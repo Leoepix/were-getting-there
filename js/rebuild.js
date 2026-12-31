@@ -375,7 +375,7 @@ const Rebuild=(()=>{
      }
      if(!spot){await Geography.near(P.x,P.z);if(current!==journey)return}
      else{
-      Metro.reset();Stations.reset();Trains.reset();Object.assign(P,{x:spot.x,y:spot.y,z:spot.z,yaw,pitch,vy:0});settle(spot);
+      Metro.reset();Stations.reset();Trains.reset();Buses.reset();Object.assign(P,{x:spot.x,y:spot.y,z:spot.z,yaw,pitch,vy:0});settle(spot);
       if(street)home=street[0]
      }
     }
@@ -396,7 +396,7 @@ const Rebuild=(()=>{
   await Geography.near(x,z);if(current!==journey)return;
   const ground=sample(x,z,l),y=place[5]??(typeof Industry!=='undefined'&&!l?Industry.floor(x,z):null)??ground;if(y===null)throw Error('Start outside surface');
   if(driving())Driver.leave(false);
-  flight=null;controls();home=name;level=l;Metro.reset();Stations.reset();Trains.reset();Game.setSpace({parent:W.scene,type:'street',fy:()=>Hero.floor},[x,y,z],yaw,place[6]??-.055);stream(true);Game.mode='street'
+  flight=null;controls();home=name;level=l;Metro.reset();Stations.reset();Trains.reset();Buses.reset();Game.setSpace({parent:W.scene,type:'street',fy:()=>Hero.floor},[x,y,z],yaw,place[6]??-.055);stream(true);Game.mode='street'
   }finally{if(current===journey)loading=false}
  }
  // Dev mode: load the city round a moving train, then take a place in it.
@@ -404,7 +404,7 @@ const Rebuild=(()=>{
   if(loading||flight)return false;if(driving())Driver.leave(false);const current=++journey;loading=true;
   try{
    await Geography.near(p.x,p.z);if(current!==journey)return false;
-   Metro.reset();Stations.reset();Trains.reset();level=0;const ok=take();if(!ok)await Geography.near(P.x,P.z);stream(true);return ok
+   Metro.reset();Stations.reset();Trains.reset();Buses.reset();level=0;const ok=take();if(!ok)await Geography.near(P.x,P.z);stream(true);return ok
   }finally{if(current===journey)loading=false}
  }
  /* Dev mode's jump to any point: feet on the ground there, or the camera above it
@@ -446,7 +446,7 @@ const Rebuild=(()=>{
  }
  function move(dx,dz){
   const step=Stations.on?.62:.42; // off a low platform onto the ground
-  if(!Metro.ride)for(const go of[Trains,Stations]){const r=go===Stations&&Metro.on?undefined:go.move(dx,dz);if(r!==undefined){if(r)Metro.reset();return r}}
+  if(!Metro.ride)for(const go of Trains.ride?[Trains]:[Buses,Trains,Stations]){const r=go===Stations&&Metro.on?undefined:go.move(dx,dz);if(r!==undefined){if(r)Metro.reset();return r}}
   const el=Metro.move(dx,dz);if(el!==undefined)return el;
   const q={x:P.x+dx,z:P.z+dz,y:P.y+.5};
   // Camden is land past the surveyed city that trains still stop in.
@@ -484,7 +484,7 @@ const Rebuild=(()=>{
    Geography.near(view.x,view.z,false);Geography.scout(view);stream(false,view)
   }
   if(typeof Driver!=='undefined')Driver.prompt(dt,!flight&&!overview&&!loading);
-  Metro.update(swift,view);Trains.update(swift,view);
+  Metro.update(swift,view);Trains.update(swift,view);Buses.update(swift,view);
   if(foot)Hero.end();
   Guns.update(dt,foot&&!overview);
   if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview;Crowd.update(dt,view);Police.update(dt,live);Heavy.update(dt,live);Trouble.update(dt,live)}
@@ -536,7 +536,7 @@ const Rebuild=(()=>{
    if(e.code==='KeyF'){if(!flight&&Hero.riding())Operator.press();else toggleFlight()}
    if(e.code==='KeyG'||e.code==='KeyR')keys.clear();
    if(e.code==='KeyM'&&!flight)overview=!overview;
-   if(!flight&&!overview&&!loading&&Hero.riding()&&Operator.key(e.code)){}
+   if(!flight&&!overview&&!loading&&Hero.riding()&&(Buses.key(e.code)||Operator.key(e.code))){}
    else if(!flight&&!driving()){
     const on=k=>Number(keys.has(k));
     if(e.code==='Space')Hero.jump();

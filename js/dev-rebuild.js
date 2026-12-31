@@ -55,7 +55,7 @@
   },
   // Standing still at P.y, but a platform deep down is only found again with its height.
   here(n){const v=view();return {n,x:v.x,y:Rebuild.flight?undefined:Hero.floor,z:v.z,a:v.yaw}},
-  mark(){if(Trains.ride||Metro.ride)return;this.past.push(this.here('Last spot'));if(this.past.length>20)this.past.shift()},
+  mark(){if(Hero.riding())return;this.past.push(this.here('Last spot'));if(this.past.length>20)this.past.shift()},
   hide(v,clean){this.hid=v?1:0;this.clean=v&&clean?1:0;if(v&&DevUI.on)DevUI.close();this.panel(true);if(v&&!clean)UI.toast('Dev mode hidden','It’s still on. U brings it back.',2.5)},
   setFly(v){if(!!Rebuild.flight!==!!v)return Rebuild.toggleFlight()},
   where(){
@@ -145,6 +145,8 @@
    for(const t of OuterMap.towns)add('Towns',t.name,'',t.x,t.z,{street:1});
    for(const s of CityMap.stations)add('Stations',s.name,lineNames(s.lines),s.x,s.z,{street:1,more:[['Platform',()=>this.platform(s)]]});
    for(const s of CityMap.stops)add('Trolley stops',s.name,lineNames(s.lines),s.x,s.z);
+   for(const [x,z,n,l] of BusStops.ready?BusStops.all():[])add('Bus stops',n,l.join(', '),x,z);
+   for(const s of BikeShare.ready?BikeShare.list:[])add('Indego stations',s.name,'Bike share',s.x,s.z);
    const long=new Map(),len=p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return l};
    for(const [,name,,,,kind,p] of Geography.graph.street){if(!name||kind==='RAMP')continue;let q=long.get(name);if(!q)long.set(name,q={l:0,rows:[],kind});q.rows.push(p);q.l+=len(p)}
    // The middle one of a street's pieces, facing along it.
@@ -163,7 +165,7 @@
   async platform(s){if(this.busy())return;Dev.mark();if(Rebuild.flight)await Dev.setFly(0);await Rebuild.start(-1,CityMap.platform(s));UI.toast(s.name,lineNames(s.lines),2)},
   pins(){return (Dev.data.pins||[]).map(p=>({...p,c:'Saved',f:(p.n+' '+p.s).toLowerCase(),more:[['Delete',()=>{Dev.data.pins=Dev.data.pins.filter(q=>q!==p);Dev.store()}]]}))},
   pin(){
-   if(Trains.ride||Metro.ride){UI.toast('Not on a train','It won’t be here when you come back.',2);return}
+   if(Hero.riding()){UI.toast('Not on board','It won’t be here when you come back.',2);return}
    const w=Dev.where(),h=Dev.here();h.n=w.r&&w.r.d<40?w.r.n:w.h;h.s=`${w.h} · ${w.la.toFixed(4)}, ${w.lo.toFixed(4)}`;(Dev.data.pins??=[]).unshift(h);this.q='';this.cat='Saved';
    const ok=Dev.store();UI.toast(ok?'Spot saved':'Out of room',ok?'Find it under Saved.':'Delete some saved spots first.',2)
   },
@@ -180,20 +182,27 @@
 
   /* ---- trains ---- */
   trains(){
-   const l=[['El','Frankford and 69th St'],...Trains.plans.map(q=>[q.id,q.sv.to.join(' and ')])],on=Trains.ride?.q.id||(Metro.ride?'El':''),due=Dev.due();
-   return this.h('Timetable',due===null?'':on?'riding '+on:'on a platform')+this.seg([this.b(on?'Skip to the next stop':'Skip to the next train',()=>this.skip())])
-    +`<p>${on||due!==null?'Moves every train’s clock forward together.':'Works on a platform or on board.'}</p>`
+   const l=[['El','Frankford and 69th St'],...Trains.plans.map(q=>[q.id,q.sv.to.join(' and ')])],bus=Buses.ride?.b.R.id,on=Trains.ride?.q.id||(Metro.ride?'El':bus?'route '+bus:''),due=Dev.due();
+   return this.h('Timetable',due===null?'':on?'riding '+on:'at a stop')+this.seg([this.b(on?'Skip to the next stop':'Skip to the next train or bus',()=>this.skip())])
+    +`<p>${on||due!==null?'Moves the clock of all trains and buses forward together.':'Works on a platform, at a bus stop or on board.'}</p>`
     +this.h('Get on board')+l.map(([id,s])=>`<div class="r m ${on===id?'got':''}"><span>${esc(id)}<em>${esc(s)}</em></span>${this.b('Ride',()=>this.ride(id),on===id,'g')}</div>`).join('')
+    +this.h('Buses',Buses.live.length+' near you')+Buses.lines().map(q=>`<div class="r m ${bus===q.id?'got':''}"><span>${esc(q.label)}<em>${esc([...new Set(q.to)].join(' and '))}</em></span>${this.b('Ride',()=>this.bus(q.id),bus===q.id,'g')}</div>`).join('')
   },
   skip(){
-   const d=Dev.due();if(d===null){UI.toast('Not at a station','Go to a platform first, under Go to, Stations.',2.5);return}
-   if(d<4&&!(Trains.ride||Metro.ride)){UI.toast('A train is here or about to be','',2);return}
-   const t=Trains.ride||Metro.ride?d+.5:d-3;Trains.advance(t);Metro.advance(t);UI.toast('Skipped '+(t<60?Math.round(t)+' seconds':(t/60).toFixed(1)+' minutes'),'',2)
+   const d=Dev.due();if(d===null){UI.toast('Not at a station','Go to a platform or a bus stop first.',2.5);return}
+   if(d<4&&!Hero.riding()){UI.toast('It’s here or about to be','',2);return}
+   const t=Hero.riding()?d+.5:d-3;Trains.advance(t);Metro.advance(t);Buses.skip(t);UI.toast('Skipped '+(t<60?Math.round(t)+' seconds':(t/60).toFixed(1)+' minutes'),'',2)
   },
   async ride(id){
    if(this.busy())return;const el=id==='El',p=el?Metro.pick():Trains.pick(id);if(!p){UI.toast('No train is running there now','',2);return}
    Dev.mark();if(Rebuild.flight)await Dev.setFly(0);
    const ok=await Rebuild.aboard(p,()=>el?Metro.aboard(p.k):Trains.aboard(id,p.k));UI.toast(ok?id:'That train is gone',ok?'Walk out at any stop.':'Try again.',2.5);if(this.on)this.draw()
+  },
+
+  async bus(id){
+   if(this.busy())return;const p=Buses.pick(id);if(!p){UI.toast('No bus on this route now','Try another time of day.',2.5);return}
+   Dev.mark();if(Rebuild.flight)await Dev.setFly(0);
+   const ok=await Rebuild.aboard(p,()=>Buses.aboard(p));UI.toast(ok?'Route '+Buses.lines().find(q=>q.id===id).label:'That bus is gone',ok?'E rings for the next stop.':'Try again.',2.5);if(this.on)this.draw()
   },
 
   /* ---- the world ---- */
@@ -202,7 +211,7 @@
    return this.h('Time of day')+`<label><input type="range" id="dd" aria-label="Time of day" min="0" max="1" step=".005" value="${W.day}"><b id="dn">${this.clock()}</b></label>`+this.seg([set(.27,'Dawn'),set(.5,'Noon'),set(.7,'Golden hour'),set(.8,'Dusk'),set(.98,'Midnight')])
     +this.h('Clock')+this.seg([run(0,'Hold it'),run(1/900,'15 minute day'),run(1/86400,'Real time')])
     +this.h('Weather')+this.seg(['clear','rain','snow'].map(w=>this.b(w[0].toUpperCase()+w.slice(1),()=>{W.weather=w},W.weather===w)))
-    +this.h('Show')+this.seg([lay('Plants','Trees up close'),lay('Street details','Signals, signs and lights'),lay('Trains','Trains'),this.b('Street outlines',()=>Dev.outline(!Dev.ov),!!Dev.ov),this.b('Walls that stop you',()=>Dev.boxes(!Dev.bx),!!Dev.bx)])
+    +this.h('Show')+this.seg([lay('Plants','Trees up close'),lay('Street details','Signals, signs and lights'),lay('Trains','Trains'),lay('Buses','Buses'),this.b('Street outlines',()=>Dev.outline(!Dev.ov),!!Dev.ov),this.b('Walls that stop you',()=>Dev.boxes(!Dev.bx),!!Dev.bx)])
     +this.h('Game speed')+this.seg([[.02,'Nearly frozen'],[.25,'Slow'],[.5,'Half'],[1,'Normal'],[2,'Double'],[10,'Trains and sky ×10']].map(([r,l])=>this.b(l,()=>{Dev.rate=r},Dev.rate===r)))
     +this.h('Screen')+this.seg([this.b('Hide dev mode (U)',()=>Dev.hide(1)),this.b('Hide everything, for pictures',()=>Dev.hide(1,1)),this.b('Position details (I)',()=>Dev.details(),Dev.data.full)])
   },
@@ -225,7 +234,7 @@
   }
  });
  const LAND=new Set(['City Hall','One Liberty','Art Museum','Comcast Center','Comcast Technology Center','BNY Mellon Center','Two Liberty Place','PSFS Building','Independence Hall','Christ Church','Cira Centre']);
- Dev.due=()=>{const m=Metro.on||Metro.ride?Metro.due():null;return m??Trains.due()};
+ Dev.due=()=>{const m=Metro.on||Metro.ride?Metro.due():null;return m??Trains.due()??Buses.due()};
  Dev.menu=()=>DevUI.toggle();
 
  // The guns (js/guns.js). The player owns all of them, with spare rounds that never run out.

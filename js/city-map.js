@@ -5,8 +5,8 @@
    the cursor, dragging moves it. */
 const CityMap=(()=>{
  const X0=-10752,Z0=-21120,WX=28672,WZ=31360,[BX,BZ,BW,BH]=OuterMap.on?OuterMap.BOX:[X0,Z0,WX,WZ],CELL=1024,MAX=5,FONT='system-ui,sans-serif';
- const COLOR={L:'#2aa7ee',B:'#f26a1b',P:'#ff4d5e',R:'#a9bcf0',T:'#63c23c',G:'#f5c800'};
- const NAMES={L:'El',B:'Broad St Line',P:'PATCO',T:'Trolleys',G:'G1',R:'Regional Rail'};
+ const COLOR={L:'#2aa7ee',B:'#f26a1b',P:'#ff4d5e',R:'#a9bcf0',T:'#63c23c',G:'#f5c800',bus:'#4f8fd8',bike:'#7be08a'};
+ const NAMES={L:'El',B:'Broad St Line',P:'PATCO',T:'Trolleys',G:'G1',R:'Regional Rail',bus:'Buses',bike:'Indego bikes'};
  let c,g,img,land,d=1,x=0,z=0,k=0,min=0,asked=false,streets,lines,stations,stops,halfPicture;
  const layers=[];let transit=true,pins=[],pinKey='',spots=[],pick=()=>{},hover=()=>{};
  /* ---- streets, in squares of 1024 m so only what is on screen is drawn ---- */
@@ -92,6 +92,7 @@ const CityMap=(()=>{
    }
   }
   for(const l of layers)if(!l.hidden&&l.naturalWidth)g.drawImage(l,X0,Z0,WX,WZ);
+  if(transit&&near&&Buses.ready){g.strokeStyle=COLOR.bus;g.globalAlpha=clamp(1.15-K*.35,.35,.85);g.lineWidth=1.5*d/k;for(const q of Buses.map())if(q.box[0]<x1&&q.box[2]>x0&&q.box[1]<z1&&q.box[3]>z0)g.stroke(q.path);g.globalAlpha=1}
   if(transit)rails(g,q=>(q==='T'||q==='G'?2.4:q==='R'?2.8:3.8)*Math.min(1.5,.8+K*2)*d/k,1.8*d/k);
   flat();g.textBaseline='middle';g.textAlign='center';
   const boxes=[],fits=(u,v,a,b)=>{if(u-a<0||u+a>w||v-b<0||v+b>h)return false;for(const q of boxes)if(Math.abs(q[0]-u)<q[2]+a&&Math.abs(q[1]-v)<q[3]+b)return false;boxes.push([u,v,a,b]);return true};
@@ -101,12 +102,16 @@ const CityMap=(()=>{
   if(transit){
    const seen=(s,m=20*d)=>{const u=X(s.x),v=Y(s.z);return u>-m&&u<w+m&&v>-m&&v<h+m?[u,v]:null};
    if(K>.22)for(const s of stops){const q=seen(s);if(!q)continue;const r=Math.min(4.5,2+K*2)*d;disc(...q,r+1.4*d,'#0c1b23');disc(...q,r,COLOR[s.mode]);spots.push({s,u:q[0],v:q[1]})}
+   // Bus stops and Indego stations once the streets are wide enough to hold them.
+   const small=(s,r,name,lines,mode)=>{const q=seen(s,4*d);if(!q)return;disc(...q,r+d,'#0c1b23');disc(...q,r,COLOR[mode]);spots.push({s:{stop:true,name,lines,mode,x:s.x,z:s.z},u:q[0],v:q[1]})};
+   if(K>.7&&BusStops.ready)for(const s of BusStops.near(x,z,Math.hypot(x1-x0,z1-z0)/2))small(s,Math.min(3.6,1.6+K)*d,s.name,s.calls.map(c=>c.label).filter((v,i,l)=>l.indexOf(v)===i),'bus');
+   if(K>.3&&BikeShare.ready)for(const s of BikeShare.list)small(s,Math.min(5,2.4+K*1.4)*d,s.name,['Indego'],'bike');
    const r=clamp(2.2+K*9,2.6,6.5)*d;
    for(const s of stations){const q=seen(s);if(!q)continue;disc(...q,r+1.8*d,COLOR[s.mode]);disc(...q,r,'#fff');spots.push({s,u:q[0],v:q[1]});boxes.push([q[0],q[1],r,r])}
    const size=clamp(10.5+K*3,11,14);
    const name=(s,z)=>{const u=X(s.x),v=Y(s.z);g.font=`700 ${z*d}px ${FONT}`;const a=g.measureText(s.name).width/2+4*d,b=z*d*.62;for(const [p,q] of [[0,-r-b-2*d],[0,r+b+2*d],[r+a+2*d,0],[-r-a-2*d,0]])if(fits(u+p,v+q,a,b)){text(s.name,u+p,v+q,z,'#fff',700);return}};
    if(K>.055)for(const {s} of spots)if(!s.stop&&(K>.1||s.mode!=='R'))name(s,size);
-   if(K>.9)for(const {s} of spots)if(s.stop)name(s,11)
+   if(K>.9)for(const {s} of spots)if(s.stop&&(s.mode!=='bus'||K>1.6))name(s,11)
   }
   // Towns past the city line, over the streets and under the station names.
   for(const t of OuterMap.towns){

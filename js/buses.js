@@ -66,12 +66,20 @@ const Buses=(()=>{
   const f=wrap(R,s)/3,i=Math.floor(f),get=j=>{let h=R.top.get(j);if(h===undefined){const q=at(R,j*3);h=surf(q[0],q[2],q[1]);if(!loaded(q[0],q[2]))return h;R.top.set(j,h)}return h};
   const a=get(i),b=get(i+1);return a+(b-a)*(f-i)
  }
- const _a=[0,0,0],_b=[0,0,0],_c=[0,0,0];
+ /* A bus leaves its lane for the kerb at a stop: how far to the right of the lane it is at s. */
+ const ease=u=>{u=clamp(u);return u*u*(3-2*u)};
+ function side(b,s){
+  let o=0;for(const q of[b.go!=null?stopAt(b.R,b.go):b.stop,b.last]){if(!q||!q.in||o)continue;let u=s-q.s;if(b.R.ring){if(u>b.R.L/2)u-=b.R.L;else if(u<-b.R.L/2)u+=b.R.L}
+   const back=b.spec.tail?b.spec.tail.L:2;o=q.in*Math.min(ease((u+back+17)/17),1-ease((u-b.spec.axle-1)/17))}
+  return o
+ }
+ function put(b,s,o){at(b.R,s,o);const e=side(b,s);if(e){const x=o[0],z=o[2],y=o[1];at(b.R,s+1,_d);const dx=_d[0]-x,dz=_d[2]-z,l=Math.hypot(dx,dz)||1;o[0]=x-dz/l*e;o[2]=z+dx/l*e;o[1]=y}return o}
+ const _d=[0,0,0],_a=[0,0,0],_b=[0,0,0],_c=[0,0,0];
  function pose(b){
-  const R=b.R,q=b.spec,B=at(R,b.s,_b),A=at(R,b.s+q.axle,_a),y=height(R,b.s),Y=height(R,b.s+q.axle),dx=A[0]-B[0],dz=A[2]-B[2],o=b.p;
+  const R=b.R,q=b.spec,B=put(b,b.s,_b),A=put(b,b.s+q.axle,_a),y=height(R,b.s),Y=height(R,b.s+q.axle),dx=A[0]-B[0],dz=A[2]-B[2],o=b.p;
   o.x=B[0];o.z=B[2];o.y=y;o.yaw=Math.atan2(-dx,-dz);o.pitch=Math.atan2(Y-y,Math.hypot(dx,dz)||1);
-  const C=at(R,b.s+q.axle+2.5,_c);b.turn=clamp(angle(Math.atan2(-(C[0]-A[0]),-(C[2]-A[2]))-o.yaw)*1.1,-.75,.75);
-  if(q.tail){const hx=o.x+Math.sin(o.yaw)*q.joint,hz=o.z+Math.cos(o.yaw)*q.joint,E=at(R,b.s-q.joint-q.tail.axle,_c);b.bent=clamp(angle(Math.atan2(E[0]-hx,E[2]-hz)-o.yaw),-.9,.9)}
+  const C=put(b,b.s+q.axle+2.5,_c);b.turn=clamp(angle(Math.atan2(-(C[0]-A[0]),-(C[2]-A[2]))-o.yaw)*1.1,-.75,.75);
+  if(q.tail){const hx=o.x+Math.sin(o.yaw)*q.joint,hz=o.z+Math.cos(o.yaw)*q.joint,E=put(b,b.s-q.joint-q.tail.axle,_c);b.bent=clamp(angle(Math.atan2(E[0]-hx,E[2]-hz)-o.yaw),-.9,.9)}
  }
  /* ---- which buses there are ---- */
  const hour=()=>Math.floor(((W.day*24)%24+24)%24);
@@ -127,8 +135,8 @@ const Buses=(()=>{
    if(c<.6&&(b.id<o.id||b.block>7))continue;
    for(let m=-o.spec.front;m<=o.spec.back+(o.spec.tail?o.spec.tail.L*.9:0);m+=2.6)add(o.p.x+Math.sin(o.p.yaw)*m,o.p.z+Math.cos(o.p.yaw)*m,1.2,o.p.y,o)}
   if(!L.length)return far;const a=[0,0,0];
-  for(let m=0;m<=far;m+=1.5){if(!R.ring&&b.s+q.front+m>R.L)break;at(R,b.s+q.front+m,a);for(const o of L)if(Math.hypot(o[0]-a[0],o[1]-a[2])<o[2]+1.25)return m}
-  return far
+  for(let m=0;m<=far;m+=1.5){if(!R.ring&&b.s+q.front+m>R.L)break;put(b,b.s+q.front+m,a);for(const o of L)if(Math.hypot(o[0]-a[0],o[1]-a[2])<o[2]+1.25){b.by=o[3]?.id??o[4]??'?';return m}}
+  b.by=null;return far
  }
  /** Will this bus call at that stop? Whoever waits there, somebody who gets off, or the player. */
  function serves(b,q){
@@ -140,7 +148,7 @@ const Buses=(()=>{
  function pull(b,q){
   const s=BusStops.get(q.id);if(!s?.settled||q.set===s.x)return;q.set=s.x;const R=b.R,a=[0,0,0];let m=1e9,w=q.s0;
   for(let e=-30;e<=30;e+=1){const t=q.s0+e;if(!R.ring&&(t<0||t>R.L))continue;at(R,t,a);const d=Math.hypot(a[0]-s.x,a[2]-s.z);if(d<m){m=d;w=t}}
-  if(m<14)q.s=wrap(R,w+b.spec.doors[0].z)
+  if(m<14){q.s=wrap(R,w+b.spec.doors[0].z);q.in=clamp(m-b.spec.W/2-1.15,0,2.6)}
  }
  function drive(b,dt){
   const R=b.R;b.wait+=dt;
@@ -151,15 +159,15 @@ const Buses=(()=>{
   let v=grid(R,R.V,b.s+b.v*.4),q=stopAt(R,b.next);const room=d=>Math.sqrt(Math.max(0,2*BRK*.8*d));
   if(q){pull(b,q);let d=togo(b,q);if(d<-3){b.next++;b.go=null;if(!R.ring&&b.next>=R.stops.length)b.next=-1;q=null}
    else if(d<55){if(b.go!==b.next&&(d>b.v*b.v/2/BRK||b.v<.5)&&serves(b,q))b.go=b.next;
-    if(b.go===b.next){v=Math.min(v,room(d-.15));if(d<.5&&b.v<.6){b.stop=q;b.stay=DWELL+(ride?.b===b?4:0);b.v=0;b.ask=false;b.go=null;if(ride?.b===b||Math.hypot(b.p.x-P.x,b.p.z-P.z)<30)Snd.play('door');return}}}}
+    if(b.go===b.next){v=Math.min(v,room(d-.15));if(d<.5&&b.v<.6){b.stop=q;b.stay=DWELL+(ride?.b===b?4:0);b.v=0;b.ask=false;b.go=null;if(ride?.b===b||Math.hypot(b.p.x-P.x,b.p.z-P.z)<30)Snd.play('open');return}}}}
   if(b.v<14||b.near){
    const t=performance.now()/1000+(StreetDetails.shift||0),nose=b.s+b.spec.front;
    for(const l of lights(R)){let d=l.s-nose;if(R.ring&&d<-R.L/2)d+=R.L;d-=8.5;if(d<-4||d>70)continue;const c=StreetDetails.light(l.o,t);if(c==='red'&&d>-2.5||c==='amber'&&d>b.v*b.v/2/BRK)v=Math.min(v,room(d-.5));break}
    if((b.look=(b.look||0)-dt)<0){b.look=.12+Math.random()*.06;b.free=clearAhead(b,Math.max(10,b.v*b.v/1.8+7))-b.v*.1}
-   v=Math.min(v,room(b.free-1.6));if(b.free<2.4&&b.v<.3){b.block+=dt;if(b.block>6&&(b.honk-=dt)<0&&b.near){b.honk=9+Math.random()*8;Snd.play('horn')}}else b.block=Math.max(0,b.block-dt*3)
+   v=Math.min(v,room(b.free-1.6));if(b.free<2.4&&b.v<.3){b.block+=dt;if(b.block>6&&(b.honk-=dt)<0&&b.near){b.honk=9+Math.random()*8;Snd.play('honk')}}else b.block=Math.max(0,b.block-dt*3)
   }
   const old=b.v;b.v=v<b.v?Math.max(v,b.v-(v<b.v-2.5?4.5:2.2)*dt,0):Math.min(v,b.v+ACC*dt);if(b.v<.05&&v<.3)b.v=0;b.brake=b.v<old-.001||b.v===0;
-  b.s+=b.v*dt;if(R.ring){if(b.s>=R.L)b.s-=R.L}else if(b.s>R.L-b.spec.front-1){if(ride?.b===b){leave(b);say('The map ends here for this bus')}end(b)}
+  b.s+=b.v*dt;if(R.ring){if(b.s>=R.L)b.s-=R.L}else if(b.s>R.L-b.spec.front-1){if(ride?.b===b){leave();say('The map ends here for this bus')}end(b)}
   if(R.ring&&b.next>=R.stops.length*2)b.next-=R.stops.length
  }
  /* ---- people ---- */
@@ -258,7 +266,6 @@ const Buses=(()=>{
   }
  }
  /* ---- the player on board ---- */
- const inTail=()=>ride&&ride.tail;
  const floorAt=(b,x,z,tail)=>tail?BusCars.floorTail(b.R.kind,x,z):BusCars.floorAt(b.R.kind,x,z);
  function settle(){const [x,y,z]=world(ride.b,ride.x,ride.z,ride.tail);P.x=x;P.z=z;P.y=y+(floorAt(ride.b,ride.x,ride.z,ride.tail)??BusCars.SPEC[ride.b.R.kind].floor)}
  const atDoor=()=>ride&&!ride.tail&&ride.x>.45&&ride.b.spec.doors.some(d=>Math.abs(ride.z-d.z)<d.w/2+.2);
@@ -295,7 +302,7 @@ const Buses=(()=>{
  function wheel(){
   if(!ride||ride.tail||ride.z>-(ride.b.spec.axle+.9))return null;const b=ride.b,R=b.R,o={r:0,s:b.s,v:b.v,stop:b.stop,open:b.open,left:1e3,t:0},me={b,o};own=me;b.go=null;b.ask=false;
   const L=()=>R.stops,sit=()=>{ride.x=-.12;ride.z=-(b.spec.axle+1.1);ride.tail=false;settle()};sit();const home={x:ride.x,z:ride.z};
-  return {o,name:'bus',eye:1.35,color:'#5b6470',acc:1.25,brk:2,dwell:7,get valid(){return own===me&&ride?.b===b},get yaw(){return b.p.yaw},
+  return {o,name:'bus',oneWay:!R.ring,eye:1.35,color:'#5b6470',acc:1.25,brk:2.2,dwell:7,get valid(){return own===me&&ride?.b===b},get yaw(){return b.p.yaw},
    label:p=>tidy(BusStops.get(p.id)?.name||'stop'),at:()=>o.stop,halt:p=>{o.stop=p},
    first:()=>L().find(p=>p.s>o.s-.5)||(R.ring?L()[0]:null),after:p=>{const l=L();return l[l.indexOf(p)+1]||(R.ring?l[0]:null)},
    away:p=>{pull(b,p);let d=p.s-o.s;if(R.ring){if(d<-R.L/2)d+=R.L;else if(d>R.L/2)d-=R.L}return d},
@@ -324,11 +331,26 @@ const Buses=(()=>{
   if(U.time.value<until)t=said;if(t!==text){text=t;panel.textContent=t;panel.style.display=t?'':'none'}
  }
  /* ---- for dev mode and other systems ---- */
+ /** Every street a bus takes, once, in squares of two kilometres for the city map: [{box,path}]. */
+ let chart;function map(){
+  if(chart)return chart;const M=new Map(),used=new Set();for(const R of runs)for(const k of R.keys)used.add(k);
+  for(const k of used){const a=first[k],e=first[k+1],u=Math.floor(px[a]/2048),v=Math.floor(pz[a]/2048),id=u+'_'+v;let q=M.get(id);if(!q)M.set(id,q={box:[1e9,1e9,-1e9,-1e9],path:new Path2D()});
+   for(let i=a;i<e;i++){i===a?q.path.moveTo(px[i],pz[i]):q.path.lineTo(px[i],pz[i]);q.box[0]=Math.min(q.box[0],px[i]);q.box[1]=Math.min(q.box[1],pz[i]);q.box[2]=Math.max(q.box[2],px[i]);q.box[3]=Math.max(q.box[3],pz[i])}}
+  return chart=[...M.values()]
+ }
  const lines=()=>D?D.route.map(([id])=>({id,label:label(id),to:ends(id).map(tidy)})):[];
  function pick(id){let best=null;for(const R of runs)if(R.id===id){if(!R.built)build(R);for(let k=0;k<R.N;k++){if(!runsNow(R,k))continue;const s=due(R,k);if(s===null||s<60||s>R.L-400)continue;const p=at(R,s);if(!Geography.available.has(Math.floor(p[0]/1024)+'_'+Math.floor(p[2]/1024))&&best)continue;const d=Math.hypot(p[0]-P.x,p[2]-P.z);if(!best||d<best.d)best={R,k,s,d,x:p[0],y:p[1],z:p[2]}}}return best}
  function aboard(p){if(!p)return false;let b=live.find(b=>b.R===p.R&&b.k===p.k);if(!b)b=start(p.R,p.k,p.s);const z=b.spec.aisle.z0+3.4;ride={b,x:0,z,tail:false};if(floorAt(b,0,z)===null)ride.z=(b.spec.aisle.z0+b.spec.aisle.z1)/2;settle();P.yaw=b.p.yaw;return true}
- function dueNext(){if(ride){const b=ride.b,q=stopAt(b.R,b.next);return q?Math.max(1,togo(b,q)/9):null}const s=!Rebuild.flight&&BusStops.ready&&BusStops.at(P);if(!s)return null;const l=arrivals(s.id);return l.length?l[0].d:null}
+ function dueNext(){if(ride){const b=ride.b,q=stopAt(b.R,b.next);if(!q)return null;const d=grid(b.R,b.R.T,q.s)-grid(b.R,b.R.T,b.s);return Math.max(.5,d<-60?d+b.R.cycle:d)}const s=!Rebuild.flight&&BusStops.ready&&BusStops.at(P);if(!s)return null;const l=arrivals(s.id);return l.length?l[0].d:null}
+ /** The clock has been put t seconds on: every bus here goes that much further along. */
+ function skip(t){
+  clock0=clock();for(const b of [...live]){
+   const R=b.R,u=grid(R,R.T,b.s)+t;b.stop=null;b.open=b.want=0;b.busy=null;b.block=0;let i=0;for(;i<R.T.length-1&&R.T[i+1]<u;)i++;
+   if(ride?.b===b){const q=stopAt(R,b.next);if(q){pull(b,q);b.s=wrap(R,q.s-1.5);b.v=1;b.go=b.next;b.ask=true}continue}
+   if(u>R.time){end(b);continue}b.s=Math.min(R.L-1,i*STEP);b.v=grid(R,R.V,b.s)*.6;b.next=after(R,b.s);b.go=null;sign(b)
+  }scan=0
+ }
  function reset(){if(own)own=null;ride=null;for(const l of waiting.values())l.forEach(gone);waiting.clear();for(const b of [...live])end(b);seenStops.forEach(i=>{const s=BusStops.get(i);if(s)s.seen=0});seenStops.clear()}
  if(on&&typeof Walkways!=='undefined')Walkways.traffic.push(add=>{for(const b of live)if(b.v>.2)add(b.p.x-Math.sin(b.p.yaw)*b.spec.axle,b.p.z-Math.cos(b.p.yaw)*b.spec.axle,-Math.sin(b.p.yaw)*b.v,-Math.cos(b.p.yaw)*b.v)});
- return {update,move,key,wheel,reset,aboard,pick,due:dueNext,arrivals,lines,live,runs,build,at,start,end,pose,waiting,lights,get ride(){return ride},get ready(){return ready},get own(){return own}}
+ return {update,skip,clearAhead,get front(){return ride&&!ride.tail&&ride.z<-(ride.b.spec.axle+.9)},move,key,wheel,reset,aboard,pick,due:dueNext,arrivals,lines,map,live,runs,build,at,start,end,pose,waiting,lights,inside(x,z){const b=ride.b,[u,w]=local(b.p,x,z),q=b.spec;return !ride.tail&&Math.abs(u)<q.W/2-.25&&w>-q.front+.7&&w<q.back-.5},get ride(){return ride&&{...ride,pose:ride.b.p}},get ready(){return ready},get own(){return own}}
 })();

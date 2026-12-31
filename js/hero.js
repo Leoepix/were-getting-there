@@ -14,7 +14,7 @@ const Hero=(()=>{
  const BASE={walk:5,platform:4.4,car:3.1,sprint:1.6,jump:4.7,dash:11,dashEvery:.85,health:MAXHP};
  const bonus={},boost={},stat=k=>BASE[k]*(bonus[k]||1)*(boost[k]||1),calls={},tell=(k,v)=>{for(const f of calls[k]||[])f(v)};
  let lift=0,vy=0,perch=0,floor=0,shown=[NaN,0,0],spot=null,hop=BunnyHop.fresh(),tap=false,dash=0,dashCd=0,dashDir=[0,0],calm=0,back=0,own=false,fov=72,down=false,ring,flash=0;
- const riding=()=>Trains.ride||Metro.ride,inside=()=>!!(riding()||Metro.on||Stations.on);
+ const riding=()=>Trains.ride||Metro.ride||Buses.ride,inside=()=>!!(riding()||Metro.on||Stations.on);
  const save=()=>{try{localStorage.setItem(KEEP,JSON.stringify({chase:Game.save.chase,look:Game.save.look}))}catch(e){}};
  async function init(){
   Game.save={...SAVE0(),...Game.save};
@@ -118,7 +118,7 @@ const Hero=(()=>{
  }
  /* May the camera be here? y is its height. */
  function free(x,y,z){
-  const t=Trains.ride,m=Metro.ride;
+  const t=Trains.ride,m=Metro.ride;if(Buses.ride)return Buses.inside(x,z);
   if(t||m){const o=(t||m).pose,c=Math.cos(o.yaw),s=Math.sin(o.yaw),a=x-o.x,b=z-o.z;return Math.abs(a*c-b*s)<(t?t.q.spec.W/2-.2:1.3)&&Math.abs(a*s+b*c)<(t?t.q.spec.L/2:9)-.6}
   if(Metro.on){const q=Metro.locate(x,z);return !!(q&&Metro.floor(q.s,q.v,floor,1.6))}
   if(Stations.on)return !!Stations.floor(x,z,floor,1.6)||!Stations.on.u;
