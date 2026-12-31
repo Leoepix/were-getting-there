@@ -4,6 +4,8 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- In the full-size city a station is one place for all its lines. City Hall, 8th and Market, 30th Street, 69th Street and the others have one marker on the map instead of one per route, every staircase leads into the same station, and you change lines underground: press E for the list of platforms, or follow the guide. No more going up to the street to change trains.
+- Fixed: coming out of a station you faced the stairs, and at 15th Street you could arrive on the very end of the trolley platform and not be counted as in the station.
 - What used to happen only on your own now happens in multiplayer too, and everybody near sees the same: attackers with knives and guns, the police after them, pickpockets, people who shoot back, drivers and buses that have had enough, police cars that run people over, helicopters, tanks, natural disasters, takeovers and house parties. They can come for any player, and you can stop one that is after a friend.
 - Buildings of the full-size city come down for everybody in the room, and "Repair the city" puts them back for everybody.
 - Fixed: in a room everybody had their own traffic lights and railroad crossings. They now run on one clock.

@@ -640,7 +640,7 @@ const Transfers={
     }
     if((this.stairClock-=dt)<0){
       this.stairClock=rnd(1.2,3.2);
-      const near=ENTS.filter(e=>Math.abs(e.x-P.x)<62&&Math.abs(e.z-P.z)<62);
+      const near=(typeof OneStation!=='undefined'&&Live.on?OneStation.entrances():ENTS).filter(e=>Math.abs(e.x-P.x)<62&&Math.abs(e.z-P.z)<62);
       const e=near.length&&pick(near),way=e&&this.stairs(e);
       if(way)this.visit(way.mouth,way.path,this.sidewalk(way.mouth),Math.random()<.5);
     }

@@ -35,19 +35,20 @@ const LiveRail = {
     /* the curb where a trolley opens its doors */
     beside(v) { const o = Trains.pose(v.q, { r: v.s.run, s: v.s.s }, 0), d = (v.s.side || 1) * (v.q.spec.W / 2 + 1); return { x: o.x + Math.cos(o.yaw) * d, z: o.z - Math.sin(o.yaw) * d }; },
     station: v => v.el !== undefined ? Metro.stations[v.el] : Stations.list[v.s.id],
-    /* where the stairs of a station meet the street, facing in */
-    mouth(st) {
+    /* where the stairs of a station meet the street; ry points down the stairs, as at the original entrances */
+    mouth(st) { const a = this.mouths(st); return a?.length ? a.reduce((p, q) => Math.hypot(q.x - st.x, q.z - st.z) < Math.hypot(p.x - st.x, p.z - st.z) ? q : p) : null; },
+    mouths(st) {
       const v = st.now, T = this.station(v), a = []; if (!T) return null;
-      if (v.el !== undefined) for (const q of T.stairs) { if (!q.street) continue; const e = q.street > 0 ? q.b : q.a, d = Math.sign(e - (q.street > 0 ? q.a : q.b)), m = (q.v0 + q.v1) / 2, p = Metro.at(e + d * 1.1, m), r = Metro.at(e - d, m); a.push({ x: p[0], z: p[2], ry: Math.atan2(p[0] - r[0], p[2] - r[2]) }); }
-      else for (const q of T.st || []) if (q.kind === 's' || !T.u && q.kind !== 'i') { const up = q.kind === 's' ? 1 : Math.abs((Rebuild.surface(q.x1, q.z1) ?? 0) - q.y1) < Math.abs((Rebuild.surface(q.x0, q.z0) ?? 0) - q.y0) ? 1 : -1, x = up > 0 ? q.x1 : q.x0, z = up > 0 ? q.z1 : q.z0; a.push({ x: x + q.tx * up * 1.1, z: z + q.tz * up * 1.1, ry: Math.atan2(q.tx * up, q.tz * up) }); }
-      if (!a.length) { const p = this.spot(st); return p && { x: p.x, z: p.z, ry: p.yaw }; }
-      return a.reduce((p, q) => Math.hypot(q.x - st.x, q.z - st.z) < Math.hypot(p.x - st.x, p.z - st.z) ? q : p);
+      if (v.el !== undefined) for (const q of T.stairs) { if (!q.street) continue; const e = q.street > 0 ? q.b : q.a, d = Math.sign(e - (q.street > 0 ? q.a : q.b)), m = (q.v0 + q.v1) / 2, p = Metro.at(e + d * 1.1, m), r = Metro.at(e - d, m); a.push({ x: p[0], z: p[2], ry: Math.atan2(r[0] - p[0], r[2] - p[2]) }); }
+      else for (const q of T.st || []) if (q.kind === 's' || !T.u && q.kind !== 'i') { const up = q.kind === 's' ? 1 : Math.abs((Rebuild.surface(q.x1, q.z1) ?? 0) - q.y1) < Math.abs((Rebuild.surface(q.x0, q.z0) ?? 0) - q.y0) ? 1 : -1, x = up > 0 ? q.x1 : q.x0, z = up > 0 ? q.z1 : q.z0; a.push({ x: x + q.tx * up * 1.1, z: z + q.tz * up * 1.1, ry: Math.atan2(-q.tx * up, -q.tz * up) }); }
+      if (!a.length) { const p = this.spot(st); if (p) a.push({ x: p.x, z: p.z, ry: p.yaw }); }
+      return a;
     },
     /* a place to stand on its platform */
     spot(st, o = 12, pi = 0, to) {
       const v = to || st.now; if (!v) return null; if (v.el !== undefined) { const p = Metro.spot(v.el, null, o); return { x: p[0], y: p[1], z: p[2], yaw: 1.41 }; }
       const T = Stations.list[v.s.id]; if (!T?.P.length) { const p = this.beside(v); return { ...p, y: Rebuild.surface(p.x, p.z) ?? v.y, yaw: 0 }; }
-      const p = to ? T.P.reduce((a, b) => Math.min(...b.c.map(c => Math.hypot(c[0] - v.x, c[1] - v.z))) < Math.min(...a.c.map(c => Math.hypot(c[0] - v.x, c[1] - v.z))) ? b : a) : T.P[pi % T.P.length], n = p.c.length, i = to ? p.c.reduce((a, c, k) => Math.hypot(c[0] - v.x, c[1] - v.z) < Math.hypot(p.c[a][0] - v.x, p.c[a][1] - v.z) ? k : a, 0) : clamp(Math.round((n - 1) / 2 + o / 6), 0, n - 1), q = p.c[i], r = p.c[Math.min(n - 1, i + 1)], a = p.c[Math.max(0, i - 1)], ry = Math.atan2(a[1] - r[1], r[0] - a[0]), d = p.isl ? p.w[i] / 2 - .9 : p.g * -.5; return { x: q[0] + Math.sin(ry) * d, y: q[2] + p.up, z: q[1] + Math.cos(ry) * d, yaw: ry - Math.PI / 2 };
+      const p = to ? T.P.reduce((a, b) => Math.min(...b.c.map(c => Math.hypot(c[0] - v.x, c[1] - v.z))) < Math.min(...a.c.map(c => Math.hypot(c[0] - v.x, c[1] - v.z))) ? b : a) : T.P[pi % T.P.length], n = p.c.length, i0 = to ? p.c.reduce((a, c, k) => Math.hypot(c[0] - v.x, c[1] - v.z) < Math.hypot(p.c[a][0] - v.x, p.c[a][1] - v.z) ? k : a, 0) : Math.round((n - 1) / 2 + o / 6), i = n > 2 ? clamp(i0, 1, n - 2) : clamp(i0, 0, n - 1) /* never on its very end */, q = p.c[i], r = p.c[Math.min(n - 1, i + 1)], a = p.c[Math.max(0, i - 1)], ry = Math.atan2(a[1] - r[1], r[0] - a[0]), d = p.isl ? p.w[i] / 2 - .9 : p.g * -.5; return { x: q[0] + Math.sin(ry) * d, y: q[2] + p.up, z: q[1] + Math.cos(ry) * d, yaw: ry - Math.PI / 2 };
     },
     doors() { for (const e of ENTS) if (e.st.now) { e.now = 1; e.liveC = 1; const m = this.mouth(e.st); if (m) Object.assign(e, m, { sd: 1 }); } for (let i = ENTS.length - 1; i >= 0; i--) if (ENTS[i].st.gone) ENTS.splice(i, 1); },
 
