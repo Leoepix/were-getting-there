@@ -247,12 +247,12 @@ The recordings in audio/sfx (AK, rocket, headshot and hit marker) were added by 
 
 ### Gun sounds from recordings (audio/sfx/gun-*.wav)
 
-The Barrett (from an L96), the revolver, the Thompson and the pump shotgun, with their bolt, pump, reload and draw, are cut by `raw/sound/supplied.py` from recordings Maddox supplied on 2026-12-31. The project team says it has the rights to use them; where they were recorded is not noted here.
+The Barrett (from an L96), the revolver, the Thompson, the MP5 and the pump shotgun, with their bolt, pump, reload and draw, are cut by `raw/sound/supplied.py` from recordings Maddox supplied on 2026-12-31. The project team says it has the rights to use them; where they were recorded is not noted here.
 
 The rest are public domain ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)), fetched 2026-12-31 and cut by `raw/sound/guns.py`. None of these come from another game's files.
 
 - Shots: [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney, single takes from [this copy](https://github.com/blkpanfa/sidekick-sounds), the silenced .22 from [this one](https://github.com/buddingmonkey/FreeFirearmsSFXLibrary). Which real gun is heard:
-  Broad Street 9: Walther PPQ, 9 mm. Double barrel: Charles Daly and Mossberg 12 gauge. Buzzer: Carl Gustav M45, 9 mm. MP5: Bersa .380. Custom SMG: PPSh. Nailgun: silenced .22 pistol. Carbine: Savage 10, .300 Blackout. M4: AR-15. LR-300: AR-15 from further off and a Tikka. SAR: SKS.
+  Broad Street 9: Walther PPQ, 9 mm. Double barrel: Charles Daly and Mossberg 12 gauge. Buzzer: Carl Gustav M45, 9 mm. Custom SMG: PPSh. Nailgun: silenced .22 pistol. Carbine: Savage 10, .300 Blackout. M4: AR-15. LR-300: AR-15 from further off and a Tikka. SAR: SKS.
 - Crossbow and hunting bow: [Medieval sound effects, weapon textures](https://opengameart.org/content/medieval-sound-effects-weapon-textures) by Ben Jaszczak and Brian Nelson.
 - Eoka: "Black Powder" from [Gunshots](https://opengameart.org/content/gunshots) by kurt. Flare gun: [Flare ignition](https://opengameart.org/content/flare-ignition) by qubodup.
 - Flamethrower: flame-thrower.wav from [Superpowers assets](https://opengameart.org/content/superpowers-assets-sound-effects) and "fire seamless" from [Some sounds](https://opengameart.org/content/some-sounds-0) by Ziph.

@@ -28,6 +28,12 @@ CUTS = {
         # Magazine out, magazine in, bolt.
         'reload-thompson': [(22.03, 22.44, 0, 1), (23.22, 23.4, .5, 1), (23.58, 23.83, .74, 1), (24.38, 24.92, 1.1, 1)],
     },
+    'MP5': {
+        'mp5-1': [(4.45, 5.45, 0, 1)], 'mp5-2': [(7.46, 8.46, 0, 1)],
+        'rack-mp5': [(1.92, 2.32, 0, 1), (2.5, 2.58, .45, 1)],
+        # Handle back, magazine out, magazine in, handle forward.
+        'reload-mp5': [(26.34, 26.6, 0, 1), (27.02, 27.3, .36, 1), (28.54, 28.75, .9, 1), (29.2, 29.4, 1.3, 1)],
+    },
     'Pump': {
         # The pump is part of the shot.
         'shotgun-1': [(4.5, 5.95, 0, 1)], 'shotgun-2': [(7.65, 9.1, 0, 1)],
