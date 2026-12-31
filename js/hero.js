@@ -12,7 +12,7 @@
 const Hero=(()=>{
  const P=Game.P,KEEP=CityScale.save+'-player',R=.32,STEP=.42,MAXHP=100;
  const BASE={walk:5,platform:4.4,car:3.1,sprint:1.6,jump:4.7,dash:11,dashEvery:.85,health:MAXHP};
- const bonus={},stat=k=>BASE[k]*(bonus[k]||1),calls={},tell=(k,v)=>{for(const f of calls[k]||[])f(v)};
+ const bonus={},boost={},stat=k=>BASE[k]*(bonus[k]||1)*(boost[k]||1),calls={},tell=(k,v)=>{for(const f of calls[k]||[])f(v)};
  let lift=0,vy=0,perch=0,floor=0,shown=[NaN,0,0],spot=null,hop=BunnyHop.fresh(),tap=false,dash=0,dashCd=0,dashDir=[0,0],calm=0,back=0,fov=72,down=false,ring,flash=0;
  const riding=()=>Trains.ride||Metro.ride,inside=()=>!!(riding()||Metro.on||Stations.on);
  const save=()=>{try{localStorage.setItem(KEEP,JSON.stringify({chase:Game.save.chase,look:Game.save.look}))}catch(e){}};
@@ -109,7 +109,7 @@ const Hero=(()=>{
   dashDir=[(c*r-s*f)*v,(-s*r-c*f)*v];dash=.22;dashCd=stat('dashEvery');Snd.play('swish');tell('dash')
  }
  function hurt(n){
-  if(down)return;Game.save.hp=Math.max(0,Game.save.hp-n);calm=0;flash=1;Snd.play('hurt');UI.health(Game.save.hp,stat('health'));tell('hurt',n);
+  if(down||Hero.god)return;Game.save.hp=Math.max(0,Game.save.hp-n);calm=0;flash=1;Snd.play('hurt');UI.health(Game.save.hp,stat('health'));tell('hurt',n);
   if(Game.save.hp>0)return;
   down=true;Snd.play('lose');tell('ko');
   UI.fade(async()=>{const s=Rebuild.nearestStreet(P.x,P.z);try{if(s)await Rebuild.start(0,[s[0],s[1],s[2],0,P.yaw])}finally{Game.save.hp=stat('health')*.7;UI.health(Game.save.hp,stat('health'));down=false}},'You ran out of Health',.6)
@@ -137,9 +137,11 @@ const Hero=(()=>{
  }
  /* Freecam looks at the player from outside, the aerial view from above. */
  function away(dt){if(!Me.G)return;const c=Game.save.chase;Game.save.chase=true;Me.update(dt);Game.save.chase=c;back=0;if(W.cam.fov!==72){W.cam.fov=fov=72;W.cam.updateProjectionMatrix()}}
- return {BASE,bonus,stat,init,begin,end,walk,dodge,hurt,camera,away,
+ // boost and god belong to dev mode, bonus to perks.
+ return {BASE,bonus,boost,god:0,stat,init,begin,end,walk,dodge,hurt,camera,away,
   jump(){tap=true},on(k,f){(calls[k]??=[]).push(f)},
   view(){Game.save.chase=!Game.save.chase;save();return Game.save.chase},
+  heal(n=stat('health')){Game.save.hp=clamp(n,1,stat('health'));UI.health(Game.save.hp,stat('health'))},
   dress(i=(Game.save.look+1)%LOOKS.length){Game.save.look=i;save();Me.build();Me.G.name='Player';return LOOKS[i].n},
   get lift(){return lift},get floor(){return floor+perch},get hop(){return hop}}
 })();

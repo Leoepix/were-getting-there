@@ -62,7 +62,7 @@ const DevUI = {
       e.querySelectorAll('.dev-match').forEach(b => b.classList.remove('dev-match'));
       B.innerHTML = this[k]();
     }
-    e.querySelector('footer').innerHTML = `<div class="lv"><span>When I leave</span>${this.b('Undo cheats', () => { Dev.data.keep = 0; Dev.store(); }, !Dev.data.keep)}${this.b('Keep everything', () => { Dev.data.keep = 1; Dev.store(); }, Dev.data.keep)}</div>` + this.b(`Reports (${Dev.data.r.length})`, () => Dev.reports()) + this.b('Leave dev mode, stay here', () => { this.close(); Dev.toggle(); }, 0, 'g');
+    e.querySelector('footer').innerHTML = this.foot();
     this.F0 = this.F.length;
     if (query) this.filter(query);
     else {
@@ -72,6 +72,7 @@ const DevUI = {
     const d = $('dd'); if (d) d.oninput = () => { W.day = +d.value % 1; if (Dev.lock !== null) Dev.lock = W.day; $('dn').textContent = this.clock(); };
     B.scrollTop = top || was !== k ? 0 : y;
   },
+  foot() { return `<div class="lv"><span>When I leave</span>${this.b('Undo cheats', () => { Dev.data.keep = 0; Dev.store(); }, !Dev.data.keep)}${this.b('Keep everything', () => { Dev.data.keep = 1; Dev.store(); }, Dev.data.keep)}</div>` + this.b(`Reports (${Dev.data.r.length})`, () => Dev.reports()) + this.b('Leave dev mode, stay here', () => { this.close(); Dev.toggle(); }, 0, 'g'); },
   // Use the live tab builders, including later scripts' additions. Index once per draw,
   // then filter whole rows so each action stays with its label and original callback.
   indexTabs(B) {
