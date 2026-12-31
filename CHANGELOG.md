@@ -8,6 +8,8 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 - In the full-size city you ride its own trains. Every rail line of the game runs on the new trains, tracks and stations: get on at a platform, ride, drive, fight, nap and step off. You walk down into stations through their real stairs, and railroad crossings close for these trains.
 - Shops, food hubs, homes, banks, pharmacies, arcades and landmarks are now inside the new city's own buildings, with its lettering on the front. Go in through the door: there is a room with a counter, people to talk to and the minigames and jobs. Big places such as the Tower Theater, the Aquarium and Memorial Hall have a hall of their own.
 - Friends, quest givers, dealers and outdoor jobs stand on real pavements and lots of the new city, and the map and minimap show the new city.
+- Police in the full-size city no longer give up at the curb: hide in a yard and the officers get out and walk round the houses to you. They, and anybody with a gun, don't see or shoot through buildings any more, and it takes longer to lose them while they are still on the way.
+- Rockets go off on the enemy they hit instead of the wall behind.
 - Fishing works on the real banks of both rivers, all 14 spots.
 - About two and a half times as many people are out in the bigger city, over a wider stretch of street. The hours still follow the real counts.
 - Gun skills and perks are in the full game. Using a gun raises its skill, levels give perk points, and **I** (or Pause) opens the map to spend them on. Enemies, police officers and attackers give XP, bystanders don't. They are saved with your game.

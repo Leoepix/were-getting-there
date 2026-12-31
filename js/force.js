@@ -45,15 +45,22 @@ const Force = {
     if (c.men || c.bye || c.dead || c.halt || go < 2 || !(far < 95)) { c.jam = 0; c.jx = undefined; return false; }
     if (c.jx === undefined || Math.hypot(c.x - c.jx, c.z - c.jz) > 6) { c.jx = c.x; c.jz = c.z; c.jam = 0; } c.jam = (c.jam || 0) + dt; c.nerve ??= rnd(...this.PATIENCE); return c.jam > c.nerve;
   },
+  /* You are in a yard or a park, off every street: a car that gets no closer for a few seconds has reached the end of its road, and the crew goes on foot. */
+  OFFROAD: 4,
+  stranded(c, go, dt, far) {
+    if (c.men || c.bye || c.dead || c.halt || !(far > 14 && far < 140)) { c.near9 = undefined; return false; } if (!(far > c.near9 - 3)) { c.near9 = far; c.far9 = 0; }
+    c.far9 += dt; if (c.far9 < this.OFFROAD) return false; const L = Dispatch.last, q = roadAt(L.x, L.z, 100); return !q || q.d > q.r.w + 9 && c.far9 > (far < q.d + 20 ? 0 : 12); /* longer while it may still find a way to the nearest street */
+  },
   walk(c) {
+    const off = c.far9 >= this.OFFROAD && c.near9 !== undefined; c.near9 = undefined; c.far9 = 0;
     c.jam = 0; c.nerve = undefined; c.v = c.rev = 0; if (Posse.cars.includes(c)) { c.halt = 1; return; } if (!Heat.n) return; c.men = 1; c.eye = false; Law.out(c, Heat.n);
-    if (Math.hypot(c.x - Game.P.x, c.z - Game.P.z) < 60) Dispatch.shout('Traffic’s stuck. On foot!');
+    if (Math.hypot(c.x - Game.P.x, c.z - Game.P.z) < 60) Dispatch.shout(off ? 'Police! Stop running!' : 'Traffic’s stuck. On foot!');
   }
 };
 {
   const roll = Heat.roll; Heat.roll = function (c, tx, tz, go, dt, d, list) {
     if (!roll.call(this, c, tx, tz, go, dt, d, list)) return false; if (!Force.solo() || Under()) return true;
     if (!c.men && !c.dead) { if (Math.abs(c.v) > .2) for (const o of Cars.a) if (o.r && o.f > .5 && Math.abs(o.x - c.x) < 5.5 && Math.abs(o.z - c.z) < 5.5 && Math.abs((o.y || 0) - c.y) < 2) Force.crash(c, o, d); Force.run(c); }
-    if (Force.jam(c, go, dt, list === Heat.cops ? Dispatch.distance(c, Dispatch.last) : 0)) Force.walk(c); return true;
+    const far = list === Heat.cops ? Dispatch.distance(c, Dispatch.last) : 0; if (Force.jam(c, go, dt, far) || far && Force.stranded(c, go, dt, far)) Force.walk(c); return true;
   };
 }

@@ -54,7 +54,7 @@
 /* do something every n seconds, first after about half of that */
 function every(e, k, n, dt, f) { const q = 'ev' + k; if (e[q] === undefined) e[q] = n * .55; e[q] -= dt * (e.hp < e.max * .4 ? 1.3 : 1); if (e[q] <= 0) { e[q] = n; f(); } }
 function bark(e) { if (e.D.say && Math.random() < .6) { UI.say(e.D.name, pick(e.D.say)); Snd.play('alarm'); } }
-const solidBetween = (x, z, X, Z) => { const n = Math.ceil(Math.hypot(X - x, Z - z) / .7); for (let i = 1; i < n; i++) { const o = solidAt(lerp(x, X, i / n), lerp(z, Z, i / n), .05); if (o && o.tag !== 'prop') return true; } return false; };
+const solidBetween = (x, z, X, Z) => { if (Live.on) return Live.sight(x, z, X, Z) !== Infinity; const n = Math.ceil(Math.hypot(X - x, Z - z) / .7); for (let i = 1; i < n; i++) { const o = solidAt(lerp(x, X, i / n), lerp(z, Z, i / n), .05); if (o && o.tag !== 'prop') return true; } return false; };
 const rockGeo = () => rockGeo.g || (rockGeo.g = (() => { const g = new GB(); g.add('ico', 0, 0, 0, .3, .26, .28, '#33353a'); g.box(.05, .12, .1, .2, .05, .3, '#ffd23a'); const q = g.geo(); q.userData.shared = true; return q; })());
 /* what a warning turns into */
 const Bits = { a: [], add(m, x, y, z, life, f) { m.position.set(x, y, z); Combat.host().add(m); this.a.push({ m, t: 0, life, f }); }, update(dt) { if (!this.a.length) return; for (const b of this.a) { b.t += dt; if (b.f) b.f(b, dt); if (b.t > b.life || !Combat.on) { b.dead = 1; disposeTree(b.m); } } this.a = this.a.filter(b => !b.dead); } };

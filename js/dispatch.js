@@ -27,6 +27,7 @@ const Dispatch = {
   },
   reach(u,a,max) {
     const dx=Math.sin(a), dz=Math.cos(a);
+    if(Live.on) max=Math.min(max,Live.sight(u.x,u.z,u.x+dx*max,u.z+dz*max));
     for(let r=.5;r<=max;r+=.75)
       if(this.blocked(u.x+dx*r,u.z+dz*r,u)) return r;
     return max;

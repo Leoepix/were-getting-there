@@ -11,6 +11,22 @@
     built, hold: 0,
     terr: (x, z) => Survey.at(x, z) ? Rebuild.surface(x, z) : bakedTerr(x, z),
     water: (x, z) => Survey.at(x, z) ? Rebuild.inRiver(x, z) : false,
+    /* the city's walls have a bottom and a top: this one stands on the ground in the way of people and cars */
+    wall(o) { const g = o.g9 ??= Rebuild.surface(o.x, o.z) ?? 0; return o.y0 < g + 1 && o.y1 > g + 1; },
+    /* How far one sees along a line before a building stops it, Infinity if nothing does. Walls here are thin, so points along the line would step over them. */
+    sight(x, z, X, Z) {
+      const dx = X - x, dz = Z - z, L = Math.hypot(dx, dz) || 1, seen = new Set(); let best = 1, i = Math.floor(x / CC), j = Math.floor(z / CC); const I = Math.floor(X / CC), J = Math.floor(Z / CC), si = Math.sign(dx) || 1, sj = Math.sign(dz) || 1;
+      const ti = dx ? CC / Math.abs(dx) : 1e9, tj = dz ? CC / Math.abs(dz) : 1e9; let ui = dx ? ((si > 0 ? i + 1 : i) * CC - x) / dx : 1e9, uj = dz ? ((sj > 0 ? j + 1 : j) * CC - z) / dz : 1e9;
+      for (let n = 0; n < 200; n++) {
+        for (const o of COL.get(ckey(i, j)) || []) {
+          if (seen.has(o)) continue; seen.add(o); if (o.w + o.d < .8 || ['car', 'prop', 'near', 'share'].includes(o.tag)) continue; const ax = x - o.x, az = z - o.z, p = ax * o.c - az * o.s, q = ax * o.s + az * o.c, vp = dx * o.c - dz * o.s, vq = dx * o.s + dz * o.c; let a = 0, b = best;
+          for (const [s, v, h] of [[p, vp, o.w], [q, vq, o.d]]) { if (Math.abs(v) < 1e-9) { if (Math.abs(s) > h) b = -1; } else { const m = (-h - s) / v, k = (h - s) / v; a = Math.max(a, Math.min(m, k)); b = Math.min(b, Math.max(m, k)); } }
+          if (a < b && (o.y0 < -1e8 || Live.wall(o))) best = a;
+        }
+        if (i === I && j === J || Math.min(ui, uj) > best) break; if (ui < uj) { i += si; ui += ti; } else { j += sj; uj += tj; }
+      }
+      return best < 1 ? best * L : Infinity;
+    },
     /* rivers and ponds upstream of the tides, which the city draws as part of its streets */
     upstream(x, z) { const has = r => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; }; return !!Survey.at(x, z)?.water?.some(p => has(p[0]) && !p.slice(1).some(has)); },
     /* what is under somebody whose feet are at about cur. Without cur: the street here, on its bridge if it has one */

@@ -37,7 +37,7 @@ const Law = {
       const leaving=!n || o.retired;
       // Once it is over they walk back to the car they came in, and it waits for them (Heat.update).
       const car=leaving && Heat.cops.includes(o.patrol) && !o.patrol.dead && !(o.patrol.fuse>0) ? o.patrol : null, seat=car && Posse.door(o,car);
-      if(d>(car?160:105) || (car ? Dispatch.distance(o,seat)<.9 || o.bye>14 && !inView(o.x,o.z) || o.bye>60 : leaving && (d>45 || !inView(o.x,o.z)) || o.bye>14)) {this.drop(o);continue;}
+      if(d>(car || !leaving?160:105) || (car ? Dispatch.distance(o,seat)<.9 || o.bye>14 && !inView(o.x,o.z) || o.bye>60 : leaving && (d>45 || !inView(o.x,o.z)) || o.bye>14)) {this.drop(o);continue;}
       let goal=Dispatch.last, sp=Dispatch.distance(o,Dispatch.last)>25?4.6:2.6; // a long way from a car stuck in traffic
       if(leaving) {
         o.bye=(o.bye||0)+dt;

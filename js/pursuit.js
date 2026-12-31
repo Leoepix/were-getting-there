@@ -6,8 +6,9 @@ const Chase = {
   left: 0, searches: 0,
   /* a few searches per frame, however many are running */
   begin() { this.left = 3; },
+  wide: () => typeof Live !== 'undefined' && Live.on,
   free(x, z, y, coarse) {
-    if (solidAt(x, z, coarse ? .38 : .35) || isWater(x, z)) return false; if (coarse) return true;
+    if (solidAt(x, z, coarse ? this.wide() ? .6 : .38 : .35) || isWater(x, z)) return false; if (coarse) return true;
     if (streetBusAt(x, z, y, .3)) return false;
     const in1 = c => { const dx = x - c.x, dz = z - c.z, s = Math.sin(c.a), k = Math.cos(c.a); return Math.abs(dx * k - dz * s) < 1.32 && Math.abs(dx * s + dz * k) < 2.6 + (c.L6 || 0) && Math.abs((c.y || 0) - y) < 2.4; };
     if (Around.visit(x, z, 6, c => c.f > .3 && c.v < 1 && in1(c))) return false;
@@ -47,7 +48,7 @@ const Chase = {
           let g = q, L = d > 15 ? null : this.grid(o, q, .55, 900);
           if (!L || !L.near) {
             /* the coarse way holds for a few seconds, unless the other one has gone somewhere else */
-            const f = old?.far; if (f && now < f.until && Math.hypot(f.x - q.x, f.z - q.z) < 9) w.far = f; else w.far = { x: q.x, z: q.z, until: now + 3, L: this.grid(o, q, 1.4, 1500, true) };
+            const f = old?.far; if (f && now < f.until && Math.hypot(f.x - q.x, f.z - q.z) < 9) w.far = f; else w.far = { x: q.x, z: q.z, until: now + (this.wide() && d > 30 ? 8 : 3), L: this.grid(o, q, 1.4, this.wide() && d > 30 ? 9000 : 1500, true) } /* the blocks of the 1:1 city are long: look further for the way round, less often */;
             const F = w.far.L; let i = 0, m = 1e9; F.forEach((p, k) => { const r = Math.hypot(p.x - o.x, p.z - o.z); if (r < m) { m = r; i = k; } }); if (F.length) g = F[Math.min(F.length - 1, i + 7)]; w.near = F.near; L = null;
           }
           else w.near = true;

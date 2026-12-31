@@ -180,7 +180,7 @@ const Heat = {
   add(k, why) { const was = this.n; this.n = Math.min(5, this.n + k); this.t = 0; if (was) Dispatch.last = {x:Game.P.x,z:Game.P.z}; if (!was) { Dispatch.report(Game.P); this.sp = 2.5 * Posse.WAIT; this.age = 0; this.met = 0; Snd.play('alarm'); UI.toast('Heat', `${why}. Avoid the gold cones on your map. Red means spotted.`, 4.5); } else if (this.n > was) UI.toast('Heat ' + '●'.repeat(this.n), why, 2.4); this.draw(); },
   clear(a, b) { const had = this.n; this.n = 0; this.t = 0; this.box = 0; Dispatch.reset(); for (const c of this.cops) c.bye = 1; if (had && a) { UI.toast(a, b || '', 3.4); Snd.play('good'); } this.draw(); },
   wipe() { this.clear(); this.cops.forEach(c => disposeTree(c.m)); this.cops = []; },
-  see(x, z, X, Z) { const d = Math.hypot(X - x, Z - z), n = Math.ceil(d / 3); for (let i = 1; i < n; i++) { const o = solidAt(lerp(x, X, i / n), lerp(z, Z, i / n), -.1); if (o && o.tag !== 'car' && o.tag !== 'prop' && o.tag !== 'near' && o.tag !== 'share') return false; } return true; },
+  see(x, z, X, Z) { if (Live.on) return Live.sight(x, z, X, Z) === Infinity; const d = Math.hypot(X - x, Z - z), n = Math.ceil(d / 3); for (let i = 1; i < n; i++) { const o = solidAt(lerp(x, X, i / n), lerp(z, Z, i / n), -.1); if (o && o.tag !== 'car' && o.tag !== 'prop' && o.tag !== 'near' && o.tag !== 'share') return false; } return true; },
   mesh() { return Patrol.mesh(); },
   spawn(P,target=Dispatch.last,list=this.cops) {
     const road=roadAt(target.x,target.z,32);
@@ -212,6 +212,8 @@ const Heat = {
     return Dispatch.distance(c,next)<4 ? target : next;
   },
   need() { return 9 + this.n*2; },
+  /* the 1:1 city is three times as wide: the clock for losing them runs slowly until somebody has had time to reach the place you were last seen */
+  coming() { if(!Live.on) return false; const L=Dispatch.last; return Law.a.some(o=>!o.retired) ? !Law.a.some(o=>!o.retired && Dispatch.distance(o,L)<9) : !this.met && this.age<45; },
   /* one police car moves a tick towards (tx, tz), at most as fast as go. d is how far the player is, list the cars it belongs with. False once it gave up and is gone. */
   roll(c, tx, tz, go, dt, d, list) {
     const want = Sirens.steer(c, Math.atan2(tx - c.x, tz - c.z)), e = angDiff(c.a, want); go *= Math.max(.28, Math.cos(clamp(e, -1.4, 1.4))); if (c.rev > 0) { c.rev -= dt; go = -6; } c.v = damp(c.v, go, go < c.v ? 3.4 : 1.5, dt); c.a += clamp(e, -1, 1) * 2.6 * clamp(c.v / 6, -1, 1) * dt; const ox = c.x, oz = c.z; c.x += Math.sin(c.a) * c.v * dt; c.z += Math.cos(c.a) * c.v * dt; let hit = false; for (const s of [1.4, -1.4]) { const q = { x: c.x + Math.sin(c.a) * s, z: c.z + Math.cos(c.a) * s, y: c.y + .1 }, a = q.x, b = q.z; if (collide(q, .95)) { c.x += q.x - a; c.z += q.z - b; hit = true; } } for (const o of list) if (o !== c && !c.men) { const dx = c.x - o.x, dz = c.z - o.z, k = Math.hypot(dx, dz); if (k < 3.4 && k > .01) { c.x += dx / k * (3.4 - k) * .5; c.z += dz / k * (3.4 - k) * .5; } }
@@ -267,7 +269,7 @@ const Heat = {
     }
     if (this.n) {
       if(seen) { this.t=0; this.met=1; }
-      else if(this.met || this.age>5) this.t+=dt*(v?.K?.calm?1.6:1);
+      else if(this.met || this.age>5) this.t+=dt*(v?.K?.calm?1.6:1)*(this.coming()?.2:1);
       if(this.t>=this.need()) {
         this.clear('You lost them','Out of sight. Radio quiet.');
         return;

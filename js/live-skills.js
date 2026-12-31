@@ -56,7 +56,7 @@ const LiveSkills = Live.want ? (() => {
   const at = (o, d, t) => V3(o.x + d.x * t, o.y + d.y * t, o.z + d.z * t);
   function wall(o, d, max) {
     if (Game.mode !== 'street') return max;
-    for (let u = .3; u < max; u += .3) { const x = o.x + d.x * u, y = o.y + d.y * u, z = o.z + d.z * u, s = solidAt(x, z); if (y < groundY(x, z, y)) return u; if (s && y - terr(x, z) < (['car', 'share', 'jam', 'bus'].includes(s.tag) ? 1.45 : s.tag === 'prop' ? s.w > .3 ? 1 : 5 : 99)) return u; }
+    for (let u = .3; u < max; u += .3) { const x = o.x + d.x * u, y = o.y + d.y * u, z = o.z + d.z * u, s = solidAt(x, z); if (y < groundY(x, z, y)) return u; if (s && y - terr(x, z) < (['car', 'share', 'jam', 'bus'].includes(s.tag) ? 1.45 : s.tag === 'prop' ? s.w > .3 ? 1 : 5 : s.y0 > -1e8 ? s.y1 - terr(s.x, s.z) : 99)) return u; }
     return max;
   }
   Object.assign(Guns, {
