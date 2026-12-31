@@ -239,7 +239,7 @@
  Dev.menu=()=>DevUI.toggle();
 
  // The guns (js/guns.js). The player owns all of them, with spare rounds that never run out.
- DevUI.add('you',function(){return typeof Guns==='undefined'?'':this.h('Weapons',Guns.gun?GUN[Guns.gun].n:'empty hands')+this.seg([this.b('Never reload',()=>{Dev.full=!Dev.full},Dev.full),this.b(Guns.marks.length?'Clear the targets':'Practice targets',()=>{if(Rebuild.mode()==='on foot')Guns.targets();else UI.toast('Land first','Targets go up around you.',2)}),this.b('Empty hands',()=>Guns.equip('hands'),!Guns.gun)])+this.seg(Object.keys(GUN).map(k=>this.b(esc(GUN[k].n),()=>Guns.equip(k),Guns.gun===k)))});
+ DevUI.add('you',function(){return typeof Guns==='undefined'?'':this.h('Weapons',Guns.gun?GUN[Guns.gun].n:'empty hands')+this.seg([this.b('Never reload',()=>{Dev.full=!Dev.full},Dev.full),this.b(Guns.marks.length?'Clear the targets':'Practice targets',()=>{if(Rebuild.mode()==='on foot')Guns.targets();else UI.toast('Land first','Targets go up around you.',2)}),this.b('Empty hands',()=>Guns.equip('hands'),!Guns.gun)])+this.seg(Object.keys(GUN).map(k=>this.b(esc(GUN[k].n),()=>{if(!Game.save.items[k])Guns.give(k);Guns.equip(k)},Guns.gun===k)))});
 
  // The people on the streets (js/crowd.js), the police (js/police.js) and those who mean harm. What isn't loaded shows no buttons.
  const land=()=>{if(Rebuild.mode()==='on foot'||typeof Driver!=='undefined'&&Driver.on)return true;UI.toast('Land first','They come to where you stand.',2);return false};

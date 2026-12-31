@@ -44,7 +44,7 @@ const Quests=(()=>{
   },true)
  }
  /* ---- what clothes do ---- */
- const WEAR={shoes:()=>{Hero.bonus.walk=Hero.bonus.platform=(S().items.shoes?1.12:1)*(Game.buff.speed>0?1.25:1)},jacket:()=>{Hero.bonus.wear=S().items.jacket?.85:1}};
+ const WEAR={shoes:()=>{Hero.bonus.walk=Hero.bonus.platform=(S().items.shoes?1.12:1)*(Game.buff.speed>0?1.25:1)},jacket:()=>{Hero.bonus.wear=(S().items.jacket?.85:1)*(S().items.vest?.75:1)},vest:()=>{}};
  function wear(){for(const k in WEAR)WEAR[k]()}
  /* ---- where exactly: the free sidewalk nearest to the real address ---- */
  function settle(q){

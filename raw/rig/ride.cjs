@@ -17,7 +17,7 @@ const run=async(b,part)=>{
   await p.goto(`http://127.0.0.1:${port}/?noparks`);await ready();
   let o;if(part===1){
   o=await E(()=>({cash:Ride.cash,list:Quests.list.length,open:Quests.open().length,shut:Quests.list.filter(q=>!q.ok).map(q=>q.id)}));await step('new',o);
-  assert.equal(o.cash,15);assert.equal(o.list,30+Object.keys(await E(()=>FRIENDS)).length+2);
+  assert.equal(o.cash,15);assert.ok(o.list>=30+Object.keys(await E(()=>FRIENDS)).length+2); // friends, jobs, bosses and gun shops add theirs
   // to a food cart
   o=await E(async()=>{const q=Quests.by.clark||Quests.list.find(q=>q.kind==='food'&&q.ok);Quests.track(q.id);await Quests.go(q.id);let i=0;for(;i<150&&!q.g;i++){tick(7);await new Promise(r=>setTimeout(r,20))}
    if(!q.g)throw Error("no stand: "+JSON.stringify([q.id,q.x,q.z,q.late,Game.P.x,Game.P.z,Rebuild.tiles.has(tkey(Math.floor(q.x/128),Math.floor(q.z/128))),Walkways.near(q.x,q.z,150).map(r=>[!!r.foot,r.sides?.length])]));

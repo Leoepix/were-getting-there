@@ -286,6 +286,8 @@ const Guns=(()=>{
   const i=Game.arms().indexOf(w);if(i<0)return false;if(Game.wpn>0)last=Game.wpn;Game.wpn=i;if(i)last=i;Game.wd=i?2:0;UI.weapons();save();said();return true
  }
  function give(w){const had=Game.save.items[w];Game.save.items[w]=1;Game.save.mag[w]=had?Game.save.mag[w]:GUN[w].mag;Game.save.ammo[w]=GUN[w].cap}
+ /* null: all of them */
+ function keep(l){if(!l)return;const w=equipped(),b=Game.arms()[last];for(const k of GUNS)if(!l.includes(k))delete Game.save.items[k];const at=k=>Math.max(0,Game.arms().indexOf(k));Game.wpn=at(w);last=at(b)||Math.min(1,Game.arms().length-1);UI.weapons?.()}
  const save=()=>{try{localStorage.setItem(KEEP,JSON.stringify({gun:equipped()}))}catch(e){}};
  const holster=()=>equip(equipped()?'hands':Game.arms()[last]);
  // Third person. aim: 0 held low, 1 up at the target. Both hands on long guns.
@@ -396,5 +398,5 @@ const Guns=(()=>{
  }
  /* Shooting or loading brings a sprint down to a walk. Perks lift that (hook.sprints). */
  const steady=()=>{const w=equipped();return !!w&&(clock-fired<.45||Arms.rl>0&&Arms.rw===w)&&!hook.sprints?.(w,Arms.rl>0&&Arms.rw===w)};
- return {hook,grounded,hurt,inHand(w){inHand(w);return third},BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
+ return {hook,grounded,hurt,inHand(w){inHand(w);return third},BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,keep,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
 })();

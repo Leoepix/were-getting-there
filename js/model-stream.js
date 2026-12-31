@@ -15,6 +15,8 @@ const Models=(()=>{
  function claim(b){
   if(!on)return null;
   if(typeof Landmarks!=='undefined'&&Landmarks.BY_ID[b.fid])return {special:Landmarks.BY_ID[b.fid]};
+  /* the few real gun shops get a shop front whatever the records call the building, so each has a door */
+  if(typeof ShopNames!=='undefined'&&ShopNames.has(b.fid)&&ShopNames.of(b.fid).some(r=>r.k==='g'))return {block:b.area>1700||b.h<5.6?'strip':'storefront',party:0};
   /* homes past the city line: any size and height, the look is in the record */
   if(typeof b.fid==='string'&&b.fid[0]==='s'&&b.zone[0]==='~')return {home:1,party:Math.min(2,b.fronts.reduce((n,f,i)=>{const p=b.ring[i],q=b.ring[(i+1)%b.ring.length];return n+(!f&&Math.hypot(q[0]-p[0],q[1]-p[1])>3.5)},0))};
   const Z=ZONES.find(Z=>{const [a,c]=local(Z,b.cx,b.cz);return Math.abs(a)<Z.along&&Math.abs(c)<Z.across});
@@ -41,7 +43,7 @@ const Models=(()=>{
   const m=Math.max(22,b.reach+4),x0=b.cx-m,x1=b.cx+m,z0=b.cz-m,z1=b.cz+m;
   b.streets??=t.streets.filter(([,[p,q]])=>Math.max(p[0],q[0])>x0-8&&Math.min(p[0],q[0])<x1+8&&Math.max(p[1],q[1])>z0-8&&Math.min(p[1],q[1])<z1+8);
   const Z=b.claim.zone;
-  return {streets:b.streets,y:Rebuild.surface,across:Z&&[-Z.u[1],Z.u[0]],block:nothing,porch:nothing,sign:nothing,...extra}
+  return {streets:b.streets,y:Rebuild.surface,across:Z&&[-Z.u[1],Z.u[0]],block:nothing,porch:nothing,sign:nothing,named:typeof ShopNames!=='undefined'?ShopNames.has:nothing,...extra}
  }
  function home(g,t,b,extra){
   const c=context(t,b,extra),Z=b.claim.zone;
@@ -91,10 +93,11 @@ const Models=(()=>{
    }
    const c=cells[(b.cx>=t.i*128+64?1:0)+(b.cz>=t.j*128+64?2:0)];c.list.push(b);b.reach=Math.max(...b.rings[0].map(p=>Math.max(Math.abs(p[0]-b.cx),Math.abs(p[1]-b.cz))));c.big=Math.max(c.big,Math.min(80,Math.max(Math.abs(b.cx-c.x),Math.abs(b.cz-c.z))+b.reach));c.y0=Math.min(c.y0,b.base);c.y1=Math.max(c.y1,b.top)
   }
-  t.shops=[];
+  t.shops=[];t.stores=[];const walkIn=typeof Stores!=='undefined'&&Stores.on;let bays=[];const bay=walkIn?v=>bays.push(v):undefined;
   for(const c of cells){c.from=g.i.length;for(const b of c.list){
-   if(typeof ShopNames!=='undefined'&&ShopNames.has(b.fid)){const boards=[];home(g,t,b,{block:solid,porch:porch(b),sign:(...s)=>boards.push(s)});t.shops.push(...ShopNames.fit(b,boards,Rebuild.surface))}
-   else home(g,t,b,{block:solid,porch:porch(b),sign});yield}c.to=g.i.length}
+   if(typeof ShopNames!=='undefined'&&ShopNames.has(b.fid)){const boards=[];home(g,t,b,{block:solid,porch:porch(b),bay,sign:(...s)=>boards.push(s)});const l=ShopNames.fit(b,boards,Rebuild.surface);t.shops.push(...l);if(bays.some(v=>v.half))t.stores.push({t,c,b,bays,signs:l,named:1})}
+   else{const k=signs.length;home(g,t,b,{block:solid,porch:porch(b),bay,sign});if(signs.length>k&&bays.some(v=>v.half))t.stores.push({t,c,b,bays,signs:signs.slice(k).map(([p,e,y,w,s])=>({x:p[0],z:p[1],y,w,e,g:s%14}))})}
+   bays=[];yield}c.to=g.i.length}
   t.specials=specials;t.cells=cells.filter(c=>c.list.length);stats.homes+=list.length;t.pending=null;
   if(g.p.length){t.farIndex=new Uint32Array(g.i);t.far=yield* g.slowMesh('Homes far');group.add(t.far)}
   if(signs.length){const Q=new Quads();for(const [p,e,y,w,s] of signs)Q.add(p[0],y,p[1],Math.atan2(e.n[0],e.n[1]),w,w/8,s%14);group.add(Q.mesh())}
@@ -109,9 +112,9 @@ const Models=(()=>{
  const ghost=new T3.MeshBasicMaterial({colorWrite:false,depthWrite:false});
  let job=null;
  function* build(c,level){
-  const g=new Mason.Builder(level);
-  for(const b of c.list){home(g,c.t,b);yield}
-  return yield* g.slowMesh(level?'Homes middle':'Homes close')
+  const g=new Mason.Builder(level),bays=[],bay=level?undefined:v=>bays.push(v);
+  for(const b of c.list){home(g,c.t,b,{bay});yield}
+  const m=yield* g.slowMesh(level?'Homes middle':'Homes close');m.userData.bays=bays;return m
  }
  function* detail(S){const g=new Mason.Builder(0);yield* Landmarks[S.name](g,S.b,null);return yield* g.slowMesh(S.name)}
  const drop=m=>{if(m){m.parent?.remove(m);m.geometry.dispose()}};

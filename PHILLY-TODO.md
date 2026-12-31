@@ -83,8 +83,9 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 
 - [x] Flames, rockets that explode on the ground, tracers from the muzzle, bow, weapon wheel, new sounds
 - [ ] Proper iron sights that show where you're shooting, with more triangles so aiming is easier
-- [ ] Weapon attachments (larger mags, holo sights and so on), once stores and vendors are in
+- [ ] Weapon attachments (larger mags, holo sights and so on). The gun shops are in and could sell them
 - [ ] Try rockets inside a station; that last fix was never run
+- [x] Shops you walk into: 28 kinds, inside the real buildings, with guns sold in the gun shops
 - [x] Supplied models for nine guns, and the HMLMG as a new gun
 - [x] Better recordings for the MP5, Thompson, nailgun and Barrett
 
