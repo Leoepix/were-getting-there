@@ -34,6 +34,8 @@ const FriendQuests=(()=>{
  };
 
  /* ---- Luca: three deliveries between his food spots ---- */
+ /* A house number that fits the grid: hundreds count from Market Street north and south, and by numbered street going west. */
+ const number=(n,x,z)=>{const up=/\d(st|nd|rd|th)\b|^[NS] /i.test(n),h=x<-7500||Math.abs(z)>9000?1+Math.floor(Math.random()*9):up?Math.floor(Math.abs(z)/150):clamp(Math.round(14-x/(x>0?145:120)),1,63);return h*100+1+Math.floor(Math.random()*48)};
  const Run={
   start(){
    if(Miss.busy())return;const L=Quests.open().filter(q=>q.kind==='food').sort((a,b)=>dist(a.x,a.z)-dist(b.x,b.z)),q=L[0];if(!q)return;const o=q.spot||q;
@@ -43,7 +45,7 @@ const FriendQuests=(()=>{
    Miss.go({x:o.x,z:o.z,r:3.4,time:0,txt:'Pick up at '+q.n,fn:()=>{
     let s=null;for(let k=0;k<30&&!s;k++){const a=Math.random()*TAU,d=rnd(350,800),n=Rebuild.nearestStreet(o.x+Math.sin(a)*d,o.z+Math.cos(a)*d);if(n&&n[0]!=='Philadelphia'&&dist(n[1],n[2])>250&&dist(n[1],n[2])<1100)s=n}
     if(!s){Miss.fail('Nobody nearby is hungry.');return}
-    const far=dist(s[1],s[2]),title=s[0].toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()),n=(100+Math.floor(Math.random()*28)*100+Math.floor(Math.random()*60))+' '+title,food=pick(q.food)[0];
+    const far=dist(s[1],s[2]),title=s[0].toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()),n=number(title,s[1],s[2])+' '+title,food=pick(q.food)[0];
     T=t=far*1.35/5+35;drop={n,far};UI.toast('Delivery: '+n,`${food}. ${Math.floor(t/60)} min ${Math.round(t%60)} s. Run, or press C for a car.`,4.5);
     Miss.go({x:s[1],z:s[2],r:3.2,time:0,txt:n,fn:()=>{
      Miss.end();const s=S(),tip=late?0:Math.round(t/T*(6+far/150));s.stats.del=(s.stats.del||0)+1;
@@ -179,6 +181,7 @@ const FriendQuests=(()=>{
  };
  const cjTalk=()=>{if(Miss.busy())return;Talk.run('cj',[pick(['*through a megaphone, from four feet away* OH. He sent a FRIEND. He HAS a friend? Since WHEN?','*lowers enormous sunglasses* You again. I was JUST telling my assistant about you. I don’t have an assistant. Do you want a job? You’re fired.']),'You want the records? His sad little trumpet records? I don’t even LIKE them! I like that he WANTS them!','Down Old Gulph Road to the bend in Bryn Mawr. I told the neighbors it’s a parade, so it’s EMPTY. You win, you get the records. I win, I get to be right. AGAIN.'],null,[['You’re on',race],['Not now',null]])};
  function race(){
+  if(UI.fading||Miss.busy())return;
   UI.fade(async()=>{
    const o=along(4,-1.9),c=along(4,1.9);if(!await Rebuild.go({n:'Old Gulph Road',x:o.x,z:o.z,a:o.a+Math.PI})){UI.toast('The road isn’t ready','Try again in a moment.',3);return}
    const mine=Driver.spawn('commuter',{x:o.x,z:o.z,yaw:o.a+Math.PI,col:'#5c6a5e'});if(!mine){UI.toast('No room for the cars','Try again in a moment.',3);return}Driver.enter(mine);UI.toast('Charlie’s mom’s car','It has cup holders. It’ll do.',4);
@@ -249,7 +252,7 @@ const FriendQuests=(()=>{
  const NAME={theo:'A part for Theo',bryce:'Tow Crew corner',trey:'Trey’s next page',dox:'Valerie’s trail',jameo:'Malcolm X Park',leo:'Leo’s walk'};
  const GOAL={
   luca:()=>Miss.on?.luca?goalOf(mark('miss'),Miss.on.txt.split(' · ')[0]):null,lyle:lyle.goal,charlie:cjGoal,
-  gabe:()=>{if(stage('gabe')!==1||!Mates.has('gabe')||Room.on)return null;const h=hatch();return h&&{x:h.x,z:h.z,y:Stations.on===h.st?h.y:undefined,n:Stations.on===h.st?'The sealed hatch':'PATCO, 8th-Market'}}};
+  gabe:()=>{if(stage('gabe')!==1)return null;if(Room.on){const [x,z]=Room.world(0,-9);return{x,z,y:Room.y,n:'Gabe, at the ledger'}}if(!Mates.has('gabe'))return null;const h=hatch();return h&&{x:h.x,z:h.z,y:Stations.on===h.st?h.y:undefined,n:Stations.on===h.st?'The sealed hatch':'PATCO, 8th-Market'}}};
 
  /* ---- the gifts ---- */
  MOTORS.bicycle={n:'Bicycle',s:'Bike',k:'bicycle',t:'n',ride:1,pedal:1,acc:4,max:9,brk:9,turn:2,r:.4,eye:1.5,L:.9,cols:['#1a6fc4','#5cffb0'],animal:1};

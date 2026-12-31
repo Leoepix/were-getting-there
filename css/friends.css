@@ -14,3 +14,5 @@
 body>#mis{position:fixed;left:50%;top:64px;z-index:9;pointer-events:none;background:#15181ce0;border-radius:12px;zoom:var(--hud)}
 body.paused>#mis{visibility:hidden}
 @media(max-width:700px){#friend.talk{margin-bottom:12px}}
+/* What somebody says stands above the E prompt. */
+body #say{bottom:176px}

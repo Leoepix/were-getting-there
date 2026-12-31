@@ -193,7 +193,6 @@ const FriendKit=(()=>{
  }
  /* ---- the job at hand ---- */
  Miss.el=()=>{let e=$('mis');if(!e){e=document.createElement('div');e.id='mis';e.innerHTML='<b></b><span></span><em></em><div><i></i></div>';document.body.append(e)}return e};
- const start=Miss.start;Miss.start=function(M){if(!this.quest)this.quest=null;return start.call(this,M)};
  /* ---- wiring ---- */
  function init(){
   box=document.createElement('dialog');box.id='friend';box.setAttribute('aria-label','Conversation');document.body.append(box);
@@ -215,6 +214,7 @@ const FriendKit=(()=>{
   if(!box)return;const talk=box.open;
   Marks.update(dt);Mates.update(dt);Cast.update(dt);
   if(!talk){brawl(dt);Miss.update(dt)}
+  if(UI.sayT>0&&(UI.sayT-=dt)<=0)UI.say();
   if(Game.buff.power>0)Game.buff.power-=dt;
   if((wait-=dt)<=0){wait=.15;look();const s=near&&!Quests.near?'E  ·  '+near.label:'';if(s!==told){told=s;Hud.ask(ask,s)}}
  }
