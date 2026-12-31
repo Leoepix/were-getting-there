@@ -14,7 +14,7 @@ One list for the whole project: the main game's content, the owner's own changes
 - [x] **Slower XP:** practice targets, police and skill levels no longer race you to the top ([skills.md](docs/skills.md))
 - [x] **Police rework,** merged December 31: witnesses and 911 calls, a search area you can escape, roadblocks, and a helicopter that circles high up ([npcs.md](docs/npcs.md))
 - [x] **Saved game, cash, inventory, food and quest markers** ([ride.md](docs/ride.md))
-- [x] **Car traffic** inside the city line ([traffic.md](docs/traffic.md))
+- [x] **Car traffic** in the city, New Jersey, the Main Line and the suburbs ([traffic.md](docs/traffic.md))
 
 ## Suggested order
 
@@ -44,7 +44,7 @@ A suggestion, not the owner's decision.
 - [x] Slow XP down
 - [x] Quest list with markers, nearest first
 - [ ] The other seven skills. They need enemies, stamina, crouching or shops
-- [ ] Friend quests that pay XP instead of a stamp, so players explore freely
+- [x] Friend quests that pay XP instead of a stamp, so players explore freely ([friend-quests.md](docs/friend-quests.md))
 - [x] Tie the 30 stamps into leveling and progression: every star is 100 XP for a skill the player picks, and a stamp is 100 XP toward the character level (docs/minigames.md)
 - [ ] Decide what opens the bosses. In the main game the stamp count opens line bosses, lieutenants and many events, so paying XP instead changes when they appear
 
@@ -57,7 +57,7 @@ A suggestion, not the owner's decision.
 - [ ] Walkers sometimes pace back and forth
 - [ ] More things for people to do: reading on benches, walking dogs, haggling in the street, plus ideas from the main game
 - [ ] Passengers on buses, trains and platforms
-- [ ] Shop, quest and story characters, and vendors. The friends stand at their spots but only say their first lines
+- [ ] Shop, quest and story characters, and vendors. The 12 friends and CJ are in
 
 ### Guns
 
@@ -98,7 +98,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | --- | --- | --- |
 | Story bosses and dungeon floors | 5 line bosses, 6 lieutenants, 7 floors, 4 Gridlock fights | 0 |
 | Stamp minigames | 30 | 30 |
-| Friend quests | 12 | 0. The friends are on the street |
+| Friend quests | 12 | 12. Keepsakes are still missing |
 | Musician missions and side stories | 7 | 0 |
 | Neighborhood minigames | 13 | 0 |
 | City challenges | 200 (10 games, 20 levels each) | 0 |
@@ -212,20 +212,20 @@ Each is a place with its own minigame, up to three stars and food to buy. Ten of
 
 #### The 12 friends
 
-Each finished quest gives a gift that changes how you play and a wearable keepsake.
+Each finished quest gives a gift that changes how you play and a wearable keepsake. The quests and gifts are in; the keepsakes are not.
 
-- [ ] Theo D, Fairmount: find a spring, gear and gauge for the Pretzel Cannon
-- [ ] Isaac, North Philly: ride all six kinds of transit, for a key that halves waits
-- [ ] James, Havertown: hit six home runs in his sandlot, for the Havertown Slugger bat
-- [ ] Luca Sella, Delancey Place: make three food deliveries, for $2 every minute you play
-- [ ] Lyle, Broomall: calm him through his first bus and El ride to City Hall, for the token finder
-- [ ] Dox, Manayunk: follow four clues to Valerie the gray sphynx, for your own bike and the cat
-- [ ] Jameo, 52nd Street: walk Winston the dog, then trade bars in a rhythm game, for Hype Man
-- [ ] Leo, Overbrook woods: walk with him and answer three questions, for +25 health
-- [ ] Gabe, University City: ride PATCO with him to a sealed tribunal and choose his fate, for a medical kit
-- [ ] Bryce, Bryn Mawr: clear the Tow Crew from three Lancaster Avenue corners, for the scoped carbine
-- [ ] Trey, Narberth: win three staged fights for his animation, then watch the premiere, for slow-motion dodges
-- [ ] Charlie and CJ, Villanova: race CJ, steal back grandpa's car, then unplug five speakers at the party while she chases you with a leaf blower
+- [x] Theo D, Fairmount: find a spring, gear and gauge for the Pretzel Cannon
+- [x] Isaac, North Philly: ride all six kinds of transit, for a key that halves waits
+- [x] James, Havertown: hit six home runs in his sandlot, for the Havertown Slugger bat
+- [x] Luca Sella, Delancey Place: make three food deliveries, for $2 every minute you play
+- [x] Lyle, Broomall: calm him through his first bus and El ride to City Hall, for the token finder
+- [x] Dox, Manayunk: follow four clues to Valerie the gray sphynx, for your own bike and the cat
+- [x] Jameo, 52nd Street: walk Winston the dog, then trade bars in a rhythm game, for Hype Man
+- [x] Leo, Overbrook woods: walk with him and answer three questions, for +25 health
+- [x] Gabe, University City: ride PATCO with him to a sealed tribunal and choose his fate, for a medical kit
+- [x] Bryce, Bryn Mawr: clear the Tow Crew from three Lancaster Avenue corners, for the scoped carbine
+- [x] Trey, Narberth: win three staged fights for his animation, then watch the premiere, for slow-motion dodges
+- [x] Charlie and CJ, Villanova: race CJ, steal back grandpa's car, then unplug five speakers at the party while she chases you with a leaf blower
 
 #### Musician missions
 
@@ -403,7 +403,7 @@ These are not in the count of 34, but the city needs them to feel the same.
 - [x] Police, wanted level, helicopters and tank
 - [x] Bystanders with guns, and panic that spreads
 - [x] Crowds that follow the hour
-- [x] Car traffic that turns, queues and makes room for police (inside the city line)
+- [x] Car traffic that turns, queues and makes room for police (everywhere)
 - [ ] 31 railroad crossings with gates, where trains hit whoever stays on the track
 - [ ] Goon types: Cone-Head, Boot Crab, Rogue Pigeon, Road Rager, Delay Phantom, Ticket Bandit, Out-of-Town Fan, Repo Man, Red Light Camera, Riot Plate and the Tow Crew (Delay Phantom and the Tow Crew are still missing; the others come in ambushes and fights)
 

@@ -248,12 +248,12 @@ const Driver=(()=>{
  function sound(yes){const a=yes?mixer():A;if(!a)return;if(yes)a.c.resume?.();a.out.gain.setTargetAtTime(yes?1:0,a.c.currentTime,.12);if(!yes)setTimeout(()=>{if(!on)a.c.suspend?.()},700)}
  function hum(v,horn){
   const a=A;if(!a)return;const t=a.c.currentTime,s=v.rd,set=(p,x)=>p.setTargetAtTime(x,t,.05),truck=s.p.mass>2300,f=s.rpm/60*(truck?3:v.K.ride?1:2),spd=Math.abs(v.v);
-  a.osc.forEach((o,i)=>set(o.frequency,f*[1,.5,2.01][i]));set(a.low.frequency,220+s.rpm/s.p.red*(700+s.gas*1500));set(a.g.gain,.035+s.gas*.05);
+  a.osc.forEach((o,i)=>set(o.frequency,f*[1,.5,2.01][i]));set(a.low.frequency,220+s.rpm/s.p.red*(700+s.gas*1500));set(a.g.gain,v.K.pedal?0:.035+s.gas*.05);
   const slide=s.grounded&&(s.slip>.3||s.wspin>.45||s.drift>.3)&&spd>2;set(a.wf.frequency,slide?1900:300+spd*14);a.wf.Q.value=slide?3:.5;set(a.wg.gain,slide?.09:limit(spd/75,0,1)**1.5*.13);set(a.horn.gain,horn?.045:0)
  }
  function thump(k){const a=A;if(!a)return;const t=a.c.currentTime,n=a.c.createBufferSource(),f=a.c.createBiquadFilter(),g=a.c.createGain();n.buffer=a.buf;f.type='lowpass';f.frequency.value=260+k*900;g.gain.setValueAtTime(.35*k,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);n.connect(f);f.connect(g);g.connect(a.out);n.start(t,Math.random(),.4)}
  addEventListener('blur',()=>{if(A)A.out.gain.setTargetAtTime(0,A.c.currentTime,.1)});addEventListener('focus',()=>{if(A&&on)A.out.gain.setTargetAtTime(1,A.c.currentTime,.1)});
  return {loud(k){if(A)A.top.gain.value=k},spawn,remove,enter,leave,call,place,swap,idOf,endless:false,update,camera,key,prompt,closest,board,cars,get on(){return on},
-  kinds:()=>Object.keys(MOTORS).filter(id=>!MOTORS[id].animal).map(id=>[id,MOTORS[id].n]),
+  get last(){return last},kinds:()=>Object.keys(MOTORS).filter(id=>!MOTORS[id].animal).map(id=>[id,MOTORS[id].n]),
   help:'WASD drive · Space handbrake · Shift boost · V camera · H horn · E get out'}
 })();

@@ -24,7 +24,7 @@ const Events=(()=>{
  const S=()=>Game.save.events??=FRESH(),level=()=>Skills.me(),may=k=>!S().off[k]&&level()>=(LEVEL[k]||1);
  function toggle(k){const o=S().off;if(o[k])delete o[k];else{o[k]=1;for(const p of parts)p.off?.(k)}Ride.store()}
  /* Nothing else going on: the moment for something new. */
- const calm=()=>!fight&&!mission&&!Police.n&&!Trouble.L.length&&!Trouble.thief&&!Hero.down&&!Hero.inside()&&!Rebuild.flight&&!(typeof Disasters!=='undefined'&&Disasters.current);
+ const calm=()=>!fight&&!mission&&!(typeof FriendQuests!=='undefined'&&FriendQuests.busy())&&!Police.n&&!Trouble.L.length&&!Trouble.thief&&!Hero.down&&!Hero.inside()&&!Rebuild.flight&&!(typeof Disasters!=='undefined'&&Disasters.current);
  /* ---- somewhere on a sidewalk ----
     seek({lo,hi},f) looks for a clear place lo to hi metres away, a few milliseconds a frame, and calls f with it, or with null. */
  const looks=[];let seeking=null;

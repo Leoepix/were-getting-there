@@ -5,7 +5,7 @@
 const GunPerks=(()=>{
  const P=Game.P,SKILL={handgun:'hg',rifle:'ri',smg:'sm',heavy:'he',shotgun:'sh'},skill=w=>SKILL[Guns.kind(w)],has=Skills.has,H=Guns.hook;
  const FULL=['rifle','ak47','m4','lr300'],PUMP=Guns.BASE.shotgun;
- let quick=false,double=null,next=null,held=0,streak=0,run=0,rush=false,still=0,hard=0,both=false,barrel=0,breath=2,holding=false,shift=false,winded=false,time=1,real=0,virtual=0,lastShot=-9,t=0,box,chips,air;
+ let quick=false,double=null,next=null,held=0,streak=0,run=0,rush=false,still=0,hard=0,both=false,barrel=0,breath=2,holding=false,shift=false,winded=false,time=1,slowed=0,real=0,virtual=0,lastShot=-9,t=0,box,chips,air;
  const mag=()=>Game.save.mag;
  function apply(){
   const b=Guns.bonus,p=(k,b,n,v)=>has(k,b,n)?v:1;
@@ -17,7 +17,7 @@ const GunPerks=(()=>{
   const fan=has('hg',2,3);GUN.revolver.auto=fan?1:0;b('rate',fan?.15/Guns.BASE.revolver.rate:1,['revolver']);
   // Slugs: one bullet with most of the shell's weight.
   const slug=has('sh',2,3)&&Skills.slug,G=GUN.shotgun;G.d=slug?74:PUMP.d;G.n2=slug?undefined:PUMP.n2;if(slug){G.sp=.007;G.r=70}
-  Hero.bonus.health=1+Skills.picked('health')*5/Hero.BASE.health;
+  Hero.bonus.health=1+(Skills.picked('health')*5+(Game.save.items.calm?25:0))/Hero.BASE.health;
   if(Game.save.hp>Hero.stat('health'))Game.save.hp=Hero.stat('health');
   if(document.querySelector('#hero-health'))UI.health(Game.save.hp,Hero.stat('health'));
   if(!has('sm',3))rush=false;if(!has('hg',3)&&double==='hg')double=null;if(!has('ri',3)&&double==='ri')double=null;
@@ -127,7 +127,7 @@ const GunPerks=(()=>{
   const dt=real?clamp((ms-real)/1000,0,.05):0;if(!real)virtual=ms;real=ms;
   const w=Guns.gun;holding=shift&&!winded&&!!w&&skill(w)==='ri'&&!!Game.ads&&has('ri',1,1);
   breath=holding?Math.max(0,breath-dt):Math.min(2,breath+dt/3);if(!breath)winded=true;if(breath>=1)winded=false;
-  time=damp(time,holding?.35:1,12,dt);virtual+=dt*1000*time;t+=dt;tick(dt);return virtual
+  slowed=Math.max(0,slowed-dt);time=damp(time,holding||slowed?.35:1,12,dt);virtual+=dt*1000*time;t+=dt;tick(dt);return virtual
  }
  /* ---- what is going on right now ---- */
  function tick(dt){
@@ -148,5 +148,5 @@ const GunPerks=(()=>{
   });
   apply()
  }
- return {init,apply,clock,get state(){return{double,rush,hard,still,streak,run,breath,holding,time,both}}}
+ return {init,apply,clock,get state(){return{double,rush,hard,still,streak,run,breath,holding,time,both}},slow(t){slowed=Math.max(slowed,t)}}
 })();
