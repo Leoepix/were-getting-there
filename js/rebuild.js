@@ -279,11 +279,12 @@ const Rebuild=(()=>{
    for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{if(this.want)this.grab()})
   },
   key(e){
-   if(this.want&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!['Escape','KeyG','KeyR','KeyB','KeyZ'].includes(e.code))this.grab()
+   if(this.want&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!['Escape','KeyG','KeyR','KeyB','KeyZ','KeyK'].includes(e.code))this.grab()
   },
   // Runs every frame, so any dialog gets a cursor however it was opened.
   // Inp.free: dev mode's panel is open and needs the cursor.
-  check(){if(this.locked()&&(Inp.free||document.querySelector('dialog[open],#wheel')))document.exitPointerLock()}
+  // The weapon wheel works with the mouse captured (weapon-wheel.js).
+  check(){if(this.locked()&&(Inp.free||document.querySelector('dialog[open]')))document.exitPointerLock()}
  };
  function nearestStreet(x,z){
   let best=Infinity,place=null;
@@ -316,6 +317,8 @@ const Rebuild=(()=>{
   }
   return false
  }
+ // Whatever is built to stand on right at height h: a bridge, a platform, a pier, a parking deck.
+ const deckAt=(x,z,h)=>Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof Parks!=='undefined'?Parks.floor(x,z,h):null)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null);
  // The highest thing to stand on at or below y: street, bridge, ramp or El
  // platform. From under everything it is the nearest one above.
  function footing(x,z,y,deep=12){
@@ -329,7 +332,7 @@ const Rebuild=(()=>{
    if(metro?.r&&metro.f<=reach&&Metro.roomy(q.s,q.v,metro.f)){options.push({x,y:metro.f,z,level:0,metro:true});break}
    const rail=[[0,0],[.24,0],[-.24,0],[0,.24],[0,-.24]].map(([a,b])=>Stations.floor(x+a,z+b,h));
    if(rail.every(Boolean)&&rail[0].y<=reach){options.push({x,y:rail[0].y,z,level:0,station:rail[0].st});break}
-   const deck=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof Parks!=='undefined'?Parks.floor(x,z,h):null)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null);
+   const deck=deckAt(x,z,h);
    if(deck!=null&&deck<=reach){options.push({x,y:deck,z,level:0});break}
   }
   const below=options.filter(o=>o.y<=reach);
@@ -489,7 +492,7 @@ const Rebuild=(()=>{
   updateWorld(dt);W.scene.fog.density=overview?.002:.0031;updateShadow(cam.position);renderFrame();
   mapUpdate(P,view);Dev.tick();
   readout.textContent=(flight?'Freecam':driving()?Driver.on.name:home)+'   /   '+CityScale.inverse(view.x,view.z).map(x=>x.toFixed(5)).join(', ')+'   /   '+view.y.toFixed(1)+' m';
-  requestAnimationFrame(frame)
+  requestAnimationFrame(t=>frame(GunPerks.clock(t)))
  }
  async function boot(){
   $('lmsg').textContent='Loading Philadelphia';
@@ -503,7 +506,7 @@ const Rebuild=(()=>{
   }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
   W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Guns.init();await Hero.init();
+  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Guns.init();Skills.init();await Hero.init();
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();if(typeof Parks!=='undefined')await Parks.load();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
   panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small></small>';
@@ -566,7 +569,7 @@ const Rebuild=(()=>{
    await Geography.near(x,z);
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
-  Report.init();mouse.init(canvas);Guns.start(canvas,mouse,controls);
+  Report.init();SkillMap.init(section);GunPerks.init();mouse.init(canvas);Guns.start(canvas,mouse,controls);
   $('menu').style.display='none';$('fade').style.display='none';frame(performance.now())
  }
  /** Hold the free camera at one point, looking at another. */
@@ -578,5 +581,5 @@ const Rebuild=(()=>{
    flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(b-y,Math.hypot(a-x,c-z))};stream(true,flight);controls()
   }finally{if(current===journey)loading=false}
  }
- return {boot,ground,set level(v){level=v},eye,go,aboard,starts,land,get loading(){return loading},get level(){return level},grab(){if(mouse.want)mouse.grab()},controls,footing,settle,nearestStreet,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':driving()?'driving':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),get vine(){return vine}}
+ return {boot,ground,set level(v){level=v},eye,go,aboard,starts,land,get loading(){return loading},get level(){return level},grab(){if(mouse.want)mouse.grab()},controls,footing,deckAt,settle,nearestStreet,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':driving()?'driving':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),get vine(){return vine}}
 })();

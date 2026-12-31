@@ -201,6 +201,7 @@ Detail follows where people walk: full models at landmarks, rich detail along Fo
 | Space, X | Jump, dodge |
 | V | First or third person |
 | Z, H | Weapon wheel, gun away or out (docs/guns.md) |
+| K | Skill map: levels, perks (docs/skills.md) |
 | Click, right click, R | Shoot, aim, reload while a gun is out |
 | J | Practice targets |
 | B | Report an issue, also with a gun out |
@@ -228,6 +229,7 @@ Detail follows where people walk: full models at landmarks, rich detail along Fo
 | `node raw/rig/metro.cjs` | The El |
 | `node raw/rig/streaming.cjs` | The map keeps up with a car at 95 m/s |
 | `node raw/rig/guns.cjs` | Every gun hits, walls stop bullets, reloads, keys |
+| `node raw/rig/skills.cjs` | XP, perks, the skill map, its dev buttons |
 | `node raw/rig/player.cjs` | Running, jumping and dodging against walls, falls, health |
 | `node raw/rig/parks.cjs`, `buildings.cjs`, `freecam.cjs`, `citymap.cjs`, `report.cjs` | One feature each |
 
@@ -252,7 +254,8 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | Trains, trolleys, stations | `docs/rail.md` | `js/rails.js`, `js/stations.js`, `js/trains.js` |
 | The El | `docs/metro.md` | `js/metro.js` |
 | The player, movement, health | `docs/player.md` | `js/hero.js`, `js/player.js` |
-| Guns | `docs/guns.md` | `js/guns.js`, `js/arms.js` |
+| Guns | `docs/guns.md` | `js/guns.js`, `js/arms.js`, `js/gun-sounds.js`, `js/gun-effects.js`, `js/weapon-wheel.js` |
+| Skills | `docs/skills.md` | `js/skills.js`, `js/gun-perks.js`, `js/skill-map.js` |
 | Parks | `docs/parks.md` | `js/parks.js`, `js/wild.js` |
 | Street details | `docs/street-details.md` | `js/street-details.js` |
 | Vehicles and driving | `docs/cars.md` | `js/driver.js`, `js/car-specs.js`, `js/drive-physics.js`, `js/car-models.js` |

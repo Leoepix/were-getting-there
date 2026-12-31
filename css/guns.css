@@ -15,3 +15,11 @@
 #hitmark.head{color:#ffd23f}
 #hitmark.down{color:#ff4a3a}
 #card:has(#wheel){z-index:1100}
+/* The wheel: the name in the middle must not lie over the inner ring. */
+#wheel button,#choice{pointer-events:none}
+#choice.compact{inset:33%;font-size:3.6cqi}
+#choice.compact svg{width:36%}
+#choice.compact small{font-size:2.2cqi}
+#choice.compact b{font-size:3cqi}
+#wheel-dot{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #1b1928;pointer-events:none;display:none}
+#wheel.held #wheel-dot{display:block}
