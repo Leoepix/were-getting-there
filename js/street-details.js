@@ -242,7 +242,7 @@ const StreetDetails=(()=>{
   for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){const id=i+'_'+j,x=Math.max(i*1024-p.x,0,p.x-(i+1)*1024),z=Math.max(j*1024-p.z,0,p.z-(j+1)*1024);if(index.has(id)&&!pages.has(id)&&Math.hypot(x,z)<320)load(id).catch(e=>console.warn(e.message))}
   for(const id of pages.keys()){const [i,j]=id.split('_').map(Number);if(Math.abs(i-a)>1||Math.abs(j-b)>1){pages.delete(id);last=null}}
   const more=settle(p);if(more)fresh=true;pools.visible=U.night.value>.02;
-  if(!last||Math.hypot(last.x-p.x,last.z-p.z)>8||fresh&&(!more||performance.now()-lastFill>400)){fresh=false;fill(p);lastFill=performance.now()}
+  if(!last||Math.hypot(last.x-p.x,last.z-p.z)>8+Pace.speed*.25||fresh&&(!more||performance.now()-lastFill>400)){fresh=false;fill(p);lastFill=performance.now()}
   phases()
  }
  return {update,stats,light,walk,models:M,batch,cells,get pages(){return pages},refresh(){last=null},shift:0}

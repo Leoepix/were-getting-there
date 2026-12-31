@@ -226,6 +226,7 @@ Detail follows where people walk: full models at landmarks, rich detail along Fo
 | `node raw/rig/rails.cjs` | Every platform can be walked to the street. `PART=0/3` splits it up |
 | `node raw/rig/railclip.cjs` | Nothing stands in a train's way. `PART=0/4` splits it up |
 | `node raw/rig/metro.cjs` | The El |
+| `node raw/rig/streaming.cjs` | The map keeps up with a car at 95 m/s |
 | `node raw/rig/guns.cjs` | Every gun hits, walls stop bullets, reloads, keys |
 | `node raw/rig/player.cjs` | Running, jumping and dodging against walls, falls, health |
 | `node raw/rig/parks.cjs`, `buildings.cjs`, `freecam.cjs`, `citymap.cjs`, `report.cjs` | One feature each |
@@ -245,6 +246,7 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | Overall build | `docs/rebuild.md` | `js/rebuild.js`, `js/geography.js` |
 | Streets, markings, bike lanes | `docs/roads.md` | `js/road-surface.js`, `js/roads.js` |
 | Highways, bridges, heights | `docs/highway-phase.md` | `js/highway-phase.js`, `js/interchange.js` |
+| Loading at car speed | `docs/streaming.md` | `js/pace.js`, `js/rebuild.js`, `js/geography.js` |
 | Ground surfaces | `docs/ground.md` | `js/ground-cover.js`, `js/surface-detail.js` |
 | Buildings | `docs/buildings.md` | `js/model-stream.js`, `js/block-types.js`, `js/home-types.js`, `js/landmarks-real.js` |
 | Trains, trolleys, stations | `docs/rail.md` | `js/rails.js`, `js/stations.js`, `js/trains.js` |

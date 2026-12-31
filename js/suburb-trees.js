@@ -72,7 +72,11 @@ const SuburbTrees=(()=>{
   let todo=null,best=1e9;
   for(const [k,t] of tiles){
    if(!Suburbs.covers(t.i,t.j)&&!CityTrees.covers(t.i,t.j)||!CityTrees.ready(t.i,t.j))continue;const d=Math.hypot(Math.max(0,Math.abs(t.i*128+64-p.x)-64),Math.max(0,Math.abs(t.j*128+64-p.z)-64)),w='s'+t.i+'_'+t.j;
-   const go=()=>{if(!crowns.has(k))crowns.set(k,far(t.i,t.j));if(d<Parks.MID+6&&!Parks.woods.has(w)){Parks.woods.set(w,near(t.i,t.j));Parks.touch()}};
+   const go=()=>{
+    // One of its three parts a frame: where the trees stand, the far crowns, the models.
+    if(!all&&!lists.has(t.i+'_'+t.j)){list(t.i,t.j);return}
+    if(!crowns.has(k)){crowns.set(k,far(t.i,t.j));if(!all)return}
+    if(d<Parks.MID+6&&!Parks.woods.has(w)){Parks.woods.set(w,near(t.i,t.j));Parks.touch()}};
    if(crowns.has(k)&&(d>=Parks.MID+6||Parks.woods.has(w)))continue;
    if(all)go();else if(d<best){best=d;todo=go}
   }

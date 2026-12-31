@@ -3,7 +3,7 @@
    when a request fails or the player reaches the survey boundary. */
 const Geography=(()=>{
  const banks=new Set(),available=new Set(),transit=new Set(),marks=new Set(),under=new Set(),resident=new Map(),pending=new Map();
- let origin='',graph,water,edges;
+ let origin='',graph,water,edges,settled=null,ahead=new Set();
  async function read(name){
   const r=await fetch('map/'+name+'.bin');
   if(!r.ok)throw Error('Missing map page '+name);
@@ -29,21 +29,23 @@ const Geography=(()=>{
   if(resident.has(name))return;
   // Past the city line a page has no city files. On the line it has both.
   if(!available.has(name)){
-   if(!pending.has(name))pending.set(name,Suburbs.page(name).then(p=>{Suburbs.merge(p,Survey.data.tiles,Survey.data.uses);resident.set(name,Object.keys(p.tiles));Suburbs.meet(p.tiles)}).finally(()=>pending.delete(name)));
+   if(!pending.has(name))pending.set(name,Suburbs.page(name).then(async p=>{await Pace.through(Suburbs.merge(p,Survey.data.tiles,Survey.data.uses));resident.set(name,Object.keys(p.tiles));Suburbs.meet(p.tiles)}).finally(()=>pending.delete(name)));
    return pending.get(name)
   }
-  if(!pending.has(name))pending.set(name,Promise.all([read(name),transit.has(name)?read('transit/'+name):{},banks.has(name)?read('banks/'+name):{},marks.has(name)?read('markings/'+name):{},under.has(name)?read('under/'+name):{},GroundCover.page(name),Suburbs.page(name)]).then(([page,extra,shore,paint,below,,past])=>{
-   for(const [id,u] of Object.entries(below))lower(page[id],extra[id],u);
+  if(!pending.has(name))pending.set(name,Promise.all([Pace.page(name),transit.has(name)?Pace.page('transit/'+name):{},banks.has(name)?Pace.page('banks/'+name):{},marks.has(name)?Pace.page('markings/'+name):{},under.has(name)?Pace.page('under/'+name):{},GroundCover.page(name),Suburbs.page(name)]).then(async([page,extra,shore,paint,below,,past])=>{
+   // The page is nobody else's until it is whole, so this can stop for a frame anywhere.
+   for(const [id,u] of Object.entries(below)){lower(page[id],extra[id],u);if(Pace.due())await Pace.rest()}
    for(const [id,t] of Object.entries(page))t.banks=shore[id];
    for(const [id,t] of Object.entries(page)){
     // Paint fitted to the curbs (raw/rebuild/markings.py), bike lanes included.
     t.marks=paint[id]||{};
     t.transit=StreetsPhase.filterTransit(extra[id]);
     if(t.transit)t.transit.bike=t.marks.bike||[];
-    else if(t.marks.bike)t.transit={bike:t.marks.bike,way:[],track:[],main:[],buried:[]}
+    else if(t.marks.bike)t.transit={bike:t.marks.bike,way:[],track:[],main:[],buried:[]};
+    if(Pace.due())await Pace.rest()
    }
-   for(const [id,t] of Object.entries(page)){t.river=water['+'+id]||[];t.water=(water[id]||[]).concat(t.river);if(typeof Parks!=='undefined')Parks.claim(id,t)}
-   if(past)Suburbs.merge(past,page,Survey.data.uses,extra);
+   for(const [id,t] of Object.entries(page)){t.river=water['+'+id]||[];t.water=(water[id]||[]).concat(t.river);if(typeof Parks!=='undefined')Parks.claim(id,t);if(Pace.due())await Pace.rest()}
+   if(past)await Pace.through(Suburbs.merge(past,page,Survey.data.uses,extra));
    Object.assign(Survey.data.tiles,page);resident.set(name,Object.keys(page));Suburbs.meet(page)
   }).finally(()=>pending.delete(name)));
   await pending.get(name)
@@ -82,23 +84,35 @@ const Geography=(()=>{
    w.wide={sl,sr,pl,pr,bare,rail:pl>1||pr>1};delete w.body
   }
  }
- async function near(x,z){
+ // The nine pages round a point. A start or a jump waits for them; the game's own
+ // frames pass quick=false, and the loading keeps out of their way.
+ function near(x,z,quick=true){
   const a=Math.floor(x/1024),b=Math.floor(z/1024),stamp=a+'_'+b;
-  if(origin===stamp)return;
-  origin=stamp;const keep=new Set();
+  if(origin!==stamp){origin=stamp;settled=gather(a,b,stamp)}
+  return quick&&settled?Pace.urgent(settled):settled
+ }
+ async function gather(a,b,stamp){
+  const keep=new Set();
   for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){
    const id=i+'_'+j;if(available.has(id)||Suburbs.has(id))keep.add(id)
   }
-  try{await Promise.all([...keep].map(load))}catch(e){origin='';throw e}
+  try{await Promise.all([...keep].map(load))}catch(e){if(stamp===origin)origin='';throw e}
   if(stamp!==origin)return;
-  for(const [id,keys] of resident)if(!keep.has(id)){
-   for(const k of keys)delete Survey.data.tiles[k];resident.delete(id);GroundCover.drop(id);Suburbs.drop(id,Survey.data.uses)
+  for(const [id,keys] of resident)if(!keep.has(id)&&!ahead.has(id)){
+   for(const k of keys)delete Survey.data.tiles[k];resident.delete(id);GroundCover.drop(id);Suburbs.drop(id,Survey.data.uses);
+   if(Pace.due()){await Pace.rest();if(stamp!==origin)return}
   }
  }
+ // A fast car reaches the next page seconds after it comes in range: fetch it before.
+ function scout(p){
+  const names=Pace.route(p);if(names.size||ahead.size)ahead=names;
+  for(const id of names)if(!resident.has(id)&&!pending.has(id)&&!missed.has(id)&&(available.has(id)||Suburbs.has(id)))load(id).catch(e=>{missed.add(id);console.warn(e.message)})
+ }
+ const missed=new Set();
  function find(query){
   const name=query.toUpperCase().trim();
   if(!name)return [];
   return graph.street.filter(r=>r[1]?.includes(name)).concat(OuterMap.find(name)).slice(0,35)
  }
- return {init,near,find,available,resident,get graph(){return graph},get edges(){return edges}}
+ return {init,near,scout,find,available,resident,get graph(){return graph},get edges(){return edges}}
 })();

@@ -130,10 +130,10 @@ const GroundCover=(()=>{
  }
  // Cells with a border copied from the neighbours, so tiles meet unseen.
  const B=8,N=W0+2*B;
- function bordered(i,j){
+ function* bordered(i,j){
   const out=new Uint8Array(N*N);
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){
-   const q=tile(i+a,j+b);
+   const q=tile(i+a,j+b);yield;
    const x0=a<0?W0-B:0,x1=a>0?B:W0,y0=b<0?W0-B:0,y1=b>0?B:W0;
    if(q)for(let y=y0;y<y1;y++)out.set(q.subarray(y*W0+x0,y*W0+x1),(y+b*W0+B)*N+a*W0+B+x0)
   }
@@ -149,12 +149,13 @@ const GroundCover=(()=>{
  // (high five bits) with its share of the cell in sevenths. Turn staircases
  // back into the straight, slanted edges they were drawn from. A run of the boundary that steps by one cell
  // at its end really passes through the middle of that step.
- function sharpen(q){
+ function* sharpen(q){
   const M=N*2,out=new Uint16Array(M*M);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=q[y*N+x],k=(y*2*M)+x*2;out[k]=out[k+1]=out[k+M]=out[k+M+1]=c}
   const share=(k,c,f)=>{f=Math.min(7,Math.round(f*14));if(f>(out[k]>>8&7))out[k]=out[k]&255|(c<<3|f)<<8};
   // u runs along the boundary, v crosses it
   for(const [du,dv,DU,DV] of [[1,N,1,M],[N,1,M,1]])for(let v=1;v<N-3;v++){
+   if(v%64===1)yield;
    let u=1;
    while(u<N-1){
     const k=v*dv+u*du,A=q[k],C=q[k+dv];
@@ -182,7 +183,7 @@ const GroundCover=(()=>{
   // Steep diagonals have runs too short for that. Average those edges over
   // half a metre, but leave anything one cell wide alone.
   const near=[[0,1],[1,.78],[-1,.78],[M,.78],[-M,.78],[M+1,.6],[M-1,.6],[1-M,.6],[-1-M,.6],[2,.36],[-2,.36],[2*M,.36],[-2*M,.36]];
-  for(let y=0,i=0;y<K;y++)for(let x=0;x<K;x++,i++){
+  for(let y=0,i=0;y<K;y++){if(y%96===0)yield;for(let x=0;x<K;x++,i++){
    const k=(y+o)*M+x+o,here=out[k];small[i]=here;
    if(out[k-2]===here&&out[k+2]===here&&out[k-2*M]===here&&out[k+2*M]===here)continue;
    const A=here&255,s=(y+o>>1)*N+(x+o>>1),l=q[s-1]===A,r=q[s+1]===A,u=q[s-N]===A,d=q[s+N]===A;
@@ -196,7 +197,7 @@ const GroundCover=(()=>{
    if(C<0)continue;
    const f=c/(a+c);
    small[i]=f>.5?C|(A<<3|Math.round((1-f)*7))<<8:A|(C<<3|Math.round(f*7))<<8
-  }
+  }}
   return new Uint8Array(small.buffer)
  }
  // Every row of stalls on this tile, in the tile's own metres
@@ -257,11 +258,11 @@ const GroundCover=(()=>{
  let scratch;
  // First coat on the tile's canvas. Half alpha marks it as ground, so the
  // shader can tell it from the roads painted over it.
- function base(t,D,g){
+ function* base(t,D,g){
   t.ground=null;
   if(!live)return false;
   const q=tile(t.i,t.j);if(!q)return false;
-  const fine=sharpen(bordered(t.i,t.j)),K=W1+4;
+  const fine=yield* sharpen(yield* bordered(t.i,t.j)),K=W1+4;yield;
   if(!scratch){scratch=document.createElement('canvas');scratch.width=scratch.height=W1}
   const c=scratch.getContext('2d',{willReadFrequently:true}),im=c.createImageData(W1,W1),px=new Uint32Array(im.data.buffer);
   for(let y=0;y<W1;y++)for(let x=0,k=(y+2)*K+2;x<W1;x++){const c=fine[k*2],o=fine[k*2+1];px[y*W1+x]=packed[(o&7)>3?o>>3:c];k++}
@@ -269,7 +270,7 @@ const GroundCover=(()=>{
   const x=t.i*128,z=t.j*128;
   g.clearRect(x,z,128,128);g.imageSmoothingQuality='high';g.drawImage(scratch,x,z,128,128);
   stripes(t,g);
-  t.ground={fine,guide:guide(t,D)};
+  yield;t.ground={fine,guide:guide(t,D)};yield;
   return true
  }
  const family=looks.map(l=>l[3]),lin=c=>new T.Color(c),A=looks.map(l=>lin(l[1])),C2=looks.map(l=>lin(l[2]));

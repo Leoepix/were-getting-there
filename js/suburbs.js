@@ -28,7 +28,8 @@ const Suburbs=(()=>{
    return out
   }
  }
- function decode(bytes,u,v,extra){
+ // Yields between its parts: Pace.through spreads them over a few frames.
+ function* decode(bytes,u,v,extra){
   const r=new Reader(bytes),ox=u*1024,oz=v*1024,page={u,v,tiles:{},areas:[],lines:[],walks:[]};
   // which of the 64 tiles belong to the city
   const town=new Set();for(let n=r.get();n--;)town.add(r.get());
@@ -38,7 +39,7 @@ const Suburbs=(()=>{
   }
   const seams=new Map();
   for(let n=r.get();n--;){const k=r.get(),side=r.get(),h=[];let q=0;for(let i=0;i<33;i++)h.push(q+=r.get());if(!seams.has(k))seams.set(k,[]);seams.get(k).push([side,h])}
-  const cover=page.cover=new Uint8Array(128*128);
+  yield;const cover=page.cover=new Uint8Array(128*128);
   for(let i=0;i<cover.length;){const c=r.get(),n=r.get();cover.fill(c,i,i+n);i+=n}
   for(let n=r.get();n--;){const c=r.get(),big=r.get(),rings=[];for(let m=r.get();m--;)rings.push(r.path(.25,ox,oz));page.areas.push(box({c,big,rings}))}
   for(let n=r.get();n--;){const c=r.get(),w=r.get()/10;page.lines.push(box({c,w,p:r.path(.25,ox,oz)}))}
@@ -47,7 +48,7 @@ const Suburbs=(()=>{
    return page.tiles[id]??={b:[],s:[],c:[],a:[],rail:[],park:[],water:[],river:[],h:null,missing:0,pave:[],marks:{get line(){return lanes(page.tiles[id])}},transit:{bike:[],way:[],track:[],main:[],buried:[]},suburb:true,add:town.has((i&7)*8+(j&7))}
   };
   for(let i=0;i<8;i++)for(let j=0;j<8;j++){
-   const t=tile(u*8+i,v*8+j);if(t.add)continue;
+   const t=tile(u*8+i,v*8+j);if(t.add)continue;yield;
    const h=t.h=new Array(1089),at=(a,b)=>H[(j*16+b)*N+i*16+a]*10;
    for(let b=0;b<33;b++)for(let a=0;a<33;a++){
     const p=a>>1,q=b>>1;
@@ -57,6 +58,7 @@ const Suburbs=(()=>{
   }
   // Streets go to every tile they pass, with the city's 16 m of margin.
   for(let n=r.get();n--;){
+   if(n%16===0)yield;
    const c=r.get(),flag=r.get(),name=r.get(),p=r.path(.1,ox,oz);
    if(HighwayLand.left(extra,p))street(c,flag,name,p)
   }
@@ -67,6 +69,7 @@ const Suburbs=(()=>{
    spread(p,16,(i,j,q)=>{if(i>>3===u&&j>>3===v)tile(i,j).s.push(Object.assign([cls,q,'s'+name,'ST'],{one:flag&2}))})
   }
   for(let n=r.get();n--;){
+   if(n%16===0)yield;
    const mode=MODES[r.get()],w=r.get()/10,p=r.path(.1,ox,oz);let s=0;
    for(let k=1;k<p.length;k++){
     const [a,b]=p[k-1],[c,d]=p[k],L=Math.hypot(c-a,d-b),i=Math.floor((a+c)/256),j=Math.floor((b+d)/256);
@@ -77,6 +80,7 @@ const Suburbs=(()=>{
    }
   }
   for(let n=r.get();n--;){
+   if(n%16===0)yield;
    const mode=MODES[r.get()],w=r.get()/10,fill=r.get(),p=r.path(.01,ox,oz,3);let s=0;
    for(let k=1;k<p.length;k++){
     const [a,b,y]=p[k-1],[c,d,Y]=p[k],i=Math.floor((a+c)/256),j=Math.floor((b+d)/256);
@@ -84,9 +88,10 @@ const Suburbs=(()=>{
     s+=Math.hypot(c-a,d-b)
    }
   }
-  if(extra)HighwayLand.apply(page,extra,tile);
+  yield;if(extra)HighwayLand.apply(page,extra,tile);yield;
   page.uses=[];
   for(let n=r.get(),k=0;n--;k++){
+   if(k%32===31)yield;
    const h=r.get()/10,use=r.get(),rings=[];for(let m=r.get();m--;)rings.push(r.path(.1,ox,oz));
    const f=rings[0].map(()=>r.get()),id='s'+u+'_'+v+'_'+k;let X=0,Z=0;
    for(const [a,b] of rings[0]){X+=a;Z+=b}
@@ -156,14 +161,14 @@ const Suburbs=(()=>{
   if(!has.has(name)||resident.has(name))return resident.get(name);
   const [u,v]=name.split('_').map(Number),[r,extra]=await Promise.all([fetch('map/suburb/'+name+'.bin'),HighwayLand.page(name)]);
   if(!r.ok)throw Error('Missing land page '+name);
-  const p=decode(await unzip(r),u,v,extra);if(typeof OuterLandmarks!=='undefined')await OuterLandmarks.place(p);resident.set(name,p);return p
+  const p=await Pace.through(decode(await unzip(r),u,v,extra));if(typeof OuterLandmarks!=='undefined')await OuterLandmarks.place(p);resident.set(name,p);return p
  }
- function merge(p,own,uses,extra={}){
+ function* merge(p,own,uses,extra={}){
   for(let i=0;i<p.uses.length;i+=2)uses[p.uses[i]]=p.uses[i+1];
   for(const [id,t] of Object.entries(p.tiles)){
    // a city deck can end in a tile the city has nothing else in
    if(!t.add){if(extra[id]?.way?.length&&!t.lent){t.lent=true;t.transit.way.push(...extra[id].way)}own[id]=t;continue}
-   const c=own[id];if(!c)continue;
+   const c=own[id];if(!c)continue;yield;
    HighwayLand.join(c,t);lanes(t,c.s);c.b=c.b.concat(t.b);c.s=c.s.concat(t.s);
    if(t.transit.way.length||t.transit.main.length){c.transit??={bike:[],way:[],track:[],main:[],buried:[]};c.transit.way=c.transit.way.concat(t.transit.way);c.transit.main=c.transit.main.concat(t.transit.main)}
    if(t.marks.line.length)c.marks={...c.marks,line:(c.marks?.line||[]).concat(t.marks.line)}
@@ -218,10 +223,12 @@ const Suburbs=(()=>{
   return q
  }
  function area(q,{c,rings},X,Z){
-  const xs=[];
+  // Only the edges at this tile's height matter. The city line alone has thousands.
+  const xs=[],E=[];for(const r of rings)for(let n=0,m=r.length-1;n<r.length;m=n++){const b=r[n][1],d=r[m][1];if(b!==d&&(b>Z||d>Z)&&(b<Z+128||d<Z+128))E.push([r[n],r[m]])}
+  if(!E.length)return;
   for(let y=0;y<256;y++){
    const z=Z+(y+.5)/2;xs.length=0;
-   for(const r of rings)for(let n=0,m=r.length-1;n<r.length;m=n++){const [a,b]=r[n],[e,d]=r[m];if((b>z)!==(d>z))xs.push(((e-a)*(z-b)/(d-b)+a-X)*2)}
+   for(const [[a,b],[e,d]] of E)if((b>z)!==(d>z))xs.push(((e-a)*(z-b)/(d-b)+a-X)*2);
    xs.sort((a,b)=>a-b);
    for(let n=0;n+1<xs.length;n+=2){const a=Math.max(0,Math.ceil(xs[n]-.5)),b=Math.min(256,Math.ceil(xs[n+1]-.5));if(b>a)q.fill(c,y*256+a,y*256+b)}
   }
