@@ -67,7 +67,7 @@ What you play today is a map you can walk, fly over and ride trains in, with the
 
 - "we intend to fully port every piece of transit to philly by the way"
 - "every station needs to be perfect, excruciating detail" and "every route perfect also." Compare each station with photos of the real one before building it.
-- PATCO is limited: "we're not adding all of new jersey patco, just a little into camden and slightly beyond".
+- PATCO was first limited to "just a little into camden and slightly beyond". On 2026-12-31 the owner asked to "Extend the PATCO train line", and it now runs to Lindenwold.
 - Station stairs may move from their mapped spot, but must sit parallel to the road and off the roadway.
 - Of the old transit code, only the models were expected to be useful. The new system replaces the rest.
 
@@ -111,7 +111,7 @@ What you play today is a map you can walk, fly over and ride trains in, with the
 - Shops carry real store names, up to 100 in each neighborhood and town (docs/buildings.md). The rest keep invented names. You can't go inside buildings.
 
 **Trains and trolleys**
-- Rideable trains on a timetable on their real tracks: the El, the Broad Street lines (B1 to B3), 13 Regional Rail lines, trolleys T1 to T5 and G1, and PATCO to just past Camden.
+- Rideable trains on a timetable on their real tracks: the El, the Broad Street lines (B1 to B3), 13 Regional Rail lines, trolleys T1 to T5 and G1, and PATCO to Lindenwold.
 - Tunnels, stations and stairs down from the street. Underground depths are estimates, because no published depths were found.
 
 **Parks**

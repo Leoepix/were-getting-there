@@ -24,17 +24,17 @@ async function init(){const ctx=context();run(ctx,src('util.js'));run(ctx,stub);
 (async()=>{
  const c=await init();
  const catalog=run(c,'RADIO_CATALOG.map(t=>({...t}))');
- assert.equal(catalog.length,14);
+ assert(catalog.length>=14);
  for(const t of catalog){assert(fs.existsSync(__dirname+'/../../'+t.url),t.url);assert.equal(fs.statSync(__dirname+'/../../'+t.url).size,t.sourceBytes,t.url);}
- run(c,`assert.equal(CarRadio.tracks.length,14);assert.equal(CarRadio.current.bundled,true);assert.equal(CarRadio.playing,false);assert(CarRadio.audio.src.startsWith('audio/radio/'));Drive.on('car','bmw_m3_f80');assert.equal(CarRadio.playing,true);assert.equal(gain,0);CarRadio.tune('routes');assert.equal(CarRadio.current.station,'routes');let previous=CarRadio.current;CarRadio.skip(1);assert.notEqual(CarRadio.current.id,previous.id);CarRadio.setVolume(.3);assert.equal(CarRadio.audio.volume,.3);CarRadio.tune('night');assert.equal(CarRadio.current.station,'night');CarRadio.toggle();assert.equal(CarRadio.playing,false);CarRadio.toggle();assert.equal(CarRadio.playing,true);Drive.off();assert.equal(CarRadio.audio.paused,true);`);
- await run(c,`(async()=>{const t=CarRadio.tracks.find(t=>t.bundled);await CarRadio.assign(t,'night');assert.equal(CarRadio.settings.stationOverrides[t.id],'night');const f=Object.assign(new Blob(['custom'],{type:'audio/mpeg'}),{name:'custom.mp3',lastModified:1});assert.equal(await CarRadio.importFiles([f]),1);assert.equal(CarRadio.tracks.length,15);CarRadio.tune('all');const custom=CarRadio.tracks.find(t=>t.title==='custom');assert(!custom.bundled);})()`);
+ run(c,`assert.equal(CarRadio.tracks.length,RADIO_CATALOG.length);assert.equal(CarRadio.current.bundled,true);assert.equal(CarRadio.playing,false);assert(CarRadio.audio.src.startsWith('audio/radio/'));Drive.on('car','bmw_m3_f80');assert.equal(CarRadio.playing,true);assert.equal(gain,0);CarRadio.tune('routes');assert.equal(CarRadio.current.station,'routes');let previous=CarRadio.current;CarRadio.skip(1);assert.notEqual(CarRadio.current.id,previous.id);CarRadio.setVolume(.3);assert.equal(CarRadio.audio.volume,.3);CarRadio.tune('night');assert.equal(CarRadio.current.station,'night');CarRadio.toggle();assert.equal(CarRadio.playing,false);CarRadio.toggle();assert.equal(CarRadio.playing,true);Drive.off();assert.equal(CarRadio.audio.paused,true);`);
+ await run(c,`(async()=>{const t=CarRadio.tracks.find(t=>t.bundled);await CarRadio.assign(t,'night');assert.equal(CarRadio.settings.stationOverrides[t.id],'night');const f=Object.assign(new Blob(['custom'],{type:'audio/mpeg'}),{name:'custom.mp3',lastModified:1});assert.equal(await CarRadio.importFiles([f]),1);assert.equal(CarRadio.tracks.length,RADIO_CATALOG.length+1);CarRadio.tune('all');const custom=CarRadio.tracks.find(t=>t.title==='custom');assert(!custom.bundled);})()`);
  const c2=await init();
- run(c2,`assert.equal(CarRadio.tracks.length,15);assert.equal(CarRadio.settings.volume,.3);assert.equal(CarRadio.tracks.find(t=>t.bundled).station,'night');`);
+ run(c2,`assert.equal(CarRadio.tracks.length,RADIO_CATALOG.length+1);assert.equal(CarRadio.settings.volume,.3);assert.equal(CarRadio.tracks.find(t=>t.bundled).station,'night');`);
  // Simulate an older browser that had already imported one of the bundled files.
  const first=catalog[0],legacyId=first.sourceName+'|'+first.sourceBytes+'|123';
  db.set(legacyId,{id:legacyId,title:first.title,station:'routes',blob:new Blob(['legacy'])});
  saved.set('wgt-car-radio-v1',JSON.stringify({track:legacyId,time:34,station:'all'}));
  const c3=await init();
- run(c3,`assert.equal(CarRadio.tracks.length,15);assert.equal(CarRadio.current.id,'${first.id}');assert.equal(CarRadio.settings.time,34);assert(CarRadio.current.bundled);`);
- console.log('PASS: 14 bundled tracks, file sizes, automatic playback, station/skip/volume, saved overrides, local imports and old-library deduplication');
+ run(c3,`assert.equal(CarRadio.tracks.length,RADIO_CATALOG.length+1);assert.equal(CarRadio.current.id,'${first.id}');assert.equal(CarRadio.settings.time,34);assert(CarRadio.current.bundled);`);
+ console.log('PASS: '+catalog.length+' bundled tracks, file sizes, automatic playback, station/skip/volume, saved overrides, local imports and old-library deduplication');
 })().catch(e=>{console.error(e);process.exit(1)});

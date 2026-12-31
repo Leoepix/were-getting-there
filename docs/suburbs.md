@@ -1,6 +1,6 @@
 # The land past the city line
 
-Everything the original map covered outside Philadelphia, at 1:1: Delco, the Main Line, Conshohocken, Norristown, King of Prussia, the near Montgomery and Bucks suburbs, and the New Jersey side. 1,015 pages of 1024 m. The city's own files in `map/` are not changed.
+Everything the original map covered outside Philadelphia, at 1:1: Delco, the Main Line, Conshohocken, Norristown, King of Prussia, the near Montgomery and Bucks suburbs, and the New Jersey side. 1,021 pages of 1024 m, six of them added under Lindenwold by `lindenwold.py`. The city's own files in `map/` are not changed.
 
 ## How it loads
 - `js/suburbs.js` `Suburbs` unpacks `map/suburb/U_V.bin` into the same tile records the city uses (`Survey.data.tiles`), so streets, homes, walking and freecam need nothing new. `Geography` loads and drops these pages with the city's.

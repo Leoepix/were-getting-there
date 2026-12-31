@@ -29,6 +29,7 @@ def main():
  KL={m:sh.STRtree([sh.LineString([k[1][[0,2]],k[2][[0,2]]]) for k in v]) for m,v in KT.items()}
  whole=land().union(town().buffer(5));sh.prepare(whole);out={};solved=[];digs=[]
  for m in 'RTM':
+  if m not in G:continue                         # patco.py brings one line only
   g=G[m];n=len(g.p);P=pairs(g);use=sh.contains_xy(whole,g.p);l=np.zeros(n);[np.add.at(l,q[:g.n],g.len[:g.n]/2) for q in(g.a,g.b)];l=np.maximum(l,.1)
   gy=ground(g.p);br=np.zeros(n,bool);op=np.zeros(n,bool);tu=np.zeros(n,bool)
   for i in range(g.n):
