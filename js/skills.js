@@ -66,7 +66,7 @@ const Skills=(()=>{
  const RANK=[10,30,60],STOP=[20,40,70],PICKS={health:'+5 health',stamina:'+5 stamina',pockets:'Bigger pockets'};
  const fresh=()=>({lv:{},x:{},r:{},p:{},t:[],picks:{health:0,stamina:0,pockets:0},gift:0,slug:0});
  SAVE0_EXTRA[SAVE]=fresh();Game.save[SAVE]=fresh();
- let seen=null,late=0,hurtAt=-1e9,calls={};
+ let seen=null,late=0,owed=false,hurtAt=-1e9,calls={};
  const now=()=>performance.now()/1000,tell=(k,v)=>{for(const f of calls[k]||[])f(v)};
  const s=()=>Game.save[SAVE],level=k=>s().lv[k]||LOW,perks=k=>s().p[k]||(s().p[k]=[0,0,0,0]);
  const whole=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
@@ -112,7 +112,7 @@ const Skills=(()=>{
  function changed(){tell('change');later()}
  function later(){if(!late)late=setTimeout(store,600)}
  function store(){
-  clearTimeout(late);late=0;if(Game.noSave)return;
+  clearTimeout(late);late=0;if(Game.noSave){owed=true;return}owed=false;
   try{localStorage.setItem(KEEP,JSON.stringify({skills:s(),xp:Game.save.levels.xp}))}catch(e){}
  }
  function buy(k,b,n){
@@ -181,8 +181,8 @@ const Skills=(()=>{
   addEventListener('pagehide',()=>{if(late)store()});
   Hero.on('hurt',()=>{hurtAt=now()});tell('change')
  }
- /* Dev mode puts an older Game.save back: read it again. */
- function update(){if(Game.save[SAVE]!==seen){Game.save[SAVE]=clean(Game.save[SAVE]);seen=s();tell('change')}}
+ /* Dev mode puts an older Game.save back: read it again. Or it kept the changes: save them now. */
+ function update(){if(owed&&!Game.noSave)store();if(Game.save[SAVE]!==seen){Game.save[SAVE]=clean(Game.save[SAVE]);seen=s();tell('change')}}
  /* For testing and dev mode. */
  function set(k,n){if(by[k]?.on){s().lv[k]=clamp(Math.round(n),LOW,TOP);s().x[k]=0;changed()}}
  function gift(n){s().gift=Math.max(0,s().gift+n);changed()}

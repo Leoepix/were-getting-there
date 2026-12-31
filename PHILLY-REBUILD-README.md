@@ -118,6 +118,7 @@ What you play today is a map you can walk, fly over and ride trains in, with the
 - Rittenhouse Square in full detail, and the whole Wissahickon: Forbidden Drive, trails, bridges, creek and woods.
 
 **Tools in the game**
+- Dev mode (` or F2, then T): jump anywhere, board or skip to any train, set time and weather, read back reports. See `docs/dev-mode.md`.
 - Freecam that drops you where you flew, a zoomable map with a transit overlay, and an issue reporter.
 - A street detail demo at 18th & Walnut: signals, signs, streetlights, bins, shelters.
 

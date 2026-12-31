@@ -1,0 +1,12 @@
+/* Dev mode on the 1:1 map. The panel itself is styled in game.css and dev-search.css. */
+#dev{left:20px;top:18px;bottom:auto;z-index:1001;max-width:min(440px,42vw);border-radius:0 9px 9px 0}
+#devp{z-index:1002}
+#devh{z-index:1001}
+.devui #dev{max-width:min(440px,42vw)}
+/* The station boards are placed by their own style attribute. */
+.devui #rail-board,.devui #metro-board{left:calc(50vw - min(210px,23vw))!important}
+.devui #mini-city,.devui #hero-health{display:none}
+.devclean #navigator,.devclean #mini-city,.devclean #hero-health,.devclean #rail-board,.devclean #metro-board,.devclean #devh{display:none!important}
+#devp .seg button{flex:0 0 auto;white-space:nowrap}
+#devp img{display:block;width:100%;border-radius:6px;margin:-1px 0 10px;background:#05080c}
+@media(max-width:900px){#dev{left:6px;top:6px;font-size:11px}}

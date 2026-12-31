@@ -38,6 +38,13 @@ def save(folder,data):
    if aim:f.write(f"- Looking at {text(aim.get('object'))}, {text(aim.get('distance'))} m away, at {text(aim.get('position'))} ({text(aim.get('latlon'))})\n")
    f.write(f"- Same view: `{line(log.get('view')).replace('`','')}`\n- Version {text(log['version'])}\n")
  return name
+def listing(folder):
+ out=[]
+ for f in folder.glob('*.json') if folder.is_dir() else []:
+  if not f.stem.isdigit():continue
+  try:r=json.loads(f.read_text(encoding='utf-8'));out.append({'id':f.stem,**{k:r.get(k) for k in ('note','street','saved','camera')}})
+  except (OSError,ValueError,AttributeError):continue
+ return sorted(out,key=lambda r:-int(r['id']))
 class Handler(SimpleHTTPRequestHandler):
  folder=None
  def __init__(self,*a,**k):super().__init__(*a,directory=str(root),**k)
@@ -45,6 +52,16 @@ class Handler(SimpleHTTPRequestHandler):
  def log_request(self,*a):pass
  def say(self,code,data):
   b=json.dumps(data).encode();self.send_response(code);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b)
+ # Dev mode lists the saved reports. Only pages of this game may ask.
+ def do_GET(self):
+  path=self.path.split('?')[0]
+  if path!='/reports' and not path.startswith('/reports/'):return super().do_GET()
+  port=self.server.server_address[1]
+  if self.headers.get('Host') not in {f'127.0.0.1:{port}',f'localhost:{port}'} or self.headers.get('Sec-Fetch-Site') not in {None,'same-origin','none'}:return self.say(403,{'error':'refused'})
+  if path=='/reports':return self.say(200,listing(self.folder))
+  m=re.fullmatch(r'/reports/(\d+)\.jpg',path);f=m and self.folder/f'{m[1]}.jpg'
+  if not f or not f.is_file():return self.say(404,{'error':'no such report'})
+  b=f.read_bytes();self.send_response(200);self.send_header('Content-Type','image/jpeg');self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b)
  def do_POST(self):
   port=self.server.server_address[1];hosts={f'127.0.0.1:{port}',f'localhost:{port}'}
   # Other web sites must not be able to write here.

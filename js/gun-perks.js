@@ -131,6 +131,7 @@ const GunPerks=(()=>{
  }
  /* ---- what is going on right now ---- */
  function tick(dt){
+  Skills.update();
   if(hard>0&&(hard-=dt)<=0){hard=0;Hero.bonus.hurt=1}
   if(!box)return;const w=Guns.gun,k=w&&skill(w),a=[];
   if(double&&double===k)a.push('Next shot ×2');if(rush)a.push('Free ammo');if(hard)a.push('Hardened');
