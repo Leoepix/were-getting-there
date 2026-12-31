@@ -248,6 +248,10 @@
   return this.h('People',n===1?'1 person nearby':n+' people nearby')+this.seg([[0,'None'],[.35,'Few'],[1,'Normal'],[2.5,'Packed']].map(([v,l])=>this.b(l,()=>{Crowd.amount=v},Crowd.amount===v)))
  });
  DevUI.add('sky',function(){
+  if(typeof Traffic==='undefined')return '';const n=Traffic.a.length;
+  return this.h('Car traffic',n+' cars nearby')+this.seg([[0,'None'],[.4,'Light'],[1,'Real'],[2,'Double']].map(([v,l])=>this.b(l,()=>{Traffic.amount=v},Traffic.amount===v)))
+ });
+ DevUI.add('sky',function(){
   if(typeof Police==='undefined')return '';const c=Police.cars.length,m=Police.men.length;
   const heat=k=>{if(k&&!land())return;if(k)Police.on=true;Police.set(k)};
   return this.h('Police',!Police.on?'off':Police.n||c||m?`${Police.n} of 5, ${c} car${c===1?'':'s'}, ${m} officer${m===1?'':'s'}`:'not looking for you')

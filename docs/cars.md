@@ -37,7 +37,7 @@ In dev mode the Vehicles tab puts any of the 36 in front of you or under you (do
 
 ## Not done
 
-- Stealing, traffic and police. The code for them is loaded but still made for the old roads.
+- Stealing as in the original game. Moving traffic is in docs/traffic.md.
 - Trains and trolleys pass through a car, and the car through them. Repairs, refuelling and driving SEPTA's buses.
 - Bicycles and the horses.
 - Street parking and surface lots are empty.

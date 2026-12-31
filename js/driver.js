@@ -163,10 +163,10 @@ const Driver=(()=>{
  function closest(){
   let best=null,reach=REACH;
   for(const v of cars){const s=size(v.K),c=Math.cos(v.h),n=Math.sin(v.h),dx=P.x-v.x,dz=P.z-v.z,a=Math.abs(dx*c-dz*n)-s.w,b=Math.abs(dx*n+dz*c)-s.L,d=Math.hypot(Math.max(0,a),Math.max(0,b));if(d<Math.min(reach,1.8)&&Math.abs(v.h0-P.y)<1.6){reach=d;best={v}}}
-  if(best)return best;const q=CarModels.nearest(P.x,P.y,P.z,REACH);return q&&idOf(q.o.k)?q:null
+  if(best)return best;const c=typeof Traffic!=='undefined'&&Traffic.nearest(P.x,P.y,P.z,1.8);if(c)return {t:c};const q=CarModels.nearest(P.x,P.y,P.z,REACH);return q&&idOf(q.o.k)?q:null
  }
  function board(q){
-  if(q.v)return enter(q.v);
+  if(q.v)return enter(q.v);if(q.t)return enter(Traffic.take(q.t));
   const {o}=q;CarModels.take(q);return enter(spawn(o.k,{x:o.x,z:o.z,y:o.y,yaw:o.a,col:o.c,level:Rebuild.level}))
  }
  /* Room for this kind of car here, nose along h, on ground that is nearly level? Its height, or null. */
@@ -230,7 +230,7 @@ const Driver=(()=>{
   CarCrash.tick(dt,(v,rest)=>{if(rest)settle(v,.3);pose(v)});
   ui();noteT-=dt;wait-=dt;
   if(wait<=0){wait=.15;near=!on&&free&&!Hero.inside()?closest():null;for(const v of cars)if(v!==on)v.m.visible=Math.hypot(v.x-W.cam.position.x,v.z-W.cam.position.z)<420}
-  let t=noteT>0?note:near?'E  ·  Drive the '+(near.v?near.v.name:MOTORS[idOf(near.o.k)].n):on?.edge>0?'The map ends here':'';
+  let t=noteT>0?note:near?near.t?'E  ·  Take the '+near.t.q.M.n:'E  ·  Drive the '+(near.v?near.v.name:MOTORS[idOf(near.o.k)].n):on?.edge>0?'The map ends here':'';
   Hud.ask(ask,t)
  }
  /* ---------- sound: an engine, the wind, the horn and a bang. Its own small mixer, because the original one starts the music too. ---------- */

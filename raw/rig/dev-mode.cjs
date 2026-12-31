@@ -84,7 +84,7 @@ const parts={
   const l=await p.evaluate(()=>[Dev.ov,Dev.bx].map(o=>o.m.geometry.attributes.position.count));assert(l.every(v=>v>50),String(l));await p.waitForTimeout(2500);await shot(p,'lines');
   await btn(p,'Trees up close').click();assert.equal(await p.evaluate(()=>W.scene.children.find(c=>c.name==='Plants').visible),false);
   // Speeds: walking at half and double, ten times the clock without a faster walk.
-  const walk=async n=>{await btn(p,n).click();return p.evaluate(()=>new Promise(done=>{const P=Game.P,c=Trains.clock;let real=0;const f=updateWorld;updateWorld=function(dt){real+=dt/Dev.rate;f(dt);if(real>1){updateWorld=f;done((Trains.clock-c)/real)}}}))};
+  const walk=async n=>{await btn(p,n).first().click();return p.evaluate(()=>new Promise(done=>{const P=Game.P,c=Trains.clock;let real=0;const f=updateWorld;updateWorld=function(dt){real+=dt/Dev.rate;f(dt);if(real>1){updateWorld=f;done((Trains.clock-c)/real)}}}))};
   for(const [n,r] of [['Half',.5],['Normal',1],['Double',2],['Trains and sky ×10',10]]){const v=await walk(n);assert(Math.abs(v/r-1)<.15,n+' '+v)}
   await btn(p,'Leave dev mode, stay here').click();
   assert.equal(await p.evaluate(()=>W.scene.children.some(c=>c.name==='Dev lines')||!W.scene.children.find(c=>c.name==='Plants').visible),false)
