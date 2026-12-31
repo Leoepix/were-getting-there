@@ -4,6 +4,8 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Dunk in the Big 5 Shootout at Cecil B. Moore: press Space or the DUNK button to drive in, then press again when the marker is in the gold. Two points, three for a perfect one.
+- Train your strength on the weight bench outside. From strength 7 of 10 a perfect dunk breaks the backboard for six points, at 10 every dunk does, and a new one comes down from the ceiling.
 - Pause now puts **Natural disasters** and **Skip tutorial** at the top of Settings during First stop. Choose an event and press **Start disaster** to launch it without skipping the lesson.
 - Six natural disasters can strike during solo street exploration. Start a tornado, volcano, tsunami, earthquake, hurricane or hailstorm from Pause or Sandbox. Change how often they happen, follow warnings on the minimap and earn $30 for surviving each kind for the first time.
 - The streets follow the clock. How many people and cars are out at each hour comes from real counts: 1,010 places on foot and 446 streets in Philadelphia. Busiest around five in the afternoon, a second peak at lunch downtown, and nearly empty at three in the morning.
