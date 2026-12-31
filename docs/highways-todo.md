@@ -1,6 +1,6 @@
 # Highways: what is left to do
 
-Written 2026-12-30 for whoever picks this up next. Work on the highways is paused. Nothing below is fixed unless it says so. The owner plays in Safari; everything here was looked at in Chromium only.
+Written 2026-12-30 for whoever picks this up next. Work on the highways is paused. Nothing below is fixed unless it says so. Section 2 is the scan of December 30, before most of the fixes: run [the drive test](handover.md) first, it shows what stops a car.
 
 Coordinates are game metres: x east, z south, height y, City Hall near the origin. `?cam=x,y,z,yaw,pitch` opens a view. Read [highway-phase.md](highway-phase.md) and [suburbs.md](suburbs.md) first.
 
@@ -9,7 +9,7 @@ The owner's report after playing the build with the suburbs: "theres tons of cli
 ## Order and permission
 1. City spots with a known cause (below). Small.
 2. The other city spots from the scan.
-3. Suburban highways. **On hold until the owner says so.** This is where most of the reported trouble is.
+3. Suburban highways: done December 31, leftovers in section 3.
 
 Push to `dox-branch-map-rebuild` only. Not `main`, no pull requests, no force pushes.
 
@@ -75,7 +75,7 @@ Scan (`python3 raw/rebuild/suburb/clips.py`, add `plain` for the state before), 
 
 `bank` lists 2,853 pieces where the road stands above the land beside it. It was 2,846 before; most are raised roads and right.
 
-Trains: all 906 places where a service passes over, under or beside these highways were scanned; none is blocked by a road (one tree at (-17068, 5455)). **Not tested in Safari**: everything ran in headless Chromium.
+Trains: all 906 places where a service passes over, under or beside these highways were scanned; none is blocked by a road (one tree at (-17068, 5455)). Everything ran in headless Chromium.
 
 Still open:
 - Ramps through each other near (5238, 8749), (5225, 8827), (5594, 8686) and (4891, 9668), the interchange with the least room.

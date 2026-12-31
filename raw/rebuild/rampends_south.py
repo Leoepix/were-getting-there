@@ -18,6 +18,10 @@ height its lid ends at; ROOF is the headroom inside.
 BARE: ramps whose last pieces lie across the lanes of the street they reach,
 and a toll plaza.
 [x, z, r]: pieces with their middle in that circle lose their own lane lines.
+WALLED: a box where ramps run right above a sunken road. The land has a point
+every 4 m, too few for the wall between them: it drew a row of spikes. In such
+a box the land beside the low road stays low as far as under the ramp, and the
+ramp gets walls down to it.
 rampends_south.json: roads that ran up into the deck above them. Where a road
 passes below a highway the survey sees only the highway, and grade.py followed
 it: the ramp from University Avenue climbed 7 m into I-76, one half of Penrose
@@ -49,7 +53,8 @@ OPEN=[dict(way=49960923,p=[(1806.9,1.32,579.2),(1795.3,-.4,650.7)]),
  dict(way=1044593728,p=[(784.42,5.54,4737.98),(768.55,5.61,4733.16)],mode='motorway',width=21.8,end=0)]
 PITS={'Passyunk Avenue over 26th Street':(9.3,[(-2364,3405),(-2345,3390),(-2330,3366),(-2206,3366),(-2206,3410),(-2262,3425),(-2300,3425),(-2316,3441),(-2316,3457),(-2364,3448)])}
 HEADS=[(-2316.64,3359.88,9.05),(-2298.39,3377.39,9.05),(-2304.31,3427.55,9.05),(-2295.58,3428.25,9.05)];ROOF=4.6;DEEP=12
-BARE=[(-7510,7625,21),(-7640,7813,47),(1682,2364,25),(777,4736,44)]
+WALLED=[(-2420,3230,-2282,3376)] # Passyunk Avenue, north of the junction
+BARE=[(-2297,3393,30),(-7510,7625,21),(-7640,7813,47),(1682,2364,25),(777,4736,44)]
 # I-76 above the ramp from University Avenue had moved its edge for it.
 WHOLE=[(-2485.27,1010.02)]
 tile=lambda x,z:(math.floor(x/128),math.floor(z/128))
@@ -174,6 +179,33 @@ def main():
     h=g.get((i*128+n%33*4,j*128+n//33*4))
     if h is not None:d[n]=h
    u['h']=[v for n in sorted(d) for v in(n,d[n])]
+ for x0,z0,x1,z1 in WALLED:
+  I=range(math.floor(x0/128)-1,math.floor(x1/128)+2);J=range(math.floor(z0/128)-1,math.floor(z1/128)+2)
+  S=[r for i in I for j in J if (root/f'map/transit/{page(i,j)}.bin').exists() for r in way(i,j).get('way',[]) if x0<r[0][0]<x1 and z0<r[0][2]<z1]
+  def at(r,x,z):
+   (ax,ay,az),(bx,by,bz)=r[:2];L=math.hypot(bx-ax,bz-az) or 1;ux,uz=(bx-ax)/L,(bz-az)/L;f=(x-ax)*ux+(z-az)*uz
+   return max(-f,f-L,0),(z-az)*ux-(x-ax)*uz,ay+(by-ay)*min(1,max(0,f/L))
+  low=[r for r in S if r[5]=='trunk' and r[2]==8];ramps=[]
+  for r in S:
+   if r[5]!='motorway_link':continue
+   m=[(r[0][k]+r[1][k])/2 for k in(0,2)];y=(r[0][1]+r[1][1])/2
+   n=min(low,key=lambda q:math.hypot(at(q,*m)[0],at(q,*m)[1]));o,d,h=at(n,*m)
+   if o>1 or not 6<abs(d)<14 or y-h<1.6:continue
+   # on which side of the ramp the low road lies
+   c=[(n[0][k]+n[1][k])/2 for k in(0,2)];ramps.append((r,1 if at(r,*c)[1]>0 else -1,n));r[7]='fill'
+  for i in I:
+   for j in J:
+    land=unpack(root/f'map/{page(i,j)}.bin').get(str(i*4096+j)) if ramps else None
+    if not land:continue
+    u=under(i,j);d=pairs(u.get('h',[]))
+    for k in range(33*33):
+     x,z=i*128+k%33*4,j*128+k//33*4
+     for r,side,n in ramps:
+      o,v,_=at(r,x,z)
+      if o<2.1 and -1.2<v*side<14 and abs(at(n,x,z)[1])>3:
+       g=round((at(n,x,z)[2]-.1)*100)
+       if v*side<abs(at(r,(n[0][0]+n[1][0])/2,(n[0][2]+n[1][2])/2)[1]) and d.get(k,land['h'][k])>g:d[k]=g
+    if d:u['h']=[v for k in sorted(d) for v in(k,d[k])]
  for B,at in((U,'under'),(T,'transit')):
   for n,p in B.items():
    # A tile that got nothing new keeps no empty list.
