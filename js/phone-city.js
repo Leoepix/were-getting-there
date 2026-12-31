@@ -47,7 +47,7 @@ const PhoneCity=(()=>{
  /* ---- the dialog the phone lives in ---- */
  let box,home,showing=false,wait=0,last=null,pulse=null;
  const typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&document.activeElement.type!=='range';
- const free=()=>!!box&&!Hero.down&&!UI.fading&&!Hud.paused&&!Rebuild.loading&&!document.querySelector('dialog[open],#wheel')&&!Snapshot.on;
+ const free=()=>!!box&&!Hero.down&&!UI.fading&&!Hud.paused&&!Rebuild.loading&&!Depths.on&&!Film.on&&!document.querySelector('dialog[open],#wheel')&&!Snapshot.on;
  function hold(){
   if(showing)return true;if(!free())return false;
   dispatchEvent(new Event('blur'));showing=true;home=$('card').parentNode;box.append($('card'));box.show();return true

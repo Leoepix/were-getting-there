@@ -90,7 +90,8 @@ const Guns=(()=>{
  /* One line through the world: how far, and whoever it met. */
  function trace(o,d,max,skip){
   let t=earth(o,d,max),what=t<max?'ground':null;const riding=Hero.riding();
-  if(riding){for(let u=.2;u<t;u+=.2)if(!Hero.free(o.x+d.x*u,o.y,o.z+d.z*u)){t=u;what='wall';break}}
+  if(riding&&Final.on){} // Gridlock rides along outside: out through the windows
+  else if(riding){for(let u=.2;u<t;u+=.2)if(!Hero.free(o.x+d.x*u,o.y,o.z+d.z*u)){t=u;what='wall';break}}
   else{const w=wall(o,d,t);if(w<t){t=w;what='wall'}}
   let who=null;for(const q of everyone())if(q.up&&!skip?.has(q))who=Hit.one(o,d,who?who.t:t,{kind:'mark',q,x:q.x,y:q.y,z:q.z,s:(q.duck>0?.72:1)*(q.sc||1)},who);
   return who?{t:who.t,what:'mark',q:who.q,part:who.part,m:who.m}:{t,what}
@@ -286,6 +287,8 @@ const Guns=(()=>{
   const i=Game.arms().indexOf(w);if(i<0)return false;if(Game.wpn>0)last=Game.wpn;Game.wpn=i;if(i)last=i;Game.wd=i?2:0;UI.weapons();save();said();return true
  }
  function give(w){const had=Game.save.items[w];Game.save.items[w]=1;Game.save.mag[w]=had?Game.save.mag[w]:GUN[w].mag;Game.save.ammo[w]=GUN[w].cap}
+ /* null: all of them */
+ function keep(l){if(!l)return;const w=equipped(),b=Game.arms()[last];for(const k of GUNS)if(!l.includes(k))delete Game.save.items[k];const at=k=>Math.max(0,Game.arms().indexOf(k));Game.wpn=at(w);last=at(b)||Math.min(1,Game.arms().length-1);UI.weapons?.()}
  const save=()=>{try{localStorage.setItem(KEEP,JSON.stringify({gun:equipped()}))}catch(e){}};
  const holster=()=>equip(equipped()?'hands':Game.arms()[last]);
  // Third person. aim: 0 held low, 1 up at the target. Both hands on long guns.
@@ -396,5 +399,5 @@ const Guns=(()=>{
  }
  /* Shooting or loading brings a sprint down to a walk. Perks lift that (hook.sprints). */
  const steady=()=>{const w=equipped();return !!w&&(clock-fired<.45||Arms.rl>0&&Arms.rw===w)&&!hook.sprints?.(w,Arms.rl>0&&Arms.rw===w)};
- return {hook,grounded,hurt,inHand(w){inHand(w);return third},BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
+ return {hook,grounded,hurt,inHand(w){inHand(w);return third},BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,keep,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
 })();

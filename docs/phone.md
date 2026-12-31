@@ -15,9 +15,11 @@ Y opens it, Y or Esc puts it away. The city keeps moving behind it. It is main's
 | Courier, Jobs, Leads, Friends, Stamps, City | Lists from `Quests`, `CityJobs` and the save; Follow puts one on the map |
 | Rider IDs, Hacks | `js/streetapps.js`. Hacks work at the amber lights of a food stand that has a game |
 
+The phone stays in your pocket during the opening film and on the seven floors under City Hall.
+
 ## Left out
 
-- Bank, Stomach and Health: they need ATMs, pharmacies and clinics, which this map doesn't have as working places yet.
+- Bank, Stomach and Health: they need accounts and ATMs, the food effects and clinics, which aren't on this map yet. Its banks and pharmacies are walk-in shops so far (docs/stores.md).
 - Chat and Players: there is no multiplayer on this map.
 - Sandbox and SEPTA+: neither has been brought over.
 - Bad Jawn Locater's "move in together": there are no homes on this map yet.

@@ -18,6 +18,7 @@ One list for the whole project: the main game's content, the owner's own changes
 - [x] **30 stamp minigames,** with a skill boost for every star ([minigames.md](docs/minigames.md))
 - [x] **The 12 friend quests** and their gifts ([friend-quests.md](docs/friend-quests.md))
 - [x] **11 bosses,** opened by XP level ([bosses.md](docs/bosses.md))
+- [x] **The rest of the main story:** opening film, first lesson, Gridlock, seven floors, the ending ([main-story.md](docs/main-story.md))
 - [x] **31 more random events,** disasters included, not played yet ([events.md](docs/events.md))
 - [x] **Jobs, driving shifts, deliveries and five races** ([jobs.md](docs/jobs.md))
 - [x] **Gun sounds and models:** supplied recordings, nine new models and the HMLMG ([guns.md](docs/guns.md))
@@ -30,7 +31,7 @@ Check here before starting something, so nothing is built twice.
 
 | Work | Status |
 | --- | --- |
-| Main story: dungeon, Gridlock, the acts and the ending | **Another agent is finishing it** |
+| Main story: dungeon, Gridlock, the acts and the ending | Done December 31, waiting for the owner's play test. SEPTA+ and the corkboard are not started |
 | Jobs, driving shifts, deliveries and races | Done by another agent and merged December 31 |
 | Bosses, friend quests, stamp minigames, random events | Merged December 31 |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
@@ -83,8 +84,9 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 
 - [x] Flames, rockets that explode on the ground, tracers from the muzzle, bow, weapon wheel, new sounds
 - [ ] Proper iron sights that show where you're shooting, with more triangles so aiming is easier
-- [ ] Weapon attachments (larger mags, holo sights and so on), once stores and vendors are in
+- [ ] Weapon attachments (larger mags, holo sights and so on). The gun shops are in and could sell them
 - [ ] Try rockets inside a station; that last fix was never run
+- [x] Shops you walk into: 28 kinds, inside the real buildings, with guns sold in the gun shops
 - [x] Supplied models for nine guns, and the HMLMG as a new gun
 - [x] Better recordings for the MP5, Thompson, nailgun and Barrett
 
@@ -117,7 +119,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 
 | Kind | In the original | Works in the 1:1 build |
 | --- | --- | --- |
-| Story bosses and dungeon floors | 5 line bosses, 6 lieutenants, 7 floors, 4 Gridlock fights | 11 bosses |
+| Story bosses and dungeon floors | 5 line bosses, 6 lieutenants, 7 floors, 4 Gridlock fights | All of them |
 | Stamp minigames | 30 | 30 |
 | Friend quests | 12 | 12. Keepsakes are still missing |
 | Musician missions and side stories | 7 | 0 |
@@ -135,8 +137,8 @@ The story runs in four acts, told by Dot over the radio and pushed forward by st
 
 #### Opening
 
-- [ ] Opening film: 45 seconds, ending with Dolores and the passport
-- [ ] First stop: the tutorial (walk, throw, stamp, ride), which can be skipped
+- [x] Opening film: 45 seconds, ending with Dolores and the passport
+- [x] First stop: the tutorial (walk, shoot, stamp, ride), which can be skipped
 
 #### Line bosses, fought on a moving train
 
@@ -161,23 +163,23 @@ XP level opens all eleven here, instead of the first game's stamp counts.
 
 Needs all 11 boss keys and all 12 friend quests.
 
-- [ ] Gridlock on the El: the first fight only cracks his shell
-- [ ] The Standstill: every person and car in the city freezes until the end
-- [ ] Level 1: Valet
-- [ ] Level 2: Impound
-- [ ] Level 3: Dead Letter Station
-- [ ] Level 4: The Waiting Room
-- [ ] Level 5: The Works
-- [ ] Level 6: Hall of Locks
-- [ ] Level 7: The Interchange
-- [ ] Final fight: The Driver, The Interchange, then Barnaby Gridley himself
-- [ ] The choice, the way back up and the parade
+- [x] Gridlock on the El: the first fight only cracks his shell
+- [x] The Standstill: every person and car in the city freezes until the end
+- [x] Level 1: Valet
+- [x] Level 2: Impound
+- [x] Level 3: Dead Letter Station
+- [x] Level 4: The Waiting Room
+- [x] Level 5: The Works
+- [x] Level 6: Hall of Locks
+- [x] Level 7: The Interchange
+- [x] Final fight: The Driver, The Interchange, then Barnaby Gridley himself
+- [x] The choice, the way back up and the parade
 - [ ] SEPTA+: after the story, build and run your own bus, trolley, rail, subway, skytrain and flying bullet lines, including one to a small Pittsburgh
 
 #### Story extras
 
-- [ ] Dot's and Gridlock's radio calls: 12 story beats, plus Gridlock's taunts now and then
-- [ ] Seven tapes found in the dungeon
+- [x] Dot's and Gridlock's radio calls: 12 story beats, plus Gridlock's taunts now and then. The call about his five banks waits for the heists
+- [x] Seven tapes found in the dungeon
 - [ ] The corkboard at home that fills with what you know
 
 ### The 30 stamps

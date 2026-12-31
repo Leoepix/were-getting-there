@@ -152,7 +152,7 @@ const Rebuild=(()=>{
   }
   for(const [k,t] of tiles)if(far(t.i,t.j)>5.3){remove(t);tiles.delete(k)}
   Outer.stream(focus,all);Survey.update(focus);CarModels.update(focus);if(typeof Models!=='undefined')Models.update(tiles,focus,all);Rails.stream(focus,all);Stations.stream(focus,all);if(all)Metro.stream(focus,true);
-  if(typeof Parks!=='undefined')Parks.update(focus,all);if(typeof CityParks!=='undefined')CityParks.update(focus,all);if(typeof ParkingDecks!=='undefined')ParkingDecks[all?'settle':'update'](tiles,focus);if(typeof Industry!=='undefined'){if(all)Industry.settle(focus);else Industry.update(focus)}if(typeof SuburbTrees!=='undefined')SuburbTrees.update(tiles,focus,all)
+  if(typeof Parks!=='undefined')Parks.update(focus,all);if(typeof CityParks!=='undefined')CityParks.update(focus,all);if(typeof ParkingDecks!=='undefined')ParkingDecks[all?'settle':'update'](tiles,focus);if(typeof Stores!=='undefined')Stores.update(tiles,focus,all);if(typeof Industry!=='undefined'){if(all)Industry.settle(focus);else Industry.update(focus)}if(typeof SuburbTrees!=='undefined')SuburbTrees.update(tiles,focus,all)
  }
  const starts=[
   ['21st & Winter',-883.1,-733.8,0,-.166],
@@ -318,7 +318,7 @@ const Rebuild=(()=>{
  }
  // Whatever is built to stand on right at height h: a bridge, a platform, a pier, a parking deck.
  function deckAt(x,z,h,exact){
-  const d=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof Parks!=='undefined'?Parks.floor(x,z,h,exact):null)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null);
+  const d=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof Parks!=='undefined'?Parks.floor(x,z,h,exact):null)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null)??(typeof Stores!=='undefined'?Stores.floor(x,z,h):null);
   // A footbridge that lies just over a street or a bank: its boards, not what is under them.
   const c=d!=null&&typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null;return c!=null&&c>d&&c-h<=.44?c:d
  }
@@ -357,8 +357,10 @@ const Rebuild=(()=>{
  function settle(spot){
   level=spot.level;if(spot.metro)Metro.move(.001,0);if(spot.station)Stations.on=spot.station
  }
+ /* Going anywhere else on the map ends a visit to the floors under City Hall (js/depths.js). */
+ const below=()=>Depths.on,surfaceNow=()=>{if(below())Depths.drop()};
  async function toggleFlight(){
-  if(loading)return;
+  if(loading||below())return;
   if(flight){
    const current=++journey;loading=true;
    try{
@@ -393,6 +395,7 @@ const Rebuild=(()=>{
   controls()
  }
  async function start(i,place=starts[i]){
+  surfaceNow();
   const current=++journey;loading=true;
   try{
   const [name,x,z,l,yaw]=place;
@@ -404,7 +407,7 @@ const Rebuild=(()=>{
  }
  // Dev mode: load the city round a moving train, then take a place in it.
  async function aboard(p,take){
-  if(loading||flight)return false;if(driving())Driver.leave(false);const current=++journey;loading=true;
+  if(loading||flight)return false;surfaceNow();if(driving())Driver.leave(false);const current=++journey;loading=true;
   try{
    await Geography.near(p.x,p.z);if(current!==journey)return false;
    Metro.reset();Stations.reset();Trains.reset();Buses.reset();level=0;const ok=take();if(!ok)await Geography.near(P.x,P.z);stream(true);return ok
@@ -413,7 +416,7 @@ const Rebuild=(()=>{
  /* Dev mode's jump to any point: feet on the ground there, or the camera above it
     when flying. y picks the level (a platform, a deck); without it, the street. */
  async function go({n,x,y,z,a=(flight||P).yaw,street}){
-  if(loading)return false;
+  if(loading)return false;surfaceNow();
   const current=++journey;loading=true;let place;
   try{
    await Geography.near(x,z);if(current!==journey)return false;
@@ -473,6 +476,9 @@ const Rebuild=(()=>{
   view.pitch=clamp(view.pitch+real*(on('ArrowUp')-on('ArrowDown')),-1.56,1.56);
   const s=Math.sin(view.yaw),c=Math.cos(view.yaw);
   const fast=sprint||keys.has('ShiftLeft')||keys.has('ShiftRight');
+  if(below()&&!flight){Depths.frame(dt,f,r,fast);Dev.tick();Hud.tick();return again()}
+  if(Film.on)Film.update(real);
+  const still=Story.frozen();Traffic.still=Crowd.still=still;
   // Super speed runs every train's clock faster, so none runs into another.
   const swift=dt*Operator.tick(real,keys,!!flight,loading,dt);
   let foot=false;if(!loading&&!flight)ClearWay.tick(swift/(dt||1));
@@ -493,15 +499,16 @@ const Rebuild=(()=>{
   Metro.update(swift,view);Trains.update(swift,view);Buses.update(swift,view);if(typeof Traffic!=='undefined'&&!loading)Traffic.update(dt,view);
   if(foot)Hero.end();
   Guns.update(dt,foot&&!overview);
-  if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview;Crowd.update(dt,view);Police.update(dt,live);Heavy.update(dt,live);Trouble.update(dt,live);if(typeof Events!=='undefined')Events.update(dt,live)}
-  Ride.update(dt);Quests.update(dt,foot&&!overview&&!loading);if(!loading&&typeof FriendQuests!=='undefined'){Bosses.update(dt);FriendKit.update(dt);FriendQuests.update(dt);CityJobs.update(dt)}if(typeof PhoneCity!=='undefined')PhoneCity.update(dt);
+  if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview;Crowd.update(dt,view);if(!still){Police.update(dt,live);Heavy.update(dt,live);Trouble.update(dt,live);if(typeof Events!=='undefined')Events.update(dt,live)}}
+  Ride.update(dt);Quests.update(dt,foot&&!overview&&!loading);if(!loading&&typeof FriendQuests!=='undefined'){Bosses.update(dt);Depths.update(dt);FriendKit.update(dt);FriendQuests.update(dt);CityJobs.update(dt)}if(typeof PhoneCity!=='undefined')PhoneCity.update(dt);
+  if(typeof Stores!=='undefined')Stores.tick(dt,foot&&!overview&&!loading);
   if(flight||overview||!foot)Hero.away(dt);else Hero.camera(dt);
   if(driving()&&!flight&&!overview)Driver.camera(cam,dt);
   if(Operator.on&&!flight&&!overview)Operator.camera(cam,dt);
   Guns.show(dt);
-  if(flight){cam.position.set(view.x,view.y,view.z);cam.rotation.set(view.pitch,view.yaw,0,'YXZ')}
+  if(flight){cam.position.set(view.x,view.y,view.z);cam.rotation.set(view.pitch,view.yaw,0,'YXZ');if(Film.on)Film.lens()}
   if(overview){cam.position.set(P.x,P.y+150,P.z+70);cam.lookAt(P.x,P.y,P.z-26)}
-  updateWorld(dt);W.scene.fog.density=overview?.002:.0031;updateShadow(cam.position);renderFrame();
+  updateWorld(dt);W.scene.fog.density=Film.on?Film.haze:overview?.002:.0031;updateShadow(cam.position);renderFrame();
   mapUpdate(P,view);Dev.tick();Hud.tick();
   readout.textContent=(flight?'Freecam':Operator.on?'At the controls':driving()?Driver.on.name:home)+'   /   '+CityScale.inverse(view.x,view.z).map(x=>x.toFixed(5)).join(', ')+'   /   '+view.y.toFixed(1)+' m';
   again()
@@ -541,7 +548,7 @@ const Rebuild=(()=>{
    mouse.key(e);
    if(e.code==='KeyF'){if(!flight&&Hero.riding())Operator.press();else toggleFlight()}
    if(e.code==='KeyG'||e.code==='KeyR')keys.clear();
-   if(e.code==='KeyM'&&!flight)overview=!overview;
+   if(e.code==='KeyM'&&!flight&&!below())overview=!overview;
    if(!flight&&!overview&&!loading&&Hero.riding()&&(Buses.key(e.code)||Operator.key(e.code))){}
    else if(!flight&&!driving()){
     const on=k=>Number(keys.has(k));
@@ -583,11 +590,12 @@ const Rebuild=(()=>{
    await Geography.near(x,z);
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
-  Report.init();SkillMap.init(section);Quests.init();Stamps.init(section);Bag.init(section);GunPerks.init();if(typeof FriendQuests!=='undefined'){FriendQuests.init();Bosses.init();CityJobs.init();PhoneCity.init()}mouse.init(canvas);Guns.start(canvas,mouse,controls);
-  Hud.load(1);Dev.near(P.x,P.z);$('menu').classList.add('off');setTimeout(()=>$('menu').style.display='none',800);$('fade').style.display='';frame(performance.now())
+  Report.init();SkillMap.init(section);Quests.init();if(typeof StoreKinds!=='undefined')StoreKinds.init();Stamps.init(section);Bag.init(section);GunPerks.init();if(typeof FriendQuests!=='undefined'){FriendQuests.init();Bosses.init();Depths.init();CityJobs.init();PhoneCity.init()}mouse.init(canvas);Guns.start(canvas,mouse,controls);
+  Hud.load(1);Dev.near(P.x,P.z);$('menu').classList.add('off');setTimeout(()=>$('menu').style.display='none',800);$('fade').style.display='';frame(performance.now());Film.fresh()
  }
  /** Hold the free camera at one point, looking at another. */
  async function eye([x,y,z],[a,b,c]){
+  surfaceNow();
   if(driving())Driver.leave();
   const current=++journey;loading=true;
   try{

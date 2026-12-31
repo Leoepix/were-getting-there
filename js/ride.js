@@ -28,9 +28,11 @@ const Ride=(()=>{
   // Minigames: best scores, the rhythm games' settings, and stamp XP that has no path yet (stamps.js).
   best:counts(0,1e9),beat,boost:int(0,1e6,0),
   // the friends' stories (friend-quests.js)
+  // guns bought or given. A game saved before the gun shops opened has no list and keeps them all.
+  guns:v=>Array.isArray(v)?v.filter(w=>GUN[w]):null,
   modes:counts(1,1),parts:some(3),bryce:some(3),dox:int(0,3,0),treyN:int(0,3,0),friends:int(0,99,0),gabeChoice:v=>v==='stay'||v==='leave'?v:null};
  let old=null,was='',t=0,said=false,shown='',safe=null,when=0,warned=false,box;
- const S=()=>Game.save,on=()=>Rebuild.mode()==='on foot'&&!Rebuild.loading;
+ const S=()=>Game.save,on=()=>Rebuild.mode()==='on foot'&&!Rebuild.loading&&!(typeof Depths!=='undefined'&&Depths.on);
  function read(){
   let raw;try{raw=localStorage.getItem(KEEP)}catch(e){return null}
   if(!raw)return null;
@@ -44,7 +46,8 @@ const Ride=(()=>{
  function init(){
   old=read();const s=S(),r=old?.save||{};
   for(const k in FIELDS){if(k==='items'||k==='mag')continue;s[k]=FIELDS[k](r[k])}
-  // Every gun is yours already (guns.js). Things you bought come on top.
+  // guns.js hands out every gun. A new game keeps one pistol, the rest hang in the gun shops (store-kinds.js).
+  Guns.keep(r.guns===undefined&&old?null:s.guns||['pistol']);
   Object.assign(s.items,FIELDS.items(r.items));
   const m=FIELDS.mag(r.mag);for(const w in m)if(GUN[w]&&w in s.mag)s.mag[w]=Math.min(m[w],GUN[w].mag);
   s.hp=Math.min(s.hp,Hero.stat('health'));UI.health(s.hp,Hero.stat('health'));
@@ -63,6 +66,7 @@ const Ride=(()=>{
  }
  function record(){
   const s=S(),save={};for(const k in FIELDS)save[k]=s[k];
+  save.guns=GUNS.filter(w=>s.items[w]);
   save.items=Object.fromEntries(Object.entries(s.items).filter(([k,v])=>v&&!GUN[k]));
   return {v:1,save,pos:safe,day:W.day,weather:W.weather}
  }
@@ -95,7 +99,7 @@ const Ride=(()=>{
   const v=typeof Driver!=='undefined'&&Driver.on;
   if(!Dev.on){
    S().stats.time+=dt;
-   if(on()&&!Hero.inside()&&!Hero.down&&Hero.lift<.05)safe=[+P.x.toFixed(2),+Hero.floor.toFixed(2),+P.z.toFixed(2),+P.yaw.toFixed(3)];
+   if(on()&&!(typeof Stores!=='undefined'&&Stores.inside)&&!Hero.inside()&&!Hero.down&&Hero.lift<.05)safe=[+P.x.toFixed(2),+Hero.floor.toFixed(2),+P.z.toFixed(2),+P.yaw.toFixed(3)];
    else if(v&&!Rebuild.flight)safe=[+v.x.toFixed(2),+v.h0.toFixed(2),+v.z.toFixed(2),+(v.h||0).toFixed(3)]
   }
   if((t+=dt)>EVERY)store()

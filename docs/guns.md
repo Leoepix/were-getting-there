@@ -22,7 +22,8 @@ The original game's 21 guns and the HMLMG on the 1:1 map: `js/guns.js`. The guns
 - An arrow leaves the bow and the next is put on the string.
 - Most guns have a supplied recording (`raw/sound/supplied.py`), the rest use free ones. SOURCES.md lists both.
 - Rockets, flares and arrows burst or stick on streets, bridges, platforms, and station walls and tracks.
-- Every gun is there from the start and reserves never run out, until shops and pickups are back.
+- A new game starts with the Broad Street 9. The rest are bought in gun shops, a few in hardware, sports and pawn shops (docs/stores.md). A game saved before the shops opened keeps every gun. Reserves never run out.
+- Dev mode hands out any gun: its weapon buttons, or All guns under Stores.
 - The targets are Tow Crew stand-ins with an enemy's health at your level (docs/skills.md). One runs, none shoot, and they get up after 6 seconds.
 - Buildings and poles stop bullets but don't break. Underground station walls (for bullets) and passing trains don't stop them yet. Shooting inside a moving train is not tested.
 - People on the street can be shot and run away, and the police come (docs/npcs.md).

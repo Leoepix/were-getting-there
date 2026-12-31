@@ -1,0 +1,12 @@
+/* The floors under City Hall and the films. */
+#depth-goal{display:none;position:fixed;left:24px;top:20px;z-index:9;max-width:min(360px,40vw);font:500 15px/1.35 var(--d);pointer-events:none;zoom:var(--hud);text-shadow:0 0 3px #000c,0 1px 8px #000}
+body.depths #depth-goal{display:block}
+#depth-goal>b{display:block;font-weight:600;font-size:17px;color:var(--u-text)}
+#depth-goal b{color:var(--u-key)}#depth-goal>b{color:var(--u-text)}
+body.depths :is(#goal,#where,#heat){visibility:hidden}
+body.devon #depth-goal{top:150px}
+body.paused #depth-goal{visibility:hidden}
+body.film :is(#mini-city,#hero-health,#where,#ride,#goal,#act,#heat,#guns,#dials,#keys,#look,#skill-bar,#cab,#thief,.board,.ask,#toasts,#navigator,#mis,#dev,#say,#boss,#radio8){visibility:hidden!important}
+#film9 .blk{transition:opacity .35s}
+#film9 button{z-index:3}
+#film9 .cap,#film9 .card9{z-index:2}
