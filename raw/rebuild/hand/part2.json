@@ -1,0 +1,10 @@
+[
+{"at": "Cobbs Creek Pkwy, northbound", "why": "under.py lowered the upper roadway to the lower one beside it", "slope": [[-6793, 2480, 11.6], [-6797, 2534, 14.15], 5.4], "ground": [[-6800, 2484, 9.6], [-6800, 2488, 9.9], [-6800, 2492, 10.2], [-6800, 2496, 10.5], [-6800, 2500, 10.8], [-6800, 2504, 12.2], [-6800, 2508, 12.2], [-6800, 2512, 12.2], [-6800, 2516, 12.2], [-6800, 2520, 12.2], [-6800, 2524, 13], [-6800, 2528, 13], [-6800, 2532, 14.1], [-6800, 2536, 14.1], [-6800, 2540, 14.1], [-6800, 2544, 14.1]]},
+{"at": "Kelly Drive through Promontory Rock", "why": "the road ran over the rock instead of through it; js/cuts.js COVER draws the roof", "slope": [[[-2460, -2637.2, 7.1], [-2489.7, -2677.1, 7.85], 11.5], [[-2489.7, -2677.1, 7.85], [-2497, -2687, 7.9], 11.5]]},
+{"at": "S 24th St under Chestnut St", "why": "land at deck height across the street below", "slope": [[-1355.4, 113, 4.85], [-1360.6, 144, 5.0], 8]},
+{"at": "Island Ave ramp to the street below", "why": "under.py ran the bridge's bank across the ramp", "slope": [[-6394, 5882, 1.95], [-6386.7, 5914.5, 1.95], 6.3]},
+{"at": "Fort Mifflin Rd under the end of runway 8-26", "why": "the tunnel was filled in; js/cuts.js COVER draws the roof", "slope": [[[-4138.5, 7738, 2.05], [-4129, 7806, 2.05], 11], [[-4129, 7806, 2.05], [-4118, 7902, 2.0], 11]]},
+{"at": "Street under the freight line", "why": "the railway bank lay across it; js/rails.js SPANS bridges it", "slope": [[-2391, 4502.1, 7.25], [-2332, 4523.7, 7.4], 8]},
+{"at": "Girard and Belmont, northwest corner", "why": "a pit in the sidewalk corner, a median barrier across the junction", "ground": [[-4156, -2316, 39.1]], "set": [[-4149.45, -2308.78, "trunk", {"lines": 0}], [-4145.59, -2309.33, "trunk", {"lines": 0}], [-4141.77, -2309.88, "trunk", {"lines": 0}]]},
+{"at": "26th St under the freight lines", "why": "a corner of the railway bank left in the southbound lane", "ground": [[-2536, 3148, 8.2], [-2536, 3152, 8.2], [-2540, 3148, 8.6], [-2540, 3144, 8.6]]}
+]

@@ -639,13 +639,14 @@ const HighwayPhase=(()=>{
  // The inside of a covered highway: road, walls, ceiling and lamps.
  const CLEAR=5.4;
  function bored(t,g,pieces){
-  for(const [a,b,w,s,mode,room=CLEAR] of pieces){
+  for(const [a,b,w,s,mode,room=CLEAR,sky] of pieces){
    const H=w/2+.6,len=Math.hypot(b[0]-a[0],b[2]-a[2]);
    const pt=(f,o,h)=>[lerp(a[0]+a[3]*o,b[0]+b[3]*o,f),lerp(a[1],b[1],f)+h,lerp(a[2]+a[4]*o,b[2]+b[4]*o,f)];
    const strip=(u,v,h,col,l=0,r=1)=>g.quad(pt(l,u,h),pt(l,v,h),pt(r,v,h),pt(r,u,h),col);
    const deck=[pt(0,-H,.075),pt(0,H,.075),pt(1,H,.075),pt(1,-H,.075)];
    g.quad(...deck,asphalt);register(t,deck);
    markings(w,s,len,mode,(o,width,color,l,r)=>strip(o-width/2,o+width/2,.099,color,l,r));
+   if(sky){cutting(t,g,a,b,H,pt);continue}
    strip(H,-H,room,'#8f8c84');
    // Seen from above only where the land over the tunnel is thin.
    strip(-H-.6,H+.6,room+.5,'#a5a299');
@@ -660,12 +661,24 @@ const HighwayPhase=(()=>{
    }
   }
  }
+ // An open ramp down to a tunnel (raw/rebuild/streettunnels.py): walls up to
+ // the street beside it and a parapet on them, too narrow for the 4 m land grid.
+ function cutting(t,g,a,b,H,pt){
+  for(const q of [-1,1]){
+   const o=q*H,far=o+q*.35,land=f=>{const p=pt(f,o+q*.9,0);return Math.max(Rebuild.surface(p[0],p[2])??p[1],p[1])},y=[land(0),land(1)],at=(f,o,h)=>{const p=pt(f,o,0);p[1]=h;return p};
+   const wall=(o,lo,q)=>{const e=[at(0,o,lo(0)),at(0,o,y[0]+1),at(1,o,y[1]+1),at(1,o,lo(1))];g.quad(...(q>0?e:e.reverse()),'#b5b0a4')};
+   wall(o,f=>lerp(a[1],b[1],f)-.2,q);wall(far,f=>y[f]-.5,-q);
+   const cap=[at(0,o,y[0]+1),at(0,far,y[0]+1),at(1,far,y[1]+1),at(1,o,y[1]+1)];g.quad(...(q>0?cap:cap.reverse()),'#cbc6b8');
+   const p=pt(0,o+q*.17,0),r=pt(1,o+q*.17,0),c=addCol((p[0]+r[0])/2,(p[2]+r[2])/2,Math.hypot(r[0]-p[0],r[2]-p[2])/2,.17,Math.atan2(p[2]-r[2],r[0]-p[0]),'parapet');
+   c.y0=Math.min(a[1],b[1])-.5;c.y1=Math.max(...y)+1;t.colO.push(c)
+  }
+ }
  // The land has one height per point, so its face stands across each mouth.
  function open(t){
   const holes=[];
-  for(let i=t.i-1;i<=t.i+1;i++)for(let j=t.j-1;j<=t.j+1;j++)for(const [a,b,w,,,room=CLEAR] of Survey.data.tiles[tkey(i,j)]?.bore||[]){
+  for(let i=t.i-1;i<=t.i+1;i++)for(let j=t.j-1;j<=t.j+1;j++)for(const [a,b,w,,,room=CLEAR,sky] of Survey.data.tiles[tkey(i,j)]?.bore||[]){
    const H=w/2+.65,e=.02,p=(q,o,u)=>[q[0]+q[3]*o+(b[0]-a[0])*u,q[2]+q[4]*o+(b[2]-a[2])*u];
-   holes.push(Object.assign(Rails.quadHole([p(a,-H,-e),p(b,-H,e),p(b,H,e),p(a,H,-e)],Math.min(a[1],b[1])+.1,Math.max(a[1],b[1])+room),{all:true}))
+   holes.push(Object.assign(Rails.quadHole([p(a,-H,-e),p(b,-H,e),p(b,H,e),p(a,H,-e)],Math.min(a[1],b[1])+.1,Math.max(a[1],b[1])+room+(sky?3:0)),{all:true}))
   }
   t.group.traverse(m=>{if(m.isMesh&&/^(Street|Street surface|Curbs)/.test(m.name)){m.updateWorldMatrix(true,false);Metro.punch(m,holes)}})
  }

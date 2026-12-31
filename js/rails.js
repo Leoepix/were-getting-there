@@ -6,8 +6,30 @@ const Rails=(()=>{
  const T=T3,GROUND=0,BRIDGE=1,STREET=2,SHELL=3,CUT=4,WALL=1.95,CEIL={S:4.35,T:4.35,R:4.9};
  let D,ready=false,root,lit,bed,tubeBed,omit,trim;
  const open=new Map(),tubes=new Map(),piers=new Map(),poles=new Map(),cuts=new Map(),caps=new Map(),low=new Map(),built=new Map(),beyond=new Map();
+ // Streets that pass under a railway's bank: the line of the street and how far
+ // the track is a bridge on either side of it. The street's cut is in map/under.
+ const SPANS=[[-2395,4500.6,-2325,4526.2,14]];
+ const spanned=(a,b)=>{
+  for(const [x,z,X,Z,r] of SPANS){
+   const u=X-x,v=Z-z,l=Math.hypot(u,v),off=p=>((p[0]-x)*v-(p[2]-z)*u)/l,d=off(a),e=off(b);if(Math.abs(d-e)<.01)continue;
+   const [f,F]=[(-r-d)/(e-d),(r-d)/(e-d)].sort((a,b)=>a-b).map(v=>clamp(v)),m=(f+F)/2,k=((lerp(a[0],b[0],m)-x)*u+(lerp(a[2],b[2],m)-z)*v)/(l*l);
+   if((F-f)*Math.hypot(b[0]-a[0],b[2]-a[2])>.05&&k>0&&k<1)return[[0,f,GROUND],[f,F,BRIDGE],[F,1,GROUND]].filter(q=>q[1]-q[0]>1e-4)
+  }
+ };
  const key=(x,z)=>tkey(Math.floor(x/128),Math.floor(z/128));
  const put=(m,k,v)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(v)};
+ // Over a street that passes under the railway (Cuts.passes) a track is a bridge.
+ const over=q=>{
+  if(q.kind!==GROUND&&q.kind!==CUT)return[q];
+  for(const [x,z,ux,uz,w] of Cuts.passes(q.a[0],q.a[2])){
+   const A=p=>(p[2]-z)*ux-(p[0]-x)*uz,L=p=>(p[0]-x)*ux+(p[2]-z)*uz,a=A(q.a),b=A(q.b),r=w+4;
+   if(Math.min(Math.abs(L(q.a)),Math.abs(L(q.b)))>25||Math.abs(b-a)<.01)continue;
+   const [f,g]=[(-r-a)/(b-a),(r-a)/(b-a)].sort((m,n)=>m-n).map(v=>clamp(v));if(g-f<.001)continue;
+   const mix=(p,o,f)=>p.map((v,i)=>lerp(v,o[i],f)),cut=(m,n,k)=>({...q,kind:k,a:mix(q.a,q.b,m),b:mix(q.a,q.b,n),na:mix(q.na,q.nb,m),nb:mix(q.na,q.nb,n),l:q.l*(n-m),s:q.s+q.l*m,first:q.first&&!m,last:q.last&&n===1});
+   return[f>.001&&cut(0,f,q.kind),cut(f,g,BRIDGE),g<.999&&cut(g,1,q.kind)].filter(Boolean)
+  }
+  return[q]
+ };
  async function load(){
   const [r,f]=await Promise.all([fetch('map/rails.bin'),fetch('map/station-fix.json')]);if(!r.ok)throw Error('Railways missing');
   D=await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json();if(f.ok)StationFix.apply(D,await f.json());
@@ -23,11 +45,19 @@ const Rails=(()=>{
    let s=0;
    for(let i=1;i<n;i++){
     const a=P[i-1],b=P[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]);if(l<.01)continue;
-    const seg={m,kind,a,b,na:N[i-1],nb:N[i],l,s,live,L:lr?lr[2*i-2]/10:WALL,R:lr?lr[2*i-1]/10:WALL,
+    const split=kind===GROUND&&spanned(a,b);
+    if(split){
+     const mix=(p,q,f)=>p.map((v,k)=>lerp(v,q[k],f));
+     for(const [f,F,kind] of split){const q={m,kind,a:mix(a,b,f),b:mix(a,b,F),na:mix(N[i-1],N[i],f),nb:mix(N[i-1],N[i],F),l:l*(F-f),s:s+l*f,live,L:WALL,R:WALL,pl:null,pr:null,first:i===1&&!f,last:i===n-1&&F===1};put(open,key((q.a[0]+q.b[0])/2,(q.a[2]+q.b[2])/2),q)}
+     s+=l;continue
+    }
+    const whole={m,kind,a,b,na:N[i-1],nb:N[i],l,s,live,L:lr?lr[2*i-2]/10:WALL,R:lr?lr[2*i-1]/10:WALL,
      pl:lr&&i>1?lr[2*i-4]/10:null,pr:lr&&i>1?lr[2*i-3]/10:null,first:i===1,last:i===n-1};
-    const k=key((a[0]+b[0])/2,(a[2]+b[2])/2);put(kind===SHELL?tubes:open,k,seg);
+    for(const seg of over(whole)){
+    const {a,b,kind}=seg,k=key((a[0]+b[0])/2,(a[2]+b[2])/2);put(kind===SHELL?tubes:open,k,seg);
     if(kind===CUT)for(const k2 of new Set([k,key(a[0],a[2]),key(b[0],b[2]),...[-3,3].flatMap(o=>[key(a[0]+o,a[2]+o),key(a[0]+o,a[2]-o)])]))put(cuts,k2,seg);
     if(kind===SHELL)put(caps,k,seg);
+    }
     s+=l
    }
   }
@@ -310,7 +340,7 @@ const Rails=(()=>{
     // Every square of land the train passes over goes down with all its corners.
     for(const o of[-1.95,0,1.95]){
      const p=at(q,f,o,0),x=p[0]/4-t.i*32,z=p[2]/4-t.j*32,u0=Math.floor(x),v0=Math.floor(z);
-     for(const u of[u0,u0+1])for(const v of[v0,v0+1]){if(u<0||v<0||u>32||v>32)continue;const k=v*33+u;if(q.kind===STREET?h[k]>y+75&&h[k]<y+2000:h[k]>y&&h[k]<y+most)h[k]=y}
+     for(const u of[u0,u0+1])for(const v of[v0,v0+1]){if(u<0||v<0||u>32||v>32||Cuts.hold((t.i*32+u)*4,(t.j*32+v)*4))continue;const k=v*33+u;if(q.kind===STREET?h[k]>y+75&&h[k]<y+2000:h[k]>y&&h[k]<y+most)h[k]=y}
     }
    }
   }
