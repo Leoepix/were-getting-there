@@ -40,7 +40,10 @@ async function rules(b){
   o.plain=worth(()=>kill(foe()));o.head=worth(()=>kill(foe(),'head'));
   a=[];{const q=foe();Skills.hit(q,'ri',20);Skills.hit(q,'sm',30);Skills.down(q,{skill:'sm',part:'chest',distance:9})}o.split=[sum('ri'),sum('sm')];
   o.high=worth(()=>kill(foe(4)));o.cap=worth(()=>kill(foe(9,{unaware:1}),'head'));o.bystander=worth(()=>kill(foe(0)));o.again=worth(()=>kill(foe(1,{worth:.5})));o.shut=worth(()=>Skills.gain('kn',50));
-  // 400 plain kills against enemies of about level 30 finish a skill.
+  o.police=worth(()=>{kill(foe(5,{cop:1}));kill(foe(5,{heavy:1}))});o.drill=worth(()=>kill(foe(1,{drill:true})));Skills.set('sm',20);o.done=worth(()=>{const q=foe(1,{drill:true});Skills.hit(q,'sm',50);Skills.down(q,{skill:'sm',part:'head',distance:8})});Skills.set('sm',10);
+  // Practice from 10 to where it stops, in kills.
+  o.practice=0;const had=Game.save.levels.xp;while(Skills.level('ri')<Skills.DRILL){const q=foe(1,{drill:true});Skills.hit(q,'ri',50);Skills.down(q,{skill:'ri',part:'chest',distance:8});o.practice++}Skills.set('ri',10);Game.save.levels.xp=had;
+  // 800 plain kills against enemies of about level 30 finish a skill.
   let n=0,x=0;for(let i=10;i<100;i++)x+=Skills.cost(i);o.kills=x/40;
   // Skills feed the level: 11 to 17 is 98 XP, 18 makes 116 and level 2.
   o.level=[];for(let i=Skills.level('hg');i<18;i++){Skills.gain('hg',Skills.cost(Skills.level('hg'))*(1-Skills.part('hg')));o.level.push([Skills.level('hg'),Skills.me()])}
@@ -57,12 +60,12 @@ async function rules(b){
   const old=JSON.parse(JSON.stringify(Game.save.skills));Skills.set('hg',80);Game.save.skills={...old,lv:{...old.lv,hg:'x'}};Skills.update();o.undone=[Skills.level('hg'),Skills.level('sh')];Skills.set('hg',45);Skills.gain('hg',5);
   Skills.store();return o});
  assert.deepEqual(p.errors,[]);console.log('rules',JSON.stringify(o));
- assert.deepEqual(o.start,[1,10,0,0]);near(o.plain,11,'plain');near(o.head,13.75,'head');near(o.split[0],4.4,'split');near(o.split[1],6.6,'split');near(o.high,14*1.3,'above you');near(o.cap,19*2.5,'most');assert.equal(o.bystander,0);near(o.again,5.5,'again');assert.equal(o.shut,0);
- near(o.kills,400,'kills to 100',.01);assert.deepEqual(o.level.at(-1),[18,2]);assert.equal(o.xp,116);assert.deepEqual(o.points,[1,1]);
+ assert.deepEqual(o.start,[1,10,0,0]);near(o.plain,11,'plain');near(o.head,13.75,'head');near(o.split[0],4.4,'split');near(o.split[1],6.6,'split');near(o.high,14*1.3,'above you');near(o.cap,19*2.5,'most');assert.equal(o.bystander,0);near(o.again,5.5,'again');assert.equal(o.shut,0);assert.equal(o.police,0);near(o.drill,11/4,'practice');assert.equal(o.done,0);assert.ok(o.practice>150&&o.practice<250,'practice to 20');
+ near(o.kills,800,'kills to 100',.01);assert.deepEqual(o.level.at(-1),[18,2]);assert.equal(o.xp,116);assert.deepEqual(o.points,[1,1]);
  assert.deepEqual(o.locks,['Needs 30','Needs 20','Needs 100','Not open yet','Needs SMGs 50','Not open yet']);assert.deepEqual(o.buy,[true,false,0,false]);assert.deepEqual(o.chain,[false,true,true,true]);assert.deepEqual(o.refund,[true,false,5]);
  assert.deepEqual(o.pick,[false,true,105,false]);assert.deepEqual(o.fight,[true,true,false]);near(o.retire[0],1.45,'power at 100');assert.equal(o.retire[1],false);assert.deepEqual(o.undone,[10,100]);
  await p.close();const r=await open(b,true,undefined,c),s=await r.evaluate(()=>[Skills.level('hg'),Skills.level('sh'),Skills.has('hg',0,1),Hero.stat('health'),Game.save.hp,Skills.me(),Math.round(Skills.part('hg')*Skills.cost(45))]);
- assert.deepEqual(s,[45,100,true,105,105,2,5],'saved');console.log('saved',s.join());await c.close()
+ assert.deepEqual(s,[45,100,true,105,100,2,5],'saved');console.log('saved',s.join());await c.close()
 }
 
 async function perks(b){

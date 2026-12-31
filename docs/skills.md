@@ -2,8 +2,9 @@
 
 The first step of the approved skill tree: XP, levels, the skill map (K) and the five gun skills. `js/skills.js` holds the rules and all perk texts, `js/gun-perks.js` what the gun perks do, `js/skill-map.js` the screen, `css/skills.css` its look.
 
-- **Skills** go from 10 to 100. A step costs 8 + 1.1n + 0.03n² XP. Each skill level adds 0.5% damage.
+- **Skills** go from 10 to 100. A step costs twice 8 + 1.1n + 0.03n² XP (`PACE` in skills.js). Each skill level adds 0.5% damage.
 - **An enemy** is worth 10 XP plus its level, split by the damage each weapon did, then multiplied: headshot 1.25, rifle from 20 m or shotgun within 5 m 1.25, unseen 1.5, 10% per level above you, 2.5 at most. Ten or more levels below you pays a tenth.
+- **Who pays**: people who attack others on the street (trouble.js), and enemies once they exist. Practice targets pay a quarter and stop teaching at skill 20 (`PRACTICE`, `DRILL`). Police, bystanders, helicopters and the tank pay nothing, they only bring heat.
 - **Each skill level** pays its own number as character XP. A character level gives one perk point and one pick.
 - **Saved** in `localStorage`, `wgt-rebuild-skills`, not while `Game.noSave` is set.
 
@@ -11,7 +12,7 @@ The first step of the approved skill tree: XP, levels, the skill map (K) and the
 
 - Shooting or reloading brings a sprint down to a walk, because some perks lift that.
 - Being hit by flame or a flare sets people alight for 2 seconds.
-- Practice targets have an enemy's health at the player's level (62 at level 1) and headshots do 1.8 times the damage, as in the design. One stands, one holds a gun, one runs. They pay full XP every time, until there are enemies.
+- Practice targets have an enemy's health at the player's level (62 at level 1) and headshots do 1.8 times the damage, as in the design. One stands, one holds a gun, one runs.
 
 ## Waiting for other parts
 

@@ -247,7 +247,7 @@ const Guns=(()=>{
    const o=V3(P.x,P.y+1.5,P.z),d=V3(x,f.y+1.2,z).sub(o),L=d.length();if(wall(o,d.normalize(),L)<L)continue;
    marks.push(target(marks.length,x,f.y,z));n=marks.length;break
   }
-  UI.toast(marks.length?'Practice targets':'No room for targets here',marks.length?'Tow Crew stand-ins at your level: one stands, one holds a gun, one runs. J clears them.':'Try a wider street.',2.6);
+  UI.toast(marks.length?'Practice targets':'No room for targets here',marks.length?'Tow Crew stand-ins at your level: one stands, one holds a gun, one runs. Good for the first levels of a skill. J clears them.':'Try a wider street.',2.6);
   if(marks.length&&!equipped())equip(GUNS[last-1]||'pistol');said();return marks.length
  }
  function stand(dt){

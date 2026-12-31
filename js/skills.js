@@ -63,10 +63,12 @@ const Skills=(()=>{
  const by=Object.fromEntries(S.map(s=>[s.id,s]));for(const id of['hg','ri','sm','he','sh'])by[id].on=true;
  /* Transfers join two neighbours on the map: the two skills, a name and what it does. */
  const T=[['hg','kn','Close Quarters','Keep a handgun in one hand and a knife in the other. Shooting doesn’t break a knife combo.'],['sn','ri','Rooftop Pigeon','The first rifle shot on somebody who hasn’t seen you does triple.'],['sm','he','Fireworks Stand','The last five bullets in every SMG magazine set things on fire.'],['sh','mo','Slide and Pump','Shotgun shots during a slide or dash always knock down.'],['to','bl','Fourth and Long','Taking a hit charges your next swing. The harder the hit, the harder the swing.'],['th','hu','Ballpark Vendor','Any food you buy comes with free pretzels to throw.']];
+ /* How slow it goes: PACE stretches every skill level. Practice targets pay a quarter, and only up to DRILL. */
+ const PACE=2,DRILL=20,PRACTICE=.25;
  const RANK=[10,30,60],STOP=[20,40,70],PICKS={health:'+5 health',stamina:'+5 stamina',pockets:'Bigger pockets'};
  const fresh=()=>({lv:{},x:{},r:{},p:{},t:[],picks:{health:0,stamina:0,pockets:0},gift:0,slug:0});
  SAVE0_EXTRA[SAVE]=fresh();Game.save[SAVE]=fresh();
- let seen=null,late=0,owed=false,hurtAt=-1e9,calls={};
+ let seen=null,late=0,owed=false,hurtAt=-1e9,calls={};const bored={};
  const now=()=>performance.now()/1000,tell=(k,v)=>{for(const f of calls[k]||[])f(v)};
  const s=()=>Game.save[SAVE],level=k=>s().lv[k]||LOW,perks=k=>s().p[k]||(s().p[k]=[0,0,0,0]);
  const whole=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
@@ -81,7 +83,7 @@ const Skills=(()=>{
   q.t=Array.isArray(o.t)?[...new Set(o.t)].filter(i=>T[i]):[];q.gift=whole(o.gift,0,999,0);q.slug=o.slug?1:0;return q
  }
  /* ---- numbers ---- */
- const cost=n=>8+1.1*n+.03*n*n;
+ const cost=n=>PACE*(8+1.1*n+.03*n*n);
  const me=()=>Levels.progress().level;
  const spent=()=>S.reduce((n,{id})=>n+perks(id).reduce((a,b)=>a+b,0),0)+s().t.length;
  const points=()=>me()-1+s().gift-spent();
@@ -155,8 +157,10 @@ const Skills=(()=>{
   UI.toast('Level '+l,(n>0?n+(n>1?' perk points':' perk point')+' to spend. ':'')+'K opens the skill map.',4);tell('level',l)
  }
  /* What somebody is worth, before how it was done. Set q.level on whoever pays;
-    q.worth is for a crew already beaten (.5, then 0). Without a level: nothing. */
- function worth(q){return q.level?(10+q.level)*(q.level<=me()-10?.1:1)*(q.worth??1):0}
+    q.worth is for a crew already beaten (.5, then 0). Without a level: nothing.
+    Police, on foot or in a helicopter or tank, only bring heat. */
+ const pays=q=>q.level>0&&!q.cop&&!q.heavy;
+ function worth(q){return pays(q)?(q.drill?PRACTICE:1)*(10+q.level)*(q.level<=me()-10?.1:1)*(q.worth??1):0}
  const best=(k,d)=>k==='ri'&&d>=20||k==='sh'&&d<=5;
  function style(q,{skill,part,distance}){
   const a=[];let m=1;
@@ -168,10 +172,15 @@ const Skills=(()=>{
  }
  /* Every hit pays its share of the enemy at once; the last one pays the style on top. */
  function hit(q,skill,damage){
-  if(!by[skill]?.on||!q.level)return;const w=worth(q)*damage/q.max;(q.paid??={})[skill]=(q.paid[skill]||0)+w;gain(skill,w)
+  if(!by[skill]?.on||!pays(q))return;
+  if(q.drill&&level(skill)>=DRILL){
+   if(!bored[skill]){bored[skill]=1;UI.toast('Practice is over',by[skill].name+' '+DRILL+' is all these targets can teach. The rest comes from real fights.',4)}
+   return
+  }
+  const w=worth(q)*damage/q.max;(q.paid??={})[skill]=(q.paid[skill]||0)+w;gain(skill,w)
  }
  function down(q,how){
-  if(!q.level||!q.paid)return null;const {m,why}=style(q,how),out=[];
+  if(!pays(q)||!q.paid)return null;const {m,why}=style(q,how),out=[];
   for(const k in q.paid){const all=q.paid[k]*m;gain(k,all-q.paid[k]);if(all>.5)out.push([k,all])}
   q.paid=null;tell('kill',{out,why});return out
  }
@@ -186,7 +195,7 @@ const Skills=(()=>{
  /* For testing and dev mode. */
  function set(k,n){if(by[k]?.on){s().lv[k]=clamp(Math.round(n),LOW,TOP);s().x[k]=0;changed()}}
  function gift(n){s().gift=Math.max(0,s().gift+n);changed()}
- return {S,T,by,RANK,STOP,TOP,PICKS,init,update,store,level,cost,part:k=>level(k)>=TOP?1:(s().x[k]||0)/cost(level(k)),retired:k=>s().r[k]||0,me,points,picks,spent,picked:k=>s().picks[k],perks,has,change,power,foe,lock,buy,refund,clear,pick,retire,fighting,fought(){hurtAt=now()},gain,
+ return {S,T,by,DRILL,RANK,STOP,TOP,PICKS,init,update,store,level,cost,part:k=>level(k)>=TOP?1:(s().x[k]||0)/cost(level(k)),retired:k=>s().r[k]||0,me,points,picks,spent,picked:k=>s().picks[k],perks,has,change,power,foe,lock,buy,refund,clear,pick,retire,fighting,fought(){hurtAt=now()},gain,
   /* Character XP for something other than a skill: a stamp, a quest. */
   award(xp){if(!(xp>0))return;const was=me();Game.save.levels.xp+=Math.round(xp);changed();if(me()>was)up(was)},hit,down,set,gift,
   get slug(){return !!s().slug},set slug(v){s().slug=v?1:0;changed()},on(k,f){(calls[k]??=[]).push(f)}}
