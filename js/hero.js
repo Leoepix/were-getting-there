@@ -116,7 +116,7 @@ const Hero=(()=>{
   dashDir=[(c*r-s*f)*v,(-s*r-c*f)*v];dash=.22;dashCd=stat('dashEvery');Snd.play('swish');tell('dash')
  }
  function hurt(n){
-  n*=bonus.hurt||1; // perks: less than 1 is tougher
+  n*=(bonus.hurt||1)*(bonus.wear||1); // wear is the jacket, perks: less than 1 is tougher
   if(down||Hero.god)return;Game.save.hp=Math.max(0,Game.save.hp-n);calm=0;flash=1;Snd.play('hurt');UI.health(Game.save.hp,stat('health'));tell('hurt',n);
   if(Game.save.hp>0)return;
   down=true;Snd.play('lose');tell('ko');

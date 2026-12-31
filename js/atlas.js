@@ -11,6 +11,7 @@ function cityPicker(panel,visit,starts){
  CityMap.init(dialog.querySelector('#city-map'),img,{
   hover:s=>info.textContent=s?s.name+', '+lines(s):TIP,
   pick(s,x,z){
+   if(s?.quest)return info.textContent=Quests.track(s.quest);
    if(!s||s.stop)return select(s?s.x:x,s?s.z:z);
    visit(-1,CityMap.platform(s)).then(()=>dialog.close()).catch(e=>info.textContent=e.message)
   }
@@ -124,6 +125,7 @@ function cityPicker(panel,visit,starts){
    ctx.fillStyle=col;ctx.strokeStyle='#0a2635';ctx.lineWidth=5;
    ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(15,16);ctx.lineTo(0,10);ctx.lineTo(-15,16);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()
   }
+  Quests.mini(ctx,view.x,view.z,.16,180);
   dot(player,'#ffce68');if(view!==player)dot(view,'#5ef4ed');
   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font='600 26px "Barlow UI",system-ui';ctx.shadowColor='#0008';ctx.shadowBlur=6;ctx.fillText('N',180,36);ctx.shadowBlur=0
  }
