@@ -69,9 +69,11 @@ const Rebuild=(()=>{
   }
   return false
  }
- function build(i,j,k,D){
-  const t={i,j,colO:[],group:new T.Group()},g=t.group;
-  Cuts.banks(t,D);HighwayPhase.level(t,D);Metro.footprints(D);Rails.footprints(D,t);West.grade(t,D);Interchange.grade(t,D);Rails.grade(t,D);Cuts.grade(t,D);
+ // A generator: stream() does a few milliseconds of it a frame. The land is graded
+ // in one go, because the tiles beside it and whoever stands here read it.
+ function* build(t,k,D){
+  const {i,j}=t,g=t.group;
+  Cuts.banks(t,D);HighwayPhase.level(t,D);Metro.footprints(D);Rails.footprints(D,t);West.grade(t,D);Interchange.grade(t,D);Rails.grade(t,D);Cuts.grade(t,D);yield;
   const [top,low,walls,lips,soffit=[]]=vine.mesh[k]||[grid(t,D.h,D.banks),[],[],[]];
   function mesh(data,color){
    const geo=new T.BufferGeometry(),mat=color?new T.MeshLambertMaterial({color,side:T.DoubleSide}):null;
@@ -86,7 +88,7 @@ const Rebuild=(()=>{
     const a=list[j],b=list[j+1],c=list[j+2];
     if((b[0]-a[0])*(c[2]-a[2])>(b[2]-a[2])*(c[0]-a[0]))[list[j+1],list[j+2]]=[c,b]
    }
-   const m=mesh(list);Survey.pavement(t,D,m,l);m.name=l?'I-676':'Street';
+   const m=mesh(list);yield;yield* Survey.pavement(t,D,m,l);m.name=l?'I-676':'Street';
   }
   const concrete=[],cap=[],quad=(arr,a,b,c,d)=>arr.push(a,b,c,a,c,d);
   function barrier(a,b,lo,hi){
@@ -120,18 +122,35 @@ const Rebuild=(()=>{
   }
   if(concrete.length)mesh(concrete,0xb3afa6).castShadow=true;
   if(cap.length)mesh(cap,0x605e58);
-  Survey.build(t,g);West.draw(t,g);StreetsPhase.build(t,D);HighwayPhase.build(t,D);Cuts.draw(t);Rails.build(t);GroundCover.finish(g,t);Metro.clip(t);Rails.clip(t);W.city.add(g);tiles.set(k,t)
+  yield;Survey.build(t,g);yield;West.draw(t,g);yield;StreetsPhase.build(t,D);yield;yield* HighwayPhase.build(t,D);yield;Cuts.draw(t);yield;Rails.build(t);yield;GroundCover.finish(g,t);yield;yield* Metro.clip(t);yield* Rails.clip(t);W.city.add(g);tiles.set(k,t)
  }
+ let job=null;
+ const remove=t=>{HighwayPhase.drop(t);Survey.drop(t);disposeTree(t.group);t.colO.forEach(rmCol)};
+ /* The tiles round the view, nearest first. At speed also those round the place
+    it will reach in two seconds, so what comes out of the fog is there already. */
  function stream(all,focus=P){
-  const x=Math.floor(focus.x/128),z=Math.floor(focus.z/128),todo=[];
-  for(let i=x-4;i<=x+4;i++)for(let j=z-4;j<=z+4;j++){
-   const k=tkey(i,j),D=Survey.data.tiles[k],d=Math.hypot(x-i,z-j);
-   if(D&&d<=4.4&&!tiles.has(k))todo.push([d,i,j,k,D])
+  if(!all)Pace.follow(focus);
+  const lead=all?focus:Pace.lead(focus),spots=(lead===focus?[focus]:[focus,lead]).map(p=>[Math.floor(p.x/128),Math.floor(p.z/128)]);
+  const far=(i,j)=>Math.min(...spots.map(([x,z])=>Math.hypot(x-i,z-j)));
+  // One left behind by a jump may have lost its land. Anything else is finished.
+  if(job&&(Survey.data.tiles[job.k]!==job.D||far(job.t.i,job.t.j)>5.3)){remove(job.t);job=null}
+  const next=()=>{
+   let best=null,d=1e9;const [x,z]=spots[0];
+   for(const [a,b] of spots)for(let i=a-4;i<=a+4;i++)for(let j=b-4;j<=b+4;j++){
+    if(Math.hypot(a-i,b-j)>4.4)continue;const e=Math.hypot(x-i,z-j);if(e>=d)continue;
+    const k=tkey(i,j),D=Survey.data.tiles[k];if(D&&!tiles.has(k)){d=e;best={i,j,k,D}}
+   }
+   return best&&{k:best.k,D:best.D,t:best={i:best.i,j:best.j,colO:[],group:new T.Group()}}
+  };
+  // The nearer a missing tile, the longer the frame may wait for it.
+  const t0=performance.now();
+  for(;;){
+   if(!job){job=next();if(!job)break;job.it=build(job.t,job.k,job.D)}
+   const d=Math.hypot(job.t.i*128+64-focus.x,job.t.j*128+64-focus.z)-90,ms=(d<250?20:d<400?Pace.TILE*1.8:Pace.TILE)-(performance.now()-t0);
+   if(all)Pace.whole(job.it);else if(ms<=0||!Pace.slice(job.it,ms))break;
+   job=null
   }
-  for(const [,i,j,k,D] of todo.sort((a,b)=>a[0]-b[0]).slice(0,all?Infinity:1))build(i,j,k,D);
-  for(const [k,t] of tiles)if(Math.hypot(t.i-x,t.j-z)>5.3){
-   HighwayPhase.drop(t);Survey.drop(t);disposeTree(t.group);t.colO.forEach(rmCol);tiles.delete(k)
-  }
+  for(const [k,t] of tiles)if(far(t.i,t.j)>5.3){remove(t);tiles.delete(k)}
   Outer.stream(focus,all);Survey.update(focus);CarModels.update(focus);if(typeof Models!=='undefined')Models.update(tiles,focus,all);Rails.stream(focus,all);Stations.stream(focus,all);if(all)Metro.stream(focus,true);
   if(typeof Parks!=='undefined')Parks.update(focus,all);if(typeof CityParks!=='undefined')CityParks.update(focus,all);if(typeof ParkingDecks!=='undefined')ParkingDecks[all?'settle':'update'](tiles,focus);if(typeof Industry!=='undefined'){if(all)Industry.settle(focus);else Industry.update(focus)}if(typeof SuburbTrees!=='undefined')SuburbTrees.update(tiles,focus,all)
  }
@@ -456,7 +475,7 @@ const Rebuild=(()=>{
    else{Hero.begin();foot=true;
     // Two steps at double speed. Above that only the trains and the sky run faster.
     for(let i=rate===2?2:1;i--;)Hero.walk(real*Math.min(1,rate),f,r,fast)}
-   Geography.near(view.x,view.z);stream(false,view)
+   Geography.near(view.x,view.z,false);Geography.scout(view);stream(false,view)
   }
   if(typeof Driver!=='undefined')Driver.prompt(dt,!flight&&!overview&&!loading);
   Metro.update(dt,view);Trains.update(dt,view);

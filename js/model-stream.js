@@ -94,6 +94,9 @@ const Models=(()=>{
   o.level=level;if(mesh)o.t.group.add(mesh);if(o.list)hide(o.t)
  }
  function update(tiles,p,all){
+  // From a fast car nobody sees the doorbells: no closest version, and nothing better for what lies behind.
+  const quick=typeof Pace==='undefined'?0:clamp((Pace.speed-18)/14),close=CLOSE*(1-quick),[vx,vz]=quick?Pace.v:[0,0];
+  const passed=c=>quick&&(c.x-p.x)*vx+(c.z-p.z)*vz< -45*Pace.speed;
   const alive=o=>{const t=o.t||o;return tiles.get(tkey(t.i,t.j))===t};
   const wanted=()=>{
    let best=null,score=1e9;
@@ -101,8 +104,8 @@ const Models=(()=>{
     if(t.pending){const d=Math.hypot(t.i*128+64-p.x,t.j*128+64-p.z)-90,v=Math.max(0,d)*.25;if(v<score){score=v;best={o:t,tile:1,d}}continue}
     if(t.cells)for(const c of t.cells){
      const d=away(c,p,c.x-c.big,c.x+c.big,c.z-c.big,c.z+c.big),s=k=>c.level<=k?SLACK:0;
-     const want=d<CLOSE+s(0)?0:d<MIDDLE+s(1)?1:2;c.want=want;
-     if(want===c.level)continue;
+     const want=d<close+(quick===1?0:s(0))?0:d<MIDDLE+s(1)?1:2;c.want=want;
+     if(want===c.level||quick&&(want<c.level?passed(c):want===1&&c.level===0))continue;
      if(want===2){swap(c,null,2);continue}
      const v=d+(want?40:0);if(v<score){score=v;best={o:c,level:want,d}}
     }
@@ -115,12 +118,12 @@ const Models=(()=>{
    }
    return best
   };
-  const start=performance.now();
+  const start=performance.now(),most=quick&&!all?Math.max(2,Math.min(BUDGET*1.6,Pace.left())):0;
   for(;;){
    if(job&&!alive(job.o))job=null;
    if(!job){const w=wanted();if(!w)break;job={...w,it:w.tile?raise(w.o):w.o.b?detail(w.o):build(w.o,w.level)}}
    const now=all&&(job.tile||job.d<CLOSE);
-   let r;do r=job.it.next();while(!r.done&&(now||performance.now()-start<(job.tile?BUDGET*1.6:BUDGET)));
+   let r;do r=job.it.next();while(!r.done&&(now||performance.now()-start<(most||(job.tile?BUDGET*1.6:BUDGET))));
    if(r.done){if(!job.tile)swap(job.o,r.value,job.level);stats.built++;job=null;if(!all&&performance.now()-start>BUDGET*.6)break}
    else break
   }

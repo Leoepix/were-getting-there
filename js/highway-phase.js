@@ -427,7 +427,7 @@ const HighwayPhase=(()=>{
    D.h[k]=y
   }
  }
- function build(t,D){
+ function* build(t,D){
   // Past the city line a tile can hold ribbons of both: its own and map/outer's.
   const local=(i,j,source=(tile(i,j)?.transit?.way||[]).concat(Outer.ways(i,j)))=>typeof Interchange==='undefined'?source:Interchange.ways(i,j,source);
   const ways=local(t.i,t.j,D.transit?.way||[]);
@@ -443,10 +443,10 @@ const HighwayPhase=(()=>{
     nodes.get(id).push([piece,n])
    }
   }
-  const moves=tapers(nodes,nearby,t.i*128+64,t.j*128+64);
+  yield;const moves=tapers(nodes,nearby,t.i*128+64,t.j*128+64);yield;
   for(const seg of ways){
    const [,,own,bridge,s,mode]=seg,[a,b,w]=body(seg),len=Math.hypot(b[0]-a[0],b[2]-a[2]);
-   if(!bridge||len<.03)continue;
+   if(!bridge||len<.03)continue;yield;
    const dx=b[0]-a[0],dz=b[2]-a[2],edge=w/2,edges=seg[8];
    const normalAt=i=>seg.cityId?Interchange.section(seg,seg[i],normal(seg,i,nodes)):normal(seg,i,nodes);
    const A=edges?[0,0]:normalAt(0),B=edges?A:normalAt(1);

@@ -129,11 +129,11 @@ const StreetsPhase=(()=>{
   g.restore()
  }
  const bikeRows=D=>D.transit?.bike||[];
- function pavement(t,D,g,line){
+ function* pavement(t,D,g,line){
   const fills=[],asphalt=ROAD;
   const rings=[];
   masks.set(D,{fills,rings,parkway:parkwayTile(t)});
-  for(const polygon of D.pave||[])g.polygon(polygon,asphalt);
+  for(const polygon of D.pave||[]){g.polygon(polygon,asphalt);yield}
   if(parkwayTile(t))parkwayBase(ring=>{rings.push([ring]);g.polygon([ring],asphalt)},fills);
   const upper=!!Rebuild.vine.mesh[tkey(t.i,t.j)];
   // Fill unsupported longitudinal spans only. The municipal polygons
@@ -152,7 +152,7 @@ const StreetsPhase=(()=>{
    const r=(widths[cls]||3)/2;
    for(let j=1;j<points.length;j++){
     const [x,z]=points[j-1],[X,Z]=points[j],u=X-x,v=Z-z,L=Math.hypot(u,v);
-    if(L<.03)continue;
+    if(L<.03)continue;yield;
     const steps=Math.ceil(L/1.6),nx=-v/L,nz=u/L;
     let start=-1;
     for(let k=0;k<=steps;k++){
@@ -179,19 +179,19 @@ const StreetsPhase=(()=>{
   for(const [a,b,c,d,r,flatA,flatB] of fills){
    if(flatA||flatB){g.save();g.lineCap='butt'}
    line([[a,b],[c,d]],2*r+3.4,'#c8bfb0');line([[a,b],[c,d]],2*r,asphalt);
-   if(flatA||flatB)g.restore()
+   if(flatA||flatB)g.restore();yield
   }
  }
  // Everything here was measured against the curbs beforehand
  // (raw/rebuild/markings.py): positions, widths and where each line stops.
- function streetPaint(g,D,line){
+ function* streetPaint(g,D,line){
   const M=D.marks;if(!M)return;
   g.save();g.lineCap='butt';
   for(const [kind,station,path] of M.line||[])if(kind){
    // Two-way: a double yellow line, both stripes parallel to the path.
    for(const o of [-.16,.16])line(shift(path,o),.12,paint)
-  }else{g.save();g.lineDashOffset=-station;g.setLineDash([3.05,9.15]);line(path,.12,white);g.restore()}
-  for(const [a,b,c,d] of M.stop||[])line([[a,b],[c,d]],.45,white);
+  }else{g.save();g.lineDashOffset=-station;g.setLineDash([3.05,9.15]);line(path,.12,white);g.restore();yield}
+  for(const [a,b,c,d] of M.stop||[]){line([[a,b],[c,d]],.45,white);yield}
   // Bars from curb to curb. An even gap is left over at both curbs.
   for(const [x,z,dx,dz,l,r] of M.walk||[]){
    const w=l+r-.5,n=Math.max(2,Math.round((w+.6)/1.2)),step=(w+.6)/n,bar=step/2;
@@ -199,6 +199,7 @@ const StreetsPhase=(()=>{
     const o=-l+.25+step*i+bar/2,X=x-dz*o,Z=z+dx*o;
     line([[X-dx*1.35,Z-dz*1.35],[X+dx*1.35,Z+dz*1.35]],bar,white)
    }
+   yield
   }
   g.restore()
  }
@@ -208,14 +209,14 @@ const StreetsPhase=(()=>{
    return [q[0]-(b[1]-a[1])/l*o,q[1]+(b[0]-a[0])/l*o]
   })
  }
- function bikePaint(g,D,line){
+ function* bikePaint(g,D,line){
   const mask=masks.get(D);
   if(mask){g.save();g.clip((x,z)=>onRoad(D,x,z))}
-  streetPaint(g,D,line);
+  yield* streetPaint(g,D,line);
   if(mask?.parkway)parkwayLines(g,line);
   for(const [kind,width,path,,side,,station=0,over] of bikeRows(D)){
    if(kind==='Sharrow'||kind==='Bus/Bike Lane'||kind==='Shared Use Sidepath')continue;
-   g.save();g.lineCap='butt';g.lineDashOffset=-station;
+   yield;g.save();g.lineCap='butt';g.lineDashOffset=-station;
    if(over){
     // Green blocks carry the lane over a junction, where cars cross it.
     g.setLineDash([1.2,1.2]);line(path,width-.2,'#2f8a6b');g.restore();continue

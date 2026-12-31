@@ -464,19 +464,24 @@ const Metro=(()=>{
   if(!ready||!D.b.some(b=>omit.has(b[3])||trim[b[3]]))return;
   D.b=D.b.filter(b=>!omit.has(b[3])).map(b=>trim[b[3]]?[b[0],trim[b[3]],trim[b[3]].flat().map(()=>0),b[3]]:b)
  };
- function clip(t){
+ function* clip(t){
   if(!ready)return;
   const x=t.i*128,z=t.j*128,H=holes().filter(h=>h.x1>x&&h.x0<x+128&&h.z1>z&&h.z0<z+128);
   if(!H.length)return;
   const list=[];t.group.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&m.geometry.attributes.position)list.push(m)});
-  for(const m of list){m.updateWorldMatrix(true,false);punch(m,H)}
+  for(const m of list){m.updateWorldMatrix(true,false);punch(m,H);yield}
  }
  /** Cut convex prisms out of a mesh, carrying every vertex attribute along. */
  function punch(m,H){
   const geo=m.geometry;if(geo.userData.shared)return;
   const names=Object.keys(geo.attributes),pos=geo.attributes.position,ix=geo.index?geo.index.array:null,count=ix?ix.length:pos.count;
   const e=m.matrixWorld.elements,wx=i=>e[0]*pos.getX(i)+e[4]*pos.getY(i)+e[8]*pos.getZ(i)+e[12],wy=i=>e[1]*pos.getX(i)+e[5]*pos.getY(i)+e[9]*pos.getZ(i)+e[13],wz=i=>e[2]*pos.getX(i)+e[6]*pos.getY(i)+e[10]*pos.getZ(i)+e[14];
-  const sizes=names.map(k=>geo.attributes[k].itemSize),extra=[],groups=geo.groups.length?geo.groups:[{start:0,count,materialIndex:0}];
+  // Most meshes and most triangles are nowhere near a hole. Leave those out first.
+  const X0=Math.min(...H.map(h=>h.x0)),X1=Math.max(...H.map(h=>h.x1)),Z0=Math.min(...H.map(h=>h.z0)),Z1=Math.max(...H.map(h=>h.z1));
+  {const near=new Uint8Array(pos.count);let any=false;for(let i=0;i<pos.count;i++){const x=wx(i),z=wz(i),k=(x<=X0?1:0)|(x>=X1?2:0)|(z<=Z0?4:0)|(z>=Z1?8:0);near[i]=k}
+   for(let t=0;t<count&&!any;t+=3)any=!(near[ix?ix[t]:t]&near[ix?ix[t+1]:t+1]&near[ix?ix[t+2]:t+2]);
+   if(!any)return;punch.far=near}
+  const far=punch.far,sizes=names.map(k=>geo.attributes[k].itemSize),extra=[],groups=geo.groups.length?geo.groups:[{start:0,count,materialIndex:0}];
   let made=pos.count,touched=false;const index=[],G=[];
   const read=i=>({x:wx(i),z:wz(i),i,a:null});
   const val=q=>q.a||names.flatMap((k,j)=>{const A=geo.attributes[k],r=[];for(let c=0;c<sizes[j];c++)r.push(A.array[q.i*(A.isInterleavedBufferAttribute?0:sizes[j])+c]);return r});
@@ -485,7 +490,8 @@ const Metro=(()=>{
   for(const gr of groups){
    const from=index.length;
    for(let t=gr.start;t<gr.start+gr.count;t+=3){
-    const I=[0,1,2].map(k=>ix?ix[t+k]:t+k),xs=I.map(wx),zs=I.map(wz),ys=I.map(wy);
+    const A=ix?ix[t]:t,B=ix?ix[t+1]:t+1,E=ix?ix[t+2]:t+2;if(far[A]&far[B]&far[E]){index.push(A,B,E);continue}
+    const I=[A,B,E],xs=I.map(wx),zs=I.map(wz),ys=I.map(wy);
     const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),y0=Math.min(...ys),y1=Math.max(...ys);
     const hit=H.filter(h=>h.x1>x0&&h.x0<x1&&h.z1>z0&&h.z0<z1&&h.y1>y0&&h.y0<y1);
     if(!hit.length){index.push(...I);continue}
