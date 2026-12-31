@@ -78,9 +78,9 @@ test('mostly one victim, now and then a spree of one to a hundred',()=>{
 });
 test('they come after you only after the first stabbing, close up, on foot and with no police about',()=>{
   const run=setup();
-  run('Heat.see=()=>true;Game={};const e={n:1,calm:0,a:{x:0,y:0,z:0}},P={x:5,y:0,z:0}');
+  run('Heat.see=()=>true;Game={};var riding=false,Aboard={on:()=>riding};let other=null;Knife.next=()=>other;const e={n:1,calm:0,a:{x:0,y:0,z:0}},P={x:5,y:0,z:0}');
   assert.equal(run('Knife.sees(e,P)'),true);
-  for(const [set,undo,why] of [['e.n=0','e.n=1','nobody hurt yet'],['e.calm=5','e.calm=0','just gave up on you'],['P.x=9','P.x=5','too far'],['Game.veh={}','Game.veh=null','in a car'],['Posse.d=10','Posse.d=1e9','police close by'],['Heat.see=()=>false','Heat.see=()=>true','a wall between']]){
+  for(const [set,undo,why] of [['e.n=0','e.n=1','nobody hurt yet'],['e.calm=5','e.calm=0','just gave up on you'],['P.x=9','P.x=5','too far'],['Game.veh={}','Game.veh=null','in a car'],['Posse.d=10','Posse.d=1e9','police close by'],['Heat.see=()=>false','Heat.see=()=>true','a wall between'],['riding=true','riding=false','on a bus'],['other={}','other=null','somebody else is closer']]){
     run(set);assert.equal(run('Knife.sees(e,P)'),false,why);run(undo);
   }
   assert.equal(run('Knife.sees(e,P)'),true);
@@ -93,7 +93,8 @@ test('on the way to you they take whoever stands in between, and nobody off to t
 });
 test('several attacks can go on at once and end one by one',()=>{
   const run=setup();
-  run('const W={city:{add(){}}},Snd={play(){}},disposeTree=()=>{};Knife.mesh=()=>({});const who=n=>({r:1,spawnId:n});const [a,b,v]=[1,2,3].map(who);Knife.begin(a,v,1);Knife.begin(b,null,80,true)');
+  run('const Owners={of:()=>null},W={city:{add(){}}},Snd={play(){}},disposeTree=()=>{};Knife.mesh=()=>({});const who=n=>({r:1,spawnId:n});const [a,b,v]=[1,2,3].map(who);Knife.begin(a,v,1);Knife.begin(b,null,80,true)');
+  run('const d=who(4);Knife.begin(d,b,1)');assert.equal(run('!!Knife.same(Knife.of(d))'),false,'attackers leave each other alone');assert.equal(run('!!Knife.same(Knife.of(a))'),true);run('Knife.clear(Knife.of(d));b.stay=1;b.act=()=>1');
   assert.equal(run('Knife.L.length'),2);assert.equal(run('Knife.of(a).left'),1);assert.equal(run('Knife.of(b).high&&Knife.of(b).big'),true);
   run('Knife.clear(Knife.of(a))');assert.equal(run('Knife.L.length'),1);assert.equal(run('Knife.of(b)===Knife.e'),true);assert(!run('a.act||v.stay'));
   run('Knife.clear()');assert.equal(run('Knife.L.length'),0);
@@ -106,7 +107,7 @@ function police(){
     const Law={a:[],mesh,hurt(){},out(c){for(const s of [-1,1])this.a.push({m:mesh(),x:c.x+s*1.7,y:0,z:c.z,a:c.a,side:s,patrol:c})}};
     const Heat={n:0,cops:[],see:()=>true,route:(c,q)=>q,spawn(P,q,L){L.push({m:mesh(),x:q.x,y:0,z:q.z-90,a:0,v:3,st:0,stk:0})},
       roll(c,x,z,go,dt){c.v=go;c.a=Math.atan2(x-c.x,z-c.z);c.x+=Math.sin(c.a)*go*dt;c.z+=Math.cos(c.a)*go*dt;return true}};
-    const Game={P:{x:0,y:0,z:0}},Knife={e:null,get L(){return this.e?[this.e]:[]},of(p){return this.L.find(e=>e.a===p)||null},where:p=>p,release(){},act:(p,dt)=>Posse.held(Knife.e,dt)};`.replace('pushBox(){}','pushBox=()=>{}').replace('disposeTree(){}','disposeTree=()=>{}').replace('drawStreetPed(){}','drawStreetPed=()=>{}')
+    const Game={P:{x:0,y:0,z:0}},Knife={e:null,get L(){return this.e?[this.e]:[]},of(p){return this.L.find(e=>e.a===p)||null},where:p=>p,release(){},thanks(){},act:(p,dt)=>Posse.held(Knife.e,dt)};`.replace('pushBox(){}','pushBox=()=>{}').replace('disposeTree(){}','disposeTree=()=>{}').replace('drawStreetPed(){}','drawStreetPed=()=>{}')
     +src('posse').replace("'use strict';",'')+`
     const go=(sec,speed,till)=>{let t=0;for(;t<sec;t+=.05){const e=Knife.e;if(e){if(e.phase==='held')e.a.act(e.a,.05);else e.a.z+=speed*.05;Game.P.z=e.a.z;if(!e.a.r)Knife.e=null}Posse.update(.05,Game.P);if(till())break}return t};
     const wanted=()=>{Knife.e={a:{r:1,x:0,y:0,z:0,a:0},n:1,left:0,phase:'run'};Posse.call(Knife.e)};`,c);
@@ -123,6 +124,18 @@ test('when the one they want is gone, the police leave as well',()=>{
   const run=police();
   run('wanted();go(60,9,()=>Posse.men.length>0);Knife.e=null;go(1,0,()=>false)');assert(run('Posse.cars.length')>0);
   run('go(90,0,()=>!Posse.cars.length&&!Posse.men.length)');assert.equal(run('Posse.cars.length+Posse.men.length'),0);assert.equal(run('hid'),0);
+});
+test('with a second attack going on nobody drives home after the first',()=>{
+  const run=police();
+  run("const A={a:{r:1,x:0,y:0,z:0,a:0},n:1,left:0,phase:'run'},B={a:{r:1,x:60,y:0,z:20,a:0},n:1,left:1,phase:'hunt'};let two=[A,B];Object.defineProperty(Knife,'L',{get:()=>two});Knife.act=(p,dt)=>Posse.held(two.find(e=>e.a===p),dt);Posse.call(A);const tick=(sec,till)=>{for(let t=0;t<sec;t+=.05){for(const e of [...two]){if(e.phase==='held')e.a.act(e.a,.05);if(!e.a.r)two=two.filter(q=>q!==e)}Posse.update(.05,Game.P);if(till())break}}");
+  run("tick(120,()=>A.phase==='held'||B.phase==='held')");assert.equal(run("two.some(e=>e.phase==='held')"),true);
+  run("tick(120,()=>!two.length)");assert.equal(run('two.length'),0,'both were caught');assert.equal(run('hid'),2);
+  run('tick(90,()=>!Posse.cars.length&&!Posse.men.length)');assert.equal(run('Posse.cars.length+Posse.men.length'),0,'and then they leave');
+});
+test('an officer hit often enough is dead, and more police come',()=>{
+  const run=police();
+  run("var bodies=0;var Impact={hit(){}},Folk={body(){bodies++}},Arms={drop(){}},EYE={p:{x:0,y:0,z:0}};Game.save={items:{}};wanted();go(90,5,()=>Posse.men.length>0);const o=Posse.men[0],w=Knife.e.want;o.hp=90;Posse.hit(o,50,{},Knife.e)");
+  assert.equal(run('Posse.men.includes(o)'),true);run('Posse.hit(o,50,{},Knife.e)');assert.equal(run('Posse.men.includes(o)'),false);assert.equal(run('bodies'),1);assert.equal(run('Knife.e.want'),run('w')+1);assert.equal(run('Heat.n'),0);
 });
 test('attack one of them and they are after you instead',()=>{
   const run=police();

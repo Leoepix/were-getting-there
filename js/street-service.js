@@ -126,7 +126,8 @@ const StreetLights={
   },
   clock(a,t,J){
     const ax=J?this.fit(J).ax:0;
-    return (t+((Math.cos(2*(a-ax))>=0)===!J?.flip?0:this.cycle/2))%this.cycle;
+    let g=J;while(g?.tied)g=g.tied; // off: where adaptive-lights.js has moved this light, with those tied to it
+    return (t+(g?.off||0)+((Math.cos(2*(a-ax))>=0)===!J?.flip?0:this.cycle/2))%this.cycle;
   },
   // Two lights with no room to stop between them, on a street running along a,
   // turn green together. False: each is already tied to another.

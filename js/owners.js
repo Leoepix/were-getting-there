@@ -25,19 +25,31 @@ const Owners = {
     if (Net.id || Under() || !outside() || this.quiet()) return; const P = Game.P, r = gun ? this.HEAR : this.SEE;
     for (const p of Peds.a) if (this.able(p) && Math.hypot(p.x - P.x, p.z - P.z) < r && Math.abs(p.y - P.y) < 6 && this.has(p) && Heat.see(p.x, p.z, P.x, P.z)) this.draw(p);
   },
-  draw(p) {
-    const g = new GB(); GUNM.pistol(g); const e = { p, id: p.spawnId, t: 0, cd: rnd(1, 1.6), n: this.MAG, lost: 0, aim: 0, m: g.mesh(MAT.vc, false) }; W.city.add(e.m); this.L.push(e);
+  /* Somebody starts shooting at people. Whoever has a gun on them and is near enough shoots at that one, not at you, and the police leave them be.
+     The chance is the same as above (carry), and every further shooter there has been adds as much again. */
+  stand(foe) {
+    if (Net.id || Combat.on) return; const q = foe.a; this.heard = Math.min(8, (U.time.value - (this.lastFoe ?? -999) < 240 ? this.heard || 0 : 0) + 1); this.lastFoe = U.time.value;
+    for (const p of Peds.a) if (p !== q && this.able(p) && !this.of(p) && Math.hypot(p.x - q.x, p.z - q.z) < this.HEAR && Math.abs(p.y - q.y) < 6 && (this.ALL ? Math.random() < .5 : this.has(p) || Math.random() < this.carry(hoodAt(p.x, p.z).n) * this.rate(hoodAt(p.x, p.z).n) * (this.heard - 1)) && Heat.see(p.x, p.z, q.x, q.z)) this.draw(p, foe);
+  },
+  live: e => Knife.L.includes(e) && !e.over && e.phase !== 'held' && !e.a.rag && !!e.a.r,
+  draw(p, foe = null) {
+    const g = new GB(); GUNM.pistol(g); const e = { p, foe, id: p.spawnId, t: 0, cd: rnd(1, 1.6), n: this.MAG, lost: 0, aim: 0, m: g.mesh(MAT.vc, false) }; W.city.add(e.m); this.L.push(e);
     Object.assign(p, { trip: null, cross: null, way: null, via: null, fear: null, go: 0, st: 0, fl: 0, flee: 0, run: 0, dare: 0, stay: 1 });
     p.act = (q, dt) => this.act(q, dt); p.armed = () => { const o = this.of(p); return o ? gait(p.gv || 0, o.aim ? 4 : 3) : gait(p.gv || 0); };
-    if (!this.told) { this.told = 1; UI.toast('Somebody has a gun', 'They’re shooting back. Get out of sight.', 3); }
+    if (!foe && !this.told) { this.told = 1; UI.toast('Somebody has a gun', 'They’re shooting back. Get out of sight.', 3); }
   },
   act(p, dt) {
-    const e = this.of(p); if (!e) { p.act = null; return false; } const P = Game.P, dx = P.x - p.x, dz = P.z - p.z, d = Math.hypot(dx, dz); e.t += dt; e.cd -= dt;
+    const e = this.of(p); if (!e) { p.act = null; return false; } if (e.foe && !this.live(e.foe)) { this.end(e); return false; } const P = e.foe ? e.foe.a : Game.P, dx = P.x - p.x, dz = P.z - p.z, d = Math.hypot(dx, dz); e.t += dt; e.cd -= dt;
     const sees = d < this.REACH && Math.abs(P.y - p.y) < 6 && Heat.see(p.x, p.z, P.x, P.z); e.lost = sees ? 0 : e.lost + dt;
-    p.gv = damp(p.gv || 0, 0, 10, dt); const a = angDiff(p.a, Math.atan2(dx, dz)); if (sees) p.a += clamp(a, -7 * dt, 7 * dt); e.aim = sees && e.t > .5 && !this.quiet();
+    p.gv = damp(p.gv || 0, 0, 10, dt); const a = angDiff(p.a, Math.atan2(dx, dz)); if (sees) p.a += clamp(a, -7 * dt, 7 * dt); e.aim = sees && e.t > .5 && (e.foe ? !Combat.on : !this.quiet());
     /* out of sight, or out of rounds: they get away too */
-    if (e.lost > 4 || e.n <= 0 && e.cd <= 0 || Sand.dead > 0) { this.end(e); return false; }
-    if (e.aim && e.n > 0 && e.cd <= 0 && Math.abs(a) < .15) { e.cd = rnd(.8, 1.4); e.n--; this.fire(p, d); } drawStreetPed(p); return true;
+    if (e.lost > 4 || e.n <= 0 && e.cd <= 0 || !e.foe && Sand.dead > 0) { this.end(e); return false; }
+    if (e.aim && e.n > 0 && e.cd <= 0 && Math.abs(a) < .15) { e.cd = rnd(.8, 1.4); e.n--; if (e.foe) this.aid(e, d); else this.fire(p, d); } drawStreetPed(p); return true;
+  },
+  /* one round at the attacker */
+  aid(e, d) {
+    const p = e.p, q = e.foe.a, o = V3(p.x + Math.sin(p.a) * .6, p.y + 1.38, p.z + Math.cos(p.a) * .6), D = V3(q.x, q.y + 1.15, q.z).sub(o).normalize(), hit = Math.random() < clamp(.5 - d / 90, .15, .45); if (!hit) { D.x += rnd(-.09, .09); D.z += rnd(-.09, .09); }
+    Law.tracer(o, D, hit ? d : d + 12); if (Math.hypot(p.x - EYE.p.x, p.z - EYE.p.z) < 110) Arms.noise('pistol'); if (hit) Posse.struck(e.foe, D);
   },
   /* one round. They are no marksmen: it can miss, hit a wall, your car or you */
   fire(p, d, why = 'Somebody shot back') {
@@ -46,7 +58,7 @@ const Owners = {
     Game.killed = why; if (h.kind === 'mine') { Boom.mine(v, 8); if (h.part === 'cabin') Law.wound(9); } else Law.wound(14 * (h.part === 'head' ? 2 : h.part === 'legs' ? .7 : 1)); if (!Sand.dead) Game.killed = '';
   },
   /* put away: off they go, away from you */
-  end(e, still) { this.L = this.L.filter(q => q !== e); disposeTree(e.m); const p = e.p; if (p.spawnId !== e.id || !p.r) return; p.act = null; p.armed = null; p.stay = 0; if (still || p.rag) return; p.gun = false; Panic.scare(p, Panic.me || { me: 1, gun: 0, t: 0 }); },
+  end(e, still) { this.L = this.L.filter(q => q !== e); disposeTree(e.m); const p = e.p; if (p.spawnId !== e.id || !p.r) return; p.act = null; p.armed = null; p.stay = 0; if (still || p.rag) return; if (e.foe) { p.st = 0; p.ck = 0; return; } p.gun = false; Panic.scare(p, Panic.me || { me: 1, gun: 0, t: 0 }); },
   clear() { for (const e of [...this.L]) this.end(e, true); this.down = []; },
   tick(dt) {
     if (Net.id) { this.clear(); return; }
@@ -68,12 +80,13 @@ const Owners = {
   const hurt = Folk.hurt; Folk.hurt = function (p, dmg, d, f, part, down, remote) {
     const e = Owners.of(p), mine = !remote && !Net.id && p.r && !p.rag && !Knife.of(p), id = p.spawnId, x = p.x, z = p.z; if (mine) Owners.has(p);
     const r = hurt.apply(this, arguments); if (!mine) return r;
+    if (e?.foe && p.r) e.foe = null; // attack them and they turn on you
     if (!p.r) { if (e) { Owners.end(e, true); Arms.drop(p.dx ?? x, p.dz ?? z, Game.save.items.pistol ? 'ammo' : 'pistol'); } }
     else if (p.rag) { if (e) Owners.end(e, true); if (p.gun || Owners.ALL) Owners.down.push({ p, id, t: 0 }); } else if (e) e.cd = Math.max(e.cd, .5);
     return r;
   };
   const street = Game.street; Game.street = function (dt) { street.call(this, dt); if (this.mode === 'street') Owners.tick(dt); };
-  const step = Game.step; Game.step = function (dt) { step.call(this, dt); if (Owners.L.length && this.mode !== 'street') Owners.clear(); };
+  const step = Game.step; Game.step = function (dt) { step.call(this, dt); if (Owners.L.length && this.mode !== 'street' && !Aboard.on()) Owners.clear(); };
   const sky = DevUI.sky; DevUI.sky = function () {
     const base = sky.call(this); if (!Dev.on) return base; const n = hoodAt(Game.P.x, Game.P.z).n, pc = v => +(v * 100).toFixed(1);
     return base + this.h(`Guns in ${esc(n)}: ${pc(Owners.rate(n))}% own one, ${pc(Owners.rate(n) * Owners.carry(n))}% carry`) + this.seg([this.b('As it is', () => { Owners.ALL = 0; }, !Owners.ALL), this.b('Everybody carries', () => { Owners.ALL = 1; }, !!Owners.ALL)]);

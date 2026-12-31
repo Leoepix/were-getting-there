@@ -331,7 +331,7 @@ const RightOfWay = {
     };
     let gap = Infinity; T.front = null;
     Around.visit(p.x + fx * (L + 9), p.z + fz * (L + 9), 13, c => {
-      if (c.f > .3 && !(c.ghost > 0) && Math.cos(c.a - a) > .5) { const g = look(c, 2.1, 3.6 + c.L6) + c.v * c.v / 8; if (g < gap) { gap = g; T.front = c; } }
+      if (c.f > .3 && !Traffic.eases(c) && Math.cos(c.a - a) > .5) { const g = look(c, 2.1, 3.6 + c.L6) + c.v * c.v / 8; if (g < gap) { gap = g; T.front = c; } }
     });
     /* The driver brakes for whoever is on the road, but not for long: after two seconds the bus goes. */
     let foot = Infinity;
