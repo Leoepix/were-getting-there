@@ -231,7 +231,8 @@ const UI = {
       'v-easy': 'difficulty health', 'p-look': 'character outfit appearance avatar skin',
       'v-gfx': 'video quality resolution performance', 'v-gfxa': 'automatic downgrade performance resolution adaptive',
       'v-density': 'density people pedestrians cars vehicles population busy performance fps lag',
-      'v-mb': 'graphics video', 'p-map': 'map gear stamps photos'
+      'v-mb': 'graphics video', 'p-map': 'map gear stamps photos',
+      'p-disasters': 'weather tornado hurricane tsunami earthquake volcano eruption hailstorm storm alerts'
     };
     // Read the finished menu, including settings added by later scripts.
     const filter = () => {

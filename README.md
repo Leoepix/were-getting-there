@@ -28,6 +28,19 @@ Use the same browser profile, hostname and port to keep your local save. An in-g
 
 The launcher stages browser files in `runtime/releases` and checks each file against the GitHub tree before activation. It leaves the original folder contents, audio and Node server intact. For changes to the launcher, server or audio, download a fresh ZIP. To revert to the bundled browser files, stop the server and move `runtime/releases` out of the game folder. Static hosting (including `python3 -m http.server 8123`) still supports play and saves, but in-game installation requires the local Node host. Developer branches and edited builds are excluded.
 
+## Natural disasters
+
+While exploring the streets solo, open **Pause → Natural disasters** or press **O** and choose **Natural disasters** in Sandbox. Pick a challenge for a six-second warning. Follow the alert and the moving outline on the minimap. Stay on the street until the all-clear to earn **$30 the first time you survive each kind**.
+
+- **Tornado** — run across the funnel’s path to escape its pull.
+- **Volcano** — keep ahead of the spreading lava and move out of the orange impact rings.
+- **Tsunami** — climb above the crest or get past the ends of the wave.
+- **Earthquake** — jump over three expanding shockwaves.
+- **Hurricane** — follow the calm eye inside the green ring or escape the outer winds.
+- **Hailstorm** — take cover under a road bridge, get in a car or leave the storm.
+
+Random events give ten seconds of warning and occur every 8–14 minutes of solo street exploration by default. Choose **Every 1–2 min** or **Off** in the same menu. Random tsunamis come from nearby water. You can call a wave anywhere by hand. **End event** stops a disaster early. **Sandbox → Repair the city** restores broken trees and street furniture.
+
 ## All Hands on the Schuylkill
 
 Find **Tailgate radio** on the map just north of the Sports Complex game marker near NRG Station. Walk up, press **E** and send the chant. At the river, broadcast on all three channels to bring in the neighborhood crews.

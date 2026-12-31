@@ -4,6 +4,7 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Six natural disasters can strike during solo street exploration. Start a tornado, volcano, tsunami, earthquake, hurricane or hailstorm from Pause or Sandbox. Change how often they happen, follow warnings on the minimap and earn $30 for surviving each kind for the first time.
 - The streets follow the clock. How many people and cars are out at each hour comes from real counts: 1,010 places on foot and 446 streets in Philadelphia. Busiest around five in the afternoon, a second peak at lunch downtown, and nearly empty at three in the morning.
 - Four stars bring helicopters. Two come at first and one more every 40 seconds, up to six. Each has three officers with rifles in one door and a marksman in the other; a red line shows where the marksman aims. You can shoot the crew or bring the helicopter down.
 - Five stars bring a tank. It shells you when it sees you, blows up whatever is in the way, police cars included, and drives over cars to reach you. Rockets and grenades hurt it, bullets hardly do.

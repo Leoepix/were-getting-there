@@ -270,7 +270,7 @@ const BusForce = {
       if (Math.hypot(p.x - E.x, p.z - E.z) > this.NEAR - 2 || !inView(p.x, p.z)) { p.hush = .2; continue; }
       /* not across what somebody else is screaming */
       const at = spot(p); if (this.said.some(s => s.v && Math.abs(s.v.x - at.x) < .3 && Math.abs(s.v.y - at.y) < .08)) { p.hush = .2; continue; }
-      const el = document.createElement('div'); el.className = 'scream'; el.textContent = pick(!p.fear ? this.CRY : p.fear.gun ? Panic.SHOT : Panic.CRY); $('pops').append(el);
+      const el = document.createElement('div'); el.className = 'scream'; el.textContent = pick(p.fear?.cries || (!p.fear ? this.CRY : p.fear.gun ? Panic.SHOT : Panic.CRY)); $('pops').append(el);
       const t = rnd(1.1, 1.9); p.hush = t + rnd(.3, 1.6); this.said.push({ p, id: p.spawnId, el, t, v: at });
     }
     for (const s of this.said) {
