@@ -169,7 +169,7 @@ The numbers are the owner's phase order.
 
 **Later, not placed in the order yet:**
 
-- **Transit station overhaul.** Added by the owner on December 31, 2026. They haven't said yet which stations it covers or what should change, so ask before starting it.
+- **Transit station overhaul.** Added by the owner on December 31, 2026. Go through every small station, compare it with reference photos of the real one, and match how it takes up space in the city: "some are in buildings, some are separate buildings, and some are just simple stairs downward." Not started, and the owner hasn't said when it should start.
 
 ### Bus spec, for when the hold ends
 
