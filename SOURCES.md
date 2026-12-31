@@ -294,5 +294,6 @@ Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/c
 ## Car traffic
 
 - Cars a day: FHWA Highway Performance Monitoring System, as listed at [Statistics of the World](https://statisticsoftheworld.com/demographics/traffic-count/pennsylvania/philadelphia-county), and DVRPC's [report 23108](https://www.dvrpc.org/Reports/23108.pdf) for Center City (2019).
+- Past the city line, busiest stretches from the same list: [Montgomery](https://statisticsoftheworld.com/demographics/traffic-count/pennsylvania/montgomery-county), [Delaware](https://statisticsoftheworld.com/demographics/traffic-count/pennsylvania/delaware-county) and [Camden](https://statisticsoftheworld.com/demographics/traffic-count/new-jersey/camden-county) counties, read 2026-12-31. All other roads there carry an estimate by kind.
 - Share by hour: DVRPC street counts and PennDOT's urban interstate table, as in js/hours.js on `main`.
 - Lanes: © OpenStreetMap contributors, ODbL. Average speeds and the mix of vehicles are estimates.

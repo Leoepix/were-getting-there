@@ -1,6 +1,6 @@
 /* traffic.js: cars on the streets of the 1:1 city.
 
-   map/traffic.bin (raw/rebuild/traffic.py) has the lane every car drives, where it stops at the corner and how many
+   map/traffic.bin (raw/rebuild/traffic.py), and map/traffic-outer.bin past the city line, have the lane every car drives, where it stops at the corner and how many
    cars a street carries on an average weekday. How many there are now follows from that count, the share of the day
    that falls in this hour (real counts, STREET and HIGHWAY below) and how fast a street moves.
 
@@ -23,15 +23,49 @@ const Traffic=(()=>{
  /* ---- the streets ---- */
  async function load(){
   tried=true;const r=await fetch('map/traffic.bin');if(!r.ok)throw Error('Missing traffic lanes');
-  D=await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json();const n=D.x.length;
+  const read=r=>new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json();D=await read(r);D.cut=[];D.r=[];D.tip=[];D.high=[];
+  // the land past the city line, unless that is off
+  if(Suburbs.index.pages.length)try{const o=await fetch('map/traffic-outer.bin');if(!o.ok)throw Error('no file');join(await read(o))}catch(e){console.warn('No traffic past the city line:',e.message)}
+  const n=D.x.length;
   px=new Float32Array(n);pz=new Float32Array(n);py=new Float32Array(n);let x=0,z=0,y=0;
   for(let i=0;i<n;i++){px[i]=(x+=D.x[i])*.1;pz[i]=(z+=D.z[i])*.1;py[i]=D.y[i]===null?NaN:(y+=D.y[i])*.05}
-  first=new Uint32Array(D.p.length+1);out=new Map();let id=0;
+  {let i=0,at=0;const q=new Map(D.tip.map(([l,e,h])=>[l+'_'+e,h]));for(const c of D.p){for(const e of[0,1]){const h=q.get(i+'_'+e),j=at+e*(c-1);if(h!==undefined&&py[j]!==py[j])py[j]=h}i++;at+=c}}
+  halve();first=new Uint32Array(D.p.length+1);out=new Map();let id=0;
   D.p.forEach((c,i)=>{
-   first[i+1]=first[i]+c;D.id[i]=id+=D.id[i];const o=out.get(D.a[i]);o?o.push(i):out.set(D.a[i],[i]);
+   first[i+1]=first[i]+c;if(!D.whole)D.id[i]=id+=D.id[i];const o=out.get(D.a[i]);o?o.push(i):out.set(D.a[i],[i]);
    const seen=new Set();for(let j=first[i];j<first[i+1];j++){const m=j+1<first[i+1]?Math.max(1,Math.ceil(Math.hypot(px[j+1]-px[j],pz[j+1]-pz[j])/60)):1;for(let u=0;u<m;u++){const f=u/m,k=j+1<first[i+1]?cell(px[j]+(px[j+1]-px[j])*f,pz[j]+(pz[j+1]-pz[j])*f):cell(px[j],pz[j]);if(!seen.has(k)){seen.add(k);const q=cells.get(k);q?q.push(i):cells.set(k,[i])}}}
   });
   D.x=D.z=D.y=null;ready=true
+ }
+ /* Adds the lanes of map/traffic-outer.bin. Both files hold steps, so the first of the second starts from the last of the first. */
+ function join(o){
+  const last=k=>{let v=0;for(const d of D[k])if(d!==null)v+=d;return v};
+  for(const k of ['id','x','z','y']){const v=last(k),i=o[k].findIndex(d=>d!==null);if(i>=0)o[k][i]-=v}
+  for(let i=D.id.length;i--;)D.r[i]=0;
+  for(const k of ['id','a','b','n','w','f','s','t','v','r','p','x','z','y'])D[k]=D[k].concat(o[k]);D.cut=o.cut;D.tip=o.tip||[];D.high=o.high||[]
+ }
+ /* A city street that one from outside runs into halfway becomes two, with a corner between them. */
+ function halve(){
+  const at=new Map(),high=new Map();for(const [id,...q] of D.cut)at.set(id,q);for(const [i,...q] of D.high)high.set(i,q);
+  const ben=new Set(Geography.graph.street.filter(s=>s[1]==='BENJAMIN FRANKLIN BRG').map(s=>s[0]));
+  const O={id:[],a:[],b:[],n:[],w:[],f:[],s:[],t:[],v:[],r:[],p:[]},X=[],Z=[],Y=[];let id=0,j=0;
+  D.p.forEach((c,i)=>{
+   id+=D.id[i];const q=at.get(id>>1),add=(a,b,s,t,l)=>{for(const k of['n','w','f','v'])O[k].push(D[k][i]);O.id.push(id);O.a.push(a);O.b.push(b);O.s.push(s);O.t.push(t);O.r.push(D.r[i]);O.p.push(l.length);if(ben.has(id>>1)){O.n[O.n.length-1]=3;O.w[O.w.length-1]=320}for(const [x,z,y] of l){X.push(x);Z.push(z);Y.push(y)}};
+   let P=[];for(let k=0;k<c;k++,j++)P.push([px[j],pz[j],py[j]]);
+   // a bridge whose heights the file of the city lacks
+   const h=high.get(i)||ben.has(id>>1)&&franklin(P);if(h){P=[];for(let k=0;k<h.length;k+=3)P.push([h[k],h[k+1],h[k+2]]);c=P.length}
+   if(!q)return add(D.a[i],D.b[i],D.s[i],D.t[i],P);
+   // the shares are measured along the street's own direction
+   const S=[0];for(let k=1;k<c;k++)S.push(S[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));const L=S[c-1],back=id&1,m=[];for(let k=0;k<q.length;k+=2)m.push([(back?1-q[k]:q[k])*L,q[k+1]]);m.sort((a,b)=>a[0]-b[0]);
+   let from=0,node=D.a[i],s0=D.s[i];const put=(to,b,t)=>{const l=[],pt=s=>{let k=1;while(k<c-1&&S[k]<s)k++;const f=(s-S[k-1])/(S[k]-S[k-1]||1),A=P[k-1],B=P[k],y=A[2]+(B[2]-A[2])*f;return [A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,y===y?y:f<.5?A[2]:B[2]]};l.push(pt(from));for(let k=0;k<c;k++)if(S[k]>from+.2&&S[k]<to-.2)l.push(P[k]);l.push(pt(to));add(node,b,s0,t,l);from=to;node=b;s0=50};
+   for(const [s,n] of m)if(s>from+4&&s<L-4)put(s,n,50);put(L,D.b[i],D.t[i])
+  });
+  // ids stay absolute from here on
+  Object.assign(D,O);px=Float32Array.from(X);pz=Float32Array.from(Z);py=Float32Array.from(Y);D.whole=true
+ }
+ /* The Ben Franklin Bridge's deck is js/east.js's own: the same lane with its heights, every 10 m, nearer to the railing so that three lanes fit. */
+ function franklin(P){
+  const o=[];for(let k=0;k<P.length;k++){const A=P[k],B=P[k+1]||A,n=Math.max(1,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/10));for(let m=0;m<(k<P.length-1?n:1);m++){const x=A[0]+(B[0]-A[0])*m/n,z=A[1]+(B[1]-A[1])*m/n,e=(P.at(-1)[0]>P[0][0]?1:-1)*1.7*clamp((x-1400)/80);o.push(x+.23*-e,z+.97*e,x>1400?East.height(x):NaN)}}return o
  }
  /* A line to drive on: points, metres so far, and how fast its bends allow, every four metres. */
  function path(x,z,y,kind,id){
@@ -65,7 +99,7 @@ const Traffic=(()=>{
   const dx=B0.x-A0.x,dz=B0.z-A0.z,d=Math.hypot(dx,dz),det=A0.dx*B0.dz-A0.dz*B0.dx,turn=angle(B0.a-A0.a);let h=d*.38,g=h;
   if(Math.abs(det)>.25){const u=(dx*B0.dz-dz*B0.dx)/det,v=(dx*A0.dz-dz*A0.dx)/det;if(u>.5&&v<-.5&&u<d*1.5&&-v<d*1.5){h=u*.8;g=-v*.8}}
   if(Math.abs(turn)>2.6)h=g=Math.max(3.5,d*.7);
-  const x=[],z=[],y=[],n=Math.max(2,Math.min(14,Math.ceil(d/1.6)));for(let i=0;i<=n;i++){const t=i/n,r=1-t,b0=r*r*r,b1=3*r*r*t,b2=3*r*t*t,b3=t*t*t;x.push(A0.x*(b0+b1)+A0.dx*h*b1+B0.x*(b2+b3)-B0.dx*g*b2);z.push(A0.z*(b0+b1)+A0.dz*h*b1+B0.z*(b2+b3)-B0.dz*g*b2);y.push(A0.y===A0.y&&B0.y===B0.y?A0.y+(B0.y-A0.y)*t:t<.5?A0.y:B0.y)}
+  const x=[],z=[],y=[],n=Math.max(2,Math.min(14,Math.ceil(d/1.6)));for(let i=0;i<=n;i++){const t=i/n,r=1-t,b0=r*r*r,b1=3*r*r*t,b2=3*r*t*t,b3=t*t*t;x.push(A0.x*(b0+b1)+A0.dx*h*b1+B0.x*(b2+b3)-B0.dx*g*b2);z.push(A0.z*(b0+b1)+A0.dz*h*b1+B0.z*(b2+b3)-B0.dz*g*b2);y.push(A0.y===A0.y&&B0.y===B0.y?A0.y+(B0.y-A0.y)*t:A0.y===A0.y?A0.y:B0.y)}
   c=path(x,z,y,Math.abs(turn)<.3?Math.max(e.f===HIGHWAY&&f.f===HIGHWAY?1:0,Math.min(e.f,f.f)):0,id);c.turn=turn;c.node=e.b;c.hits=new Map();if(joints.size>6000)joints.clear();joints.set(id,c);return c
  }
  /* Do two ways through a corner cross or meet? */
@@ -73,7 +107,7 @@ const Traffic=(()=>{
   let r=p.hits.get(q);if(r!==undefined)return r;r=false;const A={},B={};for(let s=0;s<=p.L&&!r;s+=1.3){at(p,s,A);for(let t=0;t<=q.L;t+=1.3){at(q,t,B);if((A.x-B.x)**2+(A.z-B.z)**2<4.6){r=true;break}}}p.hits.set(q,r);q.hits.set(p,r);return r
  }
  /* What rules the far end of a street: a signal, a stop sign, all stop, giving way, or nothing. */
- let ruled=null;
+ let ruled=null;const OUTER=1e5,RULES=[null,{k:'stop'},{k:'all'},{k:'yield'}];
  function rule(e){
   const N=typeof StreetPlace!=='undefined'&&StreetPlace.nodes;if(!N)return null;if(ruled!==N){ruled=N;for(const q of edges)if(q)q.rule=undefined}
   if(e.rule!==undefined)return e.rule;const o=N.get(e.b),leg=o?.legs.find(l=>l.id===e.id>>1);let r=null;
@@ -82,6 +116,9 @@ const Traffic=(()=>{
    if(o.type==='signal'){const b=N.get(e.a);r=e.L<20&&b?.type==='signal'&&b.o===o.o?null:{k:'signal',at:{g:leg.g||0,o:o.o}}}
    else if(o.type==='allway')r={k:'all'};else if(StreetPlace.minor(o.legs).includes(leg))r={k:'stop'}
   }
+  // past the city line: the file says; at a corner of the city the light is that of the street it lines up with
+  if(!r&&D.r[e.i])r=RULES[D.r[e.i]];
+  if(!leg&&e.id>=OUTER*2&&o?.type==='signal'){at(e.lanes[0],e.L,A0);let b=null,m=0;for(const l of o.legs){const d=Math.abs(l.x*A0.dx+l.z*A0.dz);if(d>m){m=d;b=l}}if(b)r={k:'signal',at:{g:b.g||0,o:o.o}}}
   return e.rule=r
  }
  /* ---- the road under the wheels ---- */
@@ -105,8 +142,8 @@ const Traffic=(()=>{
  /* Which way at the end of this street: busy streets draw more, straight on more than a turn. */
  function choose(c){
   const e=c.e,L=out.get(e.b)||[];let sum=0;const o=[];
-  for(const i of L){const f=edge(i);if(f.id>>1===e.id>>1)continue;at(e.lanes[0],e.L,A0);at(f.lanes[0],0,B0);const t=angle(B0.a-A0.a),b=Math.abs(t);if(b>2.7)continue;const w=f.v*(b<.5?3:e.f===HIGHWAY?1:b<2?.7:.15);o.push([f,t,sum+=w])}
-  if(!o.length){const f=L.map(edge).find(f=>f.id>>1===e.id>>1);c.next=f?{e:f,t:Math.PI}:null;return}
+  for(const i of L){const f=edge(i);if(f.id>>1===e.id>>1&&f.b===e.a)continue;at(e.lanes[0],e.L,A0);at(f.lanes[0],0,B0);const t=angle(B0.a-A0.a),b=Math.abs(t);if(b>2.7)continue;const w=f.v*(b<.5?3:e.f===HIGHWAY?1:b<2?.7:.15);o.push([f,t,sum+=w])}
+  if(!o.length){const f=L.map(edge).find(f=>f.id>>1===e.id>>1&&f.b===e.a);c.next=f?{e:f,t:Math.PI}:null;return}
   const r=Math.random()*sum,q=o.find(q=>q[2]>=r)||o[0];c.next={e:q[0],t:q[1],o}
  }
  /* The lane that leads there (0 is the right-hand one), and the lane it leads to. */
