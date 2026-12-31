@@ -15,7 +15,8 @@ from I-76 ended above the hole. Its survey heights come back, and under the
 highways' decks, where the survey saw only the deck, the street's own height.
 HEADS: that tunnel's roof stuck out of the avenue. [x, z] of each mouth, the
 height its lid ends at; ROOF is the headroom inside.
-BARE: ramps whose last pieces lie across the lanes of the street they reach.
+BARE: ramps whose last pieces lie across the lanes of the street they reach,
+and a toll plaza.
 [x, z, r]: pieces with their middle in that circle lose their own lane lines.
 rampends_south.json: roads that ran up into the deck above them. Where a road
 passes below a highway the survey sees only the highway, and grade.py followed
@@ -43,10 +44,12 @@ TUNNELS=[
  dict(way=49960923,p=[(1825.3,465.7),(1806.9,579.2)],y=(2.7,1.32),room=5.4,top=(6.7,7.4)),
 ]
 # points [x, y, z]
-OPEN=[dict(way=49960923,p=[(1806.9,1.32,579.2),(1795.3,-.4,650.7)])]
+OPEN=[dict(way=49960923,p=[(1806.9,1.32,579.2),(1795.3,-.4,650.7)]),
+ # Walt Whitman Bridge: the lanes under the roof of the toll plaza
+ dict(way=1044593728,p=[(784.42,5.54,4737.98),(768.55,5.61,4733.16)],mode='motorway',width=21.8,end=0)]
 PITS={'Passyunk Avenue over 26th Street':(9.3,[(-2364,3405),(-2345,3390),(-2330,3366),(-2206,3366),(-2206,3410),(-2262,3425),(-2300,3425),(-2316,3441),(-2316,3457),(-2364,3448)])}
 HEADS=[(-2316.64,3359.88,9.05),(-2298.39,3377.39,9.05),(-2304.31,3427.55,9.05),(-2295.58,3428.25,9.05)];ROOF=4.6;DEEP=12
-BARE=[(-7510,7625,21),(-7640,7813,47),(1682,2364,25)]
+BARE=[(-7510,7625,21),(-7640,7813,47),(1682,2364,25),(777,4736,44)]
 # I-76 above the ramp from University Avenue had moved its edge for it.
 WHOLE=[(-2485.27,1010.02)]
 tile=lambda x,z:(math.floor(x/128),math.floor(z/128))
@@ -97,12 +100,12 @@ def main():
    x0,z0=q[k];raise_((x0,z0),t[k]*sg,m['deep'],y+top-.15,9)
  for m in OPEN:
   for (ax,ay,az),(bx,by,bz) in zip(m['p'],m['p'][1:]):
-   L=math.hypot(bx-ax,bz-az);n=round(L/4);ux,uz=(bx-ax)/L,(bz-az)/L;h=W/2
+   L=math.hypot(bx-ax,bz-az);n=round(L/4);ux,uz=(bx-ax)/L,(bz-az)/L;w0=m.get('width',W);h=w0/2
    P=[R((ax+(bx-ax)*i/n,ay+(by-ay)*i/n,az+(bz-az)*i/n)) for i in range(n+1)]
    e=lambda p:R((p[0]+uz*h,p[2]-ux*h,p[0]-uz*h,p[2]+ux*h,p[0],p[2]))
    for i,(a,b) in enumerate(zip(P,P[1:])):
     w=way(*tile((a[0]+b[0])/2,(a[2]+b[2])/2));w['way']=[r for r in w['way'] if not(r[0]==a and r[1]==b)]
-    w['way'].append([a,b,W,True,round(i*L/n-L,2),'motorway_link','','road',[e(a),e(b)],1])
+    w['way'].append([a,b,w0,True,round(i*L/n-L,2),m.get('mode','motorway_link'),'','road',[e(a),e(b)],1])
    # Ground: 8 cm below the road, and nothing higher within one square of its edge.
    for i in range(math.floor((min(ax,bx)-8)/128),math.floor((max(ax,bx)+8)/128)+1):
     for j in range(math.floor((min(az,bz)-8)/128),math.floor((max(az,bz)+8)/128)+1):
@@ -138,7 +141,7 @@ def main():
   for i in range(math.floor((x-r)/128),math.floor((x+r)/128)+1):
    for j in range(math.floor((z-r)/128),math.floor((z+r)/128)+1):
     for s in way(i,j)['way']:
-     if s[5]=='motorway_link' and len(s)>9 and math.hypot((s[0][0]+s[1][0])/2-x,(s[0][2]+s[1][2])/2-z)<r:s[9]=0
+     if s[5] in('motorway_link','motorway') and len(s)>9 and math.hypot((s[0][0]+s[1][0])/2-x,(s[0][2]+s[1][2])/2-z)<r:s[9]=0
  def full(q,e,w):
   """The edge at q, w wide again: it had made room for the road above it."""
   l=math.dist(e[:2],e[2:4]);u,v=(e[2]-e[0])/l*w/2,(e[3]-e[1])/l*w/2;e[:4]=R((q[0]-u,q[2]-v,q[0]+u,q[2]+v))
