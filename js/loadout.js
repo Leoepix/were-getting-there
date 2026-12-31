@@ -10,6 +10,17 @@ const Loadout = {
     cannon:'M3 8H32V19H3ZM34 5V22M10 20V25H16V20',
     pistol:'M4 6H36V13H21V18H14L11 25H5L9 13H4ZM14 13H21',
     revolver:'M5 9H14V6H21V9H38V12H21V16H13L9 24H4L9 13Z',
+    sar:'M2 12H31L39 10M5 12V18L14 12M16 13L14 21M21 12L24 22L28 20L25 12M29 10V14',
+    mp5:'M2 18L11 12H36M2 18V11H10M15 12L13 20M21 12Q22 20 27 23M30 12V9',
+    lr300:'M2 18V11H33L38 12M2 18L10 11M14 11L12 20M20 12L22 21L26 20L24 12M32 11V6M16 7H25',
+    longbow:'M10 2Q34 15 10 28L5 15ZM5 15H35L31 12M35 15L31 18',
+    flamer:'M4 10H34V15H4ZM9 15Q1 28 17 24L21 15M24 15V23H28V15M34 9L39 6M34 16L39 19',
+    eoka:'M9 10H30V15H14L11 23H6ZM20 10V15M25 10V15',
+    custom:'M3 19V12H38M4 18L11 12M15 12L12 20M22 12V24H25V12M28 10V14',
+    thompson:'M2 10L11 12H38M2 10V19L11 12M14 12L12 20M20 12L24 22M29 12V20M26 9H34',
+    nailer:'M7 6H25V10H34V14H25L12 21H8L11 14H7ZM14 14H23L13 19Z',
+    twin:'M2 18L12 11H38V15H14L4 22ZM12 11V8H38V11M15 15V19H20V15',
+    bow:'M4 14H38M20 3Q38 14 20 25L8 14ZM34 11L38 14L34 17',
     shotgun:'M2 14L13 10H39M2 19L14 13H30M2 14V19M20 15H29',
     smg:'M5 9H32V15H24V25H20V15H14L11 22H7L9 15H5ZM33 11H38',
     rifle:'M2 18L12 12H28L38 12M2 14L12 11M15 14L13 20M21 14V20H24V14M17 8H24',
@@ -49,13 +60,18 @@ const Loadout = {
   open() {
     if (!Game.playing() || UI.fading || Game.cam || Game.veh) return;
     const list = Game.arms(), count = list.length;
+    // Keep adjacent buttons apart even with every weapon unlocked.
+    const split = count > 18;
+    const diameter = split ? 13 : Math.min(16, 76 * Math.sin(Math.PI / count));
     let cursor = Game.wpn;
     UI.card(`<div id="wheel" role="group" aria-label="Weapons">
       ${list.map((w,i) => {
-        const a = i * 2 * Math.PI / count;
-        return `<button aria-label="${this.name(w)}" style="left:${50+39*Math.sin(a)}%;top:${50-39*Math.cos(a)}%">${this.icon(w)}${i<10 ? '<small>'+(i+1)%10+'</small>' : ''}</button>`;
+        const inner = split && i >= 16;
+        const radius = split ? (inner ? 26 : 42) : 39;
+        const a = 2 * Math.PI * (inner ? (i - 16) / (count - 16) : i / (split ? 16 : count));
+        return `<button aria-label="${this.name(w)}" style="width:${diameter}%;left:${50+radius*Math.sin(a)}%;top:${50-radius*Math.cos(a)}%">${this.icon(w)}${i<10 ? '<small>'+(i+1)%10+'</small>' : ''}</button>`;
       }).join('')}
-      <div id="choice"></div></div><button id="stow">Cancel${Inp.touch ? '' : ' · Esc'}</button>`);
+      <div id="choice" class="${split ? 'compact' : ''}"></div></div><button id="stow">Cancel${Inp.touch ? '' : ' · Esc'}</button>`);
     const wheel = $('wheel'), buttons = [...wheel.querySelectorAll('button')];
     const preview = i => {
       cursor = i;

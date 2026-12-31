@@ -753,16 +753,30 @@ const Metro=(()=>{
  }
  let stops;
  function wait(id,dir){
-  stops??=line.filter(q=>q.stop!==undefined);
-  const q=stops.find(q=>q.stop===id&&q.dir===dir);if(!q)return '';
   if(id===stations.length-1&&dir>0||id===0&&dir<0)return 'ends here';
-  let best=Infinity;
-  for(let k=0;k<trains;k++){
-   if(q.odd&&k%2)continue;
-   const t=((clock+k*cycle/trains)%cycle+cycle)%cycle;let d=q.t-t;if(d<-q.dt+3)d+=cycle;if(d<=0)return 'boarding';best=Math.min(best,d)
-  }
+  const best=left(id,dir);if(best===Infinity)return '';if(best<=0)return 'boarding';
   return best<60?'under 1 min':Math.round(best/60)+' min'
  }
+ // Seconds until the next train stands here; 0 or less while one does.
+ function left(id,dir){
+  stops??=line.filter(q=>q.stop!==undefined);
+  const q=stops.find(q=>q.stop===id&&q.dir===dir);let best=Infinity;if(!q)return best;
+  for(let k=0;k<trains;k++){
+   if(q.odd&&k%2)continue;
+   const t=((clock+k*cycle/trains)%cycle+cycle)%cycle;let d=q.t-t;if(d<-q.dt+3)d+=cycle;best=Math.min(best,d)
+  }
+  return best
+ }
+ /* ---- for dev mode ---- */
+ // Seconds until the next train here, or until the next stop when riding.
+ function due(){
+  if(ride){for(let t=1;t<600;t++){clock+=t;const p=state(ride.k);clock-=t;if(p?.stop!==undefined&&p.stop!==state(ride.k)?.stop)return t}return null}
+  const q=on&&locate(P.x,P.z),st=q&&near(q.s);if(!st)return null;
+  const all=[1,-1].filter(d=>!(st.id===stations.length-1&&d>0||st.id===0&&d<0)).map(d=>left(st.id,d));return Math.max(0,Math.min(...all))
+ }
+ // A train under way, in the open if there is one: where it is, then a place in it.
+ function pick(){const a=Array.from({length:trains},(_,k)=>state(k)).filter(p=>p&&p.stop===undefined).sort((a,b)=>b.v-a.v),p=a.find(p=>kind(p.s))||a[0];return p?{k:p.k,...pose(p,2)}:null}
+ function aboard(k){const p=state(k);if(!p)return false;ride={k,i:2,w:0,u:0,dir:p.dir,pose:pose(p,2)};on=true;settle();return true}
  /* ---- under the street ---- */
  function buried(v){
   if(ride)return!kind(ride.pose.s);
@@ -782,7 +796,7 @@ const Metro=(()=>{
  }
  function reset(){on=false;ride=null}
  const spot=(i,v,o=0,up=PLAT)=>{const st=stations[i];return at(st.s+o,v??(st.island?0:st.edge+1),up)};
- return {load,init,footprints,punch,art,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,roomy,rail,half,wait,
+ return {due,pick,aboard,load,init,footprints,punch,art,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,roomy,rail,half,wait,
   get stations(){return stations},get trains(){return now},get on(){return on},get ride(){return ride},
   get portal(){return portal},get lengths(){return n*STEP},advance:t=>{clock+=t},get root(){return root}}
 })();

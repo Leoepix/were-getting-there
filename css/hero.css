@@ -1,0 +1,4 @@
+/* The original health ring, on its own until the rest of the HUD is back. */
+#hero-health{position:fixed;right:208px;bottom:22px;z-index:9;pointer-events:none}
+#hero-health #hp{--pips:20;width:64px;height:64px;position:relative;border-radius:50%;background:#0e141f;display:grid;place-items:center;flex:none}
+#hero-health #hpn{position:relative}

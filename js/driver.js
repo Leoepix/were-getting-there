@@ -6,7 +6,7 @@ const Driver=(()=>{
  const T=T3,P=Game.P,MPH=CityScale.mph,REACH=3.4,KEEP=8,cars=[];
  const limit=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=(a,b,k,dt)=>b+(a-b)*Math.exp(-k*dt);
  MOTORS.patrol??={n:'Patrol car',s:'Patrol',k:'patrol',t:'n',acc:12,max:33,brk:20,turn:1.55,r:1.05,eye:1.42,L:2.5,cols:['#e9ecef'],hidden:1};
- let on=null,last='commuter',chase=true,root,near=null,look=0,still=0,turn=0,seenYaw=0,camYaw=0,camLow=0;
+ let on=null,last='commuter',fov=72,root,near=null,look=0,still=0,turn=0,seenYaw=0,camYaw=0,camLow=0;
  const idOf=k=>MOTORS[k]?k:Object.keys(MOTORS).find(id=>MOTORS[id].k===k&&!MOTORS[id].animal);
  /* half length, half width and height of the drawn car */
  const size=M=>M.k==='patrol'?{L:2.5,w:1.05,H:1.8}:Coachwork.shapes.get(M.k)||{L:M.L,w:.5,H:1.3};
@@ -49,7 +49,7 @@ const Driver=(()=>{
  }
  function rider(v){
   if(v.K.L>1.7)return null;
-  try{const m=kitPerson({seed:41,pose:'sit',plain:1});m.rotation.y=Math.PI;m.position.set(0,v.K.k==='cart'?.42:.28,v.K.k==='cart'?.2:.35);return m}catch(e){return null}
+  try{const m=kitPerson({...LOOKS[Game.save.look],seed:41,pose:'sit',plain:1});m.rotation.y=Math.PI;m.position.set(0,v.K.k==='cart'?.42:.28,v.K.k==='cart'?.2:.35);return m}catch(e){return null}
  }
  /* Out of the car, on whichever side has room. */
  function leave(step=true){
@@ -66,7 +66,7 @@ const Driver=(()=>{
   }else solid(v,true);
   on=null;v.v=0;v.rd=RoadDrive.state(v.rd.p,v.h,0,v.h0);v.lift=0;v.lean=0;settle(v,.6);pose(v);v.m.visible=true;if(v.rider)v.rider.visible=false;
   if(v.c){W.cam.remove(v.c);disposeTree(v.c);v.c=null}
-  P.yaw=v.h;P.pitch=-.05;W.cam.fov=72;W.cam.updateProjectionMatrix();sound(false);show(false);Rebuild.controls();return true
+  P.yaw=v.h;P.pitch=-.05;fov=72;sound(false);show(false);Rebuild.controls();return true
  }
  /* ---------- the world a car meets ---------- */
  const GRIP={lawn:.62,rough:.55,garden:.55,wood:.5,soil:.5,earth:.55,infield:.6,marsh:.35,sand:.42,turf:.65,green:.65,ballast:.5,town:.75,none:.7};
@@ -130,7 +130,7 @@ const Driver=(()=>{
  function update(dt,keys){
   const v=on,s=v.rd,k=c=>keys.has(c);if(!(dt>0))return;
   const gas=k('KeyW')?1:0,brake=k('KeyS')?1:0,steer=(k('KeyA')?1:0)-(k('KeyD')?1:0),hand=k('Space'),want=(k('ShiftLeft')||k('ShiftRight'))&&gas&&!brake&&s.grounded;
-  const boost=want&&v.nos>0&&!v.spent;v.nos=limit(v.nos+(boost?-dt/4:dt/9),0,1);if(v.nos<=0)v.spent=true;else if(v.nos>.25)v.spent=false;
+  const boost=want&&v.nos>0&&!v.spent;v.nos=Driver.endless?1:limit(v.nos+(boost?-dt/4:dt/9),0,1);if(v.nos<=0)v.spent=true;else if(v.nos>.25)v.spent=false;
   v.boosting=boost;v.bumped=Math.max(0,(v.bumped||0)-dt);v.edge=Math.max(0,(v.edge||0)-dt);v.wait=false;v.mu=grip(v);
   // Never more than half a metre between two looks at what is ahead.
   const n=Math.max(1,Math.ceil(dt*75),Math.ceil(Math.hypot(s.vx,s.vz)*dt/.5)),d=dt/n;
@@ -150,7 +150,7 @@ const Driver=(()=>{
  function roofed(v){if(typeof ParkingDecks==='undefined')return false;for(const D of ParkingDecks.live.values()){const [a,b,c,d]=D.box;if(v.x>a&&v.x<c&&v.z>b&&v.z<d&&v.h0<D.roof-1)return true}return false}
  function camera(cam,dt){
   const v=on,s=v.rd,fast=limit(Math.abs(v.v)/60,0,1),y0=v.h0+v.lift;v.shake=Math.max(0,(v.shake||0)-dt*.6);const j=v.shake*v.shake*1.5,wob=()=>(Math.random()*2-1)*j;
-  v.m.visible=chase;if(v.c)v.c.visible=!chase;
+  const chase=Game.save.chase;if(Me.G)Me.G.visible=false;v.m.visible=chase;if(v.c)v.c.visible=!chase;
   if(chase){
    camYaw+=Math.atan2(Math.sin(P.yaw-camYaw),Math.cos(P.yaw-camYaw))*-Math.expm1(-(still<.2?30:6.5)*dt);
    camLow=ease(camLow,roofed(v)?1:0,5,dt);
@@ -166,7 +166,7 @@ const Driver=(()=>{
    cam.position.set(v.x-c*seat+n*.1,y0+K.eye+s.heave,v.z+n*seat+c*.1);
    cam.rotation.set(P.pitch+s.pitch+wob()*.2,P.yaw+wob()*.2,s.roll,'YXZ');v.c?.rotation.set(-P.pitch,-look,0)
   }
-  const to=72+fast*(chase?12:8)+(v.boosting?5:0);if(Math.abs(cam.fov-to)>.05){cam.fov=ease(cam.fov,to,4,dt);cam.updateProjectionMatrix()}
+  fov=ease(fov,72+fast*(chase?12:8)+(v.boosting?5:0),4,dt);cam.fov=fov;cam.updateProjectionMatrix()
  }
  /* ---------- getting one ---------- */
  function closest(){
@@ -178,27 +178,46 @@ const Driver=(()=>{
   if(q.v)return enter(q.v);
   const {o}=q;CarModels.take(q);return enter(spawn(o.k,{x:o.x,z:o.z,y:o.y,yaw:o.a,col:o.c,level:Rebuild.level}))
  }
+ /* Room for this kind of car here, nose along h, on ground that is nearly level? Its height, or null. */
+ function fits(id,x,z,h,y){
+  if(!loaded(x,z))return null;const S=size(MOTORS[id]),c=Math.cos(h),n=Math.sin(h),g=Rebuild.ground(x,z,y??Rebuild.surface(x,z),y===undefined?0:Rebuild.level);if(!g||y!==undefined&&Math.abs(g.h-y)>1.2)return null;
+  for(const b of [-S.L,-S.L/2,0,S.L/2,S.L]){const u=x+n*b,w=z+c*b,q=Rebuild.ground(u,w,g.h,g.level);if(!q||Math.abs(q.h-g.h)>.9||collide({x:u,z:w,y:q.h+.5},S.w+.1))return null}
+  const dx=P.x-x,dz=P.z-z;return !on&&Math.abs(dx*c-dz*n)<S.w+.5&&Math.abs(dx*n+dz*c)<S.L+.5?null:g
+ }
  /** Brings a car to the closest street: the one last driven, unless another kind is named. */
- function call(kind=last){
+ function call(kind=last,col){
   const at=Rebuild.nearestStreet(P.x,P.z);if(!at||Math.hypot(at[1]-P.x,at[2]-P.z)>160){say('No street near enough to bring a car to');return null}
-  const [name,x,z,yaw=0]=at,id=idOf(kind),S=size(MOTORS[id]);
+  const [name,x,z,yaw=0]=at,id=idOf(kind);
   for(const along of [0,7,-7,14,-14,22,-22,32,-32,45,-45])for(const flip of [0,Math.PI])for(const side of [1.9,0]){
-   const h=yaw+flip,c=Math.cos(h),n=Math.sin(h),X=x+c*side-n*along,Z=z-n*side-c*along;if(!loaded(X,Z))continue;
-   const y=Rebuild.surface(X,Z),g=Rebuild.ground(X,Z,y,0);if(!g)continue;
-   let ok=true;for(const b of [-S.L,-S.L/2,0,S.L/2,S.L]){const u=X+n*b,w=Z+c*b,q=Rebuild.ground(u,w,g.h,0);if(!q||Math.abs(q.h-g.h)>.9||collide({x:u,z:w,y:q.h+.5},S.w+.1)){ok=false;break}}
-   if(!ok||Math.hypot(X-P.x,Z-P.z)<S.L+.8)continue;
+   const h=yaw+flip,c=Math.cos(h),n=Math.sin(h),X=x+c*side-n*along,Z=z-n*side-c*along,g=fits(id,X,Z,h);if(!g)continue;
    const old=cars.find(v=>v.id===id&&v!==on);if(old&&kind===last)remove(old);
-   const v=spawn(id,{x:X,z:Z,yaw:h,y:g.h,col:old?.col0});if(v)say(v.name+' is waiting on '+title(name));return v
+   const v=spawn(id,{x:X,z:Z,yaw:h,y:g.h,level:g.level,col:col||old?.col0});if(v)say(v.name+' is waiting on '+title(name));return v
   }
   say('No room for a car on '+title(name));return null
  }
+ /** A car right in front of the player, in line with the street they stand in. Where there is no room, on the closest street. */
+ function place(kind,col){
+  const id=idOf(kind),at=Rebuild.nearestStreet(P.x,P.z),S=size(MOTORS[id]);let h=P.yaw;
+  if(at&&Math.hypot(at[1]-P.x,at[2]-P.z)<11){h=at[3]||0;if(Math.cos(h-P.yaw)<0)h+=Math.PI}
+  for(const r of [S.L+2.2,S.L+3.5,S.L+5,S.L+7,S.L+10])for(const turn of [0,.25,-.25,.5,-.5,.9,-.9])for(const yaw of [h,h+Math.PI/2]){
+   const x=P.x-Math.sin(P.yaw+turn)*r,z=P.z-Math.cos(P.yaw+turn)*r,g=fits(id,x,z,yaw,P.y);if(g)return spawn(id,{x,z,yaw,y:g.h,level:g.level,col})
+  }
+  return call(id,col)
+ }
+ /** Another car, or other paint, under the driver without stopping. */
+ function swap(kind,col){
+  const v=on;if(!v)return null;const {x,z,h,h0,level}=v,s=v.rd,[a,b]=[s.vx,s.vz],look0=look;
+  leave(false);remove(v);const w=spawn(kind,{x,z,yaw:h,y:h0,level,col});if(!w)return null;enter(w);
+  const k=Math.min(1,w.rd.p.max/Math.max(1,Math.hypot(a,b)));Object.assign(w.rd,{vx:a*k,vz:b*k,forward:Math.hypot(a,b)*k});w.rd.gear=1;P.yaw+=look0;return w
+ }
  const title=s=>String(s).toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\b(\d+)(St|Nd|Rd|Th)\b/g,(m,a,b)=>a+b.toLowerCase());
  function key(code){
+  if(Hero.down||Hero.riding())return;
   if(code==='KeyE'){
    if(on){if(Math.abs(on.v)>4)say('Slow down before you get out');else if(!leave())say('No room to get out here')}
    else{const q=closest();if(q)board(q)}
   }else if(code==='KeyC'&&!on)call();
-  else if(code==='KeyV'&&on)chase=!chase
+  else if(code==='KeyV'&&on)Hero.view()
  }
  /* ---------- on screen ---------- */
  let panel,note,noteT=0,ask;
@@ -218,7 +237,7 @@ const Driver=(()=>{
  let wait=0,text='';
  function prompt(dt,free){
   ui();noteT-=dt;wait-=dt;
-  if(wait<=0){wait=.15;near=!on&&free?closest():null;for(const v of cars)if(v!==on)v.m.visible=Math.hypot(v.x-W.cam.position.x,v.z-W.cam.position.z)<420}
+  if(wait<=0){wait=.15;near=!on&&free&&!Hero.inside()?closest():null;for(const v of cars)if(v!==on)v.m.visible=Math.hypot(v.x-W.cam.position.x,v.z-W.cam.position.z)<420}
   let t=noteT>0?note:near?'E  ·  Drive the '+(near.v?near.v.name:MOTORS[idOf(near.o.k)].n):on?.edge>0?'The map ends here':'';
   if(t!==text){text=t;ask.textContent=t;ask.style.display=t?'block':'none'}
  }
@@ -242,7 +261,7 @@ const Driver=(()=>{
  }
  function thump(k){const a=A;if(!a)return;const t=a.c.currentTime,n=a.c.createBufferSource(),f=a.c.createBiquadFilter(),g=a.c.createGain();n.buffer=a.buf;f.type='lowpass';f.frequency.value=260+k*900;g.gain.setValueAtTime(.35*k,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);n.connect(f);f.connect(g);g.connect(a.out);n.start(t,Math.random(),.4)}
  addEventListener('blur',()=>{if(A)A.out.gain.setTargetAtTime(0,A.c.currentTime,.1)});addEventListener('focus',()=>{if(A&&on)A.out.gain.setTargetAtTime(1,A.c.currentTime,.1)});
- return {spawn,remove,enter,leave,call,update,camera,key,prompt,closest,board,cars,get on(){return on},get chase(){return chase},set chase(v){chase=v},
+ return {spawn,remove,enter,leave,call,place,swap,idOf,endless:false,update,camera,key,prompt,closest,board,cars,get on(){return on},
   kinds:()=>Object.keys(MOTORS).filter(id=>!MOTORS[id].animal).map(id=>[id,MOTORS[id].n]),
   help:'WASD drive · Space handbrake · Shift boost · V camera · H horn · E get out'}
 })();
