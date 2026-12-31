@@ -9,6 +9,12 @@ both ends (js/highway-phase.js: bored, mouth). Heights at the ends are those of
 the ramps that meet there, in between a straight grade.
 OPEN: the part of such a way that the 2022 survey shows open to the sky. It
 gets a normal ribbon, and the ground beside it is cleared.
+PITS: outlines where under.py dug a street that lies on top. Passyunk Avenue
+runs over the tunnel of 26th Street; it was dug 6 m down to it, and the ramps
+from I-76 ended above the hole. Its survey heights come back, and under the
+highways' decks, where the survey saw only the deck, the street's own height.
+HEADS: that tunnel's roof stuck out of the avenue. [x, z] of each mouth, the
+height its lid ends at; ROOF is the headroom inside.
 
 Run after under.py, bridges.py and unpit.py. Safe to run again.
 """
@@ -16,6 +22,7 @@ import json,math
 from pathlib import Path
 import numpy as np
 from patch import root,unpack,pack,pairs
+from unpit import inside
 W=4.9
 # points [x, z], height at both ends, headroom, top of the head at both ends
 # above the road, start of the lane count along it
@@ -29,6 +36,8 @@ TUNNELS=[
 ]
 # points [x, y, z]
 OPEN=[dict(way=49960923,p=[(1806.9,1.32,579.2),(1795.3,-.4,650.7)])]
+PITS={'Passyunk Avenue over 26th Street':(9.3,[(-2364,3405),(-2345,3390),(-2330,3366),(-2206,3366),(-2206,3410),(-2262,3425),(-2300,3425),(-2316,3441),(-2316,3457),(-2364,3448)])}
+HEADS=[(-2316.64,3359.88,9.05),(-2298.39,3377.39,9.05),(-2304.31,3427.55,9.05),(-2295.58,3428.25,9.05)];ROOF=4.6;DEEP=12
 tile=lambda x,z:(math.floor(x/128),math.floor(z/128))
 page=lambda i,j:f'{i//8}_{j//8}'
 def curve(p,step=2.):
@@ -46,6 +55,18 @@ def main():
  U={};T={}
  def under(i,j):return U.setdefault(page(i,j),unpack(root/f'map/under/{page(i,j)}.bin')).setdefault(str(i*4096+j),{})
  def way(i,j):return T.setdefault(page(i,j),unpack(root/f'map/transit/{page(i,j)}.bin')).setdefault(str(i*4096+j),dict(bike=[],way=[],track=[],main=[],buried=[]))
+ def raise_(at,to,deep,y,wide):
+  """Land behind a tunnel's face, over its first metres, up to height y."""
+  (x0,z0),(ux,uz),g=at,to,round(y*100)
+  for i in range(math.floor((x0-20)/128),math.floor((x0+20)/128)+1):
+   for j in range(math.floor((z0-20)/128),math.floor((z0+20)/128)+1):
+    land=unpack(root/f'map/{page(i,j)}.bin').get(str(i*4096+j))
+    if not land:continue
+    u=under(i,j);d=pairs(u.get('h',[]))
+    for n in range(33*33):
+     x,z=i*128+n%33*4-x0,j*128+n//33*4-z0
+     if 4.3<x*ux+z*uz<deep+2 and abs(x*uz-z*ux)<wide and d.get(n,land['h'][n])<g:d[n]=g
+    if d:u['h']=[v for n in sorted(d) for v in(n,d[n])]
  for m in TUNNELS:
   q,t,s=curve(m['p']);y=np.linspace(*m['y'],len(q));mine={tile(*v) for v in q}
   near=lambda x,z:np.hypot(q[:,0]-x,q[:,1]-z).min()<1.4
@@ -62,16 +83,7 @@ def main():
   # The survey's bank steps back behind the head. Bring the land up to its lid.
   q,t,_=curve(m['p'])
   for k,sg,y,top in((0,1,m['y'][0],m['top'][0]),(-1,-1,m['y'][1],m['top'][1])):
-   x0,z0=q[k];ux,uz=t[k]*sg
-   for i in range(math.floor((x0-20)/128),math.floor((x0+20)/128)+1):
-    for j in range(math.floor((z0-20)/128),math.floor((z0+20)/128)+1):
-     land=unpack(root/f'map/{page(i,j)}.bin').get(str(i*4096+j))
-     if not land:continue
-     u=under(i,j);d=pairs(u.get('h',[]));g=round((y+top-.15)*100)
-     for n in range(33*33):
-      x,z=i*128+n%33*4-x0,j*128+n//33*4-z0
-      if 4.3<x*ux+z*uz<m['deep']+2 and abs(x*uz-z*ux)<9 and d.get(n,land['h'][n])<g:d[n]=g
-     if d:u['h']=[v for n in sorted(d) for v in(n,d[n])]
+   x0,z0=q[k];raise_((x0,z0),t[k]*sg,m['deep'],y+top-.15,9)
  for m in OPEN:
   for (ax,ay,az),(bx,by,bz) in zip(m['p'],m['p'][1:]):
    L=math.hypot(bx-ax,bz-az);n=round(L/4);ux,uz=(bx-ax)/L,(bz-az)/L;h=W/2
@@ -92,6 +104,25 @@ def main():
       g=round((ay+(by-ay)*min(1,max(0,f/L))-.08)*100)
       if d.get(k,land['h'][k])>g:d[k]=g
      if d:u['h']=[v for k in sorted(d) for v in(k,d[k])]
+ for y,p in PITS.values():
+  X,Z=zip(*p)
+  for i in range(math.floor(min(X)/128),math.floor(max(X)/128)+1):
+   for j in range(math.floor(min(Z)/128),math.floor(max(Z)/128)+1):
+    land=unpack(root/f'map/{page(i,j)}.bin').get(str(i*4096+j))
+    if not land:continue
+    u=under(i,j);d=pairs(u.get('h',[]))
+    for k in [k for k in d if inside(i*128+k%33*4,j*128+k//33*4,p)]:
+     if land['h'][k]>1200:d[k]=max(d[k],round(y*100))
+     elif d[k]<land['h'][k]-10:del d[k]
+    u['h']=[v for k in sorted(d) for v in(k,d[k])]
+    # The ramps there lie on that land again, they are no bridges.
+    u['open']=[r for r in u.get('open',[]) if not inside((r[0]+r[2])/2,(r[1]+r[3])/2,p)]
+ for x,z,y in HEADS:
+  t=way(*tile(x,z))
+  for r in t.get('mouth',[]):
+   if math.dist((r[0],r[2]),(x,z))<1:r[6:]=[round(y-r[1],2),DEEP,ROOF];raise_((x,z),r[3:5],DEEP,y,5.5)
+ for i in(-18,-19):
+  for r in under(i,26).get('bore',[]):r[5:]=[ROOF]
  for B,at in((U,'under'),(T,'transit')):
   for n,p in B.items():
    # A tile that got nothing new keeps no empty list.
@@ -99,5 +130,5 @@ def main():
     if at=='under':
      for k in [k for k in t if not t[k]]:del t[k]
    (root/f'map/{at}/{n}.bin').write_bytes(pack({k:v for k,v in p.items() if v}))
- print(len(TUNNELS),'tunnels,',len(OPEN),'open part')
+ print(len(TUNNELS),'tunnels,',len(OPEN),'open part,',len(PITS),'pit')
 if __name__=='__main__':main()
