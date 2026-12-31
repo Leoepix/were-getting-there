@@ -1,0 +1,51 @@
+name: Windows C++ build
+on:
+  workflow_dispatch:
+  push:
+    paths: ['desktop/windows/**', .github/workflows/windows-native.yml]
+permissions:
+  contents: read
+concurrency:
+  group: windows-native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64-posix
+      - run: python3 desktop/windows/build.py dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-native
+          path: dist/game-native.exe
+          compression-level: 0
+          retention-days: 14
+  play:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: game-native
+      # Starts the game, takes a picture of the title, begins a ride, takes another and closes the window as a player would.
+      - shell: pwsh
+        env:
+          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --enable-unsafe-swiftshader --ignore-gpu-blocklist
+        run: |
+          mkdir report | Out-Null
+          $p = Start-Process ./game-native.exe -ArgumentList '--smoke', "$pwd\report" -PassThru
+          if (-not $p.WaitForExit(600000)) { $p.Kill(); Write-Output 'did not close' }
+          Get-ChildItem report
+          Get-Content report/*.json
+          if (-not (Test-Path report/play.json)) { exit 1 }
+          if (-not (Get-Content report/play.json -Raw | ConvertFrom-Json).playing) { exit 1 }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: report
+          retention-days: 14
