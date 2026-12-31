@@ -413,7 +413,7 @@ const Trouble=(()=>{
  }
  function clear(){for(const e of[...L])end(e);for(const o of[...armed])lower(o,true);down.length=0;wipe();off('');unbag();since=-99}
  const ok=(r,t,s)=>{if(ready)UI.toast(r?t:'Nobody close enough',r?s:'Try a busier street.',2);return !!r};
- const api={update,clear,hand,L,men,cars,armed,all:false,live,
+ const api={update,clear,hand,L,men,cars,scrap,armed,all:false,live,
   /* For dev mode. spree: true for 1 to 100 people, 'high' for 50 to 100 and nothing makes them run before. api.all: everybody carries. */
   knife(s){const n=s==='high'?spree(50):s?spree():1;return ok(force(n,{high:s==='high'}),s?'Knife spree':'Somebody pulls a knife',n>1?n+' people.':'')},
   shooter(){return ok(force(many(),{gun:1}),'Somebody starts shooting','')},

@@ -11,6 +11,7 @@ const Buses=(()=>{
  // Which routes get the long bus is an estimate: the ones with most buses an hour.
  const LONG=new Set(['6','16','18','23','33','47','52','56','BLVDDIR','L1_OWL','B1_OWL']),WIRE=new Set(['59','66','75']);
  const runs=[],live=[],calls=new Map(),wires=[];let D=null,px,pz,py,first,root,ride=null,scan=0,ready=false,tried=false,serial=0,clock0=0;
+ const blown=new Map(); // blown up in front of the player: off the road until then
  const angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),clock=()=>Trains.clock;
  /* ---- the routes ---- */
  async function load(){
@@ -95,6 +96,8 @@ const Buses=(()=>{
   b.next=after(R,s);pose(b);root.add(b.car.grp);b.car.near(false);sign(b);live.push(b);place(b);return b
  }
  function end(b){if(ride?.b===b)leave();for(const p of b.riders||[])gone(p);solid(b,false);b.car.dispose();live.splice(live.indexOf(b),1)}
+ /** Blown up (js/clear-way.js): gone for half an hour of the timetable. */
+ function remove(b){if(!live.includes(b))return;blown.set(b.R.id+'/'+b.R.n+'/'+b.k,clock()+1800);for(const p of b.busy||[])gone(p);b.busy=null;end(b)}
  const after=(R,s)=>{const i=R.stops.findIndex(q=>q.s>s+.5);return i<0?(R.ring&&R.stops.length?R.stops.length:-1):i};
  // Stop number n counts on past the end of a round trip.
  const stopAt=(R,n)=>n<0||!R.stops.length?null:R.stops[n%R.stops.length];
@@ -105,7 +108,7 @@ const Buses=(()=>{
   for(const R of runs){
    if(!hit(R,view,SHOW))continue;if(!R.built){if(job<(fresh?200:2)){build(R);job++}else continue}
    for(let k=0;k<R.N;k++){
-    if(live.some(b=>b.R===R&&b.k===k)||!runsNow(R,k))continue;const s=due(R,k);if(s===null)continue;const q=at(R,s,_a),d=Math.hypot(q[0]-view.x,q[2]-view.z);
+    if(live.some(b=>b.R===R&&b.k===k)||!runsNow(R,k)||blown.get(R.id+'/'+R.n+'/'+k)>clock())continue;const s=due(R,k);if(s===null)continue;const q=at(R,s,_a),d=Math.hypot(q[0]-view.x,q[2]-view.z);
     if(d>SHOW||!fresh&&d<300&&inView(q[0],q[2],12)||live.some(b=>Math.hypot(b.p.x-q[0],b.p.z-q[2])<21))continue;start(R,k,s)
    }
   }
@@ -123,15 +126,15 @@ const Buses=(()=>{
  }
  /** Metres free in front of the bumper, up to `far`. */
  function clearAhead(b,far){
-  const R=b.R,q=b.spec,L=[];const add=(x,z,r,y,o)=>{if(Math.abs(x-b.p.x)+Math.abs(z-b.p.z)<far+40&&Math.abs(y-b.p.y)<3.2+far*.08)L.push([x,z,r,o])};
+  const R=b.R,q=b.spec,L=[],swift=ride?.b===b&&Operator.swift;const add=(x,z,r,y,o)=>{if(Math.abs(x-b.p.x)+Math.abs(z-b.p.z)<far+40&&Math.abs(y-b.p.y)<3.2+far*.08)L.push([x,z,r,o])};
   if(!ride&&!Rebuild.flight){const d=typeof Driver!=='undefined'&&Driver.on;if(!d)add(P.x,P.z,.35,P.y)}
-  if(typeof Driver!=='undefined')for(const v of Driver.cars){const s=CarCrash.size(v.K),n=Math.sin(v.h),c=Math.cos(v.h);for(const m of[-s.L*.7,0,s.L*.7])add(v.x+n*m,v.z+c*m,s.w,v.h0)}
-  if(typeof Police!=='undefined'){for(const v of Police.cars)add(v.x,v.z,1.3,v.y??v.h0??b.p.y);for(const v of Police.men)add(v.x,v.z,.35,v.y)}
+  if(!swift&&typeof Driver!=='undefined')for(const v of Driver.cars){const s=CarCrash.size(v.K),n=Math.sin(v.h),c=Math.cos(v.h);for(const m of[-s.L*.7,0,s.L*.7])add(v.x+n*m,v.z+c*m,s.w,v.h0)}
+  if(typeof Police!=='undefined'){if(!swift)for(const v of Police.cars)add(v.x,v.z,1.3,v.y??v.h0??b.p.y);for(const v of Police.men)add(v.x,v.z,.35,v.y)}
   if(typeof Crowd!=='undefined')for(const p of Crowd.a)if(!p.held&&(p.mode==='cross'&&p.kerb||p.fear))add(p.x,p.z,.3,p.y);
   // Cars: those that come towards it have their own side, and it won't wait for ever for one across its way.
-  if(typeof Traffic!=='undefined')for(const o of Traffic.a){if(Math.abs(o.x-b.p.x)+Math.abs(o.z-b.p.z)>far+45)continue;const c=-Math.cos(o.a-b.p.yaw);if(c<-.5||c<.6&&b.block>7)continue;const s=Math.sin(o.a),k=Math.cos(o.a);for(const m of[-o.L+.8,0,o.L-.8])add(o.x+s*m,o.z+k*m,.85,o.y)}
-  for(const t of Trains.now)if(t.q.mode==='T'||t.q.mode==='G')for(const c of t.cars)for(const m of[-5,0,5])add(c.x+Math.sin(c.yaw)*m,c.z+Math.cos(c.yaw)*m,1.25,c.y);
-  for(const o of live)if(o!==b){
+  if(!swift&&typeof Traffic!=='undefined')for(const o of Traffic.a){if(Math.abs(o.x-b.p.x)+Math.abs(o.z-b.p.z)>far+45)continue;const c=-Math.cos(o.a-b.p.yaw);if(c<-.5||c<.6&&b.block>7)continue;const s=Math.sin(o.a),k=Math.cos(o.a);for(const m of[-o.L+.8,0,o.L-.8])add(o.x+s*m,o.z+k*m,.85,o.y)}
+  if(!swift)for(const t of Trains.now)if(t.q.mode==='T'||t.q.mode==='G')for(const c of t.cars)for(const m of[-5,0,5])add(c.x+Math.sin(c.yaw)*m,c.z+Math.cos(c.yaw)*m,1.25,c.y);
+  if(!swift)for(const o of live)if(o!==b){
    const c=Math.cos(o.p.yaw-b.p.yaw);if(c<-.5)continue;
    // Where two cross, the one that has waited goes; the other holds for a while and then squeezes by.
    if(c<.6&&(b.id<o.id||b.block>7))continue;
@@ -353,7 +356,9 @@ const Buses=(()=>{
    if(u>R.time){end(b);continue}b.s=Math.min(R.L-1,i*STEP);b.v=grid(R,R.V,b.s)*.6;b.next=after(R,b.s);b.go=null;sign(b)
   }scan=0
  }
- function reset(){if(own)own=null;ride=null;for(const l of waiting.values())l.forEach(gone);waiting.clear();for(const b of [...live])end(b);seenStops.forEach(i=>{const s=BusStops.get(i);if(s)s.seen=0});seenStops.clear()}
+ /** The way ahead of the bus the player is on: how fast it goes, and the place m metres in front of its bumper. */
+ function way(){if(!ride)return null;const b=ride.b,R=b.R;return {v:b.v,at:m=>{const s=b.s+b.spec.front+m;return !R.ring&&s>R.L?null:put(b,s,[0,0,0])}}}
+ function reset(){blown.clear();if(own)own=null;ride=null;for(const l of waiting.values())l.forEach(gone);waiting.clear();for(const b of [...live])end(b);seenStops.forEach(i=>{const s=BusStops.get(i);if(s)s.seen=0});seenStops.clear()}
  if(on&&typeof Walkways!=='undefined')Walkways.traffic.push(add=>{for(const b of live)if(b.v>.2)add(b.p.x-Math.sin(b.p.yaw)*b.spec.axle,b.p.z-Math.cos(b.p.yaw)*b.spec.axle,-Math.sin(b.p.yaw)*b.v,-Math.cos(b.p.yaw)*b.v)});
- return {update,skip,surf,clearAhead,get front(){return ride&&!ride.tail&&ride.z<-(ride.b.spec.axle+.9)},move,key,wheel,reset,aboard,pick,due:dueNext,arrivals,lines,map,live,runs,build,at,start,end,pose,waiting,lights,inside(x,z){const b=ride.b,[u,w]=local(b.p,x,z),q=b.spec;return !ride.tail&&Math.abs(u)<q.W/2-.25&&w>-q.front+.7&&w<q.back-.5},get ride(){return ride&&{...ride,pose:ride.b.p}},get ready(){return ready},get own(){return own}}
+ return {update,skip,way,remove,surf,clearAhead,get front(){return ride&&!ride.tail&&ride.z<-(ride.b.spec.axle+.9)},move,key,wheel,reset,aboard,pick,due:dueNext,arrivals,lines,map,live,runs,build,at,start,end,pose,waiting,lights,inside(x,z){const b=ride.b,[u,w]=local(b.p,x,z),q=b.spec;return !ride.tail&&Math.abs(u)<q.W/2-.25&&w>-q.front+.7&&w<q.back-.5},get ride(){return ride&&{...ride,pose:ride.b.p}},get ready(){return ready},get own(){return own}}
 })();

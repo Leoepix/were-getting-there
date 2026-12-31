@@ -337,5 +337,5 @@ const Traffic=(()=>{
  /* Police cars drive as if the others had made room. */
  function part(f){const l=[];for(const c of a)if(c.box){l.push(c.box,c.box.y1);c.box.y1=-1e8}try{return f()}finally{for(let i=0;i<l.length;i+=2)l[i].y1=l[i+1]}}
  if(on){Walkways.traffic.push(add=>{for(const c of a)if(c.v>.3&&Math.abs(c.x-last.x)<140&&Math.abs(c.z-last.z)<140)add(c.x,c.z,Math.sin(c.a)*c.v,Math.cos(c.a)*c.v)})}
- return {a,update,clear,nearest,take,loosen,part,edge,rule,at,density,HOURS,get want(){return want},get ready(){return ready},get slots(){return slots},get amount(){return amount},set amount(v){amount=v;if(!v)clear();else fill=0}}
+ return {a,update,clear,remove:drop,nearest,take,loosen,part,edge,rule,at,density,HOURS,get want(){return want},get ready(){return ready},get slots(){return slots},get amount(){return amount},set amount(v){amount=v;if(!v)clear();else fill=0}}
 })();

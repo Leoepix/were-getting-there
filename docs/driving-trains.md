@@ -7,7 +7,10 @@ Brought over from the original game (js/cab.js, `Game.drive`). Everything is in 
 - Running past a stop by 7 m skips it. At the end of a line the train changes ends and the player drives back.
 - F held on board is super speed, 3.6 times as in the original, riding or driving. A short tap keeps it on until the next tap. Off a train, F is still freecam, and the Freecam button works on board.
 
+- At super speed any vehicle blocking your way blows up: cars, police, tanks, other buses, trolleys and trains. It brings no police and no XP, and it can't hurt you on board.
+
 ## How it works
+- `js/clear-way.js` (`ClearWay`) looks 5 to 32 m ahead along the route itself, farther the faster you go, so oncoming lanes and the next track are spared. `Buses.way`, `Trains.way` and `Metro.way` give the places ahead. A blown up bus or train stays away for half an hour of the timetable. While `Operator.swift` is on nothing you ride brakes for vehicles. A bus still stops for people, red lights and stops.
 - Trains are placed by the clock alone. Super speed runs the clock of all of them faster (`Operator.tick` in Rebuild's frame), so they keep their distance. It drops to normal while the land around is still loading.
 - `Metro.wheel()` and `Trains.wheel()` return a handle for the train the player rides: `o` (where it is), `first`, `after`, `away`, `limit`, `ahead`, `move`, `turn`, `release`. A bus needs the same members to be drivable.
 - While driven, that train ignores its timetable. After `release` it follows it again, some minutes late or early (`base`), until the player is 900 m away; then it is back on time.
