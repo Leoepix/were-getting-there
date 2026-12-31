@@ -218,7 +218,7 @@ const Rebuild=(()=>{
   flyButton.setAttribute('aria-pressed',String(!!flight));
   runButton.setAttribute('aria-pressed',String(sprint));
   const look=mouse.locked()?'Mouse looks · Esc frees the cursor':mouse.refused>2?'Drag to look':'Click the city to look with the mouse';
-  hint.textContent=(flight?'WASD fly · E up · Q down · Shift boost · F land here':'WASD walk · Shift sprint · Space jump · X dodge · V '+(Game.save.chase?'first':'third')+' person · M aerial view')+' · '+look
+  hint.textContent=(flight?'WASD fly · E up · Q down · Shift boost · F land here':'WASD walk · Shift sprint · Space jump · X dodge · V '+(Game.save.chase?'first':'third')+' person · M aerial view'+Guns.hint())+' · '+look
  }
  /* The mouse looks around by itself once the browser hands it over, which it
     only does on a click or key press. Esc gives the cursor back, and it then
@@ -228,12 +228,12 @@ const Rebuild=(()=>{
   want:true,refused:0,canvas:null,
   locked(){return !!this.canvas&&document.pointerLockElement===this.canvas},
   grab(){
-   if(this.locked()||Inp.free||document.querySelector('dialog[open]')||!this.canvas.requestPointerLock)return;
+   if(this.locked()||Inp.free||document.querySelector('dialog[open],#wheel')||!this.canvas.requestPointerLock)return;
    try{this.canvas.requestPointerLock()?.catch?.(()=>{})}catch(e){}
   },
   turn(e,k){
    if(overview&&!flight)return;
-   const v=flight||P,c=n=>clamp(n||0,-160,160);
+   const v=flight||P,c=n=>clamp(n||0,-160,160);if(Game.ads&&!flight)k*=.55;
    v.yaw-=c(e.movementX)*k;v.pitch=clamp(v.pitch-c(e.movementY)*k,-1.56,1.56)
   },
   init(canvas){
@@ -249,7 +249,7 @@ const Rebuild=(()=>{
     const now=this.locked();
     if(now)this.refused=0;
     // Lost without a dialog opening: the player pressed Esc or left the window.
-    else if(held&&!Inp.free&&!document.querySelector('dialog[open]'))this.want=false;
+    else if(held&&!Inp.free&&!document.querySelector('dialog[open],#wheel'))this.want=false;
     held=now;controls()
    });
    document.addEventListener('pointerlockerror',()=>{
@@ -259,11 +259,11 @@ const Rebuild=(()=>{
    for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{if(this.want)this.grab()})
   },
   key(e){
-   if(this.want&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!['Escape','KeyG','KeyR'].includes(e.code))this.grab()
+   if(this.want&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!['Escape','KeyG','KeyR','KeyB','KeyZ'].includes(e.code))this.grab()
   },
   // Runs every frame, so any dialog gets a cursor however it was opened.
   // Inp.free: dev mode's panel is open and needs the cursor.
-  check(){if(this.locked()&&(Inp.free||document.querySelector('dialog[open]')))document.exitPointerLock()}
+  check(){if(this.locked()&&(Inp.free||document.querySelector('dialog[open],#wheel')))document.exitPointerLock()}
  };
  function nearestStreet(x,z){
   let best=Infinity,place=null;
@@ -451,7 +451,9 @@ const Rebuild=(()=>{
   }
   Metro.update(dt,view);Trains.update(dt,view);
   if(foot)Hero.end();
+  Guns.update(dt,foot&&!overview);
   if(flight||overview||!foot)Hero.away(dt);else Hero.camera(dt);
+  Guns.show(dt);
   if(flight){cam.position.set(view.x,view.y,view.z);cam.rotation.set(view.pitch,view.yaw,0,'YXZ')}
   if(overview){cam.position.set(P.x,P.y+150,P.z+70);cam.lookAt(P.x,P.y,P.z-26)}
   updateWorld(dt);W.scene.fog.density=overview?.002:.0031;updateShadow(cam.position);renderFrame();
@@ -470,7 +472,7 @@ const Rebuild=(()=>{
   }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
   W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Hero.init();
+  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Guns.init();await Hero.init();
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();if(typeof Parks!=='undefined')await Parks.load();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
   panel.innerHTML='<strong>PHILADELPHIA &nbsp; / &nbsp; 1:1</strong><div></div><section></section><small></small>';
@@ -487,7 +489,7 @@ const Rebuild=(()=>{
   runButton.onclick=()=>{sprint=!sprint;controls()};
   controls();
   addEventListener('keydown',e=>{
-   if(document.querySelector('dialog[open]'))return;
+   if(document.querySelector('dialog[open],#wheel'))return;
    // Space jumps. It must not press the button that was clicked last.
    if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.()}
    keys.add(e.code);if(e.repeat)return;
@@ -531,7 +533,7 @@ const Rebuild=(()=>{
    await Geography.near(x,z);
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
-  Report.init();mouse.init(canvas);
+  Report.init();mouse.init(canvas);Guns.start(canvas,mouse,controls);
   $('menu').style.display='none';$('fade').style.display='none';frame(performance.now())
  }
  /** Hold the free camera at one point, looking at another. */

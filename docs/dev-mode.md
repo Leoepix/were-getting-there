@@ -9,13 +9,13 @@ The original game's dev mode on the 1:1 map. ` or F2 turns it on and off. The pa
 | F | freecam. In dev mode the wheel sets its speed, and jumps keep you flying |
 | I | position details: metres, heading, tile, street, nearest station |
 | U | hide everything of dev mode, or bring it back |
-| R | report, as always |
+| B, or R with empty hands | report, as always |
 
 - **Go to:** about 4,700 places from the live map data (streets, stations and their platforms, landmarks, towns), coordinates, and your own saved spots. `Rebuild.go` puts the player on the ground, a deck or a platform near the point.
-- **You:** no damage, fast feet, high jump, fly, health, outfits.
+- **You:** no damage, fast feet, high jump, fly, health, outfits, any gun, no reloading, practice targets.
 - **Trains:** board a moving train on any line, or skip the timetable to the next train or stop. All lines' clocks move together.
 - **World:** time, clock, weather, game speed, street outlines, walls that stop you, layers on and off.
-- **Reports:** what R saved, with its picture and a button to fly to the same view. Needs `play.py`, which serves the folder to this game only.
+- **Reports:** what the reporter saved, with its picture and a button to fly to the same view. Needs `play.py`, which serves the folder to this game only.
 
 "Undo changes" at the foot puts health, outfit, time and weather back when you leave; "Keep them" doesn't. Your position always stays.
 
@@ -29,6 +29,6 @@ Tabs are `go`, `you`, `trains`, `sky` and `rep`. Load the file after dev-rebuild
 
 ## Left out until the game has them
 
-Missions, money, police heat, homes, cars, bikes and buses. A Weapons section shows up once `js/guns.js` is loaded.
+Missions, money, police heat, homes, cars, bikes and buses.
 
 Test: `node raw/rig/dev-mode.cjs FOLDER [PORT] [PART]`, see the top of the file.

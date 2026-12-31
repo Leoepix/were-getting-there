@@ -13,7 +13,7 @@ const Hero=(()=>{
  const P=Game.P,KEEP=CityScale.save+'-player',R=.32,STEP=.42,MAXHP=100;
  const BASE={walk:5,platform:4.4,car:3.1,sprint:1.6,jump:4.7,dash:11,dashEvery:.85,health:MAXHP};
  const bonus={},boost={},stat=k=>BASE[k]*(bonus[k]||1)*(boost[k]||1),calls={},tell=(k,v)=>{for(const f of calls[k]||[])f(v)};
- let lift=0,vy=0,perch=0,floor=0,shown=[NaN,0,0],spot=null,hop=BunnyHop.fresh(),tap=false,dash=0,dashCd=0,dashDir=[0,0],calm=0,back=0,fov=72,down=false,ring,flash=0;
+ let lift=0,vy=0,perch=0,floor=0,shown=[NaN,0,0],spot=null,hop=BunnyHop.fresh(),tap=false,dash=0,dashCd=0,dashDir=[0,0],calm=0,back=0,own=false,fov=72,down=false,ring,flash=0;
  const riding=()=>Trains.ride||Metro.ride,inside=()=>!!(riding()||Metro.on||Stations.on);
  const save=()=>{try{localStorage.setItem(KEEP,JSON.stringify({chase:Game.save.chase,look:Game.save.look}))}catch(e){}};
  async function init(){
@@ -101,7 +101,7 @@ const Hero=(()=>{
   if(v>.6&&lift<=perch+.01){P.bob+=dt*v*2.1;const n=Math.floor(P.bob/Math.PI);if(n!==P.sn){P.sn=n;Snd.play('step')}}
   // Food will do the healing once it is back. Until then rest does.
   if((calm+=dt)>6&&!down&&Game.save.hp<stat('health')){Game.save.hp=Math.min(stat('health'),Game.save.hp+5*dt);UI.health(Game.save.hp,stat('health'))}
-  fov=damp(fov,72+(run&&v>2?3:0),12,dt);flash=Math.max(0,flash-dt*1.6);$('flash').style.opacity=flash*.55
+  fov=damp(fov,Game.ads||72+(run&&v>2?3:0),Game.ads?18:12,dt);flash=Math.max(0,flash-dt*1.6);$('flash').style.opacity=flash*.55
  }
  function dodge(f,r){
   if(dashCd>0||down)return;if(!f&&!r)f=-1;
@@ -123,7 +123,7 @@ const Hero=(()=>{
   return !collide({x,y,z},.2)
  }
  function camera(dt){
-  const cam=W.cam,first=!Me.update(dt)||down&&!lift,sh=Game.sh=Math.max(0,Game.sh-dt*1.6),j=sh*sh*.1;
+  const cam=W.cam,first=!Me.update(dt)||down&&!lift,sh=Game.sh=Math.max(0,Game.sh-dt*1.6),j=sh*sh*.1;own=first;
   cam.fov=fov;cam.updateProjectionMatrix();
   cam.rotation.set(P.pitch+rnd(-j,j),P.yaw+rnd(-j,j),0,'YXZ');
   if(first){back=0;cam.position.set(P.x,P.y+CityScale.eye+Math.sin(P.bob)*.03,P.z);return}
@@ -136,12 +136,12 @@ const Hero=(()=>{
   cam.position.set(...p);Me.G.visible=back>.7
  }
  /* Freecam looks at the player from outside, the aerial view from above. */
- function away(dt){if(!Me.G)return;const c=Game.save.chase;Game.save.chase=true;Me.update(dt);Game.save.chase=c;back=0;if(W.cam.fov!==72){W.cam.fov=fov=72;W.cam.updateProjectionMatrix()}}
+ function away(dt){own=false;if(!Me.G)return;const c=Game.save.chase;Game.save.chase=true;Me.update(dt);Game.save.chase=c;back=0;if(W.cam.fov!==72){W.cam.fov=fov=72;W.cam.updateProjectionMatrix()}}
  // boost and god belong to dev mode, bonus to perks.
- return {BASE,bonus,boost,god:0,stat,init,begin,end,walk,dodge,hurt,camera,away,
+ return {BASE,bonus,boost,god:0,stat,init,begin,end,walk,dodge,hurt,camera,away,free,inside,riding,
   jump(){tap=true},on(k,f){(calls[k]??=[]).push(f)},
   view(){Game.save.chase=!Game.save.chase;save();return Game.save.chase},
   heal(n=stat('health')){Game.save.hp=clamp(n,1,stat('health'));UI.health(Game.save.hp,stat('health'))},
   dress(i=(Game.save.look+1)%LOOKS.length){Game.save.look=i;save();Me.build();Me.G.name='Player';return LOOKS[i].n},
-  get lift(){return lift},get floor(){return floor+perch},get hop(){return hop}}
+  get first(){return own},get back(){return back},get down(){return down},get lift(){return lift},get floor(){return floor+perch},get hop(){return hop}}
 })();

@@ -1,6 +1,6 @@
 /* Dev mode, with "python3 play.py PORT --reports FOLDER" running and FOLDER empty:
      node raw/rig/dev-mode.cjs FOLDER [PORT] [PART]
-   Real keys and clicks. PART runs one of panel, go, trains, world, reports. */
+   Real keys and clicks. PART runs one of panel, go, trains, world, guns, reports. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('path'),fs=require('fs');
 const [,,folder,port=8172,only]=process.argv,site=`http://127.0.0.1:${port}/`,out=process.env.SHOTS;
 const btn=(p,name)=>p.locator('#devp').getByRole('button',{name,exact:true});
@@ -89,8 +89,19 @@ const parts={
   await btn(p,'Leave dev mode, stay here').click();
   assert.equal(await p.evaluate(()=>W.scene.children.some(c=>c.name==='Dev lines')||!W.scene.children.find(c=>c.name==='Plants').visible),false)
  },
+ async guns(p){
+  await p.keyboard.press('Backquote');await p.keyboard.press('t');await tab(p,'You');
+  await btn(p,'Kensington Pump').click();assert.equal(await p.evaluate(()=>Guns.gun),'shotgun');
+  await btn(p,'Practice targets').click();assert(await p.evaluate(()=>Guns.marks.length)>0);await shot(p,'guns');
+  // A click on the city with the panel open looks around, it doesn't shoot.
+  const mag=()=>p.evaluate(()=>Game.save.mag.shotgun),full=await mag();await p.mouse.click(200,200);await p.waitForTimeout(400);assert.equal(await mag(),full);
+  const fire=()=>p.evaluate(async()=>{let n=0;const f=Arms.use;Arms.use=function(g,w){const a=Game.save.mag[w];f.apply(this,arguments);if(Game.save.mag[w]<a)n++};Guns.press('fire');await new Promise(r=>setTimeout(r,250));Guns.press('fire',false);await new Promise(r=>setTimeout(r,900));Arms.use=f;return n});
+  await p.keyboard.press('Escape');assert.equal(await fire(),1);assert.equal(await mag(),full-1);
+  await p.keyboard.press('t');await btn(p,'Never reload').click();await p.keyboard.press('Escape');assert.equal(await fire(),1);assert.equal(await mag(),full);
+  await p.keyboard.press('Backquote');assert.equal(await p.evaluate(()=>Dev.on),0);assert.equal(await fire(),1);assert.equal(await mag(),full-1)
+ },
  async reports(p){
-  await p.keyboard.press('Backquote');await p.keyboard.press('r');await p.waitForSelector('#report[open]');
+  await p.keyboard.press('Backquote');await p.keyboard.press('b');await p.waitForSelector('#report[open]');
   await p.keyboard.type('test `t` <b>u');await p.keyboard.press('Enter');await p.waitForFunction(()=>!document.querySelector('#report').open);
   assert(await p.evaluate(()=>Dev.on&&!Dev.hid&&!DevUI.on),'keys in the note stay in the note');
   const cam=JSON.parse(fs.readFileSync(path.join(folder,'001.json'))).camera.position.split(', ').map(Number);

@@ -238,3 +238,7 @@ What was estimated rather than taken from a record is listed in `docs/suburb-hom
 - Names and positions: [Overture Maps](https://overturemaps.org/) places, release 2026-12-16.0 (Meta, Microsoft, Foursquare, AllThePlaces and others; CDLA-Permissive-2.0 and Apache-2.0). Names only, no logos.
 - City neighborhood outlines, used for counting: [OpenDataPhilly](https://github.com/opendataphilly/open-geo-data) (Azavea).
 - Which stores are "best known" is an estimate from how well each is recorded, plus a hand-written list of famous names. Businesses may have closed or moved.
+
+## Gun and rocket sounds
+
+The recordings in audio/sfx (AK, rocket, headshot and hit marker) were added by a contributor. The project team says they are free to use. Where each one came from is not recorded here yet.

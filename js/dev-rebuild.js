@@ -2,7 +2,7 @@
    its search and its buttons are js/devmenu.js; this file replaces what they
    act on, because the old world, missions and cars don't exist here.
    ` or F2 turns it on and off, T opens the panel, I shows details, U hides it.
-   F (freecam) and R (report) are the ones Rebuild and Report already have.
+   F (freecam) and R or B (report) are the ones Rebuild and Report already have.
    Other systems add a section with DevUI.add('you', () => html). */
 'use strict';
 (()=>{
@@ -39,9 +39,9 @@
     this.on=1;this.rate=1;this.sp=22;this.god=1;this.past=[];this.hid=this.clean=0;this.home=this.here('Where you turned it on');this.lock=null;Hero.god=1;
     this.panel(true);UI.toast('Dev mode on','T opens the menu: places, trains, time, weather. F flies, U hides all this.',5)
    }else{
-    DevUI.off();this.rate=1;this.outline(0);this.boxes(0);for(const k in this.layers)this.layer(k,1);
+    DevUI.off();this.rate=1;this.full=0;this.outline(0);this.boxes(0);for(const k in this.layers)this.layer(k,1);
     Hero.god=0;for(const k in Hero.boost)delete Hero.boost[k];
-    if(!this.data.keep){for(const k in Game.save)delete Game.save[k];const s=JSON.parse(this.snap);Object.assign(Game.save,s);UI.health(Game.save.hp,Hero.stat('health'));Hero.dress(s.look);Object.assign(W,this.sky)}
+    if(!this.data.keep){for(const k in Game.save)delete Game.save[k];const s=JSON.parse(this.snap);Object.assign(Game.save,s);UI.health(Game.save.hp,Hero.stat('health'));Hero.dress(s.look);Object.assign(W,this.sky);if(typeof Guns!=='undefined')UI.weapons()}
     Game.noSave=this.was;this.on=0;this.hid=this.clean=0;this.panel(false);
     UI.toast('Dev mode off',this.data.keep?'You stay right here, and what you changed stays as it is.':'You stay right here. Everything else is back to how it was.',3.5)
    }
@@ -66,7 +66,7 @@
    if(!e){
     e=document.createElement('div');e.id='dev';e.innerHTML='<div id="devt"></div><div id="devb"></div>';document.body.append(e);
     for(const [k,l,f] of [['t','Menu',()=>DevUI.toggle()],['f','Fly',()=>this.setFly(!Rebuild.flight)],['r','Report',()=>Report.open()],['i','Details',()=>this.details()],['u','Hide',()=>this.hide(1)],['`','Leave',()=>this.toggle()]]){
-     const b=document.createElement('button');b.dataset.k=k;b.innerHTML=`${l} <kbd>${k.toUpperCase()}</kbd>`;b.onclick=()=>{b.blur();f()};$('devb').append(b)
+     const b=document.createElement('button');b.dataset.k=k;b.innerHTML=`${l} <kbd>${(k==='r'&&typeof Guns!=='undefined'?'b':k).toUpperCase()}</kbd>`;b.onclick=()=>{b.blur();f()};$('devb').append(b)
     }
     const c=document.createElement('button');c.id='devh';c.textContent='Dev';c.onclick=()=>{c.blur();this.hide(0)};document.body.append(c)
    }
@@ -83,7 +83,7 @@
   // Every frame, after the picture is drawn.
   tick(){
    if(!this.on)return;const n=performance.now(),f=1000/Math.max(1,n-(this.at||n-16));this.at=n;this.fps=lerp(this.fps||f,f,.06);
-   DevUI.step();this.draw();const v=view(),far=(o,d)=>o&&Math.hypot(v.x-o.at.x,v.z-o.at.z)>d;
+   DevUI.step();this.draw();if(this.full&&Guns.gun)Game.save.mag[Guns.gun]=GUN[Guns.gun].mag;const v=view(),far=(o,d)=>o&&Math.hypot(v.x-o.at.x,v.z-o.at.z)>d;
    if(far(this.ov,150))this.outline(1);if(far(this.bx,12)||this.bx&&performance.now()-this.bx.t>1500)this.boxes(1)
   },
   /* ---- things drawn over the world ---- */
@@ -206,8 +206,8 @@
   async fetch(){try{const r=await fetch('/reports');if(!r.ok)throw 0;this.got=await r.json()}catch(e){this.got=false}if(this.on&&(this.key==='rep'||this.key==='search'))this.draw()},
   rep(){
    const G=this.got;
-   return this.seg([this.b('Report this spot (R)',()=>{this.close();Report.open()}),this.b('Load the list again',()=>{this.fetch()}),this.b('Copy a link to this view',()=>this.link())])
-    +(G===null?'<p>Open this tab to load the reports.</p>':!G?'<p>The saved reports can’t be read here. Start the game with play.py to see them.</p>':G.length?G.map(r=>`<div class="r m"><span>${esc(r.id)} ${esc(r.note||'No note')}<em>${esc([r.street&&title(r.street),(r.saved||'').slice(0,16).replace('T',' ')].filter(Boolean).join(' · '))}</em></span>${this.b('Picture',()=>{this.pic=this.pic===r.id?0:r.id},this.pic===r.id)}${this.b('Go',()=>this.see(r),0,'g')}</div>${this.pic===r.id?`<img src="/reports/${esc(r.id)}.jpg" alt="Picture of report ${esc(r.id)}">`:''}`).join(''):'<p>Nothing reported yet. Press R anywhere.</p>')
+   return this.seg([this.b(typeof Guns==='undefined'?'Report this spot (R)':'Report this spot (B)',()=>{this.close();Report.open()}),this.b('Load the list again',()=>{this.fetch()}),this.b('Copy a link to this view',()=>this.link())])
+    +(G===null?'<p>Open this tab to load the reports.</p>':!G?'<p>The saved reports can’t be read here. Start the game with play.py to see them.</p>':G.length?G.map(r=>`<div class="r m"><span>${esc(r.id)} ${esc(r.note||'No note')}<em>${esc([r.street&&title(r.street),(r.saved||'').slice(0,16).replace('T',' ')].filter(Boolean).join(' · '))}</em></span>${this.b('Picture',()=>{this.pic=this.pic===r.id?0:r.id},this.pic===r.id)}${this.b('Go',()=>this.see(r),0,'g')}</div>${this.pic===r.id?`<img src="/reports/${esc(r.id)}.jpg" alt="Picture of report ${esc(r.id)}">`:''}`).join(''):'<p>Nothing reported yet.</p>')
   },
   async see(r){
    if(this.busy())return;const c=r.camera,[x,y,z]=String(c?.position).split(',').map(Number);if(![x,y,z,c.yaw,c.pitch].every(Number.isFinite)){UI.toast('This report has no position','',2);return}
@@ -222,8 +222,8 @@
  Dev.due=()=>{const m=Metro.on||Metro.ride?Metro.due():null;return m??Trains.due()};
  Dev.menu=()=>DevUI.toggle();
 
- // The guns, once js/guns.js is in: every weapon the game knows, and its targets.
- DevUI.add('you',function(){return typeof Guns==='undefined'?'':this.h('Weapons')+this.seg([this.b('All weapons',()=>{for(const k in GUN)Guns.give(k)}),this.b('Practice targets',()=>Guns.targets())])+this.seg(Object.keys(GUN).map(k=>this.b(esc(GUN[k].n||k),()=>{Guns.give(k);Guns.equip(k)})))});
+ // The guns (js/guns.js). The player owns all of them, with spare rounds that never run out.
+ DevUI.add('you',function(){return typeof Guns==='undefined'?'':this.h('Weapons',Guns.gun?GUN[Guns.gun].n:'empty hands')+this.seg([this.b('Never reload',()=>{Dev.full=!Dev.full},Dev.full),this.b(Guns.marks.length?'Clear the targets':'Practice targets',()=>{if(Rebuild.mode()==='on foot')Guns.targets();else UI.toast('Land first','Targets go up around you.',2)}),this.b('Empty hands',()=>Guns.equip('hands'),!Guns.gun)])+this.seg(Object.keys(GUN).map(k=>this.b(esc(GUN[k].n),()=>Guns.equip(k),Guns.gun===k)))});
 
  /* ---- keys. First in line, so a key for the panel doesn't also hand the mouse to the city ---- */
  addEventListener('keydown',e=>{
