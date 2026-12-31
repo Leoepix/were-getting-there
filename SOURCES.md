@@ -154,3 +154,9 @@ Looked up December 30, 2026, through web search summaries; the pages themselves 
 - Share of adults who own a gun, 20% urban, 30% suburban, 47% rural: Pew Research Center, survey of June 5 to 11, 2023, pewresearch.org/short-reads/2024/07/24/key-facts-about-americans-and-guns/
 - These are national figures by kind of place. No count by Philadelphia neighborhood, ZIP code or street was found, and OpenDataPhilly's list of data sets has none. Pennsylvania law bars a registry of firearms (18 Pa.C.S. 6111.4, from general knowledge).
 - Which zone counts as city or suburb is our own sorting. The 25% for parts of the city with yards and driveways is a guess half way between the two. How many carry their gun is a game rule, not a statistic.
+
+## Time of day
+
+- People and cars on city streets: [DVRPC travel monitoring counts](https://www.dvrpc.org/traffic/), read through the public [counts API](https://cloud.dvrpc.org/api/traffic-counts/v1/docs) and the [count locations](https://arcgis.dvrpc.org/portal/rest/services/transportation/pedestriancounts/FeatureServer). Weekdays only: 1,010 pedestrian locations in Philadelphia (2010 to 2021; 356 of them in Center City, roughly river to river from South to Spring Garden) and 446 streets from a random sample of vehicle counts since 2022. js/hours.js holds the share of the day in each hour, busiest places weighing most. Weekends look different (later, and livelier after midnight) but the game has no weekdays.
+- Expressways: [2024 Pennsylvania Traffic Data, Table 350](https://gis.penndot.gov/BPR_PDF_FILES/Documents/Traffic/Traffic_Information/Annual_Report/2024/Table_350_Hourly_Percent_Total_Vehicles.pdf), pattern group 1, urban interstates, statewide.
+- Regenerate with `python3 raw/gen/hours.py <empty folder>`. The downloads are not in the repository.

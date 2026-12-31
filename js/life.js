@@ -115,6 +115,7 @@ function trafficBodyBlocked(c,x,z,a,y,solids=true,from=c){
   const mine=o=>Math.cos(o.a-a)>.7&&(o.x-x)*fx+(o.z-z)*fz>2.2;
   const ghost=Traffic.eases(c);
   Around.visit(x,z,8,o=>{if(o!==c&&o.f>.3&&Math.abs(y-o.y)<2.1&&(!ghost||mine(o)))around.push(o);});
+  if(typeof Force!=='undefined'&&Force.solo())for(const o of Force.cars())if(Math.abs(o.x-x)<8&&Math.abs(o.z-z)<8&&Math.abs(y-o.y)<2.1)around.push(o);
   for(let i=0;i<=N;i++){
     const t=lerp(-L+w,L-w,i/N),X=x+fx*t,Z=z+fz*t;
     // Already closer to a bus than anyone likes: only the bodies themselves count, or neither could ever leave.
@@ -171,7 +172,7 @@ const Traffic = {
   }
 };
 function updateCars(dt, P, py) {
-  Parked.update(dt, P); eyeSync(); StreetLights.draw(P,dt); const demand=Flow.density(P); const night = U.night.value, want = (Dev.traffic === false ? 0 : 1) * (Miss.on && Miss.on.race ? Miss.on.clear ? 0 : .35 : 1) * Math.min(Cars.n, Net.id ? 40 : (22 + 218 * clamp(demand.drive*1.65 + demand.walk*.52)) * Traffic.scale()) * lerp(1, .55, night) * ({ sub: .55, line: .55, ne: .75, stone: .7, twin: .75 }[hoodAt(P.x, P.z).k] || 1), near = P;
+  Parked.update(dt, P); eyeSync(); StreetLights.draw(P,dt); const demand=Flow.density(P); const want = (Dev.traffic === false ? 0 : 1) * (Miss.on && Miss.on.race ? Miss.on.clear ? 0 : .35 : 1) * Math.min(Cars.n, Net.id ? 40 : (22 + 218 * clamp(demand.drive*1.65 + demand.walk*.52)) * Traffic.scale()) * Hours.drive(W.day, (r => r && r.r.c === 0 && r.d < 14)(roadAt(P.x, P.z, 16))) * ({ sub: .55, line: .55, ne: .75, stone: .7, twin: .75 }[hoodAt(P.x, P.z).k] || 1), near = P;
   Around.build(); const quick = Net.id || want < 1 || Miss.on && Miss.on.clear;
   Cars.a.forEach((c, i) => {
     try {
@@ -184,7 +185,7 @@ function updateCars(dt, P, py) {
     if (Math.abs(py - (c.y || 0)) < 3) { const u = ah(P.x, P.z, 1.7); if (u < 99) { go = Math.max(0, (u - 3.8 - c.L6) * 1.6); if (u < 5 + c.L6 && c.v > 1 && Math.random() < dt * 1.6) Snd.play('honk'); } } if (!Game.veh && c.v < 3 && Math.abs(P.x - c.x) < 5 && Math.abs(P.z - c.z) < 5 && Math.abs(py - (c.y || 0)) < 3 && Math.hypot(P.x - c.x, P.z - c.z) < 4.2) { c.wt = (c.wt || 0) + dt; if (c.wt < 7) go = 0; } else if (c.wt) c.wt = Math.max(0, c.wt - dt * .5); /* a driver who stopped for you waits a moment */
     go = Corner.speed(c, RightOfWay.speed(c, go, an, dt));
     if (typeof BusForce !== 'undefined') go = BusForce.give(c, go, an); // room for a bus to turn
-    if (typeof Sirens !== 'undefined') go = Sirens.give(c, go, an, lane, dt); // and for the police
+    if (typeof Sirens !== 'undefined') go = Force.brake(c, Sirens.give(c, go, an, lane, dt), an); // and for the police
     if (Around.busWithin(c.x, c.z, 34)) for (let reach = 3; reach < 17; reach += 2) if (streetBusAt(c.x + fx * reach, c.z + fz * reach, c.y, 1)) { go = Math.min(go, RightOfWay.brake(reach - 4.4 - c.L6)); break; }
     let foot = 99; for (const p of Around.crossing) if (!p.dare /* nobody sees them coming */ && Math.abs((p.y || 0) - (c.y || 0)) < 2 && Math.abs(p.x - c.x) < 16 && Math.abs(p.z - c.z) < 16) { /* where they are, and where they will be in a second */ const w = p.r && !p.cross ? 1.1 * (p.gv || 0) : 0; foot = Math.min(foot, ah(p.x, p.z, 1.6), ah(p.x + Math.sin(p.a) * w, p.z + Math.cos(p.a) * w, 1.5)); }
     /* a driver who has waited a while for someone who isn't getting out of the way rolls up to them at walking pace. On your own that is as far as it goes, until half a minute is up (fed-up.js) */
@@ -199,7 +200,7 @@ function updateCars(dt, P, py) {
     const stop = trafficBodyBlocked(c, c.x, c.z, c.a, c.y, prior.nw || d < 70, prior.nw ? c : prior);
     if (stop) {
       if (prior.nw) { c.r = null; c.f = 0; c.x = 1e6; c.pitch = 0; drawTrafficCar(c); return; }
-      Object.assign(c, prior); if (c.bend) { c.bend.g = bent; if (stop.wall) Corner.leave(c); } c.v = 0; Traffic.blocked(c, stop, dt); drawTrafficCar(c); return;
+      Object.assign(c, prior); if (c.bend) { c.bend.g = bent; if (stop.wall) Corner.leave(c); } if (stop.car && c.v > 1.5 && Force.cars().includes(stop.car)) Force.smash(c, stop.car, c.v, d); c.v = 0; Traffic.blocked(c, stop, dt); drawTrafficCar(c); return;
     } c.blocked = 0; Traffic.strike(c);
     if (!c.out) c.f = Math.min(1, c.f + dt * 1.1); c.pitch = Math.atan2(ya - yb, 2.7); drawTrafficCar(c);
     } finally { /* one car's trouble never stops the rest */ }
@@ -219,7 +220,7 @@ function initPeds() {
 }
 const YO = ['Yo!', 'Ay, watch it!', 'I’m WALKIN’ here!', 'Yo, my hoagie!', 'What’s ya problem?', 'Real nice.', 'Go Birds!', 'You good?', 'Jawn almost hit me!'];
 /* the number wanted right here, right now */
-function crowdAt(P) { const h = hoodAt(P.x, P.z).k, t = W.day, tm = t > .3 && t < .78 ? 1 : t >= .78 && t < .9 ? .65 : t >= .9 || t < .22 ? .18 : .5; let n = CROWD[h] === undefined ? 5 : CROWD[h]; const lawn = isPark(P.x, P.z) && !/^(cc|campus|old)$/.test(h); /* a square in Center City is as busy as its streets */ if (lawn) n = Math.min(n, 4); const q = roadAt(P.x, P.z, 40); if (q && q.r.shop && n > 2) n *= 1.25; if ((!q || q.r.c === 0) && h !== 'cc') n = Math.min(n, 1); if (ENTS.some(e => Math.abs(e.x - P.x) < 70 && Math.abs(e.z - P.z) < 70)) n += n < 3 ? 1.5 : 3; if (PLACES.some(p => p.h && p.dist < 70)) n += 5;
+function crowdAt(P) { const h = hoodAt(P.x, P.z).k, tm = Hours.walk(W.day, h); let n = CROWD[h] === undefined ? 5 : CROWD[h]; const lawn = isPark(P.x, P.z) && !/^(cc|campus|old)$/.test(h); /* a square in Center City is as busy as its streets */ if (lawn) n = Math.min(n, 4); const q = roadAt(P.x, P.z, 40); if (q && q.r.shop && n > 2) n *= 1.25; if ((!q || q.r.c === 0) && h !== 'cc') n = Math.min(n, 1); if (ENTS.some(e => Math.abs(e.x - P.x) < 70 && Math.abs(e.z - P.z) < 70)) n += n < 3 ? 1.5 : 3; if (PLACES.some(p => p.h && p.dist < 70)) n += 5;
   if(q?.r.shop)n+=3;
   if(nearbyStops(P.x,P.z,45,'curb').some(st=>!st.closed))n+=4;
   if(q?.r.c && !lawn)n+=2;
