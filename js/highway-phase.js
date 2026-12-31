@@ -216,12 +216,15 @@ const HighwayPhase=(()=>{
  }
  // Traffic can move between two ribbons that run the same way side by side,
  // so nothing stands between them. Opposing roads keep their barrier.
+ // The next or last piece of the same road is not beside this one, though in a
+ // bend its edge comes just as near: barriers had gaps there.
  function beside(seg,pt,offset,nearby){
   const [P,Q]=[pt(0,0,0),pt(1,0,0)],ux=Q[0]-P[0],uz=Q[2]-P[2];
+  const same=(p,q)=>p[0]===q[0]&&p[2]===q[2]&&p[1]===q[1];
   for(const f of [.05,.5,.95]){
    const [x,y,z]=pt(f,offset,0);
    for(const other of nearby){
-    if(other===seg)continue;
+    if(other===seg||same(other[0],seg[1])||same(other[1],seg[0]))continue;
     const [a,b,w]=body(other),reach=w*.5+.7;
     if(Math.abs(a[0]-x)>reach+6.1||Math.abs(a[2]-z)>reach+6.1)continue;
     const dx=b[0]-a[0],dz=b[2]-a[2],L2=dx*dx+dz*dz||1,k=((x-a[0])*dx+(z-a[2])*dz)/L2;
@@ -437,7 +440,8 @@ const HighwayPhase=(()=>{
    // A concrete divider on the left of every highway, on the ground too. A
    // road with junctions gets one only where the other direction is right there.
    // Past the city line raw/rebuild/suburb/highways.py says where one stands.
-   const median=seg.past?seg.median:(mode==='motorway'||mode==='trunk'&&clearance>1&&opposed(seg,pt,-edge,nearby))&&!beside(seg,pt,-edge,nearby);
+   // None on a piece without lane lines: a toll plaza.
+   const median=seg.past?seg.median:seg[9]!==0&&(mode==='motorway'||mode==='trunk'&&clearance>1&&opposed(seg,pt,-edge,nearby))&&!beside(seg,pt,-edge,nearby);
    if(median)for(const [f,F] of clearOf(seg,pt,-edge+.23,nearby)){
     const l=-edge-.04,r=-edge+.5,m=(l+r)/2,h=.075,H=.9;
     const side=(o,O,u,U)=>g.quad(pt(f,o,u),pt(f,O,U),pt(F,O,U),pt(F,o,u),'#b9b6aa');
@@ -480,13 +484,14 @@ const HighwayPhase=(()=>{
   }
   // Portals where a highway goes under a covered stretch: a concrete head
   // from the opening back to the land above, and the dark behind it.
-  for(const [x,y,z,ux,uz,w,rise] of D.transit?.mouth||[]){
-   const ry=Math.atan2(-uz,ux),top=Math.max(rise+.15,6),clear=Math.min(top-.8,5.4),half=w/2+.6;
+  // A ramp's own small tunnel gives its length (deep) and height (raw/rebuild/rampends_south.py).
+  for(const [x,y,z,ux,uz,w,rise,deep=16,room] of D.transit?.mouth||[]){
+   const ry=Math.atan2(-uz,ux),top=room?rise:Math.max(rise+.15,6),clear=room||Math.min(top-.8,5.4),half=w/2+.6,side=Math.min(10,deep);
    const at=(d,o)=>[x+ux*d-uz*o,z+uz*d+ux*o];
-   for(const o of [-half-.5,half+.5]){const p=at(5,o);g.bx(p[0],y-.5,p[1],10,top+.5,1,'#a5a299',{ry})}
-   const h=at(8,0);g.bx(h[0],y+clear,h[1],16,top-clear,half*2,'#aaa99f',{ry});
+   for(const o of [-half-.5,half+.5]){const p=at(side/2,o);g.bx(p[0],y-.5,p[1],side,top+.5,1,'#a5a299',{ry})}
+   const h=at(deep/2,0);g.bx(h[0],y+clear,h[1],deep,top-clear,half*2,'#aaa99f',{ry});
    // The road inside is bored() below. Walls of the head, for whoever walks.
-   for(const o of [-half-.5,half+.5]){const p=at(5,o),c=addCol(p[0],p[1],5,.5,ry,'parapet');c.y0=y-1;c.y1=y+top;t.colO.push(c)}
+   for(const o of [-half-.5,half+.5]){const p=at(side/2,o),c=addCol(p[0],p[1],side/2,.5,ry,'parapet');c.y0=y-1;c.y1=y+top;t.colO.push(c)}
   }
   for(const r of slabs)approachSlab(t,g,r);
   if(D.bore)bored(t,g,D.bore);
@@ -542,35 +547,60 @@ const HighwayPhase=(()=>{
  // The inside of a covered highway: road, walls, ceiling and lamps.
  const CLEAR=5.4;
  function bored(t,g,pieces){
-  for(const [a,b,w,s,mode] of pieces){
+  for(const [a,b,w,s,mode,room=CLEAR] of pieces){
    const H=w/2+.6,len=Math.hypot(b[0]-a[0],b[2]-a[2]);
    const pt=(f,o,h)=>[lerp(a[0]+a[3]*o,b[0]+b[3]*o,f),lerp(a[1],b[1],f)+h,lerp(a[2]+a[4]*o,b[2]+b[4]*o,f)];
    const strip=(u,v,h,col,l=0,r=1)=>g.quad(pt(l,u,h),pt(l,v,h),pt(r,v,h),pt(r,u,h),col);
    const deck=[pt(0,-H,.075),pt(0,H,.075),pt(1,H,.075),pt(1,-H,.075)];
    g.quad(...deck,asphalt);register(t,deck);
    markings(w,s,len,mode,(o,width,color,l,r)=>strip(o-width/2,o+width/2,.099,color,l,r));
-   strip(H,-H,CLEAR,'#8f8c84');
+   strip(H,-H,room,'#8f8c84');
    // Seen from above only where the land over the tunnel is thin.
-   strip(-H-.6,H+.6,CLEAR+.5,'#a5a299');
+   strip(-H-.6,H+.6,room+.5,'#a5a299');
    for(const q of [-1,1]){
-    const o=q*H,e=[pt(0,o,-.2),pt(0,o,CLEAR),pt(1,o,CLEAR),pt(1,o,-.2)];
+    const o=q*H,e=[pt(0,o,-.2),pt(0,o,room),pt(1,o,room),pt(1,o,-.2)];
     g.quad(...(q>0?e:e.slice().reverse()),'#c3bfb3');
     const k=[pt(0,o-q*.03,.1),pt(0,o-q*.03,1.1),pt(1,o-q*.03,1.1),pt(1,o-q*.03,.1)];
     g.quad(...(q>0?k:k.slice().reverse()),'#8b8880');
-    if(Math.floor(s/12)!==Math.floor((s+len)/12)){const x=q*w*.27;g.quad(pt(.2,x+.3,CLEAR-.03),pt(.2,x-.3,CLEAR-.03),pt(.8,x-.3,CLEAR-.03),pt(.8,x+.3,CLEAR-.03),'#fff1cf',1.8)}
+    if(Math.floor(s/12)!==Math.floor((s+len)/12)){const x=q*w*.27;g.quad(pt(.2,x+.3,room-.03),pt(.2,x-.3,room-.03),pt(.8,x-.3,room-.03),pt(.8,x+.3,room-.03),'#fff1cf',1.8)}
     const p=pt(0,o+q*.15,0),r=pt(1,o+q*.15,0),c=addCol((p[0]+r[0])/2,(p[2]+r[2])/2,len/2,.15,Math.atan2(p[2]-r[2],r[0]-p[0]),'parapet');
-    c.y0=Math.min(a[1],b[1])-1;c.y1=Math.max(a[1],b[1])+CLEAR;t.colO.push(c)
+    c.y0=Math.min(a[1],b[1])-1;c.y1=Math.max(a[1],b[1])+room;t.colO.push(c)
    }
   }
  }
  // The land has one height per point, so its face stands across each mouth.
  function open(t){
   const holes=[];
-  for(let i=t.i-1;i<=t.i+1;i++)for(let j=t.j-1;j<=t.j+1;j++)for(const [a,b,w] of Survey.data.tiles[tkey(i,j)]?.bore||[]){
+  for(let i=t.i-1;i<=t.i+1;i++)for(let j=t.j-1;j<=t.j+1;j++)for(const [a,b,w,,,room=CLEAR] of Survey.data.tiles[tkey(i,j)]?.bore||[]){
    const H=w/2+.65,e=.02,p=(q,o,u)=>[q[0]+q[3]*o+(b[0]-a[0])*u,q[2]+q[4]*o+(b[2]-a[2])*u];
-   holes.push(Object.assign(Rails.quadHole([p(a,-H,-e),p(b,-H,e),p(b,H,e),p(a,H,-e)],Math.min(a[1],b[1])+.1,Math.max(a[1],b[1])+CLEAR),{all:true}))
+   holes.push(Object.assign(Rails.quadHole([p(a,-H,-e),p(b,-H,e),p(b,H,e),p(a,H,-e)],Math.min(a[1],b[1])+.1,Math.max(a[1],b[1])+room),{all:true}))
   }
   t.group.traverse(m=>{if(m.isMesh&&/^(Street|Street surface|Curbs)/.test(m.name)){m.updateWorldMatrix(true,false);Metro.punch(m,holes)}})
+ }
+ // Buildings of the City's file that a highway runs through: a toll plaza is a
+ // roof over the lanes. Walt Whitman Bridge, 14 lanes (OpenStreetMap 1044593728).
+ // Booths, columns and lane spacing are a guess.
+ const PLAZAS=new Set([191]);
+ function plaza(t,fid,ring,h){
+  if(!PLAZAS.has(fid))return false;
+  let e=[0,0,0];ring.forEach(([a,b],i)=>{const [c,d]=ring[(i+1)%ring.length],l=Math.hypot(c-a,d-b);if(l>e[2])e=[Math.atan2(d-b,c-a),i,l]});
+  const [q,,L]=e,ux=Math.cos(q),uz=Math.sin(q),along=ring.map(p=>p[0]*ux+p[1]*uz),across=ring.map(p=>p[1]*ux-p[0]*uz);
+  const s0=Math.min(...along),o0=Math.min(...across),W=Math.max(...across)-o0,ry=Math.atan2(-uz,ux),g=new GB();
+  const at=(s,o)=>[(s0+s)*ux-(o0+o)*uz,(s0+s)*uz+(o0+o)*ux],n=Math.round(L/5.2),mid=at(L/2,W/2);
+  const roof=Rebuild.surface(...mid)+h;
+  g.box(mid[0],roof-.45,mid[1],L,.9,W,'#d9d6cb',{ry});g.box(mid[0],roof-.98,mid[1],L-1.2,.16,W-1.2,'#8f8c84',{ry});
+  for(let i=0;i<=n;i++){
+   const s=clamp(i*L/n,.8,L-.8),[x,z]=at(s,W/2),y=Rebuild.surface(x,z)+.05;
+   g.bx(x,y-.3,z,1.5,.5,W+6,'#b9b6aa',{ry});
+   for(const o of [1.2,W-1.2]){const p=at(s,o);g.bx(p[0],y,p[1],.45,roof-1-y,.45,'#a5a299',{ry})}
+   if(i%n){
+    g.bx(x,y+.2,z,1.25,1.05,3,'#3f6f86',{ry});g.bx(x,y+1.25,z,1.2,1,2.9,'#2a3a44',{ry});g.bx(x,y+2.25,z,1.35,.25,3.2,'#d9d6cb',{ry});
+    // One lamp over every lane.
+    const p=at(s+L/n/2,W/2);if(i<n)g.box(p[0],roof-1.1,p[1],.5,.08,3,'#fff1cf',{ry,glow:1.4})
+   }
+   const c=addCol(x,z,.75,W/2,ry,'parapet');c.y0=y-1;c.y1=roof;t.colO.push(c)
+  }
+  const m=g.mesh();m.name='Toll plaza';t.group.add(m);return true
  }
  // Is a highway ribbon within r of this point of tile t?
  function near(t,x,z,r){
@@ -581,5 +611,5 @@ const HighwayPhase=(()=>{
   }
   return false
  }
- return {build,level,drop,floor,planned,paint,near,tooClose,register}
+ return {build,level,drop,floor,planned,paint,near,tooClose,register,plaza}
 })();

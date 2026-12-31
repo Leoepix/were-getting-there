@@ -113,6 +113,7 @@ const Survey=(()=>{
    if(West.omit(cx,cz))continue;
    // Pier decks and tanks the city files as buildings: js/industry.js draws them.
    if(typeof Industry!=='undefined'&&Industry.omit(fid)){t.surveyCount++;continue}
+   if(HighwayPhase.plaza(t,fid,rings[0],h)){t.surveyCount++;continue}
    const garage=typeof ParkingDecks!=='undefined'&&ParkingDecks.begin(t,fid,rings,top);
    for(const ring of rings)for(let i=0;i<ring.length;i++){
     const [a,b]=ring[i],[c,d]=ring[(i+1)%ring.length],w=Math.hypot(c-a,d-b);
