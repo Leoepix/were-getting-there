@@ -6,6 +6,7 @@ The scratch folder holds:
   wild.json       the part of the Wissahickon that js/wild.js plants
   landuse.json    industrial (3) and transport (5) land, from raw/trees/landuse.py
   inventory.json  optional: the City's own list, [x, z, name, trunk inches], from raw/trees/inventory.py
+  crowns/U_V.npz  optional, for West Philadelphia and Center City: one tree a real crown (crowns.py), used instead of tops/
 Run it again when streets or buildings move. The game drops a tree that still ends up on a road or a track.
 
 A tree beside a street is put at the kerb, where the City plants them: the survey sees the top of the crown, which
@@ -42,7 +43,7 @@ def flat(gs):
 def world():
     G = {}
     G['park'] = [poly(p['outline']) for p in json.load(gzip.open(os.path.join(ROOT, 'raw/parks/parks.json.gz'))) if p['outline']]
-    w = json.load(open(os.path.join(W, 'wild.json'))); G['park'] += [sh.make_valid(sh.Polygon(r)) for r in w]
+    p = os.path.join(W, 'wild.json'); w = json.load(open(p)) if os.path.exists(p) else []; G['park'] += [sh.make_valid(sh.Polygon(r)) for r in w]
     G['park'] = flat(G['park'])
     # Industry, the airport and the port terminals: another account builds there.
     G['works'] = flat(poly(r) for c, r in json.load(open(os.path.join(W, 'landuse.json'))) if c == 3 or r[0][0][1] > 6300)
@@ -63,10 +64,12 @@ def gap(tree, x, z):
     if tree is None or not len(x): return out
     (a, _), d = tree.query_nearest(sh.points(x, z), max_distance=40, return_distance=True, all_matches=False); out[a] = d; return out
 def page(name):
-    f = os.path.join(W, 'tops', name + '.npy')
-    if not os.path.exists(f): return None
-    U, V = map(int, name.split('_')); P = np.load(f).astype(float); n0 = len(P); P[:, 0] += U * 1024; P[:, 1] += V * 1024; P = np.column_stack([P, np.full(n0, -1.)])
-    if G['list'] is not None: P = join(P, U, V)
+    f = os.path.join(W, 'tops', name + '.npy'); U, V = map(int, name.split('_')); fine = os.path.exists(os.path.join(W, 'crowns', name + '.npz'))
+    if fine: P, n0 = crowns(name, U, V)
+    else:
+        if not os.path.exists(f): return None
+        P = np.load(f).astype(float); n0 = len(P); P[:, 0] += U * 1024; P[:, 1] += V * 1024; P = np.column_stack([P, np.full(n0, -1.)])
+        if G['list'] is not None: P = join(P, U, V)
     box = (U * 1024 - 60, V * 1024 - 60, U * 1024 + 1084, V * 1024 + 1084); pave, build, over, walk = [], [], [], []
     hit = lambda pts: any(box[0] < p[0] < box[2] and box[1] < p[1] < box[3] for p in pts)
     for a in (-1, 0, 1):
@@ -96,11 +99,11 @@ def page(name):
         S[why] += int((~ok).sum()); P = P[ok]; x, z, h, r, wood, hint = P.T
     keep(clear(sh.STRtree(G['city']), x, z), 'past the city line'); keep(~clear(sh.STRtree(G['park']), x, z), 'park'); roof = gap(BUILD, x, z)
     # Edges of buildings, light poles and wires can pass for a treetop.
-    keep(~((hint < 0) & (roof < .1) | (hint < 0) & ((wood == 0) & (roof < 5) & (h > 25) | (r < 2) & (h > 15)) | (h < 3.5)), 'not a tree')
+    keep(~((hint < 0) & (roof < .1) | (hint < 0) & ((wood == 0) & (roof < 5) & (h > 25) | (r < 2) & (h > 15)) & (not fine) | (h < 3.5)), 'not a tree')
     if KERB is None: near = np.zeros(len(P), bool)
     else:
         d = gap(KERB, x, z); inside = clear(ROAD, x, z); near = inside | (d < 5)
-        ok = ~(near & (hint < 0) & (r < 1.75) & (h > 6.5)) & ~(inside & (d > np.minimum(4.5, r + .5))); near = near[ok]; d = d[ok]; inside = inside[ok]; keep(ok, 'pole, or over the road')
+        ok = ~(near & (hint < 0) & (r < 1.75) & (h > 6.5) & (not fine)) & ~(inside & (d > np.minimum(7 if fine else 4.5, r + .5))); near = near[ok]; d = d[ok]; inside = inside[ok]; keep(ok, 'pole, or over the road')
         # out to the kerb
         move = np.nonzero(inside | (d < GAP))[0]
         if len(move):
@@ -113,24 +116,47 @@ def page(name):
     # the bigger crown wins where two trunks would touch
     o = np.argsort(-r); ok = np.ones(len(P), bool); pts = sh.points(x, z)
     if len(P):
-        A, B = sh.STRtree(pts).query(pts, predicate='dwithin', distance=SPACE); rank = np.empty(len(P), int); rank[o] = np.arange(len(P)); N = C.defaultdict(list)
+        A, B = sh.STRtree(pts).query(pts, predicate='dwithin', distance=3.8 if fine else SPACE); rank = np.empty(len(P), int); rank[o] = np.arange(len(P)); N = C.defaultdict(list)
         for i, j in zip(A, B):
             if i != j: N[i].append(j)
         for i in o:
             if ok[i]:
                 for j in N[i]:
-                    if rank[j] > rank[i] and (near[i] or near[j]): ok[j] = False
+                    if rank[j] > rank[i] and (near[i] or near[j] or fine and wood[i] < .7): ok[j] = False
     near = near[ok]; keep(ok, 'too close'); r = np.minimum(r, np.maximum(1.3, gap(BUILD, x, z) + 1.5))
     rnd = np.random.default_rng((U + 99) * 1000 + V + 99); mix = G['plan'].get(name, {}).get('mix') or {'maple': .5, 'oak': .3, 'plane': .2}
     draw = lambda m, n: rnd.choice([KINDS.index(k) for k in m], n, p=np.array(list(m.values())) / sum(m.values()))
-    kind = np.where(near, draw(mix, len(P)), draw({**mix, 'cherry': mix.get('cherry', 0) * .4}, len(P))); w = (wood > 0) & ~near; kind[w] = draw(dict(WOOD), w.sum())
+    kind = np.where(near, draw(mix, len(P)), draw({**mix, 'cherry': mix.get('cherry', 0) * .4}, len(P))); w = (wood > .7 if fine else wood > 0) & ~near; kind[w] = draw(dict(WOOD), w.sum())
     if G['list'] is not None:
         # an unlisted tree beside a street is mostly one of the kinds that street has
-        k = G['tree'].query(P[:, :2], k=4, distance_upper_bound=70)[1]; k = k[np.arange(len(P)), rnd.integers(0, 4, len(P))]; m = near & (k < len(G['list'])) & (rnd.random(len(P)) < .75); kind[m] = G['list'][k[m], 2]
+        k = G['tree'].query(P[:, :2], k=4, distance_upper_bound=70)[1]; k = k[np.arange(len(P)), rnd.integers(0, 4, len(P))]; m = (near | (fine & ~w)) & (k < len(G['list'])) & (rnd.random(len(P)) < np.where(near, .75, .5)); kind[m] = G['list'][k[m], 2]
         m = hint >= 0; kind[m] = hint[m]; S['kind from the list'] += int(m.sum())
     # a cherry is never a big tree, nor a plane a small one
-    big = h > 11; kind[(kind == 0) & big & (hint < 0)] = 7; S['street'] = int(near.sum()); S['other'] = int((~near).sum())
+    big = h > 11; kind[(kind == 0) & big & (hint < 0)] = 7
+    if fine: kinds(kind, h, r, hint, near, rnd)
+    S['street'] = int(near.sum()); S['other'] = int((~near).sum())
     return name, np.column_stack([x, z, h, r, kind, near]), S
+def crowns(name, U, V):
+    """The page's real crowns, each with its listed trunk and kind where the City has one, without unlisted shrubs."""
+    a = np.load(os.path.join(W, 'crowns', name + '.npz')); T = a['t'].astype(float); T[:, 0] += U * 1024; T[:, 1] += V * 1024; n0 = len(T)
+    L = G['list']; li = a['li']
+    hint = np.full(n0, -1.); trunk = T[:, :2].copy(); taken = np.zeros(len(li), bool); r = T[:, 3]
+    if len(li) and n0:
+        Q = L[li]; d, k = cKDTree(T[:, :2]).query(Q[:, :2], k=min(6, n0), distance_upper_bound=9); d, k = d.reshape(len(li), -1), k.reshape(len(li), -1); c, e = np.nonzero(np.isfinite(d)); j = k[c, e]; g = d[c, e]
+        ok = g < np.maximum(r[j] * .9, 2) + .8; c, j, g = c[ok], j[ok], g[ok]
+        for i, t in sorted(zip(c, j), key=dict(zip(zip(c, j), g / (r[j] + 1.5))).get):
+            if not taken[i] and hint[t] < 0: taken[i] = True; hint[t] = Q[i, 2]; trunk[t] = Q[i, :2]
+    keep = (hint >= 0) | (T[:, 2] >= 5.5) & (r >= 1.45)
+    P = np.column_stack([trunk, T[:, 2], r, T[:, 11], hint])[keep]
+    # Listed, but no crown of its own: one grown into its neighbour. Where the survey saw no leaves there is no tree.
+    m = np.nonzero(~taken)[0]; q = L[li[m]]; t = q[:, 3]; up = a['lh'][m]
+    ok = (t > 0) & (up > 4) & (a['ln'][m] > 15); q, t, up = q[ok], t[ok], up[ok]; h = 3.6 + .42 * t.clip(0, 24); h = np.minimum(h, up)
+    P = np.vstack([P, np.column_stack([q[:, :2], h, (.9 + .15 * t).clip(0, 4), 0 * t, q[:, 2]])]); return P, n0
+def kinds(kind, h, r, hint, near, rnd):
+    """For trees without a listed kind: what the height rules out."""
+    K = {n: i for i, n in enumerate(KINDS)}; free = hint < 0; n = len(h)
+    small = free & (h < 6.5) & ~near & (kind != K['spruce']); kind[small] = rnd.choice([K['cherry'], K['pear'], K['maple'], K['zelkova']], n, p=[.32, .38, .2, .1])[small]
+    tall = free & (h > 19) & np.isin(kind, [K[k] for k in ('cherry', 'pear', 'honeylocust', 'zelkova', 'ginkgo', 'spruce')]); kind[tall] = rnd.choice([K['oak'], K['plane'], K['tulip'], K['maple']], n, p=[.4, .3, .1, .2])[tall]
 def join(P, U, V):
     """The City's listed trees: each lends its kind to the treetop it belongs to; small ones the survey missed are added."""
     L = G['list']; m = (L[:, 0] >= U * 1024) & (L[:, 0] < U * 1024 + 1024) & (L[:, 1] >= V * 1024) & (L[:, 1] < V * 1024 + 1024); L = L[m]
@@ -142,13 +168,13 @@ def join(P, U, V):
     return np.vstack([P, np.column_stack([new[:, :2], 3.6 + .42 * t, 1 + .13 * t, 0 * t, new[:, 2]])])
 
 if __name__ == '__main__':
-    names = sorted(f[:-4] for f in os.listdir(os.path.join(W, 'tops'))); only = sys.argv[2:]
+    names = sorted({f[:-4] for d in ('tops', 'crowns') if os.path.isdir(os.path.join(W, d)) for f in os.listdir(os.path.join(W, d))}); only = sys.argv[2:]
     with Pool(4) as p: R = [q for q in p.imap_unordered(page, only or names) if q]
     S = sum((q[2] for q in R), C.Counter()); print(dict(S)); A = np.concatenate([q[1] for q in R]); print(C.Counter(KINDS[int(k)] for k in A[:, 4]).most_common())
     out = os.path.join(ROOT, 'map/trees/street'); os.makedirs(out, exist_ok=True); x, z, h, r, k, near = A.T; i = np.floor(x / 128).astype(int); j = np.floor(z / 128).astype(int); size = 0; done = []
     for u, v in sorted(set(zip((i >> 3).tolist(), (j >> 3).tolist()))):
         m = (i >> 3 == u) & (j >> 3 == v)
-        if only and m.sum() < 5: continue
+        if f'{u}_{v}' not in names and os.path.exists(os.path.join(out, f'{u}_{v}.bin')): continue   # a trunk moved over the edge of a page that was not packed
         cell = (j[m] & 7) * 8 + (i[m] & 7); o = np.argsort(cell, kind='stable'); q = lambda a, s: np.clip(np.round(a * s), 0, 255).astype(np.uint8)[o]
         body = np.column_stack([q(x[m] - i[m] * 128, 2), q(z[m] - j[m] * 128, 2), q(h[m], 4), q(r[m], 10), q(k[m], 1)])
         c = zlib.compressobj(9, zlib.DEFLATED, -15); b = c.compress(np.bincount(cell, minlength=64).astype('<u4').tobytes() + body.tobytes()) + c.flush()

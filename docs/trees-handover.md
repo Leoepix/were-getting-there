@@ -35,15 +35,26 @@ Files and camera links: [wissahickon-landmarks.md](wissahickon-landmarks.md).
 <!-- street trees -->
 ## Street, yard and lot trees
 
-**Done and pushed (December 30, 2026).** 780,385 trees outside the parks: 281,122 within 5 m of a curb, 499,263 in yards, lots and cemeteries. `?nocitytrees` turns them off. Start at `?start=hazel` to see a street.
+**Done and pushed (December 30, 2026).** 780,385 trees outside the parks at first; about 729,000 since West Philadelphia and Center City were redone (next heading). `?nocitytrees` turns them off. Start at `?start=hazel` to see a street.
 
 | File | What it does |
 | --- | --- |
 | `js/city-trees.js` | Loads the pages near the player, drops trees that ended up on a road, track, raised road or station stair, narrows crowns beside trains |
 | `js/suburb-trees.js` | Draws them, together with the suburbs' own trees |
 | `map/trees/street` | The packed trees. `map/trees/park` is the same format, for the other parks |
+| `raw/trees/crowns.py` | Finds one tree a crown in West Philadelphia and Center City (60 pages) |
 | `raw/trees/street.py` | Places and packs them |
 | `raw/rig/city-trees.cjs` | Looks under and over every trunk at nine places, or at `x,z` places you name |
+
+### West Philadelphia and Center City, redone (December 31, 2026)
+
+They looked overgrown, Drexel most of all. The first finder read a thin sample of the survey: it split big crowns into several trees, and took roof edges, awnings and poles for trees (some 40 m tall against towers). `crowns.py` reads four times the points and keeps one tree for each crown. 132,006 trees became 80,635 on those 60 pages; Drexel's core 883 became 559, Penn's 1,695 became 1,153, 8th to Broad and around 3,056 became 1,828.
+
+- Trunks stand where the City's list has them, else at the crown's middle. Listed trees keep their kind; others get one that fits the street and the height.
+- Unlisted trees under 5.5 m or with a crown under 2.9 m wide are left out as shrubs, and trees keep 3.8 m apart outside woods. To thin or thicken, change these two numbers in `street.py`.
+- The owner asked not to chase exactness. Trees cut down since 2022 may still stand, for example on the building site at 33rd and Chestnut.
+- Trees inside City parks (`map/trees/park`) were not touched.
+- Ready-made inputs (`crowns/`, `inventory.json`, `landuse.json`) are in the project's shared files, `trees/`. With only those in SCRATCH the packer redoes these 60 pages and leaves the rest alone. `tops/` and `wild.json` for the rest of the city are not there any more.
 
 **Run the packer again** after streets or buildings change. The game already hides trees that land on a moved road; the packer puts them back at the new curb.
 
@@ -53,7 +64,7 @@ python3 raw/trees/inventory.py SCRATCH    # City tree list
 python3 raw/trees/street.py SCRATCH       # about a minute, needs numpy, scipy, shapely 2
 ```
 
-`SCRATCH` also needs `tops/` (trees found in the 2022 laser survey, by `lidar.py`) and `wild.json` (the outline js/wild.js plants). The project's thread for the Wissahickon made both. The project's shared files hold all four inputs in `trees/`.
+`SCRATCH` also needs `tops/` (trees found in the 2022 laser survey, by `lidar.py`) and `wild.json` (the outline js/wild.js plants). The project's thread for the Wissahickon made both.
 
 **Left**
 
