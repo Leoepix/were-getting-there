@@ -43,11 +43,14 @@ Coordinates are x (east), z (south) in meters. Camera links go after `http://127
 | Fast mode: 0 overlaps, in all four modes | `raw/rebuild/carspace.cjs`, `fast.cjs` |
 | Interchange ramps and side streets: City Ave at I-76, Roosevelt (846, -7568), Woodhaven Road over the creek (16958, -13858) and others | `raw/rebuild/rampends.py`, `.json` |
 | Tunnels under Broad St (-1000, 5800), Passyunk Ave over the 26th St road (-2300, 3395), Penn's Landing, University Ave, Penrose Ave, the toll plaza | `raw/rebuild/rampends_south.py`, `.json` |
+| Teeth of highway ground across the street beside it, 213 spots: MLK Drive, along I-95 | `raw/rebuild/streetside.py` |
 | Lane counts and tapers from the map, joined forks | `raw/rebuild/lanes.py`, `js/highway-phase.js` |
 
-**Fix scripts run in this order**, each after the one before: `under.py`, `bridges.py`, `patch.py` (never a whole new run, see below), `unpit.py`, `resurvey.py` and `camden.py`, `rampends.py`, `rampends_south.py`, `bridgefix.py`, `lanes.py`. When `suburb/highways.py` has run, run `rampends.py` and all after it again. `railspan.py` and `stationfix.py` come after `railpack.py`. Each can run twice without harm.
+**Fix scripts run in this order**, each after the one before: `under.py`, `bridges.py`, `patch.py` (never a whole new run, see below), `unpit.py`, `resurvey.py` and `camden.py`, `rampends.py`, `rampends_south.py`, `streetside.py`, `bridgefix.py`, `lanes.py`. When `suburb/highways.py` has run, run `rampends.py` and all after it again. `railspan.py` and `stationfix.py` come after `railpack.py`. Each can run twice without harm.
 
 **Drive test:** `node raw/rig/drive.cjs OUT.json PORT highways PART PARTS` drives over every joint of every highway in up to three lines, `streets` does the same for city streets, `AT="x,z,r"` one area. It lists where a car is stopped (`stuck`), jumps more than 0.25 m (`step`) or leaves the road's height (`off`). December 31: 212,000 drives on the highways, 7 places left, none of which stops a car (Franklin Bridge plaza (1367, -314) and (1350, -312), steps of 0.4 m; (-5463, -5363); (-5208, 765)). At (-1335, -828) the test starts beside the deck: false alarm.
+
+**Height line:** `node raw/rig/heights.cjs OUT.json PORT PART PARTS` reads the surface every 2 m down the middle of every city street and lists changes over 1 m within 4 m. The whole city takes 15 minutes in 4 parts. Many of its places are false (the line jumps to a bridge above): run `drive.cjs ... streets` with `AT` on them, only what also stops or throws the walker is real. December 31: 203 places, 118 real, being worked through.
 
 **How to change `map/under`.** Never commit a whole new run. Copy the repository, run `under.py` and `bridges.py` there, then take over single places with `python3 raw/rebuild/patch.py COPY x,z,r ...` and look at each one.
 

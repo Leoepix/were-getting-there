@@ -13,6 +13,7 @@ from collections import defaultdict
 import numpy as np
 from patch import root,unpack,pack,pairs
 HALF=[7,7,6,4.5,3.4,3]  # half a roadway by class, see WIDE in js/cuts.js
+NOT=('TRL','EXPY','RAMP','PED','WALK','STEP')
 SKIP=[(-1700,-650,-1370,150),(1290,-400,1470,-240)] # drawn by js/station-roads.js, js/east.js
 WIDE=13 # how far past our highway's edge the survey still has its height
 ROAD=('motorway','motorway_link','trunk','trunk_link')
@@ -50,11 +51,20 @@ def main():
    f=min(1,max(0,((x-ax)*dx+(z-az)*dz)/L));d=math.hypot(ax+dx*f-x,az+dz*f-z)-r[2]/2
    if d<pad and(best is None or d<best[0]):best=(d,r,ay+(by-ay)*f,name)
   return best
+ meets=defaultdict(list)
+ for k,t in land.items():
+  for c,p,_,kind in t['s']:
+   if c>9 or kind in NOT:continue
+   for a,b in zip(p,p[1:]):
+    n=max(1,math.ceil(math.dist(a,b)/3))
+    for m in range(n+1):
+     x,z=a[0]+(b[0]-a[0])*m/n,a[1]+(b[1]-a[1])*m/n
+     if cell.get((int(x)>>5,int(z)>>5)) and(deck(x,z,1,True) or deck(x,z,.5,False)):meets[int(x//32),int(z//32)].append((x,z))
  new={};edge={};spots=defaultdict(int)
  for k,t in land.items():
   i,j=ij(k)
   for c,p,_,kind in t['s']:
-   if c>9 or kind in('TRL','EXPY','RAMP','PED','WALK','STEP'):continue
+   if c>9 or kind in NOT:continue
    half=HALF[min(c,5)]
    S=[]
    for a,b in zip(p,p[1:]):
@@ -77,8 +87,12 @@ def main():
     q.sort();H.append(float(np.median([y for _,y,_ in q[:3]])) if q else None)
    for m,(x,z) in enumerate(S):
     if any(a<x<c_ and b<z<d for a,b,c_,d in SKIP):continue
-    near=[(abs(n-m),H[n]) for n in range(max(0,m-7),min(len(S),m+8)) if H[n] is not None]
-    if not near or deck(x,z,0,True) or deck(x,z,.5,False):continue
+    q,w=S[max(0,m-1)],S[min(len(S)-1,m+1)];L=math.dist(q,w) or 1;ux,uz=(w[0]-q[0])/L,(w[1]-q[1])/L
+    # Where the street itself goes under or over the highway, under.py has done
+    # the ground; a street that climbs to it must keep its slope.
+    if any(abs((X-x)*uz-(Z-z)*ux)<5 and abs((X-x)*ux+(Z-z)*uz)<27 for u in(-1,0,1) for v in(-1,0,1) for X,Z in meets.get((int(x//32)+u,int(z//32)+v),())):continue
+    near=[(abs(n-m),H[n]) for n in range(max(0,m-3),min(len(S),m+4)) if H[n] is not None]
+    if not near or max(q for _,q in near)-min(q for _,q in near)>220:continue
     y=min(near)[1];gx,gz=round(x/4),round(z/4)
     for u in range(gx-4,gx+5):
      for v in range(gz-4,gz+5):
