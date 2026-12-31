@@ -4,6 +4,10 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- You can get sick. 29 diseases, from a cold, mumps and flu to Lyme, rabies, cholera and Legionnaires', each caught its own way: people who cough near you, crowded trains, food, river water, ticks, mosquitoes, dirty cuts, indoor mist and one very wrong raccoon. A disease is quiet at first, then slows you down and costs Health. Most pass with rest. Dangerous ones put you in the hospital if nobody treats them.
+- Floods leave bad water. After a tsunami or hurricane, cholera goes around in the marked circle for ten minutes. Don't eat or drink there without purifying tablets, and give rehydration salts to people who have it.
+- Six walk-in clinics (✚ on the map) test you, write prescriptions, give ten vaccines and put you on a drip. Every pharmacy has a shelf for colds, bugs and first aid. Antibiotics do nothing for a virus.
+- The Health app on your phone (Y) shows what you have, what helps and how each disease spreads. Pause, Settings has **Catching diseases**: off, rarely, now and then or often. Nothing is caught by chance before your second stamp or during a mission.
 - Pause now puts **Natural disasters** and **Skip tutorial** at the top of Settings during First stop. Choose an event and press **Start disaster** to launch it without skipping the lesson.
 - Six natural disasters can strike during solo street exploration. Start a tornado, volcano, tsunami, earthquake, hurricane or hailstorm from Pause or Sandbox. Change how often they happen, follow warnings on the minimap and earn $30 for surviving each kind for the first time.
 - The streets follow the clock. How many people and cars are out at each hour comes from real counts: 1,010 places on foot and 446 streets in Philadelphia. Busiest around five in the afternoon, a second peak at lunch downtown, and nearly empty at three in the morning.

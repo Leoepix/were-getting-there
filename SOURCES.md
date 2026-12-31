@@ -162,3 +162,13 @@ Looked up December 30, 2026, through web search summaries; the pages themselves 
 - People and cars on city streets: [DVRPC travel monitoring counts](https://www.dvrpc.org/traffic/), read through the public [counts API](https://cloud.dvrpc.org/api/traffic-counts/v1/docs) and the [count locations](https://arcgis.dvrpc.org/portal/rest/services/transportation/pedestriancounts/FeatureServer). Weekdays only: 1,010 pedestrian locations in Philadelphia (2010 to 2021; 356 of them in Center City, roughly river to river from South to Spring Garden) and 446 streets from a random sample of vehicle counts since 2022. js/hours.js holds the share of the day in each hour, busiest places weighing most. Weekends look different (later, and livelier after midnight) but the game has no weekdays.
 - Expressways: [2024 Pennsylvania Traffic Data, Table 350](https://gis.penndot.gov/BPR_PDF_FILES/Documents/Traffic/Traffic_Information/Annual_Report/2024/Table_350_Hourly_Percent_Total_Vehicles.pdf), pattern group 1, urban interstates, statewide.
 - Regenerate with `python3 raw/gen/hours.py <empty folder>`. The downloads are not in the repository.
+
+## Diseases
+
+Looked up December 31, 2026. Times, prices and odds are game rules, not medicine.
+- Cholera treatment and the 99% survival figure: [CDC, Treating Cholera](https://www.cdc.gov/cholera/treatment)
+- Mumps, how it spreads and five days of isolation: [CDC, mumps outbreak strategies](https://www.cdc.gov/mumps/health-departments/strategies.html)
+- Legionnaires' disease at the Bellevue-Stratford, July 1976: [WHYY](https://whyy.org/articles/legionnaires-disease-history/)
+- The parade of September 28, 1918: [Wikipedia](https://en.wikipedia.org/wiki/Philadelphia_Liberty_Loans_Parade)
+- The other short facts in the Health app come from general knowledge and were not checked against a source.
+- The Get Well Walk-In Clinics are made up.
