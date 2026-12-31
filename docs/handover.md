@@ -1,6 +1,6 @@
 # Handover: where the 1:1 build stands and what is left
 
-For an agent that has seen none of this. State of December 30, 2026, 5 PM Eastern, on `dox-branch-map-rebuild` at `9638c5f` plus documents. The owner paused all fixing here so these documents could be written. Read [the handoff README](../PHILLY-REBUILD-README.md) first for the goal and the owner's rules, then this file.
+For an agent that has seen none of this. State of December 30, 2026, 8 PM Eastern, on `dox-branch-map-rebuild`. Read [the handoff README](../PHILLY-REBUILD-README.md) first for the goal and the owner's rules, then this file.
 
 - Small test tools that are not in the repo: [handover-tools.md](handover-tools.md)
 - Highways and interchanges: [highways-todo.md](highways-todo.md), written separately
@@ -25,35 +25,40 @@ Coordinates are x (east), z (south) in meters. Camera links go after `http://127
 | 30th St and JFK Blvd corner over the rail yard | `CORNER`, `BACK`, `WALLS` in `js/cuts.js` |
 | N 5th St parking lot beside PATCO: level, with the cut's own wall as its edge. The bike lane is no longer painted across the plaza | `LOT` in `js/cuts.js`, `PLAZA` in `raw/rebuild/markings.py` |
 | B St bridge: even concrete banks under the deck | `BANKED` and `under` in `js/cuts.js` |
+| Cheltenham at Rowland, City Ave at I-76, the river under the Walt Whitman | `raw/rebuild/under.py`, `patch.py`, `suburb/river.py`, `Suburbs.meet` |
+| Heights that sagged up to 8 m: Girard at Belmont, I-676 at 5th St, I-95 ramp at Broad | `raw/rebuild/resurvey.py` |
+| Bridges the map lacked: Belmont and Girard over the Main Line, City Ave over the I-76 ramps | `MISSING` in `resurvey.py`, `missing.py` |
+| All seven train blockages, PATCO balconies, Wyndmoor, the tunnel mouths at North Philadelphia | `approachSlab` in `js/highway-phase.js`, `short` in `js/stations.js`, `brushed` in `js/block-types.js`, `WALLS` in `js/cuts.js` |
+| Land raised to a highway's edge, so ramps no longer stop a walker; no barriers across another road | `level`, `clearOf` in `js/highway-phase.js` |
+| 12 of the worst bridge ends | `map/under`, copied with `patch.py` |
+| Fast mode: 0 overlaps, in all four modes | `raw/rebuild/carspace.cjs`, `fast.cjs` |
+
+**How to change `map/under`.** Never commit a whole new run. Copy the repository, run `under.py` and `bridges.py` there, then take over single places with `python3 raw/rebuild/patch.py COPY x,z,r ...` and look at each one.
+
+## For the owner to decide
+
+- Ben Franklin Bridge from mid-river (x 2495) to New Jersey lies on the water, and I-76 across from Manayunk is 8 to 15 m too low. Both need the suburb side raised with the city's half. Suburban highways are on hold.
 
 ## Still to fix
 
-### 2. Seven places where scenery blocks a train
+### 1. The citywide train scan of December 30
 
-From the last recheck, which covered only spots reported before, not the whole city.
+All 1,544 blocks, about 86,000 places: 115 blocked. The four known ones are fixed since. The rest:
 
-| Line | Where | What is in the way |
-| --- | --- | --- |
-| PATCO | (1400, -325), track 12.1 m up | A road bridge, 0.4 m into the train |
-| PATCO | (1627, -275), track 23 m up | Balconies of the houses beside the line, 0.4 m |
-| MED-WTR | (-4421, 1002) | Road bridge |
-| MED-WTR | (-4464, 986) | Road bridge |
-| PAO-LAN and CYN | (-4168, -2303) | Road bridge |
-| TRE-CHE | (-2870, -13472), Wyndmoor | Station structure |
-
-PAO-LAN and CYN share one bridge, which is why seven blockages make six rows. Wayne Junction (307, -7806), the Cynwyd line at (-5459, -5369) and G1 at (-2678, -2524) were reported earlier and are clear now.
-
-For the balconies, buildings are trimmed by `raw/rebuild/railtrims.py`, and a wall beside a track is marked `TRACKSIDE` in `js/rails.js` (`fronts`) so it hangs no shop signs. Balconies at this spot are drawn outside the trimmed outline. For the bridges, compare the deck's underside with the track height before moving anything: the track heights come from the survey.
-
-**North Philadelphia, about (765, -4590):** loose walls and a piece of tunnel box stand free of any structure. The depth of the subway there is an estimate.
+- **87 are tree crowns** past the city line, mostly M1 and MED-WTR. `list` in `js/suburb-trees.js` keeps trunks 5 m off but does not limit the crown; `room` in `js/city-trees.js` does. For the trees agent.
+- **Embankment ends in front of a train:** M1 at (-16076, -16297), (-8389, -1287), (-16153, -9601); PAO-LAN (-4225, -20407); MED-WTR (-19204, 5125).
+- **City bridge walls,** probably cured by the new `approachSlab`: (440, -5191), (-5536, 685), (-3938, 1098), (-4070, 1091), (2717, -11417), (-2189, -9627), (-1214, -8278).
+- D1/D2 (-10535, 298): a house corner 1.3 m from the track. PAO-LAN (-9288, -5613): a platform end. T3 (-7645, 3124): street 0.2 m above the rail. TRE-CHE (-3781, -14281): the train stops 1 to 2 m into its bumper.
+- Airport line (-7200, 8510): the terminal's far model has no opening. For the airport agent.
 
 ### 3. Bridge ends that still look wrong
 
-224 of the 760 street bridge ends were not smoothed. Known bad ones:
+Known bad ones:
 
-- (4327, -10618)
+- (2281, -12136): 1 m step; a rebuild opens a hole there, so it was left out
+- (-4643, -11436): 0.6 m step
+- (-1236, -7798): coping of the railway cut stands across the junction
 - near (6774, -8843)
-- near (-3770, -6443)
 - a small wing wall at JFK Blvd over 21st St, `?cam=-940.23,22.99,-294.31,2.361,-0.473`
 
 Ground comes from `approach.py` (the `lift` heights in `map/under/`), the decks from `bridges.py`. Fix the rule, not one bridge.
