@@ -1,0 +1,17 @@
+/* The gun parts of the original HUD, on their own until the rest of it is back. */
+#guns{position:fixed;inset:0;z-index:4;pointer-events:none;text-shadow:0 1px 3px #000a}
+#guns:not(.out) #cross{display:none}
+#guns #loadout{position:absolute;right:208px;bottom:96px;border:1px solid #ffffff38;border-radius:10px;background:#101623e8;color:#fff;padding:8px 12px;font:800 22px/1 var(--d);font-variant-numeric:tabular-nums}
+#guns:not(.out) #loadout{display:none}
+#guns #loadout svg{color:var(--gold)}
+#guns #loadout kbd{font-size:13px}
+#guns #loadout.empty strong{color:#ff877d}
+#hitmark{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;opacity:0;color:#fff;filter:drop-shadow(0 0 1px #000)}
+#hitmark i{position:absolute;left:50%;top:50%;width:9px;height:2px;margin:-1px 0 0;background:currentColor;transform-origin:0 50%}
+#hitmark i:nth-child(1){transform:rotate(45deg) translateX(6px)}
+#hitmark i:nth-child(2){transform:rotate(135deg) translateX(6px)}
+#hitmark i:nth-child(3){transform:rotate(225deg) translateX(6px)}
+#hitmark i:nth-child(4){transform:rotate(315deg) translateX(6px)}
+#hitmark.head{color:#ffd23f}
+#hitmark.down{color:#ff4a3a}
+#card:has(#wheel){z-index:1100}
