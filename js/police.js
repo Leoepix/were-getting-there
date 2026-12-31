@@ -6,15 +6,18 @@
    out of each and look for the player where they were last reported. They only
    know what they see: a wall in between hides you, and out of sight for long
    enough they give up. They warn first, then use a taser, then warn once more,
-   and only from two dots on do they shoot. Stand still beside one and you are
-   taken away. Afterwards they walk back to their car and drive off.
+   and only from two dots on do they shoot, from behind their car if it is near.
+   Stand still beside one and you are taken away. Run or drive off and they get
+   back in and come after you; their cars go round each other and run over
+   whoever doesn't get out of the way. Afterwards they walk back to their car and
+   drive off.
 
    Some of the people on the street are officers on their round (crowd.js). They
    join in when they see it. Officers have a level, so they are worth skill XP. */
 'use strict';
 const Police=(()=>{
  const P=Game.P,men=[],cars=[],dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
- let ready=false,on=true,n=0,t=0,ct=0,box=0,met=false,age=0,send=0,last={x:0,z:0},stage=0,contact=0,attempt=0,nextShot=0,zap=null,siren=0,note=0,el,was='',busy=false,safe=0,slow=0,think=0,extra=0,budget=0;
+ let ready=false,on=true,n=0,t=0,ct=0,box=0,met=false,age=0,send=0,last={x:0,z:0},stage=0,contact=0,attempt=0,nextShot=0,zap=null,siren=0,note=0,el,was='',busy=false,safe=0,slow=0,extra=0,budget=0,frame=0,told=0;
  const driving=()=>typeof Driver!=='undefined'&&Driver.on||null;
  const pace=()=>{const v=driving();return v?Math.abs(v.v):Math.hypot(P.kx,P.kz)};
  function init(){
@@ -37,34 +40,47 @@ const Police=(()=>{
  const killed=()=>{ct=0;crime(n<3?3-n:n<5?1:0,'Officer down')};
  function report(){contact=attempt=stage=0;nextShot=0;zap=null}
  function calm(a,b){
-  const had=n;n=0;t=0;box=0;report();for(const c of cars)c.bye=1;for(const o of men){o.los=false;o.bye=o.bye||0}
+  const had=n;n=0;t=0;box=0;report();for(const c of cars)c.bye=1;for(const o of men){o.los=false;o.bye=o.bye||0;o.cover=null}
   if(had&&a){UI.toast(a,b||'',3.4);Snd.play('good')}draw()
  }
- function clear(){calm();for(const o of [...men])lose(o,true);for(const c of [...cars])scrap(c)}
+ function clear(){calm();shut.length=0;for(const o of [...men])lose(o,true);for(const c of [...cars])scrap(c)}
  const need=()=>12+n*3;
  function draw(){
   if(!el)return;const s=n?`<b>HEAT</b> ${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5-n)}<span>${box>0?'Being detained':t>.4?'Out of sight… '+Math.max(0,Math.ceil(need()-t)):met?'They see you':'They’re on the way'}</span>`:'';
   if(s!==was){was=s;el.innerHTML=s;el.style.display=s?'block':'none'}
  }
  /* ---- officers ---- */
- function mesh(gun,seed){
-  const v=gun!=='pistol',w={...Crowd.badge(whois({seed,plain:1,body:seed%5<2?'f':'m'}),seed%7),shirt:v?'#20262e':'#27477f',long:v,top:'crop'};
-  const m=kitFriend({h:1,w,right:1,look:q=>{q.dome(0,1.735,0,.166,'#141b2b');q.box(0,1.745,.17,.22,.02,.13,'#0c111c');q.box(0,1.79,.155,.05,.05,.02,'#ffd34d');q.box(.09,1.36,.17,.05,.06,.02,'#ffd34d');q.box(0,.95,0,.4,.07,.28,'#0e1116');if(v)q.box(0,1.24,0,.46,.42,.36,'#12161c')},
+ /* Dressing one takes some milliseconds, so there are LOOKS of each kind, dressed
+    one a frame before the first patrol car is there. Officers of one look share
+    its shape on the graphics card; bodies nobody uses any more wait in spare. */
+ const LOOKS=5,dress={pistol:[],m4:[]},spare=[];
+ function wear(gun){
+  const L=dress[gun],i=L.length,v=gun!=='pistol',w={...Crowd.badge(whois({seed:i*17+5,plain:1,body:i%3===1?'f':'m'}),i*4%7),shirt:v?'#20262e':'#27477f',long:v,top:'crop'};
+  const m=kitFriend({h:1,w,right:1,look:q=>{q.dome(0,1.735,0,.166,'#141b2b');q.box(0,1.745,.17,.22,.02,.13,'#0c111c');q.box(0,1.79,.155,.05,.05,.02,'#ffd34d');q.box(.09,1.36,.17,.05,.06,.02,'#ffd34d');q.box(0,.95,0,.35,.07,.24,'#0e1116');if(v)q.box(0,1.24,0,.4,.4,.3,'#12161c')},
    hand:q=>{q.base=new T3.Matrix4().makeBasis(V3(-1,0,0),V3(0,0,1),V3(0,1,0)).setPosition(-.235,.8,.03);GUNM[gun](q);q.base=null}});
-  m.name='Officer';m.receiveShadow=true;W.scene.add(m);return {m,w}
+  L.push({w,g:m.geometry})
+ }
+ function mesh(gun){
+  const L=dress[gun];if(!L.length)wear(gun);const k=L[Math.random()*L.length|0],i=spare.findIndex(o=>o.look===k);let e=i<0?null:spare.splice(i,1)[0];
+  if(!e){
+   const g=new T3.BufferGeometry(),ph=new T3.InstancedBufferAttribute(new Float32Array([rnd(0,6),0,1]),3);for(const a in k.g.attributes)g.setAttribute(a,k.g.attributes[a]);g.setAttribute('aPh',ph);g.setIndex(k.g.index);g.userData.shared=true;
+   const m=new T3.InstancedMesh(g,MAT.walk,1);m.setMatrixAt(0,new T3.Matrix4());m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.name='Officer';let was=false;
+   m.userData.walk=(v,hold=0)=>{const c=v<.95?hold*10+v:gait(v*2.2,hold),r=running(c);if(r!==was){was=r;ph.array[0]=runPhase(ph.array[0],r)}ph.array[1]=c;ph.needsUpdate=true};e={m,w:k.w,look:k}
+  }
+  e.m.visible=true;e.m.scale.set(1,1,1);W.scene.add(e.m);return e
  }
  function officer(x,y,z,a,o={}){
-  const gun=n>=4?'m4':'pistol',seed=Math.random()*1e5|0,{m,w}=mesh(gun,seed),level=Skills.me(),hp=(gun==='m4'?150:90)*Skills.foe(level).hp;
-  const q={i:'c'+seed,cop:1,m,w,gunk:gun,level,hp,max:hp,head:1.8,sc:1,up:true,flat:false,jolt:0,burn:null,x,y,z,a,cd:rnd(.7,1.6),side:Math.random()<.5?1:-1,v:0,turn:0,los:false,car:null,look:0,...o};men.push(q);return q
+  const gun=n>=4?'m4':'pistol',seed=Math.random()*1e5|0,body=mesh(gun),{m,w}=body,level=Skills.me(),hp=(gun==='m4'?150:90)*Skills.foe(level).hp;
+  const q={i:'c'+seed,cop:1,m,w,wear:body,gunk:gun,level,hp,max:hp,head:1.8,sc:1,up:true,flat:false,jolt:0,burn:null,x,y,z,a,cd:rnd(.7,1.6),side:Math.random()<.5?1:-1,v:0,turn:0,los:false,car:null,look:0,...o};men.push(q);return q
  }
  /* An officer on their round has seen it. */
  function join(p){if(!Crowd.a.includes(p)||men.length>18)return;Crowd.drop(p);officer(p.x,p.y,p.z,p.a,{beat:1})}
  function lose(o,all){
-  const i=men.indexOf(o);if(i>=0)men.splice(i,1);disposeTree(o.m);if(o.car&&!all&&o.hp<=0)o.car.lost=(o.car.lost||0)+1;if(o.body&&(all||o.flat)&&Phys.a.includes(o.body))Phys.gone(o.body)
+  const i=men.indexOf(o);if(i>=0)men.splice(i,1);W.scene.remove(o.m);if(o.wear)spare.push(o.wear);o.wear=null;if(o.car&&!all&&o.hp<=0)o.car.lost=(o.car.lost||0)+1;if(o.body&&(all||o.flat)&&Phys.a.includes(o.body))Phys.gone(o.body)
  }
  /* Out of both front doors. */
  function out(c){
-  c.men=1;solid(c,true);for(const s of[-1,1]){const x=c.x+Math.cos(c.a)*s*1.75,z=c.z-Math.sin(c.a)*s*1.75,q={x,z,y:c.y+.6};collide(q,.35);const g=Rebuild.ground(q.x,q.z,c.y,0);officer(q.x,g?.h??c.y,q.z,c.a,{car:c,side:s})}
+  c.men=1;c.v=0;solid(c,true);for(const s of[-1,1]){const x=c.x+Math.cos(c.a)*s*1.75,z=c.z-Math.sin(c.a)*s*1.75,q={x,z,y:c.y+.6};collide(q,.35);const g=Rebuild.ground(q.x,q.z,c.y,0);officer(q.x,g?.h??c.y,q.z,c.a,{car:c,side:s,foot:dist(c,last)>36})}
  }
  const eyes=V3(),to=V3();
  /* Is there nothing solid between this one and the player? */
@@ -86,24 +102,48 @@ const Police=(()=>{
   const dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);if(L<.5)return true;const d=V3(dx/L,0,dz/L);
   for(const s of[-.32,.32])if(Guns.wall(V3(a.x-d.z*s,y+.7,a.z+d.x*s),d,L)<L-.3)return false;return true
  }
+ /* The streets are looked up round one place for everybody: asking for another place each time costs milliseconds. */
+ const hub=()=>n?last:P,shut=[];
+ /* The way by street. Where a car got stuck (a street that ends at a bank, say) nobody else tries. */
+ function way(a,b){
+  const h=hub(),L=Walkways.net(h.x,h.z);if(shut.length&&L.shut!==shut.length){L.shut=shut.length;for(const q of shut)for(const p of L.p)if(Math.hypot(p.x-q.x,p.z-q.z)<7)p.to=[]}
+  if(shut.length){const i=L.at(a.x,a.z,40,p=>p.to.length);if(i>=0)a=L.p[i]}
+  return Walkways.route(a,b,h)
+ }
  /* The next point on the way to q: straight there, or along the streets. */
  function toward(o,q){
   const now=U.time.value;let w=o.nav;
   if((!w||now>w.t||Math.hypot(w.x-q.x,w.z-q.z)>Math.max(2,dist(o,q)*.2))&&budget>0){
    budget--;w=o.nav={x:q.x,z:q.z,t:now+.6+Math.random()*.3,p:null};
-   if(!free(o,q,o.y)){const L=Walkways.route(o,q,q);if(L?.length){let i=Math.min(5,L.length-1);while(i>0&&!free(o,L[i],o.y))i--;w.p=L[i];if(Math.hypot(w.p.x-o.x,w.p.z-o.z)<1.2)w.p=L[Math.min(i+1,L.length-1)]}}
+   if(!free(o,q,o.y)){const L=way(o,q);if(L?.length){let i=Math.min(5,L.length-1);while(i>0&&!free(o,L[i],o.y))i--;w.p=L[i];if(Math.hypot(w.p.x-o.x,w.p.z-o.z)<1.2)w.p=L[Math.min(i+1,L.length-1)]}}
   }
   return w?.p&&Math.hypot(w.p.x-o.x,w.p.z-o.z)>1?w.p:q
  }
+ /* Something low or awkward stops them: a look round over a fine grid, at most 9 m out, for the
+    way that gets nearest to g. Only for whoever is held up, a few times a second at most. */
+ function detour(o,g){
+  const C=.6,N=31,M=15,G=new Float32Array(N*N).fill(1e9),from=new Int16Array(N*N).fill(-1),ok=new Int8Array(N*N),open=[M*N+M],at=k=>[o.x+(k%N-M)*C,o.z+((k/N|0)-M)*C];let best=M*N+M,near=Math.hypot(g.x-o.x,g.z-o.z);G[best]=0;
+  const far=k=>{const [x,z]=at(k);return Math.hypot(g.x-x,g.z-z)},can=k=>{if(!ok[k]){const [x,z]=at(k),f=Rebuild.ground(x,z,o.y,0);ok[k]=f&&Math.abs(f.h-o.y)<1.2&&!collide({x,z,y:o.y+.6},.34)?1:-1}return ok[k]>0};
+  for(let n=0;n<420&&open.length;n++){
+   let m=0;for(let i=1;i<open.length;i++)if(G[open[i]]+far(open[i])<G[open[m]]+far(open[m]))m=i;const k=open.splice(m,1)[0],d=far(k);if(d<near-.1){near=d;best=k}if(d<.7)break;
+   const u=k%N,v=k/N|0;for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){if(u+a<0||v+b<0||u+a>=N||v+b>=N)continue;const j=k+a+b*N,c=G[k]+C*Math.hypot(a,b);if(c<G[j]&&can(j)&&(!a||!b||can(k+a)&&can(k+b*N))){if(G[j]>1e8)open.push(j);G[j]=c;from[j]=k}}
+  }
+  const L=[];for(let k=best;from[k]>=0;k=from[k]){const [x,z]=at(k);L.unshift({x,z})}return L
+ }
  function walk(o,q,sp,dt){
-  const d=Math.hypot(q.x-o.x,q.z-o.z);if(d<.25)sp=0;const g=sp>0?toward(o,q):q,l=Math.hypot(g.x-o.x,g.z-o.z)||1,b=o.turn>0?1.2*o.side:0;o.turn-=dt;
+  const d=Math.hypot(q.x-o.x,q.z-o.z);if(d<.25)sp=0;o.want=sp;let g=sp>0&&!q.near?toward(o,q):q;
+  if(sp>0){if(Math.hypot(o.x-(o.px??1e9),o.z-(o.pz??1e9))>.8){o.px=o.x;o.pz=o.z;o.held=0}else if((o.held+=dt)>.7&&budget>0){budget=0;o.held=-1;o.round=detour(o,g)}}
+  if(o.round){while(o.round.length&&Math.hypot(o.round[0].x-o.x,o.round[0].z-o.z)<.4)o.round.shift();if(o.round.length&&sp>0)g=o.round[0];else o.round=null}
+  const l=Math.hypot(g.x-o.x,g.z-o.z)||1,b=o.turn>0&&!o.round?1.2*o.side:0;o.turn-=dt;
   const ux=((g.x-o.x)*Math.cos(b)-(g.z-o.z)*Math.sin(b))/l,uz=((g.x-o.x)*Math.sin(b)+(g.z-o.z)*Math.cos(b))/l,mv=Math.min(sp*dt,l),n1={x:o.x+ux*mv,z:o.z+uz*mv,y:o.y+.6};
   for(const e of men)if(e!==o&&e.up){const x=n1.x-e.x,z=n1.z-e.z,k=Math.hypot(x,z);if(k<.9&&k>.01){n1.x+=x/k*(.9-k)*.5;n1.z+=z/k*(.9-k)*.5}}
   {const x=n1.x-P.x,z=n1.z-P.z,k=Math.hypot(x,z);if(k<.7&&k>.01&&!driving()){n1.x+=x/k*(.7-k);n1.z+=z/k*(.7-k)}}
   collide(n1,.34);const f=Rebuild.ground(n1.x,n1.z,o.y,0);
-  if(f&&f.h-o.y<.55){const v=Math.hypot(n1.x-o.x,n1.z-o.z)/Math.max(dt,.001);if(sp>0&&v<sp*.4&&!(o.turn>0)){o.turn=.7;if(Math.random()<.4)o.side*=-1}o.x=n1.x;o.z=n1.z;o.y=f.h<o.y-.4?Math.max(f.h,o.y-6*dt):damp(o.y,f.h,14,dt);o.v=damp(o.v,v,8,dt)}else{o.turn=.8;o.side*=-1;o.v=damp(o.v,0,8,dt)}
+  if(f&&f.h-o.y<.55&&f.h-o.y>-2){const v=Math.hypot(n1.x-o.x,n1.z-o.z)/Math.max(dt,.001);if(sp>0&&v<sp*.4&&!(o.turn>0)){o.turn=.7;if(Math.random()<.4)o.side*=-1}o.x=n1.x;o.z=n1.z;o.y=f.h<o.y-.4?Math.max(f.h,o.y-6*dt):damp(o.y,f.h,14,dt);o.v=damp(o.v,v,8,dt)}else{o.turn=.8;o.side*=-1;o.v=damp(o.v,0,8,dt)}
   return {d,a:Math.atan2(ux,uz)}
  }
+ /* Somewhere down the street, away from the player. */
+ function beyond(o){const L=Walkways.net(hub().x,hub().z).p;let b=null;for(let i=0;i<12;i++){const p=L[Math.random()*L.length|0];if(p&&dist(p,o)>30&&(!b||dist(p,o)-dist(p,P)<dist(b,o)-dist(b,P)))b=p}return b?{x:b.x,z:b.z}:{x:o.x+Math.sin(o.a)*40,z:o.z+Math.cos(o.a)*40}}
  const door=(o,c)=>{const s=o.side||1;return {x:c.x+Math.cos(c.a)*s*1.7+Math.sin(c.a)*.4,z:c.z-Math.sin(c.a)*s*1.7+Math.cos(c.a)*.4}};
  function man(o,dt){
   o.jolt=Math.max(0,o.jolt-dt*5);if(o.burn)Guns.burning(o,dt);if(!men.includes(o))return;
@@ -112,19 +152,36 @@ const Police=(()=>{
   }
   const v=driving(),d=dist(o,P),home=o.car&&cars.includes(o.car)?o.car:null;let q=last,sp=Math.hypot(last.x-o.x,last.z-o.z)>25?5.2:3,face=null,aim=0;
   // Over, or the player drove off: back into the car.
-  const leave=!n||o.off||home&&v&&pace()>7&&d>38&&!o.los;
+  // The same when they get left behind on foot: by car they are quicker.
+  if(n&&home&&!o.off&&(v?pace()>7&&d>38&&!o.los:!o.foot&&dist(o,last)>42&&dist(o,home)<dist(o,last)*.9))o.off=true;else if(o.off&&(!home||d<(v&&pace()>5?12:24)&&o.los))o.off=false;
+  const leave=!n||o.off;
   if(leave){
-   if(!n)o.bye=(o.bye||0)+dt;else o.off=home&&(v||d>70);
+   if(!n)o.bye=(o.bye||0)+dt;
    if(home){q=door(o,home);sp=dist(o,home)>18||n?5:2.6;if(dist(o,q)<.9||o.bye>45){lose(o,true);return}}
-   else{const c=o.path||(o.path={x:o.x+Math.sin(o.a)*40,z:o.z+Math.cos(o.a)*40});q=c;sp=1.4;if(d>150||o.bye>12&&!inView(o.x,o.z)||o.bye>60){lose(o,true);return}}
-  }else if(o.los){const stop=v?3.2:pace()<.65?1.5:stage>=4&&n>=2?8:5;sp=d>stop?(contact>2.5?5.4:4):0;face=Math.atan2(P.x-o.x,P.z-o.z);aim=armed()?1:0}
+   else{const c=o.path||(o.path=beyond(o));q=c;sp=1.4;if(d>150||o.bye>12&&!inView(o.x,o.z)||o.bye>60){lose(o,true);return}}
+  }else if(o.los){const stop=v?3.2:pace()<.65?1.5:stage>=4&&n>=2?8:5;sp=d>stop?(contact>2.5?d>9?6.2:5.4:4):0;face=Math.atan2(P.x-o.x,P.z-o.z);aim=armed()?1:0}
   else if(!met&&!o.beat&&o.car)sp=4;
+  const hide=!leave&&cover(o,d,dt);if(hide){q=hide;sp=hide.near===2?0:4;face=sp?null:Math.atan2(P.x-o.x,P.z-o.z)}
+  o.duck=hide&&!sp&&o.cd>.55?1:0;o.m.scale.y=damp(o.m.scale.y,o.duck?.72:1,12,dt);
   if(d>230){lose(o,true);return}
   if(!leave&&!o.los&&dist(o,last)<2.5){sp=0;face=o.a+dt*1.4}
   const r=walk(o,q,sp,dt);o.a+=angDiff(o.a,face??(o.v>.2?r.a:o.a))*Math.min(1,dt*9);
   o.m.position.set(o.x,o.y+.02,o.z);o.m.rotation.set(-.14*o.jolt,o.a,0);o.m.userData.walk(clamp(o.v/3.2,0,1.6),n&&!leave?3+(o.gunk==='m4'?2:0)+aim:3);
   o.cd-=dt;if(leave||!aim||!o.los||d>45||o.cd>0||nextShot>0||!facing(o,.3)||!sight(o,60,1.4))return;
   fire(o,d);o.cd=rnd(1.5,2.3);nextShot=n>=4?.45:.85
+ }
+ /* Once it has come to shooting: behind a standing patrol car, beside its bonnet, on the side
+    away from the player. They duck between shots. The way there goes round its nose. */
+ function cover(o,d,dt){
+  if(!armed()||driving()||d<7||d>42){o.cover=null;return null}
+  if((o.hunt=(o.hunt||0)-dt)<0){
+   o.hunt=1.2;const free=c=>(c.men||c.dead)&&dist(c,o)<17&&!men.some(e=>e!==o&&e.cover?.c===c&&e.cover.at===(o.cover?.c===c?o.cover.at:-9));let b=o.cover&&free(o.cover.c)&&cars.includes(o.cover.c)?o.cover.c:null;
+   if(!b)for(const c of cars)if(free(c)&&dist(c,P)>5&&men.filter(e=>e!==o&&e.cover?.c===c).length<2&&(!b||dist(c,o)<dist(b,o)))b=c;
+   if(!b)o.cover=null;else{const x=P.x-b.x,z=P.z-b.z,lat=x*Math.cos(b.a)-z*Math.sin(b.a),side=Math.abs(lat)>2.5||!o.cover?(lat>0?-1:1):o.cover.side,taken=men.some(e=>e!==o&&e.cover?.c===b&&e.cover.at===1.9);o.cover={c:b,side,at:taken?1.15:1.9}}
+  }
+  const w=o.cover;if(!w)return null;const c=w.c,s=Math.sin(c.a),k=Math.cos(c.a),x=o.x-c.x,z=o.z-c.z,lat=(x*k-z*s)*w.side,al=x*s+z*k,at=(l,a,near=1)=>({x:c.x+k*l*w.side+s*a,z:c.z-s*l*w.side+k*a,near});
+  if(lat<1.05)return al>2.75?at(1.5,3.1):at(-1.55,3.1);
+  return Math.hypot(lat-1.5,al-w.at)<.35?at(1.5,w.at,2):at(1.5,w.at)
  }
  /* One bullet. It can miss. */
  function fire(o,d){
@@ -134,7 +191,7 @@ const Police=(()=>{
   const end=from.clone().addScaledVector(D,h?h.t:Math.min(wall,70));Guns.streak(from,end,o.gunk,!h&&wall<70);FX8.emit(3,from,{c:'#ffe08a',sp:1.5,life:.08,s:.09,g:0});if(d<90)Arms.noise(o.gunk);
   Crowd.alarm(o.x,o.z,30,1);if(!h||safe>0)return;
   const dmg=(o.gunk==='m4'?15:18)*Skills.foe(o.level).damage;safe=.2;
-  if(v){CarCrash.harm(v,9);if(Math.random()<.35)Hero.hurt(dmg*.6);return}
+  if(v){CarCrash.harm(v,6.5);if(Math.random()<.35)Hero.hurt(dmg*.6);return}
   Hero.hurt(Math.min(60,dmg*(h.part==='head'?2.2:h.part==='chest'?1:.7)));P.kx+=D.x*1.5;P.kz+=D.z*1.5
  }
  const shout=s=>{UI.toast('Police',s,2);Snd.say(s,{rate:1.12,pitch:.86,cut:false})};
@@ -160,19 +217,20 @@ const Police=(()=>{
  }
  /* ---- patrol cars ---- */
  function solid(c,yes){for(const o of c.cols||[])rmCol(o);c.cols=null;if(!yes)return;const put=(w,d,off,h)=>{const o=addCol(c.x+Math.sin(c.a)*off,c.z+Math.cos(c.a)*off,w,d,c.a,'car');o.y0=c.y-.3;o.y1=c.y+h;o.patrol=c;return o};c.cols=[put(1,2.35,0,1.05),put(.85,1.45,-.35,1.72)]}
- function scrap(c){solid(c,false);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);W.scene.remove(c.m)}
+ function scrap(c){solid(c,false);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);W.scene.remove(c.m);garage.push(c.m)}
+ const garage=[],make=()=>{const m=Patrol.mesh();m.name='Patrol car';m.traverse(o=>{if(o.isMesh)o.castShadow=true});return m};
  function spawn(){
   const L=Walkways.net(last.x,last.z);if(!L.p.length)return false;
-  for(let i=0;i<40;i++){
+  for(let i=0,tries=0;i<30&&tries<3;i++){
    const p=L.p[Math.random()*L.p.length|0],d=dist(p,P),e=dist(p,last);if(e<85||e>230||d<85||inView(p.x,p.z,6)&&d<170||cars.some(c=>dist(c,p)<12))continue;
-   const way=Walkways.route(p,last,last);if(!way||way.length<4||way.length>70)continue;const s=way[0],q=way[2],y=Rebuild.surface(s.x,s.z);if(!Number.isFinite(y)||!Rebuild.ground(s.x,s.z,y,0)||collide({x:s.x,y:y+.6,z:s.z},1))continue;
-   const m=Patrol.mesh(),a=Math.atan2(q.x-s.x,q.z-s.z);m.name='Patrol car';m.traverse(o=>{if(o.isMesh)o.castShadow=true});W.scene.add(m);cars.push({m,x:s.x,z:s.z,y,a,v:6,st:0,stk:0,rev:0,way,i:0,at:{...last},rt:4,look:0,los:false});return true
+   tries++;const R=way(p,last);if(!R||R.length<4||R.length>70)continue;const s=R[0],q=R[2],y=Rebuild.surface(s.x,s.z);if(!Number.isFinite(y)||!Rebuild.ground(s.x,s.z,y,0)||collide({x:s.x,y:y+.6,z:s.z},1))continue;
+   const m=garage.pop()||make(),a=Math.atan2(q.x-s.x,q.z-s.z);W.scene.add(m);cars.push({m,x:s.x,z:s.z,y,a,v:6,st:0,stk:0,rev:0,way:R,i:0,at:{...last},rt:4,look:0,los:false});return true
   }
   return false
  }
  /* The point ahead on its way, or null at the end of it. */
  function ahead(c,goal,every=2.5){
-  if((c.rt-=0)<0||!c.way||Math.hypot(c.at.x-goal.x,c.at.z-goal.z)>Math.max(12,dist(c,goal)*.25)){if(budget>0){budget--;c.way=Walkways.route(c,goal,goal);c.i=0;c.rt=every+Math.random();c.at={x:goal.x,z:goal.z}}}
+  if(c.rt<0||c.way&&Math.hypot(c.at.x-goal.x,c.at.z-goal.z)>Math.max(12,dist(c,goal)*.25)){if(budget>0){budget--;c.way=way(c,goal);c.i=0;c.rt=c.way?every+Math.random():.7;c.at={x:goal.x,z:goal.z}}}
   const L=c.way;if(!L?.length)return null;let m=1e9,i=c.i;for(let k=c.i;k<Math.min(L.length,c.i+10);k++){const d=Math.hypot(L[k].x-c.x,L[k].z-c.z);if(d<m){m=d;i=k}}c.i=i;
   const look=6+Math.abs(c.v)*.4;let k=i;while(k+1<L.length&&Math.hypot(L[k].x-c.x,L[k].z-c.z)<look)k++;c.left=0;for(let j=k;j+1<L.length;j++)c.left+=Math.hypot(L[j+1].x-L[j].x,L[j+1].z-L[j].z);c.left+=Math.hypot(L[k].x-c.x,L[k].z-c.z);return L[k]
  }
@@ -182,9 +240,9 @@ const Police=(()=>{
   const ox=c.x,oz=c.z;c.x+=Math.sin(c.a)*c.v*dt;c.z+=Math.cos(c.a)*c.v*dt;let hit=false;
   for(const s of[1.4,-1.4]){const b={x:c.x+Math.sin(c.a)*s,z:c.z+Math.cos(c.a)*s,y:c.y+.6},x=b.x,z=b.z;if(collide(b,.95)){c.x+=b.x-x;c.z+=b.z-z;hit=true}}
   const f=Rebuild.ground(c.x+Math.sin(c.a)*1.4,c.z+Math.cos(c.a)*1.4,c.y,0),b=Rebuild.ground(c.x-Math.sin(c.a)*1.4,c.z-Math.cos(c.a)*1.4,c.y,0);
-  if(!f||!b||Math.abs(f.h-c.y)>2||Math.abs(b.h-c.y)>2){c.x=ox;c.z=oz;hit=true}else{c.y=damp(c.y,(f.h+b.h)/2,12,dt);c.tilt=damp(c.tilt||0,Math.atan2(f.h-b.h,2.8),8,dt)}
+  if(!f||!b||Math.abs(f.h-c.y)>1||Math.abs(b.h-c.y)>1){c.x=ox;c.z=oz;hit=true}else{c.y=damp(c.y,(f.h+b.h)/2,12,dt);c.tilt=damp(c.tilt||0,Math.atan2(f.h-b.h,2.8),8,dt)}
   const mv=Math.hypot(c.x-ox,c.z-oz)/Math.max(dt,.001);if(hit&&mv<Math.abs(c.v)*.5)c.v*=1-3*dt;
-  c.st=Math.abs(go)>2&&mv<1?c.st+dt:0;if(c.st>1.2){c.st=0;c.rev=1.1;c.stk++;c.rt=-1;if(c.stk>3&&!c.bye&&dist(c,last)<120){c.halt=true}}
+  c.st=Math.abs(go)>2&&mv<1?c.st+dt:0;if(c.st>1.2){c.st=0;c.rev=1.1;c.stk++;c.rt=-1;if(c.stk>1&&shut.length<30&&!cars.some(o=>o!==c&&dist(o,c)<9)&&!(driving()&&dist(c,P)<9))shut.push({x:c.x+Math.sin(c.a)*5,z:c.z+Math.cos(c.a)*5});if(c.stk>3&&!c.bye&&!driving()&&dist(c,last)<120)c.halt=true}
  }
  function show(c){
   c.m.position.set(c.x,c.y+.03,c.z);c.m.rotation.set(c.tilt||0,c.a+Math.PI,0,'YXZ');const k=U.time.value*5%1<.5,L=c.m.userData.L,lit=!c.bye;L[0].visible=lit&&k;L[1].visible=lit&&!k;c.m.visible=Math.hypot(c.x-W.cam.position.x,c.z-W.cam.position.z)<420
@@ -196,25 +254,48 @@ const Police=(()=>{
   const rel=(Math.sin(c.a)*c.v-(v.rd?.vx||0))*nx+(Math.cos(c.a)*c.v-(v.rd?.vz||0))*nz;if(rel<-1.2){if(v.rd){v.rd.vx+=nx*rel*.45;v.rd.vz+=nz*rel*.45}c.v*=.5;if(!(c.bt>0)){c.bt=1;Snd.play('hit');Game.shake(Math.min(.5,-rel*.04));CarCrash.harm(v,-rel)}}
  }
  function drive(c,dt){
-  const d=dist(c,P),v=driving(),crew=men.some(o=>o.car===c);c.bt=(c.bt||0)-dt;c.rt-=dt;
-  if(c.men&&!crew){if((c.lost||0)>=2){c.dead=1;if(d>200||(c.ft=(c.ft||0)+dt)>30&&!inView(c.x,c.z)){scrap(c);return}show(c);return}c.men=0;c.halt=false;c.stk=0;solid(c,false);if(!n)c.bye=1}
+  const d=dist(c,P),v=driving(),crew=men.some(o=>o.car===c);c.bt=(c.bt||0)-dt;c.ran=(c.ran||0)-dt;c.rt-=dt;
+  if(c.men&&!crew){if((c.lost||0)>=2){c.dead=1;if(d>200||(c.ft=(c.ft||0)+dt)>30&&!inView(c.x,c.z)){scrap(c);return}show(c);return}if(d>200&&!inView(c.x,c.z,6)){scrap(c);return}c.men=0;c.halt=false;c.stk=0;solid(c,false);if(!n)c.bye=1}
   if(c.men||c.dead){show(c);return}
   if(c.bye){
    if(c.halt){c.halt=false;c.stk=0}
    // off along the streets, until nobody could see them any more
-   if(!c.go||dist(c,c.go)<20){const L=Walkways.net(P.x,P.z);let b=null;for(let i=0;i<14;i++){const p=L.p[Math.random()*L.p.length|0];if(p&&(!b||dist(p,P)>dist(b,P)))b=p}c.go=b;c.way=null}
-   c.ft=(c.ft||0)+dt;if(d>260||d>110&&!inView(c.x,c.z)||c.ft>90&&!inView(c.x,c.z)||!c.go){scrap(c);return}
+   if(!c.go||dist(c,c.go)<20){const L=Walkways.net(P.x,P.z);let b=null;for(let i=0;i<14;i++){const p=L.p[Math.random()*L.p.length|0];if(p&&(!b||dist(p,P)>dist(b,P)))b=p}c.go=b;c.rt=-1}
+   c.ft=(c.ft||0)+dt;if(d>260||d>110&&!inView(c.x,c.z)||c.ft>30&&(d>25&&!inView(c.x,c.z)||d>45&&c.stk>6)||!c.go){scrap(c);return}
    roll(c,ahead(c,c.go,20)||c.go,10,dt);for(const o of cars)if(o!==c)apart(c,o);show(c);return
   }
   if(d>420){scrap(c);return}
   const far=dist(c,last),chase=v&&pace()>5,direct=c.los&&far<32;let q=direct?last:ahead(c,last)||last,go=chase?Math.min(40,pace()+6):15+n;
-  if(!direct&&c.left!==undefined&&!chase)go=Math.min(go,Math.max(0,(c.left-3)*1.1));if(!chase)go=Math.min(go,Math.max(0,(far-(c.los?13:5))*1.1));else if(far<9)go=Math.min(go,pace());
-  for(const o of cars)if(o!==c&&!o.bye){const x=o.x-c.x,z=o.z-c.z,al=x*Math.sin(c.a)+z*Math.cos(c.a);if(al>0&&al<26&&Math.abs(x*Math.cos(c.a)-z*Math.sin(c.a))<2.2){go=Math.min(go,Math.max(0,(al-6.5)*1.4));if((o.men||o.dead)&&al<9&&far<70)c.halt=true}}
+  // Gone from where they were last seen: a look round the streets nearby.
+  if(chase&&!c.los&&far<16)c.seek=1;else if(c.los||far>150)c.seek=0;if(c.seek){if(!c.go||dist(c,c.go)<14){const L=Walkways.net(last.x,last.z).p,p=L[Math.random()*L.length|0];c.go=p&&{x:p.x,z:p.z};c.rt=-1}if(c.go){q=ahead(c,c.go,9)||c.go;go=14}}
+  if(!direct&&c.left!==undefined&&!chase)go=Math.min(go,Math.max(0,(c.left-3)*1.1));if(!chase)go=Math.min(go,Math.max(0,(far-(!c.los?5:pace()>5?7:13))*1.1));else if(far<9)go=Math.min(go,pace());
+  for(const o of cars)if(o!==c&&!o.bye){const x=o.x-c.x,z=o.z-c.z,al=x*Math.sin(c.a)+z*Math.cos(c.a),still=o.men||o.dead;if(al>0&&al<26&&Math.abs(x*Math.cos(c.a)-z*Math.sin(c.a))<2.2){if(still&&al<9&&far<45)c.halt=true;if(!still||far<45)go=Math.min(go,Math.max(0,(al-6.5)*1.4))}}
+  q=round(c,q);if(c.by)go=Math.min(go,7);
+  // The player runs and the car keeps beside them: after a while the crew jumps out.
+  c.tail=!v&&c.los&&far<24&&pace()>4?(c.tail||0)+dt:0;if(c.tail>4)c.halt=true;if(chase&&far>45)c.halt=false;
   if(c.halt)go=0;
-  // People in front of it
-  if(go>3)for(const p of [...Crowd.a])if(p.up){const x=p.x-c.x,z=p.z-c.z,al=x*Math.sin(c.a)+z*Math.cos(c.a),la=Math.abs(x*Math.cos(c.a)-z*Math.sin(c.a));if(la<1.3&&al>0&&al<14&&Math.abs(p.y-c.y)<2)go=Math.min(go,Math.max(0,(al-4)*1.5))}
-  roll(c,q,go,dt);for(const o of cars)if(o!==c)apart(c,o);if(v)bump(c,v,dt);
-  if(!chase&&Math.abs(c.v)<2.5&&(far<30||c.halt||c.left<7&&far<140)&&!(v&&pace()>4))out(c);show(c)
+  // People in front of it: it brakes, but at that speed not always in time.
+  if(go>3)for(const p of [...Crowd.a,...men])if(p.up){const x=p.x-c.x,z=p.z-c.z,al=x*Math.sin(c.a)+z*Math.cos(c.a),la=Math.abs(x*Math.cos(c.a)-z*Math.sin(c.a));if(la<1.3&&al>0&&al<14&&Math.abs(p.y-c.y)<2)go=Math.min(go,Math.max(0,(al-4)*1.5))}
+  roll(c,q,go,dt);for(const o of cars)if(o!==c)apart(c,o);if(v)bump(c,v,dt);run(c);
+  // Nowhere to go for a while: the crew walks, or nobody saw it and it was never there.
+if(far<14||Math.hypot(c.x-(c.jx??1e9),c.z-(c.jz??1e9))>4){c.jx=c.x;c.jz=c.z;c.jam=0}else if((c.jam+=dt)>6){c.jam=0;if(!v&&far<110)c.halt=true;else if(!inView(c.x,c.z)||d>120){scrap(c);return}else c.rt=-1}
+  if(!chase&&Math.abs(c.v)<2.5&&(far<30||c.halt||c.left<7&&far<140)&&d<200&&!(v&&pace()>4))out(c);show(c)
+ }
+ /* Somebody under it. */
+ function run(c){
+  const v=Math.abs(c.v);if(v<3.2)return;const s=Math.sin(c.a),k=Math.cos(c.a),g=Math.sign(c.v),A=V3(s*g,.28,k*g),under=p=>{const x=p.x-c.x,z=p.z-c.z;return Math.abs(x)<4&&Math.abs(z)<4&&Math.abs(p.y-c.y)<1.7&&Math.abs(x*k-z*s)<1.15&&Math.abs(x*s+z*k)<2.55};
+  for(const p of [...Crowd.a])if(p.up&&under(p)){Crowd.strike(p,v*7,A,v,false);c.v*=.9}
+  if(!driving()&&!Hero.inside()&&!(c.ran>0)&&P.y-c.y<1.3&&under(P)){c.ran=1;c.v*=.5;Hero.hurt(clamp((v-2)*4.5,6,60));P.kx+=A.x*v*.9;P.kz+=A.z*v*.9;Snd.play('hit');Game.shake(.5)}
+ }
+ /* Another patrol car stands in the way: steer past it, on the side that has more room. */
+ function round(c,q){
+  const s=Math.sin(c.a),k=Math.cos(c.a);c.by=0;
+  for(const o of cars)if(o!==c&&(o.men||o.dead)){
+   const x=o.x-c.x,z=o.z-c.z,al=x*s+z*k,lat=x*k-z*s;if(al<-3||al>16||Math.abs(lat)>3.2)continue;
+   const room=u=>Guns.wall(V3(o.x,o.y+.8,o.z).addScaledVector(V3(k*u,0,-s*u),1.3),V3(k*u,0,-s*u),6);if(o.byT!==c){o.byT=c;c.side=room(1)>room(-1)?1:-1}
+   c.by=1;const l=lat+c.side*3,a=Math.max(al,4);return {x:c.x+s*a+k*l,z:c.z+k*a-s*l}
+  }
+  return q
  }
  function apart(c,o){if(c.men)return;const x=c.x-o.x,z=c.z-o.z,k=Math.hypot(x,z);if(k<3.2&&k>.01){c.x+=x/k*(3.2-k)*.4;c.z+=z/k*(3.2-k)*.4}}
  /* ---- taken away ---- */
@@ -224,12 +305,15 @@ const Police=(()=>{
  }
  /* ---- every frame ---- */
  function update(dt,active){
-  if(!ready)init();budget=2;ct-=dt;safe-=dt;if(slow>0&&(slow-=dt)<=0){const w=Hero.boost.walk/.4;Math.abs(w-1)<.01?delete Hero.boost.walk:Hero.boost.walk=w}
+  if(!ready)init();budget=1;ct-=dt;safe-=dt;if(slow>0&&(slow-=dt)<=0){const w=Hero.boost.walk/.4;Math.abs(w-1)<.01?delete Hero.boost.walk:Hero.boost.walk=w}
   if(!active||busy)return;
+  if(++frame>200||n){const k=dress.pistol.length<LOOKS?'pistol':dress.m4.length<LOOKS&&n!==1?'m4':0;if(k&&frame%(n?2:20)===0){wear(k);budget=0}else if(!n&&frame<330&&frame%40===2&&garage.length<3)garage.push(make());else if(!n&&frame===204)Walkways.net(P.x,P.z)}
   if(!n&&!men.length&&!cars.length)return;
   if(n){
+   // Until the first officer is there, people on the street tell them where the player went.
+   if(!met&&age<25&&(told-=dt)<0){told=3;if(Crowd.a.some(p=>p.up&&dist(p,P)<35))last={x:P.x,z:P.z}}
    age+=dt;send-=dt;const seen=observe(dt),want=Math.min(8,n+(n>=4?Math.floor((extra+=dt)/20):extra=0));
-   if(send<=0&&(!met||seen)&&cars.filter(c=>!c.bye&&!c.dead).length<want)send=spawn()?3.2:1;
+   if(send<=0&&(!met||seen)&&cars.filter(c=>!c.bye&&!c.dead).length<want)send=spawn()?3.2:.12;
    if(seen){t=0;met=true}else if(met||age>20)t+=dt*(Hero.inside()?2.2:1);
    if(t>=need()){calm('You lost them',Hero.inside()?'They don’t take the train.':'Out of sight. Radio quiet.')}
    else{escalate(dt);const held=pace()<(driving()?1.2:.65)&&men.some(o=>o.up&&!o.bye&&o.los&&dist(o,P)<(driving()?4.2:2.2));box=held?box+dt:0;if(box>3){bust();return}
