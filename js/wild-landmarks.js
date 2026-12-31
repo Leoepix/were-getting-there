@@ -60,7 +60,7 @@ const WildLandmarks=(()=>{
   return null
  }
  if(on){
-  const under=Wild.floor;Wild.floor=(x,z,y)=>{const h=floor(x,z,y);if(h===null)return under(x,z,y);const t=under(x,z,y);return t!==null&&t>h&&!(h<ground(x,z)-.1)?t:h};
+  const under=Wild.floor;Wild.floor=(x,z,y,exact)=>{const h=floor(x,z,y);if(h===null)return under(x,z,y,exact);const t=under(x,z,y,exact);return t!==null&&t>h&&!(h<ground(x,z)-.1)?t:h};
   if(typeof Stations!=='undefined'&&typeof Rails!=='undefined'){
    // The survey's land runs through the tunnel as a slope: it is opened there, below the roof.
    const holes=Stations.holes;let H;

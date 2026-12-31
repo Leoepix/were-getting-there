@@ -318,7 +318,11 @@ const Rebuild=(()=>{
   return false
  }
  // Whatever is built to stand on right at height h: a bridge, a platform, a pier, a parking deck.
- const deckAt=(x,z,h)=>Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof Parks!=='undefined'?Parks.floor(x,z,h):null)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null);
+ function deckAt(x,z,h,exact){
+  const d=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof Parks!=='undefined'?Parks.floor(x,z,h,exact):null)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null);
+  // A footbridge that lies just over a street or a bank: its boards, not what is under them.
+  const c=d!=null&&typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null;return c!=null&&c>d&&c-h<=.44?c:d
+ }
  // The highest thing to stand on at or below y: street, bridge, ramp or El
  // platform. From under everything it is the nearest one above.
  function footing(x,z,y,deep=12){
@@ -332,7 +336,7 @@ const Rebuild=(()=>{
    if(metro?.r&&metro.f<=reach&&Metro.roomy(q.s,q.v,metro.f)){options.push({x,y:metro.f,z,level:0,metro:true});break}
    const rail=[[0,0],[.24,0],[-.24,0],[0,.24],[0,-.24]].map(([a,b])=>Stations.floor(x+a,z+b,h));
    if(rail.every(Boolean)&&rail[0].y<=reach){options.push({x,y:rail[0].y,z,level:0,station:rail[0].st});break}
-   const deck=deckAt(x,z,h);
+   const deck=deckAt(x,z,h,true);
    if(deck!=null&&deck<=reach){options.push({x,y:deck,z,level:0});break}
   }
   const below=options.filter(o=>o.y<=reach);
@@ -438,7 +442,7 @@ const Rebuild=(()=>{
   const low=level||portal?sample(x,z,1):null;
   const below=level?low!==null:low!==null&&Math.abs(low-y)<=.42;
   if(level&&!below&&!portal)return null;
-  const deck=below?low:Rails.floor(x,z,y)??East.floor(x,z,y)??West.floor(x,z,y)??HighwayPhase.floor(x,z,y)??(typeof Parks!=='undefined'?Parks.floor(x,z,y)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,y):null):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,y):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null);
+  const deck=below?low:deckAt(x,z,y);
   if(deck==null&&inRiver(x,z))return null;
   const land=deck??sample(x,z)??(far?Outer.height(x,z):null);
   if(land===null)return null;

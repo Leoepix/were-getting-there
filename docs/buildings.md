@@ -22,6 +22,6 @@ Every surveyed outline gets a designed model: homes, landmarks, shops, offices, 
 
 Tower setbacks and the split of Centre Square into two towers are drawn only: the collider is still the full outline.
 
-Survey colliders and the building count stay as they were, except where City Hall's archways open. Porches and steps are solid and cannot be climbed yet. The museum steps are drawn over the existing slope.
+Survey colliders and the building count stay as they were, except where City Hall's archways open. Steps can be walked up and city porches stood on (docs/player.md); suburban porches still stop you at the top step. The museum steps are drawn over the existing slope.
 
 Run `raw/rig/buildings.cjs` with the repository served on 8172.
