@@ -51,7 +51,7 @@
   crew(){
    const [n,p,t]=this.folk;if(typeof Crowd!=='undefined'&&Crowd.amount!==n)Crowd.amount=n;
    if(typeof Police!=='undefined'){Police.clear();if(Police.on!==p)Police.on=p}
-   if(typeof Heavy!=='undefined')Heavy.clear();if(typeof Trouble!=='undefined'){Trouble.clear();Trouble.on=t}
+   if(typeof Heavy!=='undefined')Heavy.clear();if(typeof Trouble!=='undefined'){Trouble.clear();Trouble.on=t}if(typeof Events!=='undefined')Events.clear()
   },
   // Standing still at P.y, but a platform deep down is only found again with its height.
   here(n){const v=view();return {n,x:v.x,y:Rebuild.flight?undefined:Hero.floor,z:v.z,a:v.yaw}},
@@ -264,6 +264,16 @@
   const T=typeof Trouble==='undefined'?null:Trouble,H=typeof Heavy==='undefined'?null:Heavy;if(!T&&!H)return '';const go=f=>()=>{if(land())f()};
   return this.h('Trouble')+this.seg([...(T?[this.b('Somebody with a knife',go(()=>T.knife())),this.b('Knife attack on the crowd',go(()=>T.knife(true))),this.b('Shooter',go(()=>T.shooter())),this.b('Pickpocket',go(()=>T.pickpocket())),this.b('Trouble by itself',()=>{T.on=!T.on},T.on)]:[]),
    ...(H?[this.b('Police helicopter',go(()=>H.call('heli'))),this.b('Police tank',go(()=>H.call('tank')))]:[]),this.b('Clear the trouble',()=>{T?.clear();H?.clear()})])
+ });
+
+ DevUI.add('sky',function(){
+  if(typeof Events==='undefined')return '';const E=Events,go=f=>()=>{if(land())f()},b=(n,f)=>this.b(n,go(f));
+  return this.h('Random events')
+   +this.seg(Object.entries(E.Neighbors.KIND).map(([k,d])=>b(d.n,()=>E.Neighbors.spawn(k,true))))
+   +this.seg(Object.entries(E.Marks.KIND).map(([k,d])=>b(d.n,()=>E.Marks.spawn(k,true))))
+   +this.seg([...Object.entries(E.Scenes.CRIMES).map(([k,d])=>b(d.n,()=>E.Scenes.spawn('crime',k,true))),b('Harassment',()=>E.Scenes.spawn('hate',undefined,true))])
+   +this.seg([b('House party',()=>Parties.start('house',true)),b('Warehouse rave',()=>Parties.start('rave',true)),b('Car meet',()=>Meets.start(true)),b('Ambush',()=>E.Ambush.street()),this.b('Train fight',()=>{if(!E.Ambush.train())UI.toast('Get on a train first','',2)}),this.b('Every walker a daredevil',()=>{E.Fuss.chance=E.Fuss.chance>.5?.01:1},E.Fuss.chance>.5)])
+   +this.seg([...Object.entries(Disasters.types).map(([k,d])=>b(d.name,()=>Disasters.start(k))),this.b('Clear all events',()=>E.clear())])
  });
 
  /* ---- keys. First in line, so a key for the panel doesn't also hand the mouse to the city ---- */
