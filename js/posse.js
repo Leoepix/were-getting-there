@@ -27,7 +27,9 @@ const Posse = {
       /* a crew that was left far behind on foot no longer counts */
       if (own.filter(c => !c.men || this.men.some(o => o.patrol === c && Math.hypot(o.x - q.x, o.z - q.z) < 55)).length < e.want) { Heat.spawn(P, q, this.cars); if (this.cars.length > n) { this.cars[n].e = e; e.wait = 5 * this.WAIT; } }
     }
-    if ([...this.cars].some(c => c.fuse > 0)) { this.turn(); return; }
+    /* hit by somebody else (force.js, heavy.js): it burns without anybody blaming you */
+    for (const c of [...this.cars]) if (c.fuse > 0 && c.remoteFuse && (c.fuse -= dt) <= 0) { const { x, y, z, a, v } = c; this.scrap(c); Force.quietly(() => Boom.wreck('commuter', x, y, z, a, v)); }
+    if ([...this.cars].some(c => c.fuse > 0 && !c.remoteFuse)) { this.turn(); return; }
     let loud = 1e9;
     for (const c of [...this.cars]) {
       const d = Math.hypot(c.x - P.x, c.z - P.z), crew = this.men.some(o => o.patrol === c), e = this.on(c, all), q = e && Knife.where(e.a);
@@ -139,6 +141,6 @@ const Posse = {
   turn() { Law.a.push(...this.men); Heat.cops.push(...this.cars); for (const c of this.cars) { c.bye = 0; c.ft = 0; } this.men = []; this.cars = []; for (const e of Knife.L) e.want = 0; }
 };
 {
-  const hurt = Law.hurt; Law.hurt = function (o, ...a) { if (Posse.men.includes(o)) Posse.turn(); return hurt.call(this, o, ...a); };
+  const hurt = Law.hurt; Law.hurt = function (o, ...a) { if (Posse.men.includes(o)) { if (typeof Gates !== 'undefined' && Gates.mute) { Posse.hit(o, a[0], a[1], { wait: 0 }); return; } Posse.turn(); } return hurt.call(this, o, ...a); };
   const car = Hit.car; Hit.car = function (h, ...a) { if (Posse.cars.includes(h.q)) Posse.turn(); return car.call(this, h, ...a); };
 }

@@ -4,6 +4,12 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- The streets follow the clock. How many people and cars are out at each hour comes from real counts: 1,010 places on foot and 446 streets in Philadelphia. Busiest around five in the afternoon, a second peak at lunch downtown, and nearly empty at three in the morning.
+- Four stars bring helicopters. Two come at first and one more every 40 seconds, up to six. Each has three officers with rifles in one door and a marksman in the other; a red line shows where the marksman aims. You can shoot the crew or bring the helicopter down.
+- Five stars bring a tank. It shells you when it sees you, blows up whatever is in the way, police cars included, and drives over cars to reach you. Rockets and grenades hurt it, bullets hardly do.
+- From four stars on, one more police car comes every 20 seconds, up to twelve.
+- Police cars run people over, you too. They crash into traffic and traffic crashes into them. A crew stuck in a jam for 10 to 30 seconds gets out and walks, whoever they are after.
+- Pickpockets are 30% faster. Hurt one and they drop the bag: pick it up to get your money back. They run on, and if you kill them you find $5 to $30 in other people's wallets.
 - Several attacks at once: police stay until the last attacker is dealt with, and there is no limit on how many officers are out of their cars. All police arrive 30% sooner, also when they are after you.
 - Shoot somebody who is attacking people and you get no stars and nobody draws on you. Police go after the attacker, and you get $5 to $15 for each one you stop.
 - Shooters shoot back at police, and can kill officers. Being shot at makes them run and turn round to fire. With two or more officers on them they don't get away.
