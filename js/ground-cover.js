@@ -38,6 +38,8 @@ const GroundCover=(()=>{
   {to:16,all:1,late:1,edge:[[17460,-16051],[17472,-16045],[17481,-16037.5],[17490,-16032],[17503,-16029],[17508,-16022],[17500,-16022],[17488,-16027],[17477,-16033],[17468,-16041],[17458,-16045]]});
  // The Delaware under the Ben Franklin Bridge: the old map had its road and walks here.
  byHand.push({to:16,all:1,late:1,edge:[[2486,-98],[2700,-50],[2838,-20],[2838,52],[2700,22],[2486,-26]]});
+ // The Schuylkill under both Roosevelt Boulevard bridges, for the same reason.
+ byHand.push({to:16,all:1,late:1,edge:[[-2574,-6031],[-2556,-6017],[-2540,-6005],[-2532,-5992],[-2500,-5985],[-2440,-6063],[-2452,-6072],[-2471,-6085],[-2484,-6094],[-2496,-6103],[-2504,-6112]]});
  for(const h of byHand){const x=h.edge.map(p=>p[0]),z=h.edge.map(p=>p[1]);h.box=[Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z)]}
  const within=(h,x,z)=>{
   if(x<h.box[0]||x>h.box[2]||z<h.box[1]||z>h.box[3])return false;
