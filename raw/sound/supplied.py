@@ -108,6 +108,10 @@ CUTS = {
     },
 }
 
+# The roar goes round as long as the trigger is held: (from, to) is what repeats,
+# the quarter second before it is mixed into its end. No reload in this one.
+FLAMES = {'flamer-start': (.28, 1.1), 'flamer-loop': (1.2, 5.2), 'flamer-stop': (5.5, 6.3)}
+
 
 def cut(a, pieces):
     out = np.zeros(int(max(at + e - s for s, e, at, _ in pieces) * R) + 1)
@@ -124,12 +128,24 @@ def trim(a):
     return a[max(0, int(np.argmax(np.abs(a) > .12 * np.abs(a).max())) - R // 400):]
 
 
+def load(word):
+    src = [f for f in pathlib.Path(sys.argv[1]).iterdir() if word in f.name]
+    if not src: return print('no recording for', word)
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(src[0]), '-map', '0:a', '-ac', '1', '-ar', str(R), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).astype(float)
+
+
+def save(name, x):
+    with wave.open(str(OUT / f'gun-{name}.wav'), 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(R)
+        w.writeframes((x * 32767).astype('<i2').tobytes())
+    print(f'{name:18}{len(x)/R:.2f} s  body {np.sqrt((x[:R//8]**2).mean()):.2f}')
+
+
 if __name__ == '__main__':
     for word, cuts in CUTS.items():
-        src = [f for f in pathlib.Path(sys.argv[1]).iterdir() if word in f.name]
-        if not src: print('no recording for', word); continue
-        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(src[0]), '-map', '0:a', '-ac', '1', '-ar', str(R), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
-        a = np.frombuffer(raw, np.float32).astype(float)
+        a = load(word)
+        if a is None: continue
         for name, pieces in cuts.items():
             x = cut(a, pieces); shot = name[-2] == '-'
             if shot: x = trim(x)
@@ -138,7 +154,14 @@ if __name__ == '__main__':
             while not shot and np.sqrt((x ** 2).mean()) < .085: x = np.tanh(x * 1.2); x /= np.abs(x).max()
             x *= .92
             k = int((min(.3, len(x) / R / 3) if shot else .03) * R); x[-k:] *= np.linspace(1, 0, k) ** 2
-            with wave.open(str(OUT / f'gun-{name}.wav'), 'wb') as w:
-                w.setnchannels(1); w.setsampwidth(2); w.setframerate(R)
-                w.writeframes((x * 32767).astype('<i2').tobytes())
-            print(f'{name:18}{len(x)/R:.2f} s  body {np.sqrt((x[:R//8]**2).mean()):.2f}')
+            save(name, x)
+    a = load('Flame_Thrower')
+    if a is not None:
+        # One volume for all three, so that they join up.
+        s, e = FLAMES['flamer-loop']; v = .18 / np.sqrt((a[int(s * R):int(e * R)] ** 2).mean())
+        for name, (s, e) in FLAMES.items():
+            s, e, k = int(s * R), int(e * R), R // 4
+            x = a[s:e] * v; u = np.linspace(0, 1, k)
+            if name == 'flamer-loop': x[-k:] = x[-k:] * np.sqrt(1 - u) + a[s - k:s] * v * np.sqrt(u)
+            else: x[:88] *= np.linspace(0, 1, 88); x[-k:] *= (1 - u) ** 2
+            save(name, np.tanh(x) if np.abs(x).max() > .95 else x)

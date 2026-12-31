@@ -1,6 +1,6 @@
 /* gun-sounds.js: recordings for the guns that had none of their own. The AK and
    the rocket launcher keep theirs (audio.js). The files are audio/sfx/gun-*.wav:
-   the Barrett, revolver, Thompson, MP5, LR-300, SAR, 9 mm pistol, Eoka, Custom SMG, nailgun, carbine, both bows and both shotguns are cut by raw/sound/supplied.py from
+   the Barrett, revolver, Thompson, MP5, LR-300, SAR, 9 mm pistol, Eoka, Custom SMG, nailgun, flamethrower, carbine, both bows and both shotguns are cut by raw/sound/supplied.py from
    recordings Maddox supplied, the rest by raw/sound/guns.py from public domain
    ones; SOURCES.md says which real gun each one is. A gun's files are fetched when it is first held, and
    until they are there the built-in sounds play. */
@@ -30,7 +30,7 @@ const GunSounds=(()=>{
  const takes=w=>w==='flare'?1:2,asked=new Set(),turn={};let tail=null,bolt=null,fire=null,quiet=0;
  const need=w=>{
   if(!SET[w]||!Snd.ctx)return;
-  for(const n of[...(w==='flamer'?['flamer-start','flamer-loop']:Array.from({length:takes(w)},(_,i)=>`${w}-${i+1}`)),...(w==='barrett'?['bolt']:[]),'reload-'+SET[w][1]])
+  for(const n of[...(w==='flamer'?['flamer-start','flamer-loop','flamer-stop']:Array.from({length:takes(w)},(_,i)=>`${w}-${i+1}`)),...(w==='barrett'?['bolt']:[]),'reload-'+SET[w][1]])
    if(!asked.has(n)){asked.add(n);Snd.loadSample('gun-'+n)}
  };
  function play(n,volume,{rate=1,delay=0,loop=false}={}){
@@ -60,7 +60,7 @@ const GunSounds=(()=>{
  };
  Arms.update=function(dt,P){
   update.call(this,dt,P);const w=Game.arms()[Game.wpn];if(SET[w])need(w);rack(GUN[w]?w:null,dt);
-  if(fire&&(quiet-=dt)<=0){fire.stop(.09);fire=null}
+  if(fire&&(quiet-=dt)<=0){fire.stop(.09);fire=null;play('flamer-stop',SET.flamer[0])}
  };
  return {SET,RACK,need,asked,pull,get racking(){return sound?held:null}}
 })();

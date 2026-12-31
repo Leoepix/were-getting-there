@@ -1,6 +1,6 @@
 """Cuts the gun recordings in audio/sfx/gun-*.wav from the CC0 originals listed
 in SOURCES.md ("Gun sounds from recordings"). The revolver, Thompson, MP5, Custom SMG,
-LR-300, SAR, 9 mm pistol, Eoka, nailgun, carbine, both bows, both shotguns and Barrett come from supplied.py instead.
+LR-300, SAR, 9 mm pistol, Eoka, nailgun, flamethrower, carbine, both bows, both shotguns and Barrett come from supplied.py instead.
   python3 raw/sound/guns.py FOLDER_WITH_ORIGINALS     needs ffmpeg and numpy
 Each output is a list of parts: (file, take, seconds, pitch). A take is the nth
 separate bang in that file. Levels are evened out, so guns differ by character
@@ -68,11 +68,3 @@ for name, (f, a, b) in LOADS.items():
     s = s[a:b] if a or not name.startswith('rack') else s[bangs(s)[0]:][:b]
     s = s[max(0, int(np.argmax(np.abs(s) > .08 * np.abs(s).max())) - 200):]
     save(name, s, .04, .1)
-# Two seconds of roaring fire whose end runs into its start.
-a, n, k = load('fireseamless.wav'), 2 * R, R // 4
-loop = a[k:k + n].copy(); u = np.linspace(0, 1, k)
-loop[-k:] = loop[-k:] * np.sqrt(1 - u) + a[:k] * np.sqrt(u)
-loop *= .8 / np.abs(loop).max()
-with wave.open(str(OUT / 'gun-flamer-loop.wav'), 'wb') as w:
-    w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((loop * 32767).astype('<i2').tobytes())
-save('flamer-start', load('flame-thrower.wav'), .3, .1)
