@@ -48,6 +48,12 @@ jobs:
           Get-Content report/*.json
           if (-not (Test-Path report/play.json)) { exit 1 }
           if (-not (Get-Content report/play.json -Raw | ConvertFrom-Json).playing) { exit 1 }
+          # started again, it still has the save
+          mkdir again | Out-Null
+          $p = Start-Process ./game-native.exe -ArgumentList '--smoke', "$pwd\again" -PassThru
+          for ($i = 0; $i -lt 180 -and -not (Test-Path again/title.json); $i++) { Start-Sleep 1 }
+          Start-Sleep 2; Stop-Process -Id $p.Id -Force
+          if (-not (Get-Content again/title.json -Raw | ConvertFrom-Json).saved) { Write-Output 'the save is gone'; exit 1 }
       - if: always()
         uses: actions/upload-artifact@v4
         with:
