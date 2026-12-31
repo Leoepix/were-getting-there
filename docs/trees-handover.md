@@ -48,7 +48,7 @@ Files and camera links: [wissahickon-landmarks.md](wissahickon-landmarks.md).
 
 ### West Philadelphia and Center City, redone (December 31, 2026)
 
-They looked overgrown, Drexel most of all. The first finder read a thin sample of the survey: it split big crowns into several trees, and took roof edges, awnings and poles for trees (some 40 m tall against towers). `crowns.py` reads four times the points and keeps one tree for each crown. 132,006 trees became 80,635 on those 60 pages; Drexel's core 883 became 559, Penn's 1,695 became 1,153, 8th to Broad and around 3,056 became 1,828.
+They looked overgrown, Drexel most of all. The first finder read a thin sample of the survey: it split big crowns into several trees, and took roof edges, awnings and poles for trees (some 40 m tall against towers). `crowns.py` reads four times the points and keeps one tree for each crown. 132,006 trees became 80,635 on those 60 pages; Drexel's core 883 became 559, Penn's 1,695 became 1,153, Center City from Broad to about 5th Street 3,056 became 1,828.
 
 - Trunks stand where the City's list has them, else at the crown's middle. Listed trees keep their kind; others get one that fits the street and the height.
 - Unlisted trees under 5.5 m or with a crown under 2.9 m wide are left out as shrubs, and trees keep 3.8 m apart outside woods. To thin or thicken, change these two numbers in `street.py`.
