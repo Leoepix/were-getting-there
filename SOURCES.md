@@ -192,6 +192,8 @@ City of Philadelphia layers on services.arcgis.com (org fLeGjb7u4uXqeF9q): Bike_
 - Toleration (Herman Kirn, 1883): 9.5 ft figure on a base of 4 ft 3 in, with its one-word inscription, same page. Marble and Quaker dress: [Wikipedia](https://en.wikipedia.org/wiki/Mom_Rinker%27s_Rock). Its pose is a guess, not checked against a photo.
 - Gorgas Cave: a tunnel about 20 ft into a 20 ft outcrop, probably dug by the Roxborough Mining Company in 1763 and 1764: [Hidden City](https://hiddencityphila.org/2012/07/lost-goldmine-of-the-wissahickon/). The way it faces is OpenStreetMap's. Its width and height are estimates.
 - The rocks' beds, cracks and outlines are made by rule on the surveyed ground.
+- RittenhouseTown homestead: [HABS PA-16 measured drawings](https://commons.wikimedia.org/wiki/Category:Historic_RittenhouseTown), public domain. Colours, and the whole bake house, judged from CC BY-SA 4.0 photographs there.
+- RittenhouseTown's other houses and barn: the written descriptions in the [National Historic Landmark nomination](https://npgallery.nps.gov/AssetDetail/NRIS/92001878), and [the Abraham Rittenhouse home page](https://rittenhousetown.org/abraham-rittenhouse-home) for 206. Wall colours of 208, 209, 210 and the barn, and most of their heights, are estimates.
 <!-- end wissahickon landmarks -->
 
 ### Outdoor stations
@@ -199,6 +201,22 @@ City of Philadelphia layers on services.arcgis.com (org fLeGjb7u4uXqeF9q): Bike_
 - Looks of the open-air Regional Rail stations (canopies, station houses, shelters, lamps, fences, colors): photographs on [nycsubway.org's SEPTA Regional Rail pages](https://www.nycsubway.org/wiki/SEPTA_Regional_Rail) and in the categories that [Wikimedia Commons](https://commons.wikimedia.org/) keeps for single stations, looked at only. No photograph or part of one is in the game or in this repository. Sizes are estimates from the photos; positions are from the rail data above.
 - Places of platforms, canopies, walkways and station houses in `map/station-fix.json`: worked out by looking at [Philadelphia Imagery 2025](https://imagery.pasda.psu.edu/arcgis/rest/services/pasda/PhiladelphiaImagery2025/MapServer), City of Philadelphia, served by PASDA, with the City's building outlines. No part of the pictures is in the game.
 - Not shown: SEPTA's logo.
+
+### Ports and industry
+
+- Pier outlines and names, and round tank outlines: City of Philadelphia Building Footprints (LI_BUILDING_FOOTPRINTS) through the City feature service.
+- Container stacks, parked imports, cranes, ships, lamp masts, plant columns, and the heights of tanks, chimneys and decks: worked out from the [2022 Philadelphia lidar survey](https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/entwine/geoid18/9848/ept.json), NOAA Digital Coast dataset 9848. No point of it is in the game.
+- Tanks, piers, chimneys, cranes, water towers and substations: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), from its API and through [Overture Maps](https://overturemaps.org/) release 2026-12-16.0. `map/industry.json` is partly derived from it and stays under the ODbL.
+- The models are the project's own. Colors, ships' upper works and substation gear are a judgment, not checked against photographs.
+
+### Philadelphia International Airport (`map/airport/`)
+
+- Outlines, runways, taxiways, stands, gates, jet bridges and lights: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), downloaded 2026-12-30. `map/airport/` is derived from it and stays under the ODbL.
+- Roof shapes and heights, pavement edges and parked aircraft: NOAA 2022 Philadelphia laser survey (dataset 9848), public domain.
+- Written descriptions: green-tinted entry glass and composite stone at [Terminals D and E](https://aviationindustry-news.com/phl-upgrades-entryways-at-terminals-d-and-e/); clear and blue glass and metal panels at [Terminal F](https://build-construct.com/transportation/philadelphia-airport-terminal-f-architectural-glass-leed-gold-airport-expansion-design/); aluminum and metal-panel walls at [Terminal A-West and the ramp tower](https://www.turnerconstruction.com/projects/philadelphia-international-airport-terminal-a-west-and-ramp-control-tower). The patterns are estimates.
+- Photographs, looked at for color and shape and not copied into the game: Philadelphia International Airport's [media album](https://www.flickr.com/photos/phlairport/albums/72177720312325293/), offered for media and general public use with credit (the views from the ramp tower and the FAA tower over the hangars were used most); an [aerial by formulanone](https://www.flickr.com/photos/formulanone/32906478202), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+- The original terminal's brick and the A-West roof: [SAH Archipedia](https://sah-archipedia.org/buildings/PA-02-PH202).
+- Curbside fronts, canopies and sign wording are estimates, not checked against a photograph. Aircraft colors are invented; no airline name or logo is shown.
 
 ## The land past the city line (`map/suburb/`)
 

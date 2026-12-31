@@ -8,13 +8,14 @@ For whoever continues this. Each piece of work has its own section. How the park
 
 **Files.** `js/wild.js` (ground, trails, trees, far woods), `js/wild-places.js` (bridges), `raw/parks/wissahickon.py` (makes `map/parks/wissahickon.bin`), `raw/trees/lidar.py` (finds trees in the survey), `raw/rig/wissahickon.cjs` (walk test).
 
-**Checked by script.** Forbidden Drive walked end to end both ways with nothing in the way and no holes. All 52 bridges walked both ways. 14 km of 115 km of side trails.
+**Checked by script.** Forbidden Drive walked end to end both ways with nothing in the way and no holes. All 52 bridges walked both ways. Every trail longer than 25 m (about 100 km) walked once.
 
 **Left.**
-- Places that stop the player: bridge ends at (-3666,-6943) and (-4088,-10458); trails at (-4413,-12068), (-5836,-14504), (-4559,-11491), (-2873,-8713).
-- The other 100 km of trails: `STEP=1 node raw/rig/wissahickon.cjs trails N 24` for N 0 to 23.
-- Landmarks are a separate piece of work. `wissahickon.py` keeps trees and rocks out of the rings in `raw/parks/landmarks.json` when that file exists; run it again after changing the file.
-- Not checked in Safari or on a real graphics card.
+- Buildings from the city's file that stand on a mapped path: (-5836,-14504), (-5825,-14496), (-2487,-8354). Decide whether the building or the path is wrong.
+- A power pole stands on the Lincoln Drive Trail at (-3680,-7006); it comes from the train wires.
+- One bridge end by the Schuylkill, (-3666,-6943), and trails at (-4607,-10098), (-3340,-7021), (-3037,-8938) and (-4156,-10091), still stop the player.
+- Landmarks have their own section below. `wissahickon.py` keeps trees and rocks out of the rings in `raw/parks/landmarks.json`; run it again after changing the file.
+- Speed on a software renderer, against 60e078a at two spots on Forbidden Drive: an ordinary frame costs the same (about 0.2 s both), a frame that redraws the shadows about twice as much (0.96 s against 0.49 s). Probably because the surveyed trees are taller; not looked into. Not measured on a real graphics card, not checked in Safari.
 
 **To run it again.** `python3 raw/trees/lidar.py fetch DIR`, then `find DIR` (8 GB, about 25 minutes), `python3 raw/parks/fetch.py OV`, then `python3 raw/parks/wissahickon.py OV DIR/tops` (half a minute).
 
@@ -23,9 +24,9 @@ For whoever continues this. Each piece of work has its own section. How the park
 
 Files and camera links: [wissahickon-landmarks.md](wissahickon-landmarks.md).
 
-- **Done:** Teedyuscung on Council Rock (-4841, -12856), Toleration on Mom Rinker's Rock (-3085, -9188), Gorgas Cave with a walk-in tunnel (-4212, -10109). They show once `js/wild-places.js` is on this branch.
-- **Next:** RittenhouseTown, seven buildings around (-2300, -8560), then the Environmental Center (-6000, -14295).
-- **Not checked:** Safari. Toleration's pose against a photo.
+- **Done:** Teedyuscung on Council Rock (-4841, -12856), Toleration on Mom Rinker's Rock (-3085, -9188), Gorgas Cave with a walk-in tunnel (-4212, -10109). Historic RittenhouseTown, seven buildings around (-2300, -8560).
+- **Next:** the Environmental Center, survey outline 467510 at (-6000, -14295).
+- **Not checked:** Safari. A real graphics card. Toleration's pose against a photo. Wall colours of RittenhouseTown's 208, 209, 210 and barn (estimates).
 - **How to continue:** the buildings go in `js/wild-houses.js`, one entry each in `Landmarks.BY_ID`. The homestead follows its 1990s survey drawings (HABS PA-16, on Wikimedia Commons).
 <!-- end wissahickon landmarks -->
 
@@ -61,3 +62,27 @@ python3 raw/trees/street.py SCRATCH       # about a minute, needs numpy, scipy, 
 
 **Decisions for the owner:** none open.
 <!-- end street trees -->
+
+<!-- city parks -->
+## The other city parks
+
+How it works and what is invented: [parks.md](parks.md), "The other parks".
+
+**Done and pushed (December 30, 2026).** Every City park but the Wissahickon and Rittenhouse Square: about 157,000 trees where the 2022 survey found them, 148 km of missing paths, 87 small footbridges, steps, walls, hedges, benches, lamps and 344 fountains. Swann Fountain in Logan Square is at its real size.
+
+**Files.** `js/city-parks.js`, `raw/parks/cityparks.py`, `raw/parks/grounds.cjs`, `map/parks/city`, `map/trees/park`.
+
+**Look at:** `?cam=-597,40,-560,0,-0.6` (Logan Square), `?cam=990,54,640,0.1,-0.5` (Washington Square), `?cam=2467,40,-3300,0,-0.45` (Norris Square), `?cam=-1690,4,5770,0.4,0` (FDR Park), `?cam=-7180,82,700,0.2,-0.45` (Cobbs Creek).
+
+**Checked by script.** All 87 footbridges walked end to end. The few that failed were left out by hand (list in `cityparks.py`). 30 paths walked: none blocked for good, but a bench or low wall brushes a few, for example at (6031, -12967) and (-424, -8669). Trunks at Washington Square, Clark Park and Cobbs Creek: 1 of 1,590 stands under a house edge.
+
+**Not checked:** Safari, a real graphics card, most parks by eye.
+
+**Left.**
+- Paths that run into a building outline: (6350, -12725), (-2570, -1973).
+- Creeks near the city line show two blues side by side, for example Cobbs Creek at (-7510, 75). That is the ground's water, older than this work.
+- Statues, playground equipment and fences are mapped but not drawn.
+- All fountains but Swann share one design.
+
+**For the owner to decide:** 315 fountains are invented, following "just add a fountain and some basic paths to each". Many stand in playgrounds and recreation centers. Say so if those should go; it is one line (`PLAIN` in `cityparks.py`).
+<!-- end city parks -->

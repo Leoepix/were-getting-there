@@ -69,7 +69,8 @@ const CityParks=(()=>{
  function fountain(g,wet,c,[ring]){
   const p=ring.slice(0,-1),[x,z]=mid(p);let lo=1e9,hi=-1e9,r=1e9;
   for(const [a,b] of p){const y=ground(a,b);lo=Math.min(lo,y);hi=Math.max(hi,y);r=Math.min(r,Math.hypot(a-x,b-z))}
-  const y=Math.min(hi,lo+.6)+.5,W=.32,n=p.length,edge=p.map(([a,b],i)=>{ // rim: outer and inner line
+  let top=ground(x,z);for(const [a,b] of p)for(const k of [.3,.6,.85])top=Math.max(top,ground(x+(a-x)*k,z+(b-z)*k)); // no lawn above the water
+  const y=Math.max(Math.min(hi,lo+.6)+.5,Math.min(top+.24,lo+1.3)),W=.32,n=p.length,edge=p.map(([a,b],i)=>{ // rim: outer and inner line
    const s=p[(i+n-1)%n],t=p[(i+1)%n],l=Math.hypot(t[0]-s[0],t[1]-s[1])||1;let u=-(t[1]-s[1])/l,v=(t[0]-s[0])/l;if((x-a)*u+(z-b)*v<0){u=-u;v=-v}return [a,b,a+u*W,b+v*W,u,v]});
   g.world();
   for(let i=0;i<n;i++){
@@ -90,7 +91,8 @@ const CityParks=(()=>{
    for(const [q,h] of [[.92*s,y+.915*s],[.5*s,y+1.585*s]])for(let i=0;i<14;i++){const a=i*TAU/14,b=a+TAU/14;wet.push(x,h,z,x+Math.cos(b)*q,h,z+Math.sin(b)*q,x+Math.cos(a)*q,h,z+Math.sin(a)*q)}
    jet.push([x,y+1.8*s,z,0,0,.5*s],...ringOf(x,z,.54*s,y+1.6*s,7,.35*s,-.1),...ringOf(x,z,1.04*s,y+.94*s,12,.45*s,-.1));g.world()
   }
-  if(r>2.8)jet.push(...ringOf(x,z,r*.74,y-.16,Math.min(20,Math.round(r*3)),-r*.32,1.1));else if(r<=1.3)jet.push([x,y-.2,z,0,0,.9]);
+  if(r>9)jet.push([x,y+1.8*Math.max(.62,big*.62),z,0,0,9],...ringOf(x,z,r*.3,y-.16,9,r*.12,5),...ringOf(x,z,r*.86,y-.16,40,-r*.3,3));
+  else if(r>2.8)jet.push(...ringOf(x,z,r*.74,y-.16,Math.min(20,Math.round(r*3)),-r*.32,1.1));else if(r<=1.3)jet.push([x,y-.2,z,0,0,.9]);
   c.jets.push(...jet.map(j=>[...j,y-.16]));
   // what stops the player: the rim as pieces, or a drum for a round one
   for(let i=0;i<n;i++){const a=edge[i],b=edge[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>.05)c.solid.push([(a[0]+a[2]+b[0]+b[2])/4,(a[1]+a[3]+b[1]+b[3])/4,l/2+.06,W/2,Math.atan2(-(b[1]-a[1]),b[0]-a[0]),y-ground(a[0],a[1])+.05])}
@@ -105,10 +107,10 @@ const CityParks=(()=>{
   spray=new T.MeshBasicMaterial({color:0xe6f2f5,transparent:true,opacity:.6,depthWrite:false,side:T.DoubleSide});
   spray.onBeforeCompile=s=>{
    s.uniforms.uT=U.time;s.uniforms.uNight=U.night;
-   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 run;varying vec3 vRun;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRun=run;');
-   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRun;uniform float uT,uNight;').replace('#include <color_fragment>',`#include <color_fragment>
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 run;varying vec3 vRun;varying float vFar;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRun=run;vFar=distance((modelMatrix*vec4(position,1.)).xyz,cameraPosition);');
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRun;varying float vFar;uniform float uT,uNight;').replace('#include <color_fragment>',`#include <color_fragment>
 float a=fract(vRun.y*3.-uT*1.7+vRun.z),b=fract(sin(floor(vRun.y*24.-uT*13.6)*12.9+vRun.z*78.)*43758.5);
-diffuseColor.a*=(1.-pow(abs(vRun.x),2.))*(.45+.55*smoothstep(.1,.6,a)*(.5+.5*b));diffuseColor.rgb*=mix(1.,.28,uNight);`)
+diffuseColor.a*=(1.-pow(abs(vRun.x),2.))*mix(.45+.55*smoothstep(.1,.6,a)*(.5+.5*b),.6,smoothstep(20.,60.,vFar))*(1.-smoothstep(70.,170.,vFar));if(diffuseColor.a<.01)discard;diffuseColor.rgb*=mix(1.,.28,uNight);`)
   };
   return spray
  }
@@ -116,7 +118,7 @@ diffuseColor.a*=(1.-pow(abs(vRun.x),2.))*(.45+.55*smoothstep(.1,.6,a)*(.5+.5*b))
   const P=[],R=[],G=6;
   for(const [n,[x,y,z,u,v,up,low]] of L.entries()){
    // up to its height, then down to the water; sideways all the way
-   const rise=Math.max(up,.02),a=Math.sqrt(2*G*rise),t1=(a+Math.sqrt(a*a+2*G*(y-low)))/G,N=10,w=.035+.03*Math.min(1,up);let o=null;
+   const rise=Math.max(up,.02),a=Math.sqrt(2*G*rise),t1=(a+Math.sqrt(a*a+2*G*(y-low)))/G,N=10,w=.035+.03*Math.min(4,up);let o=null;
    for(let i=0;i<=N;i++){
     const t=t1*i/N,q=[x+u*t/t1,y+a*t-G*t*t/2,z+v*t/t1],k=w*(1+i/N);
     if(o)for(const [dx,dz] of [[1,0],[0,1]]){const c=[[o.q,-1,o.k,o.t],[o.q,1,o.k,o.t],[q,1,k,i/N],[q,-1,k,i/N]];for(const m of [0,1,2,0,2,3]){const [e,s,r,f]=c[m];P.push(e[0]+dx*r*s,e[1],e[2]+dz*r*s);R.push(s,f,n*.37%1)}}

@@ -37,7 +37,7 @@ Keep these when merging:
 ## Known
 
 - Forbidden Drive can be walked end to end both ways. Beside Valley Green Inn, from (-4679,-11525) to (-4787,-11697), it is Valley Green Road, a paved city street.
-- Spots that stop the player: the bridge ends at (-3666,-6943) and (-4088,-10458), and trails at (-4413,-12068), (-5836,-14504), (-4559,-11491) and (-2873,-8713). About 14 km of the 115 km of trails were walked.
+- The few trail spots that still stop the player are in [trees-handover.md](trees-handover.md).
 - The creek can be walked on. Horses, people and leaves on the ground are not in.
 - Speed was measured on a software renderer only.
 
@@ -58,7 +58,7 @@ Keep these when merging:
 `js/city-parks.js` draws paths, steps, footbridges, walls, hedges, benches, lamps and fountains in every City park but the Wissahickon and Rittenhouse Square. `?noparks` turns it off. `raw/parks/cityparks.py` makes the data:
 
 - `map/parks/city/U_V.bin`: deflated JSON for each 1,024 m page, about 0.4 MB in all. `paint` is [width, ground class, points], `lawn` outlines where the ground under trees is grass, `fountains` [ring, 1 if invented], `things` [kind, x, z, turn].
-- `map/trees/park/U_V.bin`: 159,000 trees from the 2022 laser survey, drawn by js/city-trees.js.
+- `map/trees/park/U_V.bin`: 157,000 trees from the 2022 laser survey, each with its kind from the City list where listed, drawn by js/city-trees.js.
 
 How it works:
 
@@ -66,7 +66,7 @@ How it works:
 - `CityParks.floor` holds the player up on footbridges. `CityParks.taken(x, z)` tells other code that a path, bridge or fountain is there.
 - Hooks: ground-cover.js `page` and `tile`, rebuild.js `stream` and `move`, suburb-trees.js `list`, one script in index.html after wild.js.
 
-Real: tree places and heights, mapped paths, bridges, walls, hedges, benches, lamps, and 29 fountains' places. Invented, by the owner's rule of a fountain and basic paths in each park: 315 fountains, the paths of 22 parks that had none, and lamps and benches in small parks where nobody mapped any. All fountains share one design. 43 parks had no level open spot for one. Golf courses, farms, the zoo and drainage land get none.
+Real: tree places and heights, mapped paths, bridges, walls, hedges, benches, lamps, and 29 fountains (Swann in Logan Square at its real 124 feet). Invented, by the owner's rule of a fountain and basic paths in each park: 315 fountains, the paths of 22 parks that had none, and lamps and benches in small parks where nobody mapped any. All fountains share one design. 43 parks had no level open spot for one. Golf courses, farms, the zoo and drainage land get none.
 
 Rebuild after roads, buildings, tracks or ground change (three minutes): `raw/parks/fetch.py`, then `node raw/parks/grounds.cjs REPO GRIDS U_V ...` for the pages, then `cityparks.py`; its first lines name the inputs. `NOTREES=1` skips the trees.
 

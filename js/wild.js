@@ -39,7 +39,7 @@ const Wild=(()=>{
   const i=Math.floor(x/128),j=Math.floor(z/128);let best=null;
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const s of segs.trail.get(key(i+a,j+b))||[]){
    const p=s.p[s.i-1],q=s.p[s.i];if(Math.abs(q[0]-x)>7||Math.abs(q[1]-z)>7)continue;
-   const u=q[0]-p[0],v=q[1]-p[1],f=clamp(((x-p[0])*u+(z-p[1])*v)/(u*u+v*v||1)),dx=x-p[0]-u*f,dz=z-p[1]-v*f,d=Math.hypot(dx,dz)||.01,o=s.w/2+1.25-d;if(o>0&&(!best||o>best[0]))best=[o,dx/d,dz/d]
+   const u=q[0]-p[0],v=q[1]-p[1],f=clamp(((x-p[0])*u+(z-p[1])*v)/(u*u+v*v||1)),dx=x-p[0]-u*f,dz=z-p[1]-v*f,d=Math.hypot(dx,dz)||.01,o=s.w/2+1.3-d;if(o>0&&(!best||o>best[0]))best=[o,dx/d,dz/d]
   }
   return best?[x+best[1]*best[0],z+best[2]*best[0]]:[x,z]
  }
@@ -73,7 +73,7 @@ const Wild=(()=>{
  function floor(x,z,y){
   if(busy)return null;const on=WildPlaces.floor(x,z,y);if(on!==null)return on;
   const c=chunks.get(key(Math.floor(x/128),Math.floor(z/128)));if(!c?.grid)return null;
-  let best=null;
+  let best=null;const reach=v=>Math.abs(v-y)<=.45;
   for(const s of c.grid.get(Math.floor(x/6)*4096+Math.floor(z/6))||[]){
    const a=bench(s,s.i-1),b=bench(s,s.i),dx=b[3]-a[3],dz=b[5]-a[5],q=dx*dx+dz*dz;if(q<1e-6)continue;
    const f=((x-a[3])*dx+(z-a[5])*dz)/q;if(f<-.02||f>1.02)continue;
@@ -81,9 +81,11 @@ const Wild=(()=>{
    if(Math.abs(o)>h+.7)continue;
    let v=lerp(a[4]+(a[e]-a[4])*k,b[4]+(b[e]-b[4])*k,m);
    if(Math.abs(o)>h)v=lerp(v,ground(x,z),(Math.abs(o)-h)/.7);
-   if(best===null||v>best)best=v
+   v=Math.max(v,ground(x,z));if(best===null||(reach(v)===reach(best)?v>best:reach(v)))best=v
   }
-  return best===null?null:Math.max(best,ground(x,z))
+  // Where another trail's bank is too high to step on, you pass on the ground.
+  if(best===null||reach(best))return best;const g=ground(x,z);
+  return Math.abs(g-y)<.42?null:Math.abs(best-y)<1.1?Math.max(g,y+Math.sign(best-y)*.44):best
  }
 
  /* ---------- one tile ---------- */
@@ -268,7 +270,7 @@ float leaf=step(mix(.975,.55,brown),l)*step(r,.42)*(1.-smoothstep(12.,45.,d));di
  function grow(i,j){
   const X=i*128,Z=j*128,m=D.tiles[key(i,j)],trees=[],cols=[],bad=typeof SuburbTrees!=='undefined'?SuburbTrees.blocked(i,j,true):()=>false;
   for(let b=0;b<16;b++)for(let a=0;a<16;a++){
-   const x0=i*128+a*8,z0=j*128+b*8,[x,z]=aside(x0+.6+6.8*rnd(x0,z0,1),z0+.6+6.8*rnd(x0,z0,2)),bit=(x,z)=>m[0][Math.floor((z-j*128)/4)]>>>Math.floor((x-i*128)/4)&1;
+   const x0=i*128+a*8,z0=j*128+b*8,[x,z]=aside(...aside(...aside(x0+.6+6.8*rnd(x0,z0,1),z0+.6+6.8*rnd(x0,z0,2)))),bit=(x,z)=>m[0][Math.floor((z-j*128)/4)]>>>Math.floor((x-i*128)/4)&1;
    if(rnd(x0,z0,3)<.97&&x>=X&&x<X+128&&z>=Z&&z<Z+128&&bit(x,z)&&!bad(x,z)&&!WildPlaces.over(x,z,1.3)){
     const wet=m[2][Math.floor(b/4)*4+Math.floor(a/4)];let r=rnd(x0,z0,4),s=SPECIES[0];
     if(wet<22&&r<.4)s=['plane',0,19,28];else{if(wet<22)r=(r-.4)/.6;for(s of SPECIES){if(r<s[1])break;r-=s[1]}}
