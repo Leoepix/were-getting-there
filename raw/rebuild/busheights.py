@@ -32,8 +32,10 @@ for id,_,runs in D['route']:
   if ok.any() and not ok.all():y[I]=np.where(ok,v,np.interp(S,S[ok],v[ok]));v=y[I]
   if ok.any():
    d=np.diff(v);s=np.diff(S)
-   for k in np.flatnonzero(np.abs(d)>.14*s+.45):jumps.append((round(float(abs(d[k])),1),id,round(float(X[I[k]])),round(float(Z[I[k]]))))
+   # Where the route changes between a road and the one under it, or a road has a step: an even slope instead.
+   for k in np.flatnonzero(np.abs(d)>.14*s+.45):
+    w=max(12,abs(d[k])*5);a,b=max(0,np.searchsorted(S,S[k]-w)-1),min(len(S)-1,np.searchsorted(S,S[k+1]+w));v[a:b+1]=np.interp(S[a:b+1],S[[a,b]],v[[a,b]]);y[I[a:b+1]]=v[a:b+1];jumps.append((round(float(abs(d[k])),1),id,round(float(X[I[k]])),round(float(Z[I[k]]))))
 left=int(np.isnan(y).sum());y=np.nan_to_num(y)
 json.dump(np.round(y*100).astype(int).tolist(),open(dest/'heights.json','w'));seen={}
 for j in sorted(jumps,reverse=True):seen.setdefault((j[2]//40,j[3]//40),j)
-print(len(y),'points',none,'without a height',left,'of them left at 0;',len(seen),'places with a jump:');print(*list(seen.values())[:40],sep='\n')
+print(len(y),'points',none,'without a height',left,'of them left at 0;',len(seen),'places where that needed evening out, from how high:');print(*list(seen.values())[:40],sep='\n')

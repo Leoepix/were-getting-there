@@ -4,7 +4,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),port=process.argv[2]||8172,only=process.argv[3]?.split(','),out=process.argv[4]||'/tmp';
 (async()=>{
  const b=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']}),errors=[];
- const p=await b.newPage({viewport:{width:900,height:560}});p.on('pageerror',e=>errors.push(e.stack));p.on('console',m=>/Buses|Bus stops/.test(m.text())&&errors.push(m.text()));
+ const p=await b.newPage({viewport:{width:900,height:560},deviceScaleFactor:+process.env.DPR||1});p.on('pageerror',e=>errors.push(e.stack));p.on('console',m=>/Buses|Bus stops/.test(m.text())&&errors.push(m.text()));
  await p.goto(`http://127.0.0.1:${port}/?start=18th`);await p.waitForFunction(()=>typeof Game!=='undefined'&&Game.mode==='street'&&Buses.ready&&BusStops.ready,null,{timeout:90000});
  await p.waitForFunction(()=>!Rebuild.loading);await p.addStyleTag({content:'body>*:not(#gl):not(:has(#gl)):not(#bus-board){visibility:hidden!important}'});
  await p.evaluate(()=>{W.dayRate=0;W.day=.5;const f=W.r.render;window.draw=on=>W.r.render=on?f:()=>{};draw(0);
@@ -27,9 +27,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),port
    const inside={y0,x:Buses.ride.x,z:Buses.ride.z,y:P.y-b.p.y};const from=b.next;const left=run(200,()=>!b.stop);Buses.key('KeyE');const asked=b.ask,t=run(300,()=>b.stop&&b.open>.9);const m=b.stop;
    for(let i=0;i<200&&Buses.ride&&Buses.ride.z>d.z;i++)Buses.move(-Math.sin(b.p.yaw)*.05,-Math.cos(b.p.yaw)*.05);for(let i=0;i<60&&Buses.ride;i++)Buses.move(Math.cos(b.p.yaw)*.05,-Math.sin(b.p.yaw)*.05);
    return {route:b.R.id,gap,inside,asked,left,t,stop:m&&BusStops.get(m.id).name,off:!Buses.ride,ground:P.y-Rebuild.surface(P.x,P.z)}});console.log(JSON.stringify(r));assert(r.off&&r.asked)},
-  async look(){for(const [n,x,z] of (process.env.AT?JSON.parse(process.env.AT):[['center',-590,250],['trackless',7320,-7880],['south',300,2300]])){const r=await p.evaluate(async([x,z])=>{
-    await Rebuild.go({x,z});await wait(2500);let b=null;const P=Game.P;run(600,()=>b=Buses.live.find(b=>b.stop&&b.open>.9&&Math.hypot(b.p.x-P.x,b.p.z-P.z)<200));if(!b)return null;window.keep=b;const f=[Math.sin(b.p.yaw),Math.cos(b.p.yaw)],r=[f[1],-f[0]];b.stay=1e3;
-    const e=[b.p.x+r[0]*7-f[0]*15,b.p.y+2.6,b.p.z+r[1]*7-f[1]*15];await Rebuild.eye(e,[b.p.x-f[0]*2,b.p.y+1.4,b.p.z-f[1]*2]);await wait(1500);return [b.R.id,b.dir,b.riders?.length,b.p.y-(Rebuild.surface(b.p.x,b.p.z)??0)]},[x,z]);console.log(n,JSON.stringify(r));if(r)await shot(n)}},
+  async look(){for(const [n,x,z,kind] of (process.env.AT?JSON.parse(process.env.AT):[['center',-590,250],['trackless',7320,-7880],['south',300,2300]])){const r=await p.evaluate(async([x,z,kind,ms])=>{
+    await Rebuild.go({x,z});const q=kind&&Buses.pick(kind);if(q)await Rebuild.go({x:q.x,z:q.z});await till(()=>!Rebuild.loading);await wait(2500);let b=null;const P=Game.P;run(600,()=>b=Buses.live.find(b=>(!kind||b.R.id===kind)&&b.stop&&b.open>.9&&Math.hypot(b.p.x-P.x,b.p.z-P.z)<260));if(!b)return JSON.stringify([P.x,P.z,Buses.live.map(b=>[b.R.id,b.v,b.by])]);window.keep=b;const f=[Math.sin(b.p.yaw),Math.cos(b.p.yaw)],r=[f[1],-f[0]];b.stay=1e3;
+    const u=+(kind?-1:1),e=[b.p.x+r[0]*8*u-f[0]*17,b.p.y+3.2,b.p.z+r[1]*8*u-f[1]*17];await Rebuild.eye(e,[b.p.x-f[0]*(kind?-2:2),b.p.y+1.6,b.p.z-f[1]*(kind?-2:2)]);await wait(ms);return [b.R.id,b.dir,b.riders?.length,b.p.y-(Rebuild.surface(b.p.x,b.p.z)??0)]},[x,z,kind,+process.env.WAIT||1500]);console.log(n,JSON.stringify(r));if(r.length<9)await shot(n)}},
  };
  parts.inside=async()=>{const r=await p.evaluate(async id=>{const q=Buses.pick(id);if(!q)return null;await Rebuild.aboard(q,()=>Buses.aboard(q));await till(()=>Rebuild.tiles.size>8);await wait(2500);run(20);Game.P.pitch=-.05;return [Buses.ride?.b.p,Buses.ride?.b.riders?.length]},process.env.ROUTE||'21');console.log(JSON.stringify(r));await shot('inside');await p.evaluate(()=>{Game.P.yaw+=Math.PI});await shot('back')};
  // At the wheel: hold W, brake for the stop, doors, hand back. Then dev mode's skip.

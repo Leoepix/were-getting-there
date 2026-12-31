@@ -23,7 +23,7 @@ SEPTA's network of December 2026, not the one of February 21, 2027 (the owner's 
 - Within 470 m of the player a bus gets a body and is driven: speed for the bend ahead, red lights, whatever stands in its way (the player, cars, people crossing, trolleys, other buses), and stops. It pulls out of its lane to the kerb at a stop.
 - It stops where somebody waits, where the player asked, and at a third of the other stops. People get on and off; they are `Crowd` people with `held:1`.
 - Riders and people waiting: at most 30 together, only within 70 m.
-- Heights come from the finished roads (`busheights.cjs`), then each wheel looks for the real surface near that height. If a road is rebuilt higher or lower by more than about 3 m, bake the heights again.
+- Heights come from the finished roads (`busheights.cjs`), then each wheel looks for the real surface near that height. If a road is rebuilt higher or lower by more than about a metre, bake the heights again.
 - `Buses.reset()` goes wherever `Trains.reset()` goes.
 
 ## Rebuilding map/buses.bin
@@ -51,7 +51,9 @@ Scratch folder first in each command; all scripts are in `raw/rebuild`. Needed a
 ## Not done
 
 - Riding Indego bikes. They only stand there.
-- Stops on bridges have no pole. 121 of about 16,560 calls found no stop along the route.
+- Stops on bridges have no pole. 120 of about 16,560 calls found no stop along the route.
 - Routes are cut where our map ends.
+- 51 places where the measured height jumps (a road over another, a step in a road) are evened out into a slope, so a bus may float or sink there. The largest: route 44 at (-3075, -6019), 441 at (-182, -668), 310 at (2170, -22370), 442 at (-6368, -12157). `busheights.py` lists them.
+- Routes 445 and 450 come back from their last stop unseen: SEPTA only runs them one way.
 - Tight corners: 917 of 22,880 junction bends pass closer than 1.3 m to a curb, so a bus may cut it.
 - Buses don't run in multiplayer sync: each player has their own.

@@ -6,7 +6,7 @@ python buspack.py <scratch> [heights.json]  ->  map/buses.bin
 
 heights.json comes from busheights.cjs, which reads the finished roads in the
 game: run this once without it, then busheights.cjs, then this again.
-  p    points in each piece; x, z, y: their steps, in decimetres
+  p    points in each piece; x, z: their steps, in decimetres; y: in centimetres
   route [id, buses an hour from midnight (base 36), runs]
   run   [pieces, metres driven off the map between its end and its start (0: a closed round trip), stops as [decimetres, id in map/street/busstops.bin, direction]]"""
 import json,math,re,sys,zlib
@@ -15,6 +15,12 @@ from pathlib import Path
 import numpy as np,shapely as sh
 from graph import root,unpack,pack
 dest=Path(sys.argv[1]);J=json.load(open(dest/'pieces.json'));P=[]
+# A route that only runs one way comes back empty: where that would be straight across town, it goes unseen.
+size=[float(np.hypot(*np.diff(np.array(q['p']),axis=0).T).sum()) if len(q['p'])>1 else 0 for q in J['pieces']]
+for rs in J['routes'].values():
+ for r in rs:
+  far=[n for n,k in enumerate(r['k']) if r['off'] is None and J['pieces'][k].get('j') and size[k]>1000]
+  if far:r['off']=round(size[r['k'][far[0]]]);r['k']=r['k'][far[0]+1:]+r['k'][:far[0]]
 hour=json.loads(re.search(r'TIMETABLE = (\{.*?\});',(dest/'tt.js').read_text()).group(1))
 feed=json.load(open(root/'raw/gtfs8.json'))
 for q in J['pieces']:

@@ -56,10 +56,10 @@ const Buses=(()=>{
  const grid=(R,A,s)=>{const f=clamp(wrap(R,s)/STEP,0,A.length-1.001),i=Math.floor(f);return A[i]+(A[i+1]-A[i])*(f-i)};
  /* The road under the wheels as it is now, looked for round the height the route is known to have there. */
  function surf(x,z,y){
-  const g=Rebuild.sample(x,z)??Outer.height(x,z);if(isNaN(y))return g??0;let b=null,e=3;
-  const look=h=>{if(h!=null&&Math.abs(h-y)<e){e=Math.abs(h-y);b=h}};look(HighwayPhase.floor(x,z,y,3));if(e>.4){for(const d of[0,.8,-.8]){look(West.floor(x,z,y+d));look(East.floor(x,z,y+d))}look(Rebuild.sample(x,z,1))}
+  const g=Rebuild.sample(x,z)??Outer.height(x,z);if(isNaN(y))return g??0;let b=null,e=1.3;
+  const look=h=>{if(h!=null&&Math.abs(h-y)<e){e=Math.abs(h-y);b=h}};look(HighwayPhase.floor(x,z,y,1.3));if(e>.4){for(const d of[0,.8,-.8]){look(West.floor(x,z,y+d));look(East.floor(x,z,y+d))}look(Rebuild.sample(x,z,1))}
   // Land that stands a little over a deck is what a wheel meets.
-  if(g!=null&&(b===null&&Math.abs(g-y)<3||b!==null&&g>b&&g<b+.45&&Math.abs(g-y)<1.5))b=g;return b??y
+  if(g!=null&&(b===null&&Math.abs(g-y)<1.3||b!==null&&g>b&&g<b+.45&&Math.abs(g-y)<1.5))b=g;return b??y
  }
  const loaded=(x,z)=>Rebuild.tiles.has(tkey(Math.floor(x/128),Math.floor(z/128)));
  function height(R,s,p){
@@ -148,7 +148,9 @@ const Buses=(()=>{
  function pull(b,q){
   const s=BusStops.get(q.id);if(!s?.settled||q.set===s.x)return;q.set=s.x;const R=b.R,a=[0,0,0];let m=1e9,w=q.s0;
   for(let e=-30;e<=30;e+=1){const t=q.s0+e;if(!R.ring&&(t<0||t>R.L))continue;at(R,t,a);const d=Math.hypot(a[0]-s.x,a[2]-s.z);if(d<m){m=d;w=t}}
-  if(m<14){q.s=wrap(R,w+b.spec.doors[0].z);q.in=clamp(m-b.spec.W/2-1.15,0,2.6)}
+  if(m<14){q.s=wrap(R,w+b.spec.doors[0].z);q.in=clamp(m-b.spec.W/2-1.15,0,2.6);
+   // not over the crosswalk, where the stop is right before a light
+   for(const l of lights(R)){const d=l.s-8.4-b.spec.front-q.s;if(d<0&&d>-8){q.s+=d;break}}}
  }
  function drive(b,dt){
   const R=b.R;b.wait+=dt;
@@ -180,7 +182,7 @@ const Buses=(()=>{
   if(!w)return Crowd.drop(p);p.held=0;p.way=w[0];p.s=w[1];p.d=Math.random()<.5?1:-1;p.mode='walk';p.code=undefined;p.hold=0
  }
  const world=(b,x,z,tail)=>{const o=b.p;if(tail){const c=Math.cos(b.bent||0),s=Math.sin(b.bent||0),J=b.spec.joint;[x,z]=[x*c+z*s,J-x*s+z*c]}const c=Math.cos(o.yaw),s=Math.sin(o.yaw);return [o.x+x*c+z*s,o.y-z*Math.sin(o.pitch),o.z-x*s+z*c]};
- function seat(b,p){const q=p.seat,[x,y,z]=world(b,q.x,q.z,q.tail);p.x=x;p.y=y+q.y;p.z=z;p.a=b.p.yaw+(q.tail?b.bent||0:0)+q.ry+Math.PI;p.code=-1;p.mode='sit'}
+ function seat(b,p){const q=p.seat,[x,y,z]=world(b,clamp(q.x,-.9,.9),q.z,q.tail);p.x=x;p.y=y+q.y;p.z=z;p.a=b.p.yaw+(q.tail?b.bent||0:0)+q.ry+Math.PI;p.code=-1;p.mode='sit'}
  function fill(b){ // riders, once the bus is close enough to see them
   if(b.riders)return;b.riders=[];const S=BusCars.seats(b.R.kind),n=Math.min(10,Math.round(2+hash2(b.seed,1)*7*Math.min(1,b.R.need[hour()]/Math.max(1,b.R.N)+.3)));
   for(let i=0,k=Math.floor(hash2(b.seed,2)*S.length);i<n;i++,k=(k+7)%S.length){const q=S[k];if(b.riders.some(p=>p.seat===q))continue;const p=somebody(b.p.x,b.p.y,b.p.z,0,b.seed+i*11);if(!p)break;p.seat=q;seat(b,p);b.riders.push(p)}
@@ -256,7 +258,7 @@ const Buses=(()=>{
   overhead(view);inform(dt)
  }
  /* ---- trackless trolleys: two wires over the lane, and the poles up to them ---- */
- function poles(b){if(b.R.kind!=='E40'){b.kindE=false;return}b.car.poles(5.55,0)}
+ function poles(b){if(b.R.kind!=='E40'){b.kindE=false;return}b.car.poles(5.55,-side(b,b.s))}
  function overhead(view){
   for(const R of runs)if(R.kind==='E40'&&R.built&&py){
    const near=hit(R,view,300);if(near&&!R.wire){

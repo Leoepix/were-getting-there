@@ -174,7 +174,7 @@ const BusCars=(()=>{
  const post=(g,x,z,y=LOW)=>g.add('cyl6',x,(y+2.7)/2,z,.018,2.7-y,.018,YEL);
  function cabin(g,L,kind){
   const s=SPEC[kind],ax=s.axle,zf=-(ax+1.85*s.kf),end=kind==='F60'?s.joint-.65:2.52,rd=s.doors[1],d0=rd.z-rd.w/2,d1=rd.z+rd.w/2,P=[],mx=.81;
-  for(const e of[-1,1]){P.push([e*.98,LOW,-(ax-1.55),-e*Math.PI/2,3]);let z=-(ax-2.75);const stop=e>0?d0-.25:s.steps!==null?s.steps-.35:-.95;for(;z<stop;z+=.78)P.push([e*mx,LOW,z,0,2])}
+  for(const e of[-1,1]){P.push([e*.98,LOW,-(ax-1.55),e*Math.PI/2,3]);let z=-(ax-2.75);const stop=e>0?d0-.25:s.steps!==null?s.steps-.35:-.95;for(;z<stop;z+=.78)P.push([e*mx,LOW,z,0,2])}
   if(s.steps!==null){for(const e of[-1,1])for(const z of[-.72,.05,.82,1.58])P.push([e*mx,HIGH,z,0,2]);P.push([0,HIGH,2.2,0,5])}
   else for(const e of[-1,1])P.push([e*mx,LOW+.42,-.2,0,2]);
   room(g,L,zf,end,s.steps,[-ax,0],P);
@@ -194,7 +194,7 @@ const BusCars=(()=>{
  }
  function salon(g,L){
   const t=SPEC.F60.tail,a=t.axle,P=[],zb=a+2.52;
-  for(const e of[-1,1]){P.push([e*.98,LOW,1.5,-e*Math.PI/2,2]);for(let z=2.35;z<t.steps-.3;z+=.78)P.push([e*.81,LOW,z,0,2]);for(const z of[-.72,.05,.82,1.58])P.push([e*.81,HIGH,a+z,0,2])}P.push([0,HIGH,a+2.2,0,5]);
+  for(const e of[-1,1]){P.push([e*.98,LOW,1.5,e*Math.PI/2,2]);for(let z=2.35;z<t.steps-.3;z+=.78)P.push([e*.81,LOW,z,0,2]);for(const z of[-.72,.05,.82,1.58])P.push([e*.81,HIGH,a+z,0,2])}P.push([0,HIGH,a+2.2,0,5]);
   room(g,L,t.gap,zb,t.steps,[a],P);g.box(0,1.75,zb+.02,2*HW-.14,1.96,.04,'#cfd2cf',{glow:-.2});
   for(const [x,q,y] of[[.42,1.95],[-.42,1.95],[.42,t.steps-.2],[-.42,t.steps-.2],[.42,a+.45,HIGH],[-.42,a+.45,HIGH]])post(g,x,q,y)
  }
