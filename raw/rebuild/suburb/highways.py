@@ -65,10 +65,12 @@ def network(R):
   ox,oz=u*1024,v*1024
   for m,w,q in p['main']:
    c=(q[:-1]+q[1:])/2;ok=(c[:,0]>=ox)&(c[:,0]<ox+1024)&(c[:,1]>=oz)&(c[:,1]<oz+1024)
-   S+=[(m,w,PAINT,*q[i],np.nan,*q[i+1],np.nan) for i in np.flatnonzero(ok) if key(*c[i]) not in hand]
+   S+=[(m,w,PAINT,*q[i],np.nan,*q[i+1],np.nan) for i in np.flatnonzero(ok)]
   for m,w,k,q in p['way']:S+=[(m,w,k,*a,*b) for a,b in zip(q,q[1:]) if key((a[0]+b[0])/2,(a[1]+b[1])/2) not in hand]
+ first=len(S);S+=[(w[5],w[2],DECK if not w[7] else FILL,w[0][0],w[0][2],w[0][1],w[1][0],w[1][2],w[1][1]) for v in hand.values() for w in v]
  P=np.array([s[3:] for s in S]);n=len(S);pts=np.vstack([P[:,:2],P[:,3:5]])
  pr=cKDTree(pts).query_pairs(.16,output_type='ndarray');N,lab=connected_components(coo_matrix((np.ones(len(pr)),pr.T),shape=(2*n,2*n)),directed=False)
+ kept={int(k) for k in np.r_[lab[first:n],lab[n+first:]]}
  # a deck's end is stored finer than paint: keep it exactly
  w=np.where(np.r_[P[:,2],P[:,5]]==np.r_[P[:,2],P[:,5]],1.,1e-6);t=np.bincount(lab,w);pos=np.array([np.bincount(lab,pts[:,i]*w)/t for i in(0,1)]).T
  y=np.r_[P[:,2],P[:,5]];ok=~np.isnan(y);old=np.full(N,np.nan);s_=np.bincount(lab[ok],minlength=N);yy=np.bincount(lab[ok],y[ok],minlength=N);old[s_>0]=(yy/np.maximum(s_,1))[s_>0]
@@ -85,7 +87,7 @@ def network(R):
    for f in range(1,n):
     f/=n;pos.append(tuple(pos[a][c]+(pos[b][c]-pos[a][c])*f for c in(0,1)));old.append(old[a]+(old[b]-old[a])*f);out.append([m,w,k,last,len(pos)-1]);last=len(pos)-1
    if last!=b:out.append([m,w,k,last,b])
- say(len(out),'pieces',len(pos),'nodes,',sum(map(len,cut.values())),'ramps joined to a line');return np.array(pos),out,np.array(old),hand
+ say(len(out),'pieces',len(pos),'nodes,',sum(map(len,cut.values())),'ramps joined to a line');return np.array(pos),out,np.array(old),kept
 def city(pos,near=60):
  """The city's own ribbons beside ours: they stay as they are."""
  C=[s for t in unpack(root/'map/outer.bin')['way'].values() for s in t if s[3]]
@@ -299,7 +301,7 @@ def grade(land,E,h,sides,kind,C,R,line,rail,street):
    x=np.rint(mid[P,0]/4).astype(int)[:,None]+ox;z=np.rint(mid[P,1]/4).astype(int)[:,None]+oz;l=LL[P][:,None]+1e-9;u=((B-A)[P]/l);px=x*4-A[P,0][:,None];pz=z*4-A[P,1][:,None];s=px*u[:,:1]+pz*u[:,1:];lat=np.abs(pz*u[:,:1]-px*u[:,1:]);f=np.clip(s/l,0,1)
    d=np.hypot(s-f*l,np.maximum(0,lat-(wa[P][:,None]*(1-f)+wb[P][:,None]*f)));y=ya[P][:,None]*(1-f)+yb[P][:,None]*f;dk=deck[P][:,None]
    away=np.minimum(np.where(ab[P][:,:1],np.maximum(s,0),99),np.where(ab[P][:,1:],np.maximum(l-s,0),99));under=np.where(dk,.06+np.minimum(.6,away*.15),.06)
-   g=(z-Z0//4)*W4+x-X0//4;ok=(d<=reach[P][:,None])&(x>=X0//4)&(x<X0//4+W4)&(z>=Z0//4)&(z<Z0//4+H4);t=y-under+np.maximum(0,d-PAD)*.5;ow=own[P][:,None]
+   g=(z-Z0//4)*W4+x-X0//4;ok=(d<=reach[P][:,None])&(x>=X0//4)&(x<X0//4+W4)&(z>=Z0//4)&(z<Z0//4+H4);t=y-under+np.maximum(0,d-PAD)*.5+np.maximum(0,d-PAD-6)*.5;ow=own[P][:,None]
    st=way[P][:,None];c_=ok&~st;np.minimum.at(cap,g[c_],(t*100)[c_].astype(np.float32));c_&=d<=PAD;np.minimum.at(flat,g[c_],(t*100)[c_].astype(np.float32));q=ok&~dk&ow;t=y-.06-np.maximum(0,d-4.3)*.5;np.maximum.at(floor,g[q],(t*100)[q].astype(np.float32));q=q&((d<=.6)|st&(d<=4.3)|(d<=4.3)&(loose[P][:,:1]&(s<4)|loose[P][:,1:]&(s>l-4)));np.maximum.at(inner,g[q],(t*100)[q].astype(np.float32))
  g=np.flatnonzero(np.isfinite(cap)|np.isfinite(floor));H=land.h.ravel();g=g[~np.isnan(H[g])];say(len(g),'ground points near a road')
  x=(g%W4)*4.+X0;z=(g//W4)*4.+Z0;stay=near(sh.STRtree([line]),x,z,4)|land.fixed.ravel()[g];g,x,z=g[~stay],x[~stay],z[~stay];v=H[g]
@@ -310,12 +312,12 @@ def grade(land,E,h,sides,kind,C,R,line,rail,street):
   for c,_,_,q in p['streets']:T.append(sh.LineString(q));W.append(CARS[c-10 if c>9 else c]/2+2)
  T=np.array(T);W=np.array(W);frozen=np.zeros(len(g),bool)
  for w in np.unique(W):frozen|=near(sh.STRtree(T[W==w]),x,z,w)
- house=near(sh.STRtree([sh.Polygon(b[1][0]) for p in R.values() for b in p['build'] if len(b[1][0])>2]),x,z,3)
+ houses=sh.STRtree([sh.Polygon(b[1][0]) for p in R.values() for b in p['build'] if len(b[1][0])>2]);house=near(houses,x,z,3)
  frozen|=house|near(sh.STRtree([sh.LineString(p[:,[0,2]]) for _,k,p in rail if k!=3]),x,z,5)
  wet=near(sh.STRtree([sh.make_valid(sh.Polygon(a[2][0],[r for r in a[2][1:] if len(r)>2])) for p in R.values() for a in p['areas'] if a[1] and len(a[2][0])>2]),x,z,0)
- lo=np.where(frozen|wet,inner[g],lo);hi=np.where(frozen,flat[g],hi);new=np.minimum(np.maximum(v,lo),hi);new=np.rint(new);ch=np.abs(new-v)>=2
+ lo=np.where(frozen|wet,inner[g],lo);by=near(houses,x,z,9);hi=np.where(frozen|by,flat[g],hi);new=np.minimum(np.maximum(v,lo),hi);new=np.rint(new);ch=np.abs(new-v)>=2
  land.h.ravel()[g[ch]]=new[ch];say(ch.sum(),'points changed: down',(new<v-2).sum(),'up',(new>v+2).sum(),'by over 3 m',(np.abs(new-v)>300).sum(),'under a house',(house&(np.abs(new-v)>50)).sum());return g[ch]
-def write(land,pos,E,h,sides,kind,R,hand,touched,med,single):
+def write(land,pos,E,h,sides,kind,R,touched,med,single):
  """Thin straight runs, name each piece by what holds it up, write the pages."""
  e=np.array([[x[3],x[4]] for x in E]);n=len(E);S=np.array([(s[0][0],s[0][1],s[1][0],s[1][1]) for s in sides]);d=unit(S[:,1]-S[:,0]);d2=unit(S[:,3]-S[:,2]);gap=np.full(n,-9.)
  for q,k in((S[:,0]-d*.5,0),(S[:,1]+d*.5,0),(S[:,2]-d2*.5,1),(S[:,3]+d2*.5,1)):gap=np.maximum(gap,h[e[:,k]]-np.nan_to_num(land(q),nan=-99))
@@ -376,7 +378,7 @@ def write(land,pos,E,h,sides,kind,R,hand,touched,med,single):
    m=T.setdefault(t,{})
    for key,w in q.items():
     if key=='h':a=dict(zip(m.get('h',[])[::2],m.get('h',[])[1::2]));a.update(zip(w[::2],w[1::2]));m['h']=[c for b in sorted(a.items()) for c in b]
-    elif key=='way':m['way']=m.get('way',[])+w
+    elif key=='way':m['way']=m.get('way',[])+[x for x in w if not p.get('own') or len(x)>10]
     elif key!='gone' or not p.get('own'):m[key]=w
   d={**{k:w for k,w in o.items() if k!='tiles'},'tiles':T}
   if p.get('own'):d['own']=1
@@ -388,7 +390,7 @@ def main():
  land=Land(R);say('land');line=sh.union_all([sh.Polygon(np.reshape(r,(-1,2))/10).buffer(0) for r in P['line']])
  pos,E,old,hand=network(R);C=city(pos)
  # Ends that meet a ribbon of the city, or of a place put right by hand
- other=C+[w for v in hand.values() for w in v];q=np.array([(s[i][0],s[i][2]) for s in other for i in(0,1)]);deg=np.bincount([k for x in E for k in x[3:5]],minlength=len(pos));held={};fixed={}
+ other=C;q=np.array([(s[i][0],s[i][2]) for s in other for i in(0,1)]);deg=np.bincount([k for x in E for k in x[3:5]],minlength=len(pos));held={k:old[k] for k in hand};fixed={}
  d,k=cKDTree(q).query(pos)
  for n in np.flatnonzero((deg==1)&(d<.2)):s=other[k[n]//2];v=s[8][k[n]%2];held[n]=s[k[n]%2][1];fixed[n]=(tuple(v[:2]),tuple(v[2:4]))
  say(len(held),'ends on other ribbons')
@@ -411,9 +413,18 @@ def main():
  sides=lay(place,[(x[3],x[4],x[1],x[1]) for x in E]+more,fixed)[:len(E)];say('edges laid,',len(joint),'divided roads end in a street')
  D=unpack(root/'map/suburb/rails.bin');rail=tracks(D)
  h,g=solve(pos,E,old,land,sides,held,rail,D['dig'],np.array([sh.LineString(q) for p in R.values() for *_,q in p['streets']]),np.array(joint,int));med=medians(E,h,sides,other);part(E,h,sides,other)
+ # an edge keeps 2.35 m from the middle of a track at its height (PATCO on the Franklin Bridge)
+ T=np.vstack([np.hstack([p[:-1],p[1:]]) for _,k_,p in rail if k_!=3]);TL=sh.linestrings(T[:,[0,2,3,5]].reshape(-1,2,2));Q=np.array([[s[t][k] for k in(0,1)] for s in sides for t in(0,1)]).reshape(-1,2);i_,t_=sh.STRtree(TL).query(sh.points(Q),'dwithin',2.3);cut_=0
+ for i,t in zip(i_,t_):
+  s=sides[i//4];x=E[i//4];end,k=i//2%2,i%2
+  if abs(h[x[3+end]]-(T[t][1]+T[t][4])/2)>4:continue
+  c=np.array(s[end][2]);v=np.array(s[end][k]);w=math.dist(v,c);u=(v-c)/max(w,.1)
+  while w>1.6 and TL[t].distance(sh.Point(c+u*w))<2.3:w-=.1
+  v=tuple(c+u*w);s[end]=(v,s[end][1],s[end][2]) if k==0 else (s[end][0],v,s[end][2]);cut_+=1
+ say(cut_,'edges moved in from a track')
  # What passes over a road, a street or a track is a bridge, whatever it was
  kind=g['kind'].copy();up=[r[0] for r in g['rows']];kind[up]=DECK;kind[g['over']]=DECK;say((kind==DECK).sum()-(g['kind']==DECK).sum(),'more pieces are bridges')
- before=land.h.copy();street,single=approaches(pos,E,h,R,land);touched=grade(land,E,h,sides,kind,other,R,line,rail,street);write(land,pos,E,h,sides,kind,R,hand,touched,med,single)
+ before=land.h.copy();street,single=approaches(pos,E,h,R,land);touched=grade(land,E,h,sides,kind,other,R,line,rail,street);write(land,pos,E,h,sides,kind,R,touched,med,single)
  if len(sys.argv)>1:
   import pickle;pickle.dump((line,pos,E,old,hand,C,sides,h,g,rail,kind),open(Path(sys.argv[1])/'fit.pkl','wb'),4);np.save(Path(sys.argv[1])/'before.npy',before);np.save(Path(sys.argv[1])/'after.npy',land.h)
 if __name__=='__main__':main()
