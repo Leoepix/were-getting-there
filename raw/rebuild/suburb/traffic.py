@@ -113,7 +113,7 @@ def osm():
   if len(g)>1:G.append(sh.LineString([((q['lon']+75.1636)*EAST,(39.9524-q['lat'])*110990) for q in g]));n=t.get('lanes','').split(';')[0];A.append((int(n) if n.isdigit() else None,t.get('oneway')=='yes',t.get('name','')))
  return G,A,sh.STRtree(G)
 def lights(E,A,B,legs,pos,node,geo):
- """The corners with a traffic light: node -> True if the record is real, False if guessed."""
+ """The corners with a traffic light: node -> True."""
  S=json.load(open(root/'raw/rebuild/suburb/signals.json'));out={}
  big=lambda t:min([E[x[0]][1] if not E[x[0]][3] else 1 for x in legs[t] if E[x[0]][3]!=2],default=9)
  fit=[t for t,l in legs.items() if node[t]>=OUTER and len(l)>2 and sum(E[x[0]][3]!=1 for x in l)>1 and any(not E[x[0]][3] for x in l)]
@@ -126,13 +126,7 @@ def lights(E,A,B,legs,pos,node,geo):
   for x in legs[t]:
    i=x[0];o=B[i] if A[i]==t else A[i]
    if o in ok and geo[i].length<32 and big(o)<=3 and any(E[y[0]][2] and E[y[0]][1]<4 for y in legs[o]):out[o]=True
- # past the edge of the records: where two of the bigger roads meet, and nothing else that close is lit
- have=[pos[t] for t in out]
- for t in sorted(fit,key=big):
-  c=sorted(E[x[0]][1] for x in legs[t] if not E[x[0]][3])
-  if pos[t][0]>-18660 or len(c)<3 or c[2]>3 or len({E[x[0]][5] for x in legs[t]})<2:continue
-  if all(math.dist(pos[t],q)>90 for q in have):out[t]=False;have.append(pos[t])
- say(len(S),'recorded signals,',len(miss),'with no corner of ours,',sum(out.values()),'corners lit,',len(out)-sum(out.values()),'more guessed in the far west');print('no corner:',[tuple(map(round,p)) for p in miss][:40]);return out
+ say(len(S),'recorded signals,',len(miss),'with no corner of ours,',len(out),'corners lit');print('no corner:',[tuple(map(round,p)) for p in miss][:40]);return out
 def post(light,E,legs,pos,node,number):
  """map/street/signals-outer.bin for js/street-place.js: names, and [node, x, z, [street, name, direction in degrees, 1 out + 2 in, size], ...]"""
  names=[''];J=[]
