@@ -30,7 +30,9 @@ The launcher stages browser files in `runtime/releases` and checks each file aga
 
 ## Natural disasters
 
-While exploring the streets solo, open **Pause → Natural disasters** or press **O** and choose **Natural disasters** in Sandbox. Pick a challenge for a six-second warning. Follow the alert and the moving outline on the minimap. Stay on the street until the all-clear to earn **$30 the first time you survive each kind**.
+While exploring the streets solo, open **Pause → Natural disasters** or press **O** and choose **Natural disasters** in Sandbox. Select a challenge and press **Start disaster**. You get six seconds of warning. Follow the alert and the moving outline on the minimap. Stay on the street until the all-clear to earn **$30 the first time you survive each kind**.
+
+You can start a disaster during the opening lesson, **First stop**, outside of combat. To leave the lesson altogether, choose **Pause → Skip tutorial**. Your game saves that choice.
 
 - **Tornado** — run across the funnel’s path to escape its pull.
 - **Volcano** — keep ahead of the spreading lava and move out of the orange impact rings.
@@ -39,7 +41,7 @@ While exploring the streets solo, open **Pause → Natural disasters** or press 
 - **Hurricane** — follow the calm eye inside the green ring or escape the outer winds.
 - **Hailstorm** — take cover under a road bridge, get in a car or leave the storm.
 
-Random events give ten seconds of warning and occur every 8–14 minutes of solo street exploration by default. Choose **Every 1–2 min** or **Off** in the same menu. Random tsunamis come from nearby water. You can call a wave anywhere by hand. **End event** stops a disaster early. **Sandbox → Repair the city** restores broken trees and street furniture.
+Random events give ten seconds of warning and occur every 8–14 minutes of solo street exploration by default. Choose **Every 1–2 min** or **Off** in the same menu. Random tsunamis come from nearby water. You can call a wave anywhere by hand. **End disaster** stops a disaster early. **Sandbox → Repair the city** restores broken trees and street furniture.
 
 ## All Hands on the Schuylkill
 

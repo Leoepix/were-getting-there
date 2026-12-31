@@ -23,11 +23,18 @@ const Disasters = (() => {
     wait = rate === 'off' ? Infinity : rate === 'frequent' ? rnd(60, 120) : rnd(480, 840);
   }
   function rate(value) { state().rate = value; schedule(value); Game.store(); }
-  function blocked() {
-    if (Net.id) return 'Disasters are available in solo play.';
-    if (!outside() || Home.in || Inn.deck || Dev.fly) return 'Head out to the street to start an event.';
-    if (Game.down || Sand.dead || Game.save.hp <= 0 || Steal.w || Fishing.on || Miss.on || Jobs.j || Combat.on || Final.on)
-      return 'Finish your current activity to start an event.';
+  function blocked(auto = false) {
+    if (Net.id) return 'Leave the multiplayer room to start a disaster in solo play.';
+    if (Dev.fly) return 'Turn off fly mode to start a disaster.';
+    if (!outside() || Home.in || Inn.deck) return 'Return to the street to start a disaster.';
+    if (Game.down || Sand.dead || Game.save.hp <= 0) return 'Wait until you’re back on your feet.';
+    if (Combat.on || Final.on) return 'Finish the fight before starting a disaster.';
+    if (Steal.w) return 'Finish or cancel the vehicle theft first.';
+    if (Fishing.on) return 'Reel in your line before starting a disaster.';
+    // First stop is active from the first playable frame. Let players opt in
+    // without skipping the lesson or letting a random event interrupt it.
+    if (Miss.on && (auto || !Miss.on.learn)) return 'Finish ' + (Miss.on.n || 'your mission') + ' before starting a disaster.';
+    if (Jobs.j) return 'Finish your delivery before starting a disaster.';
     return '';
   }
   // A natural surge comes from nearby water. A player-called wave always comes from ahead.
@@ -68,7 +75,7 @@ const Disasters = (() => {
     e.y = e.id === 'tsunami' ? e.base : terr(e.x, e.z);
   }
   function start(id, auto = false, angle = Game.P.yaw) {
-    if (!keys.includes(id) || event || blocked() || UI.fading) return false;
+    if (!keys.includes(id) || event || blocked(auto) || UI.fading) return false;
     const p = Game.P, lead = auto ? 10 : 6;
     if (id === 'volcano' || id === 'tornado') angle = sightline(p, id === 'volcano' ? 27 : 43);
     const e = { id, def: types[id], lead, t: -lead, ox: p.x, oz: p.z, base: terr(p.x, p.z),
@@ -240,7 +247,7 @@ const Disasters = (() => {
     if (event && blocked()) { stop(); return; }
     if (UI.open || UI.fading || !outside() || dt <= 0) return;
     if (!event) {
-      if (Dev.on || Heat.n || blocked()) return;
+      if (Dev.on || Heat.n || blocked(true)) return;
       if (wait === undefined) schedule(state().rate);
       if ((wait -= dt) <= 0) automatic();
       return;

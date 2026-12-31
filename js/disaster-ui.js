@@ -12,36 +12,55 @@ const DisasterUI = (() => {
   function icon(id) {
     return '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"><path d="' + icons[id] + '"/></svg>';
   }
-  function open(back) {
+  function open(back, selected = Disasters.current?.id || 'tornado') {
     const e = Disasters.current, s = Disasters.state(), why = Disasters.blocked();
     const items = Object.entries(Disasters.types), count = items.filter(([id]) => s.survived[id]).length;
     const buttons = items.map(([id, d]) => {
       const runs = s.survived[id] || 0;
-      return `<button data-disaster="${id}" style="--accent:${d.color}" ${why || e ? 'disabled' : ''}>
+      return `<button data-disaster="${id}" aria-pressed="${id === selected}" style="--accent:${d.color}" ${e ? 'disabled' : ''}>
         ${icon(id)}<span><strong>${d.name}</strong><small>${d.seconds}s${runs ? ' · ✓ ' + runs : ''}</small></span>
         <em>${d.hint}</em></button>`;
     }).join('');
     UI.card(`<div id="disaster-panel">
       <header><div><small>PHILADELPHIA · SOLO</small><h2>Natural disasters</h2></div>
       <b>${count} / 6 survived</b></header>
+      <div class="disaster-action">
+        <div aria-live="polite"><strong id="disaster-choice"></strong><small id="disaster-help"></small></div>
+        ${e ? '<button id="disaster-stop">End disaster</button>' :
+          '<button class="big" id="disaster-start" aria-describedby="disaster-choice disaster-help">Start disaster</button>'}
+      </div>
+      <div class="disaster-list" role="group" aria-label="Choose a disaster">${buttons}</div>
       <label>Random events<select id="disaster-rate">
         <option value="off">Off</option><option value="occasional">Every 8–14 min</option>
         <option value="frequent">Every 1–2 min</option></select></label>
-      <p>${e ? e.def.name + ' in progress' : why || 'Pick an event to start a six-second countdown. Survive each for the first time to earn $30.'}</p>
-      ${e ? '<button id="disaster-stop">End event</button>' : ''}
-      <div class="disaster-list">${buttons}</div>
-      <footer><small>Leaving the street ends the event. Repair damage in Sandbox.</small>
-      <button id="disaster-back">Back</button><button class="big" id="disaster-resume">Resume</button></footer>
+      <footer><small>Earn $30 for your first survival of each kind. Repair damage in Sandbox.</small>
+      <button id="disaster-back">Back</button><button id="disaster-resume" ${e ? 'class="big"' : ''}>Resume</button></footer>
     </div>`);
     const rate = $('disaster-rate');
     rate.value = s.rate;
     rate.onchange = () => Disasters.rate(rate.value);
     $('disaster-back').onclick = () => { UI.card(null, false, true); back(); };
     $('disaster-resume').onclick = () => UI.card(null);
-    if (e) $('disaster-stop').onclick = () => { Disasters.stop(); open(back); };
-    for (const b of $('disaster-panel').querySelectorAll('[data-disaster]')) b.onclick = () => {
-      if (Disasters.start(b.dataset.disaster)) UI.card(null);
-      else open(back);
+    const cards = $('disaster-panel').querySelectorAll('[data-disaster]');
+    function select(id) {
+      selected = id;
+      for (const card of cards) card.setAttribute('aria-pressed', String(card.dataset.disaster === id));
+      $('disaster-choice').textContent = Disasters.types[id].name + (e ? ' in progress' : ' selected');
+    }
+    select(selected);
+    const help = $('disaster-help');
+    if (e) {
+      help.textContent = 'Resume to keep going or end this disaster early.';
+      $('disaster-stop').onclick = () => { Disasters.stop(); open(back, selected); };
+      return;
+    }
+    for (const card of cards) card.onclick = () => select(card.dataset.disaster);
+    const start = $('disaster-start');
+    start.disabled = !!why;
+    help.textContent = why || 'Choose a disaster below. You’ll get a 6-second warning.';
+    start.onclick = () => {
+      if (Disasters.start(selected)) UI.card(null);
+      else help.textContent = Disasters.blocked() || 'Wait a moment and try again.';
     };
   }
   function hud(e) {
@@ -95,21 +114,25 @@ const DisasterUI = (() => {
     }
     g.restore();
   }
+  function entry(id, back) {
+    const button = document.createElement('button');
+    button.id = id;
+    button.innerHTML = icon('tornado') + '<strong>Natural disasters</strong><span>' +
+      (Disasters.current ? 'Manage' : 'Choose event') + ' ›</span>';
+    button.onclick = () => open(back);
+    return button;
+  }
   const pause = UI.pause;
   UI.pause = function () {
     pause.call(this);
-    if (!$('p-map') || $('p-disasters')) return;
-    $('p-map').after(Object.assign(document.createElement('button'), {
-      id: 'p-disasters', textContent: 'Natural disasters', onclick: () => open(() => UI.pause())
-    }));
+    const actions = document.querySelector('#pause-menu .pause-actions');
+    if (actions && !$('p-disasters')) actions.prepend(entry('p-disasters', () => UI.pause()));
   };
   const sandbox = Sand.menu;
   Sand.menu = function () {
     sandbox.call(this);
-    if (!$('sb-x') || $('sb-disasters')) return;
-    $('sb-x').before(Object.assign(document.createElement('button'), {
-      id: 'sb-disasters', textContent: 'Natural disasters', onclick: () => open(() => Sand.menu())
-    }));
+    const heading = document.querySelector('#card .sbx h2');
+    if (heading && !$('sb-disasters')) heading.after(entry('sb-disasters', () => Sand.menu()));
   };
   const key = Game.onKey;
   Game.onKey = function (k) {
