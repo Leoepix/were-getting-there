@@ -113,7 +113,9 @@ const Rails=(()=>{
     b.strip(at(q,0,0,.05),at(q,0,e*r,.05),at(q,1,e*r,.05),at(q,1,0,.05),q.s,q.s+q.l,1,1,1);
     if(v>0){
      const n=Math.max(1,Math.ceil(q.l/4)),y=[];
-     for(let i=0;i<=n;i++){const p=at(q,i/n,e*(r+.3),0),h=Rebuild.surface(p[0],p[2]);y.push(Cuts.front(p[0],p[2])?.05:Math.max(.05,(h??p[1])-p[1]+.03))}
+     for(let i=0;i<=n;i++){const p=at(q,i/n,e*(r+.3),0),h=Rebuild.surface(p[0],p[2]);let v=Cuts.front(p[0],p[2])?.05:Math.max(.05,(h??p[1])-p[1]+.03);
+      // Under a street bridge the wall stops below the deck, or its coping lies across the road.
+      const deck=v>1&&HighwayPhase.planned(p[0],p[2],h,1.2);if(deck)v=Math.max(.05,Math.min(v,deck-p[1]-1));y.push(v)}
      const tall=Math.max(...y)>.8;
      for(let i=0;i<n;i++){
       const f=i/n,f1=(i+1)/n,h=y.slice(i,i+2).map(v=>Math.min(v,9)+(tall?.35:0));
