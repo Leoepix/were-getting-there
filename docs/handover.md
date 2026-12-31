@@ -46,9 +46,8 @@ Coordinates are x (east), z (south) in meters. Camera links go after `http://127
 All 1,544 blocks, about 86,000 places: 115 blocked. The four known ones are fixed since. The rest:
 
 - **87 are tree crowns** past the city line, mostly M1 and MED-WTR. `list` in `js/suburb-trees.js` keeps trunks 5 m off but does not limit the crown; `room` in `js/city-trees.js` does. For the trees agent.
-- **Embankment ends in front of a train:** M1 at (-16076, -16297), (-8389, -1287), (-16153, -9601); PAO-LAN (-4225, -20407); MED-WTR (-19204, 5125).
-- **City bridge walls,** probably cured by the new `approachSlab`: (440, -5191), (-5536, 685), (-3938, 1098), (-4070, 1091), (2717, -11417), (-2189, -9627), (-1214, -8278).
-- D1/D2 (-10535, 298): a house corner 1.3 m from the track. PAO-LAN (-9288, -5613): a platform end. T3 (-7645, 3124): street 0.2 m above the rail. TRE-CHE (-3781, -14281): the train stops 1 to 2 m into its bumper.
+- Embankment ends, city bridge walls and the house by D1/D2 are fixed (`overTrack` in `js/highway-phase.js`, `footprints` in `js/suburb-rail.js`) and scan clear.
+- Small ones left: PAO-LAN (-9288, -5613), a platform end 0.1 m too close. T3 (-7645, 3124), street 0.2 m above the rail, under the floor. TRE-CHE (-3781, -14281), the train stops 1 to 2 m into its bumper.
 - Airport line (-7200, 8510): the terminal's far model has no opening. For the airport agent.
 
 ### 3. Bridge ends that still look wrong

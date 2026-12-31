@@ -297,7 +297,16 @@ const HighwayPhase=(()=>{
   }
  }
  // An embankment cannot stand on a railway: over open track such a piece is part of the bridge.
- const filled=seg=>(seg[7]==='fill'||seg[7]==='road')&&!(seg.spans??=(seg[8]||[]).some((e,i)=>[0,2,4].some(k=>Rails.below(e[k],seg[i][1],e[k+1],2.2,4.5))));
+ const filled=seg=>(seg[7]==='fill'||seg[7]==='road')&&!(seg.spans??=overTrack(seg));
+ // Seven points across either end: a skewed track can pass between the edges.
+ function overTrack([a,b,w,,,,,,e]){
+  const l=Math.hypot(b[0]-a[0],b[2]-a[2])||1,x=-(b[2]-a[2])/l*w/2,z=(b[0]-a[0])/l*w/2;
+  return [a,b].some((p,i)=>{
+   const [x0,z0,x1,z1]=e?.[i]||[p[0]-x,p[2]-z,p[0]+x,p[2]+z];
+   for(let k=0;k<7;k++)if(Rails.below(lerp(x0,x1,k/6),p[1],lerp(z0,z1,k/6),2.4,4.5))return true;
+   return false
+  })
+ }
  // A highway on the ground stands about 10 cm above it. Where the land beside it
  // lies up to 1.2 m lower, its edge is a ledge that nothing can cross, and it
  // runs on through a street wherever a ramp leaves. Such land comes up to the
