@@ -18,7 +18,7 @@ const Crowd=(()=>{
   rest:[1.32,.9,.63,.41,.47,.81,2.16,4.24,5.61,5.23,5.23,5.6,6.66,6.49,6.5,7.22,7.48,7.79,7.02,5.62,4.42,3.47,2.65,2.06]};
  const YO=['Yo!','Ay, watch it!','I’m WALKIN’ here!','Yo, my hoagie!','What’s ya problem?','Real nice.','Go Birds!','You good?','Jawn almost hit me!'];
  const CRY=['AAAAAAH!','RUN!','OH MY GOD!','HELP!','CALL 911!','NOOOO!','MOVE! MOVE!','GET AWAY!'],SHOT=['GUN! GUN!','RUN!','OH MY GOD!','GET DOWN!','CALL 911!','THEY’RE SHOOTING!','MOVE! MOVE!','AAAAAAH!'];
- const looks=[],a=[],free=[],calls={},tell=(k,...v)=>{for(const f of calls[k]||[])f(...v)},to={};
+ const looks=[],a=[],free=[],calls={},tell=(k,...v)=>{if(Crowd.excuse?.(k,...v))return;for(const f of calls[k]||[])f(...v)},to={};
  let ready=false,ways=[],list=0,want=0,beat=0,fresh=0,spread=0,quiet=0,amount=1,last=null,eye=P;
  /* ---- the looks ---- */
  function look(w){
@@ -217,7 +217,7 @@ const Crowd=(()=>{
   car(dt);
   for(const p of [...a]){
    const d=Math.hypot(p.x-view.x,p.z-view.z);if(p.yo>0)p.yo-=dt;p.jolt=Math.max(0,p.jolt-dt*5);if(p.burn)Guns.burning(p,dt);
-   if(!p.held&&(d>GONE||p.lost>9&&(d>90||!inView(p.x,p.z))||a.length>want+8&&d>50&&!inView(p.x,p.z))){drop(p);continue}
+   if(!p.held&&!p.keep&&(d>GONE||p.lost>9&&(d>90||!inView(p.x,p.z))||a.length>want+8&&d>50&&!inView(p.x,p.z))){drop(p);continue}
    if(!p.up){if(p.flat)rise(p,dt);else drop(p);continue}
    p.f0=Math.min(1,p.f0+dt*(first?4:1.1));if(p.held)continue;
    // whoever nobody sees moves every third frame
@@ -233,7 +233,7 @@ const Crowd=(()=>{
   for(const p of a){
    if(!p.up||p.mesh||!inView(p.x,p.z,30))continue;const m=looks[p.v].L[Math.hypot(p.x-EYE.p.x,p.z-EYE.p.z)<close?0:1],i=m.count;if(i>=40)continue;m.count++;
    _q.setFromAxisAngle(_u,p.a);_m.compose(_p.set(p.x,p.y+.02,p.z),_q,_s.setScalar(p.sc));m.setMatrixAt(i,_m);
-   const c=p.mode==='sit'?-1:gait(p.gv,p.gv>1.2?0:p.hold),r=running(c);if(r!==!!p.rn){p.rn=r;p.ph=runPhase(p.ph,r)}const A=m.userData.ph.array;A[i*3]=p.ph;A[i*3+1]=c;A[i*3+2]=p.f0
+   const c=p.code??(p.mode==='sit'?-1:gait(p.gv,p.gv>1.2?0:p.hold)),r=running(c);if(r!==!!p.rn){p.rn=r;p.ph=runPhase(p.ph,r)}const A=m.userData.ph.array;A[i*3]=p.ph;A[i*3+1]=c;A[i*3+2]=p.f0
   }
   for(const l of looks)for(const m of l.L){m.visible=m.count>0;if(m.count){m.instanceMatrix.needsUpdate=true;m.userData.ph.needsUpdate=true}}
  }
