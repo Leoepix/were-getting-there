@@ -21,9 +21,10 @@ const Stadiums=(()=>{
  const near=(o,x,z,m)=>o.box&&x>o.box[0]-m&&x<o.box[2]+m&&z>o.box[1]-m&&z<o.box[3]+m;
 
  /* ---------- what holds a walker up: triangles in 8 m cells ---------- */
+ const same=(p,q)=>p[0]===q[0]&&p[1]===q[1]&&p[2]===q[2];   // a tile that comes back adds nothing twice
  function tri(a,b,c){
   const x0=Math.min(a[0],b[0],c[0]),x1=Math.max(a[0],b[0],c[0]),z0=Math.min(a[2],b[2],c[2]),z1=Math.max(a[2],b[2],c[2]);
-  for(let i=Math.floor(x0/CELL);i<=Math.floor(x1/CELL);i++)for(let j=Math.floor(z0/CELL);j<=Math.floor(z1/CELL);j++){const k=i*65536+j;let l=feet.get(k);if(!l)feet.set(k,l=[]);l.push([a,b,c])}
+  for(let i=Math.floor(x0/CELL);i<=Math.floor(x1/CELL);i++)for(let j=Math.floor(z0/CELL);j<=Math.floor(z1/CELL);j++){const k=i*65536+j;let l=feet.get(k);if(!l)feet.set(k,l=[]);if(!l.some(o=>same(o[0],a)&&same(o[1],b)&&same(o[2],c)))l.push([a,b,c])}
  }
  const quad=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d)};
  function floor(x,z,y){
@@ -164,6 +165,9 @@ const Stadiums=(()=>{
   for(const o of Object.values(list)){
    if(!near(o,X+64,Z+64,70))continue;
    if(o.drop&&D.b)D.b=D.b.filter(b=>!o.drop.includes(b[3]));
+   // The survey splits a stadium into several outlines: one model, on the largest.
+   if(o.open&&D.b){const w=b=>{const X=b[1][0].map(p=>p[0]),Z=b[1][0].map(p=>p[1]);return (Math.max(...X)-Math.min(...X))*(Math.max(...Z)-Math.min(...Z))},P=D.b.filter(b=>b[3]===o.fid);
+    if(P.length>1){const keep=P.reduce((a,b)=>w(b)>w(a)?b:a);D.b=D.b.filter(b=>b[3]!==o.fid||b===keep)}}
    if(D.h)for(const L of o.level||[])for(let n=0;n<1089;n++){const x=X+n%33*4,z=Z+Math.floor(n/33)*4;if(inside(L.ring,x,z))D.h[n]=Math.round(L.y*100)}
   }
  }
