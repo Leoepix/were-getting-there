@@ -194,12 +194,15 @@ const ParkingDecks=(()=>{
  }
  function parked(D){
   if(D.spots)return D.spots;const out=[],most=Math.min(1,700/(D.stalls.length*(D.n+1)*.45));
-  for(let k=0;k<=D.n;k++)for(const [i,[u,d,f,way]] of D.stalls.entries()){if(!k&&way||hash2(i*13+k*101&65535,D.fid&65535)>most*lerp(.72,.22,k/D.n))continue;const r=hash2(i*7+k*31&65535,D.fid*3&65535);out.push([u,k?D.Y(k):D.y(u,d)+.05,d,r<.8?f:-f,CAR[r*991%CAR.length|0]])}
+  for(let k=0;k<=D.n;k++)for(const [i,[u,d,f,way]] of D.stalls.entries()){if(!k&&way||hash2(i*13+k*101&65535,D.fid&65535)>most*lerp(.72,.22,k/D.n))continue;const r=hash2(i*7+k*31&65535,D.fid*3&65535),kind=CarModels.pickKind(hash2(i*17+k*53&65535,D.fid*5&65535));
+   // a long car sticks out into the aisle, not into the one behind it
+   out.push([u,k?D.Y(k):D.y(u,d)+.05,d+f*Math.max(0,(CarModels.ready?CarModels.STREET[kind][1]:0)-2.45),r<.8?f:-f,CAR[r*991%CAR.length|0],kind])}
   return D.spots=out
  }
  function fleet(D){
+  if(CarModels.ready){const F=CarModels.field(parked(D).map(([u,y,d,f,c,k])=>{const w=D.world(u,d);return {k,x:w[0],y,z:w[1],a:-(D.L.a-f*Math.PI/2)-Math.PI/2,c}}));stats.cars+=F.count;return F}
   geo??=shape();const l=parked(D),m=new T.InstancedMesh(geo,flatMat(),Math.max(1,l.length)),M=new T.Matrix4(),K=new T.Color(),q=new T.Quaternion(),UP=new T.Vector3(0,1,0),V=new T.Vector3(),one=new T.Vector3(1,1,1);m.count=l.length;m.name='Parked cars';
-  l.forEach(([u,y,d,f,c],i)=>{const w=D.world(u,d);q.setFromAxisAngle(UP,-(D.L.a-f*Math.PI/2));m.setMatrixAt(i,M.compose(V.set(w[0],y,w[1]),q,one));m.setColorAt(i,K.setHex(c))});m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();stats.cars+=l.length;return m
+  l.forEach(([u,y,d,f,c],i)=>{const w=D.world(u,d);q.setFromAxisAngle(UP,-(D.L.a-f*Math.PI/2));m.setMatrixAt(i,M.compose(V.set(w[0],y,w[1]),q,one));m.setColorAt(i,K.setHex(c))});m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();stats.cars+=l.length;return {root:m,count:l.length,update(){},drop(){m.removeFromParent();m.dispose()}}
  }
 
  /* ---------- near the player ---------- */
@@ -215,9 +218,9 @@ const ParkingDecks=(()=>{
   // above the street the wall is half a metre deep, so a car can't squeeze anyone through it
   for(const r of D.rings)r.forEach((m,i)=>{const n=r[(i+1)%r.length],l=Math.hypot(n[0]-m[0],n[1]-m[1]);if(l<.05)return;let v=[(n[1]-m[1])/l,(m[0]-n[0])/l];if(D.in((m[0]+n[0])/2+v[0]*.1,(m[1]+n[1])/2+v[1]*.1))v=[-v[0],-v[1]];
    const w=D.world((m[0]+n[0])/2+v[0]*.25,(m[1]+n[1])/2+v[1]*.25),o=addCol(w[0],w[1],l/2+.1,.25,-(L.a+Math.atan2(n[1]-m[1],n[0]-m[0])),'tower');o.y0=D.Y(1)-.1;o.y1=D.top;D.cols.push(o)});
-  for(const [u,y,d] of parked(D))add(u-.9,u+.9,d-2.25,d+2.25,y-.2,y+1.45)
+  for(const [u,y,d,,,k] of parked(D)){const [,l,w,h]=CarModels.ready?CarModels.STREET[k]:[0,2.25,.9,1.45];add(u-w,u+w,d-l,d+l,y-.2,y+h)}
  }
- const drop=(D,k)=>{const m=D[k];if(!m)return;root.remove(m);if(k==='inner'){stats.triangles-=m.geometry.index.count/3;m.geometry.dispose()}else{stats.cars-=m.count;m.dispose()}D[k]=null};
+ const drop=(D,k)=>{const m=D[k];if(!m)return;if(k==='inner'){root.remove(m);stats.triangles-=m.geometry.index.count/3;m.geometry.dispose()}else{stats.cars-=m.count;m.drop()}D[k]=null};
  function update(tiles,p,all){
   if(!live.size&&!job)return;if(!root){root=new T.Group();root.name='Parking decks'}if(root.parent!==W.city)W.city.add(root);
   const t0=performance.now();let todo=null,best=INSIDE;
@@ -226,7 +229,8 @@ const ParkingDecks=(()=>{
    const [x0,z0,x1,z1]=D.box,d=Math.hypot(Math.max(x0-p.x,0,p.x-x1),Math.max(z0-p.z,0,p.z-z1));
    if(d<best&&!D.inner&&job?.D!==D){best=d;todo=D}
    if(d>INSIDE+30)drop(D,'inner');
-   if(d<CARS&&!D.cars)root.add(D.cars=fleet(D));else if(d>CARS+30)drop(D,'cars');
+   if(d<CARS&&!D.cars)root.add((D.cars=fleet(D)).root);else if(d>CARS+30)drop(D,'cars');
+   D.cars?.update(p);
    if((d<SOLID)!==D.solid)harden(D,d<SOLID)
   }
   const run=()=>{do{const r=job.it.next();if(r.done){root.add(job.D.inner=r.value);stats.built++;job=null;return}}while(all||performance.now()-t0<3)};
