@@ -475,7 +475,7 @@ const Rebuild=(()=>{
   const fast=sprint||keys.has('ShiftLeft')||keys.has('ShiftRight');
   // Super speed runs every train's clock faster, so none runs into another.
   const swift=dt*Operator.tick(real,keys,!!flight,loading,dt);
-  let foot=false;
+  let foot=false;if(!loading&&!flight)ClearWay.tick(swift/(dt||1));
   if(!loading){
    if(flight){
     const up=on('KeyE')-on('KeyQ'),forward=f*Math.cos(view.pitch);

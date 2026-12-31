@@ -137,7 +137,7 @@ const Heavy=(()=>{
   for(const o of [...Police.men]){const f=o.up?k(o.x,o.y+1,o.z):0;if(f>0)floor(o,dmg*f,dir(o.x,o.z),5+11*f)}
   for(const t of targets())if(t!==own?.tgt){const f=k(t.x,t.y+.7,t.z);if(f>0)t.struck({dmg:dmg*f,part:'body',blast:true,quiet:1})}
   scorch({x,y,z},R,dmg);Phys.blast(x,y,z,R,15);
-  const f=k(P.x,P.y+.9,P.z);if(f<=0)return;const v=driving(),d=dir(P.x,P.z);
+  const f=k(P.x,P.y+.9,P.z);if(f<=0||Operator.swift)return;const v=driving(),d=dir(P.x,P.z);
   if(v){singeMine(v,dmg*f*.45);v.rd.vx+=d.x*7*f;v.rd.vz+=d.z*7*f}else{P.kx+=d.x*14*f;P.kz+=d.z*14*f}Hero.hurt(dmg*f*(v?.2:.42))
  }
  /* An officer caught in it. */
@@ -382,5 +382,5 @@ const Heavy=(()=>{
   if(!ready)init();const need={heli:4,tank:5}[kind];if(!need||!Police.on||Hero.inside())return false;if(Police.n<need)Police.set(need);if(Police.n<need)return false;last.x=Police.at.x;last.z=Police.at.z;
   if(kind==='heli')return helis.length<MOST&&!!heli();if(tank)return true;return roll(60)
  }
- return {update,call,clear:wipe,sees,roof,helis,shells,kinds:{heli:'Helicopter',tank:'Tank'},get tank(){return tank}}
+ return {update,call,boom,wreck,clear:wipe,sees,roof,helis,shells,kinds:{heli:'Helicopter',tank:'Tank'},get tank(){return tank}}
 })();

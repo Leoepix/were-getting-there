@@ -4,7 +4,7 @@
 'use strict';
 const GunPerks=(()=>{
  const P=Game.P,SKILL={handgun:'hg',rifle:'ri',smg:'sm',heavy:'he',shotgun:'sh'},skill=w=>SKILL[Guns.kind(w)],has=Skills.has,H=Guns.hook;
- const FULL=['rifle','ak47','m4','lr300'],PUMP=Guns.BASE.shotgun;
+ const FULL=['rifle','ak47','m4','lr300','hmlmg'],PUMP=Guns.BASE.shotgun;
  let quick=false,double=null,next=null,held=0,streak=0,run=0,rush=false,still=0,hard=0,both=false,barrel=0,breath=2,holding=false,shift=false,winded=false,time=1,slowed=0,real=0,virtual=0,lastShot=-9,t=0,box,chips,air;
  const mag=()=>Game.save.mag;
  function apply(){

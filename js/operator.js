@@ -120,6 +120,8 @@ const Operator=(()=>{
   Hud.ask(ask,q)
  }
  return {tick,update,camera,key,take,leave,press,lift,get on(){return on},get phase(){return phase},get next(){return next},get speed(){return speed},
+  /** On board at super speed: vehicles in the way blow up (js/clear-way.js), so nothing brakes for them. */
+  get swift(){return aboard&&speed>1.3},
   help:'W power · S or Space brake · Hold F super speed, tap to keep it · H horn · E hand back the controls',
   ride:'WASD walk · Hold F super speed, tap to keep it · E drive, from the front (on a bus further back it rings for the stop) · V view'}
 })();

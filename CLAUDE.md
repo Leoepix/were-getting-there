@@ -70,7 +70,7 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - city-jobs.js (1:1 map, after friend-quests.js): `CityJobs`, the jobs, driving shifts, food deliveries and races. See docs/jobs.md.
 - hud.js and css/hud.css (1:1 map, loaded last): everything on screen, the Esc menu and the shared look (`--u-*` colors). See docs/hud.md.
 - mini-host.js and stamps.js (1:1 map): the 30 stamp minigames, any `UI.card`, and the XP boost a stamp gives. See docs/minigames.md.
-- operator.js (1:1 map): the driver's seat of trains and trolleys, and super speed on F. See docs/driving-trains.md.
+- operator.js (1:1 map): the driver's seat of trains and trolleys, and super speed on F. clear-way.js blows up vehicles in the way at super speed. See docs/driving-trains.md.
 - ui.js: `Inp.wants()` is the only rule for capturing the pointer. game.js, play.js, nav.js.
 
 World is 0.3 map scale in every direction including height, x east, z south, City Hall at the origin. Save key is `wgt` in localStorage; old saves must keep loading. New fields go in SAVE0_EXTRA.

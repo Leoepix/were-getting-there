@@ -380,5 +380,5 @@ const Traffic=(()=>{
  /* For the jobs (city-jobs.js): the streets with a lane within r metres, and where one can drive on to from the end of one. */
  function near(x,z,r){const s=new Set();if(ready)for(let i=x-r;i<x+r+128;i+=128)for(let j=z-r;j<z+r+128;j+=128)for(const e of cells.get(cell(Math.min(i,x+r),Math.min(j,z+r)))||[])s.add(e);return [...s]}
  const onward=e=>(out.get(e.b)||[]).filter(i=>(D.id[i]>>1)!==e.id>>1).map(edge);
- return {near,onward,a,shut,update,clear,nearest,take,loosen,part,edge,rule,at,density,HOURS,get want(){return want},get ready(){return ready},get slots(){return slots},get amount(){return amount},set amount(v){amount=v;if(!v)clear();else fill=0}}
+ return {near,onward,a,shut,update,clear,remove:drop,nearest,take,loosen,part,edge,rule,at,density,HOURS,get want(){return want},get ready(){return ready},get slots(){return slots},get amount(){return amount},set amount(v){amount=v;if(!v)clear();else fill=0}}
 })();

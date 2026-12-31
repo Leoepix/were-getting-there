@@ -14,7 +14,7 @@ SEPTA's network of December 2026, not the one of February 21, 2027 (the owner's 
 ## In the game
 
 - Stand at a stop: the panel lists the next buses, and one that comes stops for you. Walk in through an open door, front or back. Walk out the same way.
-- On board: E rings for the next stop. At the very front, E takes the wheel (`js/operator.js`). F is super speed, as on trains.
+- On board: E rings for the next stop. At the very front, E takes the wheel (`js/operator.js`). F is super speed, as on trains, and blows up vehicles in the way (docs/driving-trains.md).
 - Dev mode, tab Trains: ride any route, or skip to the next bus or stop. Go to lists every stop and station. The city map (G) shows routes, stops and stations once you zoom in.
 
 ## How it works
