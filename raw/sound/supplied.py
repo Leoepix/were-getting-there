@@ -52,6 +52,12 @@ CUTS = {
         # Magazine out, magazine in, bolt back and forward.
         'reload-sar': [(27.49, 27.77, 0, 1), (28.8, 29.45, .34, 1), (30.02, 30.3, 1.06, 1), (30.59, 30.84, 1.46, 1)],
     },
+    'Semi_Automatic_Pistol': {
+        'pistol-1': [(4.2, 5.2, 0, 1)], 'pistol-2': [(6.76, 7.76, 0, 1)],
+        'rack-pistol': [(1.93, 2.22, 0, 2), (23.12, 23.39, .26, 1)],
+        # Magazine out, magazine in, slide. The Eoka and the flare gun keep reload-pistol.
+        'reload-nine': [(21.54, 21.9, 0, 1), (22.49, 22.62, .4, 1), (22.9, 23.39, .56, 1)],
+    },
     'Pump': {
         # The pump is part of the shot.
         'shotgun-1': [(4.5, 5.95, 0, 1)], 'shotgun-2': [(7.65, 9.1, 0, 1)],

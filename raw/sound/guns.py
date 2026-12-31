@@ -1,6 +1,6 @@
 """Cuts the gun recordings in audio/sfx/gun-*.wav from the CC0 originals listed
 in SOURCES.md ("Gun sounds from recordings"). The revolver, Thompson, MP5,
-LR-300, SAR, crossbow, pump shotgun and Barrett come from supplied.py instead.
+LR-300, SAR, 9 mm pistol, crossbow, pump shotgun and Barrett come from supplied.py instead.
   python3 raw/sound/guns.py FOLDER_WITH_ORIGINALS     needs ffmpeg and numpy
 Each output is a list of parts: (file, take, seconds, pitch). A take is the nth
 separate bang in that file. Levels are evened out, so guns differ by character
@@ -10,7 +10,6 @@ import numpy as np
 R = 44100
 SRC, OUT = pathlib.Path(sys.argv[1]), pathlib.Path(__file__).parents[2] / 'audio/sfx'
 SHOTS = {
-    'pistol': [('walther-ppq-near-shot%d.flac' % i, 0, 1, 1) for i in (1, 2)],
     'eoka': [('blackpowder.wav', i, .6, .95) for i in (0, 2)],
     'flare': [('ignition.flac', 0, 1.15, 1)],
     'twin': [('charles-daly-12ga-near-shot1.flac', 0, 1.3, .92), ('mossberg-near-shot1.flac', 0, 1.3, .92)],
@@ -28,7 +27,7 @@ LOADS = {
     'reload-twin': ('db-reload.wav', 0, 1.6),
     'reload-longbow': ('English_Longbow_Nock_Arrow.wav', 0, .65),
     # Heard each time the gun is taken out.
-    'rack-pistol': ('reload.wav', .88, 1.35), 'rack-rifle': ('assaultriflereload1_0.wav', .97, 1.55),
+    'rack-rifle': ('assaultriflereload1_0.wav', .97, 1.55),
     'rack-smg': ('gunreload1.wav', 1.12, 1.57), 'rack-twin': ('db-reload.wav', 1.0, 1.6),
     'rack-rocket': ('clipload1.wav', 0, .25),
     'rack-flamer': ('flame_0.ogg', 0, .45),
