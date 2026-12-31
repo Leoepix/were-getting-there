@@ -1,8 +1,9 @@
 /* XP, levels, the five gun skills and the skill map, with "python3 play.py PORT"
    running:
-     node raw/rig/skills.cjs [PORT] [rules|perks|map]
+     node raw/rig/skills.cjs [PORT] [rules|perks|map|dev]
    rules: XP, levels, buying and refunding, saving. perks: every gun perk
-   against the practice targets. map: the screen with real keys and clicks. */
+   against the practice targets. map: the screen with real keys and clicks.
+   dev: the buttons in dev mode, undone or kept on leaving. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const [,,port=8172,part]=process.argv;
 const open=async(b,stop,size={width:320,height:200},c)=>{
@@ -135,8 +136,16 @@ async function screen(b){
  await p.keyboard.press('r');await p.waitForFunction(()=>document.querySelector('#report').open);await p.keyboard.type('kk');assert.equal(await p.evaluate(()=>document.querySelector('#skill-map').open),false);
  assert.deepEqual(p.errors,[]);console.log('map passed');await p.close()
 }
+async function dev(b){
+ const p=await open(b,false,{width:1280,height:720}),btn=n=>p.locator('#devp').getByRole('button',{name:n,exact:true}),now=()=>p.evaluate(()=>[Skills.level('hg'),Skills.points(),JSON.parse(localStorage.getItem(CityScale.save+'-skills'))?.skills.lv.hg??10]);
+ const cheat=async()=>{await p.keyboard.press('Backquote');await p.keyboard.press('t');await p.locator('#devp nav button').filter({hasText:'You'}).click();await btn('Gun skills to 70').click();await btn('+20 perk points').click();assert.deepEqual(await now(),[70,20,10])};
+ await cheat();await btn('Undo changes').click();await btn('Skill map (K)').click();await p.waitForFunction(()=>document.querySelector('#skill-map').open);await p.keyboard.press('k');
+ await p.keyboard.press('Backquote');await p.waitForFunction(()=>Skills.level('hg')===10);await p.waitForTimeout(900);assert.deepEqual(await now(),[10,0,10]);
+ await cheat();await btn('Keep them').click();await p.keyboard.press('Backquote');await p.waitForFunction(()=>localStorage.getItem(CityScale.save+'-skills')?.includes('70'));assert.deepEqual(await now(),[70,20,70]);
+ assert.deepEqual(p.errors,[]);console.log('dev passed');await p.close()
+}
 (async()=>{
- const b=await chromium.launch({args:['--enable-unsafe-swiftshader']}),all={rules,perks,map:screen};
+ const b=await chromium.launch({args:['--enable-unsafe-swiftshader']}),all={rules,perks,map:screen,dev};
  try{const r=await Promise.allSettled((part?[part]:Object.keys(all)).map(k=>all[k](b)));for(const q of r)if(q.reason){console.error(q.reason);process.exitCode=1}if(!process.exitCode)console.log('Skills passed')}
  finally{await b.close()}
 })();
