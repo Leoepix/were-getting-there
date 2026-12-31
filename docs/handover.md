@@ -27,6 +27,10 @@ Coordinates are x (east), z (south) in meters. Camera links go after `http://127
 | B St bridge: even concrete banks under the deck | `BANKED` and `under` in `js/cuts.js` |
 | Cheltenham at Rowland, City Ave at I-76, the river under the Walt Whitman | `raw/rebuild/under.py`, `patch.py`, `suburb/river.py`, `Suburbs.meet` |
 | Ben Franklin Bridge from mid-river to Camden: out of the river, on piers, down to the ground at (3750, 350). I-76 across from Manayunk: on its viaduct, up to 15 m higher | `raw/rebuild/resurvey.py` (now reads `map/outer.bin` too), then `raw/rig/camden.cjs` and `raw/rebuild/suburb/camden.py` for `map/highway/2_-1`, `2_0`, `3_0` |
+| Roosevelt Boulevard: Cottman Ave corner (2281, -12139) back at street level, hole in Broad St (1256, -7464) closed, ground under the river bridges (-2530, -6045) at water level | `raw/rebuild/unpit.py`, run after `under.py` and `bridges.py` |
+| No pavement in a river under a highway deck | `wet` in `js/roads.js` |
+| Railway bridges under a road bridge have no tunnel walls in the air: (-2526, -5992), (4472, -2812) | `raw/rebuild/railspan.py`, run after `railpack.py` |
+| Black patches on road joints everywhere: a quad whose first corner collapses takes its direction from the diagonals | `GB.quad` in `js/util.js` |
 | Heights that sagged up to 8 m: Girard at Belmont, I-676 at 5th St, I-95 ramp at Broad | `raw/rebuild/resurvey.py` |
 | Bridges the map lacked: Belmont and Girard over the Main Line, City Ave over the I-76 ramps | `MISSING` in `resurvey.py`, `missing.py` |
 | All seven train blockages, PATCO balconies, Wyndmoor, the tunnel mouths at North Philadelphia | `approachSlab` in `js/highway-phase.js`, `short` in `js/stations.js`, `brushed` in `js/block-types.js`, `WALLS` in `js/cuts.js` |

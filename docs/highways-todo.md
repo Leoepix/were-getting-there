@@ -19,7 +19,7 @@ Cheltenham at Rowland, City Ave at I-76 and the Walt Whitman Bridge are done. Wh
 
 **Do not take a whole new run of `under.py`.** It changes about 32,000 points and disturbs roads that were fine (Roosevelt at Broad flickers, the Betsy Ross Bridge gets earth back). Rebuild in a copy of the repository, then bring over one place at a time and look at it: `python3 raw/rebuild/patch.py REBUILT_ROOT x,z,r ...`.
 
-Still to bring over or look at, by size of the pit: (-2548, -6036), (-2396, -4656), (232, -7532), (-1808, -1292), (1244, -7464), (-1632, -6580), (-2804, 1000), (-2628, -6612), (-1900, -6428), (-2660, -2540).
+All were looked at in game on December 30. Single points are put right by hand with `raw/rebuild/unpit.py` (outlines `PITS` and `LEVEL`).
 
 **City Ave stops, done in code.** (-3801, -6371) and (-4003, -6251) were ledges of 0.45 to 0.7 m, not barriers (`HighwayPhase.level`). At (-3772, -6444) the bridge itself was missing (`missing.py`).
 
@@ -32,7 +32,7 @@ Still to bring over or look at, by size of the pit: (-2548, -6036), (-2396, -465
 
 - **Ground above the road** (92 places): (-6797, -9207) 3.86; (10986, -7881) 1.24; (-8970, -11491) 1.02; (6916, -5006) 0.72; (-2812, 1005) 0.68; (-2793, -5933) 0.65; (1718, 1491) 0.64; (1228, -598) 0.62; (-5975, -8418) 0.52; (2312, -12127) 0.49; (-8456, -10847) 0.47; (-1798, -1300) 0.46; (-1624, 102) 0.45; (-6125, 6643) 0.42
 - **Overlapping pieces with too little room** (22): (-2515, 1036) 3.73; (-5192, 6692) 2.47; (101, -598) 1.77; (-5071, -8015) 1.74; (1094, -575) 1.45; (-2612, -2390) 1.43; (-3462, 7192) 1.2; (-1437, -449) 1.17; (-48, -651) 0.84; (-2488, 1018) 0.77; (-4005, -6615) 0.71; (-1807, -1285) 0.66; (-8277, 8441) 0.63; (-2580, -2364) 0.56; (-184, -629) 0.51; (-5462, -5366) 0.48; (-1608, -6602) 0.46; (1293, -7712) 0.46; (-1818, 365) 0.46; (-5167, 6676) 0.43; (-1473, -879) 0.38; (-1634, 76) 0.36. The number is the height between the two.
-- **Too low over a street** (26), room found: (2279, -12139) 3.8; (-6118, 6668) 3.75; (10990, -7869) 3.19; (1087, -562) 3.05; (3722, -2307) 1.4; (-1769, -1300) 1.33; (-3809, -6367) 0.83; (3425, -2087) 0.79; (-8357, 8447) 0.77; (-1805, -1282) 0.74; (-177, -630) 0.68; (-3752, -6461) 0.67; (-1576, -6574) 0.59; (3451, -2315) 0.59; (-45, -655) 0.56; (-6043, 2623) 0.56; (2997, -11595) 0.56; (9158, -6860) 0.56; (-4277, -6069) 0.56; (-1885, -6409) 0.54; (-3824, -9059) 0.54; (2319, -7874) 0.51; (4808, -3026) 0.51; (-3723, -6482) 0.5; (1849, -5422) 0.5; (-1270, -6908) 0.5. Values under 1 m are mostly roads that meet, not crossings.
+- **Too low over a street** (26), room found: (-6118, 6668) 3.75; (10990, -7869) 3.19; (1087, -562) 3.05; (3722, -2307) 1.4; (-1769, -1300) 1.33; (-3809, -6367) 0.83; (3425, -2087) 0.79; (-8357, 8447) 0.77; (-1805, -1282) 0.74; (-177, -630) 0.68; (-3752, -6461) 0.67; (-1576, -6574) 0.59; (3451, -2315) 0.59; (-45, -655) 0.56; (-6043, 2623) 0.56; (2997, -11595) 0.56; (9158, -6860) 0.56; (-4277, -6069) 0.56; (-1885, -6409) 0.54; (-3824, -9059) 0.54; (2319, -7874) 0.51; (4808, -3026) 0.51; (-3723, -6482) 0.5; (1849, -5422) 0.5; (-1270, -6908) 0.5. Values under 1 m are mostly roads that meet, not crossings.
 - **Steps in the road** (43; below 1 the number can also be a grade, 0.3 = 30%): (-2496, 1024) 1.56; (-5215, -7893) 1.28; (-5057, -8037) 0.71; (-3716, -6429) 0.49; (-1694, -3458) 0.31; (-2595, -7741) 0.31; (2685, -11418) 0.3; (-4392, -11512) 0.3; (-4449, -11522) 0.29; (12252, -10119) 0.29; (-4041, -6274) 0.28; (-3876, -3793) 0.28; (-394, -1005) 0.28; (-8159, -3631) 0.27
 - **Ends in the air** (2): (-3795, -6382) 13.12; (-3822, -6484) 4.41. Both are at the City Ave place above.
 - **Buildings in the road** (8), building height: (10738, -15727) 37.09; (1551, 2130) 20.52; (-7278, 8414) 16.41; (1066, -7172) 15.4; (767, 4733) 11.66; (2202, 5067) 2.03; (-2608, -6631) 1.67; (342, -864) 1.52. (-7278, 8414) is the real passage under the airport terminal; leave it.
@@ -41,7 +41,6 @@ Still to bring over or look at, by size of the pit: (-2548, -6036), (-2396, -465
 Reported earlier and still open:
 - I-76 by Manayunk: hillside over a corner at (-6797, -9207).
 - A thin curb-like line runs along the city limit in the middle of the Delaware, e.g. (2490, 60).
-- Bridges at (2279, -12139) stand 3.8 m over a street.
 - Airport ramps near (-7515, 8480) and (-8278, 8440): steep banks where the city's ground meets the suburbs'.
 - I-95 by the Ben Franklin Bridge, view `?cam=1939.57,18.34,-125.16,2.175,-0.295`: the owner wants support pillars beside the highway where the grass bank meets the dark gap.
 - Uneven ground west of I-95, between the highway and the rowhouses, around 39.93821, -75.14313.

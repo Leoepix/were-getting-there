@@ -146,7 +146,9 @@ const StreetsPhase=(()=>{
    if(id===13644||parkwayLinks.has(id))continue;
    const express=kind==='EXPY'||kind==='RAMP';
    // Highways are ribbons of their own (HighwayPhase), a little off this line.
-   const owned=(a,b)=>express&&(inCut(a,b)||under(a,b)||HighwayPhase.near(t,a,b,14)||typeof Interchange!=='undefined'&&Interchange.contains(a,b));
+   // Any other road that crosses a river on such a ribbon has no pavement below it.
+   const wet=(a,b)=>[[0,0],[6,0],[-6,0],[0,6],[0,-6]].some(([u,v])=>D.water?.some(p=>inPolygon(p,a+u,b+v)))&&HighwayPhase.near(t,a,b,6);
+   const owned=(a,b)=>!express?wet(a,b):(inCut(a,b)||under(a,b)||HighwayPhase.near(t,a,b,14)||typeof Interchange!=='undefined'&&Interchange.contains(a,b));
    const r=(widths[cls]||3)/2;
    for(let j=1;j<points.length;j++){
     const [x,z]=points[j-1],[X,Z]=points[j],u=X-x,v=Z-z,L=Math.hypot(u,v);
