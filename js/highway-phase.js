@@ -425,7 +425,8 @@ const HighwayPhase=(()=>{
   }
  }
  function build(t,D){
-  const local=(i,j,source=tile(i,j)?.transit?.way||Outer.ways(i,j))=>typeof Interchange==='undefined'?source:Interchange.ways(i,j,source);
+  // Past the city line a tile can hold ribbons of both: its own and map/outer's.
+  const local=(i,j,source=(tile(i,j)?.transit?.way||[]).concat(Outer.ways(i,j)))=>typeof Interchange==='undefined'?source:Interchange.ways(i,j,source);
   const ways=local(t.i,t.j,D.transit?.way||[]);
   const slabs=(D.ride||[]).filter(r=>r.length>14&&Math.floor((r[0]+r[3])/256)===t.i&&Math.floor((r[1]+r[4])/256)===t.j);
   if(!ways?.length&&!D.transit?.mouth&&!D.bore&&!slabs.length)return;
