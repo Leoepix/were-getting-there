@@ -178,3 +178,13 @@ Looked up December 31, 2026.
 - About one in three Philadelphia adults had obesity in the 2018 to 2019 Pennsylvania Behavioral Risk Factor Surveillance System: [Health of the City 2020](https://www.phila.gov/media/20201230141933/HealthOfTheCity-2020.pdf), Philadelphia Department of Public Health. How that turns into body shapes in the game is our own rule, not a statistic.
 - The Dewey's sit-ins of April 25 and May 2, 1965: [National Park Service](https://www.nps.gov/articles/philadelphia-s-heritage-of-lgbtq-activism.htm), [Philadelphia Gay News](https://epgn.com/2017/05/24/before-there-was-stonewall-there-was-dewey-s) (more than 150 people, three arrested in the restaurant and Clark Polak outside it). Where the marker stands: [HMDB](https://www.hmdb.org/m.asp?m=135798).
 - The eight neighbors in js/neighbors.js are made up. They are not based on real people.
+
+## Diseases
+
+Looked up December 31, 2026. Times, prices and odds are game rules, not medicine.
+- Cholera treatment and the 99% survival figure: [CDC, Treating Cholera](https://www.cdc.gov/cholera/treatment)
+- Mumps, how it spreads and five days of isolation: [CDC, mumps outbreak strategies](https://www.cdc.gov/mumps/health-departments/strategies.html)
+- Legionnaires' disease at the Bellevue-Stratford, July 1976: [WHYY](https://whyy.org/articles/legionnaires-disease-history/)
+- The parade of September 28, 1918: [Wikipedia](https://en.wikipedia.org/wiki/Philadelphia_Liberty_Loans_Parade)
+- The other short facts in the Health app come from general knowledge and were not checked against a source.
+- The Get Well Walk-In Clinics are made up.
