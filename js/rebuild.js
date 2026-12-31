@@ -484,7 +484,8 @@ const Rebuild=(()=>{
   Metro.update(dt,view);Trains.update(dt,view);
   if(foot)Hero.end();
   Guns.update(dt,foot&&!overview);
-  if(!loading&&typeof Crowd!=='undefined'){Crowd.update(dt,view);Police.update(dt,!flight&&!overview)}
+  if(!loading&&typeof Crowd!=='undefined'){Crowd.update(dt,view);Police.update(dt,!flight&&!overview)
+   Trouble.update(dt,!flight&&!overview)}
   if(flight||overview||!foot)Hero.away(dt);else Hero.camera(dt);
   if(driving()&&!flight&&!overview)Driver.camera(cam,dt);
   Guns.show(dt);

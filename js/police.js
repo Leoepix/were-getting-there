@@ -239,5 +239,5 @@ const Police=(()=>{
   for(const c of [...cars])if(cars.includes(c))drive(c,dt);for(const o of [...men])if(men.includes(o))man(o,dt)
  }
  Walkways.traffic.push(add=>{for(const c of cars)add(c.x,c.z,Math.sin(c.a)*c.v,Math.cos(c.a)*c.v)});
- return {men,cars,crime,clear,calm,update,spawn:()=>spawn(),get n(){return n},get stage(){return stage},get on(){return on},set on(v){on=v;if(!v)clear()},set(k){if(k>n){ct=0;crime(k-n,'Dev mode')}else if(!k)clear();else{n=k;draw()}}}
+ return {kit:{officer,walk,door,ahead,roll,show,solid,bump},men,cars,crime,clear,calm,update,spawn:()=>spawn(),get n(){return n},get stage(){return stage},get on(){return on},set on(v){on=v;if(!v)clear()},set(k){if(k>n){ct=0;crime(k-n,'Dev mode')}else if(!k)clear();else{n=k;draw()}}}
 })();
