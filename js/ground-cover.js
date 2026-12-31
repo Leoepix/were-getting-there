@@ -13,7 +13,7 @@ const GroundCover=(()=>{
   ['earth','#8d7c63','#776a55',5],['infield','#a5744d','#94643f',6],['ballast','#77726b','#8b857c',7],['soil','#776552','#625443',5],['wood','#5e513c','#535c39',8],
   ['marsh','#5f5a42','#5d6b3a',8],['water','#407c90','#407c90',9],['lawn','#5f6e44','#777952',4],['garden','#606c45','#7d7556',4],['rough','#6f7050','#8a7f5c',4],
   ['turf','#5a7540','#68794a',4],['synth','#3b7a3f','#44834a',4],['tennis','#3f6f86','#3f6f86',6],['court','#5d7a68','#5d7a68',6],['green','#64874b','#6d8d52',4],
-  ['sand','#cbb98f','#bfae86',6],['track','#9a4f3c','#9a4f3c',6],['play','#85694c','#745b42',7],['runway','#65656a','#65656a',0],['town','#7d8a5a','#a39d92',10],['stall','#56575a','#56575a',0]];
+  ['sand','#cbb98f','#bfae86',6],['track','#9a4f3c','#9a4f3c',6],['play','#85694c','#745b42',7],['runway','#65656a','#65656a',0],['town','#7d8a5a','#a39d92',10],['stall','#56575a','#56575a',0],['apron','#8c8a83','#8c8a83',1]];
  /* Places where the survey says "lot" but it isn't one, or where the fitted
     stalls miss the real ones. Outlines in metres, read off the City's 2025
     aerial. See "Put right by hand" in docs/ground.md. */
@@ -59,6 +59,7 @@ const GroundCover=(()=>{
  }
  // Streams beside the map page. A missing page falls back to plain ground.
  async function page(name){
+  if(typeof CityParks!=='undefined')await CityParks.page(name);
   if(!live||pages.has(name))return;
   const get=()=>fetch('map/ground/'+name+'.bin').then(r=>r.ok?r.arrayBuffer():null);
   // One at a time, so nine pages at once don't swamp a small server
@@ -96,13 +97,15 @@ const GroundCover=(()=>{
    q.set(g.subarray((y+2)*S+3,(y+2)*S+3+T),y*T)
   }
  }
+ // js/airport.js lays its own pavement over whatever the surveys had there.
+ const field=(i,j,q)=>typeof Airport==='undefined'?q:Airport.ground(i,j,q);
  function tile(i,j){
   const k=tkey(i,j);if(cells.has(k))return cells.get(k);
-  const past=Suburbs.ground(i,j);if(past)return past;
+  let past=Suburbs.ground(i,j);if(past){const own=field(i,j,past);if(own!==past)cells.set(k,own);return own}
   const p=pages.get((i>>3)+'_'+(j>>3));if(!p)return null;
   const head=new DataView(p),n=(i&7)*8+(j&7),a=head.getUint32(n*4,true),b=head.getUint32(n*4+4,true);
   if(a===b)return null;
-  const q=new Uint8Array(W0*W0),body=264+head.getUint32(260,true)*8;
+  let q=new Uint8Array(W0*W0);const body=264+head.getUint32(260,true)*8;
   decode(new Uint8Array(p,body+a,b-a),0,q);
   // wild.js draws the creek and Forbidden Drive itself. Under them the ground
   // is woodland and bare earth, so no blue or asphalt shows past their edges.
@@ -113,7 +116,7 @@ const GroundCover=(()=>{
   }
   const hand=late=>{for(const h of touching(i*128,j*128))if(h.to&&!h.late===!late)for(let n=0;n<q.length;n++)
    if((h.all||(h.was?h.was.includes(q[n]):q[n]===LOT))&&within(h,i*128+((n&255)+.5)/2,j*128+((n>>8)+.5)/2))q[n]=h.to};
-  hand();Suburbs.beyond(i,j,q);hand(1);
+  hand();Suburbs.beyond(i,j,q);hand(1);if(typeof CityParks!=='undefined')CityParks.paint(i,j,q);q=field(i,j,q);
   cells.set(k,q);if(cells.size>180)cells.delete(cells.keys().next().value);
   return q
  }
@@ -267,7 +270,7 @@ const GroundCover=(()=>{
  }
  const family=looks.map(l=>l[3]),lin=c=>new T.Color(c),A=looks.map(l=>lin(l[1])),C2=looks.map(l=>lin(l[2]));
  const shader=`
-  uniform vec3 gcA[31],gcB[31];uniform int gcF[31];float gcSteep=0.;
+  uniform vec3 gcA[32],gcB[32];uniform int gcF[32];float gcSteep=0.;
   vec3 gcSurface(int k,highp vec2 w,vec2 dir,vec4 mark,highp vec2 local,float rim){
    vec3 a=gcA[k],b=gcB[k];int f=gcF[k];float far=smoothstep(.03,.3,sdPx);
    // Paving too steep to walk on is a wall of the 8 m height grid: no slabs
@@ -283,7 +286,7 @@ const GroundCover=(()=>{
     }
     return c;
    }
-   if(f==1)return sdConcrete(a,w,dir,1.52);
+   if(f==1)return sdConcrete(a,w,dir,k==31?6.1:1.52);
    if(f==2)return sdConcrete(a*(.9+.2*sdC.g),w,dir,k==4?3.05:2.44);
    if(f==3)return sdConcrete(a,w,dir,.91);
    if(f==4){

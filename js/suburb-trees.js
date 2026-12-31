@@ -36,7 +36,7 @@ const SuburbTrees=(()=>{
    const bad=blocked(i,j);
    for(let v=0;v<16;v++)for(let u=0;u<16;u++){
     const a=i*16+u,b=j*16+v,x=(a+.12+.76*r(a,b,1))*CELL,z=(b+.12+.76*r(a,b,2))*CELL,c=g.q[Math.min(255,Math.floor((z-j*128)*2))*256+Math.min(255,Math.floor((x-i*128)*2))],leafy=g.tree[v*16+u],wood=c===14;
-    if(!SOFT.has(c)||r(a,b,3)>(leafy?wood?.86:.72:g.town(u,v)||c!==8?0:.07)||bad(x,z))continue;
+    if(!SOFT.has(c)||r(a,b,3)>(leafy?wood?.86:.72:g.town(u,v)||c!==8?0:.07)||bad(x,z)||typeof CityParks!=='undefined'&&CityParks.taken(x,z))continue;
     const [kind,lo,hi]=(wood?TALL:YARD)[Math.floor(r(a,b,4)*(wood?TALL:YARD).length)];
     out.push([kind,x,z,lo+(hi-lo)*r(a,b,5),r(a,b,6)*6.28])
    }
