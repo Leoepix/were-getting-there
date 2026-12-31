@@ -29,11 +29,29 @@ const East=(()=>{
   const nodes=[path[0][0],path[1][0],path[2][0]];
   for(let x=1352;x<2514;x+=4)nodes.push(x);
   nodes.sort((a,b)=>a-b);
+  // Four lanes west and three east, as raw/rebuild/lanes.py lays the other half.
+  // The dashes keep its beat: 12.2 m along the road from x 2506.9.
+  const SPLIT=1.59,white='#f2eee1',yellow='#efb431';let shut=false;
+  const lines=[1,2,3].map(j=>-11.83+j*13/4).concat([1,2].map(j=>2.01+j*9.82/3)),last=nodes.at(-1);
+  for(let q=1,x;(x=2507.12-q*12.2/1.0251)>nodes[0];q++)for(const o of lines){const X=Math.min(last,x+3.05/1.0251);g.quad(p(x,o-.075,.024),p(x,o+.075,.024),p(X,o+.075,.024),p(X,o-.075,.024),white)}
   for(let i=1;i<nodes.length;i++){
    const a=nodes[i-1],b=nodes[i];
    const strip=(o,u,h,color)=>g.quad(p(a,o,h),p(a,u,h),p(b,u,h),p(b,o,h),color);
    strip(-12.25,12.25,0,'#4a4d54');strip(12.25,-12.25,-.8,blue);
-   for(let j=-3;j<=3;j++)if(i%3===0||Math.abs(j)===3)strip(j*3.45-.07,j*3.45+.07,.024,'#eee8cd');
+   for(const o of [-11.83,11.83])strip(o-.075,o+.075,.024,white);
+   if(a<1396||a>2505)for(const q of [-.135,.135])strip(SPLIT+q-.057,SPLIT+q+.057,.024,yellow);
+   else{
+    for(const q of [-1,1]){
+     const l=SPLIT+q*.27,r=q*.18,at=(x,o,h)=>p(x,l+o,h),col='#b9b6aa';
+     strip(SPLIT+q*.72-.075,SPLIT+q*.72+.075,.024,yellow);
+     g.quad(at(a,-.27,0),at(a,-.09,.85),at(b,-.09,.85),at(b,-.27,0),col);g.quad(at(a,.09,.85),at(a,.27,0),at(b,.27,0),at(b,.09,.85),col);
+     strip(l-.09,l+.09,.85,'#cfcbbf');
+     if(!shut){g.quad(at(a,-.27,0),at(a,.27,0),at(a,.09,.85),at(a,-.09,.85),col)}
+    }
+    shut=true;
+    const A=p(a,SPLIT),B=p(b,SPLIT),wall=addCol((a+b)/2,(A[2]+B[2])/2,Math.hypot(b-a,B[2]-A[2])/2,.5,Math.atan2(A[2]-B[2],b-a),'barrier');
+    wall.y0=Math.min(A[1],B[1]);wall.y1=Math.max(A[1],B[1])+.85
+   }
    for(const side of [-1,1]){
     const o=side*12.25;
     const A=p(a,o),B=p(b,o);
