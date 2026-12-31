@@ -28,7 +28,7 @@ class Ends:
   lines. edges: (A, B, ya, yb, lo, hi) of every deck piece, to stay below.
   opened: embankment pieces that under.py made a bridge."""
   s.g=ground;s.road=road;s.lines=net;s.st=sh.STRtree(net);s.decks=edges
-  s.dt=sh.STRtree([sh.LineString([e[0],e[1]]) for e in edges]);s.keep=keep();s.inner={};s.outer={};s.bank={};s.slabs=[];s.flat=[];s.skip=defaultdict(int)
+  s.dt=sh.STRtree([sh.LineString([e[0],e[1]]) for e in edges]);s.keep=keep();s.inner={};s.outer={};s.bank={};s.slabs=[];s.flat=[];s.skip=defaultdict(int);s.all=[]
   low=[]
   for t in unpack(root/'map/rails.bin')['tracks']:
    if t[1] not in(0,2,4):continue
@@ -107,6 +107,10 @@ class Ends:
   return X,H,(np.array(T),float(np.clip(g,-.08,.08))),seen
  def end(s,P,d,h,g,lo,hi,sl,sr,line):
   """One end: point, direction off the deck, height, slope, curbs, walks."""
+  n=dict(s.skip);s.lay(P,d,h,g,lo,hi,sl,sr,line)
+  why=next((k for k in s.skip if s.skip[k]!=n.get(k,0)),'')
+  s.all.append([why,*(round(float(v),2) for v in(*P,h,*d,g,lo,hi,sl,sr))])
+ def lay(s,P,d,h,g,lo,hi,sl,sr,line):
   if hand(*P) or any(math.hypot(P[0]-x,P[1]-z)<r for x,z,r in LEAVE) or any(str(math.floor((P[0]+a)/128)*4096+math.floor((P[1]+b)/128)) in VINE for a in(-30,30) for b in(-30,30)):s.skip['fitted by hand']+=1;return
   g0=g;p=s.path(P,d,h,g,line)
   if not p:s.skip['goes on as a highway']+=1;return

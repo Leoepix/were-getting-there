@@ -28,6 +28,7 @@ Coordinates are x (east), z (south) in meters. Camera links go after `http://127
 | Cheltenham at Rowland, City Ave at I-76, the river under the Walt Whitman | `raw/rebuild/under.py`, `patch.py`, `suburb/river.py`, `Suburbs.meet` |
 | Ben Franklin Bridge from mid-river to Camden: out of the river, on piers, down to the ground at (3750, 350). I-76 across from Manayunk: on its viaduct, up to 15 m higher | `raw/rebuild/resurvey.py` (now reads `map/outer.bin` too), then `raw/rig/camden.cjs` and `raw/rebuild/suburb/camden.py` for `map/highway/2_-1`, `2_0`, `3_0` |
 | Roosevelt Boulevard: Cottman Ave corner (2281, -12139) back at street level, hole in Broad St (1256, -7464) closed, ground under the river bridges (-2530, -6045) at water level | `raw/rebuild/unpit.py`, run after `under.py` and `bridges.py` |
+| Single street bridge ends, Fox St junction, second Cotton St bridge, Roosevelt median barriers at (-559, -7303), ramp over I-76 at (-2600, -2380) | `raw/rebuild/bridgefix.py`, run last (after `under.py`, `bridges.py`, `patch.py`, `unpit.py`); `bridgeends.cjs` walks and ranks every bridge end |
 | No pavement in a river under a highway deck | `wet` in `js/roads.js` |
 | Railway bridges under a road bridge have no tunnel walls in the air: (-2526, -5992), (4472, -2812) | `raw/rebuild/railspan.py`, run after `railpack.py` |
 | Black patches on road joints everywhere: a quad whose first corner collapses takes its direction from the diagonals | `GB.quad` in `js/util.js` |
@@ -53,18 +54,12 @@ All 1,544 blocks, about 86,000 places: 115 blocked. The four known ones are fixe
 
 - **87 are tree crowns** past the city line, mostly M1 and MED-WTR. `list` in `js/suburb-trees.js` keeps trunks 5 m off but does not limit the crown; `room` in `js/city-trees.js` does. For the trees agent.
 - Embankment ends, city bridge walls and the house by D1/D2 are fixed (`overTrack` in `js/highway-phase.js`, `footprints` in `js/suburb-rail.js`) and scan clear.
-- Small ones left: PAO-LAN (-9288, -5613), a platform end 0.1 m too close. T3 (-7645, 3124), street 0.2 m above the rail, under the floor. TRE-CHE (-3781, -14281), the train stops 1 to 2 m into its bumper.
+- Small ones left: PAO-LAN (-9288, -5613), a platform end 0.1 m too close. TRE-CHE (-3781, -14281) is a false alarm: the scan looks past the last stop.
 - Airport line (-7200, 8510): the terminal's far model has no opening. For the airport agent.
 
 ### 3. Bridge ends that still look wrong
 
-Known bad ones:
-
-- (2281, -12136): 1 m step; a rebuild opens a hole there, so it was left out
-- (-4643, -11436): 0.6 m step
-- (-1236, -7798): coping of the railway cut stands across the junction
-- near (6774, -8843)
-- a small wing wall at JFK Blvd over 21st St, `?cam=-940.23,22.99,-294.31,2.361,-0.473`
+The known bad ones are fixed. `bridges.py --ends ENDS.json`, then `node raw/rebuild/bridgeends.cjs ENDS.json OUT.json PORT all` (about 18 min) walks all 704 and ranks them. Most of the 162 without an approach are fine as they are.
 
 Ground comes from `approach.py` (the `lift` heights in `map/under/`), the decks from `bridges.py`. Fix the rule, not one bridge.
 

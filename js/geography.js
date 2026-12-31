@@ -63,18 +63,23 @@ const Geography=(()=>{
   for(const w of extra.way)if(set.has([w[0][0],w[0][2],w[1][0],w[1][2]].join()))w[7]='';
   widen(extra,ride)
  }
- // Street bridges as wide as their street (raw/rebuild/bridges.py).
+ // Street bridges as wide as their street (raw/rebuild/bridges.py). pl, pr 2: a parapet
+ // stands even where the middle of the deck already rests on land.
  function widen(extra,ride=[]){
   if(!extra?.way||!ride.length)return;
   const key=v=>v.map(n=>n.toFixed(2)).join(),set=new Map(ride.map(r=>[key([r[0],r[1],r[3],r[4]]),r]));
+  const slabs=new Map(ride.filter(r=>r.length>14).map(r=>[key([r[0],r[1]]),r]));
   for(const w of extra.way){
    const r=w[8]&&!/^motorway|_link$/.test(w[5])&&set.get(key([w[0][0],w[0][2],w[1][0],w[1][2]]));if(!r||w.wide)continue;
    const [,,,,,,lo,hi,sl,sr,pl,pr,,bare]=r;
    w[8]=w[8].map((e,i)=>{
+    // The deck ends along the line its approach slab starts from, or a wedge stays open.
+    const q=slabs.get(key([w[i][0],w[i][2]]));
+    if(q){const u=q[3]-q[0],v=q[4]-q[1],l=(i?1:-1)*Math.hypot(u,v),x=-v/l,z=u/l,L=Math.hypot(e[2]-e[0],e[3]-e[1])||1;if((x*(e[2]-e[0])+z*(e[3]-e[1]))/L>.77)e=[-x,-z,x,z]}
     const l=Math.hypot(e[2]-e[0],e[3]-e[1])||1,x=(e[2]-e[0])/l,z=(e[3]-e[1])/l,[X,,Z]=w[i];
     return [X-x*(lo+sl),Z-z*(lo+sl),X+x*(hi+sr),Z+z*(hi+sr),X,Z]
    });
-   w.wide={sl,sr,pl,pr,bare};delete w.body
+   w.wide={sl,sr,pl,pr,bare,rail:pl>1||pr>1};delete w.body
   }
  }
  async function near(x,z){
