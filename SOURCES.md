@@ -263,3 +263,8 @@ Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/c
 - [Nissan Altima 2018](https://autozine.org/Archive/Nissan/new/Altima_2018.html)
 - [Polaris Slingshot 2023](https://www.slashgear.com/1284265/how-fast-is-the-2023-polaris-slingshot)
 - [Yamaha Raptor 700R](https://www.slashgear.com/1643054/yamaha-raptor-700r-top-speed/)
+
+## Time of day
+
+- People and cars on city streets: [DVRPC travel monitoring counts](https://www.dvrpc.org/traffic/), read through the public [counts API](https://cloud.dvrpc.org/api/traffic-counts/v1/docs) and the [count locations](https://arcgis.dvrpc.org/portal/rest/services/transportation/pedestriancounts/FeatureServer). Weekdays only: 1,010 pedestrian locations in Philadelphia (2010 to 2021; 356 of them in Center City, roughly river to river from South to Spring Garden) and 446 streets from a random sample of vehicle counts since 2022. js/crowd.js (`WALK`; people only so far) holds the share of the day in each hour, busiest places weighing most. Weekends look different (later, and livelier after midnight) but the game has no weekdays.
+- The numbers come from js/hours.js on `main`, made there by raw/gen/hours.py. The downloads are not in the repository.

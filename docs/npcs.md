@@ -1,0 +1,49 @@
+# People and police
+
+The original game's people on the street and its police, on the 1:1 map. Everything loads after `js/skills.js` and `js/driver.js`, in this order:
+
+| File | What it does | Ported from |
+| --- | --- | --- |
+| `js/walkways.js` | Where people walk and patrol cars drive: sidewalks, corners, crossings, the way by street | new; the old map had its own sidewalks |
+| `js/crowd.js` | People: looks, how many, walking, talking, sitting, fear, being hit | `life.js`, `on-foot.js`, `hours.js`, `panic.js` |
+| `js/police.js` | Wanted level, officers on foot, patrol cars, warnings, taser, arrest | `cars.js` (`Heat`), `law.js`, `dispatch.js`, `posse.js`, `pursuit.js` |
+
+`on-foot.js`, `hours.js`, `panic.js`, `posse.js` and `pursuit.js` are on `main`, not on this branch.
+
+## How it fits together
+
+- `Rebuild` calls `Crowd.update`, then `Police.update`, once a frame while nothing is loading. The police stand still while you are in freecam.
+- `Walkways` finds a street's sidewalks from the painted ground (`GroundCover`) the first time somebody is near it, one street every second frame, because that is slow. Past the city line it uses the width of the street's kind.
+- How many people there are comes from the neighborhood (`CROWD` in `js/life.js`), the hour (real counts, [SOURCES.md](../SOURCES.md), "Time of day") and the weather, 224 at most.
+- People wait for the walk signal, or for a gap in the traffic where there is none.
+- A shot or somebody hurt makes people run, and fear spreads to whoever is beside them.
+- Police only know where you were last seen. Out of sight for 12 seconds plus 3 for every dot, and they give up. Stand still beside an officer for 3 seconds and you are arrested.
+- Some people on the street are officers on their round. They turn into real officers when they see a crime.
+
+## For other systems
+
+| Hook | Use |
+| --- | --- |
+| `Walkways.traffic.push(add => add(x, z, vx, vz))` | Anything that drives: buses, cars. Call `add` for every vehicle, in m and m/s. People then wait for it at the kerb |
+| `Walkways.route(from, to)` | The way by street, as points to drive for, kept to the right |
+| `Guns.people.push(() => list)` | People who can be shot. Each needs `x, y, z, a, hp, up`, a mesh `m` and clothes `w` |
+| `Crowd.on('shot' \| 'hurt' \| 'down' \| 'cop', f)` | The player fired, hurt or put down somebody, or scared an officer on their round |
+| `Crowd.alarm(x, z, radius, gun)` | Everybody near there runs |
+| `Crowd.strike(person, damage, direction, speed, mine)` | Hit by something other than a bullet |
+| `Crowd.amount` | 0 none, 1 normal |
+| `Police.crime(dots, why)` | Raises the wanted level |
+| `Police.on`, `Police.set(0 to 5)`, `Police.clear()` | Switch, wanted level, and everybody gone at once |
+
+Dev mode has buttons for the crowd, the wanted level and patrol cars in the World tab, under People, Police and Trouble. Trouble only shows when `Trouble` or `Heavy` is loaded.
+
+## Not ported yet
+
+- Car traffic. Only patrol cars and the player drive, so there is mostly nothing to wait for at a kerb.
+- Passengers, on buses, trains and platforms.
+- People with a name or a job: story, quests, friends, shops.
+
+## Tests
+
+`node raw/rig/npcs.cjs [PORT]` with `play.py` running, half a minute. It draws nothing, so look at the game too.
+
+Tried once on December 31, 2026 in WebKitGTK 2.52 (Ubuntu's `webkit2gtk-driver`), which shares its engine with Safari but is not Safari on a Mac: the page loads, the crowd fills up, a crime brings patrol cars and officers, no script or shader errors. It drew in software, so it says nothing about speed.
