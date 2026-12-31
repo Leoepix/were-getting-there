@@ -108,7 +108,7 @@ What you play today is a map you can walk, fly over and ride trains in. Quests, 
 **Buildings**
 - Every outline has a designed model. The city's property and zoning records give 99% of them a real use, so shops and offices are where they really are.
 - Detailed landmarks: City Hall, One and Two Liberty, Art Museum, both Comcast towers, BNY Mellon, PSFS, Independence Hall, Christ Church and Cira Centre.
-- Shop names are invented, and you can't go inside buildings.
+- Shops carry real store names, up to 100 in each neighborhood and town (docs/buildings.md). The rest keep invented names. You can't go inside buildings.
 
 **Trains and trolleys**
 - Rideable trains on a timetable on their real tracks: the El, the Broad Street lines (B1 to B3), 13 Regional Rail lines, trolleys T1 to T5 and G1, and PATCO to just past Camden.

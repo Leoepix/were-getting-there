@@ -17,7 +17,7 @@ const Geography=(()=>{
   return out
  }
  async function init(){
-  const [pages,rails,network,uses]=await Promise.all([fetch('map/index.json').then(r=>r.json()),read('station'),read('network'),read('uses'),read('outer').then(Outer.load),read('decks').then(d=>edges=d),GroundCover.load(),Suburbs.load()]);
+  const [pages,rails,network,uses]=await Promise.all([fetch('map/index.json').then(r=>r.json()),read('station'),read('network'),read('uses'),read('outer').then(Outer.load),read('decks').then(d=>edges=d),GroundCover.load(),Suburbs.load(),typeof ShopNames!=='undefined'&&ShopNames.load()]);
   for(const id of await fetch('map/transit/index.json').then(r=>r.json()))transit.add(id);
   for(const id of await fetch('map/banks/index.json').then(r=>r.json()))banks.add(id);
   for(const id of await fetch('map/markings/index.json').then(r=>r.json()))marks.add(id);

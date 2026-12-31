@@ -62,7 +62,10 @@ const Models=(()=>{
    }
    const c=cells[(b.cx>=t.i*128+64?1:0)+(b.cz>=t.j*128+64?2:0)];c.list.push(b);b.reach=Math.max(...b.rings[0].map(p=>Math.max(Math.abs(p[0]-b.cx),Math.abs(p[1]-b.cz))));c.big=Math.max(c.big,Math.min(80,Math.max(Math.abs(b.cx-c.x),Math.abs(b.cz-c.z))+b.reach));c.y0=Math.min(c.y0,b.base);c.y1=Math.max(c.y1,b.top)
   }
-  for(const c of cells){c.from=g.i.length;for(const b of c.list){home(g,t,b,{block:solid,sign});yield}c.to=g.i.length}
+  t.shops=[];
+  for(const c of cells){c.from=g.i.length;for(const b of c.list){
+   if(typeof ShopNames!=='undefined'&&ShopNames.has(b.fid)){const boards=[];home(g,t,b,{block:solid,sign:(...s)=>boards.push(s)});t.shops.push(...ShopNames.fit(b,boards,Rebuild.surface))}
+   else home(g,t,b,{block:solid,sign});yield}c.to=g.i.length}
   t.specials=specials;t.cells=cells.filter(c=>c.list.length);stats.homes+=list.length;t.pending=null;
   if(g.p.length){t.farIndex=new Uint32Array(g.i);t.far=yield* g.slowMesh('Homes far');group.add(t.far)}
   if(signs.length){const Q=new Quads();for(const [p,e,y,w,s] of signs)Q.add(p[0],y,p[1],Math.atan2(e.n[0],e.n[1]),w,w/8,s%14);group.add(Q.mesh())}
@@ -121,6 +124,7 @@ const Models=(()=>{
    if(r.done){if(!job.tile)swap(job.o,r.value,job.level);stats.built++;job=null;if(!all&&performance.now()-start>BUDGET*.6)break}
    else break
   }
+  if(typeof ShopNames!=='undefined')ShopNames.update(tiles,p,all);
   const ms=performance.now()-start;stats.ms=ms;if(!all)stats.worst=Math.max(stats.worst,ms)
  }
  /* a saved parking spot, and sneakers over the wire */
