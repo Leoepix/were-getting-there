@@ -52,9 +52,9 @@ Coordinates are x (east), z (south) in meters. Camera links go after `http://127
 
 **Fix scripts run in this order**, each after the one before: `under.py`, `bridges.py`, `patch.py` (never a whole new run, see below), `unpit.py`, `resurvey.py` and `camden.py`, `rampends.py`, `rampends_south.py`, `streetside.py`, `underpass.py`, `bridgefix.py`, `hand.py`, `streettunnels.py`, `lanes.py`. When `suburb/highways.py` has run, run `rampends.py` and all after it again. `railspan.py`, `stationfix.py` and `railover.py` come after `railpack.py`. Each can run twice without harm.
 
-**Drive test:** `node raw/rig/drive.cjs OUT.json PORT highways PART PARTS` drives over every joint of every highway in up to three lines, `streets` does the same for city streets, `AT="x,z,r"` one area. It lists where a car is stopped (`stuck`), jumps more than 0.25 m (`step`) or leaves the road's height (`off`). December 31: 212,000 drives on the highways, 7 places left, none of which stops a car (Franklin Bridge plaza (1367, -314) and (1350, -312), steps of 0.4 m; (-5463, -5363); (-5208, 765)). At (-1335, -828) the test starts beside the deck: false alarm.
+**Drive test:** `node raw/rig/drive.cjs OUT.json PORT highways PART PARTS` drives over every joint of every highway in up to three lines, `streets` does the same for city streets, `AT="x,z,r"` one area. It lists where a car is stopped (`stuck`), jumps more than 0.25 m (`step`) or leaves the road's height (`off`). December 31: 212,000 drives on the highways, 5 places left, none stops a car: (1367, -314), where the test starts under the bridge's deck, false; (-5463, -5363); (-5208, 765), 0.4 m. At (-1335, -828) the test starts beside the deck: false alarm.
 
-**Height line:** `node raw/rig/heights.cjs OUT.json PORT PART PARTS` reads the surface every 2 m down the middle of every city street and lists changes over 1 m within 4 m. The whole city takes 15 minutes in 4 parts. Many of its places are false (the line jumps to a bridge above): run `drive.cjs ... streets` with `AT` on them, only what also stops or throws the walker is real. December 31: 203 places, 118 real, being worked through.
+**Height line:** `node raw/rig/heights.cjs OUT.json PORT PART PARTS` reads the surface every 2 m down the middle of every city street and lists changes over 1 m within 4 m. The whole city takes 15 minutes in 4 parts. Many of its places are false (the line jumps to a bridge above): run `drive.cjs ... streets` with `AT` on them, only what also stops or throws the walker is real. December 31: 203 places, 109 real; most are fixed. What `drive.cjs` still lists at them is nearly all false: the test starts on the ground under the deck the street runs on.
 
 **How to change `map/under`.** Never commit a whole new run. Copy the repository, run `under.py` and `bridges.py` there, then take over single places with `python3 raw/rebuild/patch.py COPY x,z,r ...` and look at each one.
 
@@ -88,6 +88,12 @@ Ground comes from `approach.py` (the `lift` heights in `map/under/`), the decks 
 
 ### 5. Roads
 
+- **Chestnut St over I-95 (1803 to 1884, 475)**: no bridge in the map and no ramp data for the 9 m drop to Columbus Blvd. A car can't cross.
+- (-8152, -3703), a park drive over a creek: 4 m dips at both ends of a deck about 2 m too low.
+- Island Ave ramp (-6405, 5848): the bank stands in the right-hand 3 m of the road.
+- Streets that end at the foot of the freight yard's bank, steps only: (4058, -3146), (4167, -3039), (4307, -2911).
+- `underpass.py --all --dry` lists possible lumps nobody has looked at: (-3720, -6496), (-3656, -6496), (-4152, -2304), (-4008, 5992), (-3784, -6392), (1072, -556).
+- Guesses, no data: depth of the 5th St and Spring Garden St tunnels, size of the Kelly Drive and Fort Mifflin Road tunnels, widths of the added bridges. No lamps in the new tunnels.
 - Ground through I-76: (-4655, -7415), (-4625, -7380). A sliver at (-5470, -8060).
 - No barrier for a few metres near (-5220, -7903).
 - Deck (-3497, 7231) to (-3469, 7206) about 3.5 m below the survey.
