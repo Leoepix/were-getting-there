@@ -43,6 +43,36 @@ const Cuts=(()=>{
     The banks are even concrete slabs. The land under them starts to climb 4 m
     later, or its 4 m folds would stand up through the concrete. */
  const BANKED=[[3145,-4393,.76,-.65,12.95,19.4,[-22,-13],[4,10.5],2.8,14,22]];
+ /* A street under a hill: raw/rebuild/hand/part2.json opens the land to the
+    street's level, and this lays the old hill over it again. Points along the
+    street: [x, z, the hill's height across it from left edge to right edge].
+    half: from the middle to those edges, wall: to the tunnel's sides. */
+ const COVER=[
+  // Kelly Drive through Promontory Rock.
+  {half:17.3,wall:5.8,floor:7.5,high:5.6,color:'#434f2c',face:'#7d766a',p:[[-2467,-2646.6,6.9,12.5,15.2,19.8,21.1],[-2471.8,-2653,10.2,17.9,20.2,21.1,22.2],[-2476.6,-2659.4,13.3,18.9,20.8,21.9,22.6],[-2481.4,-2665.9,10.8,19.2,21.1,21.9,22.5],[-2486.2,-2672.4,8,17.4,20.1,21.3,22.5]]},
+  // Fort Mifflin Road under the end of runway 8-26.
+  {half:16.7,wall:5.2,floor:2.05,high:5.6,color:'#53692f',face:'#a39e93',p:[[-4137.4,7745.6,8.6,10.4,9.6,10,9.9],[-4134.3,7768,10.6,10.6,10.5,10.3,10.1],[-4131.4,7789,10.5,10.6,10.6,10.5,10.4],[-4129,7806,10.7,10.7,10.8,10.8,10.7],[-4126.2,7830,10.7,10.8,10.8,10.9,10.9],[-4123.5,7854,10.4,10.5,10.5,10.5,10.4],[-4120.8,7878,10.5,10.5,10.5,10.3,10.2],[-4118.9,7894.3,10.1,9.4,10.5,10.4,10.2]]}
+ ];
+ function covers(t,g){
+  for(const C of COVER){
+   const P=C.p,n=P.length,N=P.map((_,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],u=b[0]-a[0],v=b[1]-a[1],l=Math.hypot(u,v);return[-v/l,u/l]});
+   const hill=(i,o)=>{const k=clamp((o/C.half+1)*2,0,4),a=Math.min(3,Math.floor(k));return lerp(P[i][2+a],P[i][3+a],k-a)+.04};
+   const at=(i,o,y)=>[P[i][0]+N[i][0]*o,y,P[i][1]+N[i][1]*o],top=C.floor+C.high,low=C.floor-1;
+   for(let i=1;i<n;i++){
+    const mx=(P[i-1][0]+P[i][0])/2,mz=(P[i-1][1]+P[i][1])/2;if(Math.floor(mx/128)!==t.i||Math.floor(mz/128)!==t.j)continue;
+    for(let k=0;k<4;k++){const a=(k/2-1)*C.half,b=a+C.half/2,q=[at(i-1,a,hill(i-1,a)),at(i,a,hill(i,a)),at(i,b,hill(i,b)),at(i-1,b,hill(i-1,b))];g.quad(...q,C.color);HighwayPhase.register(t,q)}
+    const W=C.wall;g.quad(at(i-1,-W,top),at(i-1,W,top),at(i,W,top),at(i,-W,top),'#8f8a80');
+    for(const o of[-W,W]){
+     const a=at(i-1,o,low),b=at(i,o,low),q=[a,at(i-1,o,top),at(i,o,top),b];g.quad(...(o<0?q:q.reverse()),'#a8a297');
+     const c=addCol((a[0]+b[0])/2,(a[2]+b[2])/2,Math.hypot(b[0]-a[0],b[2]-a[2])/2,.2,Math.atan2(a[2]-b[2],b[0]-a[0]),'wall');c.y0=low;c.y1=top;t.colO.push(c)
+    }
+    for(const e of[i===1?0:-1,i===n-1?n-1:-1])if(e>=0){
+     const X=[-C.half,-C.half/2,-W,0,W,C.half/2,C.half].sort((a,b)=>a-b);
+     for(let k=1;k<X.length;k++){const a=X[k-1],b=X[k],y=Math.abs(a+b)/2<W?top:low;if(Math.min(hill(e,a),hill(e,b))<=y)continue;const q=[at(e,a,y),at(e,a,hill(e,a)),at(e,b,hill(e,b)),at(e,b,y)];g.quad(...(e?q.reverse():q),C.face)}
+    }
+   }
+  }
+ }
  const corner=(a,b)=>{const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;return x>CORNER[0]&&x<CORNER[2]&&z>CORNER[1]&&z<CORNER[3]};
  function grade(t,D){
   if(t.i>=-14&&t.i<=-13&&t.j>=-4&&t.j<=-3){
@@ -204,7 +234,7 @@ const Cuts=(()=>{
     g.quad(p(0,-W,-.8),p(0,W,-.8),p(0,W),p(0,-W),wall)
    }
   }
-  park(t);
+  covers(t,g);park(t);
   if(g.p.length){const m=g.mesh();m.name='Retaining walls';t.group.add(m)}
  }
  // Follow a yard track from tile to tile: its [x, y] at this z.
