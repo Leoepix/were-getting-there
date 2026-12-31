@@ -97,7 +97,7 @@ Object.assign(LivePlaces, {
   clear(put) { if (this.on) for (const P of PLACES) if (P.baked && !this.hosted(P) && P.w) { const r = Math.min(P.w, P.d) / 2 + 1.4, k = Math.max(0, P.w / 2 - r + 1), a = L2W(P, -k, -P.d / 2), b = L2W(P, k, -P.d / 2); put(a.x, a.z, b.x, b.z, r); } },
   /* ---- going in ---- */
   enter(P) {
-    if (Inn.on || Miss.busy() || Combat.on) { UI.toast('Not right now', 'Finish what you’re doing first.', 2); return; } if (Heat.n) { UI.toast('Not with company', 'Lose the patrol cars first.', 2.4); return; } if (Game.veh) Drive.off(1);
+    if (Inn.on || !Miss.on?.learn && Miss.busy() || Combat.on) { UI.toast('Not right now', 'Finish what you’re doing first.', 2); return; } if (Heat.n) { UI.toast('Not with company', 'Lose the patrol cars first.', 2.4); return; } if (Game.veh) Drive.off(1);
     UI.fade(() => this.open(P), `<small>${esc(hoodAt(P.x, P.z).n)}</small>${esc(P.name9)}`, .4);
   },
   open(P) {
@@ -142,5 +142,5 @@ if (Live.want) {
   const clear = Inn.clear; Inn.clear = function () { if (me.cur && this.G) me.back(); clear.call(this); };
   const play = Game.play; Game.play = function (h) { me.slip(); return play.call(this, h); };
   const job = Jobs.start; Jobs.start = function (P) { me.slip(); return job.call(this, P); };
-  INTER.push((a, l, m, P) => { if (m !== 'street' || Game.veh || Home.in || Under() || Combat.on || Miss.on) return; for (const Q of PLACES) if (Q.walk && Q.dist < 60) { const p = L2W(Q, 0, .7); a(p.x, p.z, 2.3, 'Go into ' + Q.name9, () => me.enter(Q), -1.6); } });
+  INTER.push((a, l, m, P) => { if (m !== 'street' || Game.veh || Home.in || Under() || Combat.on || Miss.on && !Miss.on.learn) return; for (const Q of PLACES) if (Q.walk && Q.dist < 60) { const p = L2W(Q, 0, .7); a(p.x, p.z, 2.3, 'Go into ' + Q.name9, () => me.enter(Q), -1.6); } });
 }

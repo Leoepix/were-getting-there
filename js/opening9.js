@@ -156,7 +156,7 @@ const Learn = {
     if (n === 1) Miss.go({ txt: this.t('Walk to Dolores. W A S D moves you, the mouse looks around.', 'Walk to Dolores. Left thumb moves you, right thumb looks around.'), x: q.x, z: q.z, r: 3, n: 'Dolores', fn: () => this.go(2) });
     else if (n === 2 && !this.hit9) { this.w = 0; this.tell(...TELL9.pass); this.sign(); Game.wpn = 0; Miss.go({ txt: this.t('Look at the orange sign and click to throw a pretzel at it.', 'Look at the orange sign and tap Throw.') }); }
     else if (n === 2) { let k = 0; this.unsign(); this.tell(...TELL9.arm); const go = () => { if (o9().step !== 2 || Combat.on) return; Miss.go({ txt: this.t('Click to throw pretzels at the cone-heads. X dodges.', 'Tap Throw to pelt the cone-heads. Dodge gets you clear.') }); Game.streetFight(['cone', 'cone'], { learn: 1, max: 2, at: () => { const c = L2W(HUBS[0].P, 6 + 2 * (k++ % 2), 1.4); return V3(c.x, groundY(c.x, c.z), c.z); }, onWin: () => { Snd.play('win'); Game.heal(40, true); this.go(3); }, onLose: () => { this.w = 1; } }); for (const e of Combat.list) { e.hp = e.max = 30; } }; if (Game.mode === 'street' && !Combat.on) go(); else this.w = 1; }
-    else if (n === 3) { this.tell(...TELL9.tower); Miss.go({ txt: this.t('Stand on the gold circle and press E to play the Tower.', 'Stand on the gold circle and tap Use to play the Tower.'), x: T.x, z: T.z, r: .01, n: 'The Tower Theater' }); }
+    else if (n === 3) { this.tell(...TELL9.tower); Miss.go({ txt: HUBS[0].P.walk ? this.t('Press E at the door to go into the Tower. Then stand on the gold circle and press E to play.', 'Tap Use at the door to go into the Tower. Then stand on the gold circle and tap Use to play.') : this.t('Stand on the gold circle and press E to play the Tower.', 'Stand on the gold circle and tap Use to play the Tower.'), x: T.x, z: T.z, r: .01, n: 'The Tower Theater' }); }
     else if (n === 4) { this.tell(...TELL9.el); Miss.go({ txt: this.t('Walk to the 69th Street station and press E to go in.', 'Walk to the 69th Street station and tap Use to go in.'), x: el.x, z: el.z, r: .01, n: '69th Street station' }); }
     else if (n === 5) Miss.go({ txt: this.t('Wait for the doors to open, then press E to board.', 'Wait for the doors to open, then tap Use to board.') });
     else this.done();
@@ -173,6 +173,13 @@ const Learn = {
     if (o.step === 4 && m === 'platform') this.go(5); else if (o.step >= 4 && o.step < 6 && m === 'train') this.go(6); else if (o.step === 5 && m === 'street') this.go(4);
   },
   done() { const o = o9(); o.step = 9; Miss.end(); this.gone(); Snd.play('win'); Game.earn(20, 'Dolores', true); Game.store(); UI.toast('You’re riding', `${this.t('Press M', 'Tap Map')} for your Passport and the map. The next stop on your list is already marked.`, 7); this.ride = { t: 0, st: 0 }; },
+  /* the same on the 1:1 city's own trains: how fast this one may go, 0 to 1 */
+  hold9(dt, T) {
+    const R = this.ride; if (!R || Combat.on || Game.pend || UI.open || Operator.on || T.state !== 'run') return R?.st === 1 ? 0 : R && !R.st && T.state === 'dwell' ? 4 : 1; // nobody waits minutes at 69th Street for the first ride
+    R.t += dt; if (!R.st) { if (R.t < 2.5 || T.v < 6 || T.far < 60) return 1; R.st = 1; R.t = 0; Snd.nz(1.4, 2400, { v: .16, to: 700, q: 6 }); Snd.play('alarm'); Game.glitch = 1; Radio.play(TELL9.grid); }
+    if (R.st === 1 && R.t > 1.5 && (!Radio.busy() || Radio.who !== 'grid' || R.t > 14)) { R.st = 2; R.t = 0; Snd.play('chime'); }
+    if (R.st === 2 && R.t > 2) this.ride = null; return R.st === 1 ? Math.max(0, 1 - R.t / 1.6) : clamp(R.t / 2);
+  },
   /* the first ride: he stops the train, says his piece, and lets it go */
   stop9(dt) {
     const R = this.ride, G = Game, T = G.T; if (G.mode !== 'train' || !T || T.state === 'final') { if (R.st) Radio.stop(); this.ride = null; return false; } if (Combat.on || G.pend || UI.open || Cab.on) return R.st === 1; if (T.state !== 'run') return false;

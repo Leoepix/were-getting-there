@@ -114,7 +114,7 @@ const LiveRail = {
     /* How much faster than the player the trains run. A fight holds the train outside the next station, as it always did. */
     pace(dt) {
       const k = this.keys(), f = this.on && k.has('KeyF') && !Combat.on && !Final.on; if (f && !this.f9) Operator.press(); if (!f && this.f9) Operator.lift(); this.f9 = f; if (!f) k.delete('KeyF');
-      swift = Operator.tick(dt, k, false, false, dt); held = false; if (this.on && (Combat.on || Final.on) && Game.T.state !== 'dwell') { const h = clamp(((Game.T.far ?? 1e3) - 30) / 140); held = h < .05; swift = held ? 0 : h; } if (this.on && Game.T.state === 'dwell' && (Combat.on || Game.T.stop9)) swift = 0; return swift;
+      swift = Operator.tick(dt, k, false, false, dt); held = false; if (this.on && (Combat.on || Final.on) && Game.T.state !== 'dwell') { const h = clamp(((Game.T.far ?? 1e3) - 30) / 140); held = h < .05; swift = held ? 0 : h; } if (this.on && Learn.ride) swift *= Learn.hold9(dt, Game.T); if (this.on && Game.T.state === 'dwell' && (Combat.on || Game.T.stop9)) swift = 0; return swift;
     },
     walk(dt, f, r, run) { if (Operator.on) { Operator.update(dt * swift, this.keys()); return; } if (this.on && (Combat.on || Final.on)) { const q = ride(), [w, a, b] = this.room(); q.w = clamp(q.w, -w, w); q.u = clamp(q.u, a, b); } Hero.walk(dt, f, r, run); },
 
@@ -145,7 +145,7 @@ const LiveRail = {
       for (const p of Trains.now) if (p.o.open > .75) test(p, p.k, p.q.spec.W / 2, p.q.spec.L, p.q.id); for (const p of Metro.trains) if (p.open > .8) test(p, p.k, 1.55, 16.6); return b;
     },
     board(b) { if (!(b.id ? Trains.aboard(b.id, b.k) : Metro.aboard(b.k))) return; const r = ride(); r.i = b.i; r.w = b.w; r.u = b.u; r.pose = b.p.cars[b.i]; const o = r.pose, c = Math.cos(o.yaw), s = Math.sin(o.yaw); P.x = o.x + r.w * c + r.u * s; P.z = o.z - r.w * s + r.u * c; P.y = o.y; this.sync(); },
-    to(b) { return b.id ? b.p.to.replace(/ (Septa|Amtrak)$/, '') : Metro.stations[b.p.dir > 0 ? Metro.stations.length - 1 : 0].name; },
+    to(b) { return b.id ? b.p.to.replace(/ (Septa|Amtrak)$/, '') : (n => Metro.stations[b.p.stop === (b.p.dir > 0 ? n : 0) ? n - b.p.stop : b.p.dir > 0 ? n : 0].name)(Metro.stations.length - 1); },
     alight() { this.world(); const r = ride(), T = Game.T, o = r.pose, d = T.side; for (let n = 0; n < 60 && ride(); n++) { const c = Math.cos(o.yaw), s = Math.sin(o.yaw), q = r.u, near = Metro.ride ? [-2, 6.2].map(v => r.i === 5 ? -v : v) : r.q.spec.doors.flatMap(v => [v, -v]), u = near.reduce((a, b) => Math.abs(b - q) < Math.abs(a - q) ? b : a), v = clamp(u - q, -.3, .3), w = Math.abs(v) < .28 ? d * .3 : 0; const go = Metro.ride ? Metro : Trains; go.move(w * c + v * s, -w * s + v * c); } if (ride()) { // something stands in the way out: the nearest free spot beside the car
       const c = Math.cos(o.yaw), s = Math.sin(o.yaw), W2 = Metro.ride ? 1.55 : r.q.spec.W / 2; let hit = null;
       for (const w of [.7, 1.2, 1.8, 2.6, 3.4]) for (const e of [d, -d]) for (const u of [r.u, 0, 3, -3, 6, -6]) if (!hit) { const x = o.x + e * (W2 + w) * c + u * s, z = o.z - e * (W2 + w) * s + u * c, f = Rebuild.footing(x, z, o.y + .3, 2); if (f && Math.abs(f.y - o.y) < 1.8 && !solidAt(x, z, .3)) hit = f; }

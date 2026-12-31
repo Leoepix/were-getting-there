@@ -592,7 +592,8 @@ const Metro=(()=>{
   stop(last,1,fast?14:60);stop(last,-1,fast?14:60);
   for(let i=last;i>0;i--){leg(stations[i].s,stations[i-1].s,-1,0,0);if(fast&&i===last)for(const q of line.slice(f0))q.odd=true;stop(i-1,-1,west&&i===1?fast?14:60:D)}
   if(!west)leg(stations[0].s,56,-1,0,20);
-  trains=fast?2*Math.ceil((t+5)/120):Math.round((t+40)/330);cycle=fast?trains*60:Math.max(t+40,trains*300);line.end=t;clock=Date.now()/1000%cycle
+  trains=fast?2*Math.ceil((t+5)/120):Math.round((t+40)/330);cycle=fast?trains*60:Math.max(t+40,trains*300);if(west){line[line.length-1].dt+=cycle-t;t=cycle} // it waits at 69th Street for its next trip, with whoever is on it
+  line.end=t;clock=Date.now()/1000%cycle
  }
  /* The train the player drives or has driven, as in js/trains.js: `o` is where it is while
     they do; afterwards it keeps its timetable, shifted by `base`, until nobody is near. */
