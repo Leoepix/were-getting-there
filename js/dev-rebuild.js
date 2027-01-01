@@ -244,7 +244,7 @@
  // The people on the streets (js/crowd.js), the police (js/police.js) and those who mean harm. What isn't loaded shows no buttons.
  const land=()=>{if(Rebuild.mode()==='on foot'||typeof Driver!=='undefined'&&Driver.on)return true;UI.toast('Land first','They come to where you stand.',2);return false};
  DevUI.add('sky',function(){
-  if(typeof Crowd==='undefined')return '';const n=Crowd.a.length;
+  if(typeof Crowd==='undefined')return '';const n=Crowd.a.length+(typeof Riders!=='undefined'?Riders.a.length:0);
   return this.h('People',n===1?'1 person nearby':n+' people nearby')+this.seg([[0,'None'],[.35,'Few'],[1,'Normal'],[2.5,'Packed']].map(([v,l])=>this.b(l,()=>{Crowd.amount=v},Crowd.amount===v)))
  });
  DevUI.add('sky',function(){

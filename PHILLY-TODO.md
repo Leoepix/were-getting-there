@@ -77,7 +77,8 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - [ ] Tank drives through poles and thin trees
 - [ ] Walkers sometimes pace back and forth
 - [ ] More things for people to do: reading on benches, walking dogs, haggling in the street, plus ideas from the main game
-- [ ] Passengers on buses, trains and platforms
+- [x] People in the train stations and on the trains: waiting, wandering, getting on and off ([npcs.md](docs/npcs.md))
+- [ ] Passengers on buses and at bus stops
 - [ ] Shop, quest and story characters, and vendors. The 12 friends and CJ are in
 
 ### Guns

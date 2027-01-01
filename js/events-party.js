@@ -168,7 +168,7 @@ const Meets=(()=>{
  let search=null;
  function start(near){
   if(on){if(near)stop('over',false);else return}
-  const N=[...StreetPlace.nodes.values()].filter(n=>{const d=Math.hypot(n.x-P.x,n.z-P.z);return n.legs.length>3&&(near||d>50)&&d<260&&E.loaded(n.x,n.z)&&new Set(n.legs.map(l=>l.name)).size>1&&!(last&&Math.hypot(last.x-n.x,last.z-n.z)<45&&!near)});
+  const N=[...StreetPlace.nodes?.values()||[]].filter(n=>{const d=Math.hypot(n.x-P.x,n.z-P.z);return n.legs.length>3&&(near||d>50)&&d<260&&E.loaded(n.x,n.z)&&new Set(n.legs.map(l=>l.name)).size>1&&!(last&&Math.hypot(last.x-n.x,last.z-n.z)<45&&!near)});
   const mine=n=>Math.hypot(n.x-P.x,n.z-P.z);if(near)N.sort((a,b)=>mine(a)-mine(b));else N.sort(()=>Math.random()-.5);search={N:N.slice(0,60),near}
  }
  function look(){ // one crossing a frame
