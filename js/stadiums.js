@@ -6,7 +6,7 @@
 'use strict';
 const Stadiums=(()=>{
  const T=T3,S=FINISH,on=!new URLSearchParams(location.search).has('nostadiums');
- const list={},byFid={},feet=new Map(),CELL=8,CON=0xb9b5aa;
+ const list={},byFid={},ruins=new Set(),feet=new Map(),CELL=8,CON=0xb9b5aa;
  const inside=(R,x,z)=>{let hit=false;for(let n=0,m=R.length-1;n<R.length;m=n++){const [a,b]=R[n],[c,d]=R[m];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)hit=!hit}return hit};
  const mix3=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
  /* spec: {id, name, fid, model, start:[x,z,yaw,y?,pitch?], area:[[x,z]..] (no street
@@ -15,7 +15,7 @@ const Stadiums=(()=>{
     landmarks: (g, b, t); t is the tile on the first, far drawing (g.lod 1) and null
     for the close one (g.lod 0). Colliders, floors, fields and boards go in when t is set. */
  function add(o){
-  if(!on)return;list[o.id]=o;byFid[o.fid]=o;Landmarks[o.id]=o.model;Landmarks.BY_ID[o.fid]=o.id;
+  if(!on)return;list[o.id]=o;byFid[o.fid]=o;Landmarks[o.id]=function*(g,b,t){if(!ruins.has(o.id))yield* o.model(g,b,t)};Landmarks.BY_ID[o.fid]=o.id;
   for(const q of [...(o.level||[]).map(l=>l.ring),o.area||[]])for(const p of q)o.box=o.box?[Math.min(o.box[0],p[0]),Math.min(o.box[1],p[1]),Math.max(o.box[2],p[0]),Math.max(o.box[3],p[1])]:[...p,...p]
  }
  const near=(o,x,z,m)=>o.box&&x>o.box[0]-m&&x<o.box[2]+m&&z>o.box[1]-m&&z<o.box[3]+m;
@@ -29,6 +29,7 @@ const Stadiums=(()=>{
  const quad=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d)};
  function floor(x,z,y){
   const l=feet.get(Math.floor(x/CELL)*65536+Math.floor(z/CELL));if(!l)return null;let best=null;
+  for(const id of ruins)if(near(list[id],x,z,0))return null;
   for(const [a,b,c] of l){
    const u=b[0]-a[0],v=b[2]-a[2],w=c[0]-a[0],t=c[2]-a[2],k=u*t-v*w;if(Math.abs(k)<1e-6)continue;
    const p=x-a[0],q=z-a[2],r=(p*t-q*w)/k,s=(q*u-p*v)/k;if(r<-1e-4||s<-1e-4||r+s>1.0001)continue;
@@ -175,11 +176,12 @@ const Stadiums=(()=>{
   wrap(Rails,'footprints',function(f,a){const r=f.apply(this,a);grade(...a);return r});
   wrap(CityParks,'floor',function(f,a){return f.apply(this,a)??floor(...a)});
   // An open stadium's outline is no wall: its colliders start far above everybody.
-  wrap(OuterLandmarks,'lift',function(f,a){return byFid[a[0]]?.open?1e6:f.apply(this,a)});
+  wrap(OuterLandmarks,'lift',function(f,a){return byFid[a[0]]?.open||ruins.has(byFid[a[0]]?.id)?1e6:f.apply(this,a)});
   if(typeof CityTrees!=='undefined')wrap(CityTrees,'list',function(f,a){const r=f.apply(this,a),L=Object.values(list).filter(o=>o.area&&near(o,a[0]*128+64,a[1]*128+64,70));return L.length?r.filter(([,x,z])=>!L.some(o=>inside(o.area,x,z))):r});
   wrap(Rebuild,'boot',async function(f,a){
    const p=new URLSearchParams(location.search).get('stadium');for(const o of Object.values(list))if(o.start){const [x,z,yaw,y,pitch]=o.start;Rebuild.starts.push(['Stadium · '+o.name,x,z,0,yaw,y,pitch])}
    const r=await f.apply(this,a),o=list[p];if(o?.start){const [x,z,yaw,y,pitch]=o.start;await Rebuild.start(0,[o.name,x,z,0,yaw,y,pitch])}return r})
  }
- return {add,list,tier,slab,ramp,edges,along,field,board,text,lamps,speckle,solid,quad,tri,floor,inside,canvas,CON,on}
+ // ruins: ids of stadiums that are gone (js/river-city.js). Rebuild.reload() their tiles after a change.
+ return {add,list,ruins,near,tier,slab,ramp,edges,along,field,board,text,lamps,speckle,solid,quad,tri,floor,inside,canvas,CON,on}
 })();

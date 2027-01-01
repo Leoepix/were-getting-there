@@ -207,21 +207,23 @@ const Snapshot=(()=>{
  }
  function update(){
   if(!able()){stop();return}
-  const now=performance.now();if(now<busy)return;busy=now+180;const c=crime(),s=c?null:sights()[0];
-  const t=c?Events.Scenes.name(c.E)+' '+'★'.repeat(c.q)+'☆'.repeat(3-c.q):s?(Game.save.photos[s.s.k]?'✓ ':'')+s.s.n:'';if(t!==told){told=t;label.textContent=t;vf.classList.toggle('lock',!!t)}
+  const now=performance.now();if(now<busy)return;busy=now+180;const m=wanted(),c=m?null:crime(),s=m||c?null:sights()[0];
+  const t=m?m.n:c?Events.Scenes.name(c.E)+' '+'★'.repeat(c.q)+'☆'.repeat(3-c.q):s?(Game.save.photos[s.s.k]?'✓ ':'')+s.s.n:'';if(t!==told){told=t;label.textContent=t;vf.classList.toggle('lock',!!t)}
  }
  function shoot(){
   renderFrame();const gl=W.r.domElement,c=document.createElement('canvas');c.width=W_;c.height=H_;let w=gl.width,h=w*H_/W_;if(h>gl.height){h=gl.height;w=h*W_/H_}
   c.getContext('2d').drawImage(gl,(gl.width-w)/2,(gl.height-h)/2,w,h,0,0,W_,H_);return c.toDataURL('image/jpeg',.74)
  }
+ /* What a story wants a picture of (star-missions.js): {n, at() gives [x,y,z] or null, far, shot() gives the caption}. */
+ const more=[],wanted=()=>{W.cam.updateMatrixWorld();W.cam.getWorldPosition(eye);return more.find(m=>{const p=m.at();return p&&Math.hypot(p[0]-eye.x,p[2]-eye.z)<m.far&&frame(...p,.7,.9)!==null})};
  let next=0;
  function take(){
   if(!on||performance.now()<next)return null;next=performance.now()+700;
-  const c=crime(),s=c?null:sights()[0]?.s,src=shoot(),S=Game.save,fact=s&&PhoneCity.SIGHT[s.k][8];Events.Scenes.flash();
-  const cap=c?Events.Scenes.photo(c.E,c.q):s?s.n:pick(['Nice light.','Moody.','Art.','That’s Philly.']);
+  const m=wanted(),c=m?null:crime(),s=m||c?null:sights()[0]?.s,src=shoot(),S=Game.save,fact=s&&PhoneCity.SIGHT[s.k][8];Events.Scenes.flash();
+  const cap=m?m.shot():c?Events.Scenes.photo(c.E,c.q):s?s.n:pick(['Nice light.','Moody.','Art.','That’s Philly.']);
   const p=$('pola');p.innerHTML='<img alt=""><b></b>';p.querySelector('img').src=src;p.querySelector('b').textContent=cap;p.className='';void p.offsetWidth;p.className='go';
   if(s&&!S.photos[s.k]){S.photos[s.k]=src;Ride.earn(8,'Photo: '+s.n);Skills.award(20);setTimeout(()=>UI.say('Did you know?',fact),500);UI.sayT=7;if(Object.keys(S.photos).length===Object.keys(AT).length)UI.toast('Every sight photographed!','You really looked around.',6)}
   Snapper.shot(src,cap,hoodAt(P.x,P.z)?.n||'Philadelphia',s?.k);Ride.store();return {src,cap,sight:s?.k}
  }
- return {init,start,stop,update,take,sights,crime,get on(){return on}}
+ return {init,start,stop,update,take,sights,crime,more,get on(){return on}}
 })();

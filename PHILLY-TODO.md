@@ -42,7 +42,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 
 1. Things to spend money on: weapon attachments. Homes, car dealers, body shops and the bank are in.
 2. The rest of crime and street work: tire runs and clinic escorts. Heists, Tow Crew lots and traffic jams are in ([heists.md](docs/heists.md)).
-3. Musician missions and side stories.
+3. Done: musician missions and side stories ([side-stories.md](docs/side-stories.md)).
 4. The 200 city challenges and the arcade. The 13 neighborhood minigames are in ([hood-games.md](docs/hood-games.md)). `Mini.run` already works here ([minigames.md](docs/minigames.md)).
 5. Places to go inside, and collectibles.
 6. The twelve features that joined `main` on December 31.
@@ -53,7 +53,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - **Reuse the main game.** Friends, Dolores, the final boss, the SEPTA models and the funny events can come straight over. "we just update their placements. we can make it slightly more polished, but leave it jank since thats its charm."
 - **Rebuild the interiors.** The old rooms are not good enough; keep their tasks.
 - **Leave out** anything redundant, and features added to the main game from January 1, 2027.
-- **Copy newer files over first.** This branch still loads most of the original's quest and minigame files but never starts them, and some differ from `main`. It lacks the newest ones altogether: the river battle, fishing, clinics, tire runs, Wheels Up, the Storage Job, the med spa, food effects and railroad crossings.
+- **Copy newer files over first.** This branch still loads most of the original's quest and minigame files but never starts them, and some differ from `main`. It lacks the newest ones altogether: fishing, clinics, tire runs, food effects and railroad crossings.
 - **Move everything.** The original map is 0.3 of real size, so its stored x and z positions are wrong here. The 30 stamp places and the friends have real latitude and longitude in the code (`SITES` in `js/places.js`, `FRIENDS`).
 - **Hook in** with `Quests.by.<id>.run`, `Ride.earn` and `Skills.award` ([ride.md](docs/ride.md)).
 
@@ -122,7 +122,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | Story bosses and dungeon floors | 5 line bosses, 6 lieutenants, 7 floors, 4 Gridlock fights | All of them |
 | Stamp minigames | 30 | 30 |
 | Friend quests | 12 | 12. Keepsakes are still missing |
-| Musician missions and side stories | 7 | 0 |
+| Musician missions and side stories | 7 | 7 |
 | Neighborhood minigames | 13 | 13 |
 | City challenges | 200 (10 games, 20 levels each) | 0 |
 | Other minigames | 5 | 0 |
@@ -254,16 +254,16 @@ Each finished quest gives a gift that changes how you play and a wearable keepsa
 
 These are fictional cameos, and the game says so on screen.
 
-- [ ] Dream Run (Meek Mill), Strawberry Mansion: lead a bike pack, chase the flatbed, reach the stage in time and play the show
-- [ ] Two Rooms (Lil Uzi Vert and Kur), Francisville: record four city sounds, build a beat, race a generator across town and play the show
-- [ ] Wheels Up (Juice WRLD), the airport: find two bottles, talk him off the jet and walk him back
-- [ ] The Storage Job (Ally Lotti), South Jersey: scout, get a van, cut the alarm, raid the Harrowgate warehouse and drive the boxes home
+- [x] Dream Run (Meek Mill), Strawberry Mansion: lead a bike pack, chase the flatbed, reach the stage in time and play the show
+- [x] Two Rooms (Lil Uzi Vert and Kur), Francisville: record four city sounds, build a beat, race a generator across town and play the show
+- [x] Wheels Up (Juice WRLD), the airport: find two bottles, talk him off the jet and walk him back
+- [x] The Storage Job (Ally Lotti), South Jersey: scout, get a van, cut the alarm, raid the Harrowgate warehouse and drive the boxes home
 
 #### Side stories
 
-- [ ] Chamounix Woods: a rave with two boss sets, Leor and CJ, and a choice of reward
-- [ ] Fountain of Youth Med Spa, Fairmount Avenue: sneak past the Injector, free Shukun with six syringes and take the free cheesesteak pass
-- [ ] All Hands on the Schuylkill: a tailgate radio starts a three-wave naval battle with ship, shore gun and jet. Losing leaves the stadiums in ruins on that save
+- [x] Chamounix Woods: a rave with two boss sets, Leor and CJ, and a choice of reward
+- [x] Fountain of Youth Med Spa, Fairmount Avenue: sneak past the Injector, free Shukun with six syringes and take the free cheesesteak pass
+- [x] All Hands on the Schuylkill: a tailgate radio starts a three-wave naval battle with ship, shore gun and jet. Losing leaves the stadiums in ruins on that save
 
 ### Minigames, jobs and crime
 
@@ -462,7 +462,7 @@ The interiors need a rebuild; the tasks are what to keep.
 - [ ] PHL Terminal B: the same
 - [ ] PHL Terminals C & D: the same
 - [ ] PHL Terminals E & F: the same
-- [ ] Fountain of Youth Med Spa: see Side stories
+- [x] Fountain of Youth Med Spa: see Side stories
 
 #### Homes
 
