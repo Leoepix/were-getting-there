@@ -1,6 +1,57 @@
 # Changelog
 
-Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
+The 1:1 rebuild comes first, written for whoever works on it next. Below it are the player-facing notes of the original game. Versions 1 to 4.5 came before these notes.
+
+## 1:1 Philadelphia rebuild
+
+State: January 1, 2027, 1 PM Eastern, branch `dox-branch-map-rebuild`. The first game is being moved onto a real-size map.
+
+**Picking this up:** read [PHILLY-REBUILD-README.md](PHILLY-REBUILD-README.md) for how to run it and how the owner works, then [PHILLY-TODO.md](PHILLY-TODO.md) for everything left and who is on what. Each entry below links the notes that explain its code. When something lands, move it from "In progress" to "Done" here and tick it there.
+
+Nearly everything below was checked by script in headless Chromium only. Treat difficulty, pay, sound and Safari as untested unless the linked notes say otherwise.
+
+### In progress
+
+Not in the branch yet. Each comes as its own pull request.
+
+- **Nine features from the main game's December 31 update**, in this order: diseases, walk-in clinics and pharmacies; Twenty-One Days, the Ebola quest; Woods Party; mighty old x wise dox; express trains; dunking and strength training; the climbing wall; Fine Lil Jawn's cookie bakery; body types and eight neighbors. The originals are on `main` (#81 to #86, #88 to #90).
+- **Chinatown**: the Friendship Gate at 10th and Arch, Chinese roofs, balconies, signs and street details.
+- **Willow Grove**: compare it with the real place and fix it.
+- **Eastern State Penitentiary**: compare it with the real prison and rebuild what is wrong.
+- **Shorter waits**: the next bus or train comes in down the route, out of sight, and trains sit at stations for less time.
+- **People in train stations**: riders who wait, board and get off, and others who wander about.
+
+### Decided
+
+- The iron sights are good as they are. That to-do is dropped.
+- The main story belongs to another agent. Ask the owner before changing it.
+- Features added to the main game from January 1, 2027 are not brought over.
+- The recorded voices, the med spa's sounds (both ElevenLabs) and the friends' songs (Suno) come from free plans, which don't allow commercial use. Selling the game would need paid plans and new recordings ([SOURCES.md](SOURCES.md)).
+
+### Done January 1
+
+- **Four musician missions and three side stories**: Dream Run, Two Rooms, Wheels Up, the Storage Job, the Chamounix Woods rave, the Fountain of Youth Med Spa and All Hands on the Schuylkill (#104, [side-stories.md](docs/side-stories.md)).
+- **SEPTA+**: after the story, build, ride and run your own lines, one of them to Pittsburgh ([septa-plus.md](docs/septa-plus.md)).
+- **Five bank heists, 12 Tow Crew lots, Rita's Impound and ten traffic jams**. The banks open at level 7 (#103, [heists.md](docs/heists.md)).
+- **Bank, cars and homes**: ATMs, stocks and a 401(k), seven dealers, three body shops, a garage, 18 homes to buy and Charlie's guest wing (#102, [bank-homes-cars.md](docs/bank-homes-cars.md)).
+- **The 13 neighborhood minigames**, with stars and six prizes ([hood-games.md](docs/hood-games.md)).
+
+### Done December 31
+
+- **The phone (Y)**: camera, tip line, Jawn Snapper, Cornhub, Bad Jawn Locater, music and more ([phone.md](docs/phone.md)).
+- **Shops you walk into**: 28 kinds inside the real buildings, with guns on the walls of the gun shops (#101, [stores.md](docs/stores.md)).
+- **The main story**: opening film, first lesson, Gridlock, seven floors under City Hall and the ending ([main-story.md](docs/main-story.md)). The **eleven bosses** open by XP level ([bosses.md](docs/bosses.md)).
+- **30 stamp minigames** ([minigames.md](docs/minigames.md)) and the **12 friend quests** ([friend-quests.md](docs/friend-quests.md)).
+- **Jobs, driving shifts, deliveries and five races** ([jobs.md](docs/jobs.md)).
+- **31 more random events**, disasters included. These have not been run in the game at all ([events.md](docs/events.md)).
+- **Guns**: new recordings, models for nine guns and the HMLMG (#98, #99, [guns.md](docs/guns.md)).
+- **Police** rework with witnesses, a search area and a higher helicopter (#93, [npcs.md](docs/npcs.md)). **Slower XP** ([skills.md](docs/skills.md)).
+- **Driving and traffic**: cars to drive ([cars.md](docs/cars.md)), traffic in the city, New Jersey, the Main Line and the suburbs (#96, [traffic.md](docs/traffic.md)), and super speed that blows up whatever blocks your bus or train (#97).
+- **New interface** ([hud.md](docs/hud.md)), **saves, cash, inventory and quest markers** ([ride.md](docs/ride.md)) and **six stadiums** ([stadiums.md](docs/stadiums.md)).
+
+The map itself, its roads, rails, buildings and parks came before these. [PHILLY-REBUILD-README.md](PHILLY-REBUILD-README.md) describes them.
+
+# Original game
 
 ## Next
 
