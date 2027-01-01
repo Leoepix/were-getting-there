@@ -468,6 +468,7 @@ const Rebuild=(()=>{
  const again=()=>{requestAnimationFrame(t=>frame(GunPerks.clock(t)))};
  function frame(now){
   if(MiniHost.frame()){last=now;return again()}
+  if(MainMenu.on){last=now;MainMenu.frame(now);return again()}
   if(Hud.paused){last=now;renderFrame();return again()}
   const real=clamp((now-last)/1000,0,.05),rate=Dev.on?Dev.rate:1,dt=real*rate;last=now;
   const on=k=>Number(keys.has(k)),f=on('KeyW')-on('KeyS'),r=on('KeyD')-on('KeyA');
@@ -593,7 +594,7 @@ const Rebuild=(()=>{
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
   Report.init();SkillMap.init(section);Quests.init();if(typeof StoreKinds!=='undefined')StoreKinds.init();Stamps.init(section);Bag.init(section);GunPerks.init();GunParts.init(section);if(typeof FriendQuests!=='undefined'){FriendQuests.init();Bosses.init();Depths.init();CityJobs.init();HoodGames.init(section);CityChallenges.init();BankCity.init();MotorCity.init();HomeCity.init();HeistCity.init();StreetWork.init();PlusCity.init();StarMissions.init();SideStories.init();PhoneCity.init()}mouse.init(canvas);Guns.start(canvas,mouse,controls);
-  Hud.load(1);Dev.near(P.x,P.z);$('menu').classList.add('off');setTimeout(()=>$('menu').style.display='none',800);$('fade').style.display='';frame(performance.now());Film.fresh()
+  Hud.load(1);Dev.near(P.x,P.z);$('menu').classList.add('off');setTimeout(()=>$('menu').style.display='none',800);$('fade').style.display='';frame(performance.now());MainMenu.boot(()=>Film.fresh())
  }
  /** Hold the free camera at one point, looking at another. */
  async function eye([x,y,z],[a,b,c]){
