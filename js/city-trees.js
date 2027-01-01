@@ -76,6 +76,7 @@ const CityTrees=(()=>{
    for(const q of (Survey.data.tiles[k]?.transit?.way||[]).concat(Outer.ways(i+a,j+b)))if(q[0][1]>Rebuild.surface(q[0][0],q[0][2])+2.5)L.push([q[0][0],q[0][2],q[1][0],q[1][2],q[2]/2+1.6]);
    for(const q of Survey.data.tiles[k]?.ride||[])if(Math.max(q[2],q[5])>Rebuild.surface(q[0],q[1])+2.5)L.push([q[0],q[1],q[3],q[4],Math.max(q[6]+q[8],q[7]+q[9])+1.6])
   }
+  if(typeof PlusCity!=='undefined')PlusCity.room(i,j,L);
   return (x,z)=>{
    let r=30;for(const [a,b,c,d,w] of L)r=Math.min(r,Math.sqrt(off(x,z,a,b,c,d))-w);
    const e=Metro.locate(x,z);if(e&&Metro.rail(e.s)>Rebuild.surface(x,z)-4.6)r=Math.min(r,Math.abs(e.v)-Metro.half(e.s)-1.2);return r

@@ -8,18 +8,31 @@ const Trains=(()=>{
  const sets=new Map(),angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
  async function load(){
   const r=await fetch('map/phases.json'),ph={...r.ok?await r.json():{},...Rails.data.phases},f=FAST&&await fetch(Rails.data.phases?'map/suburb/rail-fast.json':'map/fast.json'),quick=f&&f.ok?await f.json():null;
-  plans=Rails.data.services.map(sv=>{
+  plans=plans.concat(Rails.data.services.map(sv=>{
    const [p=0,far=0,near=0,mid=0]=ph[sv.id]||[],t=quick?.lines[sv.id],s=t&&RailPlan.plan(sv,[0,0],true),fast=s&&Math.abs(s.cycle-t[1])<.1&&t[2].every(m=>m.length===s.stops.length+1),q=fast?s:RailPlan.plan(sv,[far,near,mid]);
    // map/fast.json was made for other tracks: this line keeps its real timetable.
    if(quick&&!fast)console.warn('No test timetable for',sv.id,'- run raw/rebuild/fast.cjs');
    q.phase=fast?t[0]:p;q.fast=fast?{every:quick.every,period:quick.period,on:t[2],ends:RailPlan.pieces(q)}:null;q.trains=Math.max(1,Math.round(q.cycle/q.head));q.step=q.cycle/q.trains;
-   q.first=q.stops[0].name===sv.to[0];q.spec=RailCars.SPEC[q.art];
+   return dress(q)
+  }));
+  clock=Date.now()/1000%86400;ready=true
+ }
+ /* What the plan doesn't know: which way it starts, its cars, what its track lies on. */
+ function dress(q){
+   const sv=q.sv;q.first=q.stops[0].name===sv.to[0];q.spec=RailCars.SPEC[q.art];
    q.kinds=q.runs.map(r=>new Int8Array(Math.ceil(r.L/8)+2).fill(-1));q.tops=q.runs.map(r=>q.mode==='T'?new Float32Array(Math.ceil(r.L/6)+2).fill(NaN):null);
    q.stops.forEach((s,i)=>{const n=q.stops[(i+1)%q.stops.length];s.k=i;s.next=n;s.final=(!n||n.run!==s.run||i===q.stops.length-1)&&(q.two?sv.ends[s.run]:sv.ends[0])==='off'});
    return q
-  });
-  clock=Date.now()/1000%86400;ready=true
  }
+ /** A line more, or one less (js/plus-city.js). sv as in map/rails.bin, `own` what differs: color, kind (what the track lies on). */
+ function lay(sv,own){
+  const q=RailPlan.plan(sv);q.phase=0;q.fast=null;q.trains=Math.max(1,Math.round(q.cycle/sv.head));q.step=q.cycle/q.trains;dress(q);Object.assign(q,own);if(own.kind!==undefined)for(const k of q.kinds)k.fill(own.kind);plans.push(q);return q
+ }
+ function lift(id){
+  const i=plans.findIndex(q=>q.id===id);if(i<0)return;const q=plans[i];if(ride?.q===q)leave();if(own?.q===q){own=null;cut.clear()}plans.splice(i,1);now=now.filter(p=>p.q!==q);
+  for(const [k,c] of sets)if(k.startsWith(id+':')){scrap(c);sets.delete(k)}
+ }
+ const scrap=c=>{for(const v of c.cars)v.drop?.();disposeTree(c.grp)};
  // Every train of a line that is on the map now, as [name, where].
  function* running(q){
   if(!q.fast){for(let k=0;k<q.trains;k++){const o=RailPlan.state(q,clock-q.phase-k*q.step);if(o)yield[k,o]}return}
@@ -64,7 +77,7 @@ const Trains=(()=>{
   const r=ride;if(!r||r.i&&!guest)return null;const q=r.q,p=r.o,o={r:p.r,s:p.s,v:p.v,stop:p.stop,open:p.open,left:1e3,t:0},s=q.spec,art=q.art==='B',me={q,k:r.k,o,guest};
   own=me;cut.clear();const run=()=>q.runs[o.r],list=()=>q.stops.filter(p=>p.run===o.r);
   const sit=()=>{ride.i=0;ride.r=o.r;ride.o=o;ride.w=art?.9:-.42*(s.W/2-s.taper);ride.u=art?-8.8:-s.L/2+s.nose+1.05;ride.pose=pose(q,o,0);settle()};if(!guest)sit();
-  return {o,name:q.mode==='T'?'trolley':'train',eye:art?1.5:1.42,color:COLOR[q.art],acc:q.mode==='R'?1:1.35,brk:q.mode==='R'?1.1:1.35,dwell:q.mode==='R'?14:q.mode==='T'?6:10,
+  return {o,name:q.spec.make?'bus':q.mode==='T'?'trolley':'train',eye:art?1.5:1.42,color:q.color||COLOR[q.art],acc:q.mode==='R'?1:1.35,brk:q.mode==='R'?1.1:1.35,dwell:q.mode==='R'?14:q.mode==='T'?6:10,
    get valid(){return own===me&&ride?.q===q&&ride.k===r.k&&(!!guest||ride.i===0)},get yaw(){return ride.pose.yaw},
    label:p=>tidy(p.name),at:()=>o.stop,halt:p=>{o.stop=p},
    first:()=>list().find(p=>p.s>o.s-.5)||(q.ring?list()[0]:null),
@@ -96,7 +109,7 @@ const Trains=(()=>{
  // Street track lies on the pavement as it really is, so the car does too.
  function level(q,r,s,a){
   const t=q.tops[r];if(!t)return a[1];
-  const f=clamp(s/6,0,t.length-1.01),i=Math.floor(f),get=j=>{if(isNaN(t[j])){const b=RailPlan.at(q.runs[r],Math.min(j*6,q.runs[r].L));const y=Rails.flush(b[0],b[2],b[1]);if(y===undefined)return 0;t[j]=y-b[1]}return t[j]};
+  const f=clamp(s/6,0,t.length-1.01),i=Math.floor(f),get=j=>{if(isNaN(t[j])){const b=RailPlan.at(q.runs[r],Math.min(j*6,q.runs[r].L));const y=q.plus?Rebuild.tiles.has(tkey(Math.floor(b[0]/128),Math.floor(b[2]/128)))?Buses.surf(b[0],b[2],b[1]):undefined:Rails.flush(b[0],b[2],b[1]);if(y===undefined)return 0;t[j]=y-b[1]}return t[j]};
   return a[1]+lerp(get(i),get(i+1),f-i)
  }
  const _a=[0,0,0],_b=[0,0,0];
@@ -111,7 +124,7 @@ const Trains=(()=>{
   return faces.get(text)
  }
  function board(c,q,text){
-  if(c.text===text)return;c.text=text;plane??=(()=>{const g=new T.PlaneGeometry(1,1);g.userData.shared=true;return g})();
+  if(c.text===text)return;c.text=text;if(q.spec.make){c.cars[0].sign(q.id,tidy(text.slice(q.id.length+1)));return}plane??=(()=>{const g=new T.PlaneGeometry(1,1);g.userData.shared=true;return g})();
   const s=q.spec,k=q.art;c.cars.forEach((v,i)=>{
    if(!v.signs){
     v.signs=[];const put=(x,y,z,w,h,ry,rx=0)=>{const m=new T.Mesh(plane);m.position.set(x,y,z);m.rotation.set(rx,ry,0,'YXZ');m.scale.set(w,h,1);v.turn.add(m);v.signs.push(m)};
@@ -155,7 +168,7 @@ const Trains=(()=>{
     if(v.arm){const dark=kind(q,o.r,w.s)===DARK,h=q.mode==='T'?dark?4.16:5.5:dark?4.7:5.97;v.wire=v.wire===undefined?h:v.wire+(h-v.wire)*Math.min(1,dt*3);v.arm(v.wire+(q.mode==='T'?-.1:0))}
    })
   }
-  for(const [id,c] of sets)if(!seen.has(id)){c.grp.visible=false;if(clock-c.used>90){disposeTree(c.grp);sets.delete(id)}}
+  for(const [id,c] of sets)if(!seen.has(id)){c.grp.visible=false;if(clock-c.used>90){scrap(c);sets.delete(id)}}
   if(ride){
    const p=now.find(v=>v.q===ride.q&&v.k===ride.k);
    if(!p)leave();
@@ -203,7 +216,7 @@ const Trains=(()=>{
   const h=Rails.floor(x,z,y)??HighwayPhase.floor(x,z,y)??Rebuild.sample(x,z)??Outer.height(x,z);return h!==null&&h!==undefined&&y-h<1.7&&h-y<.5?{y:h}:null
  }
  function walk(w,u){
-  const s=ride.q.spec,cab=ride.i===0||ride.i===ride.q.cars-1,f=s.L/2-.45,front=ride.i===0?s.L/2-2.1:f,back=ride.i===ride.q.cars-1&&(ride.q.cars>1||s.rear)?s.L/2-1.7:f;
+  const s=ride.q.spec,cab=ride.i===0||ride.i===ride.q.cars-1,f=s.L/2-.45,front=ride.i===0?s.L/2-(s.glide?s.nose+.6:2.1):f,back=s.back??(ride.i===ride.q.cars-1&&(ride.q.cars>1||s.rear)?s.L/2-(s.glide?s.nose+.5:1.7):f);
   // Through the gangway into the next car, unless a boss holds this one.
   if(own?.guest&&own.o){ride.w=w;ride.u=clamp(u,-front,back);settle();return true}
   if(u<-front&&ride.i>0&&Math.abs(w)<.5){ride.i--;ride.u=f-.1;ride.w=w;ride.pose=now.find(v=>v.q===ride.q&&v.k===ride.k).cars[ride.i];settle();return true}
@@ -224,9 +237,9 @@ const Trains=(()=>{
   if(clock<tick)return;tick=clock+.25;let t=null;
   if(ride){
    const q=ride.q,o=ride.o;const to='To '+tidy(toward(q,o)),nx=o.stop?(o.stop.final?null:o.stop.next):q.stops.find(s=>s.run===o.r&&s.s>o.s-1)||q.stops[0];
-   t={tag:label(q),tone:COLOR[q.art],title:o.stop?tidy(o.stop.name):nx?'Next stop '+tidy(nx.name):'Last stop',sub:to+(o.stop?nx?', next '+tidy(nx.name):', last stop':'')}
+   t={tag:label(q),tone:q.color||COLOR[q.art],title:o.stop?tidy(o.stop.name):nx?'Next stop '+tidy(nx.name):'Last stop',sub:to+(o.stop?nx?', next '+tidy(nx.name):', last stop':'')}
   }else if(Stations.on&&!Stations.on.extra){
-   const st=Stations.on,l=arrivals(st.id);t={title:st.n,rows:l.slice(0,4).map(a=>({tag:label(a.q),tone:COLOR[a.q.art],to:tidy(a.to),say:a.say}))}
+   const st=Stations.on,l=arrivals(st.id);t={title:st.n,rows:l.slice(0,4).map(a=>({tag:label(a.q),tone:a.q.color||COLOR[a.q.art],to:tidy(a.to),say:a.say}))}
   }
   if(clock<until)t={title:said};
   Hud.board('rail-board',t)
@@ -262,5 +275,5 @@ const Trains=(()=>{
  /** The way ahead of the train the player is on: how fast it goes, and the place m metres in front of its nose. */
  function way(){if(!ride)return null;const q=ride.q,o=ride.o,r=q.runs[o.r];return {v:o.v||0,at:m=>{let s=o.s+q.half+m;if(s>r.L){if(!q.ring)return null;s-=r.L}return RailPlan.at(r,s,[0,0,0])}}}
  function reset(){ride=null;now=[];blown.clear()}
- return {wheel,name:q=>tidy(q.name),way,remove,due,pick,aboard,load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
+ return {lay,lift,wheel,name:q=>tidy(q.name),way,remove,due,pick,aboard,load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
 })();

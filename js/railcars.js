@@ -54,7 +54,7 @@ const RailCars=(()=>{
    seats(g,k,s,sd,E,zA,zB,cab)
   }
   end(g,gl,k,s,-1,cab,zA,n0,arc,ring,loft);end(g,gl,k,s,1,!!s.rear,zB,n1,arc,ring,loft);
-  under(g,s,k);if(k!=='P'&&k!=='N')top(g,s,k);return [g,gl]
+  if(s.glide)keel(g,s);else under(g,s,k);if(k!=='P'&&k!=='N')top(g,s,k);return [g,gl]
  }
  function end(g,gl,k,s,e,cab,z0,n,arc,ring,loft){
   const hw=s.W/2,y0=s.sill,y1=s.head,yt=s.y1,yb=s.skirt,w=cab?hw-s.taper:hw,z=z0+e*n,r=y=>cab&&y>y0?s.rake*(y-y0)/(yt-y0)*e:0,q=(x,y,o=0)=>[x,y,z-r(y)+e*o],up=s.upper||s.front;
@@ -92,6 +92,10 @@ const RailCars=(()=>{
    for(const a of[-1,1]){g.add('cyl',0,rail+R,t+a*1.05,.06,1.55,.06,'#3b3e40',{rz:Math.PI/2});for(const x of[-.735,.735])g.add('cyl24',x,rail+R,t+a*1.05,R,.12,R,'#6b6e70',{rz:Math.PI/2})}}
   for(const [z,l,h] of[[-2.2,1.7,.5],[.3,2.2,.46],[2.7,1.3,.54]])for(const x of[-1,1])g.box(x*(dw/2-.24),-.5-h/8,z*s.L/20,.55,h,l*s.L/22,'#3f4346')
  }
+ // Under a skytrain or a flying bullet: a smooth belly and two bands of light.
+ function keel(g,s){
+  g.box(0,s.skirt/2-.1,0,s.W-.2,-s.skirt,s.L-2*s.nose,s.shell);g.box(0,s.skirt-.08,0,1.9,.16,s.L-2*s.nose-.6,'#2b2d31');for(const x of[-.72,.72])g.box(x,s.skirt-.18,0,.22,.06,s.L-2*s.nose-1.4,s.seat,{glow:2.6})
+ }
  function top(g,s,k){
   const y=s.top;
   if(k==='B'||k==='R')for(const z of[-6.5,3.4])g.box(0,y+.02,z,1.7,.26,3.6,'#757b7e');
@@ -119,7 +123,7 @@ const RailCars=(()=>{
  }
  /** A new car: {grp, close(on), open(side, amount)} */
  function make(k,cab){
-  const grp=new T.Group(),s=SPEC[k],car={grp,s,leaves:null};
+  const grp=new T.Group(),s=SPEC[k],car={grp,s,leaves:null};if(s.make)return s.make(car);
   if(k==='B')return artCar(car,cab);
   const p=proto(k,cab),m=new T.Mesh(p.body,MAT.vc);m.castShadow=true;m.receiveShadow=true;grp.add(m,new T.Mesh(p.glass,glass));const shut=new T.Mesh(p.doors,MAT.vc);grp.add(shut);
   car.near=on=>{

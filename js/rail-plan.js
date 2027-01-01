@@ -20,7 +20,7 @@ const RailPlan=(()=>{
  /** pad: extra seconds waited at the far end, at the start of the round trip, and at 30th Street on the way back. quick: short stops, for the test timetable. */
  function plan(sv,[far=0,near=0,mid=0]=[0,0],quick=false){
   const DW=quick?QUICK:DWELL,turn=quick?6:20;
-  const art=sv.art,mode=art==='P'||art==='K'?art:sv.mode,half=sv.cars*PITCH[art]/2,runs=sv.runs.map(r=>path(r.p)),two=runs.length>1,ring=sv.ends[0]==='ring';
+  const art=sv.art,mode=V[art]&&art!=='T'?art:sv.mode,street=mode==='T'||sv.plus&&sv.mode==='T',half=sv.cars*PITCH[art]/2,runs=sv.runs.map(r=>path(r.p)),two=runs.length>1,ring=sv.ends[0]==='ring';
   if(ring)runs[0].ring=true;
   const T=[],R=[],S=[],W=[],A=[],Q=[],stops=[],limits=[];let t=0;
   const put=(dt,r,s,v,a,q=-1)=>{T.push(t);R.push(r);S.push(s);W.push(v);A.push(a);Q.push(q);t+=dt};
@@ -28,14 +28,14 @@ const RailPlan=(()=>{
   runs.forEach((p,r)=>{
    const sEnd=two?(r===0?sv.ends[0]:sv.ends[1]):sv.ends[0],sBeg=two?(r===0?sv.ends[1]:sv.ends[0]):sv.ends[0];
    const lo=sBeg==='turn'?Math.min(half+.5,p.L/2):0,hi=sEnd==='turn'?Math.max(p.L-half-.5,p.L/2):p.L;
-   const D=5,N=Math.ceil(p.L/D),cap=new Float64Array(N+1),a=[0,0,0],b=[0,0,0],c=[0,0,0],w=mode==='T'?6:14;
+   const D=5,N=Math.ceil(p.L/D),cap=new Float64Array(N+1),a=[0,0,0],b=[0,0,0],c=[0,0,0],w=street?6:14;
    for(let i=0;i<=N;i++){
     const s=i*D;at(p,Math.max(ring?-1e9:0,s-w),a);at(p,Math.min(s,p.L),b);at(p,ring?s+w:Math.min(p.L,s+w),c);
     let u=b[0]-a[0],v=b[2]-a[2],x=c[0]-b[0],z=c[2]-b[2];const l=Math.hypot(u,v)||1,m=Math.hypot(x,z)||1,ang=Math.acos(Math.min(1,Math.max(-1,(u*x+v*z)/(l*m))));
     cap[i]=Math.max(3.2,Math.min(V[mode]*(sv.id==='B2'?1.12:1),Math.sqrt(LAT[mode]/Math.max(1e-4,ang/w))))
    }
    // The whole train keeps to a curve's limit, not just its middle.
-   const k=Math.round(half*.9/D),lim=mode==='T'?cap:cap.map((_,i)=>{let m=99;for(let j=Math.max(0,i-k);j<=Math.min(N,i+k);j++)m=Math.min(m,cap[j]);return m});limits.push(lim);
+   const k=Math.round(half*.9/D),lim=street?cap:cap.map((_,i)=>{let m=99;for(let j=Math.max(0,i-k);j<=Math.min(N,i+k);j++)m=Math.min(m,cap[j]);return m});limits.push(lim);
    let st=sv.runs[r].st.map(([name,s,id,side],i)=>({name,s:Math.min(hi,Math.max(lo,s-(id<0?4.5:0)*(s>6?1:0))),id,side,run:r,i}));
    if(ring&&st.length>1&&st[0].name===st[st.length-1].name&&p.L-st[st.length-1].s+st[0].s<60)st.pop();
    st=st.filter((q,i)=>!i||q.s-st[i-1].s>3);
@@ -83,6 +83,8 @@ const RailPlan=(()=>{
  }
  /** When each piece of the trip ends. A piece is the way to a stop and the wait there; the last is what follows the last stop. */
  const pieces=q=>Float64Array.from([...q.stops.map(s=>s.t+s.dt),q.cycle]);
- return {plan,state,when,at,path,pieces,PITCH}
+ /** How a line of the player's drives (js/plus-city.js): top speed, acceleration, sideways in bends, seconds at a stop, metres from car to car. */
+ const rule=(k,{v,acc,lat,dwell,pitch})=>{V[k]=v;ACC[k]=acc;LAT[k]=lat;DWELL[k]=dwell;QUICK[k]=dwell*.6;PITCH[k]=pitch};
+ return {plan,state,when,at,path,pieces,rule,PITCH}
 })();
 if(typeof module!=='undefined')module.exports=RailPlan;
