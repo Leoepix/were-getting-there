@@ -40,7 +40,7 @@ Check here before starting something, so nothing is built twice.
 
 A suggestion, not the owner's decision. Nobody is known to have started these.
 
-1. Things to spend money on: weapon attachments. Homes, car dealers, body shops and the bank are in.
+1. Things to spend money on: homes, car dealers, body shops, the bank and weapon attachments are in.
 2. The rest of crime and street work: tire runs and clinic escorts. Heists, Tow Crew lots and traffic jams are in ([heists.md](docs/heists.md)).
 3. Done: musician missions and side stories ([side-stories.md](docs/side-stories.md)).
 4. The 200 city challenges and the arcade. The 13 neighborhood minigames are in ([hood-games.md](docs/hood-games.md)). `Mini.run` already works here ([minigames.md](docs/minigames.md)).
@@ -84,7 +84,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 
 - [x] Flames, rockets that explode on the ground, tracers from the muzzle, bow, weapon wheel, new sounds
 - [ ] Proper iron sights that show where you're shooting, with more triangles so aiming is easier
-- [ ] Weapon attachments (larger mags, holo sights and so on). The gun shops are in and could sell them
+- [x] Weapon attachments: ten parts for 16 guns, sold at gun shop counters, P puts them on ([guns.md](docs/guns.md))
 - [ ] Try rockets inside a station; that last fix was never run
 - [x] Shops you walk into: 28 kinds, inside the real buildings, with guns sold in the gun shops
 - [x] Supplied models for nine guns, and the HMLMG as a new gun

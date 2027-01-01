@@ -1,0 +1,35 @@
+/* The bench for weapon attachments (P, js/gun-parts.js). Colours come from css/hud.css. */
+#guns.reticle #cross{display:none}
+#gun-parts{margin:auto;width:min(1040px,95vw);height:min(760px,92vh);padding:0;border:1px solid var(--u-line,#ffffff24);border-radius:var(--u-r,12px);background:var(--u-panel,#10191df7);color:var(--u-text,#eef3f5);font:500 16px/1.35 var(--d);overflow:clip}
+#gun-parts[open]{display:flex;flex-direction:column}
+#gun-parts::backdrop{background:#0007}
+#gun-parts header{flex:none;display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--u-line,#ffffff24)}
+#gun-parts h2{margin:0;font-size:22px}
+#gun-parts .money{margin-left:auto;font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}
+#gun-parts button{min-height:36px;padding:6px 14px;border:1px solid var(--u-line,#ffffff24);border-radius:var(--u-r,8px);background:var(--u-raise,#ffffff12);color:inherit;font:600 15px/1.2 var(--d);cursor:pointer;white-space:nowrap}
+#gun-parts button:hover:not(:disabled){border-color:var(--u-dim,#c2ced3)}
+#gun-parts button:disabled{opacity:.45;cursor:default}
+#gun-parts button:focus-visible{outline:2px solid var(--u-key,#ffd23f);outline-offset:-2px}
+#gun-parts .bench{flex:1;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr)}
+#gun-parts nav{overflow:auto;padding:10px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--u-line,#ffffff24)}
+#gun-parts nav button{flex:none;display:flex;align-items:center;gap:10px;padding:6px 8px;background:none;border-color:transparent;text-align:left}
+#gun-parts nav svg{flex:none;width:36px;height:27px}
+#gun-parts nav span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#gun-parts nav small{color:var(--u-key,#ffd23f);font-size:14px}
+#gun-parts [aria-selected=true]{background:var(--u-raise,#ffffff1c);border-color:var(--u-key,#ffd23f)}
+#gun-parts .work{overflow:auto;padding:0 20px 18px}
+#gun-parts canvas{display:block;width:100%;max-height:34vh;object-fit:contain}
+#gun-parts .about{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+#gun-parts h3{margin:0;font-size:20px}
+#gun-parts p{margin:0;color:var(--u-dim,#c2ced3);font-size:15px}
+#gun-parts .foot{margin-top:14px}
+#gun-parts section{display:grid;grid-template-columns:86px minmax(0,1fr);border-top:1px solid var(--u-line,#ffffff18);margin-top:8px;padding-top:4px}
+#gun-parts h4{margin:10px 0 0;font-size:15px;font-weight:600;color:var(--u-dim,#c2ced3)}
+#gun-parts ul{list-style:none;margin:0;padding:0}
+#gun-parts li{display:flex;align-items:center;gap:12px;padding:6px 0}
+#gun-parts li>div{flex:1;min-width:0}
+#gun-parts li b,#gun-parts li small{display:block}
+#gun-parts li.on b{color:var(--u-key,#ffd23f)}
+#gun-parts li small{font-weight:500;font-size:14.5px;color:var(--u-dim,#c2ced3)}
+#gun-parts li em{font-style:normal;color:var(--u-dim,#c2ced3);font-variant-numeric:tabular-nums}
+@media(max-width:720px){#gun-parts .bench{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#gun-parts nav{flex-direction:row;border-right:0;border-bottom:1px solid var(--u-line,#ffffff24)}#gun-parts section{grid-template-columns:minmax(0,1fr)}}
