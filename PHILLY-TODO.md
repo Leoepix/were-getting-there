@@ -43,7 +43,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 1. Things to spend money on: homes, car dealers, body shops, the bank and weapon attachments are in.
 2. The rest of crime and street work: tire runs and clinic escorts. Heists, Tow Crew lots and traffic jams are in ([heists.md](docs/heists.md)).
 3. Done: musician missions and side stories ([side-stories.md](docs/side-stories.md)).
-4. The 200 city challenges and the arcade. The 13 neighborhood minigames are in ([hood-games.md](docs/hood-games.md)). `Mini.run` already works here ([minigames.md](docs/minigames.md)).
+4. The arcade. The 200 city challenges are in ([city-games.md](docs/city-games.md)). The 13 neighborhood minigames are in ([hood-games.md](docs/hood-games.md)). `Mini.run` already works here ([minigames.md](docs/minigames.md)).
 5. Places to go inside, and collectibles.
 6. The twelve features that joined `main` on December 31.
 7. Citywide inspection, optimization and graphics.
@@ -124,7 +124,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | Friend quests | 12 | 12. Keepsakes are still missing |
 | Musician missions and side stories | 7 | 7 |
 | Neighborhood minigames | 13 | 13 |
-| City challenges | 200 (10 games, 20 levels each) | 0 |
+| City challenges | 200 (10 games, 20 levels each) | 200 |
 | Other minigames | 5 | 0 |
 | Jobs, shifts, courier runs and races | 21 | 21 |
 | Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 28 |
@@ -297,18 +297,18 @@ The three Pulse cabinets share four modes: Four Keys, Drumline, Fruit Catch and 
 
 #### City challenges
 
-Ten games, 20 levels each, spread over the whole map as gold G markers.
+Ten games, 20 levels each, spread over the whole map as gold G markers. All in ([city-games.md](docs/city-games.md)), checked by script only.
 
-- [ ] Corner store, work out the change: Morning rush, Snack run, Lunch break, Exact change, After school, Rainy day, Dinner rush, Late shift, Federal holiday, Weekend snacks, Bulk order, School supplies, Cold drinks, Fresh produce, Deli counter, Express lane, Night owl, Bus rush, Pantry restock, Last customer
-- [ ] Mural studio, repeat the pattern: Paint swatches, Brick tones, Block colors, Artist's study, Alley palette, Sunset mural, Spring flowers, City garden, Window trim, Market signs, Cool tones, Vintage posters, Neon paint, Workshop, River reflections, Festival colors, Transit tiles, Graffiti sketch, Gallery opening, Final coat
-- [ ] Transit workshop, stop the marker in the zone: Brake check, Door alignment, Welding bench, Wheel balance, Rail joint, Signal tune, Cable repair, Platform clock, Seat repair, Window fitting, Track gauge, Switch test, Motor tune, Fuse check, Workshop safety, Overhead wire, Night inspection, Brake pressure, Coupler fit, Final inspection
-- [ ] Market stall, catch the good packages: Apple harvest, Pretzel baskets, Tomato delivery, Flower shop, Fresh rolls, Produce truck, Bakery boxes, Book exchange, Tool pickup, Water bottles, Fruit market, Hardware delivery, Street festival, Picnic supplies, Coffee cups, Lunch bags, Plant nursery, Food drive, Magazine rack, Evening cleanup
-- [ ] Recycling center, sort into four bins: Bottle return, Cardboard day, Can collection, Park cleanup, Paper drive, Glass return, Metal pickup, Office recycling, School cleanup, Street cleanup, Warehouse sort, Market cleanup, Apartment move, Library sort, Community garden, Festival cleanup, Repair shop, Train station bins, Neighborhood drive, Zero waste
-- [ ] Signal planning desk, find a path through the grid: First junction, Cross-town link, Local service, School route, Depot access, Late connection, Park loop, River shuttle, Market connector, Suburban loop, University link, Factory loop, Museum line, Commuter rush, Airport feeder, Night service, Broad Street link, Interchange, Festival route, Last connection
-- [ ] Driving course, 3D slalom: Cone weave, Depot slalom, Rain test, Tight turns, Warehouse course, Long sweep, Delivery practice, Quick lane, Garage trial, Parking lot sprint, Bus yard, Weekend autocross, Hill practice, Street fair course, Precision pass, Night circuit, Chicane, Traffic cones, Club qualifier, Final slalom
-- [ ] Neighborhood cleanup, 3D collecting: Pocket park, Playground patrol, Riverside walk, Garden tools, Picnic cleanup, Campus courtyard, Trail repair, Alley sweep, Street fair, Library garden, Dog park, School yard, Community garden, Market square, Play court, Bicycle park, Bus stop cleanup, Museum courtyard, Block party, Weekend cleanup
-- [ ] Rec center, 3D target practice: Ring toss, Beanbag practice, Moving hoops, Target wall, Gym challenge, Carnival rings, Court practice, Team training, Arcade aim, Playground targets, Festival booth, Training wall, Speed targets, Indoor games, Weekend league, Field day, Precision challenge, Moving rings, Night tournament, Champion round
-- [ ] Parking practice, 3D parking: Parallel basics, Market delivery, Narrow bay, Reverse practice, Garage school, Depot parking, Compact space, Back alley, Courtyard spot, Delivery bay, Suburban driveway, Tight lot, School pickup, Night parking, Warehouse docks, Transit depot, Diagonal approach, Precision bay, Double turn, Final parking test
+- [x] Corner store, work out the change: Morning rush, Snack run, Lunch break, Exact change, After school, Rainy day, Dinner rush, Late shift, Federal holiday, Weekend snacks, Bulk order, School supplies, Cold drinks, Fresh produce, Deli counter, Express lane, Night owl, Bus rush, Pantry restock, Last customer
+- [x] Mural studio, repeat the pattern: Paint swatches, Brick tones, Block colors, Artist's study, Alley palette, Sunset mural, Spring flowers, City garden, Window trim, Market signs, Cool tones, Vintage posters, Neon paint, Workshop, River reflections, Festival colors, Transit tiles, Graffiti sketch, Gallery opening, Final coat
+- [x] Transit workshop, stop the marker in the zone: Brake check, Door alignment, Welding bench, Wheel balance, Rail joint, Signal tune, Cable repair, Platform clock, Seat repair, Window fitting, Track gauge, Switch test, Motor tune, Fuse check, Workshop safety, Overhead wire, Night inspection, Brake pressure, Coupler fit, Final inspection
+- [x] Market stall, catch the good packages: Apple harvest, Pretzel baskets, Tomato delivery, Flower shop, Fresh rolls, Produce truck, Bakery boxes, Book exchange, Tool pickup, Water bottles, Fruit market, Hardware delivery, Street festival, Picnic supplies, Coffee cups, Lunch bags, Plant nursery, Food drive, Magazine rack, Evening cleanup
+- [x] Recycling center, sort into four bins: Bottle return, Cardboard day, Can collection, Park cleanup, Paper drive, Glass return, Metal pickup, Office recycling, School cleanup, Street cleanup, Warehouse sort, Market cleanup, Apartment move, Library sort, Community garden, Festival cleanup, Repair shop, Train station bins, Neighborhood drive, Zero waste
+- [x] Signal planning desk, find a path through the grid: First junction, Cross-town link, Local service, School route, Depot access, Late connection, Park loop, River shuttle, Market connector, Suburban loop, University link, Factory loop, Museum line, Commuter rush, Airport feeder, Night service, Broad Street link, Interchange, Festival route, Last connection
+- [x] Driving course, 3D slalom: Cone weave, Depot slalom, Rain test, Tight turns, Warehouse course, Long sweep, Delivery practice, Quick lane, Garage trial, Parking lot sprint, Bus yard, Weekend autocross, Hill practice, Street fair course, Precision pass, Night circuit, Chicane, Traffic cones, Club qualifier, Final slalom
+- [x] Neighborhood cleanup, 3D collecting: Pocket park, Playground patrol, Riverside walk, Garden tools, Picnic cleanup, Campus courtyard, Trail repair, Alley sweep, Street fair, Library garden, Dog park, School yard, Community garden, Market square, Play court, Bicycle park, Bus stop cleanup, Museum courtyard, Block party, Weekend cleanup
+- [x] Rec center, 3D target practice: Ring toss, Beanbag practice, Moving hoops, Target wall, Gym challenge, Carnival rings, Court practice, Team training, Arcade aim, Playground targets, Festival booth, Training wall, Speed targets, Indoor games, Weekend league, Field day, Precision challenge, Moving rings, Night tournament, Champion round
+- [x] Parking practice, 3D parking: Parallel basics, Market delivery, Narrow bay, Reverse practice, Garage school, Depot parking, Compact space, Back alley, Courtyard spot, Delivery bay, Suburban driveway, Tight lot, School pickup, Night parking, Warehouse docks, Transit depot, Diagonal approach, Precision bay, Double turn, Final parking test
 
 #### Street jobs
 
