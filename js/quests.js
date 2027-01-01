@@ -60,7 +60,7 @@ const Quests=(()=>{
    if(l-14>least)break;if(!Walkways.build(r,2))return false;
    for(const w of r.sides)for(let i=-6;i<=6;i++){
     const s=Walkways.where(w,q.x,q.z)+i*3;if(s<w.s0+1.5||s>w.s1-1.5)continue;
-    const o=Walkways.spot(w,s,.92,{}),d=Math.hypot(o.x-q.x,o.z-q.z)+(o.w<2.4?25:0)+(r.foot?20:0);if(d>=least||collide({x:o.x,y:o.y+.6,z:o.z},.75)||Rebuild.indoors(o.x,o.z,o.y))continue;
+    const o=Walkways.spot(w,s,.92,{}),d=Math.hypot(o.x-q.x,o.z-q.z)+(o.w<2.4?25:0)+(r.foot?20:0);if(d>=least||collide({x:o.x,y:o.y+.6,z:o.z},.75)||q.wide&&[-1,1].some(u=>collide({x:o.x-o.nz*q.wide*u,y:o.y+.6,z:o.z+o.nx*q.wide*u},.6)||Rebuild.indoors(o.x-o.nz*q.wide*u,o.z+o.nx*q.wide*u,o.y))||Rebuild.indoors(o.x,o.z,o.y))continue;
     least=d;best={x:o.x,y:o.y,z:o.z,a:Math.atan2(-o.nx,-o.nz)}
    }
   }
@@ -162,5 +162,5 @@ const Quests=(()=>{
  /* For the city map: its spots, in the form it uses for stations. */
  const pins=()=>{const l=open().map(q=>({quest:q.id,name:q.n,lines:[KIND[q.kind][0]],x:(S().track===q.id?aim(q):at(q)).x,z:(S().track===q.id?aim(q):at(q)).z,color:color(q),mark:KIND[q.kind][2],done:done(q),me:!errand&&S().track===q.id}));if(errand)l.push({quest:'errand',name:errand.n,lines:['Your job'],x:errand.x,z:errand.z,color:color(errand),me:true});return l};
  async function go(id){const q=by[id];if(!q)return false;const o=q.spot;return Rebuild.go(o?{n:q.n,x:o.x+Math.sin(o.a)*1.8,z:o.z+Math.cos(o.a)*1.8,a:o.a}:{n:q.n,x:q.x,z:q.z,street:1})}
- return {init,add,settle,list,by,KIND,WEAR,open,update,track,ate,mini,pins,pin,go,done,use,words,wear,get near(){return near},get errand(){return errand},set errand(v){errand=v}}
+ return {init,add,settle,hide,list,by,KIND,WEAR,open,update,track,ate,mini,pins,pin,go,done,use,words,wear,get near(){return near},get errand(){return errand},set errand(v){errand=v}}
 })();
