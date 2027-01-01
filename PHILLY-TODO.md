@@ -34,6 +34,7 @@ Check here before starting something, so nothing is built twice.
 | Main story: dungeon, Gridlock, the acts and the ending | Done December 31, waiting for the owner's play test. SEPTA+ is built (docs/septa-plus.md); the corkboard is not started |
 | Jobs, driving shifts, deliveries and races | Done by another agent and merged December 31 |
 | Bosses, friend quests, stamp minigames, random events | Merged December 31 |
+| Pulse arcade, Market Shift and McGillin's quizzo | In progress since January 1 |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
 
 ## What to do next
