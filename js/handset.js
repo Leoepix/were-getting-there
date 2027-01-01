@@ -83,7 +83,7 @@ const Handset = (() => {
   }
   function progress() {
     const S = Game.save, L = Quests.open(), of = (t, f) => { const a = L.filter(f); return [t, a.filter(q => Quests.done(q)).length, a.length]; };
-    const rows = [['Stamps', Object.keys(S.stamps).length, HUBS.length], of('Friends', q => q.kind === 'friend'), of('Jobs', q => q.kind === 'job'), of('Races', q => q.kind === 'race'), of('Bosses', q => q.kind === 'boss'), ['Photos', Object.keys(S.photos).length, Object.keys(PhoneCity.SIGHT).length]];
+    const rows = [['Stamps', Object.keys(S.stamps).length, HUBS.length], of('Friends', q => q.kind === 'friend'), of('Jobs', q => q.kind === 'job'), of('Races', q => q.kind === 'race'), of('Neighborhood games', q => q.kind === 'game'), of('Bosses', q => q.kind === 'boss'), ['Photos', Object.keys(S.photos).length, Object.keys(PhoneCity.SIGHT).length]];
     page('City', `<p class="lead">What you have done so far.</p>${rows.map(([t, a, b]) => `<div class="bar"><b>${t}</b><em>${a} of ${b}</em><i><u style="width:${b ? a / b * 100 : 0}%"></u></i></div>`).join('')}<p class="dim">${S.stats.del || 0} deliveries · ${S.tips.sent} tips sent · ${Math.floor(S.stats.time / 60)} minutes played</p>`);
   }
   function feed() {

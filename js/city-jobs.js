@@ -319,5 +319,5 @@ kelly:{len:5559,w:18,v:1,a:-1.73,p:[[-1984,-1924],[-2482,-2672],[-3164,-3788],[-
   if(!near)shy=null;if(near&&(near.id===shy||Math.abs(v.v)>4||Miss.on||K.open()))near=null
  }
  function update(dt){if(!line||(wait-=dt)>0)return;wait=.2;look();const s=near?'E  ·  Race: '+near.n:'';if(s!==told){told=s;Hud.ask(line,s)}}
- return {init,update,board,deliver,start,stop,road,track,goals,LANES,ROUTES,best,medal,get shift(){return shift}}
+ return {init,update,board,sign:board_,deliver,start,stop,road,track,goals,LANES,ROUTES,best,medal,get shift(){return shift}}
 })();

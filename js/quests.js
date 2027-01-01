@@ -13,7 +13,7 @@
    #goal, and a pin on both maps. Quests.add({...}) puts in another. */
 'use strict';
 const Quests=(()=>{
- const P=Game.P,SEE=150,GONE=190,NEAR=2.7,KIND={food:['Food','#ff9b3d'],fun:['Food and a game','#ffd23f'],friend:['Friend','#ff7ac0'],shop:['Shop','#5cd6ff'],job:['Job','#5cffb0'],race:['Race','#b98cff'],boss:['Boss','#ff5a3a']};
+ const P=Game.P,SEE=150,GONE=190,NEAR=2.7,KIND={food:['Food','#ff9b3d'],fun:['Food and a game','#ffd23f'],friend:['Friend','#ff7ac0'],shop:['Shop','#5cd6ff'],job:['Job','#5cffb0'],race:['Race','#b98cff'],boss:['Boss','#ff5a3a'],game:['Neighborhood game','#c6f24e']};
  // Places the first game set by hand instead of by coordinates.
  const AT={dilworth:[39.9524,-75.1652],chinatown:[39.9538,-75.1566],eastern:[39.9683,-75.1727],fishing:[39.9660,-75.1287],charlie:[40.0541,-75.3247]};
  const list=[],by={};let near=null,errand=null,line=null,beam=null,text='',told='',ask,wait=0,turn=0,todo=null;
@@ -85,11 +85,11 @@ const Quests=(()=>{
  function show(q){
   const o=q.spot,G=q.g=new T3.Group();G.name='Quest';G.position.set(o.x,o.y+.02,o.z);G.rotation.y=o.a;
   if(q.kind==='friend'){q.m=friendMesh(q.id);G.add(q.m)}
-  else if(q.build){const b=q.build(q);G.add(...b.m);if(b.col){const [w,d]=b.col;q.col=addCol(o.x,o.z,w,d,o.a,'prop');q.col.y0=o.y-1;q.col.y1=o.y+1.05}}
+  else if(q.build){const b=q.build(q);G.add(...b.m);if(b.col){const [w,d]=b.col;q.col=addCol(o.x,o.z,w,d,o.a,'prop');q.col.y0=o.y-1;q.col.y1=o.y+1.05}q.cols=(b.cols||[]).map(e=>{const k=addCol(e.x,e.z,e.w,e.d,e.a,'prop');k.y0=o.y+e.y-1;k.y1=o.y+e.y+3;return k})}
   else{for(const m of stall(q))G.add(m);if(q.game)G.add(Stamps.sign(q));q.col=addCol(o.x,o.z,.8,.42,o.a,'prop');q.col.y0=o.y-1;q.col.y1=o.y+1.05}
   const g=new GB();g.add('cyl',0,.22,0,.07,.3,.07,KIND[q.kind][1],{glow:1.6});g.sph(0,0,0,.075,KIND[q.kind][1],{glow:1.6});q.bob=g.mesh(MAT.vc,false);G.add(q.bob);W.scene.add(G)
  }
- function hide(q){if(q.g)disposeTree(q.g);if(q.col)rmCol(q.col);q.g=q.m=q.bob=q.col=null}
+ function hide(q){if(q.g)disposeTree(q.g);if(q.col)rmCol(q.col);for(const k of q.cols||[])rmCol(k);q.cols=null;q.g=q.m=q.bob=q.col=null}
  /* ---- what they do ---- */
  const done=q=>q.over?q.over():q.kind==='friend'?(S().q[q.id]||0)>=99:q.kind==='shop'?false:!!S().stamps[q.id];
  const label=q=>q.run?q.act||'Start':q.kind==='friend'?(line?.q===q?'Next':'Talk to '+q.n):q.food?q.act||'Buy food':'Look through the rack';
