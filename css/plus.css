@@ -1,0 +1,12 @@
+/* SEPTA+ in the city map (js/plus-city.js) */
+#plus-panel{display:none}
+#phl-atlas.plus form,#phl-atlas.plus output,#phl-atlas.plus .lists{display:none}
+#phl-atlas.plus #plus-panel{display:grid;gap:11px;align-content:start;overflow:auto;min-height:0;flex:1;margin:0 -8px;padding:2px 8px 12px;scrollbar-width:thin;scrollbar-color:#ffffff30 #0000}
+#plus-panel h3{font:600 18px/1.25 var(--d);margin:0}#plus-panel p{margin:0;font-size:14px;line-height:1.4;color:#c6cad0}#plus-panel .dim{color:var(--u-dim);font-size:13px}
+#plus-panel .bul{display:inline-block;background:var(--c);color:var(--ci);font-weight:700;border-radius:6px;padding:2px 7px;font-size:13px}
+#plus-panel .big{background:var(--u-accent,#ffce68);color:#14161a;font-weight:700;min-height:44px;width:100%}#plus-panel button:disabled{opacity:.42;cursor:default}
+#phl-atlas #plus-panel .pco button{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:3px solid #0000}#phl-atlas #plus-panel .pco .on{border-color:#fff}
+#phl-atlas #plus-panel .pty .on,#phl-atlas #plus-panel .ptl .on,#phl-atlas #plus-panel .pfar.on{background:#7fe0da;color:#0d1a1c}
+#phl-atlas #plus-panel .prh{display:flex}#plus-panel .ck{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.35;color:#c6cad0}#phl-atlas #plus-panel .ck input{width:18px;min-height:18px;height:18px;flex:none;margin:0;padding:0}
+#phl-atlas #layers #plus-tab{background:#7fe0da;color:#0d1a1c;font-weight:700}#phl-atlas #layers #plus-tab[aria-pressed=true]{outline:2px solid #fff}
+@media(max-width:760px){#phl-atlas.plus #plus-panel{max-height:38dvh}}

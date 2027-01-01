@@ -216,7 +216,7 @@ const Trains=(()=>{
   const h=Rails.floor(x,z,y)??HighwayPhase.floor(x,z,y)??Rebuild.sample(x,z)??Outer.height(x,z);return h!==null&&h!==undefined&&y-h<1.7&&h-y<.5?{y:h}:null
  }
  function walk(w,u){
-  const s=ride.q.spec,cab=ride.i===0||ride.i===ride.q.cars-1,f=s.L/2-.45,front=ride.i===0?s.L/2-(s.glide?s.nose+.6:2.1):f,back=s.back??(ride.i===ride.q.cars-1&&(ride.q.cars>1||s.rear)?s.L/2-(s.glide?s.nose+.5:1.7):f);
+  const s=ride.q.spec,cab=ride.i===0||ride.i===ride.q.cars-1,f=s.L/2-.45,front=s.ahead??(ride.i===0?s.L/2-(s.glide?s.nose+.6:2.1):f),back=s.back??(ride.i===ride.q.cars-1&&(ride.q.cars>1||s.rear)?s.L/2-(s.glide?s.nose+.5:1.7):f);
   // Through the gangway into the next car, unless a boss holds this one.
   if(own?.guest&&own.o){ride.w=w;ride.u=clamp(u,-front,back);settle();return true}
   if(u<-front&&ride.i>0&&Math.abs(w)<.5){ride.i--;ride.u=f-.1;ride.w=w;ride.pose=now.find(v=>v.q===ride.q&&v.k===ride.k).cars[ride.i];settle();return true}
