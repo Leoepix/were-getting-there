@@ -19,7 +19,7 @@ const FriendQuests=(()=>{
   jameo:'<b>Hype Man</b> The speaker is yours. It fills the crowd meter, which this version of the city doesn’t have yet. Winston does walk with you whenever you ask Jameo.',
   lyle:'<b>Token finder</b> It shows lost tokens on your map. Nobody has lost any in this version of the city yet, so hold on to it.',
   bryce:'<b>Granddad’s carbine</b> Your Main Line Carbine now hits 20% harder.',
-  charlie:'<b>Wissahickon ’64</b> Press C for a car, and C again right away until it’s the one you want. <b>The Quiet:</b> the police lose interest twice as fast. His guest wing is yours too, once homes are in this version of the city.'};
+  charlie:'<b>Wissahickon ’64</b> Press C for a car, and C again right away until it’s the one you want. <b>The Quiet:</b> the police lose interest twice as fast. His guest wing is yours too: the big stone house past Villanova.'};
  {const f=Pals.finish;Pals.finish=function(id,t,x){for(const m of[id,'miss'])Marks.clear(m);return f.call(this,id,t,TXT[id]||x)}}
  Object.assign(FSAY,{dox:[...FSAY.dox,'How’s the bike? The brakes are more of a suggestion.']});
  const talk=id=>{

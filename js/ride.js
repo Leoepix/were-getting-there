@@ -85,8 +85,11 @@ const Ride=(()=>{
  const cash=()=>Math.floor(S().cash);
  function earn(n,why,quiet){n=Math.round(n);if(!(n>0))return;S().cash+=n;Snd.play('coin');if(!quiet)UI.toast('+'+$n(n),why||'',2.2);draw()}
  /* False, and a word about it, when there isn't enough. */
- function pay(n){
-  if(!(n>=0))return false;if(cash()<n){Snd.play('bad');UI.toast('You need '+$n(n),'You have '+$n(cash())+'.',2.4);return false}
+ /* item: what it is, for things a debit card pays too (banking.js): food, clothes, guns. Cars and homes want cash. */
+ function pay(n,item){
+  if(!(n>=0))return false;
+  if(item&&Bank.debit()){n=Math.ceil(n);if(Bank.pay(n,item)){Snd.play('coin');return true}Snd.play('bad');UI.toast('The card says no','You need '+$n(n)+' in checking. An ATM takes cash.',2.8);return false}
+  if(cash()<n){Snd.play('bad');UI.toast('You need '+$n(n),'You have '+$n(cash())+'.',2.4);return false}
   S().cash-=n;Snd.play('coin');draw();return true
  }
  /* Somebody else's hand in your pocket. How much they got: 1 to 20 percent, as in the first game. */
@@ -99,7 +102,7 @@ const Ride=(()=>{
   const v=typeof Driver!=='undefined'&&Driver.on;
   if(!Dev.on){
    S().stats.time+=dt;
-   if(on()&&!(typeof Stores!=='undefined'&&Stores.inside)&&!Hero.inside()&&!Hero.down&&Hero.lift<.05)safe=[+P.x.toFixed(2),+Hero.floor.toFixed(2),+P.z.toFixed(2),+P.yaw.toFixed(3)];
+   if(on()&&!Home.in&&!(typeof Stores!=='undefined'&&Stores.inside)&&!Hero.inside()&&!Hero.down&&Hero.lift<.05)safe=[+P.x.toFixed(2),+Hero.floor.toFixed(2),+P.z.toFixed(2),+P.yaw.toFixed(3)];
    else if(v&&!Rebuild.flight)safe=[+v.x.toFixed(2),+v.h0.toFixed(2),+v.z.toFixed(2),+(v.h||0).toFixed(3)]
   }
   if((t+=dt)>EVERY)store()

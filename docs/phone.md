@@ -19,10 +19,10 @@ The phone stays in your pocket during the opening film and on the seven floors u
 
 ## Left out
 
-- Bank, Stomach and Health: they need accounts and ATMs, the food effects and clinics, which aren't on this map yet. Its banks and pharmacies are walk-in shops so far (docs/stores.md).
+- Stomach and Health: they need the food effects and clinics, which aren’t on this map yet. Bank and Garage are in ([bank-homes-cars.md](bank-homes-cars.md)).
 - Chat and Players: there is no multiplayer on this map.
 - Sandbox and SEPTA+: neither has been brought over.
-- Bad Jawn Locater's "move in together": there are no homes on this map yet.
+- Bad Jawn Locater's "move in together": not connected to homes yet.
 - Career is replaced by Skills.
 
 ## Adding to it

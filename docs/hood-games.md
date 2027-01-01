@@ -13,9 +13,9 @@
 | --- | --- |
 | 4 | $150 |
 | 9 | Passyunk Piccolo scooter |
-| 15 | Trophy for your place (only recorded: there are no homes yet) |
+| 15 | Trophy for your place (stands in your homes) |
 | 21 | Fairway Cruiser golf cart |
-| 28 | $800 and a pinball machine, played from the prize list until there are homes |
+| 28 | $800 and a pinball machine, in your homes or from the prize list |
 | 36 | The solid gold Brandywine Spider |
 
 Last Load pays its own way: $1,000 and 20 more health the first time, then $90, $140 or $200. Its other prize, for also finishing Dead Air, isn't mentioned because Dead Air isn't here.

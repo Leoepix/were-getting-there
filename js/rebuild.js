@@ -495,13 +495,13 @@ const Rebuild=(()=>{
     for(let i=rate===2?2:1;i--;)Hero.walk(real*Math.min(1,rate),f,r,fast)}
    Geography.near(view.x,view.z,false);Geography.scout(view);stream(false,view)
   }
-  if(typeof Driver!=='undefined')Driver.prompt(dt,!flight&&!overview&&!loading);
+  if(typeof Driver!=='undefined')Driver.prompt(dt,!flight&&!overview&&!loading&&!Home.in);
   Metro.update(swift,view);Trains.update(swift,view);Buses.update(swift,view);if(typeof Traffic!=='undefined'&&!loading)Traffic.update(dt,view);
   if(foot)Hero.end();
   Guns.update(dt,foot&&!overview);
-  if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview;Crowd.update(dt,view);if(!still){Police.update(dt,live);Heavy.update(dt,live);Trouble.update(dt,live);if(typeof Events!=='undefined')Events.update(dt,live)}}
-  Ride.update(dt);Quests.update(dt,foot&&!overview&&!loading);if(!loading&&typeof FriendQuests!=='undefined'){Bosses.update(dt);Depths.update(dt);FriendKit.update(dt);FriendQuests.update(dt);CityJobs.update(dt)}if(typeof PhoneCity!=='undefined')PhoneCity.update(dt);
-  if(typeof Stores!=='undefined')Stores.tick(dt,foot&&!overview&&!loading);
+  if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview&&!Home.in;Crowd.update(dt,view);if(!still){Police.update(dt,live);Heavy.update(dt,live);Trouble.update(dt,live);if(typeof Events!=='undefined')Events.update(dt,live)}}
+  Ride.update(dt);Quests.update(dt,foot&&!overview&&!loading&&!Home.in);if(!loading&&typeof FriendQuests!=='undefined'){Bosses.update(dt);Depths.update(dt);FriendKit.update(dt);FriendQuests.update(dt);CityJobs.update(dt)}if(typeof PhoneCity!=='undefined'){PhoneCity.update(dt);BankCity.update(dt);MotorCity.update(dt);HomeCity.update(dt)}
+  if(typeof Stores!=='undefined')Stores.tick(dt,foot&&!overview&&!loading&&!Home.in);
   if(flight||overview||!foot)Hero.away(dt);else Hero.camera(dt);
   if(driving()&&!flight&&!overview)Driver.camera(cam,dt);
   if(Operator.on&&!flight&&!overview)Operator.camera(cam,dt);
@@ -556,7 +556,7 @@ const Rebuild=(()=>{
     if(e.code==='KeyX')Hero.dodge(on('KeyW')-on('KeyS'),on('KeyD')-on('KeyA'));
     if(e.code==='KeyV'){Hero.view();controls()}
    }
-   if(!flight&&!overview&&!loading&&typeof Driver!=='undefined')Driver.key(e.code);
+   if(!flight&&!overview&&!loading&&!Home.in&&typeof Driver!=='undefined')Driver.key(e.code);
    if(/^Digit[0-9]$/.test(e.code))start((+e.code.slice(-1)||10)-1)
   });
   addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyF')Operator.lift()});addEventListener('blur',()=>keys.clear());
@@ -590,7 +590,7 @@ const Rebuild=(()=>{
    await Geography.near(x,z);
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
-  Report.init();SkillMap.init(section);Quests.init();if(typeof StoreKinds!=='undefined')StoreKinds.init();Stamps.init(section);Bag.init(section);GunPerks.init();if(typeof FriendQuests!=='undefined'){FriendQuests.init();Bosses.init();Depths.init();CityJobs.init();HoodGames.init(section);PhoneCity.init()}mouse.init(canvas);Guns.start(canvas,mouse,controls);
+  Report.init();SkillMap.init(section);Quests.init();if(typeof StoreKinds!=='undefined')StoreKinds.init();Stamps.init(section);Bag.init(section);GunPerks.init();if(typeof FriendQuests!=='undefined'){FriendQuests.init();Bosses.init();Depths.init();CityJobs.init();HoodGames.init(section);BankCity.init();MotorCity.init();HomeCity.init();PhoneCity.init()}mouse.init(canvas);Guns.start(canvas,mouse,controls);
   Hud.load(1);Dev.near(P.x,P.z);$('menu').classList.add('off');setTimeout(()=>$('menu').style.display='none',800);$('fade').style.display='';frame(performance.now());Film.fresh()
  }
  /** Hold the free camera at one point, looking at another. */

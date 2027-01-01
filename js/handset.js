@@ -13,6 +13,7 @@ const Handset = (() => {
     tips: 'M3 9v6h4l9 5V4L7 9zM19 8q3 4 0 8',
     map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15',
     chat: 'M3 4h18v13H9l-5 4v-4H3zM7 9h10m-10 4h6',
+    garage: 'M3 21V9l9-6 9 6v12M6 21v-8h12v8M6 17h12',
     bank: 'M2 9l10-6 10 6H2zm3 3v6m5-6v6m4-6v6m5-6v6M3 21h18',
     music: 'M9 17V6l11-3v11M9 9l11-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0m11-3a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
     studio: 'M3 9v6m4-9v12m5-15v18m5-14v10m4-8v6',
@@ -63,7 +64,7 @@ const Handset = (() => {
   /* The nearest few things of every kind that aren't done yet, and what is going on right now. */
   function leads() {
     const near = new Set(), n = {};
-    for (const o of Quests.open().filter(q => !Quests.done(q) && !q.away?.() && q.id !== 'rings').map(q => ({ q, d: PhoneCity.dist(q.spot || q) })).sort((a, b) => a.d - b.d)) if ((n[o.q.kind] = (n[o.q.kind] || 0) + 1) <= 3) near.add(o.q);
+    for (const o of Quests.open().filter(q => !Quests.done(q) && !q.away?.() && q.id !== 'rings' && !q.plain).map(q => ({ q, d: PhoneCity.dist(q.spot || q) })).sort((a, b) => a.d - b.d)) if ((n[o.q.kind] = (n[o.q.kind] || 0) + 1) <= 3) near.add(o.q);
     const now = Quests.pins().filter(p => p.stop).sort((a, b) => PhoneCity.dist(a) - PhoneCity.dist(b)).slice(0, 4);
     places('Leads', 'Things people are talking about near you. Follow one to put it on your map.', q => near.has(q), now.map((p, i) => `<div class="row1 now"><span><b>${esc(p.name)}</b><small>Right now · ${PhoneCity.far(PhoneCity.dist(p))} · ${esc((p.lines || []).join(' '))}</small></span><button data-now="${i}">Follow</button></div>`).join(''));
     $('handset').querySelectorAll('[data-now]').forEach(b => b.onclick = () => { const p = now[+b.dataset.now]; if (PhoneCity.guide({ n: p.name, x: p.x, z: p.z })) close(); });
@@ -163,6 +164,7 @@ const Handset = (() => {
       ['courier','Courier',() => courier()], ['jobs','Jobs',jobs], ['leads','Leads',leads], ['tips','Tip line',() => Tips.open(open)],
       ['tuid','TUID',() => campus(false)], ['tuportal','TUportal',() => campus(true)], ['alias','Rider IDs',StreetApps.identities], ['studio','Studio',() => Soundstage.desk()],
       ['people','Friends',people], ['stamp','Stamps',stamps], ['city','City',progress], ['pulse','Hacks',StreetApps.scanner],
+      ['bank','Bank',() => Bank.open()], ['garage','Garage',() => MotorCity.pick(open)],
       ['career','Skills',live(() => PhoneCity.press(/^Skills/))], ['gear','Gear',live(() => Bag.open('bag'))], ['wheel','Loadout',live(() => Loadout.open()),!foot || Hero.inside()], ['settings','Settings',live(() => Hud.open())]
     ];
     if (CarRadio.active) apps.push(['radio','Car radio',() => CarRadio.openMenu()]);
