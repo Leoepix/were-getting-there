@@ -11,6 +11,7 @@ One list for the whole project: the main game's content, the owner's own changes
 
 ## Just finished
 
+- [x] **Short waits**: the next bus or train comes in from out of sight soon after you reach a stop or platform, and trains stand at stations for less time (docs/buses.md, docs/rail.md)
 - [x] **New UI:** calm HUD, Esc menu, map search, one style for every panel ([hud.md](docs/hud.md))
 - [x] **Slower XP:** practice targets, police and skill levels no longer race you to the top ([skills.md](docs/skills.md))
 - [x] **Police rework,** merged December 31: witnesses and 911 calls, a search area you can escape, roadblocks, and a helicopter that circles high up ([npcs.md](docs/npcs.md))

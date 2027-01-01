@@ -3,7 +3,7 @@
    they are near. Pure arithmetic: raw/rebuild/phases.cjs runs the same code to
    find departure times at which no two trains want the same track. */
 const RailPlan=(()=>{
- const V={S:24,P:29,R:31,T:12.5,K:19},ACC={S:1.1,P:1.2,R:.75,T:1.15,K:1.15},LAT={S:.95,P:1,R:.9,T:1.0,K:1},DWELL={S:22,P:22,R:42,T:8,K:14},QUICK={S:14,P:14,R:18,T:5,K:9};
+ const V={S:24,P:29,R:31,T:12.5,K:19},ACC={S:1.1,P:1.2,R:.75,T:1.15,K:1.15},LAT={S:.95,P:1,R:.9,T:1.0,K:1},DWELL={S:14,P:14,R:18,T:7,K:12},QUICK={S:14,P:14,R:18,T:5,K:9};
  const PITCH={B:20.9,P:21,R:26.2,T:15.4,G:14.4,N:20.4,K:16.5};
  function path(d){
   const n=d.length/3,X=new Float64Array(n),Y=new Float64Array(n),Z=new Float64Array(n),S=new Float64Array(n);let x=0,y=0,z=0;
@@ -17,8 +17,8 @@ const RailPlan=(()=>{
   let i=find(p.S,s);while(i<p.n-2&&p.S[i+1]-p.S[i]<1e-6)i++;const f=(s-p.S[i])/Math.max(1e-6,p.S[i+1]-p.S[i]);
   o[0]=p.X[i]+(p.X[i+1]-p.X[i])*f;o[1]=p.Y[i]+(p.Y[i+1]-p.Y[i])*Math.min(1,Math.max(0,f));o[2]=p.Z[i]+(p.Z[i+1]-p.Z[i])*f;return o
  }
- /** pad: extra seconds waited at the far end, at the start of the round trip, and at 30th Street on the way back. quick: short stops, for the test timetable. */
- function plan(sv,[far=0,near=0,mid=0]=[0,0],quick=false){
+ /** pad: extra seconds waited at the far end, at the start of the round trip, and at 30th Street on the way back, at every stop. quick: short stops, for the test timetable. */
+ function plan(sv,[far=0,near=0,mid=0,more=0]=[0,0],quick=false){
   const DW=quick?QUICK:DWELL,turn=quick?6:20;
   const art=sv.art,mode=V[art]&&art!=='T'?art:sv.mode,street=mode==='T'||sv.plus&&sv.mode==='T',half=sv.cars*PITCH[art]/2,runs=sv.runs.map(r=>path(r.p)),two=runs.length>1,ring=sv.ends[0]==='ring';
   if(ring)runs[0].ring=true;
@@ -54,7 +54,7 @@ const RailPlan=(()=>{
    if(r===0&&(sBeg==='turn'))put(turn+near,r,s,0,0);
    st.forEach((q,i)=>{
     leg(q.s,0);v=0;stops.push(q);q.t=t;
-    q.dt=(quick?0:sv.runs[r].st[q.i][4]||0)+(q.id<0?DW.T-(/&/.test(q.name)?1.5:0):DW[mode]*(mode==='R'&&/Suburban|Jefferson|30th|Temple/.test(q.name)?1.35:mode==='T'?1.9:1))+(ring&&!i&&r===0?(quick?8:30)+near:0)+(r===1&&/30th/.test(q.name)?mid:0);
+    q.dt=(quick?0:sv.runs[r].st[q.i][4]||0)+(q.id<0?DW.T-(/&/.test(q.name)?1.5:0):DW[mode]*(mode==='R'&&/Suburban|Jefferson|30th|Temple/.test(q.name)?1.35:mode==='T'?1.9:1))+(ring&&!i&&r===0?(quick?8:30)+near:0)+(r===1&&/30th/.test(q.name)?mid:0)+(quick?0:more);
     put(q.dt,r,s,0,0,stops.length-1)
    });
    leg(hi,sEnd==='off'?V[mode]:0);if(sEnd!=='off')v=0;
@@ -72,6 +72,11 @@ const RailPlan=(()=>{
   if(o.stop){const left=o.stop.dt-u;o.open=Math.min(1,Math.max(0,(u-.8)/1.5))*Math.min(1,Math.max(0,(left-.8)/1.5));o.left=left}
   return o
  }
+ /** While it stands still: for how long already, how much longer, and whether that is at a stop. Null while it moves or is off the map. */
+ function rest(q,t){
+  t=((t%q.cycle)+q.cycle)%q.cycle;const i=Math.min(q.T.length-1,find(q.T,t)+(t>=q.T[q.T.length-1]?1:0));if(q.Q[i]===-2||q.W[i]||q.A[i])return null;
+  return {since:t-q.T[i],left:(q.T[i+1]??q.cycle)-t,stop:q.Q[i]>=0}
+ }
  /** The time in the round trip at which a train passes s on run r, or stands at that stop with its doors open. */
  function when(q,r,s,stop){
   if(stop)return stop.t+2.4;
@@ -85,6 +90,6 @@ const RailPlan=(()=>{
  const pieces=q=>Float64Array.from([...q.stops.map(s=>s.t+s.dt),q.cycle]);
  /** How a line of the player's drives (js/plus-city.js): top speed, acceleration, sideways in bends, seconds at a stop, metres from car to car. */
  const rule=(k,{v,acc,lat,dwell,pitch})=>{V[k]=v;ACC[k]=acc;LAT[k]=lat;DWELL[k]=dwell;QUICK[k]=dwell*.6;PITCH[k]=pitch};
- return {plan,state,when,at,path,pieces,rule,PITCH}
+ return {plan,state,rest,when,at,path,pieces,rule,PITCH}
 })();
 if(typeof module!=='undefined')module.exports=RailPlan;

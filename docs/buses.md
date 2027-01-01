@@ -20,6 +20,7 @@ SEPTA's network of December 2026, not the one of February 21, 2027 (the owner's 
 ## How it works
 
 - A bus nobody sees is only a number: where it is follows from the clock and the buses an hour in SEPTA's timetable, at each hour of the day. It isn't tied to single printed departure times.
+- Nobody waits for the timetable: a second after you stand at a stop, `bring()` puts the bus due next on its route just out of sight (round a corner, behind you, or 300 m off) and it drives in, straight to you. Lines take turns, three at a time at most, each again 35 seconds after it left. Only lines that run at this hour come. `/?waits` keeps the real waits. Check: `raw/rig/short-wait.cjs`.
 - Within 470 m of the player a bus gets a body and is driven: speed for the bend ahead, red lights, whatever stands in its way (the player, cars, people crossing, trolleys, other buses), and stops. It pulls out of its lane to the kerb at a stop.
 - It stops where somebody waits, where the player asked, and at a third of the other stops. People get on and off; they are `Crowd` people with `held:1`.
 - Riders and people waiting: at most 30 together, only within 70 m.

@@ -71,3 +71,8 @@ Six second exits that ended in a bank, against a raised platform end or in a cut
   - Station houses for Olney, Stenton, Cheltenham and Chestnut Hill East, and no more brick block at Ryers.
 - Estimates: Cheltenham's house and Airport Terminals C & D (no photo found), the heights of the airport walkways, and the stairs of 30th Street's third platform, which copy the other two.
 - Still simplified: Mount Airy's tower and timbering.
+
+## Short waits
+`js/short-wait.js` cuts the wait on platforms and at trolley stops by putting the clock of all trains on at once, so they still never meet on one track. It does so only while no train in view would move, come or go; the next one is then 14 to 54 seconds away, out of sight. With the player on board a train stands 10 to 15 seconds at most, also at the end of a line. Buses and the time of day keep their own clock. `/?waits` turns it off, and the test timetable is left alone. Check: `raw/rig/short-wait.cjs`.
+
+Stops are shorter than real ones: `DWELL` in `js/rail-plan.js` and `D`, `END` in `js/metro.js`. After changing `DWELL`, run `phases.cjs` with and without `SUBURB=1`, then `train-gap.cjs` both ways. `MORE` in `phases.cjs` gives some lines a little extra at every stop where the next train would otherwise pull in behind one that still waits.
