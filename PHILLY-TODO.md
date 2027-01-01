@@ -14,6 +14,7 @@ One list for the whole project: the main game's content, the owner's own changes
 
 January 1:
 
+- [x] **Heavy Rotation,** the recording studio off Girard with the 16-step beat maker ([studio.md](docs/studio.md))
 - [x] **Short waits**: the next bus or train comes in from out of sight soon after you reach a stop or platform, and trains stand at stations for less time ([buses.md](docs/buses.md), [rail.md](docs/rail.md))
 - [x] **People in train stations,** who also board, ride and get off ([npcs.md](docs/npcs.md))
 - [x] **Chinatown** with its gate ([chinatown.md](docs/chinatown.md)), **Eastern State Penitentiary** at real size ([penitentiary.md](docs/penitentiary.md)) and **Willow Grove Park Mall** ([willow-grove.md](docs/willow-grove.md))
@@ -51,7 +52,6 @@ Check here before starting something, so nothing is built twice.
 | --- | --- |
 | Fishing: both rivers, 14 spots, 10 fish | In progress since January 1 |
 | The three Pulse cabinets, Market Shift and McGillin's quizzo | In progress since January 1 (PR 113) |
-| Recording studio off Girard: the room and the 16-step beats | In progress since January 1 |
 | Collectibles (photos, plaques, gnomes, tokens, keepsakes) and the corkboard | In progress since January 1 (dox2's "Add collectibles and the corkboard" thread) |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. The corkboard is not started |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
@@ -505,7 +505,7 @@ The interiors need a rebuild; the tasks are what to keep.
 #### Free activities
 
 - [ ] Fishing: both rivers, 14 named spots, 10 kinds of fish
-- [ ] Recording studio off Girard: build and save 16-step beats
+- [x] Recording studio off Girard: build and save 16-step beats ([studio.md](docs/studio.md))
 - [ ] Three rolling goals at a time, such as driving 4 km or finding a gnome
 - [ ] Wheelies and close passes for points and cash
 - [ ] BOO meter, style and hoagie-to-cannon street fighting
