@@ -2,16 +2,31 @@
 
 One list for the whole project: the main game's content, the owner's own changes, and the open fixes. It combines the to-do page, the main-game inventory and the to-do part of [the handoff README](PHILLY-REBUILD-README.md).
 
-- **State:** December 31, 2026, 3:35 PM Eastern, branch `dox-branch-map-rebuild` at `8090c1c7`. Read the newest commits before trusting a status.
-- **When you merge something, tick it here in the same pull request.** Add anything you find missing.
+- **State:** January 1, 2027, 2:40 PM Eastern, branch `dox-branch-map-rebuild` at `f5543dd7`. Read the newest commits before trusting a status. What changed, day by day: [CHANGELOG.md](CHANGELOG.md).
+- **When you merge something, tick it here and add a line to [CHANGELOG.md](CHANGELOG.md) in the same pull request.** Add anything you find missing.
 - **Ticked** means it is in that branch. Most of it was only checked by script, and the random events haven't been played or tested at all.
+- **(in PR 109)** and the like means it is built but was not merged when this was written. Check [who is on what](#who-is-on-what) first.
 - **Goal:** "the game needs to be one to one when we post it." Everything in part 2 has to work on the real-size map before release.
 
 **Contents:** [Just finished](#just-finished) · [Who is on what](#who-is-on-what) · [What to do next](#what-to-do-next) · [Porting rules](#porting-rules) · [Part 1: changes and new ideas](#part-1-changes-and-new-ideas) · [Part 2: main game content](#part-2-main-game-content) · [Part 3: map, transit and fixes](#part-3-map-transit-and-fixes) · [Part 4: built, waiting for the owner's check](#part-4-built-waiting-for-the-owners-check)
 
 ## Just finished
 
+January 1:
+
 - [x] **Short waits**: the next bus or train comes in from out of sight soon after you reach a stop or platform, and trains stand at stations for less time (docs/buses.md, docs/rail.md)
+- [x] **The nine missing features from the main game's December 31 update,** listed [further down](#added-to-main-on-december-31-not-in-the-counts-above)
+- [x] **All 200 city challenges** ([city-games.md](docs/city-games.md))
+- [x] **Weapon attachments:** ten parts for 16 guns ([guns.md](docs/guns.md))
+- [x] **SEPTA+,** the line builder after the story ([septa-plus.md](docs/septa-plus.md))
+- [x] **Four musician missions and three side stories** ([side-stories.md](docs/side-stories.md))
+- [x] **Five bank heists, 12 Tow Crew lots, Rita's Impound and ten traffic jams** ([heists.md](docs/heists.md))
+- [x] **Bank, 19 homes, seven car dealers, three body shops and a garage** ([bank-homes-cars.md](docs/bank-homes-cars.md))
+- [x] **The phone (Y)** with its apps ([phone.md](docs/phone.md)), and the **13 neighborhood minigames** ([hood-games.md](docs/hood-games.md))
+
+December 31:
+
+- [x] **Shops you walk into,** 28 kinds ([stores.md](docs/stores.md))
 - [x] **New UI:** calm HUD, Esc menu, map search, one style for every panel ([hud.md](docs/hud.md))
 - [x] **Slower XP:** practice targets, police and skill levels no longer race you to the top ([skills.md](docs/skills.md))
 - [x] **Police rework,** merged December 31: witnesses and 911 calls, a search area you can escape, roadblocks, and a helicopter that circles high up ([npcs.md](docs/npcs.md))
@@ -32,22 +47,27 @@ Check here before starting something, so nothing is built twice.
 
 | Work | Status |
 | --- | --- |
-| Main story: dungeon, Gridlock, the acts and the ending | Done December 31, waiting for the owner's play test. SEPTA+ is built (docs/septa-plus.md); the corkboard is not started |
-| Jobs, driving shifts, deliveries and races | Done by another agent and merged December 31 |
-| Bosses, friend quests, stamp minigames, random events | Merged December 31 |
+| The three Pulse cabinets, Market Shift and McGillin's quizzo | In progress since January 1 (PR 113) |
+| Chinatown, with the Friendship Gate | Built, waiting to be merged (PR 109) |
+| Willow Grove Park Mall | Built, waiting to be merged (PR 108) |
+| Eastern State Penitentiary at real size | Built, waiting to be merged (PR 107) |
+| Shorter waits for buses and trains, and shorter station stops | Built, waiting to be merged (PR 106) |
+| People in train stations, who also board and get off | Built, waiting to be merged (PR 110) |
+| Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. The corkboard is not started |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
+
+Work in progress arrives as pull requests into `dox-branch-map-rebuild`. If a row here is old and no branch or open pull request matches it, ask the owner whether it is free.
 
 ## What to do next
 
 A suggestion, not the owner's decision. Nobody is known to have started these.
 
-1. Things to spend money on: homes, car dealers, body shops, the bank and weapon attachments are in.
-2. The rest of crime and street work: tire runs and clinic escorts. Heists, Tow Crew lots and traffic jams are in ([heists.md](docs/heists.md)).
-3. Done: musician missions and side stories ([side-stories.md](docs/side-stories.md)).
-4. The 200 city challenges and the arcade. The 13 neighborhood minigames are in ([hood-games.md](docs/hood-games.md)). `Mini.run` already works here ([minigames.md](docs/minigames.md)).
-5. Places to go inside, and collectibles.
-6. The twelve features that joined `main` on December 31.
-7. Citywide inspection, optimization and graphics.
+1. Play through what is built and fix it: [part 4](#part-4-built-waiting-for-the-owners-check).
+2. Places to go inside, with new rooms.
+3. Collectibles and keepsakes: photos, plaques, gnomes, tokens.
+4. The rest of crime and street work: tire runs, clinic escorts, car theft games, the pulse box.
+5. Railroad crossings, fishing, and the other free activities.
+6. Citywide inspection, optimization and graphics.
 
 ## Porting rules
 
@@ -78,13 +98,12 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - [ ] Tank drives through poles and thin trees
 - [ ] Walkers sometimes pace back and forth
 - [ ] More things for people to do: reading on benches, walking dogs, haggling in the street, plus ideas from the main game
-- [ ] Passengers on buses, trains and platforms
+- [ ] Passengers on buses, trains and platforms. People in train stations, waiting, boarding and walking around: **(in PR 110)**
 - [ ] Shop, quest and story characters, and vendors. The 12 friends and CJ are in
 
 ### Guns
 
 - [x] Flames, rockets that explode on the ground, tracers from the muzzle, bow, weapon wheel, new sounds
-- [ ] Proper iron sights that show where you're shooting, with more triangles so aiming is easier
 - [x] Weapon attachments: ten parts for 16 guns, sold at gun shop counters, P puts them on ([guns.md](docs/guns.md))
 - [ ] Try rockets inside a station; that last fix was never run
 - [x] Shops you walk into: 28 kinds, inside the real buildings, with guns sold in the gun shops
@@ -106,7 +125,9 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 
 ### Places
 
-- [ ] **Chinatown:** add the arch and Chinese architecture so it looks like the real place
+- [ ] **Chinatown:** add the arch and Chinese architecture so it looks like the real place **(in PR 109)**
+- [ ] **Willow Grove:** rebuild the mall **(in PR 108)**
+- [ ] **Eastern State Penitentiary:** rebuild it at real size **(in PR 107)**
 - [ ] 30th Street Station, Franklin Institute and Reading Terminal at real size
 - [x] Stadiums: Lincoln Financial Field, Citizens Bank Park, Xfinity Mobile Arena, Franklin Field, the Palestra and Liacouras Center ([stadiums.md](docs/stadiums.md)). The last three of these are outsides only
 
@@ -125,7 +146,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | Friend quests | 12 | 12. Keepsakes are still missing |
 | Musician missions and side stories | 7 | 7 |
 | Neighborhood minigames | 13 | 13 |
-| City challenges | 200 (10 games, 20 levels each) | 0 |
+| City challenges | 200 (10 games, 20 levels each) | 200 |
 | Other minigames | 5 | 0 |
 | Jobs, shifts, courier runs and races | 21 | 21 |
 | Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 28 |
@@ -288,28 +309,28 @@ Stars add up to six prizes, ending with a solid gold sports car at 36. All in ([
 
 #### Other minigames
 
-- [ ] Market Shift: run three tickets at once in the Reading Terminal kitchen
-- [ ] Pulse arcade: Last train, South Street
-- [ ] Pulse arcade: Over the bridge
-- [ ] Pulse arcade: After hours
-- [ ] McGillin's quizzo: five questions for cash
+- [ ] Market Shift: run three tickets at once in the Reading Terminal kitchen **(in progress, PR 113)**
+- [ ] Pulse arcade: Last train, South Street **(in progress, PR 113)**
+- [ ] Pulse arcade: Over the bridge **(in progress, PR 113)**
+- [ ] Pulse arcade: After hours **(in progress, PR 113)**
+- [ ] McGillin's quizzo: five questions for cash **(in progress, PR 113)**
 
 The three Pulse cabinets share four modes: Four Keys, Drumline, Fruit Catch and Orbit.
 
 #### City challenges
 
-Ten games, 20 levels each, spread over the whole map as gold G markers.
+Ten games, 20 levels each, spread over the whole map as gold G markers. All in ([city-games.md](docs/city-games.md)), checked by script only.
 
-- [ ] Corner store, work out the change: Morning rush, Snack run, Lunch break, Exact change, After school, Rainy day, Dinner rush, Late shift, Federal holiday, Weekend snacks, Bulk order, School supplies, Cold drinks, Fresh produce, Deli counter, Express lane, Night owl, Bus rush, Pantry restock, Last customer
-- [ ] Mural studio, repeat the pattern: Paint swatches, Brick tones, Block colors, Artist's study, Alley palette, Sunset mural, Spring flowers, City garden, Window trim, Market signs, Cool tones, Vintage posters, Neon paint, Workshop, River reflections, Festival colors, Transit tiles, Graffiti sketch, Gallery opening, Final coat
-- [ ] Transit workshop, stop the marker in the zone: Brake check, Door alignment, Welding bench, Wheel balance, Rail joint, Signal tune, Cable repair, Platform clock, Seat repair, Window fitting, Track gauge, Switch test, Motor tune, Fuse check, Workshop safety, Overhead wire, Night inspection, Brake pressure, Coupler fit, Final inspection
-- [ ] Market stall, catch the good packages: Apple harvest, Pretzel baskets, Tomato delivery, Flower shop, Fresh rolls, Produce truck, Bakery boxes, Book exchange, Tool pickup, Water bottles, Fruit market, Hardware delivery, Street festival, Picnic supplies, Coffee cups, Lunch bags, Plant nursery, Food drive, Magazine rack, Evening cleanup
-- [ ] Recycling center, sort into four bins: Bottle return, Cardboard day, Can collection, Park cleanup, Paper drive, Glass return, Metal pickup, Office recycling, School cleanup, Street cleanup, Warehouse sort, Market cleanup, Apartment move, Library sort, Community garden, Festival cleanup, Repair shop, Train station bins, Neighborhood drive, Zero waste
-- [ ] Signal planning desk, find a path through the grid: First junction, Cross-town link, Local service, School route, Depot access, Late connection, Park loop, River shuttle, Market connector, Suburban loop, University link, Factory loop, Museum line, Commuter rush, Airport feeder, Night service, Broad Street link, Interchange, Festival route, Last connection
-- [ ] Driving course, 3D slalom: Cone weave, Depot slalom, Rain test, Tight turns, Warehouse course, Long sweep, Delivery practice, Quick lane, Garage trial, Parking lot sprint, Bus yard, Weekend autocross, Hill practice, Street fair course, Precision pass, Night circuit, Chicane, Traffic cones, Club qualifier, Final slalom
-- [ ] Neighborhood cleanup, 3D collecting: Pocket park, Playground patrol, Riverside walk, Garden tools, Picnic cleanup, Campus courtyard, Trail repair, Alley sweep, Street fair, Library garden, Dog park, School yard, Community garden, Market square, Play court, Bicycle park, Bus stop cleanup, Museum courtyard, Block party, Weekend cleanup
-- [ ] Rec center, 3D target practice: Ring toss, Beanbag practice, Moving hoops, Target wall, Gym challenge, Carnival rings, Court practice, Team training, Arcade aim, Playground targets, Festival booth, Training wall, Speed targets, Indoor games, Weekend league, Field day, Precision challenge, Moving rings, Night tournament, Champion round
-- [ ] Parking practice, 3D parking: Parallel basics, Market delivery, Narrow bay, Reverse practice, Garage school, Depot parking, Compact space, Back alley, Courtyard spot, Delivery bay, Suburban driveway, Tight lot, School pickup, Night parking, Warehouse docks, Transit depot, Diagonal approach, Precision bay, Double turn, Final parking test
+- [x] Corner store, work out the change: Morning rush, Snack run, Lunch break, Exact change, After school, Rainy day, Dinner rush, Late shift, Federal holiday, Weekend snacks, Bulk order, School supplies, Cold drinks, Fresh produce, Deli counter, Express lane, Night owl, Bus rush, Pantry restock, Last customer
+- [x] Mural studio, repeat the pattern: Paint swatches, Brick tones, Block colors, Artist's study, Alley palette, Sunset mural, Spring flowers, City garden, Window trim, Market signs, Cool tones, Vintage posters, Neon paint, Workshop, River reflections, Festival colors, Transit tiles, Graffiti sketch, Gallery opening, Final coat
+- [x] Transit workshop, stop the marker in the zone: Brake check, Door alignment, Welding bench, Wheel balance, Rail joint, Signal tune, Cable repair, Platform clock, Seat repair, Window fitting, Track gauge, Switch test, Motor tune, Fuse check, Workshop safety, Overhead wire, Night inspection, Brake pressure, Coupler fit, Final inspection
+- [x] Market stall, catch the good packages: Apple harvest, Pretzel baskets, Tomato delivery, Flower shop, Fresh rolls, Produce truck, Bakery boxes, Book exchange, Tool pickup, Water bottles, Fruit market, Hardware delivery, Street festival, Picnic supplies, Coffee cups, Lunch bags, Plant nursery, Food drive, Magazine rack, Evening cleanup
+- [x] Recycling center, sort into four bins: Bottle return, Cardboard day, Can collection, Park cleanup, Paper drive, Glass return, Metal pickup, Office recycling, School cleanup, Street cleanup, Warehouse sort, Market cleanup, Apartment move, Library sort, Community garden, Festival cleanup, Repair shop, Train station bins, Neighborhood drive, Zero waste
+- [x] Signal planning desk, find a path through the grid: First junction, Cross-town link, Local service, School route, Depot access, Late connection, Park loop, River shuttle, Market connector, Suburban loop, University link, Factory loop, Museum line, Commuter rush, Airport feeder, Night service, Broad Street link, Interchange, Festival route, Last connection
+- [x] Driving course, 3D slalom: Cone weave, Depot slalom, Rain test, Tight turns, Warehouse course, Long sweep, Delivery practice, Quick lane, Garage trial, Parking lot sprint, Bus yard, Weekend autocross, Hill practice, Street fair course, Precision pass, Night circuit, Chicane, Traffic cones, Club qualifier, Final slalom
+- [x] Neighborhood cleanup, 3D collecting: Pocket park, Playground patrol, Riverside walk, Garden tools, Picnic cleanup, Campus courtyard, Trail repair, Alley sweep, Street fair, Library garden, Dog park, School yard, Community garden, Market square, Play court, Bicycle park, Bus stop cleanup, Museum courtyard, Block party, Weekend cleanup
+- [x] Rec center, 3D target practice: Ring toss, Beanbag practice, Moving hoops, Target wall, Gym challenge, Carnival rings, Court practice, Team training, Arcade aim, Playground targets, Festival booth, Training wall, Speed targets, Indoor games, Weekend league, Field day, Precision challenge, Moving rings, Night tournament, Champion round
+- [x] Parking practice, 3D parking: Parallel basics, Market delivery, Narrow bay, Reverse practice, Garage school, Depot parking, Compact space, Back alley, Courtyard spot, Delivery bay, Suburban driveway, Tight lot, School pickup, Night parking, Warehouse docks, Transit depot, Diagonal approach, Precision bay, Double turn, Final parking test
 
 #### Street jobs
 
@@ -487,7 +508,7 @@ The interiors need a rebuild; the tasks are what to keep.
 - [ ] Three rolling goals at a time, such as driving 4 km or finding a gnome
 - [ ] Wheelies and close passes for points and cash
 - [ ] BOO meter, style and hoagie-to-cannon street fighting
-- [ ] Food effects: too many cheesesteaks and pretzels back you up and slow you down, and five pharmacies sell remedies
+- [ ] Food effects: too many cheesesteaks and pretzels back you up and slow you down. Check what the pharmacies already sell ([diseases.md](docs/diseases.md))
 - [ ] Career perks: a point per promotion for health, ice capacity, healing or pay, plus one equipped keepsake
 - [x] Rider IDs: other names and outfits to switch between
 - [ ] Dismemberment and ragdolls, scorched wreckage, and a switch to turn gore off (guns already leave blood)
@@ -507,20 +528,20 @@ The interiors need a rebuild; the tasks are what to keep.
 
 ### Added to `main` on December 31, not in the counts above
 
-These joined the main game after the list above was made (#95), before the January 1 cutoff. None is in the 1:1 build yet.
+These joined the main game after the list above was made (#95), before the January 1 cutoff. All but the last are in the 1:1 build.
 
-- [ ] Fine Lil Jawn's cookie bakery, 27th and Snyder (#81)
-- [ ] Twenty-One Days, the Ebola prevention quest (#82)
-- [ ] Dunking, strength training and breakable backboards (#83)
-- [ ] Express trains on the real SEPTA timetable (#84)
-- [ ] Climbing wall in Crum Lynne (#85)
-- [ ] mighty old x wise dox, a fortune teller in 12 weird places (#86)
-- [ ] Cornhub, the in-game food app (#87)
-- [ ] Heavier body types, trans characters and eight neighbors (#88)
-- [ ] Diseases, treatments, walk-in clinics and floods (#89)
-- [ ] Woods Party mission, 69th and Sherwood (#90)
-- [ ] Jawn Snapper, the in-game photo app (#91)
-- [ ] Bad Jawn Locater, the dating app (#92)
+- [x] Fine Lil Jawn's cookie bakery, 27th and Snyder (#81)
+- [x] Twenty-One Days, the Ebola prevention quest (#82)
+- [x] Dunking, strength training and breakable backboards (#83)
+- [x] Express trains on the real SEPTA timetable (#84)
+- [x] Climbing wall in Crum Lynne (#85)
+- [x] mighty old x wise dox, a fortune teller in 12 weird places (#86)
+- [x] Cornhub, the in-game food app (#87)
+- [x] Heavier body types, trans characters and eight neighbors (#88)
+- [x] Diseases, treatments, walk-in clinics and floods (#89)
+- [x] Woods Party mission, 69th and Sherwood (#90)
+- [x] Jawn Snapper, the in-game photo app (#91)
+- [x] Bad Jawn Locater, the dating app (#92)
 - [ ] Shukun's rebuilt model (#69, still open on `main`)
 
 ## Part 3: map, transit and fixes
@@ -557,7 +578,7 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 - [ ] Station overhaul: every station and route in full detail, checked against photos (on hold until the owner says so)
 - [ ] Station stairs that sit clear of the road and parallel to it
 - [ ] 30th Street lower station and tunnel models
-- [ ] Speed up time and train intervals later on. "lets get a working 1 to 1 build with real times" first
+- [ ] Shorter waits **(in PR 106)**: bring the next bus or train in down the route, out of the player's sight, as the first game did, and cut how long trains sit at a station. "its annoying to wait 4 minutes for the bus"
 - [ ] Bus stops on bridges have no pole, and a few routes float or sink where heights jump
 - [ ] Citywide train clearance scan, then the underpass and ramp checks
 
@@ -574,6 +595,7 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 ### Final pass
 
 - [ ] Citywide inspection
+- [ ] Before the game is ever sold: the voices and the spa's sounds (ElevenLabs) and the friends' songs (Suno) were made on free plans that don't allow commercial use. They need paid plans and new recordings ([SOURCES.md](SOURCES.md))
 - [ ] Optimization update
 - [ ] Graphics update
 
@@ -585,6 +607,14 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 - [ ] 11 bosses: difficulty and the levels that open them
 - [ ] Random events and disasters. Never run in the game, so try these first
 - [ ] Jobs, driving shifts, deliveries and races: times, pay and difficulty
+- [ ] Shops you walk into, the phone and its apps
+- [ ] The 13 neighborhood minigames and the 200 city challenges. Every other challenge level was played by script, and XP is a first guess
+- [ ] Weapon attachments
+- [ ] The nine December 31 features: diseases, the Ebola quest, Woods Party, wise dox, express trains, dunking, climbing, the bakery, the neighbors
+- [ ] Bank, homes, car dealers and body shops
+- [ ] Heists, Tow Crew lots and traffic jams: difficulty
+- [ ] Musician missions and side stories: difficulty, and the stage shows, which the script won without playing
+- [ ] The main story from the opening film to the ending, and SEPTA+ costs and fares
 - [ ] New gun sounds and models
 - [ ] Super speed explosions
 - [ ] Car traffic, city and suburbs

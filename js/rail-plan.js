@@ -86,10 +86,18 @@ const RailPlan=(()=>{
   }
   const last=q.stops.filter(p=>p.run===r).at(-1);return last?last.t+2.4:0
  }
+ /** Nonstop from a to b metres along run r, from standing to standing (js/express-city.js): times, places, speeds and accelerations, and how long it takes. */
+ function leap(q,r,a,b){
+  const lim=q.limits[r],ac=ACC[q.mode],n=Math.max(2,Math.round((b-a)/6)),ds=(b-a)/n,u=new Float64Array(n+1),o={T:[],S:[],W:[],A:[],D:0};
+  for(let i=1;i<n;i++)u[i]=Math.min(lim[Math.min(lim.length-1,Math.round((a+i*ds)/5))],Math.sqrt(u[i-1]**2+2*ac*ds));
+  for(let i=n-1;i>=0;i--)u[i]=Math.min(u[i],Math.sqrt(u[i+1]**2+2*ac*ds));
+  for(let i=0;i<n;i++){const dt=2*ds/(u[i]+u[i+1]);o.T.push(o.D);o.S.push(a+i*ds);o.W.push(u[i]);o.A.push((u[i+1]-u[i])/dt);o.D+=dt}
+  return o
+ }
  /** When each piece of the trip ends. A piece is the way to a stop and the wait there; the last is what follows the last stop. */
  const pieces=q=>Float64Array.from([...q.stops.map(s=>s.t+s.dt),q.cycle]);
  /** How a line of the player's drives (js/plus-city.js): top speed, acceleration, sideways in bends, seconds at a stop, metres from car to car. */
  const rule=(k,{v,acc,lat,dwell,pitch})=>{V[k]=v;ACC[k]=acc;LAT[k]=lat;DWELL[k]=dwell;QUICK[k]=dwell*.6;PITCH[k]=pitch};
- return {plan,state,rest,when,at,path,pieces,rule,PITCH}
+ return {plan,state,rest,leap,when,at,path,pieces,rule,PITCH}
 })();
 if(typeof module!=='undefined')module.exports=RailPlan;

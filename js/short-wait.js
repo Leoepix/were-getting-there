@@ -28,7 +28,7 @@ const ShortWait=(()=>{
  /* The next train here: [whose clock, where, seconds until it stands here, under the street] */
  function awaited(){
   if(Metro.on){const d=Metro.due(),q=Metro.locate(P.x,P.z);return d===null||!q?null:[Metro,'L',d,!Metro.kind(q.s)]}
-  if(Stations.on){if(Stations.on.extra)return null;let d=Infinity;for(const q of Trains.plans)for(const s of q.stops)if(s.id===Stations.on.id&&!s.final)d=Math.min(d,Trains.eta(q,s));return [Trains,Stations.on.id,d,Trains.under]}
+  if(Stations.on){if(Stations.on.extra)return null;if(Trains.plans.some(q=>q.fast))return null;return [Trains,Stations.on.id,Trains.arrivals(Stations.on.id)[0]?.d??Infinity,Trains.under]}
   // a trolley stop at the curb: the same street, the same way
   const s=BusStops.ready&&BusStops.at(P);if(!s||!(s.f&16))return null;let d=Infinity;
   for(const q of Trains.plans)if(q.mode==='T'||q.mode==='G'){if(!s.routes.includes(q.id))continue;let best=null,m=45;
