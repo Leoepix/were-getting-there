@@ -41,7 +41,7 @@
    }else{
     DevUI.off();this.rate=1;this.full=0;this.outline(0);this.boxes(0);for(const k in this.layers)this.layer(k,1);
     Hero.god=0;for(const k in Hero.boost)delete Hero.boost[k];
-    if(!this.data.keep){for(const k in Game.save)delete Game.save[k];const s=JSON.parse(this.snap);Object.assign(Game.save,s);if(!Game.arms()[Game.wpn])Game.wpn=0;UI.health(Game.save.hp,Hero.stat('health'));Hero.dress(s.look);Object.assign(W,this.sky);this.crew();if(typeof Guns!=='undefined')UI.weapons()}
+    if(!this.data.keep){for(const k in Game.save)delete Game.save[k];const s=JSON.parse(this.snap);Object.assign(Game.save,s);if(!Game.arms()[Game.wpn])Game.wpn=0;UI.health(Game.save.hp,Hero.stat('health'));Hero.dress(s.look);Object.assign(W,this.sky);this.crew();if(typeof Guns!=='undefined'){GunParts.refit();UI.weapons()}}
     Game.noSave=this.was;this.on=0;this.hid=this.clean=0;this.panel(false);
     UI.toast('Dev mode off',this.data.keep?'You stay right here, and what you changed stays as it is.':'You stay right here. Everything else is back to how it was.',3.5)
    }
