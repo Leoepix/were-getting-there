@@ -245,6 +245,8 @@ What was estimated rather than taken from a record is listed in `docs/suburb-hom
 
 The SAR, HMLMG, revolver, Custom SMG, AK, hunting bow, Eoka, MP5 and Thompson (`js/meshesguns.js`, `img/guns`) are made by `raw/blender/guns_pack.py` from 3D models Maddox supplied on 2026-12-31. The project team says it has the licensing for them.
 
+The Broad Street 9 is made by `raw/blender/gun_add.py` from a low poly model of an Atlas Nemesis (`atlas-nemesis-v2-low-poly`) Maddox supplied on 2027-01-01. The download had no author or license note in it.
+
 ## Gun and rocket sounds
 
 The recordings in audio/sfx (AK, rocket, headshot and hit marker) were added by a contributor. The project team says they are free to use. Where each one came from is not recorded here yet.
@@ -365,3 +367,8 @@ Looked up December 31, 2026. Times, prices and odds are game rules, not medicine
 - The parade of September 28, 1918: [Wikipedia](https://en.wikipedia.org/wiki/Philadelphia_Liberty_Loans_Parade)
 - The other short facts in the Health app come from general knowledge and were not checked against a source.
 - The Get Well Walk-In Clinics are made up.
+
+## The far skyline
+
+- Buildings, heights, lamps and roads come from the map's own files, listed above.
+- The stepped crowns of the best known towers (raw/rebuild/skyline.py) and the four Roxborough antenna masts (js/skyline.js) are approximate, from general knowledge, not surveyed.

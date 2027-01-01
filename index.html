@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="css/gun-parts.css">
 <link rel="stylesheet" href="css/skills.css">
 <link rel="stylesheet" href="css/bag.css">
-<link rel="stylesheet" href="css/hud.css"><link rel="stylesheet" href="css/plus.css">
+<link rel="stylesheet" href="css/moves.css"><link rel="stylesheet" href="css/hud.css"><link rel="stylesheet" href="css/plus.css">
 <link rel="stylesheet" href="css/friends.css">
 <link rel="stylesheet" href="css/bosses.css">
 <link rel="stylesheet" href="css/story.css">
@@ -39,6 +39,7 @@
 <link rel="stylesheet" href="css/events.css">
 <link rel="stylesheet" href="css/side-stories.css"><link rel="stylesheet" href="css/diseases.css">
 <link rel="stylesheet" href="css/cornhub.css"><link rel="stylesheet" href="css/jawnsnapper.css"><link rel="stylesheet" href="css/bjl.css"><link rel="stylesheet" href="css/phone-city.css">
+<link rel="stylesheet" href="css/main-menu.css">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -83,13 +84,12 @@
 <div id="menu">
   <div class="title">
     <h1>We’re Getting There</h1>
-    <p>All of Philadelphia, at real size</p>
     <div id="load" role="status"><div class="track"><i id="bar"></i></div><span id="lmsg">Opening the doors</span></div>
     <div id="ride-summary" hidden><b id="ride-level"></b><span id="ride-stamps"></span><span id="ride-time"></span></div>
     <label id="lan-name" hidden><span id="lan-room">Join as</span><input id="lan-rider" placeholder="Your name" maxlength="16" autocomplete="off"></label>
     <div id="ride-warning" role="status"></div>
     <div class="btns"><button class="big" id="go2" style="display:none"></button><button class="big" id="go" style="display:none">New ride</button><button id="cancel-ride" hidden>Cancel</button></div>
-    <small>Unofficial fan game. Not affiliated with SEPTA, PATCO, NJ Transit or any business shown. Musicians appear as fictional cameos; they aren’t affiliated with this game and haven’t endorsed it. Streets, routes and building data © OpenStreetMap contributors and Overture Maps Foundation. Terrain: USGS 3D Elevation Program.</small>
+    <small id="fine">Unofficial fan game. Not affiliated with SEPTA, PATCO, NJ Transit or any business shown. Musicians appear as fictional cameos; they aren’t affiliated with this game and haven’t endorsed it. Streets, routes and building data © OpenStreetMap contributors and Overture Maps Foundation. Terrain: USGS 3D Elevation Program.</small>
   </div>
 </div>
 <div id="fade"></div>
@@ -126,6 +126,7 @@
 <script src="js/audio.js"></script>
 <script src="js/lines.js"></script>
 <script src="js/world.js"></script>
+<script src="js/sky.js"></script>
 <script src="js/land-grid.js"></script>
 <script src="js/land-use.js"></script>
 <script src="js/city.js"></script>
@@ -299,15 +300,15 @@
 <script src="js/driver.js"></script>
 <script src="js/operator.js"></script><script src="js/short-wait.js"></script>
 <script src="js/ride.js"></script><script src="js/quests.js"></script><script src="js/mini-host.js"></script><script src="js/stamps.js"></script><script src="js/bag.js"></script>
-<script src="js/rebuild.js"></script>
+<script src="js/rebuild.js"></script><script src="js/skyline.js"></script>
 <script src="js/street-place.js"></script><script src="js/street-details.js"></script><script src="js/bus-stops.js"></script><script src="js/bike-share.js"></script>
 <script src="js/airport.js"></script>
 <script src="js/chinatown.js"></script><script src="js/stadiums.js"></script><script src="js/stadium-linc.js"></script><script src="js/stadium-cbp.js"></script><script src="js/stadium-arena.js"></script><script src="js/stadium-penn.js"></script><script src="js/penitentiary.js"></script>
-<script src="js/walkways.js"></script><script src="js/crowd.js"></script><script src="js/riders.js"></script><script src="js/police.js"></script><script src="js/heavy-rebuild.js"></script><script src="js/traffic.js"></script><script src="js/trouble.js"></script><script src="js/clear-way.js"></script>
-<script src="js/events.js"></script><script src="js/events-party.js"></script><script src="js/disasters-city.js"></script>
+<script src="js/walkways.js"></script><script src="js/crowd.js"></script><script src="js/riders.js"></script><script src="js/police.js"></script><script src="js/heavy-rebuild.js"></script><script src="js/traffic.js"></script><script src="js/street-parking.js"></script><script src="js/trouble.js"></script><script src="js/clear-way.js"></script>
+<script src="js/events.js"></script><script src="js/goons.js"></script><script src="js/moves.js"></script><script src="js/melee.js"></script><script src="js/grit.js"></script><script src="js/sneak.js"></script><script src="js/hustle.js"></script><script src="js/events-party.js"></script><script src="js/disasters-city.js"></script>
 <script src="js/dev-rebuild.js"></script>
 <script src="js/dev-cars.js"></script>
-<script src="js/hud.js"></script>
+<script src="js/main-menu.js"></script><script src="js/hud.js"></script>
 <script src="js/friend-kit.js"></script>
 <script src="js/friend-quests.js"></script>
 <script src="js/city-jobs.js"></script>
@@ -317,7 +318,7 @@
 <script src="js/depths.js"></script>
 <script src="js/story-film.js"></script>
 <script src="js/phone-city.js"></script>
-<script src="js/bank-city.js"></script><script src="js/motor-city.js"></script><script src="js/home-city.js"></script><script src="js/heist-city.js"></script><script src="js/street-work.js"></script><script src="js/plus-land.js"></script><script src="js/plus-city.js"></script><script src="js/side-room.js"></script><script src="js/headliners.js"></script><script src="js/star-missions.js"></script><script src="js/dead-air.js"></script><script src="js/spa.js"></script><script src="js/spa-city.js"></script><script src="js/flight.js"></script><script src="js/river-models.js"></script><script src="js/river-cloud.js"></script><script src="js/river-skyline.js"></script><script src="js/river-finale.js"></script><script src="js/river-city.js"></script><script src="js/diseases.js"></script><script src="js/sick-city.js"></script><script src="js/stand.js"></script><script src="js/twentyone.js"></script><script src="js/neighbors.js"></script><script src="js/wise-dox.js"></script><script src="js/woods-party.js"></script><script src="js/express-data.js"></script><script src="js/express-city.js"></script><script src="js/jawn-city.js"></script><script src="js/gym-city.js"></script><script src="js/river-battle.js"></script><script src="js/river-hud.js"></script><script src="js/cornhub.js"></script><script src="js/jawnsnapper.js"></script><script src="js/bjl-people.js"></script><script src="js/bjl.js"></script>
+<script src="js/bank-city.js"></script><script src="js/motor-city.js"></script><script src="js/home-city.js"></script><script src="js/heist-city.js"></script><script src="js/street-work.js"></script><script src="js/plus-land.js"></script><script src="js/plus-city.js"></script><script src="js/side-room.js"></script><script src="js/headliners.js"></script><script src="js/star-missions.js"></script><script src="js/dead-air.js"></script><script src="js/spa.js"></script><script src="js/spa-city.js"></script><script src="js/flight.js"></script><script src="js/river-models.js"></script><script src="js/river-cloud.js"></script><script src="js/river-skyline.js"></script><script src="js/river-finale.js"></script><script src="js/river-city.js"></script><script src="js/diseases.js"></script><script src="js/sick-city.js"></script><script src="js/stand.js"></script><script src="js/twentyone.js"></script><script src="js/neighbors.js"></script><script src="js/wise-dox.js"></script><script src="js/woods-party.js"></script><script src="js/tire-runs.js"></script><script src="js/clinic-escorts.js"></script><script src="js/car-theft.js"></script><script src="js/express-data.js"></script><script src="js/express-city.js"></script><script src="js/jawn-city.js"></script><script src="js/gym-city.js"></script><script src="js/river-battle.js"></script><script src="js/river-hud.js"></script><script src="js/cornhub.js"></script><script src="js/jawnsnapper.js"></script><script src="js/bjl-people.js"></script><script src="js/bjl.js"></script>
 <script>Rebuild.boot().catch(e=>{console.error(e);$('lmsg').textContent=e.message})</script>
 </body>
 </html>

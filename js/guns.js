@@ -95,13 +95,20 @@ const Guns=(()=>{
   if(riding&&Final.on){} // Gridlock rides along outside: out through the windows
   else if(riding){for(let u=.2;u<t;u+=.2)if(!Hero.free(o.x+d.x*u,o.y,o.z+d.z*u)){t=u;what='wall';break}}
   else{const w=wall(o,d,t);if(w<t){t=w;what='wall'}}
-  let who=null;for(const q of everyone())if(q.up&&!skip?.has(q))who=Hit.one(o,d,who?who.t:t,{kind:'mark',q,x:q.x,y:q.y,z:q.z,s:(q.duck>0?.72:1)*(q.sc||1)},who);
+  let who=null;for(const q of everyone())if(q.up&&!skip?.has(q))who=Hit.one(o,d,who?who.t:t,q.hull?{kind:'mark',q,x:q.x,y:q.hy??q.y,z:q.z,a:q.a,p:q.hull}:{kind:'mark',q,x:q.x,y:q.y,z:q.z,s:(q.duck>0?.72:1)*(q.sc||1)},who);
   return who?{t:who.t,what:'mark',q:who.q,part:who.part,m:who.m}:{t,what}
  }
  /* From the eyes to whatever the crosshair covers, in either view. */
  function aim(far=60){
   const cam=W.cam,f=V3(0,0,-1).applyEuler(cam.rotation),o=V3(P.x,P.y+Hero.eye,P.z),from=Hero.first?cam.position.clone():at(cam.position,f,Hero.back+.4);
-  return{o,d:at(from,f,Math.max(2.5,trace(from,f,far).t)).sub(o).normalize()}
+  const h=trace(from,f,far);return{o,d:at(from,f,h.q?h.t:Math.max(2.5,h.t)).sub(o).normalize()}
+ }
+ /* Cones, clamps and pigeons have no arms and legs: a box for the body and one for the head, as wide as they are drawn.
+    k: their name in EN. Null for those built like a person. Goes in q.hull, and q.hy is the height their model stands at. */
+ const MEN=new Set(['fan','suspect','crewp','crewb','crews','crewr','rita']);
+ function hull(k,sc=1){
+  if(MEN.has(k))return null;const D=EN[k];if(D.fly&&D.h<1.7)return[['chest',0,.02,0,.3*sc,.25*sc,.36*sc,1],['head',0,.34*sc,.3*sc,.17*sc,.17*sc,.22*sc,1]];
+  const r=Math.max(.3,D.r)*sc,h=D.h*sc;return[['chest',0,h*.37,0,r,h*.37,r,1],['head',0,h*.88,0,r*.75,h*.14,r*.75,1]]
  }
  const at=(o,d,t)=>V3(o.x+d.x*t,o.y+d.y*t,o.z+d.z*t);
  function puff(p,d,what){
@@ -219,7 +226,7 @@ const Guns=(()=>{
  /* As an enemy of the player's own level: 62 health at level 1, 5% more each level. */
  function revive(q){
   q.level=Skills.me();q.hp=q.max=62*Skills.foe(q.level).hp;q.up=true;q.flat=false;q.jolt=q.duck=q.blind=0;q.burn=q.paid=null;q.m.visible=true;
-  if(q.armed&&!q.gun){const g=new GB();GUNM.pistol(g);q.gun=g.mesh(MAT.vc);q.gun.applyMatrix4(new T3.Matrix4().makeBasis(V3(-1,0,0),V3(0,0,1),V3(0,1,0)).setPosition(-.25,.8,.05));q.m.add(q.gun)}
+  if(q.armed&&!q.gun){const g=new GB();GUNM.sidearm(g);q.gun=g.mesh(MAT.vc);q.gun.applyMatrix4(new T3.Matrix4().makeBasis(V3(-1,0,0),V3(0,0,1),V3(0,1,0)).setPosition(-.25,.8,.05));q.m.add(q.gun)}
  }
  /* The third stand-in jogs from side to side, with the crowd's own legs. */
  function jogger(w){
@@ -330,7 +337,7 @@ const Guns=(()=>{
   // Aim at what the crosshair covers, from the player's eyes in either view.
   const cam=W.cam,dir0=V3(0,0,-1).applyEuler(cam.rotation),o=V3(P.x,P.y+Hero.eye,P.z);
   const from=Hero.first?cam.position.clone():at(cam.position,dir0,Hero.back+.4);let d=null;
-  const dir=()=>{if(!d)d=at(from,dir0,Math.max(2.5,trace(from,dir0,GUN[w].r).t)).sub(o).normalize();return d.clone()};
+  const dir=()=>{if(!d){const h=trace(from,dir0,GUN[w].r);d=at(from,dir0,h.q?h.t:Math.max(2.5,h.t)).sub(o).normalize()}return d.clone()}; // somebody right in front is aimed at where they are
   const mag=Game.save.mag;
   const pull=(click,held)=>{
    const ready=mag[w]>0&&Game.cd<=0;shot={gun:w,hits:new Set()};Arms.use(Game,w,on,click,held,1,dir,()=>o.clone(),dt);
@@ -409,5 +416,5 @@ const Guns=(()=>{
  }
  /* Shooting or loading brings a sprint down to a walk. Perks lift that (hook.sprints). */
  const steady=()=>{const w=equipped();return !!w&&(clock-fired<.45||Arms.rl>0&&Arms.rw===w)&&!hook.sprints?.(w,Arms.rl>0&&Arms.rw===w)};
- return {hook,grounded,aim,puff,fall,hurt,inHand(w){inHand(w);return third},BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,keep,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
+ return {hook,grounded,aim,puff,fall,hurt,hull,inHand(w){inHand(w);return third},BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,keep,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
 })();

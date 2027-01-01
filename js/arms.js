@@ -43,6 +43,8 @@ const GUNM = {
 };
 const yardKeys = Object.keys(MESHDYard.dir).map(id => id.slice(5));
 for (const k of yardKeys) GUNM[k] = g => yardMesh(g, 'yard_' + k);
+// The player's pistol is a detailed model, everybody else keeps this plain one.
+GUNM.sidearm = GUNM.pistol;
 // The supplied models. This copy has its colours in the corners, for pickups and people; GunSkin has the picture.
 for (const id in MESHDGUNS.dir) GUNM[id.slice(4)] = g => yardMesh(g, id);
 
@@ -86,7 +88,7 @@ for (const k of GUNS) ITEMS[k] = [GUN[k].n, { sar: 340, mp5: 390, lr300: 520, lo
 ITEMS.vest = ['Ballistic vest', 95, 'Bullets and bonks hurt 25% less.']; ITEMS.ammo = ['Ammo for everything you carry', 14, 'Boxes of the good stuff.'];
 STORES.push({ id: 'sport', name: 'Delco Sporting Goods', ll: [39.9668, -75.2735], re: /West Chester/, sell: ['ammo', 'vest', ...yardKeys, 'pistol', 'shotgun', 'm4', 'hmlmg', 'barrett'], w: 11, d: 10, neon: '#ffb347', trim: '#2f4a2a', line: '“Paper targets are free. Attitude’s extra.”' });
 /* the Tow Crew: the people who actually hook the cars. They shoot, they miss a lot, and they go home when they’ve had enough */
-const crewFig = (o, gun) => { const c = o.c || '#24272c'; return figure({ skin: o.sk || '#c98f68', shirt: c, pants: '#2b2e35', long: 1, shoe: '#3a2a1c', h: o.h || 1.03, wide: o.w || 1.08, fat: o.fat || 1.05, gun: gun && { f: g => { g.base.scale(V3(1.35, 1.35, 1.35)); GUNM[gun](g); }, two: GUN[gun].two }, look(g) { g.box(0, 1.22, .165, .4, .07, .02, '#f2a01e', { glow: .25 }); g.box(0, 1.04, .16, .4, .07, .02, '#f2a01e', { glow: .25 }); g.box(0, 1.22, -.165, .4, .07, .02, '#f2a01e', { glow: .25 }); if (o.hat === 'b') { g.dome(0, 1.735, 0, .163, '#16181c'); g.box(0, 1.6, .06, .25, .12, .2, '#7a1f24'); } else if (o.hat === 'h') { g.dome(0, 1.75, 0, .172, '#f2a01e'); g.add('cyl', 0, 1.76, .02, .21, .02, .22, '#f2a01e'); } else { g.dome(0, 1.745, 0, .163, '#7a1f24'); g.box(0, 1.755, .185, .2, .02, .15, '#7a1f24'); } if (o.look) o.look(g); } }); };
+const crewFig = (o, gun) => { const c = o.c || '#24272c'; return figure({ skin: o.sk || '#c98f68', shirt: c, pants: '#2b2e35', long: 1, shoe: '#3a2a1c', h: o.h || 1.03, wide: o.w || 1.08, fat: o.fat || 1.05, gun: gun && { f: g => { g.base.scale(V3(1.35, 1.35, 1.35)); GUNM[gun === 'pistol' ? 'sidearm' : gun](g); }, two: GUN[gun].two }, look(g) { g.box(0, 1.22, .165, .4, .07, .02, '#f2a01e', { glow: .25 }); g.box(0, 1.04, .16, .4, .07, .02, '#f2a01e', { glow: .25 }); g.box(0, 1.22, -.165, .4, .07, .02, '#f2a01e', { glow: .25 }); if (o.hat === 'b') { g.dome(0, 1.735, 0, .163, '#16181c'); g.box(0, 1.6, .06, .25, .12, .2, '#7a1f24'); } else if (o.hat === 'h') { g.dome(0, 1.75, 0, .172, '#f2a01e'); g.add('cyl', 0, 1.76, .02, .21, .02, .22, '#f2a01e'); } else { g.dome(0, 1.745, 0, .163, '#7a1f24'); g.box(0, 1.755, .185, .2, .02, .15, '#7a1f24'); } if (o.look) o.look(g); } }); };
 const crew = (o, gun) => P => { const m = crewFig(o, gun); P.body = m; P.walk = m.userData.walk; return [m]; };
 Object.assign(EN, {
   crewp: { name: 'Tow Crew Lookout', hp: 46, spd: 1.9, dmg: 8, cash: 6, h: 1.85, r: .36, ranged: 1, gun: 'pistol', want: 9, aim: .62, gcd: [1, 1.9], shots: [2, .19], mk: crew({}, 'pistol') },
@@ -107,7 +109,7 @@ const CASES = [[39.9529, -75.1418, 'revolver', 'behind Elfreth’s Alley'], [39.
 
 const bulletGeo = (() => { const g = new GB(); g.box(0, 0, 0, .05, .05, .5, '#ffd27a', { glow: 4 }); const q = g.geo(); q.userData.shared = true; return q; })(), tracerGeo = (() => { const g = new GB(); g.box(0, 0, -.5, .014, .014, 1, '#fff0b8', { glow: 3 }); const q = g.geo(); q.userData.shared = true; return q; })(), laserGeo = (() => { const g = new GB(); g.box(0, 0, .5, .012, .012, 1, '#ff2a1a', { glow: 3 }); const q = g.geo(); q.userData.shared = true; return q; })(), flashGeo = (() => { const g = new GB(); for (let i = 0; i < 3; i++) g.box(0, 0, -.06, .16, .035, .035, '#ffe08a', { rz: i * 1.047, glow: 6 }); g.cone(0, -.09, 0, .05, .26, '#fff4c8', { rx: -Math.PI / 2, glow: 6 }); const q = g.geo(); q.userData.shared = true; return q; })();
 /* how far in front of the grip each barrel ends */
-const MUZZLE = { sar: -.6, mp5: -.37, lr300: -.58, longbow: -.43, flamer: -.57, eoka: -.25, custom: -.33, thompson: -.46, nailer: -.28, twin: -.55, bow: -.56, pistol: -.24, revolver: -.27, shotgun: -.7, smg: -.42, rifle: -.76, flare: -.24, ak47: -.6, m4: -.64, hmlmg: -.79, barrett: -1.14, rocket: -.56 };
+const MUZZLE = { sar: -.6, mp5: -.37, lr300: -.58, longbow: -.43, flamer: -.57, eoka: -.25, custom: -.33, thompson: -.46, nailer: -.28, twin: -.55, bow: -.56, pistol: -.19, revolver: -.27, shotgun: -.7, smg: -.42, rifle: -.76, flare: -.24, ak47: -.6, m4: -.64, hmlmg: -.79, barrett: -1.14, rocket: -.56 };
 /* The supplied models with their own pictures, for the gun in the player's hands. A picture loads the first time its gun is taken out. */
 const GunSkin = (() => {
   const geo = {}, mat = {}, asked = new Set();

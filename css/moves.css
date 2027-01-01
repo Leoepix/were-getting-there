@@ -1,0 +1,5 @@
+/* Stamina round the health ring's corner, and how the player stands (moves.js, sneak.js). */
+#stamina{position:absolute;left:0;right:0;bottom:-11px;height:5px;border-radius:3px;background:#0007;overflow:hidden;opacity:0;transition:opacity .5s}
+#stamina i{display:block;height:100%;border-radius:3px;background:#ffd23f}
+#stamina.out i{background:var(--u-bad,#ff5a3a)}
+#stance{position:absolute;left:0;bottom:calc(100% + 8px);font:600 15px/1 var(--d);color:#f3f3f0;text-shadow:0 0 3px #000c,0 1px 8px #000;white-space:nowrap}

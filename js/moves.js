@@ -52,7 +52,7 @@ const Moves=(()=>{
   for(const q of Events.goons)if(q.up&&!(q.bump>now())&&Math.hypot(q.x-P.x,q.z-P.z)<1.3){q.bump=now()+2;q.toss(.9,V3(P.kx,0,P.kz),5,1.5)}
  }
  function init(){
-  Quests.WEAR.moves=()=>{const k=(1+.05*(Skills.perks('mo')[0]||0))*(1+.001*(Skills.level('mo')-10));Hero.bonus.walk*=k;Hero.bonus.platform*=k};
+  Quests.WEAR.moves=()=>{const k=(1+.05*(Skills.perks('mo')[0]||0))*(1+.05*Skills.retired('mo'))*(1+.001*(Skills.level('mo')-10));Hero.bonus.walk*=k;Hero.bonus.platform*=k};
   Skills.on('change',()=>Quests.wear());Quests.wear();st=max();
   bar=document.createElement('div');bar.id='stamina';bar.innerHTML='<i></i>';note=document.createElement('div');note.id='stance';document.querySelector('#hero-health').append(bar,note);
   addEventListener('keydown',e=>{

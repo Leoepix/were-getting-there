@@ -269,42 +269,19 @@ const FriendQuests=(()=>{
   if(called&&turn&&Driver.cars.includes(called)&&Driver.on!==called)Driver.remove(called);
   const [,id,col]=L[turn];called=Driver.call(id,col);if(called){const n=L[(turn+1)%L.length][1];UI.toast(called.name+' is on the way',L.length>1?`C again for the ${MOTORS[n].n}.`:'',2.6)}
  }}
- /* The bat and the cannon, beside the guns of guns.js. */
- let swing=0,combo=0,comboT=0,cd=0,charge=0,down=false,click=false;const EXTRA=['bat','cannon'],held=()=>{const w=Game.arms()[Game.wpn];return EXTRA.includes(w)?w:null};
+ /* What the bat, the cannon, the hoagie and the pretzel look like in the hand. What they do is melee.js. */
  GUNM.bat=g=>{g.rod(V3(0,0,.12),V3(0,.02,-.25),.022,'#c98d50');g.rod(V3(0,.02,-.25),V3(0,.05,-.78),.038,'#c98d50');g.sph(0,0,.13,.03,'#8a5a30')};
- GUNM.cannon=g=>{g.add('cyl24',0,.05,-.2,.09,.6,.09,'#8a9298',{rx:Math.PI/2});g.add('torusT',0,.05,-.5,.1,.1,.8,'#c98d2a');g.add('torusT',0,.05,.06,.1,.1,.8,'#c98d2a');g.bx(0,-.12,.05,.05,.16,.07,'#3a2a1c');g.sph(0,.05,-.52,.07,'#b8692c')};MUZZLE.bat=-.7;MUZZLE.cannon=-.55;
- function arms(){
-  const f=Game.arms;Game.arms=()=>{const a=f(),i=S().items;return[a[0],...a.slice(1),...EXTRA.filter(k=>i[k])]};
-  const c=$('gl');c.addEventListener('mousedown',e=>{if(document.pointerLockElement&&e.button===0){down=true;click=true}});addEventListener('mouseup',()=>down=false);addEventListener('blur',()=>{down=click=false;charge=0});
-  const g=Guns.carry;Guns.carry=q=>{const w=held();if(!w)return g(q);if(w==='cannon'){q.cross=.2;q.sh[1]=-.35-P.pitch*.8-charge*.6;q.el[1]=-1-charge*.1;return true}const k=swing>0?Math.sin((1-swing/.36)*Math.PI):0;q.sh[1]=-.5-k*1.5;q.el[1]=-1.3+k*1.1;q.out[1]=.15+k*.3;return true};
-  const s=Guns.show;Guns.show=function(dt){
-   s.call(this,dt);const w=held(),foot=Rebuild.mode()==='on foot'&&!Rebuild.flight;for(const k of EXTRA)if(Game.hands[k])Game.hands[k].visible=k===w;if(!w||!foot)return;
-   if(Hero.first){const H=Game.hand,k=swing>0?Math.sin((1-swing/.36)*Math.PI):0,d=combo%2?-1:1;H.visible=true;if(w==='bat'){H.position.set(.34-k*.3,-.27+k*.1,-.5-k*.22);H.rotation.set(-k*1.1,k*.9*d,k*1.2*d)}else{H.position.set(.34,-.27+Math.sin(P.bob)*.008,-.5+charge*.08);H.rotation.set(0,0,0)}}
-   else if(Me.G?.visible){const t=Guns.inHand(w);t.visible=true}
-  }
- }
- function strike(n){
-  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),y=Hero.floor;let any=0;
-  for(const q of Guns.everyone()){if(!q.up||q.heavy)continue;const dx=q.x-P.x,dz=q.z-P.z,d=Math.hypot(dx,dz);if(d>2.7||Math.abs(q.y-y)>1.8||(dx*fx+dz*fz)/(d||1)<.45)continue;const v=V3(dx/(d||1),.1,dz/(d||1));any=1;if(q.goon)q.struck({q,dmg:[34,34,62][n],part:'chest',d:v,melee:1});else{Guns.hurt(q,[34,34,62][n],'chest',v,n===2?9:5,'bat');if(n===2&&q.up)Guns.knock(q,2.4,v,7,1.6)}}
-  for(const f of Combat.foe){const p=f.m.position,dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz);if(!f.mine&&d<3&&(dx*fx+dz*fz)/(d||1)>.1){f.mine=1;f.v.multiplyScalar(-1.7);f.t=0;any=1;Game.popW(p.clone(),'SENT IT','#ffd23f')}}
-  if(any){Snd.play('bat');Game.shake(n===2?.4:.2)}
- }
- function tickArms(dt){
-  const w=held(),ok=w&&Rebuild.mode()==='on foot'&&!Hero.down&&!K.open();cd-=dt;swing=Math.max(0,swing-dt);if((comboT-=dt)<0)combo=0;
-  if(!ok){charge=0;click=false;return}Game.wd=.2;
-  if(w==='bat'){if((click||down)&&cd<=0){cd=.46;swing=.36;combo=comboT>0?(combo+1)%3:0;comboT=1.1;Snd.nz(.14,700,{v:.22,to:1600});const n=combo;Guns.after(.1,()=>strike(n))}}
-  else if(down&&cd<=0){charge=Math.min(1,charge+dt*1.15);if(Math.random()<dt*14)Snd.tone(200+charge*500,.05,{v:.05})}
-  else if(charge>0){
-   const c=charge,d=V3(0,0,-1).applyEuler(W.cam.rotation),o=V3(P.x,P.y+CityScale.eye-.15,P.z).addScaledVector(d,.6),m=new T3.Mesh(pretzelGeo,MAT.vc);m.scale.setScalar(1.6+c);W.scene.add(m);charge=0;cd=.5;Snd.play('boom');Game.shake(.2+c*.25);
-   Guns.flying.push({m,p:o,v:d.clone().multiplyScalar(24+c*24).add(V3(0,1.5,0)),t:0,g:.8,R:2.4+c*2.4,dmg:(40+c*90),w:'cannon'});Crowd.alarm(P.x,P.z,40,1)
-  }click=false
- }
 
+ {const held=(g,f,m)=>{const b=g.base;g.base=b?b.clone().multiply(m):m;f(g);g.base=b},turn=(x,y,z,a,b,c,s)=>new T3.Matrix4().compose(V3(x,y,z),new T3.Quaternion().setFromEuler(new T3.Euler(a,b,c)),V3(s,s,s));
+  GUNM.hoagie=g=>held(g,FOOD.hoagie,turn(0,.03,-.2,0,Math.PI/2,0,1.05));
+  GUNM.pretzel=g=>held(g,g=>{const c='#b8692c';for(const s of[-1,1])g.add('torus',s*.075,.03,0,.085,.09,.14,c);g.add('torus',0,-.05,0,.07,.06,.14,c);for(let i=0;i<10;i++)g.box(Math.cos(i*2.4)*.14,Math.sin(i*2.4)*.1+.02,.03,.016,.016,.016,'#fff',{glow:.4})},turn(0,.03,-.14,-Math.PI/2,0,0,1));
+  MUZZLE.hoagie=-.4;MUZZLE.pretzel=-.3}
+ GUNM.cannon=g=>{g.add('cyl24',0,.05,-.2,.09,.6,.09,'#8a9298',{rx:Math.PI/2});g.add('torusT',0,.05,-.5,.1,.1,.8,'#c98d2a');g.add('torusT',0,.05,.06,.1,.1,.8,'#c98d2a');g.bx(0,-.12,.05,.05,.16,.07,'#3a2a1c');g.sph(0,.05,-.52,.07,'#b8692c')};MUZZLE.bat=-.7;MUZZLE.cannon=-.55;
  /* ---- every frame ---- */
  let beat=0,hurry=0;
  const mode=()=>Trains.ride?{S:'metro',R:'rail',T:'tram'}[Trains.ride.q.mode]:Metro.ride?'metro':Buses.ride?Buses.ride.b.R.kind==='E40'?'tless':'bus':Driver.on?.id==='bicycle'?'bike':null;let aboard=null,took=0;
  function update(dt){
-  if(!Quests.by.theo)return;tickArms(dt);medic=Math.max(0,medic-dt);lyle.tick(dt);GabeJourney.tick(dt);
+  if(!Quests.by.theo)return;medic=Math.max(0,medic-dt);lyle.tick(dt);GabeJourney.tick(dt);
   if(Room.on&&(Hero.down||Rebuild.flight||dist(Room.x,Room.z)>40)){Room.on=false;if(Room.G)disposeTree(Room.G);Room.G=null}
   const s=S(),m=mode();if(m!==aboard){aboard=m;took=0}else if(m&&!s.modes[m]&&(took+=dt)>4){s.modes[m]=1;Ride.store();if(stage('isaac')===1){const n=need().length;UI.toast(`${6-n} of 6 for Isaac`,n?'Still to ride: '+need().map(q=>q[1]).join(', ')+'.':'That’s all of them. Tell Isaac!',4);Snd.play('good')}}
   if(s.items.partner&&!Dev.on&&(wage+=dt)>60){wage=0;Ride.earn(2,'',true)}
@@ -317,7 +294,7 @@ const FriendQuests=(()=>{
  }
  /* ---- wiring ---- */
  function init(){
-  K.init();arms();
+  K.init();
   for(const id in FRIENDS){
    const q=Quests.by[id];if(!q)continue;q.run=()=>talk(id);q.act='Talk to '+FRIENDS[id].name;
    q.away=()=>Mates.has(id)||id==='gabe'&&S().gabeChoice==='stay'&&Pals.done(id);

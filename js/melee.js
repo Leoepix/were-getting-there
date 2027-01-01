@@ -15,7 +15,7 @@ const Melee=(()=>{
  for(const k in KnifeAnim.data){const D=KnifeAnim.data[k];W_[k]={rate:D.rate,R:D.range+.35,d:D.damage,knife:1}}
  const blunt=w=>w==='bat'||w==='hoagie',knife=w=>!!W_[w]?.knife;
  let cur='',cd=0,len=1,combo=0,comboT=0,side=1,chg=0,wind=null,anim=null,blkT=-9,blkAt=-9,stamp=-9,lid=0,charge=0,counter=0,nth=0,lost=null,hot=0,told=0,third={},combos=new Set(),pend=[];
- const shots=[];
+ const shots=[];Ride.FIELDS.whiz=v=>Number.isFinite(v)?clamp(v,0,100):100;
  H.more=()=>{const i=I(),a=Object.keys(KnifeAnim.data).filter(k=>i[k]&&lost?.w!==k);a.push('hoagie');if(i.bat)a.push('bat');a.push('pretzel');if(i.whizgun)a.push('whiz');if(i.chair)a.push('chair');if(i.cannon)a.push('cannon');return a};
  /* ---- what stands in the way ---- */
  const alive=()=>Guns.everyone().filter(q=>q.up);
@@ -136,23 +136,24 @@ const Melee=(()=>{
  function second(){
   const w=Game.arms()[Game.wpn];
   if(knife(w)){if(has('kn',2,2)&&!lost)toss(w);else if(!has('kn',2,2))return false;return true}
-  if(Guns.kind(w)==='handgun'&&Skills.change(0)){const k=Object.keys(KnifeAnim.data).find(k=>I()[k]&&lost?.w!==k);if(k&&cd<=0){cd=W_[k].rate;Snd.nz(.1,900,{v:.16,to:1800});Guns.streak;slash=.25;hitNow(k)}return true}return false
+  if(Guns.kind(w)==='handgun'&&Skills.change(0)){const k=Object.keys(KnifeAnim.data).find(k=>I()[k]&&lost?.w!==k);if(k&&cd<=0){cd=W_[k].rate;Snd.nz(.1,900,{v:.16,to:1800});slash=.25;hitNow(k)}return true}return false
  }
  let slash=0;
  /* ---- what it looks like ---- */
- const parts={};
+ GUNM.whiz=g=>{g.cyl(0,-.06,0,.06,.17,'#ffb02a');g.rod(V3(0,.02,0),V3(0,.03,-.36),.026,'#c8ccd0');g.cone(0,.03,-.4,.03,.05,'#e0243a',{rx:-Math.PI/2})};
+ GUNM.karambit=g=>{g.rod(V3(0,0,.07),V3(0,0,-.05),.018,'#314957');g.add('torus',0,0,.1,.028,.028,.4,'#919da7',{ry:Math.PI/2});g.box(0,.012,-.1,.008,.035,.1,'#c9d4db',{glow:.1});g.box(0,-.012,-.17,.008,.03,.08,'#c9d4db',{rx:-.7,glow:.1})};
+ GUNM.butterfly=g=>{g.rod(V3(0,0,.08),V3(0,0,-.06),.017,'#202932');g.box(0,0,-.15,.007,.028,.2,'#c9d4db',{glow:.1})};
  function model(w){
-  if(w==='hoagie'){const m=foodMesh('hoagie',1.05);const g=new T3.Group();m.rotation.set(0,Math.PI/2,0);m.position.set(0,.02,-.2);g.add(m);return g}
-  if(w==='pretzel'){const m=new T3.Mesh(pretzelGeo,MAT.vc),g=new T3.Group();m.scale.setScalar(.8);m.position.z=-.08;g.add(m);return g}
   if(w==='chair'){const m=new T3.Mesh(chairGeo,MAT.vc),g=new T3.Group();m.scale.setScalar(.9);m.rotation.x=-1.2;m.position.set(0,-.1,-.25);g.add(m);return g}
-  const g=new GB();
-  if(w==='bat'){g.rod(V3(0,0,.12),V3(0,.3,-.38),.02,'#c98d50');g.rod(V3(0,.24,-.3),V3(0,.52,-.72),.036,'#c98d50');g.sph(0,0,.13,.028,'#8a5a30')}
-  else if(w==='whiz'){g.cyl(0,-.06,0,.06,.17,'#ffb02a');g.rod(V3(0,.02,0),V3(0,.03,-.36),.026,'#c8ccd0');g.cone(0,.03,-.4,.03,.05,'#e0243a',{rx:-Math.PI/2})}
-  else if(w==='cannon'){g.rod(V3(0,.02,.2),V3(0,.05,-.5),.075,'#6d7276');g.rod(V3(0,.05,-.48),V3(0,.055,-.56),.09,'#f26a1b');g.cyl(0,.1,0,.05,.16,'#c98d2a')}
-  else if(w==='karambit'){g.rod(V3(0,0,.07),V3(0,0,-.05),.018,'#314957');g.add('torus',0,0,.1,.028,.028,.4,'#919da7',{ry:Math.PI/2});g.box(0,.012,-.1,.008,.035,.1,'#c9d4db',{glow:.1});g.box(0,-.012,-.17,.008,.03,.08,'#c9d4db',{rx:-.7,glow:.1})}
-  else if(w==='butterfly'){g.rod(V3(0,0,.08),V3(0,0,-.06),.017,'#202932');g.box(0,0,-.15,.007,.028,.2,'#c9d4db',{glow:.1})}
+  const g=new GB();GUNM[w](g);
   const m=g.mesh(MAT.vc);m.frustumCulled=false;return m
  }
+ /* Third person: the arm that swings, throws or holds the lid. */
+ const carry=Guns.carry;Guns.carry=q=>{
+  const w=Game.arms()[Game.wpn];if(!W_[w])return carry(q);const k=Me.atk>0?Math.sin(Math.min(1,(1-Me.atk)*1.25)*Math.PI):0;
+  if(w==='cannon'){q.cross=.2;q.sh[1]=-.35-P.pitch*.8-chg*.6;q.el[1]=-1-chg*.1;return true}
+  if(Me.atk>0){q.sh[1]=-.5-k*1.7;q.el[1]=-1.3+k*1.1;q.out[1]=.15+k*.3}else{q.sh[1]=q.sh[1]*.4-.2;q.el[1]=-1.1}return true
+ };
  H.model=w=>{const m=model(w);m.traverse?.(o=>o.frustumCulled=false);return m};
  let lidMesh=null,lidThird=null;
  function cover(seen){
@@ -204,12 +205,15 @@ const Melee=(()=>{
  }
  function show(){const seen=Me.G?.visible&&!Hero.first;cover(seen);arc()}
  function init(){
-  Ride.FIELDS.whiz??=v=>Number.isFinite(v)?clamp(v,0,100):100;if(!Number.isFinite(Game.save.whiz))Game.save.whiz=100;
+  DevUI.add('you',function(){return this.h('Close and thrown weapons','')+this.seg([this.b('Give me all of them',()=>{for(const k of['karambit','butterfly','bat','whizgun','chair','cannon'])I()[k]=1;Game.save.whiz=100;UI.weapons()})])});
   addEventListener('keydown',e=>{
    if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open],#wheel')||Rebuild.mode()!=='on foot')return;
    if(e.code==='KeyN'&&second())e.stopImmediatePropagation();
    if(e.code==='KeyR'&&knife(Game.arms()[Game.wpn])){look=true;e.stopImmediatePropagation();e.preventDefault()}
   },true)
  }
- return {W:W_,init,update,show,blocking,parry,stun,boss,civil,knife,shots,get since(){return now()-blkT},get combo(){return combo},get counter(){return counter},get lost(){return lost},hit(n){charge=Math.min(1.5,charge+n/25)},get charge(){return charge},bake(n){hot=Math.min(24,hot+n)},get hot(){return hot}}
+ /* What shops sell: by the letter of their kind in store-kinds.js. */
+ const GOODS={karambit:['Karambit',45,'A hooked blade. Fast, close, and good for what the Knives skill does.'],butterfly:['Butterfly knife',65,'Faster still. R shows it off.'],chair:['Lawn chair',25,'Thrown, it stuns whoever it hits. It always comes back.'],whizgun:['Whiz Blaster',90,'Sprays cheese. Any cheesesteak refills it.']},SOLD={j:['karambit','butterfly'],g:['karambit','butterfly'],h:['butterfly','chair','whizgun'],A:['chair'],D:['chair']};
+ const goods=k=>(SOLD[k]||[]).map(i=>({n:GOODS[i][0],p:GOODS[i][1],t:GOODS[i][2],has:()=>!!I()[i],f(){I()[i]=1;UI.weapons();UI.toast(GOODS[i][0],'Yours. Z opens the weapon wheel.',3)}}));
+ return {W:W_,GOODS,goods,init,update,show,blocking,parry,stun,boss,civil,knife,shots,get since(){return now()-blkT},get combo(){return combo},get counter(){return counter},get lost(){return lost},hit(n){charge=Math.min(1.5,charge+n/25)},get charge(){return charge},bake(n){hot=Math.min(24,hot+n)},get hot(){return hot}}
 })();

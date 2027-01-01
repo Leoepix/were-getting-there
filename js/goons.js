@@ -134,7 +134,7 @@ const Goons=(()=>{
   /* They know. From here on it is a fight like any other. */
   function alert(c,why){
    if(c.hot)return;c.hot=1;const A=c.a.splice(0);if(!A.some(e=>e.up)){EV.goons.push(...A);return}
-   for(const e of A){e.unaware=0;e.aw=1;EV.goons.push(e)}Snd.play('alarm');const e=A.find(e=>e.up);Game.popW(V3(e.x,e.y+e.D.h+.5,e.z),'!','#ff5a3a');
+   for(const e of A){if(e.up){e.unaware=0;e.aw=1}EV.goons.push(e)}Snd.play('alarm');const e=A.find(e=>e.up);Game.popW(V3(e.x,e.y+e.D.h+.5,e.z),'!','#ff5a3a');
    UI.toast(why||'They saw you',c.tow?'The Tow Crew doesn’t like visitors.':'So much for quiet.',2.2);
    if(!EV.fight)EV.start([],{max:9,win(){Ride.earn(4+(level()/4|0),'Corner’s clear');Snd.play('crowd')}})
   }
@@ -170,13 +170,15 @@ const Goons=(()=>{
    pins:()=>L.filter(c=>c.known&&(c.a.length||c.m)).map(c=>({name:'A crew and a lockbox',lines:['On '+c.st+', or so the story goes'],x:c.x,z:c.z}))});
   return {L,all,spawn,alert,heard,noise,drop}
  })();
+ /* How far a shot carries. A suppressor leaves a click that somebody close by still hears, until Muffler. */
+ const loud=w=>!Guns.hook.silent?.(w)?55:GunParts.has(w,'quiet')&&!(Skills.has('sn',2,3)&&/handgun|smg/.test(Guns.kind(w)))?14:0;
  function init(){
   Guns.people.push(Crews.all);const f=Crowd.excuse;Crowd.excuse=(k,...v)=>f?.(k,...v)||k==='shot'&&Crews.L.some(c=>dist(c,P)<60);
-  Guns.on('shot',e=>{if(!Guns.hook.silent?.(e.gun))Crews.noise(55)});
+  Guns.on('shot',e=>{const r=loud(e.gun);if(r)Crews.noise(r)});
   if(typeof DevUI!=='undefined')DevUI.add('you',function(){const N={cone:'Cone-Head',boot:'Boot Crab',pigeon:'Pigeon',honker:'Road Rager',ghost:'Phantom',ticket:'Ticket Bandit',fan:'Fan',hook:'Repo Man',drone:'Red Light Camera',plate:'Riot Plate',crewp:'Tow pistol',crewb:'Hook Man',crews:'Tow pump',crewr:'Tow rifle'};
    return this.h('Goons','one of them, right here')+this.seg(Object.keys(N).map(k=>this.b(N[k],()=>{this.close();EV.start([k],{max:4})})))+this.seg([this.b('Ambush',()=>{this.close();EV.Ambush.street()}),this.b('A crew on a corner',()=>{this.close();Crews.spawn({near:1})})])})
  }
  /* Lines are laid afresh each frame by whoever points at something. */
  function update(){for(let i=used;i<lines.length;i++)lines[i].visible=false;used=0}
- return {pool,act,guard,landed,threat,foes,Crews,clear,init,update,told:0}
+ return {loud,pool,act,guard,landed,threat,foes,Crews,clear,init,update,told:0}
 })();

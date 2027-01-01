@@ -25,6 +25,10 @@ Nothing else is known to be under way. What is free is under "What to do next" i
 
 ### Done January 1
 
+- **New sky.** Volumetric clouds, pink and blue sunsets, haze that takes the color of the sky, and a day that passes (30 minutes light, 10 dark). Clouds quality is in the Esc menu ([sky.md](docs/sky.md)).
+- **The far skyline and distant lights.** Center City shows from across the map, with street lamps, moving headlights and red roof lights at night ([sky.md](docs/sky.md)).
+- **Parked cars along the city's streets.** You can break into them, hit them and climb on them ([street-parking.md](docs/street-parking.md)).
+- **Nunzio's tire runs, the clinic escorts and the car theft games**. The pulse box came with the phone ([crime-work.md](docs/crime-work.md)).
 - **Shorter waits** (#106): the next bus or train comes in from out of sight, and trains stand at stations for less time. `/?waits` keeps the real waits. One part of `raw/rig/buses.cjs`, `wheel`, fails with and without this change ([buses.md](docs/buses.md), [rail.md](docs/rail.md)).
 - **People in train stations** (#110): they wait, board, ride, get off and wander about. Passengers on buses are not part of it ([npcs.md](docs/npcs.md)).
 - **Chinatown** (#109): the Friendship Gate over 10th Street, tiled roofs, balconies, signs in Chinese and English ([chinatown.md](docs/chinatown.md)).

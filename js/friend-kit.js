@@ -148,10 +148,10 @@ const FriendKit=(()=>{
  /* ---- goons ---- */
  const body=new Map();let fight=null;
  function entry(e){
-  let q=body.get(e);if(q)return q;const D=e.D,k=(D.scale||1),v=V3(),car=()=>Combat.parent!==W.scene&&Combat.parent;
+  let q=body.get(e);if(q)return q;const D=e.D,k=(D.scale||1),v=V3(),car=()=>Combat.parent!==W.scene&&Combat.parent||null;
   // A fight in a moving car is held in the car's own space, and shots come from the world's.
   const p={get at(){const G=car();return G?v.copy(e.m.position).applyMatrix4(G.matrixWorld):e.m.position},get x(){return this.at.x},get y(){return this.at.y},get z(){return this.at.z}};
-  q={goon:e,cop:0,level:Skills.me(),jolt:0,burn:null,sc:D.fly&&D.h<1.7?.55:Math.max(.55,D.h/1.8)*k,max:e.max,w:{},m:e.m,
+  q={goon:e,cop:0,level:Skills.me(),jolt:0,burn:null,sc:D.fly&&D.h<1.7?.55:Math.max(.55,D.h/1.8)*k,max:e.max,w:{},m:e.m,hull:Guns.hull(e.k,k),get hy(){return p.y},
    get x(){return p.x},get y(){return p.y-(D.fly&&D.h<1.7?.35:0)},get z(){return p.z},get a(){return e.m.rotation.y+(car()?.rotation.y||0)},get hp(){return e.hp},set hp(v){},get up(){return !e.dead&&!(e.st==='in'&&e.t>.4)},flat:false,
    toss(t,d,f){if(e.dead||e.boss)return;e.stun=Math.max(e.stun||0,t);const l=Math.hypot(d.x,d.z)||1;e.push={x:d.x/l*f*1.6,z:d.z/l*f*1.6}},
    struck(h){
@@ -176,6 +176,8 @@ const FriendKit=(()=>{
   fight={cx:P.x,cz:P.z,R:12,lose:o.onLose,me};body.clear();
   world(()=>Combat.start(G,B,o.list||[],{...o,onWin(){fight=null;o.onWin?.()}}));return true
  }
+ /* Is the player in a fight with anything that came for them, or was a moment ago? Goons, bosses, Tow Crew, raids, floors under City Hall. */
+ let fought=-99;const fighting=()=>!!fight||Combat.on||Final.on||!!Events.fight||Events.goons.length>0,combat=()=>fighting()||U.time.value-fought<6;
  const face=new T3.Quaternion(),cq=new T3.Quaternion();
  function lose(){if(!fight)return;const f=fight.lose;fight=null;world(()=>Combat.end(true));f?.()}
  function brawl(dt){
@@ -208,7 +210,8 @@ const FriendKit=(()=>{
   };
   Hero.on('dash',()=>dashed=U.time.value);Hero.on('hurt',()=>Q_.hits=(Q_.hits||0)+1);Hero.on('ko',()=>{lose();if(Miss.on)Miss.fail('You ran out of Health.')});
   Guns.people.push(goons);
-  const ex=Crowd.excuse;Crowd.excuse=(k,...v)=>!!fight&&(k==='shot'||v[0]&&Math.hypot(v[0].x-fight.cx,v[0].z-fight.cz)<fight.R+20&&k==='hurt')||ex?.(k,...v);
+  // Shooting in a fight is no crime, and neither is a stray bullet that only wounds. Killing a bystander or hitting an officer still is.
+  const ex=Crowd.excuse;Crowd.excuse=(k,...v)=>(k==='shot'||k==='hurt'&&!v[0]?.cop&&!v[1]?.car&&dist(v[0].x,v[0].z)<40)&&combat()||ex?.(k,...v);
   const dmg=Guns.hook.damage;Guns.hook.damage=e=>{dmg?.(e);if(Game.buff.power>0)e.dmg*=2;if(S().items.buster)e.dmg*=1.15}
  }
  /* ---- the job at hand ---- */
@@ -231,12 +234,12 @@ const FriendKit=(()=>{
   },true)
  }
  function update(dt){
-  if(!box)return;const talk=box.open;
+  if(!box)return;const talk=box.open;if(fighting())fought=U.time.value;
   Marks.update(dt);Mates.update(dt);Cast.update(dt);
   if(!talk){brawl(dt);Miss.update(dt)}
   if(UI.sayT>0&&(UI.sayT-=dt)<=0)UI.say();
   if(Game.buff.power>0)Game.buff.power-=dt;
   if((wait-=dt)<=0){wait=.15;look();const s=near&&!Quests.near?'E  ·  '+near.label:'';if(s!==told){told=s;Hud.ask(ask,s)}}
  }
- return {init,update,card,carFight,ground,loaded,onStreet,open,world,uses,XP,lose,trail,goons,shut,get fight(){return fight},get box(){return box}}
+ return {init,update,card,carFight,ground,loaded,onStreet,open,world,uses,XP,lose,trail,goons,combat,shut,get fight(){return fight},get box(){return box}}
 })();

@@ -157,7 +157,7 @@ const Traffic=(()=>{
  function enter(c,e,k,s){c.e=e;c.k=k;c.p=e.lanes[k];c.s=s;c.go=false;c.wait=0;c.arr=0;c.hold=false;choose(c);c.want=c.next?lead(c,c.next.t):k;plan(c)}
  function spawn(e,k,s,o={}){
   const q=o.kind||somebody(),c={id:++serial,q,L:q.L,W:q.W,e,k,p:e.lanes[k],s,v:0,lat:0,swing:0,x:0,y:NaN,z:0,a:0,pitch:0,gap:99,gv:0,look:Math.random()*.15,stuck:0,wait:0,arr:0,back:null,pace:rnd(.88,1.12),brake:0,sig:0,col:q.truck||q.k==='taxi'||q.k==='mail'?pick(q.M.cols):pick(PAINT)};
-  enter(c,e,k,s);c.v=Math.min(c.p.V[Math.floor(s/4)]||5,FREE[e.f])*.75;pose(c,0);a.push(c);return c
+  enter(c,e,k,s);c.lat=-aside(e,s);c.v=Math.min(c.p.V[Math.floor(s/4)]||5,FREE[e.f])*.75;pose(c,0);a.push(c);return c
  }
  const O={},O2={};
  /* A place d metres ahead of the car's middle, on the way it is going to take. */
@@ -203,6 +203,8 @@ const Traffic=(()=>{
     if(al<bd){bd=al;best=o}}}
    if(best){r=Math.max(0,m+bd-best[2]*.9);c.by=best;c.gv=Math.max(0,best[4]*O.dx+best[5]*O.dz);break loop}
   }
+  // out of the lane there may be parked cars
+  if(lat&&typeof StreetParking!=='undefined')for(let m=4;m<r;m+=2.5){if(!ahead(c,c.L+m,O))break;if(StreetParking.hit(O.x,O.z,c.y,wide)){r=m;break}}
   c.lat=keep;return r
  }
  /* ---- corners ---- */
@@ -261,6 +263,7 @@ const Traffic=(()=>{
   if(left<45||!c.by||c.gap>16||c.gv>c.v0*.55||Math.random()>.1)return;const ok=[c.k+1,c.k-1].filter(k=>k>=0&&k<e.n&&beside(c,k));if(ok.length){const back=c.want;shift(c,ok[0]);c.want=left>90&&back!==c.k&&Math.abs(c.next?.t||0)>.5?back:c.k}
  }
  /* ---- driving ---- */
+ const aside=(e,s)=>typeof StreetParking!=='undefined'?StreetParking.aside(e,s):0;
  function siren(c){
   if(typeof Police==='undefined'||!Police.n)return false;for(const v of Police.cars)if(!v.men&&!v.bye&&!v.dead){const x=v.x-c.x,z=v.z-c.z,d=Math.hypot(x,z);if(d<42&&(x*Math.sin(c.a)+z*Math.cos(c.a)<4||d<14)&&Math.abs(v.v)>3)return true}return false
  }
@@ -288,7 +291,8 @@ const Traffic=(()=>{
   }else if(c.v>1)c.stuck=Math.max(0,c.stuck-dt*4);
   if(c.v>2&&c.free)c.free=(c.ft=(c.ft||0)+dt)>3?(c.ft=0,null):c.free;
   const d=c.v*dt;c.s+=d;if(c.swing&&((c.run+=d)>9||!c.e)&&(!c.e||scan(c,9,0)>8.5)&&(c.run>14||!c.e))c.swing=0;
-  const side=c.swing||(c.pull?.75:0),slip=Math.max(.25,Math.min(1.3,c.v*.22))*dt;c.lat+=clamp(side-c.lat,-slip,slip);
+  if(c.pull&&c.look>.09)c.tight=typeof StreetParking!=='undefined'&&[-c.L,0,c.L,c.L+3].some(d=>StreetParking.hit(c.x+Math.cos(c.a)*-(.75-c.lat)+Math.sin(c.a)*d,c.z+Math.sin(c.a)*(.75-c.lat)+Math.cos(c.a)*d,c.y,c.W+.1));
+  const side=c.swing||(c.pull&&!c.tight?.75:-aside(c.e,c.s)),slip=Math.max(.25,Math.min(1.3,c.v*.22))*dt;c.lat+=clamp(side-c.lat,-slip,slip);
   if(c.s>=c.p.L){
    if(!c.way){c.dead=true;return}
    const rest=c.s-c.p.L;c.back=c.p;

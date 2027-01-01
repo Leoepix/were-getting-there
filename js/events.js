@@ -76,7 +76,7 @@ const Events=(()=>{
  EN.suspect??={...EN.fan,name:'Angry Suspect',hp:46,spd:2.3,dmg:8,cash:6,h:1.85,mk(o){const m=kitFriend({h:1,w:{...whois({plain:1,body:'m',seed:serial*31}),shirt:'#2b2f38',pants:'#22252c',long:true,top:'beanie',x:['hood']}});o.body=m;o.walk=m.userData.walk;return [m]}};
  function goon(k,x,y,z,o={}){
   const D=EN[k],Q={},m=new T3.Group();m.name='Goon';for(const p of D.mk(Q))m.add(p);m.position.set(x,y,z);W.scene.add(m);const f=Skills.foe(level());
-  const e={goon:1,boss:1,k,D,Q,m,x,y,z,a:Math.atan2(P.x-x,P.z-z),i:'g'+ ++serial,hp:D.hp*f.hp,max:D.hp*f.hp,up:true,level:level(),sc:Math.max(.75,D.h/1.82),jolt:0,v:0,turn:0,side:Math.random()<.5?1:-1,t:0,hit:0,cd:rnd(.4,1.2),shot:rnd(1,3),seed:rnd(0,9),...o,
+  const e={goon:1,boss:1,k,D,Q,m,x,y,z,a:Math.atan2(P.x-x,P.z-z),i:'g'+ ++serial,hp:D.hp*f.hp,max:D.hp*f.hp,up:true,level:level(),sc:Math.max(.75,D.h/1.82),hull:Guns.hull(k),get hy(){return m.position.y},jolt:0,v:0,turn:0,side:Math.random()<.5?1:-1,t:0,hit:0,cd:rnd(.4,1.2),shot:rnd(1,3),seed:rnd(0,9),...o,
    /* Off their feet: pushed, thrown up a little, and no use for t seconds. */
    toss(t,d,f,up){if(e.hp<=0)return;const l=Math.hypot(d.x,d.z)||1;e.stun=Math.max(e.stun||0,t);e.hit=0;if(e.car)return;e.px=d.x/l*f*1.4;e.pz=d.z/l*f*1.4;if(up>0)e.air=up*1.3},
    struck(h){let n=h.dmg*(h.part==='head'?2:/Arm|Leg/.test(h.part)?.7:1);if(e.hp<=0)return;n=Goons.guard(e,h,n);e.hp-=n;e.jolt=1;h.dmg=n;since=now();if(!h.burn){Snd.play('hit');FX8.emit(6,V3(e.x,e.y+D.h*.6,e.z),{c:'#ffd27a',sp:3,life:.3,s:.05,g:9})}Game.popW(V3(e.x,e.y+D.h+.2,e.z),String(Math.round(n)),h.part==='head'?'#ffd23f':'#fff');
@@ -98,6 +98,8 @@ const Events=(()=>{
  }
  function end(won){const f=fight;if(!f)return;fight=null;for(const e of[...goons])if(e.up)away(e);if(won)f.win?.();else f.lose?.()}
  function away(e){const i=goons.indexOf(e);if(i>=0)goons.splice(i,1);disposeTree(e.m)}
+ /* They lost sight of the player and go home (sneak.js). */
+ function forget(){for(const e of[...goons])away(e);for(const s of flying)s.m.removeFromParent();flying.length=0;end(false)}
  const half=r=>r===Metro.ride?8:r.q.spec.L/2;
  const riding=()=>Trains.ride||Metro.ride||null;
  /* In a train they live in the car's own measure, like the player does. */
@@ -488,5 +490,5 @@ const Events=(()=>{
   page.innerHTML=`<header><h2>Random events</h2><button aria-label="Close">Close</button></header><p>Switch off what you don’t want to happen by itself.</p><div class="kinds">${Object.entries(NAMES).map(([k,n])=>`<button data-off="${k}" aria-pressed="${!S().off[k]}"><span>${n}</span><em>${S().off[k]?'Off':level()<LEVEL[k]?'From level '+LEVEL[k]:'On'}</em></button>`).join('')}</div>`
    +(D?`<h3>Natural disasters</h3><div class="rate">${[['off','Off'],['occasional','Every 8 to 14 minutes'],['frequent','Every 1 to 2 minutes']].map(([k,n])=>`<button data-rate="${k}" aria-pressed="${S().rate===k}">${n}</button>`).join('')}</div><p aria-live="polite">${why||'Or start one now. You get a 6 second warning, and $30 the first time you live through each.'}</p><div class="disasters">${D.current?'<button data-stop="1">End the '+D.current.def.name.toLowerCase()+'</button>':Object.entries(D.types).map(([k,d])=>`<button data-start="${k}" style="--accent:${d.color}">${D.icon(k)}<b>${d.name}${S().survived[k]?' ✓':''}</b><small>${d.hint}</small></button>`).join('')}</div>`:'')
  }
- return {LEVEL,NAMES,S,may,calm,update,clear,open,toggle,seek,place,folk,actor,stand,go,face,release,gone,here,dance,rows,start,goon,goons,begin,finish,reward,raise,mend,shout,excuse,parts,brain,flying,Neighbors,Marks,Scenes,Ambush,Fuss,street,loaded,dist,driving,pace,get fight(){return fight},get mission(){return mission},hand}
+ return {LEVEL,NAMES,S,may,calm,forget,update,clear,open,toggle,seek,place,folk,actor,stand,go,face,release,gone,here,dance,rows,start,goon,goons,begin,finish,reward,raise,mend,shout,excuse,parts,brain,flying,Neighbors,Marks,Scenes,Ambush,Fuss,street,loaded,dist,driving,pace,get fight(){return fight},get mission(){return mission},hand}
 })();
