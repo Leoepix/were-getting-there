@@ -155,11 +155,12 @@ const Quests=(()=>{
  /* ---- maps ---- */
  /* The round one: canvas of 2c pixels, k of them a metre, x z in its middle. The followed one stays on its edge. */
  function mini(g,x,z,k,c){
-  const f=errand?errand.id:S().track;for(const q of errand?[...open(),errand]:open()){const o=q.id===f?aim(q):at(q);let u=(o.x-x)*k,v=(o.z-z)*k;const d=Math.hypot(u,v),me=q.id===f;if(d>c-16){if(!me)continue;u*=(c-16)/d;v*=(c-16)/d}pin(g,c+u,c+v,me?13:7,color(q),done(q)&&!me)}
+  const f=errand?errand.id:S().track;for(const q of errand?[...open(),errand]:open()){const o=q.id===f?aim(q):at(q);let u=(o.x-x)*k,v=(o.z-z)*k;const d=Math.hypot(u,v),me=q.id===f;if(d>c-16){if(!me)continue;u*=(c-16)/d;v*=(c-16)/d}pin(g,c+u,c+v,me?13:KIND[q.kind][2]?10:7,color(q),done(q)&&!me,KIND[q.kind][2])}
  }
- function pin(g,u,v,r,c,off){g.save();g.globalAlpha=off?.45:1;g.translate(u,v);g.rotate(Math.PI/4);g.fillStyle=c;g.strokeStyle='#0a2635';g.lineWidth=r*.4;g.beginPath();g.rect(-r*.72,-r*.72,r*1.44,r*1.44);g.stroke();g.fill();g.restore()}
+ /* mark: a letter on a round pin instead of a plain diamond. */
+ function pin(g,u,v,r,c,off,mark){if(mark){g.save();g.globalAlpha=off?.45:1;g.fillStyle=c;g.strokeStyle='#0a2635';g.lineWidth=r*.3;g.beginPath();g.arc(u,v,r,0,7);g.stroke();g.fill();g.fillStyle='#14161a';g.font='800 '+r*1.5+'px "Barlow UI",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(mark,u,v+r*.08);g.restore();return}g.save();g.globalAlpha=off?.45:1;g.translate(u,v);g.rotate(Math.PI/4);g.fillStyle=c;g.strokeStyle='#0a2635';g.lineWidth=r*.4;g.beginPath();g.rect(-r*.72,-r*.72,r*1.44,r*1.44);g.stroke();g.fill();g.restore()}
  /* For the city map: its spots, in the form it uses for stations. */
- const pins=()=>{const l=open().map(q=>({quest:q.id,name:q.n,lines:[KIND[q.kind][0]],x:(S().track===q.id?aim(q):at(q)).x,z:(S().track===q.id?aim(q):at(q)).z,color:color(q),done:done(q),me:!errand&&S().track===q.id}));if(errand)l.push({quest:'errand',name:errand.n,lines:['Your job'],x:errand.x,z:errand.z,color:color(errand),me:true});return l};
+ const pins=()=>{const l=open().map(q=>({quest:q.id,name:q.n,lines:[KIND[q.kind][0]],x:(S().track===q.id?aim(q):at(q)).x,z:(S().track===q.id?aim(q):at(q)).z,color:color(q),mark:KIND[q.kind][2],done:done(q),me:!errand&&S().track===q.id}));if(errand)l.push({quest:'errand',name:errand.n,lines:['Your job'],x:errand.x,z:errand.z,color:color(errand),me:true});return l};
  async function go(id){const q=by[id];if(!q)return false;const o=q.spot;return Rebuild.go(o?{n:q.n,x:o.x+Math.sin(o.a)*1.8,z:o.z+Math.cos(o.a)*1.8,a:o.a}:{n:q.n,x:q.x,z:q.z,street:1})}
  return {init,add,settle,list,by,KIND,WEAR,open,update,track,ate,mini,pins,pin,go,done,use,words,wear,get near(){return near},get errand(){return errand},set errand(v){errand=v}}
 })();

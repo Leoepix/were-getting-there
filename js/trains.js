@@ -33,9 +33,15 @@ const Trains=(()=>{
   for(const [k,c] of sets)if(k.startsWith(id+':')){scrap(c);sets.delete(k)}
  }
  const scrap=c=>{for(const v of c.cars)v.drop?.();disposeTree(c.grp)};
+ // Lines with trains that pass stations or keep hours (js/express-city.js).
+ const fast=q=>typeof Express!=='undefined'&&!q.plus&&Express.has(q),leg=(q,o)=>q.two?o.r:o.s<q.split?0:1;
  // Every train of a line that is on the map now, as [name, where].
  function* running(q){
-  if(!q.fast){for(let k=0;k<q.trains;k++){const o=RailPlan.state(q,clock-q.phase-k*q.step);if(o)yield[k,o]}return}
+  if(!q.fast){const special=!!fast(q);for(let k=0;k<q.trains;k++){
+    const t=clock-q.phase-k*q.step,o=RailPlan.state(q,t);if(!o)continue;
+    if(special){const x=Express.trip(q,k,Math.floor(t/q.cycle),leg(q,o));if(x?.rest){if(!(ride&&ride.q===q&&ride.k===k))continue}else if(x)Express.bend(x,o,o.t)}
+    yield[k,o]
+   }return}
   // The test timetable: each departure runs once, on the pieces of its trip where the track is free.
   const {every,period,on,ends}=q.fast;
   for(let j=0;j<on.length;j++){
@@ -159,7 +165,7 @@ const Trains=(()=>{
    const id=q.id+':'+k,at=poses(q,o);if(ownCars&&!(own.q===q&&own.k===k)&&!mine&&meets(id,q,at))continue;
    const c=consist(q,k);seen.add(id);c.grp.visible=true;c.used=clock;
    const p={q,k,o,cars:[],sx:0,to:toward(q,o)};now.push(p);p.sx=o.stop?(o.stop.side||1):0;
-   board(c,q,(q.mode==='R'?'':q.art==='P'?'':q.id+' ')+tidy(p.to));
+   board(c,q,(o.xp?Express.label(q,o):'')+(q.mode==='R'?'':q.art==='P'?'':q.id+' ')+tidy(p.to));
    const e=o.open*o.open*(3-2*o.open);
    c.cars.forEach((v,i)=>{
     const w=at[i];p.cars.push(w);v.car.position.set(w.x,w.y,w.z);v.car.rotation.set(w.pitch,w.yaw,0);
@@ -236,7 +242,7 @@ const Trains=(()=>{
  function inform(){
   if(clock<tick)return;tick=clock+.25;let t=null;
   if(ride){
-   const q=ride.q,o=ride.o;const to='To '+tidy(toward(q,o)),nx=o.stop?(o.stop.final?null:o.stop.next):q.stops.find(s=>s.run===o.r&&s.s>o.s-1)||q.stops[0];
+   const q=ride.q,o=ride.o;const to=(o.xp&&Express.label(q,o)?'Express to ':'To ')+tidy(toward(q,o)),n1=o.stop?(o.stop.final?null:o.stop.next):q.stops.find(s=>s.run===o.r&&s.s>o.s-1)||q.stops[0],nx=o.xp?Express.next(o.xp,n1):n1;
    t={tag:label(q),tone:q.color||COLOR[q.art],title:o.stop?tidy(o.stop.name):nx?'Next stop '+tidy(nx.name):'Last stop',sub:to+(o.stop?nx?', next '+tidy(nx.name):', last stop':'')}
   }else if(Stations.on&&!Stations.on.extra){
    const st=Stations.on,l=arrivals(st.id);t={title:st.n,rows:l.slice(0,4).map(a=>({tag:label(a.q),tone:a.q.color||COLOR[a.q.art],to:tidy(a.to),say:a.say}))}
@@ -249,6 +255,12 @@ const Trains=(()=>{
   for(const q of plans)for(const s of q.stops)if(s.id===id&&!(s.final)){
    let best=Infinity,here=false;
    if(q.fast){const {every,period,on}=q.fast;for(let j=0;j<on.length;j++)if(on[j][s.k]==='1'&&on[j][s.k+1]==='1'){let d=(((s.t+q.phase+j*every-clock)%period)+period)%period;if(d>period-s.dt+3)here=true;best=Math.min(best,d)}if(!here&&best===Infinity)continue}
+   else if(fast(q)){
+    const r=leg(q,{r:s.run,s:s.s});let xp=null;
+    for(let k=0;k<q.trains;k++){const t=clock-q.phase-k*q.step,n=Math.floor(t/q.cycle);
+     for(let i=n;i<n+3;i++){const x=Express.trip(q,k,i,r);if(x?.rest||x?.skip?.has(s))continue;const [a,b]=Express.time(x?.legs?x:null,s),d=i*q.cycle+a-t;if(i*q.cycle+b-t<3)continue;if(d<best){best=d;xp=x}if(d<=0)here=true;break}}
+    if(best===Infinity)continue;if(xp?.legs?.some(l=>l.a.s>=s.s&&l.a.run===s.run)){out.push({q,d:best,to:'Express '+toward(q,{r:s.run,s:s.s+1}),say:here||best<=0?'boarding':best<60?'under 1 min':Math.round(best/60)+' min'});continue}
+   }
    else for(let k=0;k<q.trains;k++){const t=(((clock-q.phase-k*q.step)%q.cycle)+q.cycle)%q.cycle;let d=s.t-t;if(d<-s.dt+3)d+=q.cycle;if(d<=0)here=true;best=Math.min(best,d)}
    out.push({q,d:best,to:toward(q,{r:s.run,s:s.s+1}),say:here||best<=0?'boarding':best<60?'under 1 min':Math.round(best/60)+' min'})
   }

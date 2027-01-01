@@ -44,6 +44,7 @@ const SuburbTrees=(()=>{
     out.push([kind,x,z,h,r(a,b,6)*6.28,most<wide?most:undefined])
    }
   }
+  if(typeof WillowGrove!=='undefined')out.push(...WillowGrove.trees(i,j));
   CityTrees.prune(out,i,j);lists.set(k,out);return out
  }
  function near(i,j){
