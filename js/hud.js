@@ -24,16 +24,16 @@ const Hud=(()=>{
   any:['Any time',[['G','City map'],['Y','Phone'],['K','Skills'],['F','Freecam'],['M','View from above'],['1 to 0','Jump to a place'],['B','Report a problem'],['F2','Dev mode'],['Esc','This menu']],0]
  };
  let menu,where,keys,look,nav,opened=0,held=-1e3,paused=false,told={},shown='',hide=0,late=0,wasAt='';
- /* Pause music runs outside Snd.ctx, which is suspended while the dialog is open.
-    Keep its position between pauses; load it only when a player opens the menu. */
- let pauseMusic;
- function playPauseMusic(){
-  if(!paused||!menu.open||document.hidden)return;
-  if(!pauseMusic){pauseMusic=new Audio('audio/pause/menu.mp3');pauseMusic.preload='none';pauseMusic.loop=true}
-  pauseMusic.volume=.8*set.volume;
-  if(pauseMusic.paused)pauseMusic.play()?.catch(()=>{}); // a later gesture can retry autoplay
+ /* One player for the title and Esc menus, outside the game's audio context.
+    Keep its position between visits and load it only when a menu opens. */
+ let menuMusic;
+ function syncMenuMusic(){
+  if(document.hidden||!(MainMenu.on||paused&&menu?.open)){stopMenuMusic();return}
+  if(!menuMusic){menuMusic=new Audio('audio/pause/menu.mp3');menuMusic.preload='none';menuMusic.loop=true}
+  menuMusic.volume=.8*set.volume;
+  if(menuMusic.paused)menuMusic.play()?.catch(()=>{}); // a later gesture can retry autoplay
  }
- function stopPauseMusic(){pauseMusic?.pause()}
+ function stopMenuMusic(){menuMusic?.pause()}
  /* ---- the menu ---- */
  const ORDER=['Resume','Open city map','Phone','Skills','Inventory','Bag','Quests','Saved game','Outfit','Clouds','Sprint','Freecam','Targets','Report','Main menu'],NAME={'Open city map':'City map',Sprint:'Always sprint',Targets:'Practice targets',Report:'Report a problem'},LESS=7;
  const STAY=/^(Always sprint|Outfit|Clouds)/;
@@ -59,10 +59,10 @@ const Hud=(()=>{
   // Lets go of every key and quiets the engine.
   dispatchEvent(new Event('blur'));Snd.ctx?.suspend?.();const at=place();
   menu.querySelector('h2').textContent=at.street||at.hood||'Philadelphia';menu.querySelector('h2+p').textContent=[at.street&&at.hood,DevUI.clock()].filter(Boolean).join(', ');
-  paused=true;document.exitPointerLock?.();document.body.classList.add('paused');menu.showModal();tidy();menu.scrollTop=0;nav.querySelector('button').focus({preventScroll:true});opened=performance.now();CarRadio.pauseMenu(true);Tunes.mix();playPauseMusic();return true
+  paused=true;document.exitPointerLock?.();document.body.classList.add('paused');menu.showModal();tidy();menu.scrollTop=0;nav.querySelector('button').focus({preventScroll:true});opened=performance.now();CarRadio.pauseMenu(true);Tunes.mix();syncMenuMusic();return true
  }
- function shut(){stopPauseMusic();paused=false;CarRadio.pauseMenu(false);document.body.classList.remove('paused');Snd.ctx?.resume?.();dispatchEvent(new Event('focus'))}
- function volume(){if(Snd.master)Snd.master.gain.value=.8*set.volume;Driver.loud(set.volume);if(pauseMusic)pauseMusic.volume=.8*set.volume}
+ function shut(){paused=false;syncMenuMusic();CarRadio.pauseMenu(MainMenu.on);document.body.classList.remove('paused');Snd.ctx?.resume?.();dispatchEvent(new Event('focus'))}
+ function volume(){if(Snd.master)Snd.master.gain.value=.8*set.volume;Driver.loud(set.volume);if(menuMusic)menuMusic.volume=.8*set.volume}
  /* The settings, for this menu and the main menu (main-menu.js). */
  const size=()=>document.documentElement.style.setProperty('--hud',set.size);size();
  function settings(){
@@ -87,10 +87,10 @@ const Hud=(()=>{
   menu.addEventListener('cancel',e=>{if(performance.now()-opened<250)e.preventDefault()});
   menu.addEventListener('close',shut);
   // Escape is not a media activation gesture on every browser.
-  menu.addEventListener('pointerdown',playPauseMusic);
-  menu.addEventListener('keydown',playPauseMusic);
-  document.addEventListener('visibilitychange',()=>document.hidden?stopPauseMusic():playPauseMusic());
-  addEventListener('pagehide',stopPauseMusic);
+  menu.addEventListener('pointerdown',syncMenuMusic);
+  menu.addEventListener('keydown',syncMenuMusic);
+  document.addEventListener('visibilitychange',syncMenuMusic);
+  addEventListener('pagehide',stopMenuMusic);
   menu.addEventListener('keydown',e=>{const d=e.code==='ArrowDown'?1:e.code==='ArrowUp'?-1:0,l=[...nav.querySelectorAll('button')],i=l.indexOf(document.activeElement);if(d&&i>=0){e.preventDefault();l[(i+d+l.length)%l.length].focus()}});
   addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&open())e.preventDefault()},true);
   where=make('div','where','<b></b><span></span>');where.setAttribute('aria-live','off');
@@ -111,7 +111,7 @@ const Hud=(()=>{
   }
   if(hide&&now>hide){hide=0;keys.classList.remove('on')}
   const free=!document.pointerLockElement&&!Inp.free&&!document.querySelector('dialog[open],#wheel');look.classList.toggle('on',free);
-  const hp=$('hp');hp.classList.toggle('full',hp.getAttribute('aria-valuenow')===hp.getAttribute('aria-valuemax'));
+  const hp=$('hp');hp.classList.toggle('full',hp.getAttribute('aria-valuemax')-hp.getAttribute('aria-valuenow')<.5);
   const v=Rebuild.flight||P,at=[v.x.toFixed(0),v.z.toFixed(0),Stations.on&&Stations.on.n,m].join();
   if(at!==wasAt){wasAt=at;const s=Rebuild.flight?Dev.near(v.x,v.z):null,q=s?{street:s.r?.n||'',hood:s.h||''}:place();text(where.querySelector(':scope>b'),Hero.riding()?q.hood:q.street||q.hood);text(where.querySelector('span:not(#cash)'),q.street&&!Hero.riding()?q.hood:'')}
   // Cash and the goal come from js/ride.js, which has no place of its own for them.
@@ -136,5 +136,5 @@ const Hud=(()=>{
   e.classList.toggle('empty',!!g&&!n&&!left);e.classList.toggle('low',!!g&&!wait&&n<=g.mag*.25);
   e.innerHTML=`<div><span>${esc(this.name(w))}</span>${wait?'<strong>Reloading</strong>':g?`<strong>${n}<small>${left}</small></strong>`:this.ammo(w)?`<strong>${this.ammo(w)}</strong>`:''}</div>${this.icon(w)}`
  };
- return {init,open,settings,keys:list,press,place,volume,/** The mouse was let go for something else than the menu. */hold(){held=performance.now()},tick,board,ask,line,get paused(){return paused||MainMenu.on},hint(t){text(look.firstChild,t)},load(k,t){$('bar').style.width=k*100+'%';if(t)$('lmsg').textContent=t}}
+ return {init,open,settings,keys:list,press,place,volume,syncMenuMusic,/** The mouse was let go for something else than the menu. */hold(){held=performance.now()},tick,board,ask,line,get paused(){return paused||MainMenu.on},hint(t){text(look.firstChild,t)},load(k,t){$('bar').style.width=k*100+'%';if(t)$('lmsg').textContent=t}}
 })();

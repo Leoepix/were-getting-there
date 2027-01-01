@@ -131,6 +131,8 @@ const Snd = {
     boss: { bpm: 142, ch: [[45, 48, 52, 57], [45, 48, 52, 57], [41, 45, 48, 53], [43, 47, 50, 55]] }
   },
   seq() {
+    // The 1:1 title screen uses the same MP3 as its Esc menu instead.
+    if (typeof MainMenu !== 'undefined' && MainMenu.on) return;
     if (this.score) { this.score.tick(); return; }
     const exploration=this.atmosphere?.selection();
     if (exploration?.stop || !this.ctx || this.quiet || this.musicVol <= 0) { if (this.ctx) this.next = Math.max(this.next, this.ctx.currentTime + .05); return; }

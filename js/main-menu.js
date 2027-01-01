@@ -21,7 +21,7 @@ const MainMenu=(()=>{
  const draw=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]||ICON.dot}"/></svg>`,icon=name=>draw(OF[name]);
  const logo='<div class="logo" role="img" aria-label="We’re Getting There"><span>We’re</span><span>Getting</span><span>There</span></div>';
  const hints=more=>`<footer class="m-hints">${more}</footer>`;
- let on=false,go=null,first=true,row='',day=0,late=0,sea=null,eye=null,music=0,style='',bye=0;
+ let on=false,go=null,first=true,row='',day=0,late=0,sea=null,eye=null,bye=0;
  const saved=()=>Ride.when>0||!first;
  const rows=()=>[saved()&&['continue','Continue','play'],['new','New game','plus'],saved()&&['map','Map','map'],['settings','Settings','sliders'],['controls','Controls','keys'],['credits','Credits','info']].filter(Boolean);
  const since=t=>{const a=new Date(t),b=new Date(),h=a.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return 'Saved '+(a.toDateString()===b.toDateString()?'today at '+h:a.toLocaleDateString([],{month:'long',day:'numeric'})+' at '+h)};
@@ -75,8 +75,7 @@ const MainMenu=(()=>{
   sea.drawImage(W.r.domElement,0,0,sea.canvas.width,sea.canvas.height)
  }
  function play(){
-  if(music||!on)return;Snd.init();if(!Snd.ctx)return;Hud.volume();
-  style=Snd.style;Snd.style='menu';Snd.combat=false;Snd.next=Snd.ctx.currentTime+.1;music=setInterval(()=>{if(!document.hidden&&Snd.ctx)Snd.seq()},40)
+  if(!on)return;Snd.init();clearInterval(Snd.timer);Hud.volume();Hud.syncMenuMusic()
  }
  function open(then){
   if(on)return;clearTimeout(bye);d.close();go=then||null;if(!then)Ride.store();on=true;document.exitPointerLock?.();
@@ -85,12 +84,12 @@ const MainMenu=(()=>{
   eye=then?{at:c.set(P.x,P.y+9,P.z),yaw:P.yaw,pitch:-.12,t:0}:{at:c,yaw:(Rebuild.flight||P).yaw,pitch:-.05,t:0};
   day=W.day;if(then)W.day=DUSK;late=0;row='';
   q('nav').innerHTML=rows().map(([k,n,i])=>`<button type="button" data-row="${k}">${draw(i)}<span>${n}</span></button>`).join('');
-  d.classList.remove('off');d.showModal();const b=left()[0];pick(b.dataset.row);b.focus({preventScroll:true});tell();if(!then)play();
+  d.classList.remove('off');d.showModal();const b=left()[0];pick(b.dataset.row);b.focus({preventScroll:true});tell();CarRadio.pauseMenu(true);Tunes.mix();Hud.syncMenuMusic();
   setTimeout(()=>on&&dispatchEvent(new Event('blur')),60)
  }
  function begin(){
-  if(!on)return;clearInterval(music);if(music)Snd.style=style;music=0;Snd.init();Snd.play('chime');
-  on=false;first=false;if(go)W.day=day;const f=go;go=null;dispatchEvent(new Event('focus'));
+  if(!on)return;on=false;Hud.syncMenuMusic();CarRadio.pauseMenu(false);
+  Snd.init();clearInterval(Snd.timer);Snd.play('chime');first=false;if(go)W.day=day;const f=go;go=null;dispatchEvent(new Event('focus'));
   d.classList.add('off');bye=setTimeout(()=>d.close(),450);f?.()
  }
  function boot(f){
@@ -106,7 +105,7 @@ const MainMenu=(()=>{
  d.addEventListener('focusin',e=>{const k=e.target.dataset.row;if(k)pick(k);tell()});
  d.addEventListener('pointerdown',play);
  d.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||!on)return;if(b.dataset.row)return enter(b.dataset.row);
+  play();const b=e.target.closest('button');if(!b||!on)return;if(b.dataset.row)return enter(b.dataset.row);
   const k=b.dataset.do;if(k==='select')enter(row);if(k==='back'||k==='keep')back();if(k==='wipe')wipe()
  });
  d.addEventListener('keydown',e=>{

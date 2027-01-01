@@ -140,6 +140,7 @@ const StoreKinds=(()=>{
 
  /* ---------- filling a room ---------- */
  function* fill(U,put,look){
+  if(look.K.build){yield* look.K.build(U,put,look);return} // a kind that does the whole room itself (studio-city.js)
   const {L,R,F,D,C:H}=U,K=look.K,W_=R-L,half=U.v.half,q=U.seed;armoury(U);
   // who works where: the counter runs across the back, the way to it stays open
   const deepBack=Math.max(...K.back.map(n=>n[0]==='@'?.2:dim(n)[1])),cv=Math.max(2.1,D-deepBack-1.35),pieces=Math.max(1,Math.min(Math.floor((W_-.85)/size1(K.counter[0])),W_>14?6:4)),cw=pieces*size1(K.counter[0]),cx=clamp(0,L+cw/2+.02,R-cw/2-.02-(cw/2+.75>R?0:.0));
