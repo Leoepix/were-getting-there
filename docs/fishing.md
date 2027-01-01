@@ -14,7 +14,7 @@
 ## How it works
 
 - `FISHSPOTS` has where each sign stands and which way it faces. They were found by searching the bank nearest to the real place for dry, free ground three to five meters from open water, then written down.
-- Water is whatever `GroundCover.at` calls water within `r` meters of a river's middle line (`RIVERS`). `level()` is its height: the tide below the Fairmount dam, the land model above it.
+- Water is whatever `GroundCover.at` calls water within `r` meters of a river's middle line (`RIVERS`). The lines were traced from this map's own water, so they follow every bend; the first game's left out about a third of the Schuylkill, such as the loop by the airport and the bends around Conshohocken. `level()` is its height: the tide below the Fairmount dam, the land model above it.
 - While the line is out the file takes E and the left mouse button before anybody else, the gun is put away, and the player stands still. Walking for half a second, a fight, a gun in hand or any window ends it.
 - Saved in `Game.save.fish` (`n`, `best`, `at`, `total`, `all`).
 - The fight with the line is easier than the first game's. With its numbers a run took back more line than a calm stretch gave, so a fish of average strength and up could hardly be landed.
