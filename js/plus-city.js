@@ -367,15 +367,15 @@ const PlusCity=(()=>{
   for(const l of lines.values()){
    if(ed&&l.r.id===ed.id)continue;const hot=on&&pick===l.r.id;if(hot)draw(l,'#ffffffb0',9*d);g.setLineDash(l.up?[]:[9*d,6*d]);draw(l,l.r.c,(hot?5:3.2)*d);g.setLineDash([]);
    if(k/d>.03||hot)for(const s of l.st)if(!s.back){disc(U(s.x),V(s.z),3.6*d,'#0c1b23');disc(U(s.x),V(s.z),2.5*d,'#fff')}
-   const s=l.st[0];text(l.r.id,U(s.x),V(s.z)-10*d,11*d,l.r.c)
+   const s=l.st[0];text(l.r.id,U(s.x),V(s.z)-10*d,11,l.r.c)
   }
-  if(on&&(ed?ed.t==='bullet':X().r.some(r=>r.far)))text('← Pittsburgh',U(-26500),V(0),14*d,'#f2c12e');
+  if(on&&(ed?ed.t==='bullet':X().r.some(r=>r.far)))text('← Pittsburgh',U(-26500),V(0),14,'#f2c12e');
   if(!on||!ed){g.restore();return}
   if(plan?.l){draw(plan.l,'#0b1119',8*d);if(!plan.l.up)g.setLineDash([12*d,8*d]);draw(plan.l,ed.c,5*d);g.setLineDash([])}
   else if(ed.p.length>1){g.strokeStyle=ed.c;g.lineWidth=3*d;g.setLineDash([6*d,8*d]);g.beginPath();for(const p of ed.p)g.lineTo(U(p[0]),V(p[1]));g.stroke();g.setLineDash([])}
   ed.p.forEach((p,i)=>{const x=U(p[0]),y=V(p[1]);if(i===sel)disc(x,y,14*d,'#ffd23f');if(p[2]){disc(x,y,9.5*d,'#0b1119');disc(x,y,7.5*d,'#fff');disc(x,y,4.5*d,ed.c)}else{disc(x,y,6.5*d,'#0b1119');disc(x,y,4.5*d,ed.c)}});
-  const B=[];ed.p.forEach((p,i)=>{if(!p[2])return;const x=U(p[0]),y=V(p[1])-19*d,w=p[3].length*3.6*d;if(i!==sel&&B.some(q=>Math.abs(q[0]-x)<q[2]+w&&Math.abs(q[1]-y)<15*d))return;B.push([x,y,w]);text(p[3],x,y,12.5*d,'#fff')});
-  for(const b of plan?.bad||[]){const x=U(b.x),y=V(b.z);disc(x,y,10*d,'#0b1119');disc(x,y,8*d,'#e0243a');text('!',x,y,12*d,'#fff')}
+  const B=[];ed.p.forEach((p,i)=>{if(!p[2])return;const x=U(p[0]),y=V(p[1])-19*d,w=p[3].length*3.6*d;if(i!==sel&&B.some(q=>Math.abs(q[0]-x)<q[2]+w&&Math.abs(q[1]-y)<15*d))return;B.push([x,y,w]);text(p[3],x,y,12.5,'#fff')});
+  for(const b of plan?.bad||[]){const x=U(b.x),y=V(b.z);disc(x,y,10*d,'#0b1119');disc(x,y,8*d,'#e0243a');text('!',x,y,12,'#fff')}
   g.restore()
  }
  /* ---- the flight to Pittsburgh, and the walk around it (pitts.js draws it) ---- */
@@ -409,7 +409,7 @@ const PlusCity=(()=>{
   }
   function begin(l,out=true){
    course();line=l;here=true;Depths.guest={frame,drop};Depths.seal(under,()=>{Hero.heal();plaza()});was={far:W.cam.far,sky:null};
-   Far.see(Far.st[0]);W.scene.add(Far.grp);Far.grp.visible=true;Far.grp.updateMatrixWorld(true);lit=light(l.r.c);W.scene.add(lit);train=car(l);W.scene.add(train);W.cam.far=9000;W.cam.updateProjectionMatrix();
+   for(const b of['rail-board','plus-board'])Hud.board(b,null);Far.see(Far.st[0]);W.scene.add(Far.grp);Far.grp.visible=true;Far.grp.updateMatrixWorld(true);lit=light(l.r.c);W.scene.add(lit);train=car(l);W.scene.add(train);W.cam.far=9000;W.cam.updateProjectionMatrix();
    clearInterval(music);if(Snd.ctx){Snd.style='menu';Snd.combat=false;Snd.next=Snd.ctx.currentTime+.1;music=setInterval(()=>{if(!document.hidden&&!Hud.paused&&Snd.ctx)Snd.seq()},40)}
    out?fly(1):plaza()
   }
