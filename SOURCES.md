@@ -377,3 +377,4 @@ Looked up December 31, 2026. Times, prices and odds are game rules, not medicine
 
 - Everything in `js/city-sound.js` except three files is worked out in code from sines and noise: cars, trains, buses, birds, insects, water, weather, horns, sirens and bells. No recordings or samples were used for them. The bird and insect patterns are approximations written from general knowledge of their calls, not from a recording or a source that was checked.
 - `audio/ambience/traffic-bed.mp3`, `sidewalk-walla.mp3` and `rail-pass.mp3` came with the original game. Its code calls them original generated clips, but nobody wrote down what made them or under which terms. Find that out before the game is sold.
+- Park paths people walk on (`map/parks/people.bin`, `raw/parks/independence.json`): © OpenStreetMap contributors, ODbL, the latter through Overture Maps release 2026-12-16.0. How busy each park is is a guess.
