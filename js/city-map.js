@@ -184,6 +184,7 @@ const CityMap=(()=>{
     g.save();g.translate(u,v);g.rotate(n.t);text(n.name,0,0,size,'#e6eef0');g.restore();same.push([u,v]);used.set(n.name,same);count++
    }
   }
+  api.over?.(g,{X,Y,k,d,w,h,text,disc});
   for(const p of pins){
    g.save();g.translate(X(p.x),Y(p.z));disc(0,0,15*d,p.color+'44');g.rotate(-p.yaw);g.beginPath();g.moveTo(0,-12*d);g.lineTo(8*d,9*d);g.lineTo(0,4*d);g.lineTo(-8*d,9*d);g.closePath();
    g.lineWidth=3*d;g.strokeStyle='#0c1b23';g.stroke();g.fillStyle=p.color;g.fill();g.restore()
@@ -216,7 +217,7 @@ const CityMap=(()=>{
     if(moved>5*d){x-=(p[0]-o[0])/k;z-=(p[1]-o[1])/k;c.style.cursor='grabbing';keep()}
    }else{const a=pair();down.set(e.pointerId,p);const b=pair();x-=(b[0]-a[0])/k;z-=(b[1]-a[1])/k;if(gap>4)zoom(b[2]/gap,b[0],b[1]);gap=b[2]}
   };
-  const up=e=>{const p=down.get(e.pointerId);down.delete(e.pointerId);c.style.cursor='';if(p&&e.type==='pointerup'&&moved<=5*d)pick(at(...p),...world(...p))};
+  const up=e=>{const p=down.get(e.pointerId);down.delete(e.pointerId);c.style.cursor='';if(p&&e.type==='pointerup'&&moved<=5*d&&!api.tap?.(...world(...p),13*d/k))pick(at(...p),...world(...p))};
   c.onpointerup=up;c.onpointercancel=up;new ResizeObserver(fit).observe(c)
  }
  function key(e){
@@ -224,7 +225,9 @@ const CityMap=(()=>{
   if(!f||e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();f();keep()
  }
  function mark(list){const s=list.map(p=>[p.x.toFixed(0),p.z.toFixed(0),p.yaw.toFixed(1)]).join();pins=list;if(s!==pinKey){pinKey=s;ask()}}
- return {init,bright,lanes,captions,open(){fit();me(k>min*1.05?0:.32)},key,zoom,me,whole,mark,ask,small,rails,layers,platform,COLOR,NAMES,
+ // over(g,view) draws on top of the map, tap(x,z,reach) takes a click first: js/plus-city.js
+ const api={over:null,tap:null,look(a,b,q){x=a;z=b;if(q)k=clamp(Math.max(k,q*d),min,MAX*d);keep()},init,bright,lanes,captions,open(){fit();me(k>min*1.05?0:.32)},key,zoom,me,whole,mark,ask,small,rails,layers,platform,COLOR,NAMES,
   get transit(){return transit},set transit(v){transit=v;ask()},get view(){return {x,z,k:k/d,min:min/d}},get stations(){if(!lines)readTransit();return stations},get stops(){if(!lines)readTransit();return stops},
-  screen:(a,b)=>{const r=c.getBoundingClientRect();return [r.left+X(a)/c.width*r.width,r.top+Y(b)/c.height*r.height]}}
+  screen:(a,b)=>{const r=c.getBoundingClientRect();return [r.left+X(a)/c.width*r.width,r.top+Y(b)/c.height*r.height]}};
+ return api
 })();

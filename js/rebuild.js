@@ -500,7 +500,7 @@ const Rebuild=(()=>{
   if(foot)Hero.end();
   Guns.update(dt,foot&&!overview);
   if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview&&!Home.in;Crowd.update(dt,view);if(!still){Police.update(dt,live);Heavy.update(dt,live);Trouble.update(dt,live);if(typeof Events!=='undefined')Events.update(dt,live)}}
-  Ride.update(dt);Quests.update(dt,foot&&!overview&&!loading&&!Home.in);if(!loading&&typeof FriendQuests!=='undefined'){Bosses.update(dt);Depths.update(dt);FriendKit.update(dt);FriendQuests.update(dt);CityJobs.update(dt)}if(typeof PhoneCity!=='undefined'){PhoneCity.update(dt);BankCity.update(dt);MotorCity.update(dt);HomeCity.update(dt);HeistCity.update(dt);StreetWork.update(dt);StarMissions.update(dt);SideStories.update(dt)}
+  Ride.update(dt);Quests.update(dt,foot&&!overview&&!loading&&!Home.in);if(!loading&&typeof FriendQuests!=='undefined'){Bosses.update(dt);Depths.update(dt);FriendKit.update(dt);FriendQuests.update(dt);CityJobs.update(dt)}if(typeof PhoneCity!=='undefined'){PhoneCity.update(dt);BankCity.update(dt);MotorCity.update(dt);HomeCity.update(dt);HeistCity.update(dt);StreetWork.update(dt);PlusCity.update(dt);StarMissions.update(dt);SideStories.update(dt)}
   if(typeof Stores!=='undefined')Stores.tick(dt,foot&&!overview&&!loading&&!Home.in);
   if(flight||overview||!foot)Hero.away(dt);else Hero.camera(dt);
   if(driving()&&!flight&&!overview)Driver.camera(cam,dt);
@@ -590,7 +590,7 @@ const Rebuild=(()=>{
    await Geography.near(x,z);
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
-  Report.init();SkillMap.init(section);Quests.init();if(typeof StoreKinds!=='undefined')StoreKinds.init();Stamps.init(section);Bag.init(section);GunPerks.init();if(typeof FriendQuests!=='undefined'){FriendQuests.init();Bosses.init();Depths.init();CityJobs.init();HoodGames.init(section);BankCity.init();MotorCity.init();HomeCity.init();HeistCity.init();StreetWork.init();StarMissions.init();SideStories.init();PhoneCity.init()}mouse.init(canvas);Guns.start(canvas,mouse,controls);
+  Report.init();SkillMap.init(section);Quests.init();if(typeof StoreKinds!=='undefined')StoreKinds.init();Stamps.init(section);Bag.init(section);GunPerks.init();if(typeof FriendQuests!=='undefined'){FriendQuests.init();Bosses.init();Depths.init();CityJobs.init();HoodGames.init(section);BankCity.init();MotorCity.init();HomeCity.init();HeistCity.init();StreetWork.init();PlusCity.init();StarMissions.init();SideStories.init();PhoneCity.init()}mouse.init(canvas);Guns.start(canvas,mouse,controls);
   Hud.load(1);Dev.near(P.x,P.z);$('menu').classList.add('off');setTimeout(()=>$('menu').style.display='none',800);$('fade').style.display='';frame(performance.now());Film.fresh()
  }
  /** Hold the free camera at one point, looking at another. */

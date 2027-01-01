@@ -18,7 +18,10 @@ const Stations=(()=>{
   list=D.stations;
   list.push(...(D.extra||[]).map(([ring,y],i)=>({n:'Gray 30th St Station',m:'R',l:[],u:0,extra:1,c:ring[0],y,F:[['p',[ring.map(p=>[p[0],y+1.2,p[1]])]]],S:[],W:[],E:[[...ring,ring[0]].map(p=>[p[0],y+1.2,p[1]])],C:[],P:[],fact:{}})));
   Outdoor.extend(list,D.poles);
-  list.forEach((st,id)=>{
+  list.forEach(enter);ready=true
+ }
+ /* A station's floors and stairs go into the squares walking looks in. */
+ function enter(st,id){
    st.id=id;st.tri=[];st.st=[];
    for(const [k,rings] of st.F){
     const t=triangles(rings);st.tri.push([k,t]);
@@ -37,7 +40,13 @@ const Stations=(()=>{
     const h=Rails.quadHole(strip(p,i),Math.min(p.c[i-1][2],p.c[i][2])+p.up+.01,Math.max(p.c[i-1][2],p.c[i][2])+p.up+9);
     for(let i=Math.floor(h.x0/128);i<=Math.floor(h.x1/128);i++)for(let j=Math.floor(h.z0/128);j<=Math.floor(h.z1/128);j++)put(beds,tkey(i,j),h)
    }
-  });ready=true
+ }
+ /** One more station, in the form of map/rails.bin, and away with it (js/plus-city.js). */
+ const add=(st,id)=>{list.push(st);enter(st,id)};
+ function drop(st){
+  const i=list.indexOf(st);if(i<0)return;list.splice(i,1);if(on===st)on=false;if(job?.st===st)job=null;
+  for(const m of[cells,stairs])for(const [k,a] of m)if(a.some(v=>v.st===st))m.set(k,a.filter(v=>v.st!==st));
+  const c=built.get(st.id);if(c){disposeTree(c.grp);c.col.forEach(rmCol);built.delete(st.id)}
  }
  /* A platform in the open lies in a notch of the bank beside it: the land is cut
     away over its floor, and a retaining wall (bank) holds what is left standing. */
@@ -518,5 +527,5 @@ const Stations=(()=>{
  }
  /** The ceiling of an underground hall or platform at a spot, for cellars that would hang into it. */
  const roof=(x,z)=>{let y=-1e3;for(const v of cells.get(bin(x,z))||[])if(v.st.u){const Y=v.f[0][1],t=Y+(Math.abs(Y-v.st.mezz)<.1?2.6:Rails.CEIL[v.st.m]);if(t>y&&floorAt(v.st,x,z,Y))y=t}return y};
- return {sign,hang,nameOf,roof,load,init,holes,cutLand,wallAt,plate,floor,move,stream,reset,spot,get list(){return list},get on(){return on},set on(v){on=v},get root(){return root},built}
+ return {add,drop,sign,hang,nameOf,roof,load,init,holes,cutLand,wallAt,plate,floor,move,stream,reset,spot,get list(){return list},get on(){return on},set on(v){on=v},get root(){return root},built}
 })();
