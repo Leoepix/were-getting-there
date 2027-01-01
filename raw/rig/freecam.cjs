@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{
- const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+ const b=await chromium.launch({args:['--enable-unsafe-swiftshader']});
  try{
  const p=await b.newPage({viewport:{width:900,height:560}});
  p.on('pageerror',e=>{console.error(e.stack);process.exitCode=1});
@@ -11,7 +11,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const pos=()=>p.evaluate(()=>[Game.P.x,Game.P.y,Game.P.z]);
  const initial=await pos();
  await p.getByText('Sprint',{exact:true}).click();
- await p.keyboard.press('f');
+ await p.keyboard.press('F2');await p.keyboard.press('f');
  await p.keyboard.down('e');
  await p.waitForFunction(()=>W.cam.position.y>35);
  await p.keyboard.up('e');
@@ -19,10 +19,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.waitForFunction(()=>W.cam.position.z< -900);
  await p.keyboard.up('w');
  assert.deepEqual(await pos(),initial);
- // The keys above gave the mouse to the game; a player presses Esc to reach the buttons.
- await p.evaluate(()=>document.exitPointerLock());
- await p.waitForFunction(()=>!document.pointerLockElement);
- await p.getByText('Freecam · F').click();
+ await p.keyboard.press('f');
  // The player is put down where the camera was, not back at the start.
  await p.waitForFunction(()=>Rebuild.mode()==='on foot'&&Math.hypot(W.cam.position.x-Game.P.x,W.cam.position.z-Game.P.z)<4);
  const landed=await pos();

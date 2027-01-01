@@ -11,7 +11,7 @@ Loadout.open=function(){
  let at=Math.max(0,Game.wpn),x=50,y=50,aimed=false;
  // Opening a card normally lets go of the mouse.
  const unlock=Game.unlock;Game.unlock=()=>{};
- try{UI.card(`<div id="wheel" role="group" aria-label="Weapons">${list.map((w,i)=>`<button aria-label="${this.name(w)}" style="width:${size}%;left:${spots[i][0]}%;top:${spots[i][1]}%">${this.icon(w)}${i<10?`<small>${(i+1)%10}</small>`:''}</button>`).join('')}<div id="choice" class="${split?'compact':''}"></div><i id="wheel-dot"></i></div><button id="stow">Cancel <kbd>Z</kbd></button>`)}
+ try{UI.card(`<div id="wheel" role="group" aria-label="Weapons">${list.map((w,i)=>`<button aria-label="${this.name(w)}" style="width:${size}%;left:${spots[i][0]}%;top:${spots[i][1]}%">${this.icon(w)}<small>${Guns.digit(w)}</small></button>`).join('')}<div id="choice" class="${split?'compact':''}"></div><i id="wheel-dot"></i></div><button id="stow">Cancel <kbd>Z</kbd></button>`)}
  finally{Game.unlock=unlock}
  const wheel=$('wheel'),dot=$('wheel-dot'),buttons=[...wheel.querySelectorAll('button')],locked=()=>!!document.pointerLockElement;
  wheel.classList.toggle('held',locked());
@@ -45,7 +45,8 @@ Loadout.open=function(){
  for(const [k,f] of bound)addEventListener(k,f,{capture:true,passive:false});
  wheel.handleKey=k=>{
   if(k==='escape'||k==='z')close();else if(k==='enter'||k===' ')close(document.activeElement===$('stow')?null:at);
-  else if(/^[0-9]$/.test(k)&&(+k||10)<=n)close((+k||10)-1);
+  // The same numbers as without the wheel: a kind of weapon each (guns.js).
+  else if(/^[0-9]$/.test(k)){close();Guns.slot(+k)}
   else if(k.startsWith('arrow'))show((at+(['arrowup','arrowleft'].includes(k)?-1:1)+n)%n)
  };
  show(at);point()
