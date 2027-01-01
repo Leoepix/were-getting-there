@@ -53,6 +53,7 @@ Check here before starting something, so nothing is built twice.
 | The three Pulse cabinets, Market Shift and McGillin's quizzo | In progress since January 1 (PR 113) |
 | The other seven skills (knives, blunt, throwing, sneak, movement, toughness, hustle) with crouching and stamina, and the goon types | In progress since January 1, 2:50 PM ET |
 | Recording studio off Girard: the room and the 16-step beats | In progress since January 1 |
+| Tire runs, clinic escorts, car theft games and the pulse box | In progress since January 1, 3:00 PM ET (dox3's "Add tire runs, escorts and car theft" thread) |
 | Collectibles (photos, plaques, gnomes, tokens, keepsakes) and the corkboard | In progress since January 1 (dox2's "Add collectibles and the corkboard" thread) |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. The corkboard is not started |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
@@ -100,7 +101,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - [ ] Walkers sometimes pace back and forth
 - [ ] More things for people to do: reading on benches, walking dogs, haggling in the street, plus ideas from the main game
 - [x] People in the train stations and on the trains: waiting, wandering, getting on and off ([npcs.md](docs/npcs.md))
-- [ ] Passengers on buses and at bus stops
+- [x] Passengers on buses and at bus stops, who get on and off: at most 30 at a time, near you ([buses.md](docs/buses.md))
 - [ ] Shop, quest and story characters, and vendors. The 12 friends and CJ are in
 
 ### Guns

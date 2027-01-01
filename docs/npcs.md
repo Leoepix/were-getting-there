@@ -30,7 +30,7 @@ The original game's people on the street and its police, on the 1:1 map. Everyth
 
 `js/riders.js`, the same looks in a list of their own (`Riders.a`), because people on the street belong to a sidewalk and these don't.
 
-- On the El, the Broad Street and Ridge lines, PATCO, Regional Rail, the trolley tunnel and the suburban trolley stops with a platform. Buses and stops in the street have none yet.
+- On the El, the Broad Street and Ridge lines, PATCO, Regional Rail, the trolley tunnel and the suburban trolley stops with a platform. Buses and street stops have riders of their own, in `js/buses.js`.
 - How many wait: the station's weekday boardings (`ON`) x the share of this hour x 6 to 12 minutes, 44 at most. About a third as many wander about, in the hall upstairs too. The minutes (`WAIT`) are a choice, a little fuller than the real timetable would make it. `Crowd.amount` scales all of it.
 - A station becomes a half-metre grid (`lay`), found by asking the floors that hold the player up, 1.5 ms a frame from 260 m away. Every exit keeps the way to it, so a walk down the stairs costs nothing. Shorter walks are searched, three a frame at most.
 - They wait where the doors will open. Those getting off come first, then those waiting go in, sit or stand, and get off at a later stop. Whoever isn't inside when the doors close stays.
@@ -58,7 +58,7 @@ Dev mode has buttons for the crowd, the wanted level and patrol cars in the Worl
 
 ## Not ported yet
 
-- Passengers on buses and at street stops.
+- Nothing more for buses: `js/buses.js` has its own riders and people waiting at stops ([buses.md](buses.md)).
 - People with a name or a job: story, quests, friends, shops.
 
 ## Tests
