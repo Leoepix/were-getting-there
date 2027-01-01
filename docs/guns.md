@@ -23,11 +23,12 @@ The original game's 21 guns and the HMLMG on the 1:1 map: `js/guns.js`. The guns
 - An arrow leaves the bow and the next is put on the string.
 - Most guns have a supplied recording (`raw/sound/supplied.py`), the rest use free ones. SOURCES.md lists both.
 - Rockets, flares and arrows burst or stick on streets, bridges, platforms, and station walls and tracks.
-- A new game starts with the Broad Street 9. The rest are bought in gun shops, a few in hardware, sports and pawn shops (docs/stores.md). A game saved before the shops opened keeps every gun. Reserves never run out.
+- A new game starts with the Broad Street 9, and with the pretzel and the hoagie for close by (`MELEE` in `js/friend-quests.js`, with the Slugger). Both are swung, three in a row, the third hits hardest. The other guns are bought in gun shops, a few in hardware, sports and pawn shops (docs/stores.md). A game saved before the shops opened keeps every gun. Reserves never run out.
 - Dev mode hands out any gun: its weapon buttons, or All guns under Stores.
 - The targets are Tow Crew stand-ins with an enemy's health at your level (docs/skills.md). One runs, none shoot, and they get up after 6 seconds.
 - Buildings and poles stop bullets but don't break. Underground station walls (for bullets) and passing trains don't stop them yet. Shooting inside a moving train is not tested.
-- People on the street can be shot and run away, and the police come (docs/npcs.md).
+- People on the street can be shot and run away, and the police come (docs/npcs.md). Not for shooting during a fight the game started, and for 6 seconds after it: `FriendKit.combat()`. Killing a bystander or hitting an officer still counts.
+- Cones, boots and other goons without arms and legs are hit as two boxes as wide as they are drawn (`Guns.hull`). Somebody closer than 2.5 m is aimed at where they stand.
 
 ## Attachments
 
@@ -59,7 +60,9 @@ Test: `node raw/rig/gun-parts.cjs`, with a file name at the end for a picture of
 
 The SAR, HMLMG, revolver, Custom SMG, AK, hunting bow, Eoka, MP5 and Thompson are supplied models. `raw/blender/guns_pack.py` turns them, puts the grip under the hand, thins them to 5,000 triangles or fewer and writes `js/meshesguns.js` and one picture per gun in `img/guns`. In the player's hands (`GunSkin` in `js/arms.js`) a gun has its picture, which loads the first time the gun is taken out. Everywhere else, `GUNM` draws the same shape with plain colours. The bow's string is left out of the model because `Bows` draws and pulls it; the arrow is still the one from `js/meshesYard.js`.
 
-To add one: a line in `GUNS` in that script, then its barrel length in `MUZZLE`. If the stock fills the view when aiming, add the gun to the short list in `Arms.hold`.
+The Broad Street 9 is a supplied model with plain colours and no pictures: `raw/blender/gun_add.py` adds it to the same file, so run that again after `guns_pack.py`. Only the player has it. Officers and goons keep the old plain one, `GUNM.sidearm`.
+
+To add one with pictures: a line in `GUNS` in `guns_pack.py`, then its barrel length in `MUZZLE`. If the stock fills the view when aiming, add the gun to the short list in `Arms.hold`.
 
 ## For skills, enemies and dev mode
 
@@ -68,4 +71,4 @@ To add one: a line in `GUNS` in that script, then its barrel length in `MUZZLE`.
 - Something shaped like a person can be shot once it is in `Guns.marks` with `x, y, z, a, hp, up`, a mesh `m` and clothes `w`.
 - `Guns.give(id)`, `Guns.equip(id)`, `Guns.targets()`, `Guns.trace(from, direction, range)`.
 
-Test: `node raw/rig/guns.cjs`.
+Tests: `node raw/rig/guns.cjs`, and `node raw/rig/encounters.cjs` for shooting every goon and boss, the police and the two starting weapons.
