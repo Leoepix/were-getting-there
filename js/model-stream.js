@@ -100,7 +100,7 @@ const Models=(()=>{
    bays=[];yield}c.to=g.i.length}
   t.specials=specials;t.cells=cells.filter(c=>c.list.length);stats.homes+=list.length;t.pending=null;
   if(g.p.length){t.farIndex=new Uint32Array(g.i);t.far=yield* g.slowMesh('Homes far');group.add(t.far)}
-  if(signs.length){const Q=new Quads();for(const [p,e,y,w,s] of signs)Q.add(p[0],y,p[1],Math.atan2(e.n[0],e.n[1]),w,w/8,s%14);group.add(Q.mesh())}
+  if(signs.length){const Q=new Quads();for(const q of signs){const [p,e,y,w,s]=q;if(typeof Chinatown==='undefined'||!Chinatown.sign(t,q))Q.add(p[0],y,p[1],Math.atan2(e.n[0],e.n[1]),w,w/8,s%14)}if(Q.p.length)group.add(Q.mesh())}
   for(const Z of ZONES)if(Z.make==='south'&&Math.floor(Z.x/128)===t.i&&Math.floor(Z.z/128)===t.j){const s=new Mason.Builder();street(s,Z);group.add(s.mesh('Street props'))}
  }
  /* leave out of the far mesh whatever a nearer version already draws */
