@@ -271,6 +271,12 @@ Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/c
 - [Yamaha Raptor 700R](https://www.slashgear.com/1643054/yamaha-raptor-700r-top-speed/)
 - PATCO from Camden to Lindenwold (raw/rebuild/suburb/patco.py, lindenwold.py): track, platforms, streets, buildings and land use from Overture Maps 2026-12-16 (© OpenStreetMap contributors, ODbL, and the providers Overture lists); ground from USGS 3DEP 1/3 arc second. Station names and order as on [nycsubway.org](https://nycsubway.org/wiki/PATCO_High-Speed_Line). Station roofs, steps and colors are estimates, not checked against photos.
 
+## Eastern State Penitentiary
+
+- Plan and heights: NOAA 2022 Philadelphia laser survey (public domain), as for the stadiums. Building names: OpenStreetMap contributors, ODbL.
+- Front and gate: Historic American Buildings Survey, HABS PA-1729 (public domain). Yards, guard tower and corridors: photographs on [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Eastern_State_Penitentiary), looked at only, none copied.
+- Facts: [National Historic Landmark file](https://npgallery.nps.gov/NRHP/GetAsset/NHLS/66000680_text) and the site's [Historic Structures Report](https://www.easternstate.org/sites/easternstate/files/inline-files/history-vol2.pdf).
+
 ## Stadiums
 
 - Shapes and heights (js/stadium-*.js): [NOAA 2022 Philadelphia LiDAR point cloud](https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/entwine/geoid18/9848/ept.json), public domain.

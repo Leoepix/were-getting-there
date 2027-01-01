@@ -108,6 +108,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - [ ] **Chinatown:** add the arch and Chinese architecture so it looks like the real place
 - [ ] 30th Street Station, Franklin Institute and Reading Terminal at real size
 - [x] Stadiums: Lincoln Financial Field, Citizens Bank Park, Xfinity Mobile Arena, Franklin Field, the Palestra and Liacouras Center ([stadiums.md](docs/stadiums.md)). The last three of these are outsides only
+- [x] Eastern State Penitentiary at real size, with an open gate and seven cellblocks to walk ([penitentiary.md](docs/penitentiary.md))
 
 ### Playing together
 
