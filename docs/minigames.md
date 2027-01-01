@@ -21,3 +21,7 @@ All 30 stamp minigames of the first game run in the city. Their code (mini.js, m
 - Dev mode, tab You, has a button for every game, "+300 stamp boost" and "Clear stamps".
 
 Test: `node raw/rig/minigames.cjs PORT [PICTURE FOLDER] [IDS]`. Give some ids, or `reward`, to split it into runs side by side.
+
+## Strength and dunks
+
+`js/dunk.js` adds dunks and breakable backboards to the Big 5 Shootout at the Cecil B. Moore Hoops stamp (Space or the DUNK button, then again in the gold). `js/gym-city.js` has the weight bench next to it: clean reps raise strength from 1 to 10, from 7 a perfect dunk breaks the glass. Saved in `save.gym`. Check: `node raw/rig/late-places.cjs 8172 "" gym`, `node --test raw/rig/dunk.test.cjs`.

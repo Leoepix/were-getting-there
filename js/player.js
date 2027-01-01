@@ -8,7 +8,9 @@ const LOOKS = [
   { n: 'Red flannel', b: 'h', hair: '#5a3a22', top: 'beanie', skin: '#e8b894', shirt: '#a8282e', pants: '#3a4a68', shoe: '#5a3a26', acc: '#2b2d33', x: ['beard', 'pack'] },
   { n: 'Orange coat', b: 'f', hair: '#4a2a18', top: 'bun', skin: '#c68a60', shirt: '#d9601a', pants: '#1f2a44', shoe: '#1c1c1c', acc: '#f0ece2', x: ['scarf', 'glasses'] },
   { n: 'Gray sweatshirt', b: 'm', hair: '#120d0a', top: 'fro', skin: '#6b4028', shirt: '#8d939a', pants: '#1c1e24', shoe: '#c8ccd0', acc: '#1d4f91', x: ['hood', 'glasses'] },
-  { n: 'Purple hijab', b: 'f', hair: '#6a3a8c', top: 'hijab', skin: '#b97f58', shirt: '#4a3a6a', pants: '#2a2a34', shoe: '#e8e6e0', acc: '#d9b04a', x: ['tote'] }
+  { n: 'Purple hijab', b: 'f', hair: '#6a3a8c', top: 'hijab', skin: '#b97f58', shirt: '#4a3a6a', pants: '#2a2a34', shoe: '#e8e6e0', acc: '#d9b04a', x: ['tote'] },
+  { n: 'Yellow windbreaker', b: 'm', hair: '#1a1210', top: 'crop', skin: '#a5714d', shirt: '#e0b02a', pants: '#2b3140', shoe: '#e8e6e0', acc: '#1d4f91', x: ['beard', 'pack'], girth: .9, pear: 0 },
+  { n: 'Pink sweater', b: 'f', hair: '#2a1a12', top: 'bob', skin: '#e0ac84', shirt: '#d9779a', pants: '#3a4a68', shoe: '#1c1c1c', acc: '#5bcefa', x: ['glasses', 'pack', 'pin'], girth: .7, pear: .5 }
 ];
 Object.assign(SAVE0_EXTRA, { look: 0 });
 const Me = {

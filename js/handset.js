@@ -164,7 +164,7 @@ const Handset = (() => {
       ['courier','Courier',() => courier()], ['jobs','Jobs',jobs], ['leads','Leads',leads], ['tips','Tip line',() => Tips.open(open)],
       ['tuid','TUID',() => campus(false)], ['tuportal','TUportal',() => campus(true)], ['alias','Rider IDs',StreetApps.identities], ['studio','Studio',() => Soundstage.desk()],
       ['people','Friends',people], ['stamp','Stamps',stamps], ['city','City',progress], ['pulse','Hacks',StreetApps.scanner],
-      ['bank','Bank',() => Bank.open()], ['garage','Garage',() => MotorCity.pick(open)],
+      ['health','Health',() => Sick.app(open)], ['bank','Bank',() => Bank.open()], ['garage','Garage',() => MotorCity.pick(open)],
       ['career','Skills',live(() => PhoneCity.press(/^Skills/))], ['gear','Gear',live(() => Bag.open('bag'))], ['wheel','Loadout',live(() => Loadout.open()),!foot || Hero.inside()], ['settings','Settings',live(() => Hud.open())]
     ];
     if (CarRadio.active) apps.push(['radio','Car radio',() => CarRadio.openMenu()]);

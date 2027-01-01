@@ -1,13 +1,13 @@
-/* hood-games.js: the thirteen neighborhood minigames on the 1:1 map.
+/* hood-games.js: the fourteen neighborhood minigames on the 1:1 map.
 
-   The games (games6.js, games7.js, lastload.js), who runs them and their words
+   The games (games6.js, games7.js, climb.js, lastload.js), who runs them and their words
    (VENUES in six.js) and the prizes (LADDER) are the first game's. Mini.run plays
    them through mini-host.js. Here is where each one stands in the real city, what
    stands there, and what the stars are worth.
 
-   Most are somebody on the sidewalk with a sign and a few things. Four have the
+   Most are somebody on the sidewalk with a sign and a few things. Five have the
    room for the whole set of the first game, on open ground picked by measuring:
-   the orchard (two games), the Swarthmore field, the rowing dock and the bocce
+   the orchard (two games), the climbing wall, the Swarthmore field, the rowing dock and the bocce
    court. Last Load has its shop front on a real wall on Frankford Avenue.
 
    Each is a place in quests.js of the kind `game`. Saved in Game.save.hood:
@@ -32,6 +32,7 @@ const HoodGames=(()=>{
   row:{at:[-2210,-1924,2.36],area:'Boathouse Row, Kelly Drive',c:'#1c3a6a',set:1,stand:[-2.6,1],lift:[[0,-4.5,6.3,4.3]]},
   bocce:{at:[-788,4066,Math.PI/2],c:'#3f6b34',set:1,lift:[[1.2,-10,2.18,9.18]]},
   park:{ll:[39.92126,-75.1655],c:'#93403a',props:[['y_barrel',1.9,-.15]],extra(g){g.bx(1,0,-.2,.5,.42,.5,'#3aa06a');g.box(1,.7,-.42,.5,.55,.05,'#3aa06a');g.cone(2.5,0,-.1,.2,.6,'#ff6a14')}},
+  climb:{at:[-15186.4,8965.4,-.97],area:'Fairview Road, Crum Lynne',c:'#2f6f8f',set:1,lift:[[-2,-5.6,4.5,1.6],[4.9,-10.6,3.5,4],[6.6,-3.4,1,.5],[-6.2,-2]]},
   lastload:{at:[7250.6,-7719.65,Math.atan2(-.657,-.754)],c:'#105258',area:'Frankford Avenue',front:1}
  };
  /* ---- what is saved ---- */
@@ -69,7 +70,7 @@ const HoodGames=(()=>{
   const have=S().hood.prizes,title=won?.length?`${won.at(-1)[0]} stars!`:'Neighborhood stars';
   const row=([n,t])=>`<tr><td>${n}★</td><td>${have.includes(n)?'<b>'+esc(PRIZE[n].n||t)+'</b><br><small>'+esc(PRIZE[n].d)+'</small>':esc(PRIZE[n].n||t)}</td><td>${have.includes(n)?'✓':''}</td></tr>`;
   const cars=LADDER.filter(l=>have.includes(l[0])&&PRIZE[l[0]].car);
-  K.card(`<h2>${title}</h2><p>${won?.length?'From all of us in the suburbs, and three guys on Wolf Street.':`${sum()} of ${MOST}. Thirteen games around the neighborhoods, three stars each.`}</p><table class="medals prizes">${LADDER.map(row).join('')}</table>`,
+  K.card(`<h2>${title}</h2><p>${won?.length?'From all of us in the suburbs, and three guys on Wolf Street.':`${sum()} of ${MOST}. Fourteen games around the neighborhoods, three stars each.`}</p><table class="medals prizes">${LADDER.map(row).join('')}</table>`,
    [[won?.length?'Nice':'Close',null],...cars.map(l=>['Bring the '+MOTORS[PRIZE[l[0]].car[0]].s,()=>bring(l[0])]),...(have.includes(28)?[['Play pinball',()=>{const p=$('pause');if(p?.open)p.close();K.box.close();play('pinball')}]]:[])],true)
  }
  let button,section;

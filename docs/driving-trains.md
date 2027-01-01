@@ -18,5 +18,11 @@ Brought over from the original game (js/cab.js, `Game.drive`). Everything is in 
 - Speed limits are the timetable's own (`limits` in js/rail-plan.js, `cap` in js/metro.js) plus 12%, as in the original. The train slows by itself for curves and the end of the line. Pull and brakes are about a quarter stronger than the timetable's.
 - `unfold` in js/metro.js drops 45 m of track points near Huntingdon where map/metro.bin doubles back on itself. Every El train used to jerk back there.
 
+## Express trains
+
+`js/express-city.js` (`Express`) reads SEPTA's own weekday timetable in `js/express-data.js`. A Regional Rail train that the timetable lists as an express around this hour runs through the stations it skips. It keeps the local's times where it stops, so trains still don't meet on one track: on the way out it runs ahead and waits, on the way in it leaves later. The Broad Street Express (B2) only runs in its real hours, 5:47 to 10:30 AM and 1:32 to 6:51 PM.
+
+Signs, the station board and the rider's line say Express, a toast lists the stations it passes, and a pillar on the platform has the timetable (E). Dev mode, tab You, Express trains: get on one. Check: `node raw/rig/express.cjs 8172`.
+
 ## Check
 `node raw/rig/operator.cjs 8172 El,B1` drives real stops on the lines named, one of each kind without a list. Run several at once with one line each.
