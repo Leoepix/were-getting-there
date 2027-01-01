@@ -60,7 +60,7 @@ const Bag=(()=>{
   const s=S(),P=Game.P,L=Quests.open().map(q=>({q,d:Math.hypot((q.spot||q).x-P.x,(q.spot||q).z-P.z),done:Quests.done(q)})).filter(o=>filter==='all'||(filter==='food'?o.q.food:o.q.kind===filter)).sort((a,b)=>(b.q.id===s.track)-(a.q.id===s.track)||a.done-b.done||a.d-b.d);
   const far=d=>d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km';
   const say=o=>o.q.game?Stamps.note(o.q):o.q.over?o.q.hint():o.done?'Done':o.q.kind==='friend'?o.q.hint?.()||'Say hello':o.q.food?'Food':o.q.hint?.()||'Clothes that help';
-  return `<p class="status">${Object.keys(s.stamps).length} of ${HUBS.length} stamps. Follow a place and a beam shows the way.</p><div class="pick">${[['all','All'],['food','Food'],['friend','Friends'],['shop','Shops'],['job','Jobs'],['race','Races'],['game','Games'],['boss','Bosses']].map(([k,n])=>`<button type="button" data-do="filter" data-k="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div>${filter==='job'?'<p class="status">Every food stand also gives out deliveries, as many as you like.</p>':''}<ul>`
+  return `<p class="status">${Object.keys(s.stamps).length} of ${HUBS.length} stamps. Follow a place and a beam shows the way.</p><div class="pick">${[['all','All'],['food','Food'],['friend','Friends'],['shop','Shops'],['job','Jobs'],['race','Races'],['game','Games'],['challenge','Challenges'],['boss','Bosses']].map(([k,n])=>`<button type="button" data-do="filter" data-k="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div>${filter==='job'?'<p class="status">Every food stand also gives out deliveries, as many as you like.</p>':filter==='challenge'?`<p class="status">${CityChallenges.sum()} of ${CityChallenges.MOST} stars. Ten games with twenty levels each, a gold G on the map.</p>`:''}<ul>`
    +L.map(o=>row(`<i class="dot ${o.q.kind}"></i>`,o.q.n,[o.q.area,far(o.d),say(o)].filter(Boolean).join(' · '),(Dev.on?button('Go','go',o.q.id):'')+button(o.q.id===s.track?'Following':'Follow','track',o.q.id),(o.q.id===s.track?'on ':'')+(o.done?'done':''))).join('')+'</ul>'
  }
  function saved(){
@@ -75,13 +75,13 @@ const Bag=(()=>{
     button((f.med?'Use · ':'Eat · ')+(cost(n)?$n(cost(n)):'free'),'buyeat',n,c<cost(n))+button('Bag it','buy',n,c<cost(n)||have>=API.room()))}).join('')}</ul>`:'')
    +(at.food&&at.kind!=='store'?`<h3>Deliveries</h3><ul>${CityJobs.board().map(o=>row('',o.n,o.d,button(o.b,'deliver',o.k,o.off))).join('')}</ul>`:'')
    +(at.sell?`<ul>${at.sell.map(k=>row('',ITEMS[k][0],ITEMS[k][2],button(s.items[k]?'Yours':'Buy · '+$n(ITEMS[k][1]),'wear',k,s.items[k]||c<ITEMS[k][1]))).join('')}</ul>`:'')
-   +(at.deals?`<ul>${at.deals.map((d,i)=>row('',d.n,d.t,button(d.has?.()?'On':d.p?'Buy · '+$n(d.p):'Do it','deal',String(i),d.has?.()||c<d.p))).join('')}</ul>`:'')
+   +(at.deals?`<ul>${at.deals.map((d,i)=>row('',d.n,d.t,button(d.has?.()?'On':d.p?'Buy · '+$n(d.p):d.go||d.b||'Do it','deal',String(i),d.has?.()||c<d.p))).join('')}</ul>`:'')
    +(at.guns?`<h3>Guns</h3><ul>${at.guns.map(w=>row(Loadout.icon(w),Loadout.name(w),ITEMS[w][2],button(s.items[w]?'Yours':'Buy · '+$n(StoreKinds.price(w)),'gun',w,s.items[w]||c<StoreKinds.price(w)))).join('')}</ul>`:'')
  }
  function eat(f){Hero.heal(Math.min(hp(),S().hp+f.heal));if(f.fast)Game.buff.speed=BUFF;Snd.play('eat');Quests.wear()}
  const DO={
-  eat(k){const b=S().bag;if(!b[k])return;if(!--b[k])delete b[k];eat(FOOD_[k]);Cornhub.ate(k);Ride.store()},
-  buyeat(k){if(!Ride.pay(cost(k),k))return;const q=at;eat(FOOD_[k]);Cornhub.ate(k);if(q.kind==='food'&&k===q.sig&&!S().stamps[q.id])dialog.close();Quests.ate(q,k);Ride.store()},
+  eat(k){const b=S().bag;if(!b[k])return;if(!--b[k])delete b[k];eat(FOOD_[k]);Cornhub.ate(k);Sick.meal();Ride.store()},
+  buyeat(k){if(!Ride.pay(cost(k),k))return;const q=at;eat(FOOD_[k]);Cornhub.ate(k);Sick.meal();if(q.kind==='food'&&k===q.sig&&!S().stamps[q.id])dialog.close();Quests.ate(q,k);Ride.store()},
   buy(k){const b=S().bag;if((b[k]||0)>=API.room()||!Ride.pay(cost(k),k))return;b[k]=(b[k]||0)+1;Ride.store()},
   wear(k){if(S().items[k]||!Ride.pay(ITEMS[k][1],ITEMS[k][0]))return;S().items[k]=1;Quests.wear();UI.toast(ITEMS[k][0],ITEMS[k][2],3);Ride.store()},
   deal(k){const d=at.deals[k];if(!d||!Ride.pay(d.p,d.n))return;d.f();Snd.play('win');Ride.store()},

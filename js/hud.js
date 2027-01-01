@@ -15,7 +15,7 @@ const Hud=(()=>{
     screen the first times you do it. */
  const KEYS={
   foot:['On foot',[['Shift','Sprint'],['Z','Weapons'],['G','Map'],['Esc','Menu'],['W A S D','Walk'],['Space','Jump'],['X','Dodge'],['E','Use or get in'],['Tab','Inventory'],['L','Quests'],['C','Call a car'],['Y','Phone'],['V','First or third person']],4],
-  gun:['Weapons',[['Click','Shoot'],['Right-click','Aim'],['R','Reload'],['H','Put away'],['Z','Choose another'],['Scroll','Next one']],4],
+  gun:['Weapons',[['Click','Shoot'],['Right-click','Aim'],['R','Reload'],['H','Put away'],['Z','Choose another'],['P','Attachments'],['Scroll','Next one']],4],
   car:['Driving',[['Space','Handbrake'],['Shift','Boost'],['V','Camera'],['E','Get out'],['W A S D','Drive'],['H','Horn']],4],
   ride:['On board',[['F','Hold for super speed'],['E','Drive, from the front'],['V','First or third person']],2],
   cab:['Driving a train or bus',[['W','Power'],['S','Brake'],['F','Hold for super speed'],['E','Hand back the controls'],['H','Horn']],4],

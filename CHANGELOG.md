@@ -4,7 +4,7 @@ The 1:1 rebuild comes first, written for whoever works on it next. Below it are 
 
 ## 1:1 Philadelphia rebuild
 
-State: January 1, 2027, 1 PM Eastern, branch `dox-branch-map-rebuild`. The first game is being moved onto a real-size map.
+State: January 1, 2027, 2:40 PM Eastern, branch `dox-branch-map-rebuild` at `f5543dd7`. The first game is being moved onto a real-size map.
 
 **Picking this up:** read [PHILLY-REBUILD-README.md](PHILLY-REBUILD-README.md) for how to run it and how the owner works, then [PHILLY-TODO.md](PHILLY-TODO.md) for everything left and who is on what. Each entry below links the notes that explain its code. When something lands, move it from "In progress" to "Done" here and tick it there.
 
@@ -12,14 +12,19 @@ Nearly everything below was checked by script in headless Chromium only. Treat d
 
 ### In progress
 
-Not in the branch yet. Each comes as its own pull request.
+Not in the branch when this was written. Each is its own pull request, so look there for the current state.
 
-- **Nine features from the main game's December 31 update**, in this order: diseases, walk-in clinics and pharmacies; Twenty-One Days, the Ebola quest; Woods Party; mighty old x wise dox; express trains; dunking and strength training; the climbing wall; Fine Lil Jawn's cookie bakery; body types and eight neighbors. The originals are on `main` (#81 to #86, #88 to #90).
-- **Chinatown**: the Friendship Gate at 10th and Arch, Chinese roofs, balconies, signs and street details.
-- **Willow Grove**: compare it with the real place and fix it.
-- **Eastern State Penitentiary**: compare it with the real prison and rebuild what is wrong.
-- **Shorter waits**: the next bus or train comes in down the route, out of sight, and trains sit at stations for less time.
-- **People in train stations**: riders who wait, board and get off, and others who wander about.
+Built, waiting to be merged:
+
+- **Shorter waits** (#106): the next bus or train comes in from out of sight, and trains stand at stations for less time. `/?waits` keeps the real waits.
+- **Eastern State Penitentiary** (#107) at real size, with an open gate, the hub and the seven original cellblocks. The newer blocks are closed shells.
+- **Willow Grove Park Mall** (#108): store fronts, carousel, a garage you can walk, real parking lots. The stores can't be entered.
+- **Chinatown** (#109): the Friendship Gate over 10th Street, tiled roofs, balconies, signs in Chinese and English.
+- **People in train stations** (#110): they wait, board, ride, get off and wander about. Passengers on buses are not part of it.
+
+Being built:
+
+- **The three Pulse cabinets, Market Shift and McGillin's quizzo** (#113).
 
 ### Decided
 
@@ -30,6 +35,9 @@ Not in the branch yet. Each comes as its own pull request.
 
 ### Done January 1
 
+- **The nine features missing from the main game's December 31 update** (#111): diseases, walk-in clinics and pharmacies ([diseases.md](docs/diseases.md)), Twenty-One Days, the Ebola quest, the Woods Party ([woods-party.md](docs/woods-party.md)), mighty old x wise dox, express trains ([driving-trains.md](docs/driving-trains.md)), strength and dunking, the climbing wall, Fine Lil Jawn's bakery, and eight neighbors with more body types ([neighbors.md](docs/neighbors.md)). The phone check, `raw/rig/phone.cjs`, ran out of time and did not pass.
+- **All 200 city challenges**, 100 in the city and 100 outside it. Every other level was played by script (#112, [city-games.md](docs/city-games.md)).
+- **Weapon attachments**: ten parts for 16 guns, sold in the gun shops ([guns.md](docs/guns.md)).
 - **Four musician missions and three side stories**: Dream Run, Two Rooms, Wheels Up, the Storage Job, the Chamounix Woods rave, the Fountain of Youth Med Spa and All Hands on the Schuylkill (#104, [side-stories.md](docs/side-stories.md)).
 - **SEPTA+**: after the story, build, ride and run your own lines, one of them to Pittsburgh ([septa-plus.md](docs/septa-plus.md)).
 - **Five bank heists, 12 Tow Crew lots, Rita's Impound and ten traffic jams**. The banks open at level 7 (#103, [heists.md](docs/heists.md)).

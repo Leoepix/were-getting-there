@@ -11,6 +11,7 @@
 const CityTrees=(()=>{
  const T=T3,on=typeof location==='undefined'||!['nocitytrees','noparks'].some(k=>new URLSearchParams(location.search).has(k));
  const CLEAR=4.6,BUS=3.3,WIDE=[14,14,12,9,6.8,4.5],SETS=['street','park'],pages=new Map(),stats={dropped:0,listed:0};
+ const clear=[]; // [x, z, half width] of a place somebody has made in the woods (woods-party.js)
  let known=null,names,wide,pit,soil;
  async function load(){
   if(!on)return;
@@ -121,7 +122,7 @@ const CityTrees=(()=>{
   const out=[],n=(j&7)*8+(i&7),bad=blocked(i,j),free=room(i,j);
   for(const {set,at,b} of p.data)for(let k=at[n];k<at[n+1];k+=5){
    const x=i*128+b[k]/2,z=j*128+b[k+1]/2;stats.listed++;
-   const most=free(x,z);if(most<1||bad(x,z,.4)){stats.dropped++;continue}
+   const most=free(x,z);if(most<1||bad(x,z,.4)||clear.some(q=>Math.abs(q[0]-x)<q[2]&&Math.abs(q[1]-z)<q[2])){stats.dropped++;continue}
    out.push([names[b[k+4]]||'maple',x,z,b[k+2]/4,Parks.rnd(x*2|0,z*2|0,6)*6.28,Math.min(b[k+3]/10,most),set])
   }
   return out
@@ -150,5 +151,5 @@ const CityTrees=(()=>{
   for(const s of Survey.data.tiles[tkey(Math.floor(x/128),Math.floor(z/128))]?.s||[])for(let k=1;k<s[1].length;k++){const [c,d]=s[1][k-1],[e,f]=s[1][k],u=e-c,v=f-d,t=clamp(((x-c)*u+(z-d)*v)/(u*u+v*v||1)),q=(c+u*t-x)**2+(d+v*t-z)**2;if(q<best){best=q;a=Math.atan2(-v,u)}}
   return a
  }
- return {load,ready,covers,list,prune,room,spread,pits,stats,pages,get on(){return on}}
+ return {clear,load,ready,covers,list,prune,room,spread,pits,stats,pages,get on(){return on}}
 })();

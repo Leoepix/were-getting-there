@@ -27,10 +27,10 @@ const Crowd=(()=>{
    const m=new T3.InstancedMesh(g,MAT.walk??=walkMat(),n);m.instanceMatrix.setUsage(T3.DynamicDrawUsage);m.count=0;m.visible=false;m.frustumCulled=false;m.castShadow=!l;m.receiveShadow=true;m.name='People';m.userData.ph=ph;W.scene.add(m);return m
   });looks.push({w,L,n:0})
  }
- const badge=(w,s)=>({...w,shirt:'#27477f',pants:'#161c28',shoe:'#111418',acc:'#161c28',skin:SKIN[s],x:[],long:false,shorts:false,top:'capb',hat:undefined,h:1});
+ const badge=(w,s)=>({...w,girth:Build.snug(w),shirt:'#27477f',pants:'#161c28',shoe:'#111418',acc:'#161c28',skin:SKIN[s],x:[],long:false,shorts:false,top:'capb',hat:undefined,h:1});
  function init(){
-  ready=true;const body=['m','f','h','f','m','f','m','f','h','f','m','m','f','m'],top=['beanie','bun','capb','braids','fro','bob','crop','pony','side','long','short','beanie','hijab','fro'];
-  for(let i=0;i<LOOK;i++){const w=whois({seed:i*37+11,body:body[i],skin:SKIN[i*5%7]});w.top=top[i];w.x=w.x.filter(k=>k!=='hood'&&k!=='glasses');if(i%3===1)w.x.push('glasses');look(w)}
+  ready=true;const body=['m','f','h','f','m','f','m','f','h','f','m','m','f','m'],top=['beanie','bun','capb','braids','fro','bob','crop','pony','side','long','short','beanie','hijab','fro'],GIRTH=[0,.5,0,.8,.3,0,1,0,.2,.6,0,.7,.5,0],PEAR=[0,.5,0,1,0,0,0,0,.5,.5,0,.5,1,0]; // how heavy, and where (builds.js)
+  for(let i=0;i<LOOK;i++){const w=whois({seed:i*37+11,body:body[i],skin:SKIN[i*5%7],girth:GIRTH[i],pear:PEAR[i]});w.top=top[i];w.x=w.x.filter(k=>k!=='hood'&&k!=='glasses');if(i%3===1)w.x.push('glasses');if(i===7)w.x.push('pin');look(w)}
   for(let i=0;i<COP;i++)look(badge(whois({seed:71+i,plain:1,body:i?'f':'m'}),i?3:0));
   Guns.people.push(()=>a);
   Guns.on('hit',e=>{const p=e.target;if(p.civ)hurt(p,e)});

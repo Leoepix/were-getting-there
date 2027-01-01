@@ -7,7 +7,7 @@ Walk through the door of a shop and you are inside the building, with no loading
 - Every shop with a real name whose building has a shop door, if a room fits behind it. In five neighborhoods that was 363 of 481 names. The invented corner stores on unnamed buildings work the same way.
 - Closed: names on towers and other buildings without a shop front, and doors where the ground rises more than 40 cm behind them. The second door of a corner store is locked.
 - 28 kinds, chosen by the store's category in Overture Maps (`raw/shops/kinds.py` writes one letter a store into `map/shops.bin`). A deli has coolers and shelves, a barber has chairs and mirrors, a laundromat has washers.
-- Seven of the nine real gun shops are open and on the quest list under Shops. The nearest to the start is Firing Line in Pennsport. Every gun in the game hangs on the wall: E in front of one buys it. The counter lists them all, and a vest that takes a quarter off damage.
+- Seven of the nine real gun shops are open and on the quest list under Shops. The nearest to the start is Firing Line in Pennsport. Every gun in the game hangs on the wall: E in front of one buys it. The counter lists them all, attachments for the guns you own (docs/guns.md), and a vest that takes a quarter off damage.
 - Food, drinks, medicine, clothes, outfits, haircuts and manicures do what they say. Flower, pet, book, phone, music and furniture shops, galleries, banks and offices only have somebody to talk to so far.
 - Fire a gun inside and the clerk ducks behind the counter and sells nothing for 18 seconds.
 
@@ -28,6 +28,8 @@ A saved game remembers the last spot outside, not inside a shop.
 - A service: `deals: [[name, price, what it does, function]]`.
 
 Dev mode, You tab, Stores: a button for each kind goes to the nearest one.
+
+`Stores.swap(kind, room)` turns one room into another kind: the walk-in clinics (`js/sick-city.js`, kind `H`) and Fine Lil Jawn's bakery on McKean Street (`js/jawn-city.js`, kind `J`), where she bakes, warm cookies heal 8 more, and the first is free. A kind may have `word` (the line about E), `run` (instead of the shop card) and `extra` (things only it has).
 
 ## Check
 
