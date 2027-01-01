@@ -7,7 +7,7 @@
 const OuterLandmarks=(()=>{
  const S=FINISH,{glass,arch,square,pediment,column,belt}=Landmarks.parts,T=T3;
  const list=[],SPEC={};let ready;
- const load=()=>ready??=fetch('map/suburb/landmarks.bin').then(r=>r.ok?new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json():[]).then(L=>L.forEach(([model,h,rings,f,box,name],i)=>{
+ const load=()=>ready??=fetch('map/suburb/landmarks.bin').then(r=>r.ok?new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).json():[]).then(async L=>L.concat(typeof WillowGrove==='undefined'?[]:await WillowGrove.load().catch(e=>(console.warn('No Willow Grove detail',e),[])))).then(L=>L.forEach(([model,h,rings,f,box,name],i)=>{
   const fid='o'+i,X=rings[0].map(p=>p[0]),Z=rings[0].map(p=>p[1]),o={fid,model,h,rings,f,box,name,x0:Math.min(...X),x1:Math.max(...X),z0:Math.min(...Z),z1:Math.max(...Z)};
   o.x=(o.x0+o.x1)/2;o.z=(o.z0+o.z1)/2;list.push(o);SPEC[fid]=o;Landmarks.BY_ID[fid]=model
  })).catch(e=>console.warn('No landmarks past the city line',e));
@@ -16,7 +16,7 @@ const OuterLandmarks=(()=>{
  const lift=fid=>SPEC[fid]?.model==='mallbridge'?5.2:0;
  /* Put them into a freshly read page, in place of the ordinary buildings there. */
  async function place(p){
-  await load();const X=p.u*1024,Z=p.v*1024;
+  await load();if(typeof WillowGrove!=='undefined')WillowGrove.lay(p);const X=p.u*1024,Z=p.v*1024;
   for(const o of list){
    if(o.x1<X||o.x0>X+1024||o.z1<Z||o.z0>Z+1024)continue;
    for(let i=Math.floor(o.x0/128)-1;i<=Math.floor(o.x1/128)+1;i++)for(let j=Math.floor(o.z0/128)-1;j<=Math.floor(o.z1/128)+1;j++){
@@ -317,5 +317,5 @@ const OuterLandmarks=(()=>{
   block(g,b,[-19.7,9.1,-71,-26.4],null,12,{col:C,kind:S.stone,trim:W,rows:[[2,5.4,1.6,'flat'],[7,10,1.6,'flat']],bay:4.6,cornice:1});block(g,b,[9,23.3,-59.6,-50.8],null,8,{col:C,kind:S.stone,trim:W,rows:[[2,5,1.5,'flat']],bay:4.4,cornice:.7});block(g,b,[-12,3,-84.7,-70.9],null,14,{col:C,kind:S.stone,trim:W,rows:[],cornice:.7});block(g,b,[-11.6,-4,-27,-18],null,6,{col:H,kind:0,trim:W,rows:[[1,3,1.2]],bay:3});yield;
   block(g,b,F,null,8.4,{col:H,kind:0,trim:W,rows:[[1.1,3.6,1.3,'flat'],[5,7.4,1.3,'flat']],bay:3.5,cornice:.7,roof:null,foot:.6});hip(g,F,y(8.4),3.4,0x4c5258);portico(g,b,-4.4,10,-3.5,0,.7,7,4,.42,W,2);g.box(-5.2,-3.6,y(.7),y(3.6),-3.5,-3.3,0x2c3c5a);for(const u of [-20,2])chimney(g,u,-11,y(9),y(13),1,1.4,0xa5644c);sign(t,g,'SCOTTISH RITE',-4.4,y(7.45),.2,6,.7,null,'#4a4438')
  });
- return {load,place,list,SPEC,lift}
+ return {load,place,list,SPEC,lift,kit:{M,shell,sign,gable,roof,inside}}
 })();

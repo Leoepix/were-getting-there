@@ -308,3 +308,7 @@ Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/c
 - Fountain of Youth Med Spa is made up, and so is the Injector. The building, the rooms, both characters and the furniture are original models (raw/blender/spa_people.py, spa_props.py). Shukun is in the game with his agreement, as the game’s owner reports.
 - audio/sfx/spa-*.mp3 were made with ElevenLabs (elevenlabs.io) with the stock voice "Callum", on a free plan. The terms noted above for audio/voice apply to them too: credit, and no commercial use.
 - The musicians are made-up cameos. The river battle stands on the map data listed above; the fleet, the radio and the Pretzel Marshal are original models.
+
+## Willow Grove
+
+- Mall, stores, doors, footbridges, parking aisles, islands and footways (map/suburb/willow.json, raw/rebuild/suburb/hand): © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, read through api.openstreetmap.org. Colours, lettering, roofs, the carousel's look, cars, trees and lamps are estimates, see docs/willow-grove.md.

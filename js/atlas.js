@@ -89,7 +89,7 @@ function cityPicker(panel,visit,starts){
   ['Stadiums',-89.19,5343.84],
   // Past the city line: middles of the towns, on a street
   ['Upper Darby',-8172,-1031],['Main Line',-10793,-6252],['Radnor',-19178,-10170],['King of Prussia',-19245,-14950],['Norristown',-15393,-18138],
-  ['Conshohocken',-11962,-13748],['Media',-19489,3711],['Swarthmore',-16213,5310],['Jenkintown',3237.5,-15768],['Camden',3767,782],['Haddonfield',11384,5953.5]
+  ['Conshohocken',-11962,-13748],['Media',-19489,3711],['Swarthmore',-16213,5310],['Jenkintown',3237.5,-15768],['Willow Grove',4050,-21330],['Camden',3767,782],['Haddonfield',11384,5953.5]
  ];
  for(const [name,x,z] of regions){
   const b=document.createElement('button');b.textContent=name;
