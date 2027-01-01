@@ -75,13 +75,13 @@ const Bag=(()=>{
     button((f.med?'Use · ':'Eat · ')+(cost(n)?$n(cost(n)):'free'),'buyeat',n,c<cost(n))+button('Bag it','buy',n,c<cost(n)||have>=API.room()))}).join('')}</ul>`:'')
    +(at.food&&at.kind!=='store'?`<h3>Deliveries</h3><ul>${CityJobs.board().map(o=>row('',o.n,o.d,button(o.b,'deliver',o.k,o.off))).join('')}</ul>`:'')
    +(at.sell?`<ul>${at.sell.map(k=>row('',ITEMS[k][0],ITEMS[k][2],button(s.items[k]?'Yours':'Buy · '+$n(ITEMS[k][1]),'wear',k,s.items[k]||c<ITEMS[k][1]))).join('')}</ul>`:'')
-   +(at.deals?`<ul>${at.deals.map((d,i)=>row('',d.n,d.t,button(d.has?.()?'On':d.p?'Buy · '+$n(d.p):d.go||'Do it','deal',String(i),d.has?.()||c<d.p))).join('')}</ul>`:'')
+   +(at.deals?`<ul>${at.deals.map((d,i)=>row('',d.n,d.t,button(d.has?.()?'On':d.p?'Buy · '+$n(d.p):d.go||d.b||'Do it','deal',String(i),d.has?.()||c<d.p))).join('')}</ul>`:'')
    +(at.guns?`<h3>Guns</h3><ul>${at.guns.map(w=>row(Loadout.icon(w),Loadout.name(w),ITEMS[w][2],button(s.items[w]?'Yours':'Buy · '+$n(StoreKinds.price(w)),'gun',w,s.items[w]||c<StoreKinds.price(w)))).join('')}</ul>`:'')
  }
  function eat(f){Hero.heal(Math.min(hp(),S().hp+f.heal));if(f.fast)Game.buff.speed=BUFF;Snd.play('eat');Quests.wear()}
  const DO={
-  eat(k){const b=S().bag;if(!b[k])return;if(!--b[k])delete b[k];eat(FOOD_[k]);Cornhub.ate(k);Ride.store()},
-  buyeat(k){if(!Ride.pay(cost(k),k))return;const q=at;eat(FOOD_[k]);Cornhub.ate(k);if(q.kind==='food'&&k===q.sig&&!S().stamps[q.id])dialog.close();Quests.ate(q,k);Ride.store()},
+  eat(k){const b=S().bag;if(!b[k])return;if(!--b[k])delete b[k];eat(FOOD_[k]);Cornhub.ate(k);Sick.meal();Ride.store()},
+  buyeat(k){if(!Ride.pay(cost(k),k))return;const q=at;eat(FOOD_[k]);Cornhub.ate(k);Sick.meal();if(q.kind==='food'&&k===q.sig&&!S().stamps[q.id])dialog.close();Quests.ate(q,k);Ride.store()},
   buy(k){const b=S().bag;if((b[k]||0)>=API.room()||!Ride.pay(cost(k),k))return;b[k]=(b[k]||0)+1;Ride.store()},
   wear(k){if(S().items[k]||!Ride.pay(ITEMS[k][1],ITEMS[k][0]))return;S().items[k]=1;Quests.wear();UI.toast(ITEMS[k][0],ITEMS[k][2],3);Ride.store()},
   deal(k){const d=at.deals[k];if(!d||!Ride.pay(d.p,d.n))return;d.f();Snd.play('win');Ride.store()},

@@ -13,7 +13,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),[,,p
   const E=(f,a)=>p.evaluate(f,a),ready=async()=>{await p.goto(`http://127.0.0.1:${port}/?nosound`);await p.waitForFunction(()=>typeof Game!=='undefined'&&Game.mode==='street'&&document.querySelector('#report'),null,{timeout:180000});
    await E(()=>{window.held=true;window.draws=renderFrame;window.renderFrame=()=>{};let add=0;const real=performance.now.bind(performance);performance.now=()=>real()+add;window.tick=n=>{for(let i=0;i<n;i++){add+=33;frame(performance.now())}};window.rest=ms=>new Promise(f=>setTimeout(f,ms));Hero.god=1;Traffic.amount=0;Events.S().rate=0;Trouble.on=false;Police.on=false;
     window.pic=()=>{window.renderFrame=draws;tick(2);window.renderFrame=()=>{}}})};
-  await ready();const ids=await E(()=>VENUES.map(v=>v.id));assert.equal(ids.length,13);
+  await ready();const ids=await E(()=>VENUES.map(v=>v.id));assert.equal(ids.length,14);
   for(const id of ids){
    if(only&&!only.split(',').includes(id))continue;at=id;const n=errors.length;let o={};
    try{
@@ -34,11 +34,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),[,,p
   if(!only||only.includes('prizes')){
    at='prizes';await E(()=>{Game.save.hood={stars:{},prizes:[]};window.c0=Ride.cash;window.hp=Hero.stat('health');for(const v of VENUES){HoodGames.win(v.id,1);HoodGames.win(v.id,3);document.querySelector('#friend[open] .row button')?.click()}HoodGames.prizes()});
    if(shots){await p.waitForTimeout(300);await p.screenshot({path:shots+'/prizes.png'})}
-   const r=await E(()=>({sum:HoodGames.sum(),prizes:Game.save.hood.prizes,paid:Ride.cash-c0,b:[...document.querySelectorAll('#friend .row button')].map(b=>b.textContent)}));assert.deepEqual(r,{sum:39,prizes:[4,9,15,21,28,36],paid:950,b:['Close','Bring the Piccolo','Bring the Cruiser','Bring the Spider','Play pinball']});
+   const r=await E(()=>({sum:HoodGames.sum(),prizes:Game.save.hood.prizes,paid:Ride.cash-c0,b:[...document.querySelectorAll('#friend .row button')].map(b=>b.textContent)}));assert.deepEqual(r,{sum:42,prizes:[4,9,15,21,28,36],paid:950,b:['Close','Bring the Piccolo','Bring the Cruiser','Bring the Spider','Play pinball']});
    const car=await E(async()=>{for(let i=0;i<400&&(Rebuild.loading||!FriendKit.onStreet()||!CarModels.ready);i++){tick(1);await rest(30)}document.querySelectorAll('#friend .row button')[3].click();tick(4);const v=Driver.cars.at(-1);return[v?.id,v?.col0]});assert.deepEqual(car,['roadster','#e8b020']);
    await E(()=>{HoodGames.prizes();[...document.querySelectorAll('#friend .row button')].at(-1).click()});await p.waitForSelector('#card #mgo',{timeout:3000});await p.click('#card #mno');
    await E(()=>{NightRewards.laundry(3);GunPerks.apply()});assert.equal(await E(()=>Hero.stat('health')-hp),20);await E(()=>Ride.store());await ready();
-   assert.deepEqual(await E(()=>[HoodGames.sum(),Game.save.hood.prizes.length,Game.save.nightRewards.laundry,Hero.stat('health')>=120]),[39,6,true,true]);console.log('ok  prizes')
+   assert.deepEqual(await E(()=>[HoodGames.sum(),Game.save.hood.prizes.length,Game.save.nightRewards.laundry,Hero.stat('health')>=120]),[42,6,true,true]);console.log('ok  prizes')
   }
  }catch(e){bad++;console.log('BAD',at,e.message)}finally{await b.close()}
  for(const e of new Set(errors))console.log('ERROR',e);process.exit(bad||errors.length?1:0)
