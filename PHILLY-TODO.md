@@ -55,6 +55,7 @@ Check here before starting something, so nothing is built twice.
 | The other seven skills (knives, blunt, throwing, sneak, movement, toughness, hustle) with crouching and stamina, and the goon types | In progress since January 1, 2:50 PM ET |
 | Recording studio off Girard: the room and the 16-step beats | In progress since January 1 |
 | Collectibles (photos, plaques, gnomes, tokens, keepsakes) and the corkboard | In progress since January 1 (dox2's "Add collectibles and the corkboard" thread) |
+| Parked cars along the city's streets (open lots are not part of it) | In progress since January 1, 3:20 PM ET (dox3's thread) |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. The corkboard is not started |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
 
@@ -118,7 +119,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - [x] Traffic in the city, and taking a car that has stopped
 - [x] Traffic in New Jersey, the Main Line and the suburbs, with signals where the records put them
 - [ ] Traffic leftovers: cars brush in busy crossings, some turns cut a curb
-- [ ] Parked cars on streets and in open lots (was on hold)
+- [ ] Parked cars on streets (in progress) and in open lots (on hold)
 - [x] Car repairs: body shops fix and respray ([bank-homes-cars.md](docs/bank-homes-cars.md))
 - [ ] Trains hitting cars
 - [ ] Dents, and poles and signs that break
