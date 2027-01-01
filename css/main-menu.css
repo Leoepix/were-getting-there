@@ -85,3 +85,13 @@
 }
 @media(prefers-reduced-motion:reduce){#title,#title .side:focus{outline:0}#title .side.in{animation:none!important;transition:none}}
 @media(hover:none) and (pointer:coarse){.m-hints kbd{display:none}}
+
+/* Developer intro, with the original video fitted to any window. */
+#launch-intro{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#000;color:#fff}
+#launch-intro::backdrop{background:#000}
+#launch-intro video{display:block;width:100%;height:100%;object-fit:contain}
+#launch-intro .intro-actions{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));display:flex;gap:12px}
+#launch-intro button{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:44px;border:1px solid #ffffff55;border-radius:4px;background:#101017ce;color:#fff;font:600 16px/1.2 var(--d)}
+#launch-intro button[hidden]{display:none}
+#launch-intro button:hover,#launch-intro button:focus-visible{background:#252537;border-color:var(--m-pink);outline:0}
+#launch-intro kbd{font:700 14px/1.4 var(--m-tall);padding:2px 8px;border-radius:3px;background:#fff;color:#12121a}

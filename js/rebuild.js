@@ -467,6 +467,7 @@ const Rebuild=(()=>{
  }
  const again=()=>{requestAnimationFrame(t=>frame(GunPerks.clock(t)))};
  function frame(now){
+  if(LaunchIntro.on){last=now;return again()}
   if(MiniHost.frame()){last=now;return again()}
   if(MainMenu.on){last=now;MainMenu.frame(now);return again()}
   if(Hud.paused){last=now;renderFrame();return again()}
@@ -517,7 +518,7 @@ const Rebuild=(()=>{
   again()
  }
  async function boot(){
-  Hud.load(.08,'Loading the city');
+  MainMenu.prepare();Hud.load(.08,'Loading the city');
   if(typeof Industry!=='undefined')await Industry.init();if(typeof ParkingDecks!=='undefined')await ParkingDecks.init();if(typeof Parks!=='undefined')await Parks.init();Hud.load(.25);await Promise.all([CarModels.load(),CityTrees.load(),Survey.load(),Metro.load(),Rails.load()]);Hud.load(.5,'Laying track');await Trains.load();Survey.enable();
   for(const [label,o,yaw] of [['El · 15th St',20,1.41],['El · 46th St',-20,1.41],['El · 5th St',20,1.41],['El · 63rd St',-20,-1.96]]){
    const at=Metro.spot(Metro.stations.findIndex(s=>s.name.startsWith(label.slice(5))),null,o);starts.push([label,at[0],at[2],0,yaw,at[1]])
