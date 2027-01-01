@@ -10,3 +10,5 @@
 #spafx .row i{width:9px;height:26px;border-radius:4px;border:1.5px solid rgba(200,240,250,.5);background:rgba(10,14,18,.5)}#spafx .row i.got{background:#5ff0ff;box-shadow:0 0 10px #5ff0ff}#spafx .row i.used{background:rgba(95,240,255,.16);border-color:rgba(200,240,250,.2)}#spafx .row b{margin-left:8px}
 #spafx .sub{position:absolute;left:50%;bottom:23vh;transform:translateX(-50%);font:italic 600 21px "Barlow Condensed",Arial,sans-serif;color:#ffd4de;text-shadow:0 0 14px #a0103c,0 1px 3px #000;opacity:0;transition:opacity .25s;white-space:nowrap}#spafx .sub.on{opacity:.85}#spafx .sub.near{font-size:31px;opacity:1}
 @media(prefers-reduced-motion:reduce){#spafx.stab .needle{animation:none}}
+/* the express timetable (js/express-city.js) */
+.xp-list{max-height:44vh;overflow:auto;text-align:left}.xp-list p{margin:.35em 0}

@@ -317,3 +317,36 @@ Weekday boardings per station, in `ON` in js/riders.js. They come from different
 - Fountain of Youth Med Spa is made up, and so is the Injector. The building, the rooms, both characters and the furniture are original models (raw/blender/spa_people.py, spa_props.py). Shukun is in the game with his agreement, as the game’s owner reports.
 - audio/sfx/spa-*.mp3 were made with ElevenLabs (elevenlabs.io) with the stock voice "Callum", on a free plan. The terms noted above for audio/voice apply to them too: credit, and no commercial use.
 - The musicians are made-up cameos. The river battle stands on the map data listed above; the fleet, the radio and the Pretzel Marshal are original models.
+
+## Willow Grove
+
+- Mall, stores, doors, footbridges, parking aisles, islands and footways (map/suburb/willow.json, raw/rebuild/suburb/hand): © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, read through api.openstreetmap.org. Colours, lettering, roofs, the carousel's look, cars, trees and lamps are estimates, see docs/willow-grove.md.
+
+## Express trains
+
+- js/express-data.js, the trains that skip stations, comes from the [SEPTA GTFS release v202612200](https://github.com/septadev/GTFS/releases) (rail feed, and B2 in the bus feed), weekday service on 13 January 2027. No other line has expresses today: PATCO's own schedule feed (version 10, 21 May to 31 December 2026, read from the [Mobility Database](https://mobilitydatabase.org/feeds/gtfs/mdb-3035) copy) and M1 in the SEPTA feed list only trains that stop everywhere on weekdays. Rebuild with `python3 raw/gen/express.py`.
+
+## Twenty-One Days (the Ebola quest)
+
+Read December 31, 2026. The outbreak, the patient and everybody else in the quest are made up. It is not the epidemic that began in the Democratic Republic of the Congo in May 2026, which is a different virus (Bundibugyo) with no approved vaccine or treatment at the time of writing.
+- Spread through the body fluids of somebody who is sick, not through the air, and not before symptoms; symptoms 2 to 21 days after exposure; approved treatments (Inmazeb, Ebanga) for the Zaire kind only: CDC, [Ebola Disease Basics](https://www.cdc.gov/vhf/Ebola/about.html).
+- Watching your temperature for 21 days, and calling ahead before going to a clinic: Philadelphia Department of Public Health, [health advisory of May 21, 2026](https://hip.phila.gov/document/6307/PDPH-HAN-04561A-05-21-2026.pdf/).
+- Discrimination against West Africans in Southwest Philadelphia in 2014: [WHYY](https://whyy.org/articles/west-african-immigrants-say-qfearbolaq-has-led-to-discrimination). The march and its words, "I am a West African, not a virus": headline of the [Philadelphia Inquirer, October 26, 2014](https://www.inquirer.com/philly/news/20141026_An_anti-Ebola_march_in_SW_Phila____quot_I_m_a_West_African_-_not_a_virus__quot_.html).
+- An outbreak is called over after 42 days, two times 21, without a new case: general knowledge of the World Health Organization's rule, not looked up. The van, the isolation unit, the help with rent and the length of a hospital stay are the game's own.
+
+## Builds and neighbors
+
+Looked up December 31, 2026.
+- About one in three Philadelphia adults had obesity in the 2018 to 2019 Pennsylvania Behavioral Risk Factor Surveillance System: [Health of the City 2020](https://www.phila.gov/media/20201230141933/HealthOfTheCity-2020.pdf), Philadelphia Department of Public Health. How that turns into body shapes in the game is our own rule, not a statistic.
+- The Dewey's sit-ins of April 25 and May 2, 1965: [National Park Service](https://www.nps.gov/articles/philadelphia-s-heritage-of-lgbtq-activism.htm), [Philadelphia Gay News](https://epgn.com/2017/05/24/before-there-was-stonewall-there-was-dewey-s) (more than 150 people, three arrested in the restaurant and Clark Polak outside it). Where the marker stands: [HMDB](https://www.hmdb.org/m.asp?m=135798).
+- The eight neighbors in js/neighbors.js are made up. They are not based on real people.
+
+## Diseases
+
+Looked up December 31, 2026. Times, prices and odds are game rules, not medicine.
+- Cholera treatment and the 99% survival figure: [CDC, Treating Cholera](https://www.cdc.gov/cholera/treatment)
+- Mumps, how it spreads and five days of isolation: [CDC, mumps outbreak strategies](https://www.cdc.gov/mumps/health-departments/strategies.html)
+- Legionnaires' disease at the Bellevue-Stratford, July 1976: [WHYY](https://whyy.org/articles/legionnaires-disease-history/)
+- The parade of September 28, 1918: [Wikipedia](https://en.wikipedia.org/wiki/Philadelphia_Liberty_Loans_Parade)
+- The other short facts in the Health app come from general knowledge and were not checked against a source.
+- The Get Well Walk-In Clinics are made up.

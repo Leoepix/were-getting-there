@@ -20,7 +20,7 @@ async function setup() {
     groundY: () => 0, roadAt: () => ({ d: 0, r: { w: 4 } }), collide() {}, collideLive() {}, solidAt() {}
   });
   const run = s => vm.runInContext(s, ctx);
-  for (const f of ['util', 'meshes', 'meshes6', 'kit']) run(src(f));
+  for (const f of ['util', 'meshes', 'meshes6', 'kit', 'builds']) run(src(f));
   run('signTex = () => new T3.Texture()');
   run(src('places').split('\n').find(line => line.startsWith('function carMesh(')));
   run(src('play').split('/* anything you park')[0].slice(src('play').indexOf('const VEH =')));
@@ -29,7 +29,7 @@ async function setup() {
   run(src('city').slice(src('city').indexOf('function collideLive('),src('city').indexOf('/* ---------------- pedestrians:')));
   for (const f of ['rides6', 'drive-physics', 'm3', 'real-fleet', 'gravity', 'sandbox', 'coachwork', 'vehicle-realism', 'contact', 'impact']) run(src(f));
   await run('loadKit()');
-  return run('({Game, Inp, Drive, MOTORS, CGEO, RealFleet, F80, disposeTree, V3, W, KIT, Phys, Folk, Hit, Impact, Coachwork, Contact, sb, addCol, rmCol, collide, collideLive, Sta, Cars, Hail, Wreck, whois, FX8})');
+  return run('({Game, Inp, Drive, MOTORS, CGEO, RealFleet, F80, disposeTree, V3, W, KIT, Phys, Folk, Hit, Impact, Coachwork, Contact, sb, addCol, rmCol, collide, collideLive, Sta, Cars, Hail, Wreck, whois, personParts, Build, FX8})');
 }
 module.exports = setup;
 
