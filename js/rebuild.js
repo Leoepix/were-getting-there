@@ -233,10 +233,9 @@ const Rebuild=(()=>{
   ['Chemical plant · Bridesburg',7985,-5905,0,.4,,.2],
   ['Parking deck · 10th Street',984,196,0,-1.4,,.1]
  ];
- let journey=0,loading=false,flight=null,sprint=false,flyButton,runButton;
+ let journey=0,loading=false,flight=null,sprint=false,runButton;
  const driving=()=>typeof Driver!=='undefined'&&!!Driver.on;
  function controls(){
-  flyButton.setAttribute('aria-pressed',String(!!flight));
   runButton.setAttribute('aria-pressed',String(sprint));
   Hud.hint(mouse.refused>2?'Drag to look around':'Click to look around')
  }
@@ -536,12 +535,10 @@ const Rebuild=(()=>{
   document.body.append(panel);Hud.init(panel);Hud.load(.75,'Putting people on the street');readout=panel.querySelector('div');
   mapUpdate=cityPicker(panel,start,starts);
   const section=panel.querySelector('section');
-  flyButton=document.createElement('button');flyButton.textContent='Freecam · F';
   runButton=document.createElement('button');runButton.textContent='Sprint';
   const lookButton=document.createElement('button'),wear=()=>lookButton.textContent='Outfit · '+LOOKS[Game.save.look].n;wear();
   lookButton.onclick=()=>{Hero.dress();wear()};
-  section.append(flyButton,runButton,lookButton);Sky.button(section);
-  flyButton.onclick=toggleFlight;
+  section.append(runButton,lookButton);Sky.button(section);
   runButton.onclick=()=>{sprint=!sprint;controls()};
   controls();
   addEventListener('keydown',e=>{
@@ -550,9 +547,9 @@ const Rebuild=(()=>{
    if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.()}
    keys.add(e.code);if(e.repeat)return;
    mouse.key(e);
-   if(e.code==='KeyF'){if(!flight&&Hero.riding())Operator.press();else toggleFlight()}
+   // Flying is dev mode's. Out of it F only lands, after an address like ?cam= or ?aerial.
+   if(e.code==='KeyF'){if(!flight&&Hero.riding())Operator.press();else if((Dev.on||flight||overview)&&!Film.on)toggleFlight()}
    if(e.code==='KeyG'||e.code==='KeyR')keys.clear();
-   if(e.code==='KeyM'&&!flight&&!below())overview=!overview;
    if(!flight&&!overview&&!loading&&Hero.riding()&&(Buses.key(e.code)||Operator.key(e.code))){}
    else if(!flight&&!driving()){
     const on=k=>Number(keys.has(k));
@@ -560,8 +557,7 @@ const Rebuild=(()=>{
     if(e.code==='KeyX')Hero.dodge(on('KeyW')-on('KeyS'),on('KeyD')-on('KeyA'));
     if(e.code==='KeyV'){Hero.view();controls()}
    }
-   if(!flight&&!overview&&!loading&&!Home.in&&typeof Driver!=='undefined')Driver.key(e.code);
-   if(/^Digit[0-9]$/.test(e.code))start((+e.code.slice(-1)||10)-1)
+   if(!flight&&!overview&&!loading&&!Home.in&&typeof Driver!=='undefined')Driver.key(e.code)
   });
   addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyF')Operator.lift()});addEventListener('blur',()=>keys.clear());
   Hud.load(.88,'Almost there');const params=new URLSearchParams(location.search);
