@@ -15,7 +15,7 @@
 const Quests=(()=>{
  const P=Game.P,SEE=150,GONE=190,NEAR=2.7,KIND={food:['Food','#ff9b3d'],fun:['Food and a game','#ffd23f'],friend:['Friend','#ff7ac0'],shop:['Shop','#5cd6ff'],job:['Job','#5cffb0'],race:['Race','#b98cff'],boss:['Boss','#ff5a3a'],game:['Neighborhood game','#c6f24e']};
  // Places the first game set by hand instead of by coordinates.
- const AT={dilworth:[39.9524,-75.1652],chinatown:[39.9538,-75.1566],eastern:[39.9683,-75.1727],fishing:[39.9660,-75.1287],charlie:[40.0541,-75.3247]};
+ const AT={dilworth:[39.9524,-75.1652],chinatown:[39.95372,-75.15626],eastern:[39.96736,-75.17280],fishing:[39.9660,-75.1287],charlie:[40.0541,-75.3247]};
  const list=[],by={};let near=null,errand=null,line=null,beam=null,text='',told='',ask,wait=0,turn=0,todo=null;
  const S=()=>Game.save,dist=q=>Math.hypot(q.x-P.x,q.z-P.z);
  /* ---- the places ---- */
@@ -51,7 +51,7 @@ const Quests=(()=>{
   // A place that knows its own spot (motor-city.js, home-city.js).
   if(q.find){const s=q.find(q);if(!s)return false;q.spot=s;return true}
   // Somewhere in the woods, not on the nearest sidewalk.
-  if(q.wild){const y=Rebuild.tiles.has(tkey(Math.floor(q.x/128),Math.floor(q.z/128)))?Rebuild.surface(q.x,q.z):NaN,o=Number.isFinite(y)&&Rebuild.land(q.x,y+1,q.z);if(!o){q.late=(q.late||0)+1;return false}q.spot={x:o.x,y:o.y,z:o.z,a:q.wild===1?0:q.wild};return true}
+  if(q.wild){if(!Rebuild.tiles.has(tkey(Math.floor(q.x/128),Math.floor(q.z/128))))return false;const y=Rebuild.surface(q.x,q.z),o=Number.isFinite(y)&&Rebuild.land(q.x,y+1,q.z);if(!o){q.late=(q.late||0)+1;return false}q.spot={x:o.x,y:o.y,z:o.z,a:q.wild===1?0:q.wild};return true}
   if(!Rebuild.tiles.has(tkey(Math.floor(q.x/128),Math.floor(q.z/128))))return false;
   // Streets by how close they pass. The first look at one is dear, so it goes in slices, and no further than needed.
   const rows=q.rows??=Walkways.near(q.x,q.z,SEE).map(r=>{let l=1e9;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],dx=b[0]-a[0],dz=b[1]-a[1],u=clamp(((q.x-a[0])*dx+(q.z-a[1])*dz)/(dx*dx+dz*dz||1));l=Math.min(l,Math.hypot(a[0]+dx*u-q.x,a[1]+dz*u-q.z))}return [l+(r.foot?20:0),r]}).filter(o=>o[0]<SEE).sort((a,b)=>a[0]-b[0]);
@@ -161,6 +161,6 @@ const Quests=(()=>{
  function pin(g,u,v,r,c,off,mark){if(mark){g.save();g.globalAlpha=off?.45:1;g.fillStyle=c;g.strokeStyle='#0a2635';g.lineWidth=r*.3;g.beginPath();g.arc(u,v,r,0,7);g.stroke();g.fill();g.fillStyle='#14161a';g.font='800 '+r*1.5+'px "Barlow UI",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(mark,u,v+r*.08);g.restore();return}g.save();g.globalAlpha=off?.45:1;g.translate(u,v);g.rotate(Math.PI/4);g.fillStyle=c;g.strokeStyle='#0a2635';g.lineWidth=r*.4;g.beginPath();g.rect(-r*.72,-r*.72,r*1.44,r*1.44);g.stroke();g.fill();g.restore()}
  /* For the city map: its spots, in the form it uses for stations. */
  const pins=()=>{const l=open().map(q=>({quest:q.id,name:q.n,lines:[KIND[q.kind][0]],x:(S().track===q.id?aim(q):at(q)).x,z:(S().track===q.id?aim(q):at(q)).z,color:color(q),mark:KIND[q.kind][2],done:done(q),me:!errand&&S().track===q.id}));if(errand)l.push({quest:'errand',name:errand.n,lines:['Your job'],x:errand.x,z:errand.z,color:color(errand),me:true});return l};
- async function go(id){const q=by[id];if(!q)return false;const o=q.spot;return Rebuild.go(o?{n:q.n,x:o.x+Math.sin(o.a)*1.8,z:o.z+Math.cos(o.a)*1.8,a:o.a}:{n:q.n,x:q.x,z:q.z,street:1})}
+ async function go(id){const q=by[id];if(!q)return false;const o=q.spot;return Rebuild.go(o?{n:q.n,x:o.x+Math.sin(o.a)*1.8,z:o.z+Math.cos(o.a)*1.8,a:o.a}:{n:q.n,x:q.x,z:q.z,street:!q.exact})}
  return {init,add,settle,list,by,KIND,WEAR,open,update,track,ate,mini,pins,pin,go,done,use,words,wear,get near(){return near},get errand(){return errand},set errand(v){errand=v}}
 })();

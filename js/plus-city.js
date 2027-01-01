@@ -249,7 +249,7 @@ const PlusCity=(()=>{
   const s=X();hello(dt);if(!lines.size){Hud.board('plus-board',null);return}
   if((tick-=dt)<=0){tick=.05;stream(Rebuild.flight||P)}
   if((box-=dt)<=0){box=.4;board()}
-  if(!(dt>0)||Hud.paused)return;s.box+=pay()/60*dt;wait+=dt;if(wait>150){wait=0;const n=Math.floor(s.box);if(n>0){s.box-=n;Ride.earn(n,'',true);UI.toast('SEPTA+ fares: '+$n(n),total.toLocaleString('en-US')+' riders a day',3)}}
+  if(!(dt>0)||Hud.paused)return;s.box+=pay()/60*dt;wait+=dt;if(wait>150){wait=0;const n=Math.floor(s.box);if(n>0){s.box-=n;Ride.earn(n,'',true,1);UI.toast('SEPTA+ fares: '+$n(n),total.toLocaleString('en-US')+' riders a day',3)}}
  }
  let wait=0;
  /* What comes next, at a stop in the street. */
@@ -325,7 +325,7 @@ const PlusCity=(()=>{
   failed.delete(e.id);l.r=e;lay(l);count();const A=stopsOf(e);ed=old=plan=null;sel=-1;pick=e.id;Ride.store();Snd.play('stamp');Snd.play('crowd');
   UI.toast(`${e.id} is open`,`${A[0][3]} to ${e.far?'Pittsburgh':A.at(-1)[3]}. ${e.t==='bus'?'Buses are':'Trains are'} running.`,4);panel();ask()
  }
- function takeDown(id){const s=X(),i=s.r.findIndex(r=>r.id===id);if(i<0)return;const b=Math.round((s.r[i].paid||0)*.6);lift(id);s.r.splice(i,1);count();pick=null;if(b)Ride.earn(b,'',true);UI.toast(id+' taken down',b?$n(b)+' back for parts.':'Every bolt.',2.6);Ride.store();panel();ask()}
+ function takeDown(id){const s=X(),i=s.r.findIndex(r=>r.id===id);if(i<0)return;const b=Math.round((s.r[i].paid||0)*.6);lift(id);s.r.splice(i,1);count();pick=null;if(b)Ride.earn(b,'',true,1);UI.toast(id+' taken down',b?$n(b)+' back for parts.':'Every bolt.',2.6);Ride.store();panel();ask()}
  const bul=r=>`<span class="bul" style="--c:${r.c};--ci:${lum(r.c)>.5?'#14161a':'#fff'}">${r.id}</span>`;
  function panel(){
   if(!on||!el)return;const s=X(),money=Ride.cash,e=ed;let h='';
@@ -452,7 +452,7 @@ const PlusCity=(()=>{
  let ht=0;
  function hello(dt){
   const s=X();if(!over0()||s.seen||Dev.on)return;if(!K.onStreet?.()||K.open()||K.fight||Combat.on||Depths.on||Miss.busy?.()){ht=0;return}if((ht+=dt)<4)return;
-  s.seen=1;Ride.earn(GRANT,'',true);Ride.store();
+  s.seen=1;Ride.earn(GRANT,'',true,1);Ride.store();
   K.card(`<h2>They want you to run it</h2><p class="lead">The board saw what you did to Gridlock. They’re handing you the network, a room full of maps, and $${GRANT.toLocaleString('en-US')} to start.</p><p><b>SEPTA+</b> is open. Build bus lines and trolleys, then subways, then skytrains over the rooftops, then trains that don’t need a track at all. Those can leave town.</p><p class="dim">It’s the SEPTA+ button on the city map. Press G any time.</p>`,[['Open the control room',()=>setTimeout(open,80)],['Later']])
  }
  /* ---- dev mode: a line of each kind, for free, and never saved ---- */

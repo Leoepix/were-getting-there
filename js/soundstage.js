@@ -6,9 +6,11 @@ const Soundstage = (() => {
   SAVE0_EXTRA.beats = [];
   Game.save.beats = [];
   const takes = () => Game.save.beats || (Game.save.beats = []);
+  let typed = ''; // a name not saved yet
   let site, draft, bus, pattern = '', next = 0, beat = 0, run = 0;
   const screen = () => $('beat-room');
-  // On the 1:1 map the studio is an app on the phone.
+  // On the 1:1 map the desk is the phone's Studio app, and the real one in the studio (studio-city.js). In there a beat plays on with the desk closed.
+  const roomy = () => typeof StudioCity !== 'undefined' && StudioCity.inside();
   const atDesk = () => typeof PhoneCity !== 'undefined' ? PhoneCity.on : site && outside() && !Game.veh && !RoomPlay.driver && !Home.in && !Combat.on &&
     Math.abs(Game.P.y - site.y) < 2 && Math.hypot(Game.P.x - site.x, Game.P.z - site.z) < 2.3;
   function hit(row, at, target, strength = 1) {
@@ -54,15 +56,25 @@ const Soundstage = (() => {
     screen()?.querySelectorAll('.cursor').forEach(b => b.classList.remove('cursor'));
     CarRadio.tick(0);
   }
+  const leave = () => { if (!roomy()) stop(); };
+  const resume = () => draft ? desk(null, true) : desk();
+  /* the beat on the desk, or the newest saved one, without opening the desk */
+  function again() {
+    const last = draft?.steps.some(Boolean) ? draft : takes().at(-1);
+    if (!last) return false;
+    Snd.init(); if (!Snd.ctx || !Snd.musicVol) return false;
+    if (last !== draft) { draft = { ...last, steps: [...last.steps] }; typed = ''; }
+    Snd.beatSession = true; CarRadio.tick(0); return true;
+  }
   const seq = Snd.seq;
   Snd.seq = function () {
-    if (this.beatSession && (!screen() || !atDesk())) stop();
+    if (this.beatSession && (!screen() || !atDesk()) && !roomy()) stop();
     const final = Final.on || Combat.on && /^grid/.test(Combat.boss?.k || '');
     const kind = this.beatSession ? 'desk' : !this.score && (this.combat === 'boss' || Final.on) ? final ? 'final' : 'boss' : '';
     if (!this.ctx || !kind) { if (bus) cut(); return seq.call(this); }
     const c = this.ctx, now = c.currentTime;
     this.next = now + .04;
-    if (document.hidden || !this.musicVol || this.quiet || (kind !== 'desk' && (UI.open || UI.fading))) {
+    if (document.hidden || !this.musicVol || this.quiet || (kind === 'desk' && !screen() && Hud.paused) || (kind !== 'desk' && (UI.open || UI.fading))) {
       if (bus) cut(); return;
     }
     if (pattern !== kind) {
@@ -77,7 +89,9 @@ const Soundstage = (() => {
       else {
         draft.steps.forEach((mask, i) => { if (mask & (1 << col)) hit(i, at, bus); });
         setTimeout(() => {
-          if (run !== token || !screen()) return;
+          if (run !== token) return;
+          if (roomy()) StudioCity.step(draft.steps.map(mask => mask & (1 << col)));
+          if (!screen()) return;
           screen().querySelectorAll('[data-col]').forEach(b => b.classList.toggle('cursor', +b.dataset.col === col));
         }, (at - now) * 1000);
       }
@@ -85,10 +99,11 @@ const Soundstage = (() => {
     }
   };
 
-  function desk(take) {
+  /* keep: the beat that was on the desk, saved or not, and still playing if it was */
+  function desk(take, keep) {
     if (!atDesk()) return;
-    stop();
-    draft = take ? { ...take, steps: [...take.steps] } : { name: '', bpm: 104, steps: lanes.map(() => 0) };
+    if (!keep) { stop(); typed = ''; }
+    if (!keep) draft = take ? { ...take, steps: [...take.steps] } : { name: '', bpm: 104, steps: lanes.map(() => 0) };
     UI.card(`<article id="beat-room" class="street-app">
       <header><h2>Heavy Rotation</h2><button id="beat-exit">Close</button></header>
       <div class="sa-row"><input id="beat-name" maxlength="30" aria-label="Beat name" placeholder="Name your beat">
@@ -98,18 +113,22 @@ const Soundstage = (() => {
         <label>Tempo <input type="range" min="60" max="180" step="1" id="beat-tempo"><output id="beat-bpm"></output></label>
         <button id="beat-clear">Clear steps</button></div>
       <div class="beat-scroll"><div id="beat-grid"></div></div>
+      ${typeof StudioCity !== 'undefined' && !roomy() ? '<div class="sa-row"><span>Heavy Rotation, off Girard, plays your beats on big speakers.</span><button id="beat-route">Show me the way</button></div>' : ''}
       <p id="beat-note" role="status">Tap a square to add a hit. Each row plays the same 16-step loop.</p>
     </article>`, true);
     const select = $('beat-list');
     for (const [i, t] of takes().entries()) select.add(new Option(t.name, i));
     select.onchange = () => { if (select.value !== '') desk(takes()[+select.value]); };
-    $('beat-name').value = draft.name;
+    $('beat-name').value = typed || draft.name;
+    $('beat-name').oninput = () => { typed = $('beat-name').value; };
+    if ($('beat-route')) $('beat-route').onclick = () => StudioCity.track();
+    if (Snd.beatSession) $('beat-play').textContent = 'Stop';
     $('beat-tempo').value = draft.bpm;
     const tempo = () => { draft.bpm = +$('beat-tempo').value; $('beat-bpm').value = draft.bpm + ' BPM'; };
     $('beat-tempo').oninput = tempo; tempo();
-    $('beat-exit').onclick = () => { stop(); UI.card(null); };
+    $('beat-exit').onclick = () => { leave(); UI.card(null); };
     const remove = $('beat-remove');
-    remove.disabled = !take;
+    remove.disabled = !takes().some(t => t.name === draft.name);
     remove.onclick = () => {
       const name = draft.name;
       remove.textContent = 'Confirm delete';
@@ -217,5 +236,5 @@ const Soundstage = (() => {
     if (site && !a.some(q => q.n === site.name)) a.push({ c: 'Games and food', n: site.name, s: site.d, x: site.x, z: site.z, a: site.ry, f: 'heavy rotation studio music beats recording' });
     return a;
   };
-  return { desk, atDesk, stop, get site() { return site; } };
+  return { desk, atDesk, stop, leave, resume, again, get site() { return site; } };
 })();

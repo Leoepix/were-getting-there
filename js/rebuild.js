@@ -152,7 +152,7 @@ const Rebuild=(()=>{
   }
   for(const [k,t] of tiles)if(far(t.i,t.j)>5.3){remove(t);tiles.delete(k)}
   Outer.stream(focus,all);Survey.update(focus);CarModels.update(focus);if(typeof Models!=='undefined')Models.update(tiles,focus,all);Rails.stream(focus,all);Stations.stream(focus,all);if(all)Metro.stream(focus,true);
-  if(typeof Parks!=='undefined')Parks.update(focus,all);if(typeof CityParks!=='undefined')CityParks.update(focus,all);if(typeof ParkingDecks!=='undefined')ParkingDecks[all?'settle':'update'](tiles,focus);if(typeof Stores!=='undefined')Stores.update(tiles,focus,all);if(typeof Industry!=='undefined'){if(all)Industry.settle(focus);else Industry.update(focus)}if(typeof SuburbTrees!=='undefined')SuburbTrees.update(tiles,focus,all)
+  if(typeof Parks!=='undefined')Parks.update(focus,all);if(typeof CityParks!=='undefined')CityParks.update(focus,all);if(typeof ParkingDecks!=='undefined')ParkingDecks[all?'settle':'update'](tiles,focus);if(typeof Stores!=='undefined')Stores.update(tiles,focus,all);if(typeof WillowGrove!=='undefined')WillowGrove.update(tiles,focus,all);if(typeof Industry!=='undefined'){if(all)Industry.settle(focus);else Industry.update(focus)}if(typeof SuburbTrees!=='undefined')SuburbTrees.update(tiles,focus,all)
  }
  const starts=[
   ['21st & Winter',-883.1,-733.8,0,-.166],
@@ -223,6 +223,7 @@ const Rebuild=(()=>{
   ['Swarthmore',-16213,5310,0,.62,,.1],
   ['Jenkintown',3237.5,-15768,0,-.41,,.06],
   ['Haddonfield',11384,5953.5,0,.63,,.12],
+  ['Willow Grove Park',3352,-20784,0,-2.27,,.06],
   // Work: js/industry.js, js/works.js, js/parking-decks.js
   ['Port · Packer Terminal',2470,5530,0,2.82,,.12],
   ['Port · Tioga',6905,-3010,0,-2.5,,.12],
@@ -318,7 +319,7 @@ const Rebuild=(()=>{
  }
  // Whatever is built to stand on right at height h: a bridge, a platform, a pier, a parking deck.
  function deckAt(x,z,h,exact){
-  const d=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof Parks!=='undefined'?Parks.floor(x,z,h,exact):null)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null)??(typeof Stores!=='undefined'?Stores.floor(x,z,h):null);
+  const d=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof Parks!=='undefined'?Parks.floor(x,z,h,exact):null)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null)??(typeof Stores!=='undefined'?Stores.floor(x,z,h):null)??(typeof WillowGrove!=='undefined'?WillowGrove.floor(x,z,h):null);
   // A footbridge that lies just over a street or a bank: its boards, not what is under them.
   const c=d!=null&&typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null;return c!=null&&c>d&&c-h<=.44?c:d
  }
@@ -466,7 +467,9 @@ const Rebuild=(()=>{
  }
  const again=()=>{requestAnimationFrame(t=>frame(GunPerks.clock(t)))};
  function frame(now){
+  if(LaunchIntro.on){last=now;return again()}
   if(MiniHost.frame()){last=now;return again()}
+  if(MainMenu.on){last=now;MainMenu.frame(now);return again()}
   if(Hud.paused){last=now;renderFrame();return again()}
   const real=clamp((now-last)/1000,0,.05),rate=Dev.on?Dev.rate:1,dt=real*rate;last=now;
   const on=k=>Number(keys.has(k)),f=on('KeyW')-on('KeyS'),r=on('KeyD')-on('KeyA');
@@ -496,16 +499,17 @@ const Rebuild=(()=>{
    Geography.near(view.x,view.z,false);Geography.scout(view);stream(false,view)
   }
   if(typeof Driver!=='undefined')Driver.prompt(dt,!flight&&!overview&&!loading&&!Home.in);
+  if(!loading&&!overview)ShortWait.tick(dt,!!flight);
   Metro.update(swift,view);Trains.update(swift,view);Buses.update(swift,view);if(typeof Traffic!=='undefined'&&!loading)Traffic.update(dt,view);
   if(foot)Hero.end();
   Guns.update(dt,foot&&!overview);
-  if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview&&!Home.in;Crowd.update(dt,view);if(!still){Police.update(dt,live);Heavy.update(dt,live);Trouble.update(dt,live);if(typeof Events!=='undefined')Events.update(dt,live)}}
-  Ride.update(dt);Quests.update(dt,foot&&!overview&&!loading&&!Home.in);if(!loading&&typeof FriendQuests!=='undefined'){Bosses.update(dt);Depths.update(dt);FriendKit.update(dt);FriendQuests.update(dt);CityJobs.update(dt)}if(typeof PhoneCity!=='undefined'){PhoneCity.update(dt);BankCity.update(dt);MotorCity.update(dt);HomeCity.update(dt);HeistCity.update(dt);StreetWork.update(dt);PlusCity.update(dt);StarMissions.update(dt);SideStories.update(dt)}
+  if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview&&!Home.in;if(typeof Riders!=='undefined')Riders.update(dt,view);Crowd.update(dt,view);if(!still){Police.update(dt,live);Heavy.update(dt,live);Trouble.update(dt,live);if(typeof Events!=='undefined')Events.update(dt,live);if(live){Goons.update();Melee.update(dt);Grit.update(dt);Sneak.update(dt);Hustle.update(dt)}}Moves.update()}
+  Ride.update(dt);Quests.update(dt,foot&&!overview&&!loading&&!Home.in);if(!loading&&typeof FriendQuests!=='undefined'){Bosses.update(dt);Depths.update(dt);FriendKit.update(dt);FriendQuests.update(dt);CityJobs.update(dt)}if(typeof PhoneCity!=='undefined'){PhoneCity.update(dt);BankCity.update(dt);MotorCity.update(dt);HomeCity.update(dt);HeistCity.update(dt);StreetWork.update(dt);PlusCity.update(dt);StarMissions.update(dt);SideStories.update(dt);Finds.update(dt);SightsCity.update(dt)}
   if(typeof Stores!=='undefined')Stores.tick(dt,foot&&!overview&&!loading&&!Home.in);
   if(flight||overview||!foot)Hero.away(dt);else Hero.camera(dt);
   if(driving()&&!flight&&!overview)Driver.camera(cam,dt);
   if(Operator.on&&!flight&&!overview)Operator.camera(cam,dt);
-  Guns.show(dt);
+  Guns.show(dt);Melee.show();
   if(flight){cam.position.set(view.x,view.y,view.z);cam.rotation.set(view.pitch,view.yaw,0,'YXZ');if(Film.on)Film.lens()}
   if(overview){cam.position.set(P.x,P.y+150,P.z+70);cam.lookAt(P.x,P.y,P.z-26)}
   updateWorld(dt);W.scene.fog.density=Film.on?Film.haze:overview?.002:.0031;updateShadow(cam.position);renderFrame();
@@ -514,7 +518,7 @@ const Rebuild=(()=>{
   again()
  }
  async function boot(){
-  Hud.load(.08,'Loading the city');
+  MainMenu.prepare();Hud.load(.08,'Loading the city');
   if(typeof Industry!=='undefined')await Industry.init();if(typeof ParkingDecks!=='undefined')await ParkingDecks.init();if(typeof Parks!=='undefined')await Parks.init();Hud.load(.25);await Promise.all([CarModels.load(),CityTrees.load(),Survey.load(),Metro.load(),Rails.load()]);Hud.load(.5,'Laying track');await Trains.load();Survey.enable();
   for(const [label,o,yaw] of [['El · 15th St',20,1.41],['El · 46th St',-20,1.41],['El · 5th St',20,1.41],['El · 63rd St',-20,-1.96]]){
    const at=Metro.spot(Metro.stations.findIndex(s=>s.name.startsWith(label.slice(5))),null,o);starts.push([label,at[0],at[2],0,yaw,at[1]])
@@ -525,7 +529,7 @@ const Rebuild=(()=>{
   }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
   Hud.load(.62,'Building streets');W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Guns.init();Skills.init();await Hero.init();Ride.init();
+  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=Sky.DAY;await Guns.init();Skills.init();if(typeof Riders!=='undefined')Riders.init();await Hero.init();Ride.init();
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();if(typeof Parks!=='undefined')await Parks.load();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
   panel.innerHTML='<section></section><div></div>';
@@ -536,7 +540,7 @@ const Rebuild=(()=>{
   runButton=document.createElement('button');runButton.textContent='Sprint';
   const lookButton=document.createElement('button'),wear=()=>lookButton.textContent='Outfit · '+LOOKS[Game.save.look].n;wear();
   lookButton.onclick=()=>{Hero.dress();wear()};
-  section.append(flyButton,runButton,lookButton);
+  section.append(flyButton,runButton,lookButton);Sky.button(section);
   flyButton.onclick=toggleFlight;
   runButton.onclick=()=>{sprint=!sprint;controls()};
   controls();
@@ -563,7 +567,7 @@ const Rebuild=(()=>{
   Hud.load(.88,'Almost there');const params=new URLSearchParams(location.search);
   overview=params.has('aerial');
   // Where the saved game left off, unless the address names a place.
-  if(['start','station','cam','view','aerial'].some(k=>params.has(k))||!await Ride.resume())await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington','rittenhousesq','valleygreen','forbidden','devilspool','69th','lansdowne','ardmore','brynmawr','villanova','wayne','kop','conshohocken','norristown','media','swarthmore','jenkintown','haddonfield','packer','tioga','southport','racestreet','pennslanding','chemical','parkingdeck','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
+  if(['start','station','cam','view','aerial'].some(k=>params.has(k))||!await Ride.resume())await start(Math.max(0,['winter','vine','love','south','north','northeast','east','west','yard','bridge','bike','i95','i76','el','italian','offices','third','walnut','clarion','hazel','cityhall','liberty','artmuseum','comcast','comcasttech','mellon','twoliberty','psfs','independence','christchurch','cira','colonial','brownstone','northphilly','fishtown','infill','porches','northeasthomes','fairmount','shops','stripmall','mill','apartments','towers','italianmarket','southst','fiftysecond','passyunk','chestnuthill','kensington','rittenhousesq','valleygreen','forbidden','devilspool','69th','lansdowne','ardmore','brynmawr','villanova','wayne','kop','conshohocken','norristown','media','swarthmore','jenkintown','haddonfield','willowgrove','packer','tioga','southport','racestreet','pennslanding','chemical','parkingdeck','el15','el46','el5','el63','bsl','patco','suburban','trolley','chestnut'].indexOf(params.get('start'))));
   // Stand on a station platform by name: ?station=Susquehanna-Dauphin&line=S (S subway, R Regional Rail, T trolley).
   const stop=params.get('station'),line=params.get('line')||'S';
   if(stop&&Stations.list.some(s=>s.n.startsWith(stop)&&s.P.length&&s.m===line)){
@@ -590,8 +594,8 @@ const Rebuild=(()=>{
    await Geography.near(x,z);
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
-  Report.init();SkillMap.init(section);Quests.init();if(typeof StoreKinds!=='undefined')StoreKinds.init();Stamps.init(section);Bag.init(section);GunPerks.init();GunParts.init(section);if(typeof FriendQuests!=='undefined'){FriendQuests.init();Bosses.init();Depths.init();CityJobs.init();HoodGames.init(section);CityChallenges.init();BankCity.init();MotorCity.init();HomeCity.init();HeistCity.init();StreetWork.init();PlusCity.init();StarMissions.init();SideStories.init();PhoneCity.init()}mouse.init(canvas);Guns.start(canvas,mouse,controls);
-  Hud.load(1);Dev.near(P.x,P.z);$('menu').classList.add('off');setTimeout(()=>$('menu').style.display='none',800);$('fade').style.display='';frame(performance.now());Film.fresh()
+  Report.init();SkillMap.init(section);Quests.init();if(typeof StoreKinds!=='undefined')StoreKinds.init();Stamps.init(section);Bag.init(section);GunPerks.init();GunParts.init(section);if(typeof FriendQuests!=='undefined'){FriendQuests.init();Bosses.init();Depths.init();CityJobs.init();HoodGames.init(section);CityChallenges.init();BankCity.init();MotorCity.init();HomeCity.init();HeistCity.init();StreetWork.init();PlusCity.init();StarMissions.init();SideStories.init();PhoneCity.init();Finds.init();Goons.init();Moves.init();Melee.init();Sneak.init();Hustle.init()}mouse.init(canvas);Guns.start(canvas,mouse,controls);
+  Hud.load(1);Dev.near(P.x,P.z);$('menu').classList.add('off');setTimeout(()=>$('menu').style.display='none',800);$('fade').style.display='';frame(performance.now());MainMenu.boot(()=>Film.fresh())
  }
  /** Hold the free camera at one point, looking at another. */
  async function eye([x,y,z],[a,b,c]){

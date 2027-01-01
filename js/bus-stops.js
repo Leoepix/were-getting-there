@@ -239,7 +239,7 @@ const BusStops=(()=>{
   /** Whether a hand-placed stop at x, z is already one of ours. */
   covers:(x,z,r=18)=>on&&ready&&within(x,z,r+28).some(s=>s.settled&&Math.hypot(s.x-x,s.z-z)<r),
   clears:(x,z)=>on&&ready&&within(x,z,40).some(s=>s.settled&&claim(s).some(q=>{const a=x-q.x,b=z-q.z,c=Math.cos(q.ry),n=Math.sin(q.ry);return Math.abs(a*c-b*n)<q.hw+.2&&Math.abs(a*n+b*c)<q.hl+.2})),
-  claim:reserve,list,update,tile,stats,refresh(){last=null},get ready(){return ready},get routes(){return routes},get sheet(){return sheet?.image}
+  claim:reserve,columns,list,update,tile,stats,refresh(){last=null},get ready(){return ready},get routes(){return routes},get sheet(){return sheet?.image}
  }
 })();
 {const world=updateWorld;updateWorld=function(dt){world(dt);BusStops.update()}}

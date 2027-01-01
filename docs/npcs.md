@@ -6,6 +6,7 @@ The original game's people on the street and its police, on the 1:1 map. Everyth
 | --- | --- | --- |
 | `js/walkways.js` | Where people walk and patrol cars drive: sidewalks, corners, crossings, the way by street | new; the old map had its own sidewalks |
 | `js/crowd.js` | People: looks, how many, walking, talking, sitting, fear, being hit | `life.js`, `on-foot.js`, `hours.js`, `panic.js` |
+| `js/riders.js` | People in the stations and on the trains: waiting, wandering, getting on and off | new |
 | `js/police.js` | Wanted level, officers on foot, patrol cars, warnings, taser, arrest | `cars.js` (`Heat`), `law.js`, `dispatch.js`, `posse.js`, `pursuit.js` |
 
 `on-foot.js`, `hours.js`, `panic.js`, `posse.js` and `pursuit.js` are on `main`, not on this branch.
@@ -24,6 +25,18 @@ The original game's people on the street and its police, on the 1:1 map. Everyth
 - Out of sight they search 35 m plus 12 for every dot round the last place they saw you. After 10 seconds plus 5 for every dot they give up, twice as fast outside that area. Stand still beside an officer for 3 seconds and you are arrested.
 - The helicopter (one at four dots, two at five) circles 105 m up, 130 m out, and higher over towers. It sees you only in its searchlight with nothing overhead, stays 75 seconds and is gone for 45.
 - Some people on the street are officers on their round. They turn into real officers when they see a crime.
+
+## Stations and trains
+
+`js/riders.js`, the same looks in a list of their own (`Riders.a`), because people on the street belong to a sidewalk and these don't.
+
+- On the El, the Broad Street and Ridge lines, PATCO, Regional Rail, the trolley tunnel and the suburban trolley stops with a platform. Buses and street stops have riders of their own, in `js/buses.js`.
+- How many wait: the station's weekday boardings (`ON`) x the share of this hour x 6 to 12 minutes, 44 at most. About a third as many wander about, in the hall upstairs too. The minutes (`WAIT`) are a choice, a little fuller than the real timetable would make it. `Crowd.amount` scales all of it.
+- A station becomes a half-metre grid (`lay`), found by asking the floors that hold the player up, 1.5 ms a frame from 260 m away. Every exit keeps the way to it, so a walk down the stairs costs nothing. Shorter walks are searched, three a frame at most.
+- They wait where the doors will open. Those getting off come first, then those waiting go in, sit or stand, and get off at a later stop. Whoever isn't inside when the doors close stays.
+- Up to 110 people in stations and 60 on trains. Underground ones only exist while you are down there.
+- They reach the street as ordinary walkers (`Crowd.join`). Shots make them run for an exit away from you, and they can be hurt and call 911 like anybody else.
+- Trains are read from `Metro.trains` and `Trains.now`, so a changed timetable needs nothing here.
 
 ## For other systems
 
@@ -45,10 +58,12 @@ Dev mode has buttons for the crowd, the wanted level and patrol cars in the Worl
 
 ## Not ported yet
 
-- Passengers, on buses, trains and platforms.
+- Nothing more for buses: `js/buses.js` has its own riders and people waiting at stops ([buses.md](buses.md)).
 - People with a name or a job: story, quests, friends, shops.
 
 ## Tests
+
+`node raw/rig/riders.cjs [PORT]` opens three stations at once: people are there, get on and off, and stay on the floor. Half a minute.
 
 `node raw/rig/npcs.cjs [PORT]` with `play.py` running, half a minute. It draws nothing, so look at the game too. `node raw/rig/police.cjs [PORT] [START] [FOLDER]` checks witnesses, search, roadblock and helicopter; `ONLY=heli` picks a part.
 

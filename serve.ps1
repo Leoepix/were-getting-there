@@ -4,7 +4,7 @@ $root=$PSScriptRoot
 $l=New-Object System.Net.HttpListener
 $l.Prefixes.Add("http://localhost:$Port/"); $l.Start()
 Write-Host "Serving $root on http://localhost:$Port/"
-$mime=@{'.html'='text/html; charset=utf-8';'.js'='text/javascript; charset=utf-8';'.json'='application/json';'.css'='text/css';'.png'='image/png';'.jpg'='image/jpeg'}
+$mime=@{'.html'='text/html; charset=utf-8';'.js'='text/javascript; charset=utf-8';'.json'='application/json';'.css'='text/css';'.png'='image/png';'.jpg'='image/jpeg';'.mp4'='video/mp4';'.mp3'='audio/mpeg'}
 while($l.IsListening){
   $c=$l.GetContext(); $rq=$c.Request; $rs=$c.Response
   try{

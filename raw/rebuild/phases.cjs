@@ -1,7 +1,7 @@
 /* Pick departure times and waits at the ends of each line so that no two
    trains want the same piece of track at once. Writes map/phases.json:
    {service:[phase, wait at the far end, wait at the start, wait at 30th Street
-   on the way back]} in seconds.
+   on the way back, extra at every stop]} in seconds.
      node raw/rebuild/phases.cjs
    With SUBURB=1 the lines past the city line are joined on first, the lines
    they do not touch keep the times they have, and the answer goes to
@@ -37,14 +37,16 @@ function forbid(A,B,h,same){const bad=new Uint16Array(h);
  for(const [p,q] of pairs(A,B)){if(same&&p.r===q.r&&Math.abs(p.s-q.s)<80)continue;const lo=Math.ceil(p.a-q.b),hi=Math.floor(p.b-q.a);if(hi-lo>=h){bad.fill(999);continue}for(let d=lo;d<=hi;d++)if(!same||d%same)bad[((d%h)+h)%h]++}
  return bad}
 const Q=[],pads={};
+// Lines that don't come out even: a little more at every stop, or the next train pulls in while one still waits at the end of the line. Found with raw/rig/train-gap.cjs.
+const MORE={T2:1.5,D1:2,D2:2,CYN:10,'MED-WTR':-.2};
 for(const sv of D.services){
- let best=null;const two=sv.runs.length>1,old=fixed(sv);
+ let best=null;const two=sv.runs.length>1,old=fixed(sv),more=MORE[sv.id]||0;
  if(old){const q=R.plan(sv,old.slice(1)),S=samples(q);Q.push({c:0,pad:old.slice(1),q,S,H:hash(S),old:old[0]});continue}
- const base=R.plan(sv).cycle,trains=Math.ceil((base-18)/sv.head),slack=trains*sv.head-base;
+ const base=R.plan(sv,[0,0,0,more]).cycle,trains=Math.ceil((base-18)/sv.head),slack=trains*sv.head-base;
  // A long wait at one end of the Fox Chase line would hold its single track, so part of it is spent at 30th Street.
  // Shared single track in both directions: the wait at the far end decides where trains meet.
  for(const mid of sv.id==='CHW-FOX'?[0,120,180]:[0])for(let extra=0;extra<(SUB?3:2)&&!(best&&best.c===0);extra++)for(const step of two?[15,3]:[1e9])for(let f=0;f<=Math.max(0,slack-mid+extra*sv.head)&&!(best&&best.c===0);f+=step){
-  const pad=[Math.min(f,slack-mid+extra*sv.head),0];pad[1]=slack-mid+extra*sv.head-pad[0];if(mid)pad[2]=mid;if(!two){pad[1]=pad[0]+pad[1];pad[0]=0}
+  const pad=[Math.min(f,slack-mid+extra*sv.head),0];pad[1]=slack-mid+extra*sv.head-pad[0];if(mid||more)pad[2]=mid;if(more)pad[3]=more;if(!two){pad[1]=pad[0]+pad[1];pad[0]=0}
   const q=R.plan(sv,pad),S=samples(q),c=two||sv.id==='B3'||SUB&&sv.ends[0]!=='ring'?forbid(S,hash(S),sv.head,Math.round(q.cycle))[0]:0;
   if(!best||c<best.c)best={c,pad,q,S};if(c===0)break
  }

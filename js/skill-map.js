@@ -41,7 +41,7 @@ const SkillMap=(()=>{
  }
  function open(){
   if(dialog.open||document.querySelector('dialog[open]'))return;
-  const w=typeof Guns!=='undefined'&&Guns.gun,k={handgun:'hg',rifle:'ri',smg:'sm',heavy:'he',shotgun:'sh'}[w&&Guns.kind(w)];if(k)cur=S.indexOf(by[k]);sel='';
+  const w=typeof Guns!=='undefined'&&Game.arms()[Game.wpn],k={handgun:'hg',rifle:'ri',smg:'sm',heavy:'he',shotgun:'sh',knife:'kn',blunt:'bl',thrown:'th',bow:'th'}[w&&Guns.kind(w)];if(k)cur=S.indexOf(by[k]);sel='';
   // Let go of every key and the trigger first.
   dispatchEvent(new Event('blur'));dialog.showModal();draw();names.children[cur].focus({preventScroll:true})
  }
@@ -53,7 +53,7 @@ const SkillMap=(()=>{
  function draw(){
   const p=Levels.progress(),n=Skills.points(),free=Skills.picks();
   head.innerHTML=`<strong>Level ${p.level}</strong><i><u style="width:${100*p.current/p.target}%"></u></i><span>${p.current} / ${p.target} XP</span><b class="${n>0?'some':''}">${n} perk point${n===1?'':'s'}</b>`;
-  q('.pick').innerHTML=free>0?`<span>${free>1?free+' level picks':'Level pick'}</span><button data-pick="health">+5 health</button><button data-pick="stamina" disabled title="Comes with the Movement skill">+5 stamina, later</button><button data-pick="pockets">Bigger pockets, +10% spare ammo</button>`:'';
+  q('.pick').innerHTML=free>0?`<span>${free>1?free+' level picks':'Level pick'}</span><button data-pick="health">+5 health</button><button data-pick="stamina">+5 stamina</button><button data-pick="pockets">Bigger pockets, +10% spare ammo</button>`:'';
   const at=names.contains(document.activeElement);
   names.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-pressed="${i===cur}" class="${s.on?'':'off'}" style="--c:${s.color};--on:${s.ink}">${s.name}<em>${s.on?Skills.level(s.id):''}</em></button>`).join('')+'<span>Driving</span>';if(at)names.children[cur].focus({preventScroll:true});
   plot();panel();tail();label()
@@ -63,12 +63,14 @@ const SkillMap=(()=>{
   const on=k==='t'?Skills.change(n):Skills.has(k,b,n),why=Skills.lock(k,b,n),id=k==='t'?'t-'+n:b+'-'+n;
   return `<div class="stop ${sel===id?'sel':''} ${on?'have':''}"><b>${g}</b><div><h4>${p[0]}</h4><p>${p[1]}</p></div><button data-k="${k}" data-b="${b}" data-n="${n}" aria-label="${on?'Refund':'Buy'} ${p[0]}${why&&!on?', '+why:''}" ${on?Skills.fighting()?'disabled':'':why?'disabled':''}>${on?'Refund':why||'Buy'}</button></div>`
  };
+ /* What the level and the ranks add up to. */
+ const now=k=>{const p=n=>Math.round(n*100)+'%';return k==='mo'?`+${p((1+.05*(Skills.perks(k)[0]||0))*(1+.001*(Skills.level(k)-10))-1)} speed, ${Math.round(Moves.max())} stamina`:k==='to'?p(1-Grit.less())+' less damage':k==='hu'?'+'+p(Hustle.rate()-1)+' cash':k==='sn'?p(1-[1,.8,.7,.6][Skills.perks(k)[0]||0]*(1-.004*(Skills.level(k)-10)))+' harder to hear':'+'+p(Skills.power(k)-1)};
  function panel(){
   const s=S[cur],k=s.id,lv=Skills.level(k),top=line.scrollTop,at=dialog.contains(document.activeElement)&&document.activeElement.dataset,ti=T.findIndex(t=>t[0]===k||t[1]===k),t=T[ti],o=by[t[0]===k?t[1]:t[0]],gone=Skills.retired(k);
   line.style.setProperty('--c',s.color);
   line.innerHTML=`<h3>${s.name}${s.on?` ${lv}`:''}${gone?` <small>${gone} number${gone>1?'s':''} retired, +${gone*5}%</small>`:''}</h3>`
-  +(s.on?(lv<Skills.TOP?`<i class="fill"><u style="width:${Skills.part(k)*100}%"></u></i>`:`<p><button class="retire" data-retire="${k}">${sure===k?'Press again: back to 10, points back, +5% for good':'Retire this number'}</button></p>`):`<p class="soon">Opens with ${s.later}. You can read it, but not train it yet.</p>`)
-  +`<p>${s.learn}.<br>${s.auto}${s.on&&(lv>10||Skills.perks(k)[0]||gone)?`. Now <b>+${Math.round((Skills.power(k)-1)*100)}%</b> with the ranks below`:''}.</p>`
+  +(s.on?(lv<Skills.TOP?`<i class="fill"><u style="width:${Skills.part(k)*100}%"></u></i>`:`<p><button class="retire" data-retire="${k}">${sure===k?'Press again: back to 10, points back, 5% better for good':'Retire this number'}</button></p>`):'')
+  +`<p>${s.learn}.<br>${s.auto}${s.on&&(lv>10||Skills.perks(k)[0]||gone)?`. Now <b>${now(k)}</b> with the ranks below`:''}.</p>`
   +Skills.RANK.map((g,i)=>row(g,k,0,i+1,i?[s.base[0]+', rank '+(i+1),'The same again, stronger.']:s.base)).join('')
   +[s.a,s.b].map((a,b)=>`<h5>${a[0]}</h5>`+Skills.STOP.map((g,i)=>row(g,k,b+1,i+1,a[i+1])).join('')).join('')
   +'<h5>End of the line: finish either direction first</h5>'+row(100,k,3,1,s.end)
@@ -102,7 +104,7 @@ const SkillMap=(()=>{
   DevUI.add('you',function(){
    const all=n=>()=>{for(const s of S)if(s.on)Skills.set(s.id,n)};
    return this.h('Skills',`level ${Skills.me()}, ${Skills.points()} points`)+this.seg([this.b('+1 perk point',()=>Skills.gift(1)),this.b('+20 perk points',()=>Skills.gift(20)),this.b('Skill map (K)',()=>{this.close();open()})])
-    +this.seg([10,30,50,70,100].map(n=>this.b('Gun skills to '+n,all(n))))+this.seg([this.b('+50 XP for this gun',()=>{const k={handgun:'hg',rifle:'ri',smg:'sm',heavy:'he',shotgun:'sh'}[Guns.gun&&Guns.kind(Guns.gun)];if(k)Skills.gain(k,50)})])
+    +this.seg([10,30,50,70,100].map(n=>this.b('All skills to '+n,all(n))))+this.seg([this.b('+50 XP for what’s in hand',()=>{const k={handgun:'hg',rifle:'ri',smg:'sm',heavy:'he',shotgun:'sh',knife:'kn',blunt:'bl',thrown:'th',bow:'th'}[Guns.kind(Game.arms()[Game.wpn])];if(k)Skills.gain(k,50)})])
   })
  });
  return {init,open,draw,get dialog(){return dialog}}

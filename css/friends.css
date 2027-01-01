@@ -11,7 +11,7 @@
 #friend p{margin:8px 0 0}
 #friend .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 #friend canvas{width:100%;height:auto;border-radius:10px;margin-top:14px;display:block}
-body>#mis{position:fixed;left:50%;top:64px;z-index:9;pointer-events:none;background:#15181ce0;border-radius:12px;zoom:var(--hud)}
+body>#mis{position:fixed;left:50%;right:auto;top:64px;transform:translateX(-50%);z-index:9;pointer-events:none;background:#15181ce0;border-radius:12px;zoom:var(--hud)}
 body.paused>#mis{visibility:hidden}
 @media(max-width:700px){#friend.talk{margin-bottom:12px}}
 /* What somebody says stands above the E prompt. */

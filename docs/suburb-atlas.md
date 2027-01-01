@@ -4,7 +4,7 @@
 - `map/suburb/atlas.bin` (0.8 MB) holds water, woods and parks, streets with names, county lines and 126 town names for the whole outer land. `python raw/rebuild/suburb/atlas.py` writes it from the suburb build's `net.pkl` and `cover.pkl` and from Overture. Town names stand at their station or post office where one was keyed by hand, otherwise at Overture's middle of the locality.
 - `js/outer-map.js` (`OuterMap`) reads it 4 seconds after the start, or when the map opens. `draw`, `cells` and `mini` paint the big map and the live minimap in the city's colours, `street(x,z)` looks in the pages in memory, `nearest(x,z)` in the whole file. The city's own `map/atlas.png` is unchanged.
 - Travelling, landing (F), the street name in the panel and `Geography.find` work on both sides of the line.
-- Stops: `?start=` `69th lansdowne ardmore brynmawr villanova wayne kop conshohocken norristown media swarthmore jenkintown haddonfield`. New ones go after the last static row in `starts` and at the same place in the list of names, before `el15`.
+- Stops: `?start=` `69th lansdowne ardmore brynmawr villanova wayne kop conshohocken norristown media swarthmore jenkintown haddonfield willowgrove`. New ones go after the last static row in `starts` and at the same place in the list of names, before `el15`.
 - Chester is not a stop: the outer land ends at about z 10240 west of the river, north of Chester, as the original map did.
 
 ## Landmarks

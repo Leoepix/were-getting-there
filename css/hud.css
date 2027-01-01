@@ -21,11 +21,11 @@ kbd{min-width:1.7em;padding:0 .45em;border-radius:5px;background:#ffffff1f;color
 input[type=range]{accent-color:var(--u-key)}
 
 /* ---- always on screen ---- */
-#mini-city,#hero-health,#where,#goal,#act,#heat,#guns>:is(#loadout,#perks-now),#dials,#keys,#look,#skill-bar,#cab,#thief,.board,.ask,body>#toasts,#report-toast{zoom:var(--hud)}
+#mini-city,#hero-health,#where,#goal,#act,#heat,#guns>:is(#loadout,#perks-now),#dials,#stunts,#keys,#look,#skill-bar,#cab,#thief,.board,.ask,body>#toasts,#report-toast{zoom:var(--hud)}
 :is(#where,#goal,#heat,#loadout,#keys,#look,#dials,#hpn){text-shadow:0 0 3px #000c,0 1px 8px #000}
 body:has(#menu:not(.off)) :is(#mini-city,#hero-health,#where,#ride,#goal,#act,#look,#keys,.board,.ask),
-body.paused :is(#mini-city,#hero-health,#where,#ride,#goal,#act,#heat,#guns,#dials,#keys,#look,#skill-bar,#cab,#thief,.board,.ask,#toasts),
-.devclean :is(#where,#goal,#act,#heat,#guns,#dials,#keys,#look,#skill-bar,#cab,#thief,.board,.ask){visibility:hidden!important}
+body.paused :is(#mini-city,#hero-health,#where,#ride,#goal,#act,#heat,#guns,#dials,#stunts,#keys,#look,#skill-bar,#cab,#thief,.board,.ask,#toasts),
+.devclean :is(#where,#goal,#act,#heat,#guns,#dials,#stunts,#keys,#look,#skill-bar,#cab,#thief,.board,.ask){visibility:hidden!important}
 
 /* bottom left: map, health round it, where you are, cash */
 #mini-city{left:calc(var(--u-edge) + 7px);right:auto;bottom:calc(var(--u-edge) + 7px);width:var(--u-map);height:var(--u-map);border:0;box-shadow:0 2px 14px #0006;z-index:9;opacity:.94}
@@ -34,7 +34,7 @@ body.paused :is(#mini-city,#hero-health,#where,#ride,#goal,#act,#heat,#guns,#dia
 #hero-health #hp::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--u-text) calc(var(--pips)*18deg),#0007 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,#0000 calc(100% - 4px),#000 calc(100% - 3px))}
 #hero-health #hp.low::before{background:conic-gradient(var(--u-bad) calc(var(--pips)*18deg),#0007 0)}
 #hero-health #hp::after{content:none}
-#hero-health #hpn{position:absolute;left:calc(100% + 14px);top:18px;font:600 24px/1 var(--d);font-variant-numeric:tabular-nums;text-align:left;transition:opacity .4s}
+#hero-health #hpn{position:absolute;left:calc(100% + 14px);top:-12px;font:600 24px/1 var(--d);font-variant-numeric:tabular-nums;text-align:left;transition:opacity .4s}
 #hero-health #hpn::after{content:"health";display:block;color:inherit;letter-spacing:0;font:500 14px/1.4 var(--d)}
 #hero-health #hp.full #hpn{opacity:0}#hero-health #hp.low #hpn{color:var(--u-bad)}
 #where{position:fixed;left:calc(var(--u-edge) + var(--u-map) + 28px);bottom:calc(var(--u-edge) + 14px);z-index:9;pointer-events:none;max-width:min(320px,38vw)}
@@ -89,6 +89,8 @@ body.at-cab :is(#keys,#look){bottom:100px}
 #skill-bar{left:50%;bottom:64px;width:210px;background:none;border:0;padding:0;text-shadow:0 0 2px #000a,0 1px 7px #000c;font:500 14.5px/1.3 var(--d);text-align:center}
 #skill-bar i{height:3px;margin:6px 0;background:#ffffff40;box-shadow:0 0 5px #0006}#skill-bar u{background:var(--u-text);filter:none;transition:width .4s var(--u-ease)}
 #skill-bar span{font:400 13.5px/1.3 var(--d);color:inherit;opacity:.9}#skill-bar.up b{color:var(--u-key)}#skill-bar.up u{background:var(--u-key)}
+#stunts{position:fixed;left:50%;bottom:112px;z-index:9;pointer-events:none;display:grid;justify-items:center;font:600 15.5px/1.35 var(--d);color:var(--u-text);text-shadow:0 0 3px #000c,0 1px 8px #000}
+#stunts b{font:600 42px/1 var(--d);color:var(--u-key);font-variant-numeric:tabular-nums}#stunts em{font-style:normal;font-size:19px}#stunts i{height:3px;margin-top:6px;background:var(--u-text);border-radius:2px;justify-self:start}
 body.at-cab #skill-bar{bottom:140px}
 
 /* bottom right: the gun, or the car */
@@ -250,14 +252,6 @@ body.driving #guns #loadout{display:none}
 #prompt{background:#15181ce0;border-radius:22px;font:500 15.5px/1.6 var(--d)}
 #fade{font:600 26px/1.3 var(--d);background:#0d0f12}#fade small{font:400 17px/1.5 var(--d);color:#c6cad0}
 
-/* ---- the title, while the city loads ---- */
-#menu{background:linear-gradient(90deg,#132833 0,#132833e6 30%,#13283366 62%,#132833b3),url(../map/atlas.png) calc(66vw - 768px) calc(50vh - 1508px)/2048px auto no-repeat #132833;align-items:center;transition:opacity .7s}
-.title{margin:auto 0;padding:32px 24px 32px clamp(28px,7vw,120px);max-width:min(600px,100%)}
-.title h1,.title h1 span{display:inline;margin:0!important;color:var(--u-text)!important}.title h1{font:600 clamp(36px,5vw,60px)/1.05 var(--d);text-transform:none;text-shadow:none;letter-spacing:-.015em}
-.title p{font-size:18px;color:#cfd8da;text-shadow:none;margin:12px 0 44px}
-#load{font:400 15px/1.5 var(--d);color:#cfd8da}.track{width:min(300px,70vw);height:3px;background:#ffffff2e;margin-bottom:12px}.track i{background:var(--u-key);transition:width .5s var(--u-ease)}
-.title small{margin-top:60px;font-size:12.5px;line-height:1.5;color:#a9b8bd;text-shadow:none;max-width:460px}
-
 /* ---- small windows ---- */
 @media(max-width:900px),(max-height:560px){
  :root{--u-map:104px;--u-edge:12px}
@@ -270,3 +264,5 @@ body.driving #guns #loadout{display:none}
  #phl-atlas[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:42% minmax(0,1fr);max-height:none}#phl-atlas section{max-height:none;width:auto;padding:12px}#phl-atlas figure{grid-row:2}#phl-atlas #city-map{width:100%;height:100%}#phl-atlas #regions{grid-template-columns:repeat(3,1fr)}
 }
 @media(prefers-reduced-motion:reduce){#pause,#phl-atlas,#skill-map,#wheel,.board,.toast,.sheet{animation:none!important}}
+/* The car theft games (car-theft.js), on this map's screen. */
+body>#wire{position:fixed;z-index:9;color:#fff;zoom:var(--hud)}body.paused>#wire{visibility:hidden}

@@ -47,7 +47,7 @@ const Trouble=(()=>{
  function dodge(p,q){if(p.mode!=='walk'||!p.way)return;const t=Walkways.spot(p.way,p.s,p.f,{});if((Math.sin(t.a)*(q.x-p.x)+Math.cos(t.a)*(q.z-p.z))*p.d>0)p.d*=-1}
  /* ---- what they hold ---- */
  function knifeMesh(){const g=new GB();g.box(0,0,-.05,.026,.034,.11,'#20242a');g.box(0,0,.015,.06,.02,.014,'#8d979f');g.box(0,.003,.11,.006,.03,.18,'#dfe6ea',{glow:.15});g.box(0,-.004,.205,.005,.016,.03,'#dfe6ea');return show(g)}
- function gunMesh(){const g=new GB();GUNM.pistol(g);return show(g)}
+ function gunMesh(){const g=new GB();GUNM.sidearm(g);return show(g)}
  const show=g=>{const m=g.mesh(MAT.vc,false);m.name='Trouble';W.scene.add(m);return m};
  /* It follows the hand: the same joints as in kit.js, shoulder, elbow, and .31 on to the palm. */
  function poseKnife(e){
@@ -66,7 +66,7 @@ const Trouble=(()=>{
  /* At the player. They are no marksmen: it can miss, hit a wall, your car or you. */
  function fire(p,why){
   const v=driving(),d=dist(p,P),{o}=aimed(p,P),D=V3(P.x-o.x,P.y+(v?.85:1.15)-o.y,P.z-o.z).normalize(),s=.06+d*.0012+pace()*.003;D.x+=rnd(-s,s);D.y+=rnd(-s,s)*.7;D.z+=rnd(-s,s);D.normalize();
-  const wall=Guns.wall(o,D,60);let h=null;if(v){if(Math.abs((P.x-o.x)*D.z-(P.z-o.z)*D.x)<1.1&&wall>d-3)h={t:d,car:1}}else h=Hit.one(o,D,wall,{kind:'me',q:{a:P.yaw+Math.PI},x:P.x,y:P.y,z:P.z,s:1},null);
+  const wall=Guns.wall(o,D,60);let h=null;if(v){if(Math.abs((P.x-o.x)*D.z-(P.z-o.z)*D.x)<1.1&&wall>d-3)h={t:d,car:1}}else h=Hit.one(o,D,wall,{kind:'me',q:{a:P.yaw+Math.PI},x:P.x,y:P.y,z:P.z,s:Hero.size},null);
   bang(o,D,h?h.t:Math.min(60,d+14));if(!h||safe>0)return;safe=.2;if(h.car){CarCrash.harm(v,8);if(Math.random()<.35)harm(9,why);return}harm(14*(h.part==='head'?2:/Leg|legs/.test(h.part)?.7:1),why)
  }
  function harm(n,why){if(Hero.down)return;Hero.hurt(n);if(Hero.down)UI.toast(why,'',4)}
@@ -393,7 +393,8 @@ const Trouble=(()=>{
  const roll=[dice(EVERY,KNIFE,()=>start(Math.random()<SPREE?spree():1)),dice(EVERY,GUNS_,()=>start(many(),{gun:1})),dice(240,.35,()=>lift())],many=()=>Math.random()<MORE?2+Math.floor(Math.random()*(GUNMOST-1)):1;
  function init(){
   ready=true;box=Hud.line('high');box.id='thief';ask=Hud.line('high');
-  Crowd.excuse=excuse;Guns.people.push(()=>men);Guns.on('hit',e=>{if(men.includes(e.target))turn()});
+  {const f=Crowd.excuse;Crowd.excuse=(k,...v)=>f?.(k,...v)||excuse(k,...v)} // others may have asked first (friend-kit.js, depths.js)
+  Guns.people.push(()=>men);Guns.on('hit',e=>{if(men.includes(e.target))turn()});
   Crowd.on('shot',()=>look(1));
   for(const k of['hurt','down'])Crowd.on(k,(p,e)=>{if(p.own?.foe)p.own.foe=null;look(!e?.car);if(k==='hurt'&&e?.car&&p.civ&&!p.cop&&has(p)&&!down.some(o=>o.p===p))down.push({p,t:0})});
   Walkways.traffic.push(add=>{for(const c of cars)add(c.x,c.z,Math.sin(c.a)*c.v,Math.cos(c.a)*c.v)});

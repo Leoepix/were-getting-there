@@ -179,7 +179,7 @@ const Stadiums=(()=>{
   wrap(OuterLandmarks,'lift',function(f,a){return byFid[a[0]]?.open||ruins.has(byFid[a[0]]?.id)?1e6:f.apply(this,a)});
   if(typeof CityTrees!=='undefined')wrap(CityTrees,'list',function(f,a){const r=f.apply(this,a),L=Object.values(list).filter(o=>o.area&&near(o,a[0]*128+64,a[1]*128+64,70));return L.length?r.filter(([,x,z])=>!L.some(o=>inside(o.area,x,z))):r});
   wrap(Rebuild,'boot',async function(f,a){
-   const p=new URLSearchParams(location.search).get('stadium');for(const o of Object.values(list))if(o.start){const [x,z,yaw,y,pitch]=o.start;Rebuild.starts.push(['Stadium · '+o.name,x,z,0,yaw,y,pitch])}
+   const p=new URLSearchParams(location.search).get('stadium');for(const o of Object.values(list))if(o.start){const [x,z,yaw,y,pitch]=o.start;Rebuild.starts.push([(o.label||'Stadium')+' · '+o.name,x,z,0,yaw,y,pitch])}
    const r=await f.apply(this,a),o=list[p];if(o?.start){const [x,z,yaw,y,pitch]=o.start;await Rebuild.start(0,[o.name,x,z,0,yaw,y,pitch])}return r})
  }
  // ruins: ids of stadiums that are gone (js/river-city.js). Rebuild.reload() their tiles after a change.

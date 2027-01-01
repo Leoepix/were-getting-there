@@ -1,4 +1,4 @@
-/* XP, levels, the five gun skills and the skill map, with "python3 play.py PORT"
+/* XP, levels, the five gun skills and the skill map (the other seven: street-skills.cjs), with "python3 play.py PORT"
    running:
      node raw/rig/skills.cjs [PORT] [rules|perks|map|dev]
    rules: XP, levels, buying and refunding, saving. perks: every gun perk
@@ -40,7 +40,7 @@ async function rules(b){
   let a=[];Skills.on('gain',e=>a.push([e.skill,e.xp]));const sum=k=>a.filter(e=>!k||e[0]===k).reduce((n,e)=>n+e[1],0),worth=f=>{a=[];f();return sum()};
   o.plain=worth(()=>kill(foe()));o.head=worth(()=>kill(foe(),'head'));
   a=[];{const q=foe();Skills.hit(q,'ri',20);Skills.hit(q,'sm',30);Skills.down(q,{skill:'sm',part:'chest',distance:9})}o.split=[sum('ri'),sum('sm')];
-  o.high=worth(()=>kill(foe(4)));o.cap=worth(()=>kill(foe(9,{unaware:1}),'head'));o.bystander=worth(()=>kill(foe(0)));o.again=worth(()=>kill(foe(1,{worth:.5})));o.shut=worth(()=>Skills.gain('kn',50));
+  o.high=worth(()=>kill(foe(4)));o.cap=worth(()=>kill(foe(9,{unaware:1}),'head'));o.bystander=worth(()=>kill(foe(0)));o.again=worth(()=>kill(foe(1,{worth:.5})));o.shut=worth(()=>Skills.gain('driving',50));
   o.police=worth(()=>{kill(foe(5,{cop:1}));kill(foe(5,{heavy:1}))});o.drill=worth(()=>kill(foe(1,{drill:true})));Skills.set('sm',20);o.done=worth(()=>{const q=foe(1,{drill:true});Skills.hit(q,'sm',50);Skills.down(q,{skill:'sm',part:'head',distance:8})});Skills.set('sm',10);
   // Practice from 10 to where it stops, in kills.
   o.practice=0;const had=Game.save.levels.xp;while(Skills.level('ri')<Skills.DRILL){const q=foe(1,{drill:true});Skills.hit(q,'ri',50);Skills.down(q,{skill:'ri',part:'chest',distance:8});o.practice++}Skills.set('ri',10);Game.save.levels.xp=had;
@@ -54,7 +54,7 @@ async function rules(b){
   o.buy=[Skills.buy('hg',0,1),Skills.buy('ri',0,1),Skills.points(),Skills.buy('sm',0,1)];
   Skills.set('hg',45);Skills.gift(4);o.chain=[Skills.buy('hg',1,2),Skills.buy('hg',1,1),Skills.buy('hg',1,2),Skills.has('hg',1,2)];
   o.refund=[Skills.refund('hg',0,1),Skills.has('hg',1,1),Skills.points()];
-  o.pick=[Skills.pick('stamina'),Skills.pick('health'),Hero.stat('health'),Skills.pick('pockets')];
+  o.pick=[Skills.pick('luck'),Skills.pick('health'),Hero.stat('health'),Skills.pick('pockets')];
   Hero.hurt(5);o.fight=[Skills.fighting(),Skills.buy('hg',0,1),Skills.refund('hg',0,1)];
   Skills.set('sh',100);o.retire=[Skills.power('sh'),Skills.retire('hg'),Skills.lock('sh',0,1)];
   // Somebody else puts an older save back, as dev mode does.
@@ -63,7 +63,7 @@ async function rules(b){
  assert.deepEqual(p.errors,[]);console.log('rules',JSON.stringify(o));
  assert.deepEqual(o.start,[1,10,0,0]);near(o.plain,11,'plain');near(o.head,13.75,'head');near(o.split[0],4.4,'split');near(o.split[1],6.6,'split');near(o.high,14*1.3,'above you');near(o.cap,19*2.5,'most');assert.equal(o.bystander,0);near(o.again,5.5,'again');assert.equal(o.shut,0);assert.equal(o.police,0);near(o.drill,11/4,'practice');assert.equal(o.done,0);assert.ok(o.practice>150&&o.practice<250,'practice to 20');
  near(o.kills,800,'kills to 100',.01);assert.deepEqual(o.level.at(-1),[18,2]);assert.equal(o.xp,116);assert.deepEqual(o.points,[1,1]);
- assert.deepEqual(o.locks,['Needs 30','Needs 20','Needs 100','Not open yet','Needs SMGs 50','Not open yet']);assert.deepEqual(o.buy,[true,false,0,false]);assert.deepEqual(o.chain,[false,true,true,true]);assert.deepEqual(o.refund,[true,false,5]);
+ assert.deepEqual(o.locks,['Needs 30','Needs 20','Needs 100','','Needs SMGs 50','Needs Handguns 50']);assert.deepEqual(o.buy,[true,false,0,false]);assert.deepEqual(o.chain,[false,true,true,true]);assert.deepEqual(o.refund,[true,false,5]);
  assert.deepEqual(o.pick,[false,true,105,false]);assert.deepEqual(o.fight,[true,true,false]);near(o.retire[0],1.45,'power at 100');assert.equal(o.retire[1],false);assert.deepEqual(o.undone,[10,100]);
  await p.close();const r=await open(b,true,undefined,c),s=await r.evaluate(()=>[Skills.level('hg'),Skills.level('sh'),Skills.has('hg',0,1),Hero.stat('health'),Game.save.hp,Skills.me(),Math.round(Skills.part('hg')*Skills.cost(45))]);
  assert.deepEqual(s,[45,100,true,105,100,2,5],'saved');console.log('saved',s.join());await c.close()
@@ -132,7 +132,7 @@ async function screen(b){
  await buy('Steady Hands').click();await buy('Dead Eye').click();assert.equal(await p.evaluate(()=>Skills.has('hg',1,1)&&Skills.points()),1);
  assert.equal(await buy('Last Round').isDisabled(),true);await buy('Dead Eye').click();assert.equal(await p.evaluate(()=>Skills.points()),2);
  await p.locator('#skill-map svg .st[data-i="3"][data-s="1-2"]').click();assert.match(await p.locator('#skill-map h3').innerText(),/Rifles 10/);assert.match(await p.locator('#skill-map .sel h4').innerText(),/Long Block/);
- await p.locator('#skill-map .names button').first().focus();await p.keyboard.press('ArrowDown');assert.match(await p.locator('#skill-map .soon').innerText(),/Opens with/);
+ await p.locator('#skill-map .names button').first().focus();await p.keyboard.press('ArrowDown');assert.match(await p.locator('#skill-map h3').innerText(),/Knives 10/);
  const x=await p.evaluate(()=>Game.P.x+Game.P.z);await p.keyboard.press('k');await up(false);assert.equal(await p.evaluate(()=>Game.P.x+Game.P.z),x,'no walking while it is open');
  await p.evaluate(()=>Hud.open());await p.locator('#navigator button',{hasText:'Skills'}).click();await up(true);await p.keyboard.press('Escape');await up(false);
  // R still reports when the map is shut, and K stays out of the note.
@@ -141,7 +141,7 @@ async function screen(b){
 }
 async function dev(b){
  const p=await open(b,false,{width:1280,height:720}),btn=n=>p.locator('#devp').getByRole('button',{name:n,exact:true}),now=()=>p.evaluate(()=>[Skills.level('hg'),Skills.points(),JSON.parse(localStorage.getItem(CityScale.save+'-skills'))?.skills.lv.hg??10]);
- const cheat=async()=>{await p.keyboard.press('Backquote');await p.keyboard.press('t');await p.locator('#devp nav button').filter({hasText:'You'}).click();await btn('Gun skills to 70').click();await btn('+20 perk points').click();assert.deepEqual(await now(),[70,20,10])};
+ const cheat=async()=>{await p.keyboard.press('Backquote');await p.keyboard.press('t');await p.locator('#devp nav button').filter({hasText:'You'}).click();await btn('All skills to 70').click();await btn('+20 perk points').click();assert.deepEqual(await now(),[70,20,10])};
  await cheat();await btn('Undo changes').click();await btn('Skill map (K)').click();await p.waitForFunction(()=>document.querySelector('#skill-map').open);await p.keyboard.press('k');
  await p.keyboard.press('Backquote');await p.waitForFunction(()=>Skills.level('hg')===10);await p.waitForTimeout(900);assert.deepEqual(await now(),[10,0,10]);
  await cheat();await btn('Keep them').click();await p.keyboard.press('Backquote');await p.waitForFunction(()=>localStorage.getItem(CityScale.save+'-skills')?.includes('70'));assert.deepEqual(await now(),[70,20,70]);

@@ -9,7 +9,7 @@ const CarRadio = (() => {
   ];
   const KEY='wgt-car-radio-v1', DB='wgt-private-radio', STORE='tracks';
   const audio=new Audio();audio.preload='metadata';
-  let portable=null;
+  let portable=null, menuPaused=false, menuResume=false;
   const ride=()=>typeof Driver!=='undefined'?Driver.on:Game.veh; // the 1:1 map has its own driving
   const defaults={power:true,paused:false,volume:.58,station:'all',track:null,time:0,shuffle:false,stationOverrides:{}};
   let settings={...defaults}, tracks=[], db=null, active=null, current=null, objectURL=null, blocked=false, fault='', status='', loaded=false, version=0, menuKey='', lastMix=-1, epoch=0, pendingSeek=null, seekDirty=0, screenTick=0;
@@ -35,7 +35,7 @@ const CarRadio = (() => {
     const i=RADIO_CATALOG.findIndex(t=>t.id===current.id&&t.url===current.url);
     return i<0?null:[i,Math.round(audio.currentTime*10),Math.max(1,Math.round(settings.volume*100))];
   }
-  const canPlay=()=>!!(active&&settings.power&&!settings.paused&&current);
+  const canPlay=()=>!!(!menuPaused&&active&&settings.power&&!settings.paused&&current);
   const sort=()=>tracks.sort((a,b)=>a.title.localeCompare(b.title,undefined,{numeric:true,sensitivity:'base'}));
   function save(){
     if(current&&Number.isFinite(audio.currentTime)){settings.track=current.id;settings.time=pendingSeek===null?audio.currentTime:pendingSeek;}
@@ -102,7 +102,7 @@ const CarRadio = (() => {
   }
   function streetMix(live,narrative){
     const driver=typeof RoomPlay!=='undefined'&&RoomPlay.driver;
-    if(live||active||typeof Net==='undefined'||!Net.world||!Net.id||!outside()||(Game.veh&&!driver)||
+    if(menuPaused||live||active||typeof Net==='undefined'||!Net.world||!Net.id||!outside()||(Game.veh&&!driver)||
        document.hidden||!Snd.musicVol||Snd.combat==='boss'||Snd.score||Snd.beatSession){
       quietStreet();return 0;
     }
@@ -331,8 +331,20 @@ const CarRadio = (() => {
     if(!active)return;pause();active=null;mix(true);
     if(menu())UI.card(null);
   }
+  // The 1:1 Esc menu freezes simulation ticks, but HTML audio keeps running.
+  // Leave the user's stereo power, track, and play/pause preferences unchanged.
+  function pauseMenu(on){
+    if(menuPaused===on)return;
+    menuPaused=on;
+    if(on){
+      menuResume=menuResume||!audio.paused;
+      if(!audio.paused)pause();
+      quietStreet();portable?.suspend();
+    }
+  }
   function tick(dt){
     if(active&&(ride()!==active||Game.mode!=='street'))exit();
+    if(menuResume&&!menuPaused){menuResume=false;if(canPlay())play();}
     portable?.sync();
     mix();screenTick-=dt;
     if(screenTick<=0){screenTick=.16;if(active?.c?.userData?.carRadio)paint(active.c.userData.carRadio);}
@@ -346,7 +358,7 @@ const CarRadio = (() => {
     const hit=ray.intersectObjects(active.c.userData.carRadio.hits,false)[0];
     if(hit&&hit.object.userData.action){e.preventDefault();e.stopImmediatePropagation();commands[hit.object.userData.action]();}
   }
-  return {ready,stations:STATIONS,enter,exit,tick,click,commands,openMenu,importFiles,assign,tune,skip,toggle,power,setVolume,seek,mix,broadcast,
+  return {ready,stations:STATIONS,enter,exit,tick,pauseMenu,click,commands,openMenu,importFiles,assign,tune,skip,toggle,power,setVolume,seek,mix,broadcast,
     connectPortable(player){portable=player;},get active(){return !!active;},get status(){return status;},
     get tracks(){return tracks.slice();},get current(){return current;},get settings(){return {...settings};},get audio(){return audio;},get playing(){return playing();}};
 })();

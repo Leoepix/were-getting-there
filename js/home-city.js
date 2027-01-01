@@ -66,7 +66,7 @@ const HomeCity=(()=>{
   const st=.25,seen=new Set(['0,0']),L=[],Q=[[0,0]],free=(x,z)=>{const p=pt(H,x,z),q={x:p.x,z:p.z,y:H.Y+.5},g=COL.get;COL.get=k=>M.get(k);try{collide(q,.3)}finally{delete COL.get}return floorAt(p.x,p.z)!==null&&Math.hypot(q.x-p.x,q.z-p.z)<.03};
   while(Q.length&&L.length<9000){const [i,j]=Q.pop(),x=H.door+i*st,z=-1.3+j*st;L.push([x,z]);for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(i+a)+','+(j+b);if(seen.has(k))continue;seen.add(k);if(free(x+a*st,z+b*st))Q.push([i+a,j+b])}}
   const near=(q,r)=>{if(!q)return q;let b=null,l=1e9;for(const p of L){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<l){l=d;b=p}}return l<r?q:b};
-  H.bed=near(H.bed,1.7);for(const k of['lock','stove','kit6','cab','pin'])H[k]=near(H[k],.9);for(const k of['spk','view'])H[k]=near(H[k],1.2);for(const u of H.use||[])u[1]=near(u[1],.8)
+  H.bed=near(H.bed,1.7);for(const k of['lock','stove','kit6','cab','pin','brd'])H[k]=near(H[k],.9);for(const k of['spk','view'])H[k]=near(H[k],1.2);for(const u of H.use||[])u[1]=near(u[1],.8)
  }
  /* ---- the building steps aside ---- */
  let cut=new Map(),look=0;const box=new T3.Box3(),inv=new T3.Matrix4(),v=V3();
@@ -164,7 +164,7 @@ const HomeCity=(()=>{
   if(H.tier>=6)at(H.view,1.5,'Take in the view',()=>{if(S().hp>Hero.stat('health')){UI.toast('Still pretty','',1.4);return}over();Snd.play('good');UI.toast('Worth every penny','+25 Health over the limit.',3)});
   if(H.pool)at(H.pool,3,'Jump in the pool',()=>{over();Game.buff.speed=Math.max(Game.buff.speed||0,120);Snd.play('splash');UI.fade(()=>{},'<small>Cannonball</small>Ahhh.',.5)});
   if(H.tier>=7||S().homes.some(h=>h!==H.id))at([H.door-1.5,-.9],1.2,H.tier>=7?'Call down for a cab':'Call a cab to your other home',()=>Home.cab(H.tier>=7));
-  at(H.kit6,1.2,'Decorate',()=>Home.decorate(H));at(H.cab,1.1,'Play the cabinet',()=>Home.cabinet());if(six().pin)at(H.pin,1.1,'Play pinball',()=>Home.arcade('pinball'));
+  at(H.brd,1.2,'Look at the board',()=>Home.board());at(H.kit6,1.2,'Decorate',()=>Home.decorate(H));at(H.cab,1.1,'Play the cabinet',()=>Home.cabinet());if(six().pin)at(H.pin,1.1,'Play pinball',()=>Home.arcade('pinball'));
   for(const [k,q] of H.use||[])at(q,1,USE85[k][0],USE85[k][1]);
   if(H.tier>=3&&!H.guests)at([H.door,-2.6],.9,'Have people over ($40)',()=>Home.party(H))
  }

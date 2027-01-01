@@ -22,7 +22,7 @@ Nothing new starts during a fight, a mission, a disaster or a police chase. Play
 
 - Pictures are taken with E near the scene or with the phone's camera, and pay when you send them on the phone's tip line.
 - Standing with somebody who is harassed is one press of E. How it ends depends on chance, on a passer-by and on how often you have done it.
-- The corner crowd wants 4 seconds of drift, donut or burnout. There are no wheelies here yet.
+- The corner crowd wants 4 seconds of drift, donut or burnout. Wheelies are in [stunts.md](stunts.md) and don't count for it.
 - You can't go inside a house party or a rave. Interiors are a task of their own.
 - Disasters throw loose cars about but don't break street furniture.
 - Car meets avoid crossings with trolley tracks. Traffic waits outside while one is on.
@@ -30,3 +30,18 @@ Nothing new starts during a fight, a mission, a disaster or a police chase. Play
 ## Adding one
 
 A part is `{k, update(dt), hand(), pins(), clear(), off(kind)}`, added with `Events.parts.push(part)`. `Events.seek({lo,hi,...}, f)` finds a free spot on a sidewalk, a few milliseconds a frame. `Events.folk` and `Events.actor` make people, `Events.start(list, {win, lose})` a goon fight, `Events.begin({n, t, upd, off})` a mission with a clock. `Traffic.shut` holds circles `{x,y,z,r}` that cars and buses don't enter.
+
+## What the goons do
+
+`js/goons.js` holds who comes at which level (`pool`) and what each kind does beyond walking up and swinging (`ACT`).
+
+| Goon | From level | What it does |
+|---|---|---|
+| Cone-Head, Boot Crab, Rogue Pigeon, Ticket Bandit | 1 | Swing, peck or throw. The pigeon takes $2, a ticket up to $4 |
+| Tow Crew | 5, guns from 5, 9 and 15 | Hook Men run up. Lookouts, Pumps and rifles aim with a red line first, then shoot. They only come for somebody who owns a gun, as in the first game |
+| Out-of-Town Fan | 7 | Throws and swings |
+| Road Rager, Delay Phantom | 11 | The Phantom moves somewhere else in a puff, and its orbs slow you down. It rides trains too |
+| Repo Man, Red Light Camera | 13 | The hook pulls you in: jump its line or dodge. The camera flashes whoever moves: stand still |
+| Riot Plate | 13 in trains, 15 on the street | The plate stops most of it from the front. Get behind, hit during the wind-up, or break it (Cracked Bell). It charges |
+
+From level 4, two to four of them also stand on a corner with a lockbox ("Crews on corners" behind Esc). They don't know you are there until they see or hear you (docs/skills.md). Take the box under their noses, take them out one by one, or start a fight. Dev mode, You tab: one of each, an ambush, a crew.
