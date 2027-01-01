@@ -506,20 +506,20 @@ The interiors need a rebuild; the tasks are what to keep.
 
 ### Added to `main` on December 31, not in the counts above
 
-These joined the main game after the list above was made (#95), before the January 1 cutoff. None is in the 1:1 build yet.
+These joined the main game after the list above was made (#95), before the January 1 cutoff. All but the last are in the 1:1 build.
 
-- [ ] Fine Lil Jawn's cookie bakery, 27th and Snyder (#81)
-- [ ] Twenty-One Days, the Ebola prevention quest (#82)
-- [ ] Dunking, strength training and breakable backboards (#83)
-- [ ] Express trains on the real SEPTA timetable (#84)
-- [ ] Climbing wall in Crum Lynne (#85)
-- [ ] mighty old x wise dox, a fortune teller in 12 weird places (#86)
-- [ ] Cornhub, the in-game food app (#87)
-- [ ] Heavier body types, trans characters and eight neighbors (#88)
-- [ ] Diseases, treatments, walk-in clinics and floods (#89)
-- [ ] Woods Party mission, 69th and Sherwood (#90)
-- [ ] Jawn Snapper, the in-game photo app (#91)
-- [ ] Bad Jawn Locater, the dating app (#92)
+- [x] Fine Lil Jawn's cookie bakery, 27th and Snyder (#81)
+- [x] Twenty-One Days, the Ebola prevention quest (#82)
+- [x] Dunking, strength training and breakable backboards (#83)
+- [x] Express trains on the real SEPTA timetable (#84)
+- [x] Climbing wall in Crum Lynne (#85)
+- [x] mighty old x wise dox, a fortune teller in 12 weird places (#86)
+- [x] Cornhub, the in-game food app (#87)
+- [x] Heavier body types, trans characters and eight neighbors (#88)
+- [x] Diseases, treatments, walk-in clinics and floods (#89)
+- [x] Woods Party mission, 69th and Sherwood (#90)
+- [x] Jawn Snapper, the in-game photo app (#91)
+- [x] Bad Jawn Locater, the dating app (#92)
 - [ ] Shukun's rebuilt model (#69, still open on `main`)
 
 ## Part 3: map, transit and fixes

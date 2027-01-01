@@ -29,6 +29,8 @@ A saved game remembers the last spot outside, not inside a shop.
 
 Dev mode, You tab, Stores: a button for each kind goes to the nearest one.
 
+`Stores.swap(kind, room)` turns one room into another kind: the walk-in clinics (`js/sick-city.js`, kind `H`) and Fine Lil Jawn's bakery on McKean Street (`js/jawn-city.js`, kind `J`), where she bakes, warm cookies heal 8 more, and the first is free. A kind may have `word` (the line about E), `run` (instead of the shop card) and `extra` (things only it has).
+
 ## Check
 
 `node raw/rig/stores.cjs` with `python3 play.py 8172` running. Add letters and a folder for pictures: `node raw/rig/stores.cjs 8172 gdC /tmp/shops`.
