@@ -43,7 +43,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 1. Things to spend money on: homes, car dealers, body shops, the bank, then weapon attachments.
 2. Heists, Tow Crew lots, traffic jams and the rest of crime and street work.
 3. Musician missions and side stories.
-4. The 13 neighborhood minigames, the 200 city challenges and the arcade. `Mini.run` already works here ([minigames.md](docs/minigames.md)).
+4. The 200 city challenges and the arcade. The 13 neighborhood minigames are in ([hood-games.md](docs/hood-games.md)). `Mini.run` already works here ([minigames.md](docs/minigames.md)).
 5. Places to go inside, and collectibles.
 6. The twelve features that joined `main` on December 31.
 7. Citywide inspection, optimization and graphics.
@@ -123,7 +123,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | Stamp minigames | 30 | 30 |
 | Friend quests | 12 | 12. Keepsakes are still missing |
 | Musician missions and side stories | 7 | 0 |
-| Neighborhood minigames | 13 | 0 |
+| Neighborhood minigames | 13 | 13 |
 | City challenges | 200 (10 games, 20 levels each) | 0 |
 | Other minigames | 5 | 0 |
 | Jobs, shifts, courier runs and races | 21 | 21 |
@@ -269,21 +269,21 @@ These are fictional cameos, and the game says so on screen.
 
 #### Neighborhood minigames
 
-Stars add up to six prizes, ending with a solid gold sports car at 36.
+Stars add up to six prizes, ending with a solid gold sports car at 36. All in ([hood-games.md](docs/hood-games.md)), checked by script only. The trophy waits for homes.
 
-- [ ] Cut the Grass: Mrs. Delvecchio's lawn, Havertown
-- [ ] Leaf Wars: the Hendersons' yard, Media
-- [ ] The Morning Route: paper route, Springfield
-- [ ] League Night: bowling at Pike Lanes, Drexel Hill
-- [ ] Delco Rollover: pinball at Tilt! Arcade, Upper Darby
-- [ ] Corn Maze: the orchard, Media
-- [ ] Punkin Chuckin: the orchard, Media
-- [ ] Between the Posts: goalkeeping, Swarthmore
-- [ ] Everything Must Go: haggling with Dolores at a yard sale, Lansdowne
-- [ ] Head of the Schuylkill: rowing, Kelly Drive
-- [ ] Bocce with the Uncles: Marconi Plaza
-- [ ] It'll Fit: parallel parking on Wolf Street
-- [ ] Last Load: the laundromat horror shift. Three bags in 100 seconds while the Attendant hunts you
+- [x] Cut the Grass: Mrs. Delvecchio's lawn, Havertown
+- [x] Leaf Wars: the Hendersons' yard, Media
+- [x] The Morning Route: paper route, Springfield
+- [x] League Night: bowling at Pike Lanes, Drexel Hill
+- [x] Delco Rollover: pinball at Tilt! Arcade, Upper Darby
+- [x] Corn Maze: the orchard, Media
+- [x] Punkin Chuckin: the orchard, Media
+- [x] Between the Posts: goalkeeping, Swarthmore
+- [x] Everything Must Go: haggling with Dolores at a yard sale, Lansdowne
+- [x] Head of the Schuylkill: rowing, Kelly Drive
+- [x] Bocce with the Uncles: Marconi Plaza
+- [x] It'll Fit: parallel parking on Wolf Street
+- [x] Last Load: the laundromat horror shift. Three bags in 100 seconds while the Attendant hunts you
 
 #### Other minigames
 

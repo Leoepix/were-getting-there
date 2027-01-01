@@ -16,23 +16,23 @@
 const HoodGames=(()=>{
  const P=Game.P,K=FriendKit,S=()=>Game.save,XP={win:10,star:40},ids=VENUES.map(v=>v.id),by=Object.fromEntries(VENUES.map(v=>[v.id,v]));
  /* ll: the nearest free sidewalk is used. at [x, z, which way it faces]: exactly there. set: the first game's whole set.
-    lift: [x, z, half width, half depth] of what needs a level base. props: [model, x, z, size, turn] beside the one who runs it. area: in place of the first game's. */
+    stand: where that one stands in the set, if not where they used to. lift: [x, z, half width, half depth] of what needs a level base. props: [model, x, z, size, turn] beside the one who runs it. area: in place of the first game's. */
  const SPOT={
   mow:{ll:[39.9805,-75.3110],c:'#4f8a3a',props:[['y_mower',.9,-.15,1,.6],['y_flam',1.8,-.3],['y_gnome',2.2,.05,.8]]},
   leaf:{ll:[39.9195,-75.3935],c:'#c8641e',props:[['y_leafpile',1.2,-.2,.9],['y_jack',2.1,.05,1],['y_ghost',-2.2,-.3,.9,.4]]},
   paper:{ll:[39.9290,-75.3300],c:'#e8e2d0',props:[['y_kbike',1.9,-.15,1.3,1.3]],extra(g){for(let i=0;i<5;i++)g.bx(.75+i%2*.42,i>1?.3*(i>>1):0,-.2,.4,.28,.34,'#efe9d8')}},
   bowl:{ll:[39.9560,-75.2960],c:'#d1306c',props:[['y_pin',.9,-.2,3.4],['y_pin',1.45,-.3,2.6],['y_pin',1.9,-.15,2]]},
   pinball:{ll:[39.9612,-75.2602],area:'69th Street, Upper Darby',c:'#4a2f7a',props:[['y_pinball',1,-.4],['y_arcade',2.1,-.35]]},
-  maze:{at:[-21064,7500,Math.PI],c:'#8a5a2a',set:1,lift:[[10.4,-19,3.7,5],[14,-11.6,1.2,1.2],[-6,-7.2]]},
+  maze:{at:[-21076,7556,Math.PI],c:'#8a5a2a',set:1,lift:[[10.4,-19,3.7,5],[14,-11.6,1.2,1.2],[-6,-7.2]]},
   launch:{on:'maze',c:'#e2701a'},
   keeper:{at:[-16297,5861,0],c:'#2f6fd0',set:1},
   haggle:{ll:[39.9360,-75.2740],c:'#c8302a',props:[['y_recl',-2.3,-.25,.9,.3],['y_board',2.5,-.3,.9]],extra(g){
    g.box(1.15,.74,-.15,1.7,.05,.6,'#f2efe6');for(const u of[-.75,.75])g.bx(1.15+u,0,-.15,.05,.74,.5,'#8a9298');
    ['#c8302a','#2f6fd0','#ffd23f','#3aa06a','#d94f91','#7a4a2a'].forEach((c,i)=>g.bx(.5+i*.26,.765,-.15+(i%2-.5)*.24,.16,.14+(i*7%5)*.05,.16,c))}},
-  row:{at:[-2027,-1896,Math.PI],area:'Boathouse Row, Kelly Drive',c:'#1c3a6a',set:1,lift:[[0,-4.5,6.3,4.3]]},
+  row:{at:[-2210,-1924,2.36],area:'Boathouse Row, Kelly Drive',c:'#1c3a6a',set:1,stand:[-2.6,1],lift:[[0,-4.5,6.3,4.3]]},
   bocce:{at:[-788,4066,Math.PI/2],c:'#3f6b34',set:1,lift:[[1.2,-10,2.18,9.18]]},
   park:{ll:[39.92126,-75.1655],c:'#93403a',props:[['y_barrel',1.9,-.15]],extra(g){g.bx(1,0,-.2,.5,.42,.5,'#3aa06a');g.box(1,.7,-.42,.5,.55,.05,'#3aa06a');g.cone(2.5,0,-.1,.2,.6,'#ff6a14')}},
-  lastload:{at:[7396.2,-7848.9,Math.atan2(-.66,-.75)],c:'#105258',area:'Frankford Avenue',front:1}
+  lastload:{at:[7250.6,-7719.65,Math.atan2(-.657,-.754)],c:'#105258',area:'Frankford Avenue',front:1}
  };
  /* ---- what is saved ---- */
  Ride.FIELDS.hood=v=>({stars:Object.fromEntries(ids.filter(k=>v?.stars?.[k]>=1).map(k=>[k,Math.min(3,Math.round(v.stars[k]))])),prizes:LADDER.map(l=>l[0]).filter(n=>Array.isArray(v?.prizes)&&v.prizes.includes(n))});
@@ -88,7 +88,7 @@ const HoodGames=(()=>{
  }
  /* The first game's set, every piece put on the ground under it. Its own lawn is left out, the real one is there. */
  function scene(id,q){
-  const v=by[id],o=SPOT[id],[ax,az]=v.at,c=Math.cos(q.spot.a),s=Math.sin(q.spot.a),G=new T3.Group(),g=new GB(),M=new Merge();
+  const v=by[id],o=SPOT[id],[ax,az]=o.stand||v.at,c=Math.cos(q.spot.a),s=Math.sin(q.spot.a),G=new T3.Group(),g=new GB(),M=new Merge();
   const h=(x,z)=>{const u=x-ax,w=z-az,y=Rebuild.surface(q.spot.x+u*c+w*s,q.spot.z-u*s+w*c);return Number.isFinite(y)?y-q.spot.y:0};
   // Something wide stands on the highest ground under it, so that nothing sinks in.
   const base=(o.lift||[[0,-(v.d/2)]]).map(([x,z,w=1,d=1])=>{let y=-9;for(const i of[-w,0,w])for(const j of[-d,0,d])y=Math.max(y,h(x+i,z+j));return[x,z,y,w,d]}),lift=(x,z)=>base.reduce((a,b)=>Math.hypot(b[0]-x,b[1]-z)<Math.hypot(a[0]-x,a[1]-z)?b:a)[2];
@@ -98,13 +98,13 @@ const HoodGames=(()=>{
   for(const m of G.children)m.position.y+=lift(m.position.x,m.position.z);
   for(const [x,z,y,w,d] of base)if(w>1)put.call(g,'box',x,y-.49,z,w*2,1,d*2,'#6b655c')
   G.add(g.mesh(MAT.vc));const mm=M.mesh(MAT.vc);if(mm)G.add(mm);G.position.set(-ax,0,-az);
-  const p=person(v),out=[G,p];sign(id,-1.15,-.15,out);
+  const p=person(v),out=[G,p];if(!/maze|row/.test(id))sign(id,-1.15,-.15,out);
   return{m:out,cols:(v.cols||[]).filter(Array.isArray).map(([x,z,w,d])=>{const u=x-ax,k=z-az;return{x:q.spot.x+u*c+k*s,z:q.spot.z-u*s+k*c,w,d,a:q.spot.a,y:lift(x,z)}})}
  }
  /* Last Load: the lit shop front, flat against the building behind the spot. */
  function front(){
   // It asks the first game's ground how high it stands, which isn't here. The spot's own height counts.
-  const out=[],v=by.lastload,n=PLACES.length,old=groundY;let F;groundY=()=>0;try{F=v.front()}finally{groundY=old;PLACES.length=n}F.G.removeFromParent();F.G.position.set(0,0,-1.62);F.G.rotation.y=0;out.push(F.G);return{m:out}
+  const out=[],v=by.lastload,n=PLACES.length,old=groundY;let F;groundY=()=>0;try{F=v.front()}finally{groundY=old;PLACES.length=n}F.G.removeFromParent();F.G.position.set(0,0,-1.19);F.G.rotation.y=0;out.push(F.G);return{m:out}
  }
  function init(el){
   section=el;S().hood??=Ride.FIELDS.hood();S().nightRewards??=Ride.FIELDS.nightRewards();
