@@ -19,6 +19,7 @@ const Handset = (() => {
     studio: 'M3 9v6m4-9v12m5-15v18m5-14v10m4-8v6',
     alias: 'M2 4h20v16H2zM7 15h5m-2.5-8a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5M15 9h4m-4 4h4',
     pulse: 'M3 4v5h5m8-5h5v5M3 15v5h5m8 0h5v-5M6 12h4l2-5 2 10 2-5h2',
+    finds: 'M12 2l3 6 6 .8-4.500 4.300 1.100 6.400L12 16.500 6.400 19.500l1.100-6.400L3 8.800 9 8z',
     career: 'M2 7h20v14H2zM8 7V3h8v4M2 12h20M10 12v3h4v-3',
     social: 'M6 11a5 5 0 1 1 4 5l-4 4v-4a5 5 0 0 1 0-5M15 4q5 1 5 6m-5-2q1 0 1 2',
     snapper: 'M3 7h4l2-3h6l2 3h4v13H3zM12 17l-3.2-3.2a2 2 0 0 1 3.2-2.4 2 2 0 0 1 3.2 2.4z',
@@ -80,7 +81,8 @@ const Handset = (() => {
   }
   function photos() {
     const got = Game.save.photos, all = Object.entries(PhoneCity.SIGHT);
-    page('Photos', `<p class="lead">${Object.keys(got).length} of ${all.length} sights. The camera knows them when you see them.</p><div class="album">${all.map(([k, s]) => `<figure>${got[k] ? `<img src="${got[k]}" alt="${esc(s[0])}">` : '<div aria-hidden="true">?</div>'}<figcaption><b>${esc(s[0])}</b><small>${esc(got[k] ? s[8] : s[1])}</small></figcaption></figure>`).join('')}</div>`);
+    page('Photos', `<p class="lead">${Object.keys(got).length} of ${all.length} sights. The camera knows them when you see them.</p><div class="album">${all.map(([k, s]) => `<figure>${got[k] ? `<img src="${got[k]}" alt="${esc(s[0])}">` : '<div aria-hidden="true">?</div>'}<figcaption><b>${esc(s[0])}</b><small>${esc(got[k] ? s[8] : s[1])}</small>${got[k] ? '' : `<button data-sight="${k}">Show me</button>`}</figcaption></figure>`).join('')}</div>`);
+    $('handset').querySelectorAll('[data-sight]').forEach(b => b.onclick = () => { const s = PhoneCity.SIGHT[b.dataset.sight], [x, z] = s[9]?.()[0] || CityScale.project(s[2], s[3]); if (PhoneCity.guide({ n: s[0], x, z })) close(); });
   }
   function progress() {
     const S = Game.save, L = Quests.open(), of = (t, f) => { const a = L.filter(f); return [t, a.filter(q => Quests.done(q)).length, a.length]; };
@@ -160,7 +162,7 @@ const Handset = (() => {
     const S = Game.save, live = PhoneCity.after, foot = Rebuild.mode() === 'on foot';
     const apps = [
       ['map','Map',live(() => PhoneCity.press(/^(Open city map|City map)/))], ['music','Music',() => Portable.open(open)], ['social','On Broad',feed], ['snapper','Jawn Snapper',() => Snapper.open(open)],
-      ['camera','Camera',live(() => Snapshot.start()),!foot], ['photo','Photos',photos], ['cornhub','Cornhub',() => Cornhub.open(open)], ['bjl','Bad Jawn Locater',() => BJL.open(open)],
+      ['camera','Camera',live(() => Snapshot.start()),!foot], ['photo','Photos',photos], ['finds','Finds',() => Finds.open(open)], ['cornhub','Cornhub',() => Cornhub.open(open)], ['bjl','Bad Jawn Locater',() => BJL.open(open)],
       ['courier','Courier',() => courier()], ['jobs','Jobs',jobs], ['leads','Leads',leads], ['tips','Tip line',() => Tips.open(open)],
       ['tuid','TUID',() => campus(false)], ['tuportal','TUportal',() => campus(true)], ['alias','Rider IDs',StreetApps.identities], ['studio','Studio',() => Soundstage.resume()],
       ['people','Friends',people], ['stamp','Stamps',stamps], ['city','City',progress], ['pulse','Hacks',StreetApps.scanner],

@@ -27,7 +27,7 @@ const PhoneCity=(()=>{
   beats:v=>(Array.isArray(v)?v:[]).filter(t=>obj(t)&&typeof t.name==='string'&&Array.isArray(t.steps)&&t.steps.length===6).slice(0,40).map(t=>({name:t.name.slice(0,30),bpm:int(t.bpm,60,180),steps:t.steps.map(n=>int(n,0,65535))}))
  });
  /* What the camera knows: name, a tip for the album, latitude, longitude, height in metres, how far and how near it counts,
-    how wide it is, a fact. The first game's sights that stand on this map, and landmarks that are modelled here. */
+    how wide it is, a fact, and for a sight with more than one place those places in metres instead. The first game's sights that stand on this map, and landmarks that are modelled here. */
  const SIGHT={
   penn:['City Hall & William Penn','Broad and Market',39.9524,-75.1636,120,900,60,115,'The tallest habitable building on Earth from 1894 to 1908.'],
   independence:['Independence Hall','Chestnut between 5th and 6th',39.9489,-75.15,28,320,18,40,'The Declaration of Independence and the Constitution were both signed here.'],
@@ -42,7 +42,15 @@ const PhoneCity=(()=>{
   walt:['Walt Whitman Bridge','The river in South Philly',39.9055,-75.1295,55,900,60,350,'Named for the poet, who loved riding the Camden ferries.'],
   linc:['Lincoln Financial Field','11th and Pattison',39.9008,-75.1675,30,700,90,160,'The Eagles have played here since 2003.'],
   cbp:['Citizens Bank Park','Citizens Bank Way',39.9061,-75.1665,30,700,90,150,'A giant Liberty Bell lights up here after every Phillies home run.'],
-  viaduct:['Schuylkill from the Bridgeport Viaduct','The M, just before Norristown',40.1085,-75.344,5,400,10,200,'A steel trestle over half a mile long, carrying little one- and two-car trains.']
+  viaduct:['Schuylkill from the Bridgeport Viaduct','The M, just before Norristown',40.1085,-75.344,5,400,10,200,'A steel trestle over half a mile long, carrying little one- and two-car trains.'],
+  love:['Love Letter Murals','The El, between 63rd and 51st',39.9615,-75.235,5,190,6,14,'Steve Powers’ fifty rooftop murals make one long love letter, written to be read from the train.',()=>SightsCity.WALLS.map(w=>[w[0],w[1]])],
+  sky:['The Center City Skyline','From across a river, or any track with a view',39.9527,-75.1685,170,3800,700,800,'For most of a century, nothing was allowed to stand taller than William Penn’s hat.'],
+  ship:['Battleship New Jersey','PATCO, or the Camden waterfront',39.9395,-75.1331,16,800,40,145,'Launched from the Philadelphia Navy Yard in 1942.',()=>[SightsCity.SHIP]],
+  aqua:['Camden Waterfront','Wiggins Park, or from Penn’s Landing',39.9446,-75.1311,16,800,20,80,'The glass dome is the aquarium. There are sharks in there. And hippos.',()=>[[2766,712]]],
+  balloon:['The Zoo Balloon','34th and Girard',39.9717,-75.1955,58,800,25,14,'It floats over the oldest zoo in the United States.',()=>[SightsCity.ZOO]],
+  boat:['Boathouse Row','Kelly Drive, or from across the Schuylkill',39.9699,-75.1878,7,480,15,110,'Victorian rowing clubs, outlined in lights every night.'],
+  esp:['Eastern State’s Walls','Fairmount Avenue at 22nd',39.9683,-75.1727,9,320,60,125,'Thirty-foot walls built to look like a haunted castle. On purpose.'],
+  leaves:['Main Line in Autumn','The M, at Roberts Road',40.0221,-75.3303,8,150,8,70,'The “Main Line” is the old Pennsylvania Railroad main line. The trees came with it.',()=>[SightsCity.GROVE]]
  };
  /* ---- the dialog the phone lives in ---- */
  let box,home,showing=false,wait=0,last=null,pulse=null;
@@ -170,7 +178,7 @@ const Tips={
 const Snapshot=(()=>{
  const P=Game.P,AT={},W_=480,H_=320;let on=false,chase=null,vf,label,busy=0,told='',seen=0;
  function init(){
-  for(const k in PhoneCity.SIGHT){const s=PhoneCity.SIGHT[k],[x,z]=CityScale.project(s[2],s[3]);AT[k]={k,n:s[0],x,z,h:s[4],far:s[5],near:s[6],r:s[7]}}
+  for(const k in PhoneCity.SIGHT){const s=PhoneCity.SIGHT[k],l=s[9]?.()||[CityScale.project(s[2],s[3])];l.forEach(([x,z],i)=>AT[k+(i||'')]={k,n:s[0],x,z,h:s[4],far:s[5],near:s[6],r:s[7]})}
   vf=$('vf');label=$('vft');vf.querySelector('em').innerHTML='Click to take a picture · Esc to put it away';
   const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Take a picture');b.onclick=e=>{e.stopPropagation();take()};vf.append(b);
   // Ahead of the guns: a click takes a picture instead of a shot.
@@ -222,7 +230,7 @@ const Snapshot=(()=>{
   const m=wanted(),c=m?null:crime(),s=m||c?null:sights()[0]?.s,src=shoot(),S=Game.save,fact=s&&PhoneCity.SIGHT[s.k][8];Events.Scenes.flash();
   const cap=m?m.shot():c?Events.Scenes.photo(c.E,c.q):s?s.n:pick(['Nice light.','Moody.','Art.','That’s Philly.']);
   const p=$('pola');p.innerHTML='<img alt=""><b></b>';p.querySelector('img').src=src;p.querySelector('b').textContent=cap;p.className='';void p.offsetWidth;p.className='go';
-  if(s&&!S.photos[s.k]){S.photos[s.k]=src;Ride.earn(8,'Photo: '+s.n);Skills.award(20);setTimeout(()=>UI.say('Did you know?',fact),500);UI.sayT=7;if(Object.keys(S.photos).length===Object.keys(AT).length)UI.toast('Every sight photographed!','You really looked around.',6)}
+  if(s&&!S.photos[s.k]){S.photos[s.k]=src;Ride.earn(8,'Photo: '+s.n);Skills.award(20);setTimeout(()=>UI.say('Did you know?',fact),500);UI.sayT=7;if(Object.keys(S.photos).length===Object.keys(PhoneCity.SIGHT).length)UI.toast('Every sight photographed!','You really looked around.',6)}
   Snapper.shot(src,cap,hoodAt(P.x,P.z)?.n||'Philadelphia',s?.k);Ride.store();return {src,cap,sight:s?.k}
  }
  return {init,start,stop,update,take,sights,crime,more,get on(){return on}}

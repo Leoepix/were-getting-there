@@ -53,14 +53,14 @@ const Bag=(()=>{
   const s=S(),food=Object.keys(s.bag).filter(k=>FOOD_[k]),full=s.hp>=hp()-.5,arms=Game.arms(),held=Guns.gun||'hands';
   return `<p class="status">Health ${Math.ceil(s.hp)} of ${Math.round(hp())}${Game.buff.speed>0?' · Faster feet for '+Math.ceil(Game.buff.speed)+' seconds':''}</p>`
    +block('Food',food.map(k=>{const f=FOOD_[k];return row('',k+(s.bag[k]>1?' ×'+s.bag[k]:''),good(f),button(f.med?'Use':'Eat','eat',k,full&&!f.fast))}),'Nothing to eat. Food carts are on the map, and L lists them.')
-   +block('Wearing',Object.keys(Quests.WEAR).filter(k=>s.items[k]).map(k=>row('',ITEMS[k][0],ITEMS[k][2])),'Nothing special. South Street Thrift sells shoes and a jacket that help.')
+   +block('Wearing',Object.keys(Quests.WEAR).filter(k=>s.items[k]).map(k=>row('',ITEMS[k][0],ITEMS[k][2])).concat(Finds.me.keep.map(k=>row('',Finds.GIFTS[k][0],Finds.from(k)+'. '+Finds.told(Finds.GIFTS[k][1]),button(Finds.me.worn===k?'Take off':'Wear','keep_',k),Finds.me.worn===k?'on':''))),'Nothing special. South Street Thrift sells shoes and a jacket that help.')
    +block('Weapons',arms.map(w=>row(Loadout.icon(w),Loadout.name(w),w==='hands'?'':Loadout.ammo(w),button(w===held?'In hand':'Take','arm',w,w===held),w===held?'on':'')),'')
  }
  function quests(){
   const s=S(),P=Game.P,L=Quests.open().map(q=>({q,d:Math.hypot((q.spot||q).x-P.x,(q.spot||q).z-P.z),done:Quests.done(q)})).filter(o=>filter==='all'||(filter==='food'?o.q.food:o.q.kind===filter)).sort((a,b)=>(b.q.id===s.track)-(a.q.id===s.track)||a.done-b.done||a.d-b.d);
   const far=d=>d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km';
   const say=o=>o.q.game?Stamps.note(o.q):o.q.over?o.q.hint():o.done?'Done':o.q.kind==='friend'?o.q.hint?.()||'Say hello':o.q.food?'Food':o.q.hint?.()||'Clothes that help';
-  return `<p class="status">${Object.keys(s.stamps).length} of ${HUBS.length} stamps. Follow a place and a beam shows the way.</p><div class="pick">${[['all','All'],['food','Food'],['friend','Friends'],['shop','Shops'],['job','Jobs'],['race','Races'],['game','Games'],['challenge','Challenges'],['fish','Fishing'],['boss','Bosses']].map(([k,n])=>`<button type="button" data-do="filter" data-k="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div>${filter==='job'?'<p class="status">Every food stand also gives out deliveries, as many as you like.</p>':filter==='challenge'?`<p class="status">${CityChallenges.sum()} of ${CityChallenges.MOST} stars. Ten games with twenty levels each, a gold G on the map.</p>`:''}<ul>`
+  return `<p class="status">${Object.keys(s.stamps).length} of ${HUBS.length} stamps. Follow a place and a beam shows the way.</p><div class="pick">${[['all','All'],['food','Food'],['friend','Friends'],['shop','Shops'],['job','Jobs'],['race','Races'],['game','Games'],['challenge','Challenges'],['fish','Fishing'],['boss','Bosses'],['plaque','Plaques']].map(([k,n])=>`<button type="button" data-do="filter" data-k="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div>${filter==='job'?'<p class="status">Every food stand also gives out deliveries, as many as you like.</p>':filter==='challenge'?`<p class="status">${CityChallenges.sum()} of ${CityChallenges.MOST} stars. Ten games with twenty levels each, a gold G on the map.</p>`:''}<ul>`
    +L.map(o=>row(`<i class="dot ${o.q.kind}"></i>`,o.q.n,[o.q.area,far(o.d),say(o)].filter(Boolean).join(' · '),(Dev.on?button('Go','go',o.q.id):'')+button(o.q.id===s.track?'Following':'Follow','track',o.q.id),(o.q.id===s.track?'on ':'')+(o.done?'done':''))).join('')+'</ul>'
  }
  function saved(){
@@ -78,7 +78,7 @@ const Bag=(()=>{
    +(at.deals?`<ul>${at.deals.map((d,i)=>row('',d.n,d.t,button(d.has?.()?'On':d.p?'Buy · '+$n(d.p):d.go||d.b||'Do it','deal',String(i),d.has?.()||c<d.p))).join('')}</ul>`:'')
    +(at.guns?`<h3>Guns</h3><ul>${at.guns.map(w=>row(Loadout.icon(w),Loadout.name(w),ITEMS[w][2],button(s.items[w]?'Yours':'Buy · '+$n(StoreKinds.price(w)),'gun',w,s.items[w]||c<StoreKinds.price(w)))).join('')}</ul>`:'')
  }
- function eat(f){Hero.heal(Math.min(hp(),S().hp+f.heal));if(f.fast)Game.buff.speed=BUFF;Snd.play('eat');Quests.wear()}
+ function eat(f){Hero.heal(Math.min(hp(),S().hp+f.heal*(1+Finds.worth('heal')/100)));if(f.fast)Game.buff.speed=BUFF;Snd.play('eat');Quests.wear()}
  const DO={
   eat(k){const b=S().bag;if(!b[k])return;if(!--b[k])delete b[k];eat(FOOD_[k]);Cornhub.ate(k);Sick.meal();Ride.store()},
   buyeat(k){if(!Ride.pay(cost(k),k))return;const q=at;eat(FOOD_[k]);Cornhub.ate(k);Sick.meal();if(q.kind==='food'&&k===q.sig&&!S().stamps[q.id])dialog.close();Quests.ate(q,k);Ride.store()},
@@ -89,6 +89,7 @@ const Bag=(()=>{
   play(k){const q=Quests.by[k];dialog.close();Stamps.play(q)},
   deliver(k){const q=at;dialog.close();CityJobs.deliver(q,k)},
   arm(k){Guns.equip(k)},
+  keep_(k){Finds.wear(k)},
   filter(k){filter=k},
   track(k){Quests.track(k)},
   go(k){dialog.close();DevUI.busy()||Quests.go(k)},

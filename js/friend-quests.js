@@ -17,7 +17,7 @@ const FriendQuests=(()=>{
   james:'<b>The Havertown Slugger</b> Pick it on the wheel (Z). Every third swing hits hardest, and a well-timed one sends goons’ shots straight back.',
   dox:'<b>Your own bike</b> Press C for a car, and C again right away to get the bike instead. And <b>Valerie</b>: pickpockets leave you alone now.',
   jameo:'<b>Hype Man</b> The speaker is yours. It fills the crowd meter, which this version of the city doesn’t have yet. Winston does walk with you whenever you ask Jameo.',
-  lyle:'<b>Token finder</b> It shows lost tokens on your map. Nobody has lost any in this version of the city yet, so hold on to it.',
+  lyle:'<b>Token finder</b> Every lost SEPTA token you haven’t found is a gold dot on both maps.',
   bryce:'<b>Granddad’s carbine</b> Your Main Line Carbine now hits 20% harder.',
   charlie:'<b>Wissahickon ’64</b> Press C for a car, and C again right away until it’s the one you want. <b>The Quiet:</b> the police lose interest twice as fast. His guest wing is yours too: the big stone house past Villanova.'};
  {const f=Pals.finish;Pals.finish=function(id,t,x){for(const m of[id,'miss'])Marks.clear(m);return f.call(this,id,t,TXT[id]||x)}}

@@ -26,6 +26,7 @@ Nothing else is known to be under way. What is free is under "What to do next" i
 ### Done January 1
 
 - **Fishing** on the Schuylkill and the Delaware: 14 signed places, ten kinds of fish, a log in the Esc menu. Any other bank works too. Landing a fish is easier than in the first game ([fishing.md](docs/fishing.md)).
+- **Collectibles and the corkboard**: 118 tokens, 40 gnomes, 16 plaques, 22 sights to photograph, 14 of 18 keepsakes, and the board at home. The battleship New Jersey, the Love Letter murals and the zoo balloon were built for the camera ([collectibles.md](docs/collectibles.md)).
 - **New sky.** Volumetric clouds, pink and blue sunsets, haze that takes the color of the sky, and a day that passes (30 minutes light, 10 dark). Clouds quality is in the Esc menu ([sky.md](docs/sky.md)).
 - **The far skyline and distant lights.** Center City shows from across the map, with street lamps, moving headlights and red roof lights at night ([sky.md](docs/sky.md)).
 - **Parked cars along the city's streets.** You can break into them, hit them and climb on them ([street-parking.md](docs/street-parking.md)).

@@ -31,7 +31,7 @@ Ported from the first game: Gridlock on the El, the night everything stops, seve
 
 ## Not here yet
 
-The corkboard at home (waits for homes), the "Gridlock's grip" meter.
+The corkboard at home is in, see [collectibles.md](collectibles.md). Still missing: the "Gridlock's grip" meter.
 
 ## Trying it
 
