@@ -10,7 +10,7 @@ const {chromium}=require('playwright');
   p.on('pageerror',e=>{console.error('PAGE',e.stack);process.exitCode=1});
   p.on('console',e=>{if(e.type()==='error')console.error('LOG',e.text().slice(0,300))});
   await p.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.fulfill({body:''}));
-  await p.goto(url);await p.waitForFunction(()=>Game.mode==='street',null,{timeout:90000});await p.addStyleTag({content:'#navigator,canvas:not(#gl),.minimap,#minimap{display:none!important}'});
+  await p.goto(url+'?pictures');await p.waitForFunction(()=>Game.mode==='street',null,{timeout:90000});await p.addStyleTag({content:'#navigator,canvas:not(#gl),.minimap,#minimap{display:none!important}'});
   for(const v of views){
    const [name,rest]=v.split('='),[lat,lon,h,head,pitch]=rest.split(',').map(Number);
    const info=await p.evaluate(async([lat,lon,h,head,pitch])=>{

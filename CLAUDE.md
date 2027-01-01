@@ -80,6 +80,10 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - plus-land.js and plus-city.js (1:1 map, after street-work.js): SEPTA+, the lines the player builds after the story, and the flight to Pittsburgh. map/plus.bin is the land and roofs of the whole map. See docs/septa-plus.md, test raw/rig/plus-city.cjs.
 - chinatown.js (1:1 map, after street-details.js): the Friendship Gate, and what it adds to the shops around it by wrapping `BlockTypes.draw`. See docs/chinatown.md, test raw/rig/chinatown.cjs.
 - operator.js (1:1 map): the driver's seat of trains and trolleys, and super speed on F. clear-way.js blows up vehicles in the way at super speed. See docs/driving-trains.md.
+- diseases.js, sick-city.js and twentyone.js (1:1 map, after river-city.js): illnesses, walk-in clinics inside real pharmacies and the Ebola quest; stand.js puts story people at a real address. See docs/diseases.md, tests raw/rig/{sick,twentyone}.cjs.
+- builds.js (right after kit.js), neighbors.js, wise-dox.js and woods-party.js (1:1 map): heavier bodies, eight neighbors, the fortune teller and the Woods Party. See docs/neighbors.md and docs/woods-party.md.
+- express-data.js and express-city.js (1:1 map): trains that skip stations as SEPTA's timetable says; trains.js asks `Express`. See docs/driving-trains.md, test raw/rig/express.cjs.
+- jawn-city.js, dunk.js, gym-city.js and climb.js (1:1 map): the cookie bakery, dunks and strength, the climbing wall. Test raw/rig/late-places.cjs.
 - ui.js: `Inp.wants()` is the only rule for capturing the pointer. game.js, play.js, nav.js.
 
 World is 0.3 map scale in every direction including height, x east, z south, City Hall at the origin. Save key is `wgt` in localStorage; old saves must keep loading. New fields go in SAVE0_EXTRA.

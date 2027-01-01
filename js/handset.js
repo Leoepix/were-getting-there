@@ -84,7 +84,7 @@ const Handset = (() => {
   }
   function progress() {
     const S = Game.save, L = Quests.open(), of = (t, f) => { const a = L.filter(f); return [t, a.filter(q => Quests.done(q)).length, a.length]; };
-    const rows = [['Stamps', Object.keys(S.stamps).length, HUBS.length], of('Friends', q => q.kind === 'friend'), of('Jobs', q => q.kind === 'job'), of('Races', q => q.kind === 'race'), of('Neighborhood games', q => q.kind === 'game'), of('Bosses', q => q.kind === 'boss'), ['Photos', Object.keys(S.photos).length, Object.keys(PhoneCity.SIGHT).length]];
+    const rows = [['Stamps', Object.keys(S.stamps).length, HUBS.length], of('Friends', q => q.kind === 'friend'), of('Jobs', q => q.kind === 'job'), of('Races', q => q.kind === 'race'), of('Neighborhood games', q => q.kind === 'game'), of('City challenges', q => q.kind === 'challenge'), of('Bosses', q => q.kind === 'boss'), ['Photos', Object.keys(S.photos).length, Object.keys(PhoneCity.SIGHT).length]];
     page('City', `<p class="lead">What you have done so far.</p>${rows.map(([t, a, b]) => `<div class="bar"><b>${t}</b><em>${a} of ${b}</em><i><u style="width:${b ? a / b * 100 : 0}%"></u></i></div>`).join('')}<p class="dim">${S.stats.del || 0} deliveries · ${S.tips.sent} tips sent · ${Math.floor(S.stats.time / 60)} minutes played</p>`);
   }
   function feed() {
@@ -164,7 +164,7 @@ const Handset = (() => {
       ['courier','Courier',() => courier()], ['jobs','Jobs',jobs], ['leads','Leads',leads], ['tips','Tip line',() => Tips.open(open)],
       ['tuid','TUID',() => campus(false)], ['tuportal','TUportal',() => campus(true)], ['alias','Rider IDs',StreetApps.identities], ['studio','Studio',() => Soundstage.desk()],
       ['people','Friends',people], ['stamp','Stamps',stamps], ['city','City',progress], ['pulse','Hacks',StreetApps.scanner],
-      ['bank','Bank',() => Bank.open()], ['garage','Garage',() => MotorCity.pick(open)],
+      ['health','Health',() => Sick.app(open)], ['bank','Bank',() => Bank.open()], ['garage','Garage',() => MotorCity.pick(open)],
       ['career','Skills',live(() => PhoneCity.press(/^Skills/))], ['gear','Gear',live(() => Bag.open('bag'))], ['wheel','Loadout',live(() => Loadout.open()),!foot || Hero.inside()], ['settings','Settings',live(() => Hud.open())]
     ];
     if (CarRadio.active) apps.push(['radio','Car radio',() => CarRadio.openMenu()]);

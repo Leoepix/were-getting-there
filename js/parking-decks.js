@@ -71,6 +71,14 @@ const ParkingDecks=(()=>{
    if(q-p<.05)continue;const o=addCol(a[0]+u[0]*(p+q)/2,a[1]+u[1]*(p+q)/2,(q-p)/2,.065,Math.atan2(-u[1],u[0]),'tower');o.y0=y0;o.y1=top;o.fid=D.fid;t.colO.push(o)
   }
  }
+ /* Where a footbridge meets the roof, its plan has gaps [x, z, half width]:
+    the stretches of wall a-b that only reach up to the roof there, as [from, to, open]. */
+ function pieces(D,a,b){
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],out=[];let at=0;
+  const cuts=(D.L.gaps||[]).map(([x,z,w])=>[(x-a[0])*u[0]+(z-a[1])*u[1],Math.abs(-(x-a[0])*u[1]+(z-a[1])*u[0]),w]).filter(([p,off,w])=>off<1.5&&p>-w&&p<L+w).sort((p,q)=>p[0]-q[0]);
+  for(const [p,,w] of cuts){const q=Math.max(0,p-w),r=Math.min(L,p+w);if(q>at+.05)out.push([at,q,false]);out.push([q,r,true]);at=r}
+  if(at<L-.05)out.push([at,L,false]);return out
+ }
  /* the floor within a step of y, or nothing where the street itself is the floor */
  function floor(x,z,y){
   const l=cell.get(Math.floor(x/64)+'_'+Math.floor(z/64));if(!l)return null;
@@ -100,9 +108,10 @@ const ParkingDecks=(()=>{
    for(let k=0;k<D.n;k++){
     const lo=D.Y(k+1)-.5,hi=k===D.n-1?top:D.Y(k+1)+LIP;
     if(g.lod>1){g.face(0,w,k?D.Y(k)+LIP:curb,lo,-.02,0x25272a);g.face(0,w,lo,hi,0,face,kind)}
+    else if(k===D.n-1&&D.L.gaps){for(const [p,q,way] of pieces(D,x.a,x.b))g.box(p,q,lo,way?D.roof:hi,-.18,.12,face,kind,'')}
     else{g.box(0,w,lo,hi,-.18,.12,face,kind,'');if(!g.lod&&k<D.n-1)g.box(0,w,hi,hi+.07,-.22,.16,con,0,'')}
    }
-   if(g.lod<2){const m=Math.max(1,Math.round(w/8.5));for(let i=0;i<=m;i++){const u=clamp(w*i/m,.3,w-.3);if(G!==null&&Math.abs(u-G)<3.6)continue;g.box(u-.3,u+.3,b.bottom,top-.05,-.3,.3,con,0,'u')}g.box(0,w,top-.02,top+.06,-.26,.2,con,0,'')}
+   if(g.lod<2){const m=Math.max(1,Math.round(w/8.5));for(let i=0;i<=m;i++){const u=clamp(w*i/m,.3,w-.3);if(G!==null&&Math.abs(u-G)<3.6)continue;g.box(u-.3,u+.3,b.bottom,top-.05,-.3,.3,con,0,'u')}for(const [p,q,way] of pieces(D,x.a,x.b))if(!way)g.box(p,q,top-.02,top+.06,-.26,.2,con,0,'')}
    if(G===null)continue;
    const gy=D.gate,lo=D.Y(1)-.5,hand=x.u[0]*x.n[1]-x.u[1]*x.n[0]<0?-1:1; // some outlines run the other way round
    if(g.lod>1){g.face(G-3.2,G+3.2,b.bottom,curb,.02,0x25272a);g.box(G-3.4,G+3.4,gy+2.45,Math.min(lo,gy+3),0,.2,YELLOW);continue}
@@ -217,7 +226,8 @@ const ParkingDecks=(()=>{
   else if(L.stair)add(...L.stair,D.low-2,D.top+2);if(D.booth){const [u,d]=D.booth;add(u-.6,u+.6,d-.9,d+.9,D.low-2,D.y(u,d)+2)}
   // above the street the wall is half a metre deep, so a car can't squeeze anyone through it
   for(const r of D.rings)r.forEach((m,i)=>{const n=r[(i+1)%r.length],l=Math.hypot(n[0]-m[0],n[1]-m[1]);if(l<.05)return;let v=[(n[1]-m[1])/l,(m[0]-n[0])/l];if(D.in((m[0]+n[0])/2+v[0]*.1,(m[1]+n[1])/2+v[1]*.1))v=[-v[0],-v[1]];
-   const w=D.world((m[0]+n[0])/2+v[0]*.25,(m[1]+n[1])/2+v[1]*.25),o=addCol(w[0],w[1],l/2+.1,.25,-(L.a+Math.atan2(n[1]-m[1],n[0]-m[0])),'tower');o.y0=D.Y(1)-.1;o.y1=D.top;D.cols.push(o)});
+   const W=D.world(...m),X=D.world(...n),U=[(n[0]-m[0])/l,(n[1]-m[1])/l];
+   for(const [p,q,way] of pieces(D,W,X)){const c=(p+q)/2,w=D.world(m[0]+U[0]*c+v[0]*.25,m[1]+U[1]*c+v[1]*.25),o=addCol(w[0],w[1],(q-p)/2+(way?0:p>0||q<l-.01?0:.1),.25,-(L.a+Math.atan2(n[1]-m[1],n[0]-m[0])),'tower');o.y0=D.Y(1)-.1;o.y1=way?D.roof-.05:D.top;D.cols.push(o)}});
   for(const [u,y,d,,,k] of parked(D)){const [,l,w,h]=CarModels.ready?CarModels.STREET[k]:[0,2.25,.9,1.45];add(u-w,u+w,d-l,d+l,y-.2,y+h);D.cols[D.cols.length-1].tag='parked'}
  }
  const drop=(D,k)=>{const m=D[k];if(!m)return;if(k==='inner'){root.remove(m);stats.triangles-=m.geometry.index.count/3;m.geometry.dispose()}else{stats.cars-=m.count;m.drop()}D[k]=null};
@@ -239,5 +249,5 @@ const ParkingDecks=(()=>{
  }
  const settle=(tiles,p)=>{for(let i=0;i<60&&update(tiles,p,true);i++);};
  PlaceTypes.KINDS.parking=shell;
- return {init,has,get,begin,wall,floor,update,settle,live,stats,get data(){return data}}
+ return {init,pieces,has,get,begin,wall,floor,update,settle,live,stats,get data(){return data}}
 })();

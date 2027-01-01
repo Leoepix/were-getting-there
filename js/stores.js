@@ -21,6 +21,7 @@ const Stores=(()=>{
  /* what the made-up signs on unnamed corner stores sell (SHOPN) */
  const MADE='diddnxxClzdtfm';
  let root=null,ready=false,loading=false,job=null,wait=0,inside=null,line=null,near=null,glass=null,colors=[];
+ const API={get inside(){return inside},get near(){return near},get ready(){return ready}};
  const live=new Set(),stats={built:0,worst:0,closed:0};
 
  async function load(){
@@ -79,7 +80,8 @@ const Stores=(()=>{
   if(S.named)for(const s of S.signs)if(!done.has(key(s))){let best=null,l=60;for(const d of D){const q=Math.hypot(s.x-d.x,s.z-d.z);if(!taken.has(d)&&q<l){l=q;best=d}}if(best)give(s,best)}
   const rooms=[];
   for(const d of units){
-   const v=d.v,s=d.s,k=S.named?s.k:MADE[s.g],U={S,v,x:d.x,z:d.z,n:[d.nx,d.nz],a:[d.nz,-d.nx],k,name:S.named?s.n:SHOPN[s.g].replace(/’/g,'’'),seed:(b.seed*7+Math.round(d.x*3+d.z*5)>>>0)%99991};
+   const v=d.v,s=d.s,U={S,v,x:d.x,z:d.z,n:[d.nx,d.nz],a:[d.nz,-d.nx],k:S.named?s.k:MADE[s.g],name:S.named?s.n:SHOPN[s.g].replace(/’/g,'’'),seed:(b.seed*7+Math.round(d.x*3+d.z*5)>>>0)%99991};
+   if(API.swap)U.k=API.swap(U.k,U);
    U.to=(x,z)=>[(x-U.x)*U.a[0]+(z-U.z)*U.a[1],-((x-U.x)*U.n[0]+(z-U.z)*U.n[1])];U.at=(x,vv)=>[U.x+U.a[0]*x-U.n[0]*vv,U.z+U.a[1]*x-U.n[1]*vv];
    // every bay on this wall, in the room's frame, left to right
    U.bays=S.bays.filter(o=>o.e[4]*d.nx+o.e[5]*d.nz>.99).map(o=>{const p=U.to(o.e[0]+o.e[2]*o.u0,o.e[1]+o.e[3]*o.u0),q=U.to(o.e[0]+o.e[2]*o.u1,o.e[1]+o.e[3]*o.u1);return {o,x0:Math.min(p[0],q[0]),x1:Math.max(p[0],q[0]),v:p[1]}}).filter(o=>Math.abs(o.v)<.1).sort((p,q)=>p.x0-q.x0);
@@ -295,5 +297,6 @@ const Stores=(()=>{
   if(q.from!==t){q.from=t;for(const S of t.stores)if(S.signs.some(s=>s.n===q.n)){if(!S.units){S.units=[];plan(S)}const U=S.units.find(u=>u.name===q.n);if(U)q.door={n:q.n,x:U.x,y:U.F,z:U.z}}}
   return q.door||null
  }
- return {on,door,update,tick,floor,go,front,shut:close,live,stats,plan,Shape,get inside(){return inside},get near(){return near},get ready(){return ready}}
+ /* swap(kind, room): another kind of shop in a certain room (the clinics of sick-city.js) */
+ return Object.assign(API,{on,door,update,tick,floor,go,front,shut:close,live,stats,plan,Shape})
 })();
