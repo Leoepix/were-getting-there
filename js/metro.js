@@ -659,6 +659,8 @@ const Metro=(()=>{
  function doorSide(p,st){
   const v=Math.sign(side(p,st.s)),toward=st.island?-v:v;return toward*p.dir
  }
+ /** A train standing at a station on its way in direction dir: its cars, and the side of the doors. */
+ function berth(id,dir){const st=stations[id],p={s:st.s,dir};return {cars:Array.from({length:CARS},(_,i)=>pose(p,i)),sx:doorSide(p,st)}}
  // The car art has working doorways on one side only. Open the other side too.
  function doorways(m,DOORS){
   const g=m.geometry,P=g.attributes.position.array,U=g.attributes.uv.array,p=[],u=[],ix=[];
@@ -864,7 +866,7 @@ const Metro=(()=>{
  }
  function reset(){on=false;ride=null}
  const spot=(i,v,o=0,up=PLAT)=>{const st=stations[i];return at(st.s+o,v??(st.island?0:st.edge+1),up)};
- return {wheel,way,remove,due,pick,aboard,load,init,footprints,punch,art,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,roomy,rail,half,wait,
+ return {wheel,berth,way,remove,due,pick,aboard,load,init,footprints,punch,art,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,roomy,rail,half,wait,
   get stations(){return stations},get trains(){return now},get on(){return on},get ride(){return ride},
   get portal(){return portal},get lengths(){return n*STEP},advance:t=>{clock+=t},get root(){return root}}
 })();

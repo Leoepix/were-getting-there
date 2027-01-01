@@ -51,7 +51,7 @@ Check here before starting something, so nothing is built twice.
 | Willow Grove Park Mall | Built, waiting to be merged (PR 108) |
 | Eastern State Penitentiary at real size | Built, waiting to be merged (PR 107) |
 | Shorter waits for buses and trains, and shorter station stops | Built, waiting to be merged (PR 106) |
-| People in train stations, who also board and get off | Built, waiting to be merged (PR 110) |
+| People in train stations, who also board and get off | In the build (PR 110) |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. The corkboard is not started |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
 
@@ -97,7 +97,8 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - [ ] Tank drives through poles and thin trees
 - [ ] Walkers sometimes pace back and forth
 - [ ] More things for people to do: reading on benches, walking dogs, haggling in the street, plus ideas from the main game
-- [ ] Passengers on buses, trains and platforms. People in train stations, waiting, boarding and walking around: **(in PR 110)**
+- [x] People in the train stations and on the trains: waiting, wandering, getting on and off ([npcs.md](docs/npcs.md))
+- [ ] Passengers on buses and at bus stops
 - [ ] Shop, quest and story characters, and vendors. The 12 friends and CJ are in
 
 ### Guns

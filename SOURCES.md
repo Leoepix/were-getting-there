@@ -291,6 +291,15 @@ Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/c
 - People and cars on city streets: [DVRPC travel monitoring counts](https://www.dvrpc.org/traffic/), read through the public [counts API](https://cloud.dvrpc.org/api/traffic-counts/v1/docs) and the [count locations](https://arcgis.dvrpc.org/portal/rest/services/transportation/pedestriancounts/FeatureServer). Weekdays only: 1,010 pedestrian locations in Philadelphia (2010 to 2021; 356 of them in Center City, roughly river to river from South to Spring Garden) and 446 streets from a random sample of vehicle counts since 2022. js/crowd.js (`WALK`; people only so far) holds the share of the day in each hour, busiest places weighing most. Weekends look different (later, and livelier after midnight) but the game has no weekdays.
 - The numbers come from js/hours.js on `main`, made there by raw/gen/hours.py. The downloads are not in the repository.
 
+## People in train stations
+
+Weekday boardings per station, in `ON` in js/riders.js. They come from different years and set how busy a station is next to the others, not today's count.
+
+- El and Broad Street lines: SEPTA High Speed Stations 2012, weekday boardings, from [PASDA](https://mapservices.pasda.psu.edu/server/rest/services/pasda/SEPTA/MapServer/2). 15th Street/City Hall on the Broad Street Line, where the table has one entrance only, is an estimate.
+- Trolley tunnel, Norristown, Media and Sharon Hill lines: stop counts of fall 2022, both directions added, from the City's [SEPTA_Ridership_change](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/SEPTA_Ridership_change/FeatureServer/0) layer.
+- Regional Rail: Wikipedia's [list of stations](https://en.wikipedia.org/wiki/List_of_SEPTA_Regional_Rail_stations) (CC BY-SA 4.0), which gives no year for the figures.
+- PATCO and stations missing from these lists use a flat guess. The share per hour is the one under "Time of day". Minutes waited are a choice.
+
 ## Buses, bus stops and Indego stations
 
 - Routes, stops and directions: SEPTA's GTFS feed of December 2026 (raw/gtfs8.json), buses an hour from js/timetable-data.js on `main`. Streets past the city line, stops and shelters: Overture Maps 2026-12-16 (© OpenStreetMap contributors, ODbL).

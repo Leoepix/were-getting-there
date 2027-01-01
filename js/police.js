@@ -50,7 +50,7 @@ const Police=(()=>{
   if(call){if(to>call.to){call.to=to;call.why=why}if(loud||dist(call,P)<30){call.x=P.x;call.z=P.z}return}
   if(hint>0&&to<=told2)return;hint=2;told2=to;
   // Whoever saw it, nearest first. Looking costs a little, so a few are enough.
-  const L=Crowd.a.filter(p=>p.civ&&!p.cop&&p.hp>0&&!p.prey&&dist(p,P)<Math.max(45,loud)).sort((a,b)=>dist(a,P)-dist(b,P)),w=[];
+  const L=Crowd.a.concat(typeof Riders!=='undefined'?Riders.a:[]).filter(p=>p.civ&&!p.cop&&p.hp>0&&!p.prey&&dist(p,P)<Math.max(45,loud)).sort((a,b)=>dist(a,P)-dist(b,P)),w=[];
   for(const p of L.slice(0,16)){if(loud||dist(p,P)<6||sight(p,45))w.push(p);if(w.length>4)break}
   if(!w.length&&loud<200){if(!n)UI.toast('Nobody saw that','No witnesses, no police.',2.2);return}
   call={to,why,x:P.x,z:P.z,w,t:w.length?w.length>4?4.5:7:10}
