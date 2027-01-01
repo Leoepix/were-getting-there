@@ -44,7 +44,7 @@ const Stamps=(()=>{
   UI.card(`<div class="stamped">${q?`<div class="rub" style="--c:${LMETA[h.l].color}"><span>${esc(q.area)}</span><b>${esc(q.n)}</b><em>${'★'.repeat(n)}</em></div><h2>${had?'More stars':`Stamp ${count()} of ${HUBS.length}`}</h2>`:'<h2>Stamp boost</h2>'}
    <p class="lead">${l.length?`+${xp} XP for one skill. Which one?`:`+${xp} XP is waiting for a skill that can still grow.`}</p>
    <div class="paths">${l.map(s=>{const a=Skills.level(s.id),b=after(s.id,xp);return`<button data-k="${s.id}" style="--c:${s.color};--on:${s.ink}"><b>${s.name}</b><span>${a===b?'Level '+a:`Level ${a} to ${b}`}</span></button>`}).join('')}</div>
-   <p class="dim">More skills join this list once they can be trained.</p><div class="row"><button id="mx">Choose later</button></div></div>`,1);
+   <div class="row"><button id="mx">Choose later</button></div></div>`,1);
   $('mx').onclick=()=>UI.card(null);
   for(const b of $('card').querySelectorAll('[data-k]'))b.onclick=()=>{UI.card(null);give(b.dataset.k)}
  }

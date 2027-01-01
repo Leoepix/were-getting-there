@@ -85,14 +85,15 @@ const Ride=(()=>{
  }
  /* ---- money ---- */
  const cash=()=>Math.floor(S().cash);
- function earn(n,why,quiet){n=Math.round(n);if(!(n>0))return;S().cash+=n;Snd.play('coin');if(!quiet)UI.toast('+'+$n(n),why||'',2.2);draw()}
+ /* flat: money that only changes its shape, like a car sold. Everything else goes through the Hustle skill (hustle.js). */
+ function earn(n,why,quiet,flat){n=Math.round(flat?n:Hustle.earned(n));if(!(n>0))return;S().cash+=n;Snd.play('coin');if(!quiet)UI.toast('+'+$n(n),why||'',2.2);draw()}
  /* False, and a word about it, when there isn't enough. */
  /* item: what it is, for things a debit card pays too (banking.js): food, clothes, guns. Cars and homes want cash. */
  function pay(n,item){
   if(!(n>=0))return false;
-  if(item&&Bank.debit()){n=Math.ceil(n);if(Bank.pay(n,item)){Snd.play('coin');return true}Snd.play('bad');UI.toast('The card says no','You need '+$n(n)+' in checking. An ATM takes cash.',2.8);return false}
+  if(item&&Bank.debit()){n=Math.ceil(n);if(Bank.pay(n,item)){Hustle.spent(n);Snd.play('coin');return true}Snd.play('bad');UI.toast('The card says no','You need '+$n(n)+' in checking. An ATM takes cash.',2.8);return false}
   if(cash()<n){Snd.play('bad');UI.toast('You need '+$n(n),'You have '+$n(cash())+'.',2.4);return false}
-  S().cash-=n;Snd.play('coin');draw();return true
+  S().cash-=n;if(item)Hustle.spent(n);Snd.play('coin');draw();return true
  }
  /* Somebody else's hand in your pocket. How much they got: 1 to 20 percent, as in the first game. */
  function lift(){const n=Math.min(cash(),Math.max(1,Math.round(cash()*(.01+Math.random()*.19))));S().cash-=n;draw();return n}

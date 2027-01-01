@@ -99,7 +99,7 @@ const StoreKinds=(()=>{
  };
 
  /* ---------- guns: the game's own, on the wall and in the racks ---------- */
- const price=w=>ITEMS[w][1]||{smg:240,rifle:380,flare:55}[w]||200;
+ const list=w=>ITEMS[w][1]||{smg:240,rifle:380,flare:55}[w]||200,price=w=>Hustle.price(list(w)); // list: on the tag
  const shapes={},boxes={};
  function gunShape(w){
   if(shapes[w])return shapes[w];const g=new GB();GUNM[w](g);const b=[1e9,-1e9,1e9,-1e9,1e9,-1e9];for(let i=0;i<g.p.length;i++){const a=i%3*2;b[a]=Math.min(b[a],g.p[i]);b[a+1]=Math.max(b[a+1],g.p[i])}
@@ -241,7 +241,7 @@ const StoreKinds=(()=>{
   const deals=(K.deals||[]).map(([n,p,t,f,b])=>({n,p,t,f,b}));
   if(K.looks)LOOKS.forEach((l,i)=>deals.push({n:l.n,p:45,t:'A different outfit',f:()=>Hero.dress(i),has:()=>Game.save.look===i}));
   if(U.k==='g')deals.unshift({n:'Attachments',p:0,go:'Look',t:'Sights, suppressors, magazines, grips and lasers for the guns you own',f:()=>{document.querySelector('#inventory').close();GunParts.open(true)}});
-  if(deals.length)at.deals=deals;
+  deals.push(...Melee.goods(U.k));Hustle.counter(U,at,deals);
   if(!at.food&&!at.sell&&!at.guns&&!at.deals){Snd.play('ui');UI.say('Clerk',line);clearTimeout(U.hush);U.hush=setTimeout(()=>UI.say('',''),3200);return}
   Bag.stand(at)
  }
@@ -259,5 +259,5 @@ const StoreKinds=(()=>{
    return this.h('Stores','to the nearest one you can walk into')+this.seg(Object.keys(NAMES).map(k=>this.b(NAMES[k],()=>{this.close();Stores.go(k).then(n=>n||UI.toast('None close by','',2))})))+this.seg([this.b('All guns',()=>GUNS.forEach(w=>Guns.give(w)))])
   })
  }
- return {init,NAMES,KIND,size,look,board,fill,live,price,buyGun,counter,scare,SET}
+ return {init,NAMES,KIND,size,look,board,fill,live,price,list,buyGun,counter,scare,SET}
 })();

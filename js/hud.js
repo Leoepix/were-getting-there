@@ -14,8 +14,9 @@ const Hud=(()=>{
  /* Every key, by what you are doing. The number says how many of a group show up on
     screen the first times you do it. */
  const KEYS={
-  foot:['On foot',[['Shift','Sprint'],['Z','Weapons'],['G','Map'],['Esc','Menu'],['W A S D','Walk'],['Space','Jump'],['X','Dodge'],['E','Use or get in'],['Tab','Inventory'],['L','Quests'],['C','Call a car'],['Y','Phone'],['V','First or third person']],4],
+  foot:['On foot',[['Shift','Sprint'],['Z','Weapons'],['G','Map'],['Esc','Menu'],['W A S D','Walk'],['Space','Jump'],['X','Dodge'],['Q','Crouch'],['E','Use or get in'],['Tab','Inventory'],['L','Quests'],['C','Call a car'],['Y','Phone'],['V','First or third person']],4],
   gun:['Weapons',[['Click','Shoot'],['Right-click','Aim'],['R','Reload'],['H','Put away'],['Z','Choose another'],['P','Attachments'],['Scroll','Next one']],4],
+  hand:['Close and thrown weapons',[['Click','Hit or throw'],['Right-click','Block, or parry'],['Q','Crouch'],['H','Put away'],['Z','Choose another'],['N','Throw the knife, with the perk'],['R','Show off the knife'],['Scroll','Next one']],4],
   car:['Driving',[['Space','Handbrake'],['Shift','Boost'],['V','Camera'],['E','Get out'],['W A S D','Drive'],['H','Horn']],4],
   bike:['On a motorcycle',[['Space','Hold for a wheelie, tap to balance'],['S','Brake, front wheel down'],['Shift','Boost'],['E','Get off'],['W A S D','Ride'],['V','Camera'],['H','Horn']],4],
   ride:['On board',[['F','Hold for super speed'],['E','Drive, from the front'],['V','First or third person']],2],
@@ -98,7 +99,7 @@ const Hud=(()=>{
   keys=make('div','keys')
  }
  /* ---- while playing ---- */
- const mode=()=>{const m=Rebuild.mode();return m==='freecam'?'fly':m==='aerial view'?'':m==='driving a train'?'cab':m==='driving'?Stunts.two(Driver.on)?'bike':'car':Hero.riding()?'ride':Guns.gun?'gun':'foot'};
+ const mode=()=>{const m=Rebuild.mode();return m==='freecam'?'fly':m==='aerial view'?'':m==='driving a train'?'cab':m==='driving'?Stunts.two(Driver.on)?'bike':'car':Hero.riding()?'ride':Guns.gun?'gun':Game.wpn>0?'hand':'foot'};
  const text=(e,v)=>{if(e.textContent!==v)e.textContent=v};
  /** Called every frame; most of it only looks a few times a second. */
  function tick(){

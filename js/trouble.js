@@ -66,7 +66,7 @@ const Trouble=(()=>{
  /* At the player. They are no marksmen: it can miss, hit a wall, your car or you. */
  function fire(p,why){
   const v=driving(),d=dist(p,P),{o}=aimed(p,P),D=V3(P.x-o.x,P.y+(v?.85:1.15)-o.y,P.z-o.z).normalize(),s=.06+d*.0012+pace()*.003;D.x+=rnd(-s,s);D.y+=rnd(-s,s)*.7;D.z+=rnd(-s,s);D.normalize();
-  const wall=Guns.wall(o,D,60);let h=null;if(v){if(Math.abs((P.x-o.x)*D.z-(P.z-o.z)*D.x)<1.1&&wall>d-3)h={t:d,car:1}}else h=Hit.one(o,D,wall,{kind:'me',q:{a:P.yaw+Math.PI},x:P.x,y:P.y,z:P.z,s:1},null);
+  const wall=Guns.wall(o,D,60);let h=null;if(v){if(Math.abs((P.x-o.x)*D.z-(P.z-o.z)*D.x)<1.1&&wall>d-3)h={t:d,car:1}}else h=Hit.one(o,D,wall,{kind:'me',q:{a:P.yaw+Math.PI},x:P.x,y:P.y,z:P.z,s:Hero.size},null);
   bang(o,D,h?h.t:Math.min(60,d+14));if(!h||safe>0)return;safe=.2;if(h.car){CarCrash.harm(v,8);if(Math.random()<.35)harm(9,why);return}harm(14*(h.part==='head'?2:/Leg|legs/.test(h.part)?.7:1),why)
  }
  function harm(n,why){if(Hero.down)return;Hero.hurt(n);if(Hero.down)UI.toast(why,'',4)}

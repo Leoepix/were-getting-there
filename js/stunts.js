@@ -19,15 +19,17 @@ const Stunts=(()=>{
  let n=0,pts=0,left=0,why='',big=0,w=0,wv=0,up=0,part=0,on=null,t=0,lastT=-9,lastS=0,el=null,told=false;
  const two=v=>!!v&&(v.K.ride&&v.K.k!=='cart'||/^(atv|dirt)$/.test(RealFleet.D[v.K.k]?.kind||''));
  const rank=()=>RANK[Math.min(RANK.length-1,n)];
+ /* What really arrives: the Hustle skill adds to it. */
+ const pay=n=>{const was=Game.save.cash;Ride.earn(n,'',true);return Math.round(Game.save.cash-was)};
  function zero(){n=pts=left=part=0;near.clear()}
  function add(p,name,k=1){n+=k;left=LAST;why=name;big=.25;pts+=Math.round(p*(1+(Math.min(12,n)-1)*.5));Snd.tone(330*1.0595**Math.min(24,n*2),.09,{v:.12,type:'triangle'})}
  function drop(title){if(pts>60){UI.toast(title,`${pts.toLocaleString()} points, gone. Ride away clean to bank them.`,2.6);Snd.play('bad')}zero()}
  function bank(){
-  const v=pts,q=S();zero();if(v<=40)return;const best=v>q.best,cash=Math.min(MOST,Math.round(v/14));if(best)q.best=v;
-  Ride.earn(cash,'',true);UI.toast(best&&v>300?'New best run':RANK[1],`${v.toLocaleString()} points. ${$n(cash)} from people filming at the light.`,2.8);Snd.play(v>900?'crowd':'good');records()
+  const v=pts,q=S();zero();if(v<=40)return;const best=v>q.best,cash=pay(Math.min(MOST,Math.round(v/14)));if(best)q.best=v;
+  UI.toast(best&&v>300?'New best run':RANK[1],`${v.toLocaleString()} points. ${$n(cash)} from people filming at the light.`,2.8);Snd.play(v>900?'crowd':'good');records()
  }
  function records(){
-  const q=S();GO.forEach(([k,need,cash,title,text],i)=>{if(q.got.includes(i)||q[k]<need)return;q.got.push(i);Ride.earn(cash,'',true);Skills.award(XP[i]);UI.toast(`${title}: +${$n(cash)}`,text,4.5);Snd.play('stamp');Ride.store()})
+  const q=S();GO.forEach(([k,need,cash,title,text],i)=>{if(q.got.includes(i)||q[k]<need)return;q.got.push(i);const got=pay(cash);Skills.award(XP[i]);UI.toast(`${title}: +${$n(got)}`,text,4.5);Snd.play('stamp');Ride.store()})
  }
  /* ---- close passes ---- */
  /* Everything with a driver near enough to matter: o, x, y, z, a (the way it points, +z first), half width and length, speed. */

@@ -151,7 +151,7 @@ const GunParts=(()=>{
   dispatchEvent(new Event('blur'));shop=at;gun=l.includes(Guns.gun)?Guns.gun:l.includes(gun)?gun:l[0];box.showModal();draw();Snd.play('ui');box.querySelector('[aria-selected=true]')?.focus({preventScroll:true})
  }
  function buy(w,k){
-  if(owned(w,k)||!ids(w).includes(k)||!Arms.mine().includes(w)||!selling()||!Ride.pay(PARTS[k].p,PARTS[k].n))return false;
+  if(owned(w,k)||!ids(w).includes(k)||!Arms.mine().includes(w)||!selling()||!Ride.pay(Hustle.part(PARTS[k].p),PARTS[k].n))return false;
   own(w,k);put(w,k);Ride.store();return true
  }
  function draw(){
@@ -162,7 +162,7 @@ const GunParts=(()=>{
   box.querySelector('.about').innerHTML=`<h3>${esc_(G.n)}</h3><p>${G.mag} rounds · ${G.rl.toFixed(1)} s to reload · kick ${Math.round(G.kick/b.kick*100)}% · ${has(gun,'quiet')?'quiet':'loud'}</p>`;
   box.querySelector('.slots').innerHTML=Object.keys(SLOTS).map(s=>{const a=ids(gun).filter(k=>PARTS[k].slot===s);if(!a.length)return'';
    return `<section><h4>${SLOTS[s]}</h4><ul>${a.map(k=>{const q=PARTS[k],own=owned(gun,k),yes=has(gun,k);
-    return `<li class="${yes?'on':''}"><div><b>${q.n}</b><small>${q.t}</small></div>${own?`<button type="button" data-do="put" data-k="${k}" aria-pressed="${yes}">${yes?'Take off':'Put on'}</button>`:sell?`<button type="button" class="buy" data-do="buy" data-k="${k}" ${Bank.available()<q.p?'disabled':''}>Buy · ${$n(q.p)}</button>`:`<em>${$n(q.p)}</em>`}</li>`}).join('')}</ul></section>`}).join('');
+    return `<li class="${yes?'on':''}"><div><b>${q.n}</b><small>${q.t}</small></div>${own?`<button type="button" data-do="put" data-k="${k}" aria-pressed="${yes}">${yes?'Take off':'Put on'}</button>`:sell?`<button type="button" class="buy" data-do="buy" data-k="${k}" ${Bank.available()<Hustle.part(q.p)?'disabled':''}>Buy · ${$n(Hustle.part(q.p))}</button>`:`<em>${$n(Hustle.part(q.p))}</em>`}</li>`}).join('')}</ul></section>`}).join('');
   box.querySelector('.foot').textContent=sell?'A part is yours for good, for this gun. Put it on or take it off anywhere with P.':'Gun shops sell parts at the counter. Quests, Shops shows where they are.';
   GunSkin.load(gun);photo();if(f)(box.querySelector(f.gun?`[data-gun="${f.gun}"]`:`[data-k="${f.k}"]`)||box.querySelector('.shut')).focus({preventScroll:true})
  }

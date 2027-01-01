@@ -14,6 +14,7 @@ One list for the whole project: the main game's content, the owner's own changes
 
 January 1:
 
+- [x] **Wheelies and close passes** on motorcycles, dirt bikes and quads ([stunts.md](docs/stunts.md))
 - [x] **Fishing** on the Schuylkill and the Delaware: 14 signed places, ten kinds of fish, a log ([fishing.md](docs/fishing.md))
 - [x] **Heavy Rotation,** the recording studio off Girard with the 16-step beat maker ([studio.md](docs/studio.md))
 - [x] **New sky:** volumetric clouds, pink and blue sunsets, and a day that passes, 30 minutes light and 10 dark ([sky.md](docs/sky.md))
@@ -57,9 +58,7 @@ Check here before starting something, so nothing is built twice.
 | Work | Status |
 | --- | --- |
 | The three Pulse cabinets, Market Shift and McGillin's quizzo | In progress since January 1 (PR 113) |
-| The other seven skills (knives, blunt, throwing, sneak, movement, toughness, hustle) with crouching and stamina, and the goon types | In progress since January 1, 2:50 PM ET |
 | Collectibles and the corkboard | Built, waiting for the owner's play test ([collectibles.md](docs/collectibles.md)). Four keepsakes wait for their rooms: whoever builds Friends Central, Manayunk, the velvet room or Pulse calls `Finds.earn` there |
-| Wheelies and close passes | In progress since January 1, 5:10 PM ET |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
 
@@ -91,7 +90,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - [x] XP, levels, skill map and the five gun skills
 - [x] Slow XP down
 - [x] Quest list with markers, nearest first
-- [ ] The other seven skills. They need enemies, stamina, crouching or shops
+- [x] The other seven skills, with stamina, crouching, blocking and close and thrown weapons ([skills.md](docs/skills.md))
 - [x] Friend quests that pay XP instead of a stamp, so players explore freely ([friend-quests.md](docs/friend-quests.md))
 - [x] Tie the 30 stamps into leveling and progression: every star is 100 XP for a skill the player picks, and a stamp is 100 XP toward the character level (docs/minigames.md)
 - [x] Decide what opens the bosses: the XP level. The levels are a first guess in one table ([bosses.md](docs/bosses.md))
@@ -462,7 +461,7 @@ These are not in the count of 34, but the city needs them to feel the same.
 - [x] Crowds that follow the hour
 - [x] Car traffic that turns, queues and makes room for police (everywhere)
 - [ ] 31 railroad crossings with gates, where trains hit whoever stays on the track
-- [ ] Goon types: Cone-Head, Boot Crab, Rogue Pigeon, Road Rager, Delay Phantom, Ticket Bandit, Out-of-Town Fan, Repo Man, Red Light Camera, Riot Plate and the Tow Crew (Delay Phantom and the Tow Crew are still missing; the others come in ambushes and fights)
+- [x] Goon types, each with its own attack: Cone-Head, Boot Crab, Rogue Pigeon, Road Rager, Delay Phantom, Ticket Bandit, Out-of-Town Fan, Repo Man, Red Light Camera, Riot Plate and the Tow Crew. Crews with a lockbox on corners ([events.md](docs/events.md))
 
 ### Everything else to do
 
@@ -517,7 +516,7 @@ The interiors need a rebuild; the tasks are what to keep.
 - [x] Fishing: both rivers, 14 named spots, 10 kinds of fish ([fishing.md](docs/fishing.md))
 - [x] Recording studio off Girard: build and save 16-step beats ([studio.md](docs/studio.md))
 - [ ] Three rolling goals at a time, such as driving 4 km or finding a gnome
-- [ ] Wheelies and close passes for points and cash
+- [x] Wheelies and close passes for points and cash ([stunts.md](docs/stunts.md))
 - [ ] BOO meter, style and hoagie-to-cannon street fighting
 - [ ] Food effects: too many cheesesteaks and pretzels back you up and slow you down. Check what the pharmacies already sell ([diseases.md](docs/diseases.md))
 - [ ] Career perks: a point per promotion for health, ice capacity, healing or pay, plus one equipped keepsake
@@ -634,6 +633,7 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 - [ ] Buses and stadiums
 - [ ] Player and movement, dev mode
 - [ ] Guns, XP, levels and the five gun skills
+- [ ] The other seven skills, stamina, crouching, close and thrown weapons, goon types, crews on corners
 - [ ] People, and street trouble: pickpockets, knife attackers and shooters
 - [ ] Driving cars and motorcycles, train driving and super speed
 - [ ] Store name variety and citywide street details

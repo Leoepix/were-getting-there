@@ -11,8 +11,8 @@
    Guns.people, so every weapon works on them. */
 'use strict';
 const Events=(()=>{
- const P=Game.P,K=Police.kit,LEVEL={neighbors:1,scenes:1,traffic:1,parties:1,meets:1,marks:2,disasters:2,ambush:3,trains:3,leak:5,meter:5,chrome:10};
- const NAMES={neighbors:'Neighbors in trouble',scenes:'Crimes to photograph',marks:'Orange marks',parties:'Parties and raves',meets:'Car meets',ambush:'Goon ambushes',trains:'Fights on trains',traffic:'Fed-up drivers and daredevils',disasters:'Natural disasters'};
+ const P=Game.P,K=Police.kit,LEVEL={neighbors:1,scenes:1,traffic:1,parties:1,meets:1,marks:2,disasters:2,ambush:3,trains:3,leak:5,meter:5,chrome:10,crews:4};
+ const NAMES={neighbors:'Neighbors in trouble',scenes:'Crimes to photograph',marks:'Orange marks',parties:'Parties and raves',meets:'Car meets',ambush:'Goon ambushes',trains:'Fights on trains',crews:'Crews on corners',traffic:'Fed-up drivers and daredevils',disasters:'Natural disasters'};
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),now=()=>U.time.value,mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const driving=()=>typeof Driver!=='undefined'&&Driver.on||null,pace=()=>{const v=driving();return v?Math.abs(v.v):Math.hypot(P.kx||0,P.kz||0)};
  const mend=n=>Hero.heal(Game.save.hp+n);
@@ -77,10 +77,12 @@ const Events=(()=>{
  function goon(k,x,y,z,o={}){
   const D=EN[k],Q={},m=new T3.Group();m.name='Goon';for(const p of D.mk(Q))m.add(p);m.position.set(x,y,z);W.scene.add(m);const f=Skills.foe(level());
   const e={goon:1,boss:1,k,D,Q,m,x,y,z,a:Math.atan2(P.x-x,P.z-z),i:'g'+ ++serial,hp:D.hp*f.hp,max:D.hp*f.hp,up:true,level:level(),sc:Math.max(.75,D.h/1.82),hull:Guns.hull(k),get hy(){return m.position.y},jolt:0,v:0,turn:0,side:Math.random()<.5?1:-1,t:0,hit:0,cd:rnd(.4,1.2),shot:rnd(1,3),seed:rnd(0,9),...o,
-   struck(h){let n=h.dmg*(h.part==='head'?2:/Arm|Leg/.test(h.part)?.7:1);if(e.hp<=0)return;e.hp-=n;e.jolt=1;h.dmg=n;since=now();if(!h.burn){Snd.play('hit');FX8.emit(6,V3(e.x,e.y+D.h*.6,e.z),{c:'#ffd27a',sp:3,life:.3,s:.05,g:9})}Game.popW(V3(e.x,e.y+D.h+.2,e.z),String(Math.round(n)),h.part==='head'?'#ffd23f':'#fff');
+   /* Off their feet: pushed, thrown up a little, and no use for t seconds. */
+   toss(t,d,f,up){if(e.hp<=0)return;const l=Math.hypot(d.x,d.z)||1;e.stun=Math.max(e.stun||0,t);e.hit=0;if(e.car)return;e.kvx=d.x/l*f*1.4;e.kvz=d.z/l*f*1.4;if(up>0)e.air=up*1.3},
+   struck(h){let n=h.dmg*(h.part==='head'?2:/Arm|Leg/.test(h.part)?.7:1);if(e.hp<=0)return;n=Goons.guard(e,h,n);e.hp-=n;e.jolt=1;h.dmg=n;since=now();if(!h.burn){Snd.play('hit');FX8.emit(6,V3(e.x,e.y+D.h*.6,e.z),{c:'#ffd27a',sp:3,life:.3,s:.05,g:9})}Game.popW(V3(e.x,e.y+D.h+.2,e.z),String(Math.round(n)),h.part==='head'?'#ffd23f':'#fff');
     if(e.hp<=0){e.up=false;e.t=0;e.kx=h.d?.x||0;e.kz=h.d?.z||0;Snd.play('pop');FX8.emit(16,V3(e.x,e.y+D.h*.5,e.z),{c:'#c9ced4',sp:4,life:.7,s:.08,g:9});Ride.earn(D.cash*(s8().lt.includes('toll')?1.5:1),'',true);Skills.award(3)}else if(e.hp<e.max*.5&&!e.cd)e.cd=.4}};
   const b=new GB(),c=new GB();b.box(0,0,0,.62,.075,.02,'#160c0c');c.box(.29,0,.012,.58,.05,.02,'#ff5a3a',{glow:1.5});e.bar=new T3.Group();e.fill=c.mesh(MAT.vc,false);e.fill.position.x=-.29;e.bar.add(b.mesh(MAT.vc,false),e.fill);e.bar.position.y=D.h+.28+(D.fly||0)*.2;m.add(e.bar);
-  goons.push(e);FX8.emit(10,V3(x,y+.8,z),{c:'#9aa0a8',sp:3,life:.5,s:.07,g:3});Snd.play(k==='pigeon'?'coo':k==='honker'?'honk':'pop');return e
+  if(!o.apart)goons.push(e);FX8.emit(10,V3(x,y+.8,z),{c:'#9aa0a8',sp:3,life:.5,s:.07,g:3});Snd.play(k==='pigeon'?'coo':k==='honker'?'honk':'pop');return e
  }
  /* list: who comes, o.max at once, o.at where, o.win and o.lose. ride: in this car, see boarded() */
  function start(list,o={}){
@@ -96,12 +98,14 @@ const Events=(()=>{
  }
  function end(won){const f=fight;if(!f)return;fight=null;for(const e of[...goons])if(e.up)away(e);if(won)f.win?.();else f.lose?.()}
  function away(e){const i=goons.indexOf(e);if(i>=0)goons.splice(i,1);disposeTree(e.m)}
+ /* They lost sight of the player and go home (sneak.js). */
+ function forget(){for(const e of[...goons])away(e);for(const s of flying)s.m.removeFromParent();flying.length=0;end(false)}
  const half=r=>r===Metro.ride?8:r.q.spec.L/2;
  const riding=()=>Trains.ride||Metro.ride||null;
  /* In a train they live in the car's own measure, like the player does. */
  function stick(e,r){const o=r.pose,c=Math.cos(o.yaw),s=Math.sin(o.yaw);e.x=o.x+e.w*c+e.u*s;e.z=o.z-e.w*s+e.u*c;e.y=P.y+Math.sin(o.pitch||0)*(r.u-e.u);e.yaw0=o.yaw}
  function battle(dt){
-  for(let i=flying.length;i--;){const s=flying[i];s.t+=dt;s.m.position.addScaledVector(s.v,dt);s.m.rotation.y+=dt*6;const p=s.m.position,v=driving();if(Math.hypot(p.x-P.x,p.z-P.z)<(v?1.3:.55)&&p.y>P.y&&p.y<P.y+2){if(v)CarCrash.harm(v,6);else Hero.hurt(s.n);s.t=9}if(s.t>3.2){s.m.removeFromParent();flying.splice(i,1)}}
+  for(let i=flying.length;i--;){const s=flying[i];s.t+=dt;s.m.position.addScaledVector(s.v,dt);s.m.rotation.y+=dt*6;const p=s.m.position,v=driving();if(Math.hypot(p.x-P.x,p.z-P.z)<(v?1.3:.55)&&p.y>P.y&&p.y<P.y+2){if(s.back);else if(v){CarCrash.harm(v,6);s.t=9}else{const was=Game.save.hp;Hero.hurt(s.n);if(Game.save.hp<was)Goons.landed(s);s.t=9}}if(s.back)for(const e of goons)if(e.up&&Math.hypot(e.x-p.x,e.z-p.z)<.9&&s.t<9){e.struck({dmg:s.back,part:'chest',d:s.v.clone().normalize()});s.t=9}if(s.t>3.2){s.m.removeFromParent();flying.splice(i,1)}}
   const f=fight;if(f){
    const alive=goons.filter(e=>e.up),r=f.ride?.();if(f.ride&&!r){end(false);return}
    if(f.queue.length&&alive.length<f.max&&(f.t-=dt)<=0){f.t=rnd(.5,1.1);enter(f)}
@@ -113,14 +117,14 @@ const Events=(()=>{
  function brain(e,dt,v){
   const {D,Q,m}=e,T=now();e.t+=dt;e.jolt=Math.max(0,e.jolt-dt*5);
   if(!e.up){m.position.x+=e.kx*dt*4;m.position.z+=e.kz*dt*4;m.position.y=e.y+Math.sin(Math.min(1,e.t/.5)*Math.PI)*.5;m.rotation.x-=dt*4;m.scale.setScalar(Math.max(.01,1-e.t/.6));e.bar.visible=false;if(e.t>.6)away(e);return}
-  if(e.burn)Guns.burning(e,dt);if(!e.up)return;
+  if(e.burn)Guns.burning(e,dt);if(!e.up)return;if(e.chill>0){e.chill-=dt;dt*=.35}
   const d=dist(e,P),r=e.car&&riding(),reach=1.35;let moving=false;
   if(e.hit>0){ // the swing, once started, lands or misses
    if((e.hit-=dt)<=0){e.cd=rnd(.7,1.3);if(d<reach+.6&&Math.abs(P.y-e.y)<1.7){const n=D.dmg*Skills.foe(level()).damage;if(v)CarCrash.harm(v,8);else Hero.hurt(n);if(e.k==='pigeon'&&Ride.cash>2&&Math.random()<.5){Ride.pay(2);Game.popW(V3(e.x,e.y+2,e.z),'−$2','#ff9a8a')}}}
-  }else if(!Hero.down){
+  }else if(Goons.act(e,dt,d,v))moving=e.v>.3;else if(!Hero.down){
    e.cd=Math.max(0,e.cd-dt);
    if(d<reach){e.v=damp(e.v,0,10,dt);if(!e.cd){e.hit=.42;Snd.play('swish')}}
-   else if(D.ranged&&d>4&&d<16&&(e.shot-=dt)<0&&!e.car){e.shot=rnd(2,3.6);const g=new T3.Mesh(e.k==='honker'?hornGeo:e.k==='ghost'?orbGeo:paperGeo,MAT.vc);g.position.set(e.x+Math.sin(e.a)*.6,e.y+D.h*.65,e.z+Math.cos(e.a)*.6);W.scene.add(g);flying.push({m:g,t:0,n:D.dmg*.8,v:V3(P.x-g.position.x,P.y+1.1-g.position.y,P.z-g.position.z).setLength(9)});Snd.play(e.k==='honker'?'honk':'throw')}
+   else if(D.ranged&&d>4&&d<16&&(e.shot-=dt)<0&&!e.car){e.shot=rnd(2,3.6);const g=new T3.Mesh(e.k==='honker'?hornGeo:e.k==='ghost'?orbGeo:paperGeo,MAT.vc);g.position.set(e.x+Math.sin(e.a)*.6,e.y+D.h*.65,e.z+Math.cos(e.a)*.6);W.scene.add(g);flying.push({m:g,t:0,k:e.k,n:D.dmg*.8,v:V3(P.x-g.position.x,P.y+1.1-g.position.y,P.z-g.position.z).setLength(9)});Snd.play(e.k==='honker'?'honk':'throw')}
    else if(!e.car){const q=K.walk(e,P,Math.min(D.spd*SPEED,6),dt);e.a+=angDiff(e.a,q.a)*Math.min(1,dt*8);moving=true;for(const o of goons)if(o!==e&&o.up){const x=e.x-o.x,z=e.z-o.z,l=Math.hypot(x,z);if(l<.95&&l>.01){e.x+=x/l*(.95-l)*.4;e.z+=z/l*(.95-l)*.4}}}
   }
   if(e.car){if(r){if(e.i0!==r.i){e.u=(e.i0<r.i?-1:1)*(half(r)-.5)*(e.i0<r.i?1:1);e.i0=r.i}if(d>=reach&&!(e.hit>0)){const s=Math.min(D.spd*1.4,3.2)*dt;e.u+=clamp(r.u-e.u,-s,s);e.w+=clamp(clamp(r.w,-.35,.35)-e.w,-s,s);moving=true;e.v=2.4}stick(e,r)}}
@@ -128,7 +132,7 @@ const Events=(()=>{
   if(v&&Math.abs(v.v)>3.5&&Math.abs(v.h0-e.y)<2){const s=CarCrash.size(v.K),n=Math.sin(v.h),c=Math.cos(v.h),x=e.x-v.x,z=e.z-v.z;if(Math.abs(x*c-z*n)<s.w+.4&&Math.abs(x*n+z*c)<s.L+.4&&!(e.ran>T)){e.ran=T+.6;e.struck({dmg:Math.abs(v.v)*7,part:'chest',d:V3(-n*Math.sign(v.v),0,-c*Math.sign(v.v))})}}
   // how they move
   const step=Math.sin(T*(6+D.spd*2.4)+e.seed)*(moving?1:.1);if(Q.walk)Q.walk(clamp(e.v/3.2,0,1.5),e.hit>0?4:0);(Q.legs||[]).forEach((l,i)=>l.rotation.x=step*.7*(i%2?1:-1));(Q.arms||[]).forEach((l,i)=>l.rotation.x=e.hit>0?-1.5+e.hit*3:step*.4*(i%2?-1:1));(Q.wings||[]).forEach((l,i)=>l.rotation.z=Math.sin(T*17+e.seed)*.8*(i?-1:1));
-  const lunge=e.hit>0?Math.sin(clamp(1-e.hit/.42)*Math.PI)*.35:0;m.position.set(e.x+Math.sin(e.a)*lunge,e.y+.02+(D.fly?D.fly*.75+Math.sin(T*3+e.seed)*.12:Math.abs(step)*.05*(moving?1:0)),e.z+Math.cos(e.a)*lunge);m.rotation.set(-.18*e.jolt,e.a,0);
+  const lunge=e.hit>0?Math.sin(clamp(1-e.hit/.42)*Math.PI)*.35:0;m.position.set(e.x+Math.sin(e.a)*lunge,e.y+.02+(e.up_||0)+(D.fly?D.fly*.75+Math.sin(T*3+e.seed)*.12:Math.abs(step)*.05*(moving?1:0)),e.z+Math.cos(e.a)*lunge);m.rotation.set(-.18*e.jolt-(e.stun>0?.5*Math.min(1,e.up_||0):0),e.a,e.stun>0?Math.sin(T*20)*.14:0);
   e.fill.scale.x=Math.max(.01,e.hp/e.max);e.bar.visible=e.hp<e.max;e.bar.rotation.y=Math.atan2(EYE.p.x-e.x,EYE.p.z-e.z)-e.a
  }
  /* ---- something with a clock ----
@@ -394,13 +398,13 @@ const Events=(()=>{
  const Ambush=(()=>{
   let t=rnd(90,150),since2=0,open=null,pend=null,line=null;
   function street_(){
-   const n=level(),pool=['cone','boot','pigeon','ticket',n>6?'fan':'cone',n>10?'honker':'boot'];UI.toast('AMBUSH!','Goons found you on '+street(Rebuild.nearestStreet(P.x,P.z)?.[0]||'the street')+'.',2.6);Snd.play('alarm');
+   const n=level(),pool=Goons.pool();UI.toast('AMBUSH!','Goons found you on '+street(Rebuild.nearestStreet(P.x,P.z)?.[0]||'the street')+'.',2.6);Snd.play('alarm');
    return start(Array.from({length:Math.min(6,2+(n/7|0))},()=>pick(pool)),{max:4,win(){Ride.earn(3+(n/6|0),'Block’s clear');mend(10);Snd.play('crowd')}})
   }
   const doors=()=>{const r=riding();if(!r)return null;if(r===Trains.ride)return r.o.open;return Metro.states().find(q=>q.k===r.k)?.open??0};
   function train(){
    if(fight||!riding())return false;const n=level();UI.toast('They got on too','Goons, coming down the car.',2.4);Snd.play('alarm');
-   return start(Array.from({length:Math.min(5,2+(n/8|0))},()=>pick(['cone','boot','pigeon','ticket',n>6?'fan':'cone'])),{max:2,ride:riding,win(){Ride.earn(5+(n/5|0),'The whole car chipped in');mend(10);Snd.play('crowd')}})
+   return start(Array.from({length:Math.min(5,2+(n/8|0))},()=>pick(Goons.pool(1))),{max:2,ride:riding,win(){Ride.earn(5+(n/5|0),'The whole car chipped in');mend(10);Snd.play('crowd')}})
   }
   return {k:'ambush',street:street_,train,off(k){if(k==='ambush'||k==='trains')end(false)},
    update(dt){
@@ -486,5 +490,5 @@ const Events=(()=>{
   page.innerHTML=`<header><h2>Random events</h2><button aria-label="Close">Close</button></header><p>Switch off what you don’t want to happen by itself.</p><div class="kinds">${Object.entries(NAMES).map(([k,n])=>`<button data-off="${k}" aria-pressed="${!S().off[k]}"><span>${n}</span><em>${S().off[k]?'Off':level()<LEVEL[k]?'From level '+LEVEL[k]:'On'}</em></button>`).join('')}</div>`
    +(D?`<h3>Natural disasters</h3><div class="rate">${[['off','Off'],['occasional','Every 8 to 14 minutes'],['frequent','Every 1 to 2 minutes']].map(([k,n])=>`<button data-rate="${k}" aria-pressed="${S().rate===k}">${n}</button>`).join('')}</div><p aria-live="polite">${why||'Or start one now. You get a 6 second warning, and $30 the first time you live through each.'}</p><div class="disasters">${D.current?'<button data-stop="1">End the '+D.current.def.name.toLowerCase()+'</button>':Object.entries(D.types).map(([k,d])=>`<button data-start="${k}" style="--accent:${d.color}">${D.icon(k)}<b>${d.name}${S().survived[k]?' ✓':''}</b><small>${d.hint}</small></button>`).join('')}</div>`:'')
  }
- return {LEVEL,NAMES,S,may,calm,update,clear,open,toggle,seek,place,folk,actor,stand,go,face,release,gone,here,dance,rows,start,goon,goons,begin,finish,reward,raise,mend,shout,excuse,parts,Neighbors,Marks,Scenes,Ambush,Fuss,street,loaded,dist,driving,pace,get fight(){return fight},get mission(){return mission},hand}
+ return {LEVEL,NAMES,S,may,calm,forget,update,clear,open,toggle,seek,place,folk,actor,stand,go,face,release,gone,here,dance,rows,start,goon,goons,begin,finish,reward,raise,mend,shout,excuse,parts,brain,flying,Neighbors,Marks,Scenes,Ambush,Fuss,street,loaded,dist,driving,pace,get fight(){return fight},get mission(){return mission},hand}
 })();

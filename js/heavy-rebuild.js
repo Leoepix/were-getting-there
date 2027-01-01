@@ -174,7 +174,7 @@ const Heavy=(()=>{
   Hero.hurt(Math.min(75,dmg)*(h.part==='head'?dmg>30?1.7:2.5:/Leg/.test(h.part)?.7:1))
  }
  function me(o,d,max){
-  const v=driving();if(!v)return Hit.one(o,d,max,{kind:'me',q:{a:P.yaw+Math.PI},x:P.x,y:P.y,z:P.z,s:1},null);
+  const v=driving();if(!v)return Hit.one(o,d,max,{kind:'me',q:{a:P.yaw+Math.PI},x:P.x,y:P.y,z:P.z,s:Hero.size},null);
   const S=CarCrash.size(v.K);return Hit.one(o,d,max,{kind:'mine',q:v,x:v.x,y:v.h0,z:v.z,a:v.h+Math.PI,p:Hit.carParts(S.w,S.L*.95)},null)
  }
  /* ---- helicopters ---- */
