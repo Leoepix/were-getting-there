@@ -14,6 +14,7 @@ One list for the whole project: the main game's content, the owner's own changes
 
 January 1:
 
+- [x] **Main menu** with its own logo, and the loading screen and Esc menu in the same look ([hud.md](docs/hud.md))
 - [x] **Parked cars along the city's streets,** which can be stolen ([street-parking.md](docs/street-parking.md))
 - [x] **Nunzio's tire runs, clinic escorts and the car theft games**; the pulse box was already in with the phone ([crime-work.md](docs/crime-work.md))
 - [x] **Short waits**: the next bus or train comes in from out of sight soon after you reach a stop or platform, and trains stand at stations for less time ([buses.md](docs/buses.md), [rail.md](docs/rail.md))
@@ -56,7 +57,7 @@ Check here before starting something, so nothing is built twice.
 | The other seven skills (knives, blunt, throwing, sneak, movement, toughness, hustle) with crouching and stamina, and the goon types | In progress since January 1, 2:50 PM ET |
 | Recording studio off Girard: the room and the 16-step beats | In progress since January 1 |
 | Collectibles (photos, plaques, gnomes, tokens, keepsakes) and the corkboard | In progress since January 1 (dox2's "Add collectibles and the corkboard" thread) |
-| The sky: volumetric clouds, pink and blue sunsets, the far skyline and distant lights | In progress since January 1, 3:45 PM ET |
+| The sky: volumetric clouds, pink and blue sunsets, the far skyline and distant lights | Paused by the owner on January 1, 3:50 PM ET. First version on `claude/project-thread-pcstbi`, see docs/sky.md there |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. The corkboard is not started |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
 
