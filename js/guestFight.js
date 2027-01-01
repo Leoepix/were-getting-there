@@ -242,7 +242,7 @@ const GuestFight = (() => {
     },
     fire(n, e) {
       if (n) n.state = 'spent';
-      else { this.ally.rotation.x = this.ally.position.y = 0; Game.addBoo(100); }
+      else { this.ally.rotation.x = this.ally.position.y = 0; Game.buff.power = 6; }
       if (!this.index || !n || this.pads.every(a => a.state === 'spent')) this.shield = '';
       this.follow = null;
       clearDanger();
@@ -260,7 +260,7 @@ const GuestFight = (() => {
       Combat.burst(q.clone().setY(Y + 1.6), mint, 50, 7);
       Snd.play('crit');
       Game.pop(e.m, 3.2, n && this.index ? n.name.toUpperCase() + ' OFF' : 'FEEDBACK!', mint);
-      if (!this.shield) UI.say('Leor', !n ? 'Now! Give CJ a Philly welcome. BOO!' : 'Heard that crack? Hit hard!');
+      if (!this.shield) UI.say('Leor', !n ? 'Now! Give CJ a Philly welcome!' : 'Heard that crack? Hit hard!');
       this.tell();
       Game.act = null;
       UI.prompt(null);
@@ -415,10 +415,10 @@ const GuestFight = (() => {
         text = 'Reach the stage at the star. Press ' + use + ' by Leor to pull her free.';
       } else if (!this.index) {
         heading = this.phase ? 'Speakers blown  /  ' + spent + ' of 2' : 'Break the spell';
-        text = this.phase === 2 ? 'Finish the fight. Free Leor.' : 'Attack Leor. Dodge the red marks and block her rush.';
+        text = this.phase === 2 ? 'Finish the fight. Free Leor.' : 'Attack Leor. Dodge the red marks and her rush.';
       } else {
         heading = ['Take back the floor', 'Off the air', 'Last stand'][this.phase];
-        text = ['Fight CJ. Watch for the second drop.', 'The shield is down. Shoot through the fan or dodge it.', 'Use BOO and finish CJ.'][this.phase];
+        text = ['Fight CJ. Watch for the second drop.', 'The shield is down. Shoot through the fan or dodge it.', 'Finish CJ.'][this.phase];
       }
       if (this.wave) text = 'Jump the sound wave or run through the gap on your radar.';
       UI.goal('<b>' + heading + '</b><br>' + text);

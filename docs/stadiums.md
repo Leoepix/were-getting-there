@@ -24,6 +24,8 @@ Plan, seating decks and their slopes, roofs, towers, light banks and heights wer
 
 `raw/sports-complex/` holds a separate set of GLB models of the South Philadelphia venues, with interiors. Nothing loads them. Use one set or the other, never both.
 
+`Stadiums.ruins` holds the ids of stadiums that are gone on this save ([side-stories.md](side-stories.md)).
+
 ## Known limits
 
 - Concourses are dark at night: their ceilings have no lights yet.

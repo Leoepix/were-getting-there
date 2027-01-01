@@ -302,3 +302,9 @@ Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/c
 - Share by hour: DVRPC street counts and PennDOT's urban interstate table, as in js/hours.js on `main`.
 - Lanes: © OpenStreetMap contributors, ODbL. Average speeds and the mix of vehicles are estimates.
 - Signals past the city line: PennDOT [Traffic Signal Asset Management System](https://gis.penndot.gov/arcgis/rest/services/tsams/tsams/MapServer) (marked Operational, read 2026-12-30) in Pennsylvania, [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL) in New Jersey and Delaware and for the heads of divided junctions. Taken over from `js/signals.js` of the main game (`raw/gen/official-signals.py`), so to a third of a metre. West of longitude -75.38 read straight from PennDOT on 2026-12-31 (`raw/rebuild/suburb/signals.py`). Timing and phases are the game's own.
+
+## Side stories
+
+- Fountain of Youth Med Spa is made up, and so is the Injector. The building, the rooms, both characters and the furniture are original models (raw/blender/spa_people.py, spa_props.py). Shukun is in the game with his agreement, as the game’s owner reports.
+- audio/sfx/spa-*.mp3 were made with ElevenLabs (elevenlabs.io) with the stock voice "Callum", on a free plan. The terms noted above for audio/voice apply to them too: credit, and no commercial use.
+- The musicians are made-up cameos. The river battle stands on the map data listed above; the fleet, the radio and the Pretzel Marshal are original models.

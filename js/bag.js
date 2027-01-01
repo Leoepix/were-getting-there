@@ -6,7 +6,9 @@
    name with how many; what it costs and heals comes from the first game's menus. */
 'use strict';
 const Bag=(()=>{
- const TABS=[['bag','Bag'],['quests','Quests'],['save','Saved game']],FULL=9,BUFF=100;
+ const TABS=[['bag','Bag'],['quests','Quests'],['save','Saved game']],BUFF=100;
+ /* room(): how many of one food fit. free(name): what the med spa’s pass pays for (spa-city.js). */
+ const API={room:()=>9,free:()=>false},cost=n=>API.free(n)?0:FOOD_[n].price;
  const FOOD_={};let dialog,main,tab='bag',at=null,sure=false,filter='all';
  const S=()=>Game.save,hp=()=>Hero.stat('health');
  function init(section){
@@ -70,7 +72,7 @@ const Bag=(()=>{
  function stand_(){
   const s=S(),c=Math.floor(Bank.available()),note=`<p class="status">${esc(at.say||'')}</p>`;
   return note+(at.game?`<ul>${row('',MGS[at.game].title,Stamps.stars(at.id)+(at.kind==='food'?'The game here. It pays, and three stars fill the stamp':'The game here. Win it for the stamp'),button('Play','play',at.id))}</ul>`:'')+(at.food?`<ul>${at.food.map(([n])=>{const f=FOOD_[n],have=s.bag[n]||0;return row('',n+(have?' ×'+have:''),good(f)+(at.kind==='food'&&n===at.sig&&!s.stamps[at.id]?'. Eat this one here for the stamp':''),
-    button((f.med?'Use · ':'Eat · ')+$n(f.price),'buyeat',n,c<f.price)+button('Bag it','buy',n,c<f.price||have>=FULL))}).join('')}</ul>`:'')
+    button((f.med?'Use · ':'Eat · ')+(cost(n)?$n(cost(n)):'free'),'buyeat',n,c<cost(n))+button('Bag it','buy',n,c<cost(n)||have>=API.room()))}).join('')}</ul>`:'')
    +(at.food&&at.kind!=='store'?`<h3>Deliveries</h3><ul>${CityJobs.board().map(o=>row('',o.n,o.d,button(o.b,'deliver',o.k,o.off))).join('')}</ul>`:'')
    +(at.sell?`<ul>${at.sell.map(k=>row('',ITEMS[k][0],ITEMS[k][2],button(s.items[k]?'Yours':'Buy · '+$n(ITEMS[k][1]),'wear',k,s.items[k]||c<ITEMS[k][1]))).join('')}</ul>`:'')
    +(at.deals?`<ul>${at.deals.map((d,i)=>row('',d.n,d.t,button(d.has?.()?'On':d.p?'Buy · '+$n(d.p):'Do it','deal',String(i),d.has?.()||c<d.p))).join('')}</ul>`:'')
@@ -79,8 +81,8 @@ const Bag=(()=>{
  function eat(f){Hero.heal(Math.min(hp(),S().hp+f.heal));if(f.fast)Game.buff.speed=BUFF;Snd.play('eat');Quests.wear()}
  const DO={
   eat(k){const b=S().bag;if(!b[k])return;if(!--b[k])delete b[k];eat(FOOD_[k]);Cornhub.ate(k);Ride.store()},
-  buyeat(k){if(!Ride.pay(FOOD_[k].price,k))return;const q=at;eat(FOOD_[k]);Cornhub.ate(k);if(q.kind==='food'&&k===q.sig&&!S().stamps[q.id])dialog.close();Quests.ate(q,k);Ride.store()},
-  buy(k){const b=S().bag;if((b[k]||0)>=FULL||!Ride.pay(FOOD_[k].price,k))return;b[k]=(b[k]||0)+1;Ride.store()},
+  buyeat(k){if(!Ride.pay(cost(k),k))return;const q=at;eat(FOOD_[k]);Cornhub.ate(k);if(q.kind==='food'&&k===q.sig&&!S().stamps[q.id])dialog.close();Quests.ate(q,k);Ride.store()},
+  buy(k){const b=S().bag;if((b[k]||0)>=API.room()||!Ride.pay(cost(k),k))return;b[k]=(b[k]||0)+1;Ride.store()},
   wear(k){if(S().items[k]||!Ride.pay(ITEMS[k][1],ITEMS[k][0]))return;S().items[k]=1;Quests.wear();UI.toast(ITEMS[k][0],ITEMS[k][2],3);Ride.store()},
   deal(k){const d=at.deals[k];if(!d||!Ride.pay(d.p,d.n))return;d.f();Snd.play('win');Ride.store()},
   gun(k){if(S().items[k]||!Ride.pay(StoreKinds.price(k),Loadout.name(k)))return;Guns.give(k);UI.toast(Loadout.name(k),'Yours. It’s in the bag and on the weapon wheel.',3);Ride.store()},
@@ -95,5 +97,5 @@ const Bag=(()=>{
   keep(){sure=false}
  };
  function act(what,k){DO[what](k);if(dialog.open)draw()}
- return {init,open,stand:q=>open('bag',q),FOOD:FOOD_,get on(){return !!dialog?.open}}
+ return Object.defineProperty(Object.assign(API,{init,open,stand:q=>open('bag',q),FOOD:FOOD_}),'on',{get:()=>!!dialog?.open})
 })();
