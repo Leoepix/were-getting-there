@@ -97,7 +97,7 @@ const Express=(()=>{
  function pillar(st){
   if((st||null)===(post?.st||null))return;if(post){StarMissions.unprop('xp');post=null}if(!st||st.extra||!st.P?.length||!lines(st).length)return;
   const a=Stations.spot(st.n,9,0,st.m),b=a.st===st?a:null;if(!b)return;post={st,x:b.x,y:b.y,z:b.z};
-  StarMissions.prop('xp',{x:b.x,y:b.y,z:b.z,ry:b.yaw,far:80,cols:[],mesh(){
+  StarMissions.prop('xp',{x:b.x,y:b.y,z:b.z,ry:b.yaw+Math.PI/2,far:80,cols:[],mesh(){
    const G=new T3.Group(),g=new GB();g.bx(0,0,0,.09,1.95,.5,'#2b3238');g.bx(0,0,0,.3,.05,.7,'#1b2024');G.add(g.mesh());
    const t=canvasTex(256,352,(g,w,h)=>{g.fillStyle='#f4f1e8';g.fillRect(0,0,w,h);g.fillStyle='#1f3f8f';g.fillRect(0,0,w,74);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';fitText(g,'EXPRESS TRAINS',w-24,40,800);g.fillText('EXPRESS TRAINS',w/2,38);g.fillStyle='#14161a';const l=lines(st),a=l.length>1?l.map(title):l[0]==='B2'?EXPRESS.b2.map(([a,b])=>clock(a)+' – '+clock(b)):rows(l[0]).slice(0,8).map(r=>clock(r.m)+(r.out?'  out':'  in'));a.slice(0,8).forEach((t,i)=>{fitText(g,t,w-30,26);g.fillText(t,w/2,104+i*31)})});
    for(const s of[-1,1]){const p=panel(t,.46,.64,.5);p.position.set(s*.05,1.5,0);p.rotation.y=s*Math.PI/2;G.add(p)}return G
