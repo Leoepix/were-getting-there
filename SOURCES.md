@@ -245,6 +245,8 @@ What was estimated rather than taken from a record is listed in `docs/suburb-hom
 
 The SAR, HMLMG, revolver, Custom SMG, AK, hunting bow, Eoka, MP5 and Thompson (`js/meshesguns.js`, `img/guns`) are made by `raw/blender/guns_pack.py` from 3D models Maddox supplied on 2026-12-31. The project team says it has the licensing for them.
 
+The Broad Street 9 is made by `raw/blender/gun_add.py` from a low poly model of an Atlas Nemesis (`atlas-nemesis-v2-low-poly`) Maddox supplied on 2027-01-01. The download had no author or license note in it.
+
 ## Gun and rocket sounds
 
 The recordings in audio/sfx (AK, rocket, headshot and hit marker) were added by a contributor. The project team says they are free to use. Where each one came from is not recorded here yet.

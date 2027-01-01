@@ -93,8 +93,15 @@ const Guns=(()=>{
   if(riding&&Final.on){} // Gridlock rides along outside: out through the windows
   else if(riding){for(let u=.2;u<t;u+=.2)if(!Hero.free(o.x+d.x*u,o.y,o.z+d.z*u)){t=u;what='wall';break}}
   else{const w=wall(o,d,t);if(w<t){t=w;what='wall'}}
-  let who=null;for(const q of everyone())if(q.up&&!skip?.has(q))who=Hit.one(o,d,who?who.t:t,{kind:'mark',q,x:q.x,y:q.y,z:q.z,s:(q.duck>0?.72:1)*(q.sc||1)},who);
+  let who=null;for(const q of everyone())if(q.up&&!skip?.has(q))who=Hit.one(o,d,who?who.t:t,q.hull?{kind:'mark',q,x:q.x,y:q.hy??q.y,z:q.z,a:q.a,p:q.hull}:{kind:'mark',q,x:q.x,y:q.y,z:q.z,s:(q.duck>0?.72:1)*(q.sc||1)},who);
   return who?{t:who.t,what:'mark',q:who.q,part:who.part,m:who.m}:{t,what}
+ }
+ /* Cones, clamps and pigeons have no arms and legs: a box for the body and one for the head, as wide as they are drawn.
+    k: their name in EN. Null for those built like a person. Goes in q.hull, and q.hy is the height their model stands at. */
+ const MEN=new Set(['fan','suspect','crewp','crewb','crews','crewr','rita']);
+ function hull(k,sc=1){
+  if(MEN.has(k))return null;const D=EN[k];if(D.fly&&D.h<1.7)return[['chest',0,.02,0,.3*sc,.25*sc,.36*sc,1],['head',0,.34*sc,.3*sc,.17*sc,.17*sc,.22*sc,1]];
+  const r=Math.max(.3,D.r)*sc,h=D.h*sc;return[['chest',0,h*.37,0,r,h*.37,r,1],['head',0,h*.88,0,r*.75,h*.14,r*.75,1]]
  }
  const at=(o,d,t)=>V3(o.x+d.x*t,o.y+d.y*t,o.z+d.z*t);
  function puff(p,d,what){
@@ -212,7 +219,7 @@ const Guns=(()=>{
  /* As an enemy of the player's own level: 62 health at level 1, 5% more each level. */
  function revive(q){
   q.level=Skills.me();q.hp=q.max=62*Skills.foe(q.level).hp;q.up=true;q.flat=false;q.jolt=q.duck=q.blind=0;q.burn=q.paid=null;q.m.visible=true;
-  if(q.armed&&!q.gun){const g=new GB();GUNM.pistol(g);q.gun=g.mesh(MAT.vc);q.gun.applyMatrix4(new T3.Matrix4().makeBasis(V3(-1,0,0),V3(0,0,1),V3(0,1,0)).setPosition(-.25,.8,.05));q.m.add(q.gun)}
+  if(q.armed&&!q.gun){const g=new GB();GUNM.sidearm(g);q.gun=g.mesh(MAT.vc);q.gun.applyMatrix4(new T3.Matrix4().makeBasis(V3(-1,0,0),V3(0,0,1),V3(0,1,0)).setPosition(-.25,.8,.05));q.m.add(q.gun)}
  }
  /* The third stand-in jogs from side to side, with the crowd's own legs. */
  function jogger(w){
@@ -290,7 +297,7 @@ const Guns=(()=>{
  /* null: all of them */
  function keep(l){if(!l)return;const w=equipped(),b=Game.arms()[last];for(const k of GUNS)if(!l.includes(k))delete Game.save.items[k];const at=k=>Math.max(0,Game.arms().indexOf(k));Game.wpn=at(w);last=at(b)||Math.min(1,Game.arms().length-1);UI.weapons?.()}
  const save=()=>{try{localStorage.setItem(KEEP,JSON.stringify({gun:equipped()}))}catch(e){}};
- const holster=()=>equip(equipped()?'hands':Game.arms()[last]);
+ const holster=()=>equip(Game.wpn?'hands':Game.arms()[last]);
  // Third person. aim: 0 held low, 1 up at the target. Both hands on long guns.
  function brace(q){const w=equipped();if(GUN[w].two){q.cross=.3;q.sh[0]=-1.2-P.pitch;q.el[0]=-.34}else{q.cross=.36;q.sh[0]=-1.33-P.pitch;q.el[0]=-.12}
   const r=Arms.rl>0&&Arms.rw===w?Math.sin(clamp(Arms.rl/GUN[w].rl)*Math.PI):0;if(r){q.sh[1]+=r*.75;q.el[1]-=r*.7;q.sh[0]+=r*(.75+Math.sin(Arms.rl*9)*.12);q.el[0]-=r*.9}q.sh[1]-=Arms.kk*GUN[w].kick*3}
@@ -323,7 +330,7 @@ const Guns=(()=>{
   // Aim at what the crosshair covers, from the player's eyes in either view.
   const cam=W.cam,dir0=V3(0,0,-1).applyEuler(cam.rotation),o=V3(P.x,P.y+CityScale.eye,P.z);
   const from=Hero.first?cam.position.clone():at(cam.position,dir0,Hero.back+.4);let d=null;
-  const dir=()=>{if(!d)d=at(from,dir0,Math.max(2.5,trace(from,dir0,GUN[w].r).t)).sub(o).normalize();return d.clone()};
+  const dir=()=>{if(!d){const h=trace(from,dir0,GUN[w].r);d=at(from,dir0,h.q?h.t:Math.max(2.5,h.t)).sub(o).normalize()}return d.clone()}; // somebody right in front is aimed at where they are
   const mag=Game.save.mag;
   const pull=(click,held)=>{
    const ready=mag[w]>0&&Game.cd<=0;shot={gun:w,hits:new Set()};Arms.use(Game,w,on,click,held,1,dir,()=>o.clone(),dt);
@@ -401,5 +408,5 @@ const Guns=(()=>{
  }
  /* Shooting or loading brings a sprint down to a walk. Perks lift that (hook.sprints). */
  const steady=()=>{const w=equipped();return !!w&&(clock-fired<.45||Arms.rl>0&&Arms.rw===w)&&!hook.sprints?.(w,Arms.rl>0&&Arms.rw===w)};
- return {hook,grounded,hurt,inHand(w){inHand(w);return third},BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,keep,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
+ return {hook,grounded,hurt,hull,inHand(w){inHand(w);return third},BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,keep,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
 })();

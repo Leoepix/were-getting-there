@@ -102,7 +102,7 @@ const Police=(()=>{
  function wear(gun){
   const L=dress[gun],i=L.length,v=gun!=='pistol',w={...Crowd.badge(whois({seed:i*17+5,plain:1,body:i%3===1?'f':'m'}),i*4%7),shirt:v?'#20262e':'#27477f',long:v,top:'crop'};
   const m=kitFriend({h:1,w,right:1,look:q=>{q.dome(0,1.735,0,.166,'#141b2b');q.box(0,1.745,.17,.22,.02,.13,'#0c111c');q.box(0,1.79,.155,.05,.05,.02,'#ffd34d');q.box(.09,1.36,.17,.05,.06,.02,'#ffd34d');q.box(0,.95,0,.35,.07,.24,'#0e1116');if(v)q.box(0,1.24,0,.4,.4,.3,'#12161c')},
-   hand:q=>{q.base=new T3.Matrix4().makeBasis(V3(-1,0,0),V3(0,0,1),V3(0,1,0)).setPosition(-.235,.8,.03);GUNM[gun](q);q.base=null}});
+   hand:q=>{q.base=new T3.Matrix4().makeBasis(V3(-1,0,0),V3(0,0,1),V3(0,1,0)).setPosition(-.235,.8,.03);GUNM[gun==='pistol'?'sidearm':gun](q);q.base=null}});
   L.push({w,g:m.geometry})
  }
  function mesh(gun){
