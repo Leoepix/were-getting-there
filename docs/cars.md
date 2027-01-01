@@ -41,7 +41,7 @@ Breaking into parked cars is in docs/crime-work.md, moving traffic in docs/traff
 
 - Trains and trolleys pass through a car, and the car through them. Repairs, refuelling and driving SEPTA's buses.
 - Bicycles and the horses.
-- Street parking and surface lots are empty.
+- Surface lots are empty. Cars along the streets: [street-parking.md](street-parking.md).
 - The airport's garage roofs and drop-off lanes still have their own simple cars (`carShape`, `vehicle` in `js/airport.js`), and so do the lots in `js/industry.js`.
 - Left on `main`: changes to walking people in `kit.js`, and to police and theft in `cars.js` and `law.js`. They need files this build doesn't have.
 

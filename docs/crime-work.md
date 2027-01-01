@@ -31,7 +31,7 @@ Callowhill Women's Health (Spring Garden Street) and Spruce Hill Family Clinic (
 
 ## Car theft: `js/car-theft.js`
 
-Parked cars now need the original timing games: the lock, the wires, then the starter. Parked cars exist only in garages and the Willow Grove lots so far.
+Parked cars now need the original timing games: the lock, the wires, then the starter. They stand along the city's streets ([street-parking.md](street-parking.md)), in garages and in the Willow Grove lots.
 
 - The first theft is easy. After that a missed lock makes noise, and an alarm can bring a 911 call.
 - Walking away gives up. Your own cars just open. Taking a car from a driver in traffic works as before.
