@@ -69,6 +69,7 @@ void rx(inout vec3 p,inout vec3 n,float y,float a){float c=cos(a),s=sin(a);vec2 
 void bend(inout vec3 p,inout vec3 n,float el,float sh){rx(p,n,${J.el.toFixed(2)},-el*limb.z);rx(p,n,${J.sh.toFixed(2)},-sh*limb.y);}
 void step1(inout vec3 p,inout vec3 n){float k=abs(limb.x),sd=sign(limb.x),hold=aPh.y<0.?0.:floor(aPh.y*.1+.0001),m=aPh.y-hold*10.;
 bool run=hold!=2.&&m>2.9;float t=uT*(run?${BEAT.run.toFixed(1)}:${BEAT.walk.toFixed(1)})+aPh.x,a=hold==2.?0.:run?min(m-3.,1.6):clamp(m,0.,1.6);
+if(aPh.y<-1.5){/* on the grass, knees up */if(k>.5&&k<1.5){rx(p,n,${J.knee.toFixed(2)},1.35*limb.z);rx(p,n,${(J.hip - .02).toFixed(2)},-2.05*limb.y);}else if(k>1.5)bend(p,n,.5,.75);p.y-=.8;return;}
 if(aPh.y<-.5){if(k>.5&&k<1.5){rx(p,n,${J.knee.toFixed(2)},1.5*limb.z);rx(p,n,${(J.hip - .02).toFixed(2)},-1.5*limb.y);}else if(k>1.5)bend(p,n,1.05,.28);p.y-=.44;return;}
 float up=run?abs(cos(t))*.06*a-.05*a:abs(cos(t))*.028*a-.014*a;
 if(k<.5){if(run)rx(p,n,${J.hip.toFixed(2)},${LEAN});p.y+=up;return;}

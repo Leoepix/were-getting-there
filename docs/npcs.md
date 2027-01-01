@@ -5,6 +5,7 @@ The original game's people on the street and its police, on the 1:1 map. Everyth
 | File | What it does | Ported from |
 | --- | --- | --- |
 | `js/walkways.js` | Where people walk and patrol cars drive: sidewalks, corners, crossings, the way by street | new; the old map had its own sidewalks |
+| `js/park-people.js` | People in the parks: the paths, how many, benches, grass, dogs | new |
 | `js/crowd.js` | People: looks, how many, walking, talking, sitting, fear, being hit | `life.js`, `on-foot.js`, `hours.js`, `panic.js` |
 | `js/riders.js` | People in the stations and on the trains: waiting, wandering, getting on and off | new |
 | `js/police.js` | Wanted level, officers on foot, patrol cars, warnings, taser, arrest | `cars.js` (`Heat`), `law.js`, `dispatch.js`, `posse.js`, `pursuit.js` |
@@ -37,6 +38,18 @@ The original game's people on the street and its police, on the 1:1 map. Everyth
 - Up to 110 people in stations and 60 on trains. Underground ones only exist while you are down there.
 - They reach the street as ordinary walkers (`Crowd.join`). Shots make them run for an exit away from you, and they can be hurt and call 911 like anybody else.
 - Trains are read from `Metro.trains` and `Trains.now`, so a changed timetable needs nothing here.
+
+## Parks
+
+`js/park-people.js` adds the paths of 415 parks (593 km), Independence Mall and the Wissahickon included, to `Walkways` as streets for feet only. `js/crowd.js` then moves these people like any others (`Crowd.a`, with `park: 1`), so cars, police, shots and random events know them, and people go from the park into the street and back.
+
+- Walkers alone and in pairs, joggers, up to 14 dogs on a leash, people talking, on benches and picnic tables, and by day on the grass, some on a blanket.
+- `map/parks/people.bin` comes from `raw/parks/people.py` (12 seconds): the paths as a graph, no piece longer than 80 m. Run it again after parks or trails change.
+- How many: `BUSY` and `KIND` in that script, people per 100 m of path at the best hour, which are a judgement and not a count, x the hour, the dark and the weather, 80 at most. `Crowd.amount` scales it.
+- A path is looked at only once its footbridges and steps are built (`ready`).
+- Not in: children, people playing on courts and fields, cyclists, other federal and private parks.
+
+`node raw/rig/park-people.cjs [PORT] [PICTURE FOLDER] [NAME ...]` checks up to eight parks, about a minute for three. Run on January 1, 2027 at Rittenhouse Square, Independence Mall, Forbidden Drive, Clark Park, Norris Square, FDR Park and Logan Square, in a software renderer, so it says nothing about speed on a real graphics card.
 
 ## For other systems
 

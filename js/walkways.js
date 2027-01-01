@@ -11,6 +11,9 @@
    by. No roadway between them is a corner, a roadway is a crossing, and
    whoever crosses waits for the walk signal or for a gap in the traffic.
 
+   The paths of the parks are streets like any other here, with one side as wide
+   as the path (park-people.js); where they meet comes with their data.
+
    Other systems: Walkways.traffic.push(f) for anything that drives. f(add)
    calls add(x, z, vx, vz) for every vehicle, and people wait for it at kerbs. */
 'use strict';
@@ -20,9 +23,9 @@ const Walkways=(()=>{
  const cell=(x,z)=>Math.floor(x/CELL)*8192+Math.floor(z/CELL);
  const h2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
  /* ---- the streets near a point ---- */
- function row(id,name,type,p,cls,tile){
+ function row(id,name,type,p,cls,tile,park){
   if(rows.has(id)||p.length<2)return;const cum=[0];for(let i=1;i<p.length;i++)cum.push(cum[i-1]+h2(p[i],p[i-1]));const len=cum.at(-1);if(len<8)return;
-  const r={id,name,type,p,cum,len,cls,tile,foot:FOOT.test(type),sides:null,kerb:HALF[cls]||3.4};rows.set(id,r);
+  const r={id,name,type,p,cum,len,cls,tile,foot:FOOT.test(type),sides:null,park,kerb:HALF[cls]||3.4};rows.set(id,r);
   const seen=new Set();for(let s=0;s<=len;s+=CELL/3){const q=on(r,Math.min(s,len)),k=cell(q[0],q[1]);if(seen.has(k))continue;seen.add(k);cells.get(k)?.push(r)||cells.set(k,[r])}
  }
  /* The point s metres along, and the way the street runs there. */
@@ -31,14 +34,14 @@ const Walkways=(()=>{
   const a=r.p[i-1],b=r.p[i],l=r.cum[i]-r.cum[i-1]||1,t=(s-r.cum[i-1])/l;return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/l,(b[1]-a[1])/l]
  }
  function index(){
-  if(graph===Geography.graph)return;graph=Geography.graph;rows.clear();cells.clear();done.clear();lanes=null;
+  if(graph===Geography.graph)return;graph=Geography.graph;rows.clear();cells.clear();done.clear();lanes=null;if(typeof ParkPeople!=='undefined')ParkPeople.reset();
   for(const [id,name,,,,type,p] of graph.street)if(!NOT.test(type))row('c'+id,name,type,p,3)
  }
  /* Past the city line the streets come with the ground's tiles. */
  function tiles(x,z){
   const i=Math.floor(x/128),j=Math.floor(z/128);
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){
-   const k=tkey(i+a,j+b);if(done.has(k))continue;const t=Survey.data.tiles[k];if(!t)continue;done.add(k);
+   const k=tkey(i+a,j+b);if(typeof ParkPeople!=='undefined')ParkPeople.rows(i+a,j+b,row);if(done.has(k))continue;const t=Survey.data.tiles[k];if(!t)continue;done.add(k);
    if(t.suburb)(t.s||[]).forEach(([c,p,id,type],n)=>{const name=typeof Suburbs!=='undefined'?Suburbs.name(String(id)):'';if(name&&c<6&&!NOT.test(type))row('s'+k+'_'+n,name,type,p,c,k)})
   }
  }
@@ -84,7 +87,8 @@ const Walkways=(()=>{
   const close=()=>{if(run.length>1){const a=reach(run[0],-1),b=reach(run.at(-1),1);if(a)run.unshift(a);if(b)run.push(b);if(run.at(-1).s-run[0].s>5)out.push(run)}run=[];y=null};
   for(let i=0;i<=n;i++){
    yield;const s=r.len*i/n,[x,z,ux,uz]=on(r,s),nx=-uz*k,nz=ux*k;let lo,hi;
-   if(r.foot){lo=k>0?.1:-.6;hi=k>0?.6:-.1}
+   if(r.park){hi=Math.max(.2,r.park.w/2-.35);lo=-hi}
+   else if(r.foot){lo=k>0?.1:-.6;hi=k>0?.6:-.1}
    else if(r.tile){lo=r.kerb+.9;hi=lo+.7}
    else{
     const q=look(x,z,nx,nz);
@@ -112,7 +116,7 @@ const Walkways=(()=>{
   close();return out.map(q=>({r,k,q,s0:q[0].s,s1:q.at(-1).s,links:[null,null]}))
  }
  /* Both sides of a street. Dear the first time, so build() does it in slices of ms; true once they are there. */
- function* both(r){const a=yield* side(r,1);if(!(r.foot&&a.length))a.push(...yield* side(r,-1));return a}
+ function* both(r){const a=yield* side(r,1);if(!r.park&&!(r.foot&&a.length))a.push(...yield* side(r,-1));return a}
  function build(r,ms=1){
   if(r.sides)return true;const t=performance.now(),g=r.job??=both(r);
   do{const o=g.next();if(o.done){r.sides=o.value;r.job=null;return true}}while(performance.now()-t<ms);return false
@@ -134,6 +138,7 @@ const Walkways=(()=>{
  }
  function links(w,e){
   if(w.links[e])return w.links[e];
+  if(w.r.park){const L=ParkPeople.links(w,e);if(L===null)return null;if(L.length)return w.links[e]=L}
   const p=spot(w,e?w.s1:w.s0,.4,{}),dir=p.a+(e?0:Math.PI),out=[],all=[],had=new Set();let meet=null;
   for(const r of near(p.x,p.z,40)){
    if(!r.sides){if(Math.hypot(on(r,0)[0]-p.x,on(r,0)[1]-p.z)>40&&Math.hypot(on(r,r.len)[0]-p.x,on(r,r.len)[1]-p.z)>40)continue;return null}
