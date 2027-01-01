@@ -92,11 +92,17 @@ const MainMenu=(()=>{
   Snd.init();clearInterval(Snd.timer);Snd.play('chime');first=false;if(go)W.day=day;const f=go;go=null;dispatchEvent(new Event('focus'));
   d.classList.add('off');bye=setTimeout(()=>d.close(),450);f?.()
  }
- function boot(f){
-  let again=false;try{again=sessionStorage.getItem(AGAIN)==='1';sessionStorage.removeItem(AGAIN)}catch(e){}
+ function wantsMenu(){
+  let again=false;try{again=sessionStorage.getItem(AGAIN)==='1'}catch(e){}
   const a=new URLSearchParams(location.search),bare=[...a.keys()].every(k=>OPEN.includes(k));
-  if(again||!bare||navigator.webdriver&&!a.has('menu')){first=false;return f()}
-  open(f)
+  return !again&&bare&&(!navigator.webdriver||a.has('menu'))
+ }
+ // Start the launch film while the map loads, but only for normal launches.
+ function prepare(){if(wantsMenu())LaunchIntro.play()}
+ function boot(f){
+  const show=wantsMenu();try{sessionStorage.removeItem(AGAIN)}catch(e){}
+  if(!show){first=false;return f()}
+  LaunchIntro.play(()=>open(f))
  }
  /* ---- once, as the page loads ---- */
  d.innerHTML=`<canvas width="256" height="144" aria-hidden="true"></canvas><div class="col">${logo}<nav></nav></div><section class="side" tabindex="-1"></section>${hints('<button type="button" data-do="select">Select <kbd>Enter</kbd></button><button type="button" data-do="back">Back <kbd>Esc</kbd></button>')}`;
@@ -116,5 +122,5 @@ const MainMenu=(()=>{
   else if(e.code==='ArrowRight'&&!inside()){e.preventDefault();into()}
   else if(e.code==='ArrowLeft'&&inside()&&e.target.type!=='range'){e.preventDefault();back()}
  });
- return {boot,open,frame,icon,logo,hints,get on(){return on}}
+ return {prepare,boot,open,frame,icon,logo,hints,get on(){return on}}
 })();

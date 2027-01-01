@@ -132,7 +132,7 @@ const Snd = {
   },
   seq() {
     // The 1:1 title screen uses the same MP3 as its Esc menu instead.
-    if (typeof MainMenu !== 'undefined' && MainMenu.on) return;
+    if (typeof MainMenu !== 'undefined' && MainMenu.on || typeof LaunchIntro !== 'undefined' && LaunchIntro.on) return;
     if (this.score) { this.score.tick(); return; }
     const exploration=this.atmosphere?.selection();
     if (exploration?.stop || !this.ctx || this.quiet || this.musicVol <= 0) { if (this.ctx) this.next = Math.max(this.next, this.ctx.currentTime + .05); return; }

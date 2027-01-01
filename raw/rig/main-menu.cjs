@@ -9,7 +9,7 @@ const [,,port=8172,out]=process.argv,site=`http://127.0.0.1:${port}/`;
   await p.route('**/*',r=>r.request().url().startsWith(site)?r.continue():r.fulfill({body:''}));
   await p.addInitScript(()=>Object.defineProperty(navigator,'webdriver',{get:()=>false})); // scripts skip the menu, players don't
   if(seed)await p.addInitScript(s=>{if(!sessionStorage.seeded){sessionStorage.seeded=1;localStorage.setItem(s[0],s[1])}},seed);
-  await p.goto(site+q);if(!q)await p.waitForSelector('#title[open]');return p
+  await p.goto(site+q);if(!q){await p.waitForSelector('#launch-intro[open],#title[open]');if(await p.locator('#launch-intro[open]').count())await p.keyboard.press('Space');await p.waitForSelector('#title[open]')}return p
  }
  const pic=async(p,n)=>{if(out){await p.waitForTimeout(900);await p.screenshot({path:`${out}/${n}.png`})}};
  const on=p=>p.evaluate(()=>({on:MainMenu.on,open:document.querySelector('#title').open,row:document.querySelector('#title [aria-current=true]')?.dataset.row,focus:document.activeElement.dataset.row||document.activeElement.dataset.do||document.activeElement.type,rows:[...document.querySelectorAll('#title nav button')].map(b=>b.dataset.row).join()}));

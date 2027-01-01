@@ -137,5 +137,5 @@ const Hud=(()=>{
   e.classList.toggle('empty',!!g&&!n&&!left);e.classList.toggle('low',!!g&&!wait&&n<=g.mag*.25);
   e.innerHTML=`<div><span>${esc(this.name(w))}</span>${wait?'<strong>Reloading</strong>':g?`<strong>${n}<small>${left}</small></strong>`:this.ammo(w)?`<strong>${this.ammo(w)}</strong>`:''}</div>${this.icon(w)}`
  };
- return {init,open,settings,keys:list,press,place,volume,syncMenuMusic,/** The mouse was let go for something else than the menu. */hold(){held=performance.now()},tick,board,ask,line,get paused(){return paused||MainMenu.on},hint(t){text(look.firstChild,t)},load(k,t){$('bar').style.width=k*100+'%';if(t)$('lmsg').textContent=t}}
+ return {init,open,settings,keys:list,press,place,volume,syncMenuMusic,/** The mouse was let go for something else than the menu. */hold(){held=performance.now()},tick,board,ask,line,get soundVolume(){return .8*set.volume},get paused(){return paused||MainMenu.on||(typeof LaunchIntro!=='undefined'&&LaunchIntro.on)},hint(t){text(look.firstChild,t)},load(k,t){$('bar').style.width=k*100+'%';if(t)$('lmsg').textContent=t}}
 })();
