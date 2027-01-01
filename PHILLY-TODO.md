@@ -59,6 +59,7 @@ Check here before starting something, so nothing is built twice.
 | The three Pulse cabinets, Market Shift and McGillin's quizzo | In progress since January 1 (PR 113) |
 | The other seven skills (knives, blunt, throwing, sneak, movement, toughness, hustle) with crouching and stamina, and the goon types | In progress since January 1, 2:50 PM ET |
 | Collectibles and the corkboard | Built, waiting for the owner's play test ([collectibles.md](docs/collectibles.md)). Four keepsakes wait for their rooms: whoever builds Friends Central, Manayunk, the velvet room or Pulse calls `Finds.earn` there |
+| Wheelies and close passes | In progress since January 1, 5:10 PM ET |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
 
