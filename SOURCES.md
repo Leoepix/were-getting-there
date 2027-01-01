@@ -315,6 +315,15 @@ Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/c
 - audio/sfx/spa-*.mp3 were made with ElevenLabs (elevenlabs.io) with the stock voice "Callum", on a free plan. The terms noted above for audio/voice apply to them too: credit, and no commercial use.
 - The musicians are made-up cameos. The river battle stands on the map data listed above; the fleet, the radio and the Pretzel Marshal are original models.
 
+## Chinatown
+
+js/chinatown.js is drawn from written descriptions and map data. No photograph of the gate was traced or used as a texture.
+
+- Friendship Gate: place and size on the ground from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Height, date, colors, stone bases and the four characters 費城華埠 from the [Association for Public Art](https://www.associationforpublicart.org/?p=663), the [Historical Marker Database](https://www.hmdb.org/m.asp?m=274267), [Wikipedia](https://en.wikipedia.org/wiki/Chinatown,_Philadelphia) and the [Inquirer](https://www.inquirer.com/arts/philadelphia-chinatown-gate-history-tianjin-20260219.html). The exact beams, panels and brackets are a guess in the Qing style those describe.
+- 125 N 10th Street: the Preservation Alliance's Chinatown nomination and WHYY's article on the building.
+- Chinese names of shops: OpenStreetMap contributors, for the 19 listed as `REAL` in the file. Every other shop shows the Chinese word for what it sells, not its real name.
+- Lions and the Lin Zexu statue at 10th and Vine: places from OpenStreetMap, shapes original and simplified.
+
 ## Willow Grove
 
 - Mall, stores, doors, footbridges, parking aisles, islands and footways (map/suburb/willow.json, raw/rebuild/suburb/hand): © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, read through api.openstreetmap.org. Colours, lettering, roofs, the carousel's look, cars, trees and lamps are estimates, see docs/willow-grove.md.

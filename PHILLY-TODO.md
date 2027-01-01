@@ -124,7 +124,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 
 ### Places
 
-- [ ] **Chinatown:** add the arch and Chinese architecture so it looks like the real place **(in PR 109)**
+- [x] **Chinatown:** the Friendship Gate, tiled roofs, balconies, signs in two languages and lanterns ([chinatown.md](docs/chinatown.md))
 - [ ] **Willow Grove:** rebuild the mall **(in PR 108)**
 - [ ] **Eastern State Penitentiary:** rebuild it at real size **(in PR 107)**
 - [ ] 30th Street Station, Franklin Institute and Reading Terminal at real size
