@@ -109,7 +109,7 @@ const Trains=(()=>{
  // Street track lies on the pavement as it really is, so the car does too.
  function level(q,r,s,a){
   const t=q.tops[r];if(!t)return a[1];
-  const f=clamp(s/6,0,t.length-1.01),i=Math.floor(f),get=j=>{if(isNaN(t[j])){const b=RailPlan.at(q.runs[r],Math.min(j*6,q.runs[r].L));const y=q.plus?Rebuild.tiles.has(tkey(Math.floor(b[0]/128),Math.floor(b[2]/128)))?Buses.surf(b[0],b[2],b[1]):undefined:Rails.flush(b[0],b[2],b[1]);if(y===undefined)return 0;t[j]=y-b[1]}return t[j]};
+  const f=clamp(s/6,0,t.length-1.01),i=Math.floor(f),get=j=>{if(isNaN(t[j])){const b=RailPlan.at(q.runs[r],Math.min(j*6,q.runs[r].L));const y=q.plus?Rebuild.tiles.has(tkey(Math.floor(b[0]/128),Math.floor(b[2]/128)))?q.surf(j*6,b[0],b[2],b[1]):undefined:Rails.flush(b[0],b[2],b[1]);if(y===undefined)return 0;t[j]=y-b[1]}return t[j]};
   return a[1]+lerp(get(i),get(i+1),f-i)
  }
  const _a=[0,0,0],_b=[0,0,0];

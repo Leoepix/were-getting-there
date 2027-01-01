@@ -46,7 +46,8 @@ const PlusLand=(()=>{
  }
  /* The lanes that pass a place: both ways of its street, or the one way it has. */
  function lanes(x,z,reach){
-  let L=[],d=reach;for(const i of Traffic.near(x,z,reach)){const e=Traffic.edge(i);if(!drivable(e)||e.L<8)continue;const q=onto(e.lanes[0],x,z);if(q.d<reach){L.push({e,...q,s:clamp(q.s,Math.min(6,e.L/2),Math.max(e.L/2,e.L-4))});d=Math.min(d,q.d)}}
+  let L=[],d=reach;for(const i of Traffic.near(x,z,reach)){const e=Traffic.edge(i);if(!drivable(e)||e.L<8)continue;const q=onto(e.lanes[0],x,z);if(e.f===3)q.d+=35; // the fast lanes of a boulevard, often in a cut
+  if(q.d<reach){L.push({e,...q,s:clamp(q.s,Math.min(6,e.L/2),Math.max(e.L/2,e.L-4))});d=Math.min(d,q.d)}}
   return L.filter(q=>q.d<d+13).sort((a,b)=>a.d-b.d)
  }
  const snap=(x,z)=>{const q=lanes(x,z,80)[0];return q?[q.x,q.z]:null};
@@ -59,23 +60,23 @@ const PlusLand=(()=>{
   for(const q of from){const t=B.get(q.e.i);if(t&&t.s>q.s+20)win(t.s-q.s+q.d*2,t,null,q);grow(q.e,q.e.L-q.s+q.d*2,q)}
   for(let n=0;heap.length&&n<60000;n++){
    const [c,i]=pop();if(best&&c>best.c+30)break;if(done.has(i))continue;done.add(i);const e=Traffic.edge(i),g=G.get(i),q=B.get(i);if(q)win(g+q.s,q,e);
-   grow(e,g+e.L*(e.f===1?2.6:e.f===2?2:1))
+   grow(e,g+e.L*(e.f===1?2.6:e.f===2?2:e.f===3?1.5:1))
   }
   if(!best)return null;const way=[];let src=best.src;for(let e=best.via;e;){way.unshift(e);const f=F.get(e.i);if(f.src){src=f.src;break}e=f.e}
   return {from:src,way,to:best.q}
  }
  function street(stops){
-  const X=[],Y=[],Z=[],S=[],o={},put=(x,y,z)=>{const n=X.length,d=n?hyp(x-X[n-1],z-Z[n-1]):0;if(n&&d<.25)return;X.push(x);Y.push(y===y&&y!==undefined?y:land(x,z));Z.push(z);S.push(n?S[n-1]+d:0)};
+  const X=[],Y=[],Z=[],S=[],soft=[],o={};let fast=false;const put=(x,y,z)=>{const n=X.length,d=n?hyp(x-X[n-1],z-Z[n-1]):0;if(n&&d<.25)return;X.push(x);const on=Number.isFinite(y);Y.push(on?y:land(x,z));soft.push(on?0:fast?2:1);Z.push(z);S.push(n?S[n-1]+d:0)};
   const along=(p,a,b)=>{Traffic.at(p,a,o);put(o.x,o.y,o.z);for(let i=0;i<p.x.length;i++)if(p.S[i]>a+.2&&p.S[i]<b-.2)put(p.x[i],p.y[i],p.z[i]);Traffic.at(p,b,o);put(o.x,o.y,o.z)};
   const order=[...stops.map((_,i)=>i),...stops.map((_,i)=>i).slice(1,-1).reverse(),0],at=[0];let cur=null,home=null;
   for(let k=1;k<order.length;k++){
    const q=stops[order[k]],last=k===order.length-1,A=cur?[cur]:lanes(stops[0][0],stops[0][1],45),B=last?[{...home,d:0}]:lanes(q[0],q[1],45);if(!A.length||!B.length)return {gap:order[k]};
    const w=search(A,B,last?home.x:q[0],last?home.z:q[1]);if(!w)return {gap:order[k]};home??={...w.from,d:0};
-   if(!w.way.length)along(w.from.e.lanes[0],w.from.s,w.to.s);
-   else{let e=w.from.e;along(e.lanes[0],w.from.s,e.L);for(const f of w.way){const j=Traffic.joint(e,0,f,0);along(j,0,j.L);along(f.lanes[0],0,f===w.way.at(-1)?w.to.s:f.L);e=f}}
+   if(!w.way.length){fast=w.from.e.f===3;along(w.from.e.lanes[0],w.from.s,w.to.s)}
+   else{let e=w.from.e;fast=e.f===3;along(e.lanes[0],w.from.s,e.L);for(const f of w.way){const j=Traffic.joint(e,0,f,0);along(j,0,j.L);fast=f.f===3;along(f.lanes[0],0,f===w.way.at(-1)?w.to.s:f.L);e=f}}
    cur={...w.to,d:0};at.push(S.at(-1))
   }
-  return {X,Y,Z,S,order,at}
+  return {X,Y,Z,S,soft,order,at}
  }
  /* ---- curves through the air or the ground ---- */
  function curve(r,K){
@@ -140,7 +141,7 @@ const PlusLand=(()=>{
    if(!Traffic.ready){bad.push({x:stops[0][0],z:stops[0][1],b:1,wait:1,t:'The street map is still loading. Try again in a moment.'});return none}
    // Bends are places the bus has to pass, too.
    const q=street(r.p);if(q.gap!==undefined){const p=r.p[q.gap];bad.push({x:p[0],z:p[1],b:1,t:'No street joins this point to the one before it.'});return none}
-   const l={r,street:1,up:1,X:q.X,Y:q.Y,Z:q.Z,S:q.S,st:[],L:0},turn=q.at[r.p.length-1],all=[];
+   const l={r,street:1,soft:q.soft,up:1,X:q.X,Y:q.Y,Z:q.Z,S:q.S,st:[],L:0},turn=q.at[r.p.length-1],all=[];
    // No railway stands 300 m apart between points: trains.js asks by distance only.
    q.order.forEach((p,k)=>{if(k===q.order.length-1||!r.p[p][2])return;const i=stops.indexOf(r.p[p]),back=k>=r.p.length,id=r.id+':'+i+(back?'b':''),s=q.at[k],o={id,name:name(i),s,back,k:i};l.st.push(o);all.push([o.name,s,id])});
    l.L=turn;sv.to=[stops[0][3],stops[last][3]];sv.ends=['ring'];sv.runs=[{p:cm(l.X.map((x,i)=>[x,l.Y[i],l.Z[i]])),st:all,split:turn}];
@@ -162,7 +163,7 @@ const PlusLand=(()=>{
  /* The point s metres along, and the way to the right of it. */
  function spot(l,s){
   let a=0,b=l.S.length-2;while(a<b){const m=a+b+1>>1;if(l.S[m]<=s)a=m;else b=m-1}const d=l.S[a+1]-l.S[a]||1,f=clamp((s-l.S[a])/d),u=(l.X[a+1]-l.X[a])/d,v=(l.Z[a+1]-l.Z[a])/d;
-  return {x:lerp(l.X[a],l.X[a+1],f),y:lerp(l.Y[a],l.Y[a+1],f),z:lerp(l.Z[a],l.Z[a+1],f),tx:u,tz:v,nx:-v,nz:u}
+  return {i:a,x:lerp(l.X[a],l.X[a+1],f),y:lerp(l.Y[a],l.Y[a+1],f),z:lerp(l.Z[a],l.Z[a+1],f),tx:u,tz:v,nx:-v,nz:u}
  }
  return {KIND,GAP,DS,load,make,snap,land,roof,known,spot,normal,close,lanes,get ready(){return !!D}}
 })();

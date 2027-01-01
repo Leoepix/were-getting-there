@@ -32,7 +32,7 @@ const PlusCity=(()=>{
  const SLEEK={sides:'LR',dw:1.35,sill:.86,head:1.98,y1:2.24,skirt:-.34,taper:.3,rake:.5,front:'#1a2430',wall:'#d6dcdf',floorC:'#4a5058',under:'#2b2d31',seats:'pair',low:0,glide:1};
  function spec(r){
   const c=r.c,own=SHOW[r.t].spec;let s;
-  if(own)s={...RailCars.SPEC[own],bands:r.t==='rail'?[[-.2,.2,c],[.02,.06,'#1f4f9e']]:r.t==='metro'?[[.58,.16,c]]:[[.42,.17,c],[.26,.08,'#2b2f33']],...r.t==='tram'?{}:{seat:c}};
+  if(own)s={...RailCars.SPEC[own],bands:r.t==='rail'?[[-.2,.2,c],[.02,.06,'#1f4f9e']]:r.t==='metro'?[[.58,.16,c]]:[[.42,.17,c],[.26,.08,'#2b2f33']],...r.t==='tram'?{ahead:6.6}:{seat:c}};
   else if(r.t==='sky')s={...SLEEK,L:17.5,W:2.7,floor:.62,doors:[-5,0,5],truck:6,top:2.5,nose:1.7,shell:'#dde3e6',roof:'#c3cbd0',bands:[[.56,.22,c]],seat:c};
   else if(r.t==='bullet')s={...SLEEK,L:24,W:3,floor:.7,doors:[-5.4,5.4],truck:8.4,top:2.56,nose:3.4,taper:.62,rake:1.5,shell:'#e6ebee',roof:'#cfd8de',bands:[[.58,.14,c],[.38,.05,c]],seat:c};
   else s={L:12.5,W:2.59,floor:BusCars.SPEC.F40.floor,doors:[-4.9,.97],dw:1.5,sides:'R',truck:3.3,nose:.9,taper:.1,low:1,ahead:5.35,back:1.55,seat:c,
@@ -48,7 +48,7 @@ const PlusCity=(()=>{
  function lay(l){
   const r=l.r,art=l.sv.art,k=L.KIND[r.t];RailCars.SPEC[art]=spec(r);RailPlan.rule(art,{v:k.V,acc:k.acc,lat:k.lat,dwell:k.dwell,pitch:k.pitch});
   CityMap.stations; // the real ones are read once, before any of these join them
-  const kd=SHOW[r.t].kind;l.key=key(r);l.q=Trains.lay(l.sv,{color:r.c,plus:1,...kd===undefined?{}:{kind:kd}});l.chunks=new Map();l.access=[];l.floor=RailCars.SPEC[art].floor;
+  const kd=SHOW[r.t].kind;l.key=key(r);l.q=Trains.lay(l.sv,{color:r.c,plus:1,surf:(s,x,z,y)=>pave(l,L.spot(l,s).i,x,z,y),...kd===undefined?{}:{kind:kd}});l.chunks=new Map();l.access=[];l.floor=RailCars.SPEC[art].floor;
   const n=l.X.length;l.N=Array.from({length:n},(_,i)=>L.normal(l,i));l.parts=[];
   for(let i=0;i<n-1;){let j=i;while(j<n-1&&l.S[j]-l.S[i]<(l.street?60:96))j++;const m=i+j>>1;l.parts.push({i,j,x:l.X[m],z:l.Z[m],y:l.Y[m]});i=j}
   if(!l.street){const half=k.cars*k.pitch/2+3;l.half=half;l.inner=k.off+RailCars.SPEC[art].W/2+.09;l.near=new Float32Array(n).fill(1e9);for(let i=0;i<n;i++)for(const s of l.st)l.near[i]=Math.min(l.near[i],Math.abs(l.S[i]-s.s));for(const s of l.st)platform(l,s,k)}
@@ -67,6 +67,9 @@ const PlusCity=(()=>{
   Trains.lift(id);for(const s of l.st)if(s.sta)Stations.drop(s.sta);for(const c of l.chunks.values())scrap(c);for(const s of l.st)if(s.house){scrap(s.house);s.house=null}
   delete RailCars.SPEC[l.sv.art];lines.delete(id)
  }
+ /* The street's height. Lanes on big bridges and ramps know theirs; the others lie on what is drawn there,
+    but a boulevard's fast lanes (2) go under the cross streets. */
+ const pave=(l,i,x,z,y)=>{const h=l.soft[i]===1||l.soft[i]&&Rebuild.deckAt(x,z)==null?Rebuild.surface(x,z):Buses.surf(x,z,y);return Number.isFinite(h)?h:y};
  const scrap=c=>{c.g.removeFromParent();disposeTree(c.g);c.col.forEach(rmCol)};
  const ground=(x,z)=>Rebuild.go({x,z}).catch(e=>console.warn(e));
  /* The saved game decides what exists: after loading, after a change, and when dev mode gives the save back. */
@@ -172,7 +175,7 @@ const PlusCity=(()=>{
  }
  /* Trolley track in the pavement, and the wire over it. */
  function rails(l,c,g){
-  const q=[];for(let m=l.S[c.i];m<=l.S[c.j]+.01;m+=Math.min(4,Math.max(.1,l.S[c.j]-m)||5)){const p=L.spot(l,m);p.h=Buses.surf(p.x,p.z,p.y)+.022;q.push(p)}
+  const q=[];for(let m=l.S[c.i];m<=l.S[c.j]+.01;m+=Math.min(4,Math.max(.1,l.S[c.j]-m)||5)){const p=L.spot(l,m);p.h=pave(l,p.i,p.x,p.z,p.y)+.045;q.push(p)}
   for(let k=1;k<q.length;k++){const a=q[k-1],b=q[k];for(const r of[-.7175,.7175]){const s=(o,e,h)=>[[a.x+a.nx*(o-e),a.h+h,a.z+a.nz*(o-e)],[a.x+a.nx*(o+e),a.h+h,a.z+a.nz*(o+e)],[b.x+b.nx*(o+e),b.h+h,b.z+b.nz*(o+e)],[b.x+b.nx*(o-e),b.h+h,b.z+b.nz*(o-e)]];g.quad(...s(r,.15,0),'#33343a');g.quad(...s(r,.045,.008),'#b9bec1')}
    g.rod(V3(a.x,a.h+5.52,a.z),V3(b.x,b.h+5.52,b.z),.012,'#2e3134');if(k%8===1){const e=walkway(a,2,13);if(e){g.cyl(e.x,e.y,e.z,.11,6.2,'#4e5658');g.rod(V3(e.x,e.y+6,e.z),V3(a.x,a.h+5.56,a.z),.03,'#4e5658')}}}
  }
@@ -411,9 +414,9 @@ const PlusCity=(()=>{
    out?fly(1):plaza()
   }
   let lit=null,train=null;
-  function fly(dir){ride={dir,s:dir>0?60:D.at(-1)-20,v:dir>0?70:0,told:''};P.yaw=dir>0?Math.PI/2+.5:-Math.PI/2+.5;P.pitch=-.12;pose(0)}
+  function fly(dir){ride={dir,s:dir>0?190:D.at(-1)-20,v:dir>0?70:0,told:''};P.yaw=dir>0?Math.PI/2+.5:-Math.PI/2+.5;P.pitch=-.12;pose(0)}
   function pose(dt){
-   const r=ride,end=r.dir>0?D.at(-1)-12:40,left=Math.abs(end-r.s),max=Math.min(118,Math.sqrt(2*9*left)+2);r.v=Math.min(max,r.v+14*dt);r.s+=r.dir*r.v*dt;
+   const r=ride,end=r.dir>0?D.at(-1)-12:190,left=Math.abs(end-r.s),max=Math.min(118,Math.sqrt(2*9*left)+2);r.v=Math.min(max,r.v+14*dt);r.s+=r.dir*r.v*dt;
    const b=r.dir>0?0:Math.PI;train.children.forEach((c,i)=>{const s=r.s-(i-1)*24.6*r.dir,p=point(s),a=point(s+4),z=point(s-4),e=r.dir;c.position.set(...p);c.rotation.set(Math.atan2(a[1]-z[1],hyp(a[0]-z[0],a[2]-z[2]))*e,Math.atan2(-(a[0]-z[0])*e,-(a[2]-z[2])*e),0)});
    const c=train.children[1],w=.62,u=-1.6,co=Math.cos(c.rotation.y),si=Math.sin(c.rotation.y);P.x=c.position.x+w*co+u*si;P.z=c.position.z-w*si+u*co;P.y=c.position.y+u*-Math.sin(c.rotation.x);P.vy=P.kx=P.kz=0;
    const n=Far.name(P.x,P.z);if(r.dir>0&&n!==r.told){r.told=n;UI.toast(n,'',2.2);if(Far.TOLD[n])setTimeout(()=>{if(ride)UI.say('Conductor',Far.TOLD[n])},900)}
@@ -429,14 +432,21 @@ const PlusCity=(()=>{
   function frame(dt,f,r,fast){
    if(Game.dv){Game.dv=null;Game.dash=0}Quests.wear();Hero.begin();if(ride){if(dt>0&&!Hud.paused)pose(Math.min(dt,.05))}else if(!UI.fading)Hero.walk(dt,f,r,fast);Hero.end();
    Guns.update(dt,!ride);Ride.update(dt);if(!here)return;if(!K.open()&&dt>0)K.world(()=>Far.update(dt));if(!here)return;Far.grp.visible=true;
-   K.update(dt);Hero.camera(dt);Guns.show(dt);updateWorld(dt);W.scene.fog.density=.00042;updateShadow(W.cam.position);renderFrame()
+   K.update(dt);Hero.camera(dt);if(ride){W.cam.position.set(P.x,P.y+1.5,P.z);Me.G.visible=false}Guns.show(dt);updateWorld(dt);W.scene.fog.density=.00042;updateShadow(W.cam.position);renderFrame();
+   if((drawn-=dt)<=0){drawn=.12;sketch()}
+  }
+  let drawn=0;
+  /* The round map, out there: rivers, bridges and streets. */
+  function sketch(){
+   const c=$('mini-city');if(!c)return;const g=c.getContext('2d'),z=ride?.16:.9;g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#4a5f3c';g.fillRect(0,0,c.width,c.height);g.translate(180,180);g.scale(z,z);g.translate(-P.x,-P.z);Far.mini(g);g.restore();
+   g.save();g.translate(180,180);g.rotate(-P.yaw);g.fillStyle='#ffce68';g.strokeStyle='#0a2635';g.lineWidth=5;g.beginPath();g.moveTo(0,-22);g.lineTo(15,16);g.lineTo(0,10);g.lineTo(-15,16);g.closePath();g.stroke();g.fill();g.restore()
   }
   function acts(put){
    if(!here||UI.fading)return;if(ride){return}const a=[];
    if(Far.ride)return;Far.acts((x,z,r,t,f)=>{if(!t.startsWith('Night bus'))put(x,Far.ground(x,z,P.y),z,r,t,()=>K.world(f))},a,P);
    put(Far.st[0]-6,Far.P0,Far.st[1]+17,2.6,'Fly home to Philadelphia',()=>UI.fade(()=>fly(-1),'<small>Yinz come back soon</small>Flying bullet',.5))
   }
-  return {go,begin,drop,acts,plaza,get here(){return here},get ride(){return ride},skip(){if(ride)ride.s=ride.dir>0?D.at(-1)-60:90}}
+  return {go,begin,drop,acts,plaza,get here(){return here},get ride(){return ride},skip(){if(ride)ride.s=ride.dir>0?D.at(-1)-60:240}}
  })();
  /* ---- the board hands it over ---- */
  let ht=0;
@@ -465,6 +475,7 @@ const PlusCity=(()=>{
   dialog.addEventListener('keydown',e=>{if(!on||!ed||e.target.tagName==='INPUT')return;const k=e.code;if((k==='KeyZ'||k==='Backspace')&&!e.altKey){undo();e.stopPropagation();e.preventDefault()}else if(k==='Delete'&&sel>=0){push();ed.p.splice(sel,1);sel=-1;calc();panel();ask();e.stopPropagation()}},true);
   dialog.addEventListener('close',()=>{if(on)show(false)});
   new MutationObserver(()=>{tab.hidden=!can();if(!can()&&on)show(false)}).observe(dialog,{attributes:true,attributeFilter:['open']});tab.hidden=!can();
+  Far.ed=()=>18; // the first game's ground grid isn't loaded here
   Far.home=()=>UI.fade(async()=>{West.drop();await ground(0,120)},'<small>Six hours, two arguments</small>The night bus home',1);
   DevUI.add('you',function(){
    const go1=f=>()=>{this.close();f()};
