@@ -70,5 +70,5 @@ const CarModels=(()=>{
   show=field(list);root.add(show.root);W.city.add(root);o.taken();Driver.spawn('patrol',{x:o.x,z:o.z,y:o.y,yaw:o.a});
   await Rebuild.start(0,['Every vehicle',X-(half/2)*3.7-3,Z,0,-Math.PI/2,,-.08]);return true
  }
- return {load,field,nearest,take,pickKind,geo,showroom,STREET,LOT,update(p){show?.update(p)},get ready(){return ready},get show(){return show}}
+ return {load,field,fields,nearest,take,pickKind,geo,showroom,STREET,LOT,update(p){show?.update(p)},get ready(){return ready},get show(){return show}}
 })();

@@ -15,7 +15,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),[,,p
    window.held=true;window.draws=renderFrame;window.renderFrame=()=>{};let add=0;const real=performance.now.bind(performance);performance.now=()=>real()+add;window.tick=n=>{for(let i=0;i<n;i++){add+=33;frame(performance.now())}};Hero.god=1;Traffic.amount=0;Events.S().rate=0;Trouble.on=false;Police.on=false;
    window.rest=ms=>new Promise(f=>setTimeout(f,ms));window.said=[];const t=UI.toast;UI.toast=function(a,b,c){said.push(a+' / '+b);return t.call(this,a,b,c)};
    // Put the player, or the car they drive, somewhere, and wait for the land there.
-   window.put=async(x,z)=>{await Geography.near(x,z);const v=Driver.on;for(let i=0;i<60;i++){Game.P.x=x;Game.P.z=z;if(v){v.x=x;v.z=z;v.rd.vx=v.rd.vz=0}tick(1);if(FriendKit.loaded(x,z))break;await rest(30)}
+   window.put=async(x,z)=>{await Geography.near(x,z);const v=Driver.on;
+    // nose along the lane, or the car stands across it in the parked ones
+    if(v&&Traffic.ready){let d=9,o={};for(const i of Traffic.near(x,z,9)){const e=Traffic.edge(i);for(let u=0;u<e.L;u+=2){Traffic.at(e.lanes[0],u,o);const k=Math.hypot(o.x-x,o.z-z);if(k<d){d=k;v.h=v.rd.h=o.a+Math.PI}}}}
+    for(let i=0;i<60;i++){Game.P.x=x;Game.P.z=z;if(v){v.x=x;v.z=z;v.rd.vx=v.rd.vz=0}tick(1);if(FriendKit.loaded(x,z))break;await rest(30)}
     const y=FriendKit.ground(x,z);if(y!==null){Game.P.y=y;if(v)v.h0=y;else{const o=Rebuild.land(x,y+1,z);if(o){Game.P.x=o.x;Game.P.z=o.z;Game.P.y=o.y;Rebuild.level=o.level}}}tick(2)};
    window.play=async(run,most=45)=>{const c0=Ride.cash,n0=said.length;run();for(let i=0;i<40&&!Miss.on;i++){await rest(50);tick(2)}if(!Miss.on)return{fail:'never started',said:said.slice(n0)};let hops=0,peek=0,first=Miss.on.n;
     for(;Miss.on&&hops<most;hops++){await rest(UI.fading?900:20);const race=Miss.on?.race;if(!Miss.on)break;if(Hud.paused)document.getElementById('pause').close();if(race)tick(100);const m=Quests.errand;if(m){await put(m.x,m.z);for(let i=0;i<14&&Marks.a.some(q=>q.tag==='miss'&&q.y===null);i++){tick(3);await rest(15)}const q=Marks.a.find(q=>q.tag==='miss');if(q&&!race){await put(q.x,q.z)}if(q&&!Driver.on){Game.P.x=q.x;Game.P.z=q.z;Game.P.y=q.y??Game.P.y;tick(2)}}
