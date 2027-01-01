@@ -16,7 +16,7 @@ const Melee=(()=>{
  const blunt=w=>w==='bat'||w==='hoagie',knife=w=>!!W_[w]?.knife;
  let cur='',cd=0,len=1,combo=0,comboT=0,side=1,chg=0,wind=null,anim=null,blkT=-9,blkAt=-9,stamp=-9,lid=0,charge=0,counter=0,nth=0,lost=null,hot=0,told=0,third={},combos=new Set(),pend=[];
  const shots=[];Ride.FIELDS.whiz=v=>Number.isFinite(v)?clamp(v,0,100):100;
- H.more=()=>{const i=I(),a=Object.keys(KnifeAnim.data).filter(k=>i[k]&&lost?.w!==k);a.push('hoagie');if(i.bat)a.push('bat');a.push('pretzel');if(i.whizgun)a.push('whiz');if(i.chair)a.push('chair');if(i.cannon)a.push('cannon');return a};
+ H.more=()=>{const i=I(),a=Object.keys(KnifeAnim.data).filter(k=>i[k]&&lost?.w!==k);a.push('pretzel','hoagie');if(i.bat)a.push('bat');if(i.whizgun)a.push('whiz');if(i.chair)a.push('chair');if(i.cannon)a.push('cannon');return a};
  /* ---- what stands in the way ---- */
  const alive=()=>Guns.everyone().filter(q=>q.up);
  const stun=(q,t)=>{if(q.toss)q.toss(t,V3(0,0,1),0,0);else{q.blind=Math.max(q.blind||0,t);q.cd=Math.max(q.cd||0,t);q.jolt=1;for(const e of Trouble.L)if(e.a===q)e.jab=Math.max(e.jab,t)}};

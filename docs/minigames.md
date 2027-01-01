@@ -14,7 +14,7 @@ All 30 stamp minigames of the first game run in the city. Their code (mini.js, m
 
 - Fun spots: E starts the game, with a "Buy food" button on its card. Food spots: E opens the counter, which has the game at the top.
 - Winning gives one to three stars. Eating the signature dish of a food spot gives one star, and its game can raise that to three.
-- The stamp pays `FIRST` (100) XP to the character level, once. Every new star is worth `STAR` (100) XP for one skill that the player picks on a card. Only skills that can be trained are offered. A boost put off for later is kept in `Game.save.boost`, and the menu then has a "Stamp boost" line.
+- The stamp pays `FIRST` (100) XP to the character level, once. Every new star is worth `STAR` (100) XP for one skill that the player picks on a card. All twelve skills are offered, except those already at 100. A boost put off for later is kept in `Game.save.boost`, and the menu then has a "Stamp boost" line.
 - To change the reward, change those two numbers, or `give()` for another kind of boost.
 - The ten permanent perks of the first game are not given.
 - The boardwalk's game starts from the cart at Lindenwold.

@@ -60,6 +60,7 @@ const Hustle=(()=>{
  function smooth(){S().smooth=today();Skills.gain('hu',20);Police.ease('“…Alright. Get outta here.”','One star less. That works once a day.');Ride.store()}
  const own=()=>Object.values(S().blocks||{}).some(([x,z])=>Math.hypot(P.x-x,P.z-z)<120);
  function init(){
+  rumors.push(()=>Finds.rumor());
   Police.hook.quiet=()=>has(3)&&own();
   FriendKit.uses.push(add=>{
    if(has(2,2)&&!Police.n&&!FriendKit.combat())for(const p of Crowd.a)if(p.up&&p.civ&&!p.cop&&!p.own&&!p.pal&&!p.picked&&!p.flat&&back(p)){add(p.x,p.y,p.z,1.6,'Pick their pocket',()=>lift(p));break}

@@ -50,7 +50,7 @@ New, not from the original: `js/gun-parts.js`, style `css/gun-parts.css`. The co
 - One part per slot: sight, muzzle, magazine, grip, laser. The prices and effects are a first guess in the table `PARTS`.
 - Iron sights are as they were. The Carbine, Barrett and M4A4 keep their built-in optics and take no others. Bows, the Eoka, flare gun, flamethrower and rocket launcher take nothing.
 - Parts show in the hands, in third person and on the screen. Guns on shop walls are the plain ones.
-- A suppressed shot is also unheard by bank guards in a quiet heist. Hitting somebody in front of witnesses still counts. The Muffler perk of the closed Sneak skill was going to unlock suppressors; decide that when Sneak opens.
+- A suppressed shot is also unheard by bank guards in a quiet heist. Hitting somebody in front of witnesses still counts. Crews on corners hear a suppressed gun within 14 m, until the Muffler perk of Sneak.
 - To add one: a line in `PARTS`, a shape in `MAKE`, its id in `FITS` for each gun that takes it. Numbers go through `Guns.bonus(what, k, [gun], 'part')`, beside a perk for the same gun.
 - Saved as `gunparts` (js/ride.js). Dev mode, You: Own them all.
 

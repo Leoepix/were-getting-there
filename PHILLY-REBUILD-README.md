@@ -186,6 +186,7 @@ Detail follows where people walk: full models at landmarks, rich detail along Fo
 | V | First or third person |
 | Z, H | Weapon wheel, gun away or out (docs/guns.md) |
 | K | Skill map: levels, perks (docs/skills.md) |
+| Q | Crouch |
 | Click, right click, R | Shoot, aim, reload while a gun is out |
 | J | Practice targets |
 | B | Report an issue, also with a gun out |
@@ -245,7 +246,7 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | Guns | `docs/guns.md` | `js/guns.js`, `js/arms.js`, `js/gun-sounds.js`, `js/gun-effects.js`, `js/weapon-wheel.js`, `js/gun-parts.js` |
 | People and police | `docs/npcs.md` | `js/walkways.js`, `js/crowd.js`, `js/riders.js`, `js/police.js` |
 | Shops you walk into | `docs/stores.md` | `js/stores.js`, `js/store-kinds.js`, `raw/blender/stores.py` |
-| Skills | `docs/skills.md` | `js/skills.js`, `js/gun-perks.js`, `js/skill-map.js` |
+| Skills | `docs/skills.md` | `js/skills.js`, `js/gun-perks.js`, `js/skill-map.js`, `js/moves.js`, `js/melee.js`, `js/grit.js`, `js/sneak.js`, `js/hustle.js`, `js/goons.js` |
 | Parks | `docs/parks.md` | `js/parks.js`, `js/wild.js` |
 | Street details | `docs/street-details.md` | `js/street-details.js` |
 | Vehicles and driving | `docs/cars.md` | `js/driver.js`, `js/car-specs.js`, `js/drive-physics.js`, `js/car-models.js` |

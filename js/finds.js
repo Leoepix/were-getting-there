@@ -179,5 +179,7 @@ const Finds=(()=>{
   }
   if(todo&&Quests.settle(todo)){yard(todo);show(todo)}
  }
- return{init,update,open,earn,wear,worth,read,told,left,LOST,GNOMES,NAMES,GIFTS,from:from_,get me(){return me()}}
+ /* Something not found yet, for shop owners who know things (hustle.js). */
+ function rumor(){const at=q=>q.spot||q,L=ITEMS_.filter(q=>!has(q)&&Math.hypot(at(q).x-P.x,at(q).z-P.z)<1500),q=L[Math.random()*L.length|0];return q?{n:q.kind==='tok'?'A lost token':'A garden gnome',x:at(q).x,z:at(q).z}:null}
+ return{rumor,init,update,open,earn,wear,worth,read,told,left,LOST,GNOMES,NAMES,GIFTS,from:from_,get me(){return me()}}
 })();

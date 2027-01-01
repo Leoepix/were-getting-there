@@ -16,7 +16,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),[,,p
    window.key=(c,down=true)=>dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code:c,bubbles:true}));
    window.tap=(k='fire',n=1)=>{Guns.press(k);tick(n);Guns.press(k,false)};
    const home=[P.x,P.y,P.z,P.yaw];window.comeBack=()=>{[P.x,P.y,P.z,P.yaw]=home;P.pitch=-.05;P.kx=P.kz=0;tick(2)};
-   window.stop=()=>{comeBack();FriendKit.lose();Events.clear();Police.clear();key('KeyW',false);key('ShiftLeft',false);Moves.stand();Moves.fill();Game.save.hp=Hero.stat('health');Guns.press('aim',false);Guns.press('fire',false);Sneak.veil=0;tick(3)};
+   window.stop=()=>{comeBack();FriendKit.lose();Events.clear();Police.clear();key('KeyW',false);key('KeyS',false);key('ShiftLeft',false);Moves.stand();Moves.fill();Game.save.hp=Hero.stat('health');Guns.press('aim',false);Guns.press('fire',false);Sneak.veil=0;tick(3)};
    window.learn=(...l)=>{Skills.clear('',1);for(const s of Skills.S)Skills.set(s.id,100);while(Skills.points()<90)Skills.gift(20);for(const a of l)if(!Skills.buy(...a))throw Error('could not buy '+a+': '+Skills.lock(...a))};
    window.face=(q,n=8)=>{for(let j=0;j<n;j++){const c=W.cam.position;P.yaw=Math.atan2(-(q.x-c.x),-(q.z-c.z));P.pitch=Math.atan2(q.y+.75*(q.sc||1)-c.y,Math.hypot(q.x-c.x,q.z-c.z));tick(1)}};
    /* One goon, far metres ahead, that stays there unless told otherwise. */
@@ -62,6 +62,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),[,,p
    await snap('block',()=>{stop();Guns.equip('bat');const e=one('crewb',3);e.cd=9;Guns.press('aim');tick(10)});
    await snap('goons',()=>{stop();Guns.equip('pistol');const P=Game.P,a=P.yaw;for(const [k,d,s] of[['plate',6,-2.2],['ghost',7,-.8],['drone',6.5,.6],['hook',7,1.9],['crewr',9,3]]){const e=one(k,d);e.x+=Math.cos(a)*s;e.z-=Math.sin(a)*s;e.stun=.3}P.pitch=-.05;tick(20)});
    await snap('knife-first',()=>{stop();Game.save.chase=false;Guns.equip('karambit');tick(30)});
+   await p.evaluate(()=>{stop();Game.save.chase=true;Hero.god=1;learn();Goons.Crews.spawn({near:1,list:['crewb','ghost','boot']})});for(let i=0;i<40&&!await p.evaluate(()=>(tick(2),Goons.Crews.L.length));i++)await p.waitForTimeout(50);
+   await snap('crew',()=>{const c=Goons.Crews.L[0],P=Game.P,a=c.q.a;P.x=c.x-Math.sin(a)*9;P.z=c.z-Math.cos(a)*9;P.y=Hero.floor=c.y;P.yaw=Math.atan2(-(c.x-P.x),-(c.z-P.z))+.12;P.pitch=-.08;Hero.god=0;Moves.spend(70);key('KeyQ');tick(14);for(const e of c.a)e.aw=.5});
    await snap('wheel',()=>{stop();for(const w of GUNS)Guns.give(w);Loadout.open();tick(2)});await p.evaluate(()=>UI.card(null));
    await p.evaluate(()=>{learn(['to',0,1]);key('KeyK')});await p.waitForTimeout(400);await p.screenshot({path:`${shots}/skills.png`})
   }
