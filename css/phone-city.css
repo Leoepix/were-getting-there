@@ -36,3 +36,4 @@ body.camera :is(#guns,#keys,#look,#hero-health,#where,#ride,#mini-city){display:
 #vf button{display:none;position:absolute;left:50%;bottom:34px;width:62px;height:62px;margin-left:-31px;padding:0;border:5px solid #ffffffb0;border-radius:50%;background:#fff;pointer-events:auto}
 .touch #vf button{display:block}
 #pm-volume{min-width:0}.pm-player label:has(#pm-volume),label:has(#pm-volume){white-space:nowrap}
+#handset .album button{min-height:32px;margin-top:5px;padding:5px 12px;border-radius:16px;background:#ffffff1c;font:600 13px/1.2 var(--b)}

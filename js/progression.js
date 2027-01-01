@@ -163,5 +163,5 @@ const Career = (() => {
     if ($('cr-open')) $('cr-open').onclick = () => open(() => UI.pause());
     return result;
   };
-  return { open, rate };
+  return { open, rate, gifts };
 })();
