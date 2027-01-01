@@ -41,6 +41,7 @@
 #inventory .dot.job{background:#5cffb0}
 #inventory .dot.race{background:#b98cff}
 #inventory .dot.game{background:#c6f24e}
+#inventory .dot.challenge{background:#ffc21a}
 #inventory .pick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 #inventory dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 22px;margin:14px 0}
 #inventory dd{margin:0;font-weight:700}

@@ -167,7 +167,7 @@ const CityMap=(()=>{
   }
   captionsBig();
   // Things to do (js/quests.js). A click follows one instead of going there.
-  for(const q of Quests.pins()){const u=X(q.x),v=Y(q.z);if(u<0||v<0||u>w||v>h||K<.03&&!q.me)continue;Quests.pin(g,u,v,(q.me?11:7)*d,q.color,q.done&&!q.me);spots.push({s:q,u,v});if((q.me||K>.35)&&fits(u,v-17*d,40*d,8*d))text(q.name,u,v-17*d,12.5,'#fff',700)}
+  for(const q of Quests.pins()){const u=X(q.x),v=Y(q.z);if(u<0||v<0||u>w||v>h||K<.03&&!q.me)continue;Quests.pin(g,u,v,(q.me?11:7)*d,q.color,q.done&&!q.me,q.mark);spots.push({s:q,u,v});if((q.me||K>.35)&&fits(u,v-17*d,40*d,8*d))text(q.name,u,v-17*d,12.5,'#fff',700)}
   // Towns past the city line, over the streets and under the station names.
   for(const t of OuterMap.towns){
    if(t.rank>(K<.032?0:K<.075?1:2)||K>1.3||t.x<x0||t.x>x1||t.z<z0||t.z>z1)continue;
