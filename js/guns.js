@@ -299,7 +299,7 @@ const Guns=(()=>{
   if(!third){third=new T3.Group();third.matrixAutoUpdate=false;flash=new T3.Mesh(flashGeo,MAT.vc);flash.scale.setScalar(1.6);third.add(flash);third.guns={}}
   if(third.parent!==Me.m)Me.m.add(third);
   for(const k in third.guns)third.guns[k].visible=k===w;
-  if(!third.guns[w]){let m;if(Bows.has(w))m=Bows.make(w);else if(GunSkin.has(w))m=GunSkin.mesh(w);else{const g=new GB();GUNM[w](g);m=g.mesh(MAT.vc);m.frustumCulled=false}third.add(third.guns[w]=m)}
+  if(!third.guns[w]){let m;if(Bows.has(w))m=Bows.make(w);else if(GunSkin.has(w))m=GunSkin.mesh(w);else{const g=new GB();GUNM[w](g);m=g.mesh(MAT.vc);m.frustumCulled=false}third.add(third.guns[w]=m);hook.made?.(w,m)}
   if(Bows.has(w))Bows.set(third.guns[w],Bows.state(w));
   // The same bends as Me.pose, on the right arm: the barrel lies along the forearm.
   const q=Me.q,turn=(y,a)=>new T3.Matrix4().makeTranslation(0,y,0).multiply(new T3.Matrix4().makeRotationX(a)).multiply(new T3.Matrix4().makeTranslation(0,-y,0));
@@ -339,6 +339,7 @@ const Guns=(()=>{
  }
  const sights={};
  function sight(w){
+  const own=hook.sight?.(w);if(own)return own-.003/.8; // an optic's dot, right in the middle
   if(w in sights)return sights[w];let top=w==='m4'?.125:0;
   if(!top&&!['rifle','barrett','rocket','flamer','bow','longbow'].includes(w)){const g=new GB();GUNM[w](g);for(let i=1;i<g.p.length;i+=3)top=Math.max(top,g.p[i])}
   return sights[w]=top
@@ -349,7 +350,7 @@ const Guns=(()=>{
   $('guns').classList.toggle('out',!!w&&!Rebuild.flight&&Rebuild.mode()==='on foot');
   Game.hand.visible=!!w&&Hero.first;for(const k in Game.hands)Game.hands[k].visible=k===w;
   if(w&&Hero.first){
-   Arms.hold(Game.hand,w,dt*(Hero.quick||1));
+   Arms.hold(Game.hand,w,dt*(Hero.quick||1)*(hook.aim?.(w)||1));
    // Raise or lower the gun until the crosshair rests on its sights.
    const H=Game.hand,a=Arms.ax,y=sight(w);if(y&&!Arms.sc)H.position.y+=a*a*(-y*H.scale.y-.003-H.position.y)*(Arms.rl>0?0:1)
   }
@@ -392,10 +393,11 @@ const Guns=(()=>{
   const b=document.createElement('button');b.textContent='Targets · J';b.onclick=()=>{b.blur();targets()};document.querySelector('#navigator section')?.append(b);controls()
  }
  const hint=()=>(!ready?'':equipped()?' · Click shoot · Right click aim · R reload · Z or scroll changes gun · H puts it away · B report':' · Z guns')+(ready?' · K skills':'');
- /* what: a name in FIELD; k multiplies the original number; only: a kind of gun, ['ak47'] for one gun, or all. */
+ /* what: a name in FIELD; k multiplies the original number; only: a kind of gun, ['ak47'] for one gun, or all.
+    by: 'part' for what is screwed onto one gun (gun-parts.js), so that it stays beside a perk for the same gun. */
  const FIELD={damage:'d',reload:'rl',spread:'sp',recoil:'kick',magazine:'mag',rate:'rate',range:'r',reserve:'cap'},bonuses={};
- function bonus(what,k,only='all'){
-  (bonuses[what]??={})[Array.isArray(only)?'only '+only[0]:only]=k;for(const w of GUNS){const f=FIELD[what];let v=BASE[w][f]*(bonuses[what].all||1)*(bonuses[what][kind(w)]||1)*(bonuses[what]['only '+w]||1);GUN[w][f]=what==='magazine'||what==='reserve'?Math.round(v):v;if(what==='magazine'&&Game.save.mag?.[w]>GUN[w].mag)Game.save.mag[w]=GUN[w].mag}
+ function bonus(what,k,only='all',by='only'){
+  (bonuses[what]??={})[Array.isArray(only)?by+' '+only[0]:only]=k;for(const w of GUNS){const f=FIELD[what];let v=BASE[w][f]*(bonuses[what].all||1)*(bonuses[what][kind(w)]||1)*(bonuses[what]['only '+w]||1)*(bonuses[what]['part '+w]||1);GUN[w][f]=what==='magazine'||what==='reserve'?Math.round(v):v;if(what==='magazine'&&Game.save.mag?.[w]>GUN[w].mag)Game.save.mag[w]=GUN[w].mag}
  }
  /* Shooting or loading brings a sprint down to a walk. Perks lift that (hook.sprints). */
  const steady=()=>{const w=equipped();return !!w&&(clock-fired<.45||Arms.rl>0&&Arms.rw===w)&&!hook.sprints?.(w,Arms.rl>0&&Arms.rw===w)};
