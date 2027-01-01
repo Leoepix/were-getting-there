@@ -1,24 +1,21 @@
-# The sky (paused, unfinished)
+# The sky
 
-Asked for on January 1, 2027: volumetric clouds, pink and blue sunsets inspired by GTA 6, distant lights. Paused by dox3 the same day at 3:50 PM ET. Everything is on `claude/project-thread-pcstbi`, not on `dox-branch-map-rebuild`.
+Asked for on January 1, 2027: volumetric clouds, pink and blue sunsets inspired by GTA 6, distant lights.
 
-## Runs, first version
+- `js/sky.js`: colors through the day (`KEYS`), volumetric clouds, sun, moon, stars, ice clouds. It replaces `updateSky` and the dome's shader of world.js, and gives the haze on every built-in material the color of the sky behind it (`skyAt`, shared uniform `fogK`).
+- **Clouds** are marched into a round picture of the whole sky, one of 128 parts a frame, then faded over. The picture holds how much sun and sky light each cloud gets, not colors, so sunsets stay smooth. A jump in time or place redraws it within 8 frames.
+- **Quality:** Esc menu, Clouds: Low, Medium, High (default), Ultra. Touch screens start on Low. It never changes by itself. `Sky.look(name)` in code.
+- **Day:** 30 minutes of daylight, 10 of night, as the owner asked (`Sky.DAY`). Before, the clock stood at 11:30 AM outside dev mode. Dev mode can still hold it or run other speeds.
+- **Rooms:** `W.ug` above .3 and `W.miniScene` turn the sky-colored haze off; scenes with their own fog keep it.
 
-- `js/sky.js`: colours through the day, volumetric clouds, sun, moon, stars, ice clouds. It replaces `updateSky` and the dome's shader, and gives the haze on all built-in materials the colour of the sky behind it (`skyAt`, shared uniform `fogK`).
-- Clouds are marched into a round picture of the whole sky, one of 64 squares a frame, so the cost stays small. `Sky.look('low'|'medium'|'high'|'ultra')` sets the quality.
-- The clock in the new map stood still at 11:30 AM outside dev mode. On this branch daylight lasts 30 minutes and the night 10, as the owner asked (`Sky.DAY`, used in `js/rebuild.js`; the night's speed is in `updateSky`).
+## Cost
 
-## Prepared, not drawn yet
+`node raw/rig/sky-perf.cjs [PORT]`. Software rendering at 960 by 540, old sky against new on High: street 235 and 254 ms, bridge at sunset 299 and 321, looking only at the sky 91 and 144, from above at night 224 and 278. Not measured on a real graphics card.
 
-- `raw/rebuild/skyline.py` writes `map/skyline.bin`: 1,174 buildings over 24 m, the crowns of six known towers, about 112,000 street lamps and 5,278 stretches of fast road for moving headlights. Its header explains the format. Nothing loads it.
+## Pictures
 
-## Left
+`node raw/rig/sky.cjs FOLDER [PORT] [VIEW@DAY[@WEATHER] ...]`, for example `bridge@.785`.
 
-1. `js/skyline.js`: far towers with lit windows, lamps, moving headlights, red lights on tall roofs. The detailed map ends about 560 m out and the haze hides everything past it. Hide each far building within about 420 m, where the real one stands. The camera's far plane (2200 in `js/rebuild.js`) must grow.
-2. Set `defines.TALLFOG` on the building materials (`js/mason.js`, `js/architecture.js`) and the Ben Franklin Bridge, so tall ones rise out of the haze like the far towers.
-3. Colours: daytime clouds too white and flat, sunset too pink in the haze seen from high up, night haze too light. The sun is often behind cloud at sunset. The river doesn't reflect the sky.
-4. A button for the quality in the Esc menu. No automatic downgrade by default.
-5. Measure the cost on a real graphics card; check indoor rooms, minigames, the dungeon, the opening film, rain and snow. None of that is tested.
-6. SOURCES.md and the changelog.
+## Next: far skyline and distant lights
 
-Pictures: `node raw/rig/sky.cjs FOLDER [PORT] [VIEW@DAY[@WEATHER] ...]`, for example `bridge@.79`.
+`raw/rebuild/skyline.py` writes `map/skyline.bin` (buildings over 24 m, crowns of known towers, street lamps, fast roads). Nothing loads it yet. To do in `js/skyline.js`: far towers with lit windows, lamps, moving headlights, red roof lights. Hide each far building within about 420 m. `W.cam.far` must grow, and building materials need `defines.TALLFOG`.

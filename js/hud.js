@@ -24,8 +24,8 @@ const Hud=(()=>{
  };
  let menu,where,keys,look,nav,opened=0,held=-1e3,paused=false,told={},shown='',hide=0,late=0,wasAt='';
  /* ---- the menu ---- */
- const ORDER=['Resume','Open city map','Phone','Skills','Inventory','Bag','Quests','Saved game','Outfit','Sprint','Freecam','Targets','Report','Main menu'],NAME={'Open city map':'City map',Sprint:'Always sprint',Targets:'Practice targets',Report:'Report a problem'},LESS=7;
- const STAY=/^(Always sprint|Outfit)/;
+ const ORDER=['Resume','Open city map','Phone','Skills','Inventory','Bag','Quests','Saved game','Outfit','Clouds','Sprint','Freecam','Targets','Report','Main menu'],NAME={'Open city map':'City map',Sprint:'Always sprint',Targets:'Practice targets',Report:'Report a problem'},LESS=7;
+ const STAY=/^(Always sprint|Outfit|Clouds)/;
  function tidy(){
   const box=nav.querySelector('section');box.querySelector('hr')?.remove();
   for(const b of box.querySelectorAll('button')){

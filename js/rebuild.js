@@ -539,7 +539,7 @@ const Rebuild=(()=>{
   runButton=document.createElement('button');runButton.textContent='Sprint';
   const lookButton=document.createElement('button'),wear=()=>lookButton.textContent='Outfit · '+LOOKS[Game.save.look].n;wear();
   lookButton.onclick=()=>{Hero.dress();wear()};
-  section.append(flyButton,runButton,lookButton);
+  section.append(flyButton,runButton,lookButton);Sky.button(section);
   flyButton.onclick=toggleFlight;
   runButton.onclick=()=>{sprint=!sprint;controls()};
   controls();

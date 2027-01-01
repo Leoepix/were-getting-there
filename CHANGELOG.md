@@ -12,6 +12,7 @@ Nearly everything below was checked by script in headless Chromium only. Treat d
 
 ### In progress
 
+- New sky: volumetric clouds, pink and blue sunsets, haze that takes the color of the sky, and a day that passes (30 minutes light, 10 dark). Clouds quality is in the Esc menu. docs/sky.md
 - **The three Pulse cabinets, Market Shift and McGillin's quizzo** (#113), not merged when this was written. Look there for the current state.
 
 Nothing else is known to be under way. What is free is under "What to do next" in [PHILLY-TODO.md](PHILLY-TODO.md).
