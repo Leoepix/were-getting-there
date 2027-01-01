@@ -12,9 +12,7 @@ Nearly everything below was checked by script in headless Chromium only. Treat d
 
 ### In progress
 
-- **The three Pulse cabinets, Market Shift and McGillin's quizzo** (#113), not merged when this was written. Look there for the current state.
-
-Nothing else is known to be under way. What is free is under "What to do next" in [PHILLY-TODO.md](PHILLY-TODO.md).
+Nothing is listed here right now; open pull requests show what is under way. What is free is under "What to do next" in [PHILLY-TODO.md](PHILLY-TODO.md).
 
 ### Decided
 
@@ -25,9 +23,10 @@ Nothing else is known to be under way. What is free is under "What to do next" i
 
 ### Done January 1
 
+- **The Pulse arcade, Market Shift and McGillin's quizzo**: three rhythm cabinets off South Street with four modes each, the Reading Terminal kitchen on 12th Street and five questions for cash on Drury Street. They stand on the sidewalk until their rooms are built ([side-games.md](docs/side-games.md)).
 - **Wheelies and close passes** on motorcycles, scooters, dirt bikes and quads: hold Space to lift the front wheel, squeeze past traffic, and ride away clean for cash. Parked cars don't count ([stunts.md](docs/stunts.md)).
 - **Fishing** on the Schuylkill and the Delaware: 14 signed places, ten kinds of fish, a log in the Esc menu. Any other bank works too. Landing a fish is easier than in the first game ([fishing.md](docs/fishing.md)).
-- **Collectibles and the corkboard**: 118 tokens, 40 gnomes, 16 plaques, 22 sights to photograph, 14 of 18 keepsakes, and the board at home. The battleship New Jersey, the Love Letter murals and the zoo balloon were built for the camera ([collectibles.md](docs/collectibles.md)).
+- **Collectibles and the corkboard**: 118 tokens, 40 gnomes, 16 plaques, 22 sights to photograph, 15 of 18 keepsakes, and the board at home. The battleship New Jersey, the Love Letter murals and the zoo balloon were built for the camera ([collectibles.md](docs/collectibles.md)).
 - **New sky.** Volumetric clouds, pink and blue sunsets, haze that takes the color of the sky, and a day that passes (30 minutes light, 10 dark). Clouds quality is in the Esc menu ([sky.md](docs/sky.md)).
 - **The far skyline and distant lights.** Center City shows from across the map, with street lamps, moving headlights and red roof lights at night ([sky.md](docs/sky.md)).
 - **Parked cars along the city's streets.** You can break into them, hit them and climb on them ([street-parking.md](docs/street-parking.md)).

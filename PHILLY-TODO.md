@@ -5,7 +5,7 @@ One list for the whole project: the main game's content, the owner's own changes
 - **State:** January 1, 2027, 2:45 PM Eastern, branch `dox-branch-map-rebuild` at `3207e3b0`. Read the newest commits before trusting a status. What changed, day by day: [CHANGELOG.md](CHANGELOG.md).
 - **When you merge something, tick it here and add a line to [CHANGELOG.md](CHANGELOG.md) in the same pull request.** Add anything you find missing.
 - **Ticked** means it is in that branch. Most of it was only checked by script, and the random events haven't been played or tested at all.
-- **(in progress, PR 113)** and the like means it is being built and was not merged when this was written. Check [who is on what](#who-is-on-what) first.
+- and the like means it is being built and was not merged when this was written. Check [who is on what](#who-is-on-what) first.
 - **Goal:** "the game needs to be one to one when we post it." Everything in part 2 has to work on the real-size map before release.
 
 **Contents:** [Just finished](#just-finished) · [Who is on what](#who-is-on-what) · [What to do next](#what-to-do-next) · [Porting rules](#porting-rules) · [Part 1: changes and new ideas](#part-1-changes-and-new-ideas) · [Part 2: main game content](#part-2-main-game-content) · [Part 3: map, transit and fixes](#part-3-map-transit-and-fixes) · [Part 4: built, waiting for the owner's check](#part-4-built-waiting-for-the-owners-check)
@@ -14,6 +14,7 @@ One list for the whole project: the main game's content, the owner's own changes
 
 January 1:
 
+- [x] **The Pulse arcade, Market Shift and McGillin's quizzo,** on the sidewalk until their rooms are built ([side-games.md](docs/side-games.md))
 - [x] **Wheelies and close passes** on motorcycles, dirt bikes and quads ([stunts.md](docs/stunts.md))
 - [x] **Fishing** on the Schuylkill and the Delaware: 14 signed places, ten kinds of fish, a log ([fishing.md](docs/fishing.md))
 - [x] **Heavy Rotation,** the recording studio off Girard with the 16-step beat maker ([studio.md](docs/studio.md))
@@ -57,8 +58,7 @@ Check here before starting something, so nothing is built twice.
 
 | Work | Status |
 | --- | --- |
-| The three Pulse cabinets, Market Shift and McGillin's quizzo | In progress since January 1 (PR 113) |
-| Collectibles and the corkboard | Built, waiting for the owner's play test ([collectibles.md](docs/collectibles.md)). Four keepsakes wait for their rooms: whoever builds Friends Central, Manayunk, the velvet room or Pulse calls `Finds.earn` there |
+| Collectibles and the corkboard | Built, waiting for the owner's play test ([collectibles.md](docs/collectibles.md)). Three keepsakes wait for their rooms: whoever builds Friends Central, Manayunk or the velvet room calls `Finds.earn` there |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
 
@@ -316,13 +316,13 @@ Stars add up to six prizes, ending with a solid gold sports car at 36. All in ([
 
 #### Other minigames
 
-- [ ] Market Shift: run three tickets at once in the Reading Terminal kitchen **(in progress, PR 113)**
-- [ ] Pulse arcade: Last train, South Street **(in progress, PR 113)**
-- [ ] Pulse arcade: Over the bridge **(in progress, PR 113)**
-- [ ] Pulse arcade: After hours **(in progress, PR 113)**
-- [ ] McGillin's quizzo: five questions for cash **(in progress, PR 113)**
+- [x] Market Shift: run three tickets at once in the Reading Terminal kitchen
+- [x] Pulse arcade: Last train, South Street
+- [x] Pulse arcade: Over the bridge
+- [x] Pulse arcade: After hours
+- [x] McGillin's quizzo: five questions for cash
 
-The three Pulse cabinets share four modes: Four Keys, Drumline, Fruit Catch and Orbit.
+The three Pulse cabinets share four modes: Four Keys, Drumline, Fruit Catch and Orbit. All five are in ([side-games.md](docs/side-games.md)), checked by script only. They stand on the sidewalk until the rooms for Pulse, Reading Terminal and McGillin's are built; a room starts them with `SideGames.play(id)`.
 
 #### City challenges
 
