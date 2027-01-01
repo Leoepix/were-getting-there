@@ -153,6 +153,7 @@ const FriendKit=(()=>{
   const p={get at(){const G=car();return G?v.copy(e.m.position).applyMatrix4(G.matrixWorld):e.m.position},get x(){return this.at.x},get y(){return this.at.y},get z(){return this.at.z}};
   q={goon:e,cop:0,level:Skills.me(),jolt:0,burn:null,sc:D.fly&&D.h<1.7?.55:Math.max(.55,D.h/1.8)*k,max:e.max,w:{},m:e.m,
    get x(){return p.x},get y(){return p.y-(D.fly&&D.h<1.7?.35:0)},get z(){return p.z},get a(){return e.m.rotation.y+(car()?.rotation.y||0)},get hp(){return e.hp},set hp(v){},get up(){return !e.dead&&!(e.st==='in'&&e.t>.4)},flat:false,
+   toss(t,d,f){if(e.dead||e.boss)return;e.stun=Math.max(e.stun||0,t);const l=Math.hypot(d.x,d.z)||1;e.push={x:d.x/l*f*1.6,z:d.z/l*f*1.6}},
    struck(h){
     const head=h.part==='head';h.dmg*=head?1.8:1;const n=h.dmg;world(()=>Combat.hit(e,n,head,h.burn));
     if(!e.dead&&h.d){const l=Math.hypot(h.d.x,h.d.z)||1,f=h.blast?7:h.melee?6:1.2;const r=car()?.rotation.y||0,c=Math.cos(r),s=Math.sin(r),x=h.d.x/l*f,z=h.d.z/l*f;e.push={x:x*c-z*s,z:x*s+z*c}}
