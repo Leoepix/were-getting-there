@@ -6,7 +6,7 @@
    and a key). While the menu is open the game stands still (Hud.paused). */
 'use strict';
 const Hud=(()=>{
- const P=Game.P,KEEP='phl-hud',set={size:1,hints:true,volume:1};
+ const P=Game.P,KEEP='phl-hud',set={size:1,hints:true,volume:1,city:.7};
  try{Object.assign(set,JSON.parse(localStorage.getItem(KEEP)))}catch(e){}
  const store=()=>{try{localStorage.setItem(KEEP,JSON.stringify(set))}catch(e){}};
  const make=(tag,id,html='')=>{const e=document.createElement(tag);e.id=id;e.innerHTML=html;document.body.append(e);return e};
@@ -68,9 +68,10 @@ const Hud=(()=>{
  const size=()=>document.documentElement.style.setProperty('--hud',set.size);size();
  function settings(){
   const e=document.createElement('div');e.className='sets';
-  e.innerHTML=`<label>Volume<input type="range" min="0" max="1" step=".05" value="${set.volume}"></label><div>Size of the display<span class="u-seg">${[['Small',.85],['Medium',1],['Large',1.2]].map(([n,v])=>`<button type="button" data-size="${v}" aria-pressed="${v===set.size}">${n}</button>`).join('')}</span></div><label>Show keys on screen<input class="u-tick" type="checkbox" ${set.hints?'checked':''}></label>`;
+  e.innerHTML=`<label>Volume<input type="range" min="0" max="1" step=".05" value="${set.volume}"></label><label>City sounds<input type="range" data-city min="0" max="1" step=".05" value="${set.city}"></label><div>Size of the display<span class="u-seg">${[['Small',.85],['Medium',1],['Large',1.2]].map(([n,v])=>`<button type="button" data-size="${v}" aria-pressed="${v===set.size}">${n}</button>`).join('')}</span></div><label>Show keys on screen<input class="u-tick" type="checkbox" ${set.hints?'checked':''}></label>`;
   e.onclick=v=>{const b=v.target.closest('button');if(!b)return;set.size=+b.dataset.size;size();store();for(const o of e.querySelectorAll('button'))o.setAttribute('aria-pressed',String(o===b))};
   e.querySelector('[type=range]').oninput=v=>{set.volume=+v.target.value;volume();store()};
+  e.querySelector('[data-city]').oninput=v=>{set.city=+v.target.value;store()};
   e.querySelector('.u-tick').onchange=v=>{set.hints=v.target.checked;told={};store()};return e
  }
  const list=()=>Object.keys(KEYS).map(k=>`<section><h3>${KEYS[k][0]}</h3><dl>${KEYS[k][1].filter(([q])=>k==='any'||!(k==='foot'&&/^(G|Esc)$/.test(q))).map(([q,s])=>`<dt>${caps(q)}</dt><dd>${esc(s)}</dd>`).join('')}</dl></section>`).join('');
@@ -137,5 +138,5 @@ const Hud=(()=>{
   e.classList.toggle('empty',!!g&&!n&&!left);e.classList.toggle('low',!!g&&!wait&&n<=g.mag*.25);
   e.innerHTML=`<div><span>${esc(this.name(w))}</span>${wait?'<strong>Reloading</strong>':g?`<strong>${n}<small>${left}</small></strong>`:this.ammo(w)?`<strong>${this.ammo(w)}</strong>`:''}</div>${this.icon(w)}`
  };
- return {init,open,settings,keys:list,press,place,volume,syncMenuMusic,/** The mouse was let go for something else than the menu. */hold(){held=performance.now()},tick,board,ask,line,get soundVolume(){return .8*set.volume},get paused(){return paused||MainMenu.on||(typeof LaunchIntro!=='undefined'&&LaunchIntro.on)},hint(t){text(look.firstChild,t)},load(k,t){$('bar').style.width=k*100+'%';if(t)$('lmsg').textContent=t}}
+ return {init,open,settings,keys:list,press,place,volume,syncMenuMusic,/** The mouse was let go for something else than the menu. */hold(){held=performance.now()},tick,board,ask,line,get soundVolume(){return .8*set.volume},/** How loud js/city-sound.js may be, 0 to 1. */get city(){return set.city},get paused(){return paused||MainMenu.on||(typeof LaunchIntro!=='undefined'&&LaunchIntro.on)},hint(t){text(look.firstChild,t)},load(k,t){$('bar').style.width=k*100+'%';if(t)$('lmsg').textContent=t}}
 })();
