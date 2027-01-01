@@ -367,3 +367,8 @@ Looked up December 31, 2026. Times, prices and odds are game rules, not medicine
 - The parade of September 28, 1918: [Wikipedia](https://en.wikipedia.org/wiki/Philadelphia_Liberty_Loans_Parade)
 - The other short facts in the Health app come from general knowledge and were not checked against a source.
 - The Get Well Walk-In Clinics are made up.
+
+## The far skyline
+
+- Buildings, heights, lamps and roads come from the map's own files, listed above.
+- The stepped crowns of the best known towers (raw/rebuild/skyline.py) and the four Roxborough antenna masts (js/skyline.js) are approximate, from general knowledge, not surveyed.

@@ -12,7 +12,6 @@ Nearly everything below was checked by script in headless Chromium only. Treat d
 
 ### In progress
 
-- New sky: volumetric clouds, pink and blue sunsets, haze that takes the color of the sky, and a day that passes (30 minutes light, 10 dark). Clouds quality is in the Esc menu. docs/sky.md
 - **The three Pulse cabinets, Market Shift and McGillin's quizzo** (#113), not merged when this was written. Look there for the current state.
 
 Nothing else is known to be under way. What is free is under "What to do next" in [PHILLY-TODO.md](PHILLY-TODO.md).
@@ -26,6 +25,8 @@ Nothing else is known to be under way. What is free is under "What to do next" i
 
 ### Done January 1
 
+- **New sky.** Volumetric clouds, pink and blue sunsets, haze that takes the color of the sky, and a day that passes (30 minutes light, 10 dark). Clouds quality is in the Esc menu ([sky.md](docs/sky.md)).
+- **The far skyline and distant lights.** Center City shows from across the map, with street lamps, moving headlights and red roof lights at night ([sky.md](docs/sky.md)).
 - **Parked cars along the city's streets.** You can break into them, hit them and climb on them ([street-parking.md](docs/street-parking.md)).
 - **Nunzio's tire runs, the clinic escorts and the car theft games**. The pulse box came with the phone ([crime-work.md](docs/crime-work.md)).
 - **Shorter waits** (#106): the next bus or train comes in from out of sight, and trains stand at stations for less time. `/?waits` keeps the real waits. One part of `raw/rig/buses.cjs`, `wheel`, fails with and without this change ([buses.md](docs/buses.md), [rail.md](docs/rail.md)).

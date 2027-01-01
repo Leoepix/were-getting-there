@@ -15,6 +15,7 @@ One list for the whole project: the main game's content, the owner's own changes
 January 1:
 
 - [x] **New sky:** volumetric clouds, pink and blue sunsets, and a day that passes, 30 minutes light and 10 dark ([sky.md](docs/sky.md))
+- [x] **The far skyline and distant lights:** towers, street lamps, moving headlights and bridge lights, seen from across the city ([sky.md](docs/sky.md))
 - [x] **Main menu** with its own logo, and the loading screen and Esc menu in the same look ([hud.md](docs/hud.md))
 - [x] **Parked cars along the city's streets,** which can be stolen ([street-parking.md](docs/street-parking.md))
 - [x] **Nunzio's tire runs, clinic escorts and the car theft games**; the pulse box was already in with the phone ([crime-work.md](docs/crime-work.md))
@@ -58,7 +59,6 @@ Check here before starting something, so nothing is built twice.
 | The other seven skills (knives, blunt, throwing, sneak, movement, toughness, hustle) with crouching and stamina, and the goon types | In progress since January 1, 2:50 PM ET |
 | Recording studio off Girard: the room and the 16-step beats | In progress since January 1 |
 | Collectibles (photos, plaques, gnomes, tokens, keepsakes) and the corkboard | In progress since January 1 (dox2's "Add collectibles and the corkboard" thread) |
-| The far skyline and distant lights (the new sky itself is in, docs/sky.md) | In progress since January 1, 4:15 PM ET |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. The corkboard is not started |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
 

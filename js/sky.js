@@ -200,6 +200,8 @@ void main(){
    this.look(LOOK[s]?s:matchMedia?.('(pointer:coarse)').matches?'low':'high',true)
   },
   look(k,quiet){this.lv=LOOK[k]?k:'high';this.q=LOOK[this.lv];if(!quiet){Clouds.size();try{localStorage.setItem('wgt-sky',this.lv)}catch{}}},
+  /* a copy of a material whose tall parts stand out of the haze */
+  tall(m){const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=()=>m.customProgramCacheKey()+'tall';c.defines={...m.defines,TALLFOG:''};return c},
   /* the menu's switch */
   button(box){const b=document.createElement('button'),say=()=>b.textContent='Clouds · '+this.q.n;b.onclick=()=>{const k=Object.keys(LOOK);this.look(k[(k.indexOf(this.lv)+1)%k.length]);say()};say();box.append(b)},
   /* tests and pictures: all of it, now */

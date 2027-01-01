@@ -14,7 +14,7 @@ const VIEWS={
  await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:')?r.continue():r.fulfill({body:''}));
  await p.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{window.frame=f;return window.held?0:raf(f)}});
  await p.goto(`http://127.0.0.1:${port}/?start=south${Q}`);await p.waitForFunction(()=>Game.mode==='street'&&document.querySelector('#report'),null,{timeout:200000});
- await p.evaluate(()=>{window.held=true;window.real=window.renderFrame;const now=performance.now.bind(performance);let t=now();performance.now=()=>t;window.tick=n=>{for(let i=0;i<n;i++)frame(t+=1000/30)};document.body.classList.add('film');const s=document.createElement('style');s.textContent='body>*:not(#gl):not(canvas){visibility:hidden!important}';document.head.append(s)});
+ await p.waitForFunction(()=>typeof Skyline==='undefined'||Skyline.ready,null,{timeout:60000});await p.evaluate(()=>{window.held=true;window.real=window.renderFrame;const now=performance.now.bind(performance);let t=now();performance.now=()=>t;window.tick=n=>{for(let i=0;i<n;i++)frame(t+=1000/30)};document.body.classList.add('film');const s=document.createElement('style');s.textContent='body>*:not(#gl):not(canvas){visibility:hidden!important}';document.head.append(s)});
  let last='';
  for(const w of want.length?want:['south@.48','south@.77','bridge@.79','high@.77','high@.95']){
   const [v,d,wx='clear']=w.split('@'),c=VIEWS[v]||v.split(',').map(Number);

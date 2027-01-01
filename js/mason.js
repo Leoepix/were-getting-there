@@ -96,7 +96,7 @@ else if(kind<1.5){
  let mat;
  function material(){
   if(mat)return mat;
-  mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.88,metalness:0});
+  mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.88,metalness:0});mat.defines.TALLFOG='';
   mat.onBeforeCompile=s=>{
    s.uniforms.uNight=U.night;s.uniforms.uSky=U.sky;
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 skin;varying vec3 vSkin;')

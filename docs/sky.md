@@ -16,6 +16,14 @@ Asked for on January 1, 2027: volumetric clouds, pink and blue sunsets inspired 
 
 `node raw/rig/sky.cjs FOLDER [PORT] [VIEW@DAY[@WEATHER] ...]`, for example `bridge@.785`.
 
-## Next: far skyline and distant lights
+## The far skyline and distant lights
 
-`raw/rebuild/skyline.py` writes `map/skyline.bin` (buildings over 24 m, crowns of known towers, street lamps, fast roads). Nothing loads it yet. To do in `js/skyline.js`: far towers with lit windows, lamps, moving headlights, red roof lights. Hide each far building within about 420 m. `W.cam.far` must grow, and building materials need `defines.TALLFOG`.
+`js/skyline.js` draws what lies past the detailed map, which ends about 560 m out: 1,174 buildings over 24 m with lit windows, street lamps, headlights and tail lights moving on the fast roads, red lights on tall roofs, and the lights of the Ben Franklin Bridge. Five draw calls. Lights come on at dusk; how many cars there are follows the hour.
+
+- The data is `map/skyline.bin`, written by `raw/rebuild/skyline.py` from the map's own files. Run that again when buildings, lamps or fast roads change. Shapes of the crowns of known towers are in the same script.
+- A far building hides within 430 m (`HIDE`), where the real one stands. Lamps fade in between 260 and 470 m, cars between 330 and 430 m.
+- Materials with `defines.TALLFOG` let the upper parts of near tall buildings come out of the low haze too. `Sky.tall(material)` makes such a copy.
+- The Clouds setting also thins the lamps (`Sky.q.lamps`).
+- Approximate: the places and heights of the four Roxborough antenna masts, which windows are lit, the colors of the lit crowns.
+
+Cost, same view and software drawing at 960 by 540: from above at night 261 ms without and 328 with, by day nothing that stands out from the noise. Not measured on a real graphics card.
