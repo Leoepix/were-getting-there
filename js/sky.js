@@ -9,7 +9,7 @@
    Sky.look(name) sets the quality: low, medium, high, ultra. Loads after world.js and before anything is compiled. */
 'use strict';
 const Sky=(()=>{
- const T=T3,C=h=>new T.Color(h),DAY=1/2880; // a day lasts 48 minutes, its night runs faster (updateSky)
+ const T=T3,C=h=>new T.Color(h),RISE=.235,SET=.82,DAY=(SET-RISE)/1800,NIGHT=(1-SET+RISE)/600; // 30 minutes from sunrise to sunset, 10 from sunset to sunrise
  /* time, top of the sky, half way, horizon, horizon under the sun, sunlight, its power, ambient, night, lit cloud, cloud in shade */
  const KEYS=[
   [0,   '#050a1f','#0b1738','#1a2348','#1c264c','#8fa9ff',.5,.5,1,'#5b6ba0','#0d1430'],
@@ -170,7 +170,7 @@ void main(){
  /* ---- the day ---- */
  const arc=(out,ang,el)=>out.set(Math.cos(ang)*.95,el,.42).normalize();
  updateSky=function(dt){
-  W.day=((W.day+dt*W.dayRate*(W.day>.87||W.day<.21?1.7:1))%1+1)%1;const t=W.day,wet0=W.weather==='clear'?0:1;let i=1;while(KEYS[i][0]<t)i++;
+  W.day=((W.day+dt*(W.dayRate===DAY&&(W.day>=SET||W.day<RISE)?NIGHT:W.dayRate))%1+1)%1;const t=W.day,wet0=W.weather==='clear'?0:1;let i=1;while(KEYS[i][0]<t)i++;
   const a=KEYS[i-1],b=KEYS[i],f=(t-a[0])/(b[0]-a[0]),L=(n,o)=>o.lerpColors(a[n],b[n],f);
   L(1,now.z);L(2,now.m);L(3,now.h);L(4,now.g);L(5,now.s);SKY.pow=lerp(a[6],b[6],f);SKY.amb=lerp(a[7],b[7],f);SKY.night=lerp(a[8],b[8],f);L(9,now.lit);L(10,now.dark);SKY.fog=.0007;
   const wet=W.wetT=damp(W.wetT||0,wet0,.5,dt);

@@ -6,7 +6,7 @@ Asked for on January 1, 2027: volumetric clouds, pink and blue sunsets inspired 
 
 - `js/sky.js`: colours through the day, volumetric clouds, sun, moon, stars, ice clouds. It replaces `updateSky` and the dome's shader, and gives the haze on all built-in materials the colour of the sky behind it (`skyAt`, shared uniform `fogK`).
 - Clouds are marched into a round picture of the whole sky, one of 64 squares a frame, so the cost stays small. `Sky.look('low'|'medium'|'high'|'ultra')` sets the quality.
-- The clock in the new map stood still at 11:30 AM outside dev mode. This branch makes a day last 48 minutes (`Sky.DAY`, used in `js/rebuild.js`). The owner has not been told or asked yet.
+- The clock in the new map stood still at 11:30 AM outside dev mode. On this branch daylight lasts 30 minutes and the night 10, as the owner asked (`Sky.DAY`, used in `js/rebuild.js`; the night's speed is in `updateSky`).
 
 ## Prepared, not drawn yet
 
