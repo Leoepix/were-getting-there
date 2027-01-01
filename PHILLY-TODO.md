@@ -14,6 +14,7 @@ One list for the whole project: the main game's content, the owner's own changes
 
 January 1:
 
+- [x] **Nunzio's tire runs, clinic escorts and the car theft games**; the pulse box was already in with the phone ([crime-work.md](docs/crime-work.md))
 - [x] **Short waits**: the next bus or train comes in from out of sight soon after you reach a stop or platform, and trains stand at stations for less time ([buses.md](docs/buses.md), [rail.md](docs/rail.md))
 - [x] **People in train stations,** who also board, ride and get off ([npcs.md](docs/npcs.md))
 - [x] **Chinatown** with its gate ([chinatown.md](docs/chinatown.md)), **Eastern State Penitentiary** at real size ([penitentiary.md](docs/penitentiary.md)) and **Willow Grove Park Mall** ([willow-grove.md](docs/willow-grove.md))
@@ -53,7 +54,6 @@ Check here before starting something, so nothing is built twice.
 | The three Pulse cabinets, Market Shift and McGillin's quizzo | In progress since January 1 (PR 113) |
 | The other seven skills (knives, blunt, throwing, sneak, movement, toughness, hustle) with crouching and stamina, and the goon types | In progress since January 1, 2:50 PM ET |
 | Recording studio off Girard: the room and the 16-step beats | In progress since January 1 |
-| Tire runs, clinic escorts, car theft games and the pulse box | In progress since January 1, 3:00 PM ET (dox3's "Add tire runs, escorts and car theft" thread) |
 | Collectibles (photos, plaques, gnomes, tokens, keepsakes) and the corkboard | In progress since January 1 (dox2's "Add collectibles and the corkboard" thread) |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. The corkboard is not started |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
@@ -67,9 +67,8 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 1. Play through what is built and fix it: [part 4](#part-4-built-waiting-for-the-owners-check).
 2. Places to go inside, with new rooms.
 3. Collectibles and keepsakes: photos, plaques, gnomes, tokens.
-4. The rest of crime and street work: tire runs, clinic escorts, car theft games, the pulse box.
-5. Railroad crossings, fishing, and the other free activities.
-6. Citywide inspection, optimization and graphics.
+4. Railroad crossings, fishing, and the other free activities.
+5. Citywide inspection, optimization and graphics.
 
 ## Porting rules
 
@@ -152,7 +151,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | City challenges | 200 (10 games, 20 levels each) | 200 |
 | Other minigames | 5 | 0 |
 | Jobs, shifts, courier runs and races | 21 | 21 |
-| Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 28 |
+| Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 34 |
 | Random events | 34 | 34 |
 | Places to go inside | 25, plus 19 homes | 19 homes |
 
@@ -374,10 +373,12 @@ Jobs, shifts, deliveries and races are in ([jobs.md](docs/jobs.md)), checked by 
 - [x] 12 Tow Crew lots to shut down: 69th Street, Kensington & Allegheny, Hunting Park, Grays Ferry, Port Richmond, Woodland Avenue, Strawberry Mansion, Washington Avenue, Frankford, 52nd Street, South Camden, Norristown
 - [x] Rita's Impound, off Roosevelt Boulevard: the Tow Crew's boss fight
 - [x] 10 traffic jams to bust: Broad & the Boulevard, City Ave & Monument, Washington & Columbus, Front & Girard, 63rd & Market, 22nd & the Parkway, Broad & Oregon, Main & Ridge, Torresdale & Kensington, 40th & Walnut
-- [ ] Nunzio's tire runs, four night dumps you can also clean up: Penrose Ferry Road, Milnor Street, the end of Allegheny Avenue, Hog Island Road
-- [ ] Clinic escorts: walk patients past protesters at Callowhill Women's Health and Spruce Hill Family Clinic
-- [ ] Car theft: timing games for lock, wires and starter, where noise brings police. Pulling out a driver at a stop already works
-- [ ] Pulse box puzzle: a three-light hack that distracts the crowd and gives speed or a full BOO meter
+- [x] Nunzio's tire runs, four night dumps you can also clean up: Penrose Ferry Road, Milnor Street, the end of Allegheny Avenue, Hog Island Road
+- [x] Clinic escorts: walk patients past protesters at Callowhill Women's Health and Spruce Hill Family Clinic
+- [x] Car theft: timing games for lock, wires and starter, where noise brings police. Pulling out a driver at a stop already works
+- [x] Pulse box puzzle: a three-light hack that distracts the crowd and gives speed (this map has no BOO meter)
+
+How they work: [docs/crime-work.md](docs/crime-work.md).
 
 ### Random world events
 

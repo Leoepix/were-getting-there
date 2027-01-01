@@ -35,9 +35,10 @@ In dev mode the Vehicles tab puts any of the 36 in front of you or under you (do
 - In the parking garages (`js/parking-decks.js`), in place of the box cars. The mix and the sizes are `STREET` in `js/car-models.js`. A long car sticks out into the aisle.
 - Three levels of detail: close-up within 26 m and at most 14 at a time, plain to 45 m, 160 to 260 triangles beyond. A floor up or down counts as farther away.
 
+Breaking into parked cars is in docs/crime-work.md, moving traffic in docs/traffic.md.
+
 ## Not done
 
-- Stealing as in the original game. Moving traffic is in docs/traffic.md.
 - Trains and trolleys pass through a car, and the car through them. Repairs, refuelling and driving SEPTA's buses.
 - Bicycles and the horses.
 - Street parking and surface lots are empty.

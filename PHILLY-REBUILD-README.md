@@ -263,6 +263,7 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | Jobs, deliveries, races | `docs/jobs.md` | `js/city-jobs.js` |
 | Random events and disasters | `docs/events.md` | `js/events.js`, `js/events-party.js`, `js/disasters-city.js` |
 | Heists, tow lots, traffic jams | `docs/heists.md` | `js/heist-city.js`, `js/street-work.js` |
+| Tire runs, clinic escorts, car theft | `docs/crime-work.md` | `js/tire-runs.js`, `js/clinic-escorts.js`, `js/car-theft.js` |
 | Musician missions and side stories | `docs/side-stories.md` | `js/star-missions.js`, `js/dead-air.js`, `js/spa-city.js`, `js/river-city.js` |
 | Bank, homes, cars for sale | `docs/bank-homes-cars.md` | `js/bank-city.js`, `js/home-city.js`, `js/motor-city.js` |
 | The phone | `docs/phone.md` | `js/phone-city.js`, `js/handset.js` |
