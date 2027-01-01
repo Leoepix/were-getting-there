@@ -31,7 +31,7 @@ Check here before starting something, so nothing is built twice.
 
 | Work | Status |
 | --- | --- |
-| Main story: dungeon, Gridlock, the acts and the ending | Done December 31, waiting for the owner's play test. SEPTA+ and the corkboard are not started |
+| Main story: dungeon, Gridlock, the acts and the ending | Done December 31, waiting for the owner's play test. SEPTA+ is built (docs/septa-plus.md); the corkboard is not started |
 | Jobs, driving shifts, deliveries and races | Done by another agent and merged December 31 |
 | Bosses, friend quests, stamp minigames, random events | Merged December 31 |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
@@ -174,7 +174,7 @@ Needs all 11 boss keys and all 12 friend quests.
 - [x] Level 7: The Interchange
 - [x] Final fight: The Driver, The Interchange, then Barnaby Gridley himself
 - [x] The choice, the way back up and the parade
-- [ ] SEPTA+: after the story, build and run your own bus, trolley, rail, subway, skytrain and flying bullet lines, including one to a small Pittsburgh
+- [x] SEPTA+: after the story, build and run your own bus, trolley, rail, subway, skytrain and flying bullet lines, including one to a small Pittsburgh. Built, waiting for a play test: docs/septa-plus.md
 
 #### Story extras
 

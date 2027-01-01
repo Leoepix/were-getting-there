@@ -69,7 +69,7 @@ const PlusCity=(()=>{
  }
  /* The street's height. Lanes on big bridges and ramps know theirs; the others lie on what is drawn there,
     but a boulevard's fast lanes (2) go under the cross streets. */
- const pave=(l,i,x,z,y)=>{const h=l.soft[i]===1||l.soft[i]&&Rebuild.deckAt(x,z)==null?Rebuild.surface(x,z):Buses.surf(x,z,y);return Number.isFinite(h)?h:y};
+ const pave=(l,i,x,z,y)=>{const h=l.soft[i]===1||l.soft[i]&&Rebuild.deckAt(x,z)==null?Rebuild.surface(x,z):Buses.surf(x,z,y);if(h===y&&Rebuild.deckAt(x,z,y+1)==null){const g=Rebuild.surface(x,z);if(Math.abs(g-y)<8)return g}return Number.isFinite(h)?h:y};
  const scrap=c=>{c.g.removeFromParent();disposeTree(c.g);c.col.forEach(rmCol)};
  const ground=(x,z)=>Rebuild.go({x,z}).catch(e=>console.warn(e));
  /* The saved game decides what exists: after loading, after a change, and when dev mode gives the save back. */
