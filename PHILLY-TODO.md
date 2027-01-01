@@ -15,6 +15,11 @@ One list for the whole project: the main game's content, the owner's own changes
 January 1:
 
 - [x] **Heavy Rotation,** the recording studio off Girard with the 16-step beat maker ([studio.md](docs/studio.md))
+- [x] **New sky:** volumetric clouds, pink and blue sunsets, and a day that passes, 30 minutes light and 10 dark ([sky.md](docs/sky.md))
+- [x] **The far skyline and distant lights:** towers, street lamps, moving headlights and bridge lights, seen from across the city ([sky.md](docs/sky.md))
+- [x] **Main menu** with its own logo, and the loading screen and Esc menu in the same look ([hud.md](docs/hud.md))
+- [x] **Parked cars along the city's streets,** which can be stolen ([street-parking.md](docs/street-parking.md))
+- [x] **Nunzio's tire runs, clinic escorts and the car theft games**; the pulse box was already in with the phone ([crime-work.md](docs/crime-work.md))
 - [x] **Short waits**: the next bus or train comes in from out of sight soon after you reach a stop or platform, and trains stand at stations for less time ([buses.md](docs/buses.md), [rail.md](docs/rail.md))
 - [x] **People in train stations,** who also board, ride and get off ([npcs.md](docs/npcs.md))
 - [x] **Chinatown** with its gate ([chinatown.md](docs/chinatown.md)), **Eastern State Penitentiary** at real size ([penitentiary.md](docs/penitentiary.md)) and **Willow Grove Park Mall** ([willow-grove.md](docs/willow-grove.md))
@@ -66,9 +71,8 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 1. Play through what is built and fix it: [part 4](#part-4-built-waiting-for-the-owners-check).
 2. Places to go inside, with new rooms.
 3. Collectibles and keepsakes: photos, plaques, gnomes, tokens.
-4. The rest of crime and street work: tire runs, clinic escorts, car theft games, the pulse box.
-5. Railroad crossings, fishing, and the other free activities.
-6. Citywide inspection, optimization and graphics.
+4. Railroad crossings, fishing, and the other free activities.
+5. Citywide inspection, optimization and graphics.
 
 ## Porting rules
 
@@ -100,7 +104,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - [ ] Walkers sometimes pace back and forth
 - [ ] More things for people to do: reading on benches, walking dogs, haggling in the street, plus ideas from the main game
 - [x] People in the train stations and on the trains: waiting, wandering, getting on and off ([npcs.md](docs/npcs.md))
-- [ ] Passengers on buses and at bus stops
+- [x] Passengers on buses and at bus stops, who get on and off: at most 30 at a time, near you ([buses.md](docs/buses.md))
 - [ ] Shop, quest and story characters, and vendors. The 12 friends and CJ are in
 
 ### Guns
@@ -118,7 +122,8 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - [x] Traffic in the city, and taking a car that has stopped
 - [x] Traffic in New Jersey, the Main Line and the suburbs, with signals where the records put them
 - [ ] Traffic leftovers: cars brush in busy crossings, some turns cut a curb
-- [ ] Parked cars on streets and in open lots (was on hold)
+- [x] Parked cars along the city's streets ([street-parking.md](docs/street-parking.md))
+- [ ] Parked cars in open lots (on hold), and along streets past the city line
 - [x] Car repairs: body shops fix and respray ([bank-homes-cars.md](docs/bank-homes-cars.md))
 - [ ] Trains hitting cars
 - [ ] Dents, and poles and signs that break
@@ -151,7 +156,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | City challenges | 200 (10 games, 20 levels each) | 200 |
 | Other minigames | 5 | 0 |
 | Jobs, shifts, courier runs and races | 21 | 21 |
-| Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 28 |
+| Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 34 |
 | Random events | 34 | 34 |
 | Places to go inside | 25, plus 19 homes | 19 homes |
 
@@ -373,10 +378,12 @@ Jobs, shifts, deliveries and races are in ([jobs.md](docs/jobs.md)), checked by 
 - [x] 12 Tow Crew lots to shut down: 69th Street, Kensington & Allegheny, Hunting Park, Grays Ferry, Port Richmond, Woodland Avenue, Strawberry Mansion, Washington Avenue, Frankford, 52nd Street, South Camden, Norristown
 - [x] Rita's Impound, off Roosevelt Boulevard: the Tow Crew's boss fight
 - [x] 10 traffic jams to bust: Broad & the Boulevard, City Ave & Monument, Washington & Columbus, Front & Girard, 63rd & Market, 22nd & the Parkway, Broad & Oregon, Main & Ridge, Torresdale & Kensington, 40th & Walnut
-- [ ] Nunzio's tire runs, four night dumps you can also clean up: Penrose Ferry Road, Milnor Street, the end of Allegheny Avenue, Hog Island Road
-- [ ] Clinic escorts: walk patients past protesters at Callowhill Women's Health and Spruce Hill Family Clinic
-- [ ] Car theft: timing games for lock, wires and starter, where noise brings police. Pulling out a driver at a stop already works
-- [ ] Pulse box puzzle: a three-light hack that distracts the crowd and gives speed or a full BOO meter
+- [x] Nunzio's tire runs, four night dumps you can also clean up: Penrose Ferry Road, Milnor Street, the end of Allegheny Avenue, Hog Island Road
+- [x] Clinic escorts: walk patients past protesters at Callowhill Women's Health and Spruce Hill Family Clinic
+- [x] Car theft: timing games for lock, wires and starter, where noise brings police. Pulling out a driver at a stop already works
+- [x] Pulse box puzzle: a three-light hack that distracts the crowd and gives speed (this map has no BOO meter)
+
+How they work: [docs/crime-work.md](docs/crime-work.md).
 
 ### Random world events
 

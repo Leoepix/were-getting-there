@@ -74,7 +74,7 @@ const Ride=(()=>{
  }
  /* Dev mode sets noSave: what is tried out there stays out of the saved game. */
  function store(){
-  if(Game.noSave||Game.mode!=='street')return false;t=0;const r=record(),k=JSON.stringify(r);if(k===was)return true;
+  if(Game.noSave||Game.mode!=='street'||MainMenu.on)return false;t=0;const r=record(),k=JSON.stringify(r);if(k===was)return true;
   try{localStorage.setItem(KEEP,JSON.stringify({...r,at:Date.now()}));was=k;when=Date.now();said=false;return true}
   catch(e){if(!said){said=true;UI.toast('Your game can’t be saved','The browser gives this page no storage. Private windows often don’t.',6)}return false}
  }

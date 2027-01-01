@@ -29,6 +29,13 @@ const Buses=(()=>{
  }
  const label=id=>BusStops.routes.find(r=>r.id===id)?.label||id,ends=id=>BusStops.routes.find(r=>r.id===id)?.to||['',''];
  const tidy=n=>String(n).replace(/ Transportation Center| Transit Center/g,' T.C.').replace(/\bAv\b/g,'Ave');
+ /* Does a bus drive within r metres of x, z on any route? */
+ let ways=null;
+ function passes(x,z,r){
+  if(!ready)return false;
+  if(!ways){ways=new Map();for(let k=0;k<D.p.length;k++)for(let i=first[k]+1;i<first[k+1];i++)for(let a=Math.floor((Math.min(px[i],px[i-1])-4)/32);a<=Math.floor((Math.max(px[i],px[i-1])+4)/32);a++)for(let b=Math.floor((Math.min(pz[i],pz[i-1])-4)/32);b<=Math.floor((Math.max(pz[i],pz[i-1])+4)/32);b++){const c=tkey(a,b);(ways.get(c)||ways.set(c,[]).get(c)).push(i)}}
+  for(const i of ways.get(tkey(Math.floor(x/32),Math.floor(z/32)))||[]){const a=px[i-1],b=pz[i-1],u=px[i]-a,v=pz[i]-b,f=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1));if((a+u*f-x)**2+(b+v*f-z)**2<r*r)return true}return false
+ }
  function build(R){
   const x=[],z=[],y=[],g=[];for(const k of R.keys)for(let i=first[k];i<first[k+1];i++){const n=x.length-1;if(n>=0&&Math.abs(x[n]-px[i])+Math.abs(z[n]-pz[i])<.05)continue;x.push(px[i]);z.push(pz[i]);y.push(py?py[i]:NaN);g.push(D.v?+D.v[k]:0)}
   const n=x.length,S=new Float64Array(n);for(let i=1;i<n;i++)S[i]=S[i-1]+Math.hypot(x[i]-x[i-1],z[i]-z[i-1]);
@@ -395,5 +402,5 @@ const Buses=(()=>{
  function way(){if(!ride)return null;const b=ride.b,R=b.R;return {v:b.v,at:m=>{const s=b.s+b.spec.front+m;return !R.ring&&s>R.L?null:put(b,s,[0,0,0])}}}
  function reset(){blown.clear();if(own)own=null;ride=null;for(const l of waiting.values())l.forEach(gone);waiting.clear();for(const b of [...live])end(b);seenStops.forEach(i=>{const s=BusStops.get(i);if(s)s.seen=0});seenStops.clear()}
  if(on&&typeof Walkways!=='undefined')Walkways.traffic.push(add=>{for(const b of live)if(b.v>.2)add(b.p.x-Math.sin(b.p.yaw)*b.spec.axle,b.p.z-Math.cos(b.p.yaw)*b.spec.axle,-Math.sin(b.p.yaw)*b.v,-Math.cos(b.p.yaw)*b.v)});
- return {update,skip,way,remove,surf,clearAhead,get front(){return ride&&!ride.tail&&ride.z<-(ride.b.spec.axle+.9)},move,key,wheel,reset,aboard,pick,due:dueNext,arrivals,lines,map,live,runs,build,at,start,end,pose,waiting,lights,inside(x,z){const b=ride.b,[u,w]=local(b.p,x,z),q=b.spec;return !ride.tail&&Math.abs(u)<q.W/2-.25&&w>-q.front+.7&&w<q.back-.5},get ride(){return ride&&{...ride,pose:ride.b.p}},get ready(){return ready},get own(){return own}}
+ return {passes,update,skip,way,remove,surf,clearAhead,get front(){return ride&&!ride.tail&&ride.z<-(ride.b.spec.axle+.9)},move,key,wheel,reset,aboard,pick,due:dueNext,arrivals,lines,map,live,runs,build,at,start,end,pose,waiting,lights,inside(x,z){const b=ride.b,[u,w]=local(b.p,x,z),q=b.spec;return !ride.tail&&Math.abs(u)<q.W/2-.25&&w>-q.front+.7&&w<q.back-.5},get ride(){return ride&&{...ride,pose:ride.b.p}},get ready(){return ready},get own(){return own}}
 })();
