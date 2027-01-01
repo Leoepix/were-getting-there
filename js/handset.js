@@ -164,7 +164,7 @@ const Handset = (() => {
       ['map','Map',live(() => PhoneCity.press(/^(Open city map|City map)/))], ['music','Music',() => Portable.open(open)], ['social','On Broad',feed], ['snapper','Jawn Snapper',() => Snapper.open(open)],
       ['camera','Camera',live(() => Snapshot.start()),!foot], ['photo','Photos',photos], ['finds','Finds',() => Finds.open(open)], ['cornhub','Cornhub',() => Cornhub.open(open)], ['bjl','Bad Jawn Locater',() => BJL.open(open)],
       ['courier','Courier',() => courier()], ['jobs','Jobs',jobs], ['leads','Leads',leads], ['tips','Tip line',() => Tips.open(open)],
-      ['tuid','TUID',() => campus(false)], ['tuportal','TUportal',() => campus(true)], ['alias','Rider IDs',StreetApps.identities], ['studio','Studio',() => Soundstage.desk()],
+      ['tuid','TUID',() => campus(false)], ['tuportal','TUportal',() => campus(true)], ['alias','Rider IDs',StreetApps.identities], ['studio','Studio',() => Soundstage.resume()],
       ['people','Friends',people], ['stamp','Stamps',stamps], ['city','City',progress], ['pulse','Hacks',StreetApps.scanner],
       ['health','Health',() => Sick.app(open)], ['bank','Bank',() => Bank.open()], ['garage','Garage',() => MotorCity.pick(open)],
       ['career','Skills',live(() => PhoneCity.press(/^Skills/))], ['gear','Gear',live(() => Bag.open('bag'))], ['wheel','Loadout',live(() => Loadout.open()),!foot || Hero.inside()], ['settings','Settings',live(() => Hud.open())]

@@ -90,6 +90,7 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - jawn-city.js, dunk.js, gym-city.js and climb.js (1:1 map): the cookie bakery, dunks and strength, the climbing wall. Test raw/rig/late-places.cjs.
 - sky.js (1:1 map, after world.js): `Sky`, the sky, clouds, haze color and length of the day. See docs/sky.md, pictures raw/rig/sky.cjs.
 - skyline.js (1:1 map, after rebuild.js): `Skyline`, far towers, street lamps and headlights past the detailed map, from map/skyline.bin (raw/rebuild/skyline.py). See docs/sky.md.
+- studio-city.js (1:1 map, after gym-city.js): Heavy Rotation, the recording studio on North Broad Street, round the beat maker of soundstage.js. See docs/studio.md, test raw/rig/studio.cjs.
 - ui.js: `Inp.wants()` is the only rule for capturing the pointer. game.js, play.js, nav.js.
 
 World is 0.3 map scale in every direction including height, x east, z south, City Hall at the origin. Save key is `wgt` in localStorage; old saves must keep loading. New fields go in SAVE0_EXTRA.
