@@ -59,7 +59,7 @@ const PhoneCity=(()=>{
  function shut(){showing=false;home.append($('card'));if(box.open)box.close()}
  const card=(html,wide)=>{if(!html){UI.card(null);return true}if(!hold())return false;UI.card(html,wide);return true};
  function open(){if(!hold())return false;Snd.play('ui');Handset.open();return true}
- const close=()=>{if(showing){Soundstage.stop();UI.card(null)}};
+ const close=()=>{if(showing){Soundstage.leave();UI.card(null)}};
  /* Close, then do something that opens a screen of its own. */
  const after=f=>()=>{close();setTimeout(f)};
  const press=re=>[...document.querySelectorAll('#navigator section button')].find(b=>re.test(b.textContent))?.click();

@@ -230,7 +230,7 @@ const Driver=(()=>{
   CarCrash.tick(dt,(v,rest)=>{if(rest)settle(v,.3);pose(v)});
   ui();noteT-=dt;wait-=dt;
   if(wait<=0){wait=.15;near=!on&&free&&!Hero.inside()?closest():null;for(const v of cars)if(v!==on)v.m.visible=Math.hypot(v.x-W.cam.position.x,v.z-W.cam.position.z)<420}
-  let t=noteT>0?note:near?near.t?'E  ·  Take the '+near.t.q.M.n:'E  ·  Drive the '+(near.v?near.v.name:MOTORS[idOf(near.o.k)].n):on?.edge>0?'The map ends here':'';
+  let t=noteT>0?note:Steal.w?'':near?near.t?'E  ·  Take the '+near.t.q.M.n:'E  ·  '+(CarTheft.needs(near)?'Break into the ':'Drive the ')+(near.v?near.v.name:MOTORS[idOf(near.o.k)].n):on?.edge>0?'The map ends here':'';
   Hud.ask(ask,t)
  }
  /* ---------- sound: an engine, the wind, the horn and a bang. Its own small mixer, because the original one starts the music too. ---------- */

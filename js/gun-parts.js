@@ -29,7 +29,7 @@ const GunParts=(()=>{
  const SLOTS={sight:'Sight',muzzle:'Muzzle',mag:'Magazine',grip:'Grip',laser:'Laser'};
  const LONG=['dot','holo','quiet','brake','mag','grip','laser'],FAR=['dot','holo','scope','quiet','brake','mag','grip','laser'];
  const FITS={
-  pistol:{l:['dot','quiet','brake','mag','laser'],bore:.035,eye:0,mag:[-.106,.001,-.22],rail:-.13},
+  pistol:{l:['dot','quiet','brake','mag','laser'],bore:.044,eye:0,mag:[-.106,.03,.22],rail:-.11},
   revolver:{l:['dot','laser'],bore:.043,eye:-.03,rail:-.16},
   shotgun:{l:['dot','holo','choke','tube','laser'],bore:.05,eye:-.02,rail:-.5},
   twin:{l:['dot','choke','laser'],bore:.053,eye:-.06,rail:-.4},

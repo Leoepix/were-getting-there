@@ -70,7 +70,7 @@ const Fishing=(()=>{
   if(wet(P.x,P.z))return null;
   for(const o of[0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.1,-2.1,2.6,-2.6,3.14]){
    const a=yaw+o,s=-Math.sin(a),c=-Math.cos(a);
-   for(const d of[13,16,10,20,7,24]){
+   for(const d of P.y>level(P.x+s*16,P.z+c*16)+2?[22,26,18,14,10,7]:[13,16,10,20,7,24]){
     const x=P.x+s*d,z=P.z+c*d;if(!wet(x,z)||!wet(x+s*2,z+c*2)||!wet(x-s*1.5,z-c*1.5))continue;
     const y=level(x,z);if(!Number.isFinite(y)||P.y-y>8||P.y<y-1)continue;
     if(Guns.wall(V3(P.x,P.y+1.6,P.z),V3(s,0,c),d)<d-.3)continue;

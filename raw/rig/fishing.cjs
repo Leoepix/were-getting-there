@@ -8,9 +8,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),[,,p
 (async()=>{
  const b=await chromium.launch({args:['--enable-unsafe-swiftshader']}),errors=[];let at='boot',bad=0;
  try{
-  const p=await (await b.newContext({viewport:{width:1280,height:720}})).newPage();p.on('pageerror',e=>errors.push(at+': '+e.stack.split('\n').slice(0,4).join(' | ')));
-  await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:')?r.continue():r.fulfill({body:''}));
-  await p.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{const own=String(f).includes('GunPerks.clock');if(own)window.frame=f;return window.held&&own?0:raf(f)}});
+  const x=await b.newContext({viewport:{width:1280,height:720}}),p=await x.newPage();p.on('pageerror',e=>errors.push(at+': '+e.stack.split('\n').slice(0,4).join(' | ')));
+  await x.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:')?r.continue():r.fulfill({body:''}));
+  await x.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{const own=String(f).includes('GunPerks.clock');if(own)window.frame=f;return window.held&&own?0:raf(f)}});
   const E=(f,a)=>p.evaluate(f,a),ready=async()=>{await p.goto(`http://127.0.0.1:${port}/?nosound`);await p.waitForFunction(()=>typeof Game!=='undefined'&&Game.mode==='street'&&document.querySelector('#report'),null,{timeout:180000});
    await E(()=>{window.held=true;window.draws=renderFrame;window.renderFrame=()=>{};let add=0;const real=performance.now.bind(performance);performance.now=()=>real()+add;window.tick=n=>{for(let i=0;i<n;i++){add+=33;frame(performance.now())}};window.rest=ms=>new Promise(f=>setTimeout(f,ms));Hero.god=1;Traffic.amount=0;Events.S().rate=0;Trouble.on=false;Police.on=false;
     window.pic=()=>{window.renderFrame=draws;tick(2);window.renderFrame=()=>{}};
@@ -47,7 +47,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),[,,p
     out.kinds=Object.keys(Game.save.fish.n).length;out.tries=tries;out.all=Game.save.fish.all;out.paid=Ride.cash-c;return out});
    await p.waitForTimeout(100);if(shots){await E(()=>{document.querySelector('#friend[open] .row button')?.click();Fishing.log()});await p.waitForTimeout(200);await p.screenshot({path:shots+'/log.png'})}
    console.log(JSON.stringify(r));assert.ok(r.snap&&r.slack&&r.gun&&r.walk&&r.none===0&&r.kinds===10&&r.all===1&&r.paid>1000);
-   await E(()=>Ride.store());await ready();assert.equal(await E(()=>Object.keys(Game.save.fish.n).length+Game.save.fish.all),11);console.log('ok  rules')
+   // What a reload would read back. Reloading itself hangs in headless Chromium after this many frames, also without this file.
+   const back=await E(()=>{Ride.store();const f=Ride.FIELDS.fish(JSON.parse(localStorage.getItem(Ride.key)).save.fish);return Object.keys(f.n).length+f.all});assert.equal(back,11);console.log('ok  rules')
   }
  }catch(e){bad++;console.log('BAD',at,e.message)}finally{await b.close()}
  for(const e of new Set(errors))console.log('ERROR',e);process.exit(bad||errors.length?1:0)

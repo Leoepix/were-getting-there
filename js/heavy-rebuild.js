@@ -181,7 +181,7 @@ const Heavy=(()=>{
  function crewman(gun){
   const seed=Math.random()*1e5|0,w={...Crowd.badge(whois({seed,plain:1,body:seed%5<2?'f':'m'}),seed%7),shirt:'#20262e',long:true,top:'crop'};
   const m=kitFriend({h:1,w,right:1,look:q=>{q.dome(0,1.735,0,.166,'#141b2b');q.box(0,1.745,.17,.22,.02,.13,'#0c111c');q.box(0,1.24,0,.46,.42,.36,'#12161c');q.box(0,.95,0,.4,.07,.28,'#0e1116')},
-   hand:q=>{q.base=new T3.Matrix4().makeBasis(V3(-1,0,0),V3(0,0,1),V3(0,1,0)).setPosition(-.235,.8,.03);GUNM[gun](q);q.base=null}});return {m,w}
+   hand:q=>{q.base=new T3.Matrix4().makeBasis(V3(-1,0,0),V3(0,0,1),V3(0,1,0)).setPosition(-.235,.8,.03);GUNM[gun==='pistol'?'sidearm':gun](q);q.base=null}});return {m,w}
  }
  /* Nose towards +z. The rifles are on its right hand (local -x), the marksman on the other side. */
  function heliMesh(){
@@ -367,7 +367,7 @@ const Heavy=(()=>{
  function init(){
   ready=true;Guns.people.push(targets);Hero.on('ko',()=>wipe());at0.x=P.x;at0.z=P.z;
   // The player's own rockets: Guns has seen to people and police, this is the rest.
-  const f=Guns.hook.blast;Guns.hook.blast=e=>{f?.(e);if(e.w!=='rocket')return;scorch(e.p,e.R,e.dmg);if(!e.child&&!Hero.inside())Police.crime(Police.n<4?1:0,'Explosion reported',null,250)};
+  const f=Guns.hook.blast;Guns.hook.blast=e=>{f?.(e);if(e.w!=='rocket')return;scorch(e.p,e.R,e.dmg);if(!e.child&&!Hero.inside()&&!FriendKit.combat())Police.crime(Police.n<4?1:0,'Explosion reported',null,250)};
   Walkways.traffic.push(add=>{if(tank)add(tank.x,tank.z,Math.sin(tank.a)*tank.v,Math.cos(tank.a)*tank.v)})
  }
  function wipe(){for(const h of [...helis])drop(h);noTank();for(const s of shells.splice(0))disposeTree(s.m);burning.length=0;age=next=tankIn=0;forget()}
