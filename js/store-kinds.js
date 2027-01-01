@@ -99,7 +99,7 @@ const StoreKinds=(()=>{
  };
 
  /* ---------- guns: the game's own, on the wall and in the racks ---------- */
- const price=w=>ITEMS[w][1]||{smg:240,rifle:380,flare:55}[w]||200;
+ const list=w=>ITEMS[w][1]||{smg:240,rifle:380,flare:55}[w]||200,price=w=>Hustle.price(list(w)); // list: on the tag
  const shapes={},boxes={};
  function gunShape(w){
   if(shapes[w])return shapes[w];const g=new GB();GUNM[w](g);const b=[1e9,-1e9,1e9,-1e9,1e9,-1e9];for(let i=0;i<g.p.length;i++){const a=i%3*2;b[a]=Math.min(b[a],g.p[i]);b[a+1]=Math.max(b[a+1],g.p[i])}
@@ -140,6 +140,7 @@ const StoreKinds=(()=>{
 
  /* ---------- filling a room ---------- */
  function* fill(U,put,look){
+  if(look.K.build){yield* look.K.build(U,put,look);return} // a kind that does the whole room itself (studio-city.js)
   const {L,R,F,D,C:H}=U,K=look.K,W_=R-L,half=U.v.half,q=U.seed;armoury(U);
   // who works where: the counter runs across the back, the way to it stays open
   const deepBack=Math.max(...K.back.map(n=>n[0]==='@'?.2:dim(n)[1])),cv=Math.max(2.1,D-deepBack-1.35),pieces=Math.max(1,Math.min(Math.floor((W_-.85)/size1(K.counter[0])),W_>14?6:4)),cw=pieces*size1(K.counter[0]),cx=clamp(0,L+cw/2+.02,R-cw/2-.02-(cw/2+.75>R?0:.0));
@@ -177,6 +178,7 @@ const StoreKinds=(()=>{
   const lamp=K.light||'s_light',nx=Math.max(1,Math.round(W_/3.2)),nv=Math.max(1,Math.round(D/3.4));
   for(let i=0;i<nx;i++)for(let j=0;j<nv;j++)put(lamp,L+W_*(i+.5)/nx,D*(j+.5)/nv,0,{y:H-F-.01,free:1,soft:1});
   if(H-F>3.2&&q%3===0)put('s_fan',(L+R)/2,D/2+.8,0,{y:H-F,free:1,soft:1});
+  K.extra?.(U,put);
   // an OPEN sign in the window beside the door
   for(const o of U.bays){const c=(Math.max(o.x0,half+.1)+Math.min(o.x1,R))/2;if(o.x1<=half+.9||o.x0>=R-.4||c+.35>R)continue;put('s_open',c,.13,0,{y:Math.min(1.75,U.head-F-.5),free:1,soft:1});break}
   yield;
@@ -221,7 +223,7 @@ const StoreKinds=(()=>{
  }
  const U_t=()=>U.time.value;
  /* ---------- buying ---------- */
- const word=U=>{const K=kind(U.k);return U.k==='k'?'Bank at the counter':K.menu?/[xrbcyi]/.test(U.k)?'Order at the counter':'Buy something':K.deals?'Get in the chair':K.guns&&U.guns.length&&U.k!=='h'?'Look at the guns':K.wear||K.looks?'See what they have':'Talk to the clerk'};
+ const word=U=>{const K=kind(U.k);return K.word?K.word:U.k==='k'?'Bank at the counter':K.menu?/[xrbcyi]/.test(U.k)?'Order at the counter':'Buy something':K.deals?'Get in the chair':K.guns&&U.guns.length&&U.k!=='h'?'Look at the guns':K.wear||K.looks?'See what they have':'Talk to the clerk'};
  function owned(w){return !!Game.save.items[w]}
  function buyGun(U,w){
   if(U.fear>0)return UI.toast('The clerk is hiding','Give it a moment.',2);
@@ -230,16 +232,16 @@ const StoreKinds=(()=>{
  }
  function counter(U){
   if(U.fear>0){Snd.play('bad');return UI.toast('The clerk is hiding','No one buys anything from somebody shooting.',2.4)}
-  const K=kind(U.k),line=K.say[Math.floor(Math.random()*K.say.length)];if(U.k==='k')return BankCity.teller(U);
+  const K=kind(U.k),line=K.say[Math.floor(Math.random()*K.say.length)];if(U.k==='k')return BankCity.teller(U);if(K.run)return K.run(U);
   if(K.menu)for(const [n,p,h,f,m] of K.menu)Bag.FOOD[n]??={n,price:p,heal:h,fast:f==='speed',med:m};
   const at={id:'store',kind:'store',n:U.name,say:line};
   if(K.menu)at.food=K.menu.map(m=>[m[0]]);
   if(K.wear)at.sell=K.wear;
   if(U.guns.length)at.guns=[...new Set(U.guns)].sort((a,b)=>price(a)-price(b));
-  const deals=(K.deals||[]).map(([n,p,t,f])=>({n,p,t,f}));
+  const deals=(K.deals||[]).map(([n,p,t,f,b])=>({n,p,t,f,b}));
   if(K.looks)LOOKS.forEach((l,i)=>deals.push({n:l.n,p:45,t:'A different outfit',f:()=>Hero.dress(i),has:()=>Game.save.look===i}));
   if(U.k==='g')deals.unshift({n:'Attachments',p:0,go:'Look',t:'Sights, suppressors, magazines, grips and lasers for the guns you own',f:()=>{document.querySelector('#inventory').close();GunParts.open(true)}});
-  if(deals.length)at.deals=deals;
+  deals.push(...Melee.goods(U.k));Hustle.counter(U,at,deals);
   if(!at.food&&!at.sell&&!at.guns&&!at.deals){Snd.play('ui');UI.say('Clerk',line);clearTimeout(U.hush);U.hush=setTimeout(()=>UI.say('',''),3200);return}
   Bag.stand(at)
  }
@@ -257,5 +259,5 @@ const StoreKinds=(()=>{
    return this.h('Stores','to the nearest one you can walk into')+this.seg(Object.keys(NAMES).map(k=>this.b(NAMES[k],()=>{this.close();Stores.go(k).then(n=>n||UI.toast('None close by','',2))})))+this.seg([this.b('All guns',()=>GUNS.forEach(w=>Guns.give(w)))])
   })
  }
- return {init,NAMES,KIND,size,look,board,fill,live,price,buyGun,counter,scare,SET}
+ return {init,NAMES,KIND,size,look,board,fill,live,price,list,buyGun,counter,scare,SET}
 })();

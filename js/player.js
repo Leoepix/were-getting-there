@@ -8,7 +8,9 @@ const LOOKS = [
   { n: 'Red flannel', b: 'h', hair: '#5a3a22', top: 'beanie', skin: '#e8b894', shirt: '#a8282e', pants: '#3a4a68', shoe: '#5a3a26', acc: '#2b2d33', x: ['beard', 'pack'] },
   { n: 'Orange coat', b: 'f', hair: '#4a2a18', top: 'bun', skin: '#c68a60', shirt: '#d9601a', pants: '#1f2a44', shoe: '#1c1c1c', acc: '#f0ece2', x: ['scarf', 'glasses'] },
   { n: 'Gray sweatshirt', b: 'm', hair: '#120d0a', top: 'fro', skin: '#6b4028', shirt: '#8d939a', pants: '#1c1e24', shoe: '#c8ccd0', acc: '#1d4f91', x: ['hood', 'glasses'] },
-  { n: 'Purple hijab', b: 'f', hair: '#6a3a8c', top: 'hijab', skin: '#b97f58', shirt: '#4a3a6a', pants: '#2a2a34', shoe: '#e8e6e0', acc: '#d9b04a', x: ['tote'] }
+  { n: 'Purple hijab', b: 'f', hair: '#6a3a8c', top: 'hijab', skin: '#b97f58', shirt: '#4a3a6a', pants: '#2a2a34', shoe: '#e8e6e0', acc: '#d9b04a', x: ['tote'] },
+  { n: 'Yellow windbreaker', b: 'm', hair: '#1a1210', top: 'crop', skin: '#a5714d', shirt: '#e0b02a', pants: '#2b3140', shoe: '#e8e6e0', acc: '#1d4f91', x: ['beard', 'pack'], girth: .9, pear: 0 },
+  { n: 'Pink sweater', b: 'f', hair: '#2a1a12', top: 'bob', skin: '#e0ac84', shirt: '#d9779a', pants: '#3a4a68', shoe: '#1c1c1c', acc: '#5bcefa', x: ['glasses', 'pack', 'pin'], girth: .7, pear: .5 }
 ];
 Object.assign(SAVE0_EXTRA, { look: 0 });
 const Me = {
@@ -86,7 +88,7 @@ const Me = {
     this.G.position.set(P.x, P.y, P.z); this.G.rotation.set(0, this.yaw, 0, 'YXZ'); const t = P.bob, q = { hp: [], kn: [], sh: [], el: [], out: [.05, .05], head: 0 }, br = Math.sin(U.time.value * 1.8) * .02, run = clamp((sp - 5.5) / 3);
     for (let i = 0; i < 2; i++) { const s = i ? -1 : 1; if (air) { q.hp[i] = -(i ? .75 : .15); q.kn[i] = i ? 1.1 : .5; q.sh[i] = -.5; q.el[i] = -.9; q.out[i] = .5; } else { q.hp[i] = -Math.sin(t) * s * .52 * A * dirn - run * .15 * A; q.kn[i] = Math.max(0, Math.cos(t) * s * dirn) * (1.05 + run * .5) * A + .04; q.sh[i] = Math.sin(t) * s * (.5 + run * .25) * A + br; q.el[i] = -(.18 + (.4 + run * .7) * A); } }
     if (G.blk) { q.sh = [-1.35, -1.35]; q.el = [-1.1, -1.1]; } else if (GUN[G.arms()[G.wpn]] && (G.wd > 0 || fight)) { q.sh = [-1.35 - P.pitch, -1.4 - P.pitch]; q.el = [-.5, -.08]; if (typeof Guns !== 'undefined') Guns.brace(q); } else if (typeof Guns !== 'undefined' && Guns.carry(q)) ; else if (atk > 0) { const k = 1 - atk; q.sh[1] = k < .35 ? lerp(0, -2.7, k / .35) : lerp(-2.7, -.5, (k - .35) / .65); q.el[1] = k < .35 ? -1.2 : -.25; q.out[1] = .1; } else if (fight) { q.sh = [-.7, -.9]; q.el = [-1.4, -1.3]; }
-    if (Eat.m) { q.sh[1] = -1.1; q.el[1] = -1.75; } this.pose(q); this.m.rotation.x = air ? .06 : run * .16; this.m.position.set(0, this.sole + (air ? 0 : Math.abs(Math.cos(t)) * .028 * A - .014 * A), 0); return true;
+    if (Eat.m) { q.sh[1] = -1.1; q.el[1] = -1.75; } const dk = typeof Moves !== 'undefined' && !air ? Hero.duck : 0, sl = dk > 0 && Moves.sliding; if (sl) { q.hp = [-1.75, -1.15]; q.kn = [.25, 1.9]; } else if (dk > .01) for (let i = 0; i < 2; i++) { q.hp[i] -= 1.35 * dk; q.kn[i] += 2.2 * dk; } this.pose(q); this.m.rotation.x = air ? .06 : sl ? -.3 : run * .16 + .3 * dk; this.m.position.set(0, this.sole - (sl ? .62 : .47 * dk) + (air ? 0 : Math.abs(Math.cos(t)) * .028 * A - .014 * A), 0); return true;
   },
   /* pull the camera back behind the shoulder, stopping at walls */
   camera(dt) {

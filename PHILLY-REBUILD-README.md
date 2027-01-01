@@ -3,8 +3,9 @@
 This file is for a Claude (or any coding agent) picking up this project with no earlier context. It covers the goal, how the owner wants things done, what exists, what is broken, what comes next, and where everything lives.
 
 - **Repository:** https://github.com/Leoepix/were-getting-there (public)
-- **State described here:** December 31, 2026, about 3:30 PM Eastern. Fetch the branch and read the newest commits before trusting any status below.
+- **State described here:** January 1, 2027, 2:45 PM Eastern. Fetch the branch and read the newest commits before trusting any status below.
 - **Everything left to do, including the main game's content:** [PHILLY-TODO.md](PHILLY-TODO.md)
+- **What changed lately, and what is being built:** the top of [CHANGELOG.md](CHANGELOG.md)
 - **Road and rail fixes, with coordinates:** [docs/handover.md](docs/handover.md)
 - **Quotes** are the owner's own words.
 
@@ -34,7 +35,7 @@ The rebuild makes the city again at true 1:1, where one unit is one real meter. 
 
 > "we're making the 1;1 build remember from the ground up, where we'll paste the game on top"
 
-What you play today is a map you can walk, fly over and ride trains in, with the original game's player and movement (docs/player.md). It saves by itself, with cash, an inventory and markers for the original's places and friends (docs/ride.md). Driving, pedestrians and car traffic (docs/traffic.md) have been rebuilt for this map. The stamp minigames, friends' quests, bosses, jobs, races and random events are in too. PHILLY-TODO.md says what is still missing.
+What you play today is a map you can walk, fly over and ride trains in, with the original game's player and movement (docs/player.md). It saves by itself, with cash, an inventory and markers for the original's places and friends (docs/ride.md). Driving, pedestrians and car traffic (docs/traffic.md) have been rebuilt for this map. The stamp minigames, friends' quests, bosses, the main story, jobs, races, random events, heists, homes, shops, side stories, city challenges and SEPTA+ are in too. PHILLY-TODO.md says what is still missing.
 
 ## How the owner wants it done
 
@@ -150,7 +151,7 @@ The owner's phase order, with where each phase stands:
 
 1. **Terrain and city streaming.** Done.
 2. **Roads, highways, railways, freecam.** Done as a base. 2.1, the infrastructure fixes, has spots left.
-3. **Buildings.** Mostly done. Chinatown and three landmarks are left.
+3. **Buildings.** Mostly done. Three landmarks are left.
 4. **Trees and parks.** Done, with small fixes left.
 5. **Street details.** Done citywide.
 6. **Vehicles, people and transit.** Done as a base: trains, buses, driving, traffic, people and police.
@@ -185,6 +186,7 @@ Detail follows where people walk: full models at landmarks, rich detail along Fo
 | V | First or third person |
 | Z, H | Weapon wheel, gun away or out (docs/guns.md) |
 | K | Skill map: levels, perks (docs/skills.md) |
+| Q | Crouch |
 | Click, right click, R | Shoot, aim, reload while a gun is out |
 | J | Practice targets |
 | B | Report an issue, also with a gun out |
@@ -216,6 +218,7 @@ Detail follows where people walk: full models at landmarks, rich detail along Fo
 | `node raw/rig/player.cjs` | Running, jumping and dodging against walls, falls, health |
 | `node raw/rig/stores.cjs` | Walks into the gun shops, buys a gun, and the building is whole again afterwards |
 | `node raw/rig/npcs.cjs` | People walk, nobody inside buildings, police come and go |
+| `node raw/rig/riders.cjs` | People in train stations wait, wander, board and get off; nobody leaves the floor |
 | `node raw/rig/parks.cjs`, `buildings.cjs`, `freecam.cjs`, `citymap.cjs`, `report.cjs` | One feature each |
 
 Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East, `regions.cjs` times out in cloud browsers, and `districts.cjs` fails at the map overlay, probably because the map page was replaced.
@@ -240,15 +243,37 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | Buses, stops, Indego | `docs/buses.md` | `js/buses.js`, `js/buscars.js`, `js/bus-stops.js`, `js/bike-share.js` |
 | The El | `docs/metro.md` | `js/metro.js` |
 | The player, movement, health | `docs/player.md` | `js/hero.js`, `js/player.js` |
-| Guns | `docs/guns.md` | `js/guns.js`, `js/arms.js`, `js/gun-sounds.js`, `js/gun-effects.js`, `js/weapon-wheel.js` |
-| People and police | `docs/npcs.md` | `js/walkways.js`, `js/crowd.js`, `js/police.js` |
+| Guns | `docs/guns.md` | `js/guns.js`, `js/arms.js`, `js/gun-sounds.js`, `js/gun-effects.js`, `js/weapon-wheel.js`, `js/gun-parts.js` |
+| People and police | `docs/npcs.md` | `js/walkways.js`, `js/crowd.js`, `js/riders.js`, `js/police.js` |
 | Shops you walk into | `docs/stores.md` | `js/stores.js`, `js/store-kinds.js`, `raw/blender/stores.py` |
-| Skills | `docs/skills.md` | `js/skills.js`, `js/gun-perks.js`, `js/skill-map.js` |
+| Skills | `docs/skills.md` | `js/skills.js`, `js/gun-perks.js`, `js/skill-map.js`, `js/moves.js`, `js/melee.js`, `js/grit.js`, `js/sneak.js`, `js/hustle.js`, `js/goons.js` |
 | Parks | `docs/parks.md` | `js/parks.js`, `js/wild.js` |
 | Street details | `docs/street-details.md` | `js/street-details.js` |
 | Vehicles and driving | `docs/cars.md` | `js/driver.js`, `js/car-specs.js`, `js/drive-physics.js`, `js/car-models.js` |
 | PHL airport | `docs/airport.md` | `js/airport.js`, `map/airport/` |
 | Stadiums | `docs/stadiums.md` | `js/stadiums.js`, `js/stadium-*.js` |
+| Chinatown | `docs/chinatown.md` | `js/chinatown.js` |
+| Eastern State Penitentiary | `docs/penitentiary.md` | `js/penitentiary.js` |
+| Willow Grove Park Mall | `docs/willow-grove.md` | `js/willow-grove.js` |
+| Short waits for buses and trains | `docs/buses.md`, `docs/rail.md` | `js/short-wait.js`, `js/buses.js` |
+| Driving trains, super speed, express trains | `docs/driving-trains.md` | `js/operator.js`, `js/express-city.js` |
+| Saves, cash, inventory, quest list | `docs/ride.md` | `js/ride.js`, `js/bag.js`, `js/quests.js` |
+| Main story and bosses | `docs/main-story.md`, `docs/bosses.md` | `js/depths.js`, `js/story-film.js`, `js/bosses.js` |
+| Friend quests | `docs/friend-quests.md` | `js/friend-quests.js`, `js/friend-kit.js` |
+| Stamp and neighborhood minigames, city challenges | `docs/minigames.md`, `docs/hood-games.md`, `docs/city-games.md` | `js/mini-host.js`, `js/stamps.js`, `js/hood-games.js`, `js/city-games.js` |
+| Jobs, deliveries, races | `docs/jobs.md` | `js/city-jobs.js` |
+| Random events and disasters | `docs/events.md` | `js/events.js`, `js/events-party.js`, `js/disasters-city.js` |
+| Heists, tow lots, traffic jams | `docs/heists.md` | `js/heist-city.js`, `js/street-work.js` |
+| Tire runs, clinic escorts, car theft | `docs/crime-work.md` | `js/tire-runs.js`, `js/clinic-escorts.js`, `js/car-theft.js` |
+| Musician missions and side stories | `docs/side-stories.md` | `js/star-missions.js`, `js/dead-air.js`, `js/spa-city.js`, `js/river-city.js` |
+| Bank, homes, cars for sale | `docs/bank-homes-cars.md` | `js/bank-city.js`, `js/home-city.js`, `js/motor-city.js` |
+| The phone | `docs/phone.md` | `js/phone-city.js`, `js/handset.js` |
+| Fishing | `docs/fishing.md` | `js/fishing.js` |
+| Diseases, clinics, the Ebola quest | `docs/diseases.md` | `js/diseases.js`, `js/sick-city.js`, `js/twentyone.js` |
+| Neighbors, wise dox, Woods Party | `docs/neighbors.md`, `docs/woods-party.md` | `js/neighbors.js`, `js/wise-dox.js`, `js/woods-party.js` |
+| SEPTA+ | `docs/septa-plus.md` | `js/plus-land.js`, `js/plus-city.js` |
+| Car traffic | `docs/traffic.md` | `js/traffic.js` |
+| Screen and menus | `docs/hud.md` | `js/hud.js`, `css/hud.css` |
 
 Generated map data is in `map/`, and the Python scripts that make it are in `raw/rebuild/`. On the road side, `under.py` opens underpasses (writes `map/under/`) and `markings.py` makes the crosswalks and lane lines (writes `map/markings/`).
 

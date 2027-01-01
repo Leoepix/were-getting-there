@@ -3,7 +3,7 @@
    reload times, range) are set once in apply() whenever a perk changes. */
 'use strict';
 const GunPerks=(()=>{
- const P=Game.P,SKILL={handgun:'hg',rifle:'ri',smg:'sm',heavy:'he',shotgun:'sh'},skill=w=>SKILL[Guns.kind(w)],has=Skills.has,H=Guns.hook;
+ const P=Game.P,SKILL={handgun:'hg',rifle:'ri',smg:'sm',heavy:'he',shotgun:'sh',knife:'kn',blunt:'bl',thrown:'th',bow:'th'},skill=w=>SKILL[Guns.kind(w)],has=Skills.has,H=Guns.hook;
  const FULL=['rifle','ak47','m4','lr300','hmlmg'],PUMP=Guns.BASE.shotgun;
  let quick=false,double=null,next=null,held=0,streak=0,run=0,rush=false,still=0,hard=0,both=false,barrel=0,breath=2,holding=false,shift=false,winded=false,time=1,slowed=0,real=0,virtual=0,lastShot=-9,t=0,box,chips,air;
  const mag=()=>Game.save.mag;
@@ -17,7 +17,7 @@ const GunPerks=(()=>{
   const fan=has('hg',2,3);GUN.revolver.auto=fan?1:0;b('rate',fan?.15/Guns.BASE.revolver.rate:1,['revolver']);
   // Slugs: one bullet with most of the shell's weight.
   const slug=has('sh',2,3)&&Skills.slug,G=GUN.shotgun;G.d=slug?74:PUMP.d;G.n2=slug?undefined:PUMP.n2;if(slug){G.sp=.007;G.r=70}
-  Hero.bonus.health=1+(Skills.picked('health')*5+(Game.save.items.calm?25:0)+(s8().lt.includes('rush')?40:0)+Object.keys(s8().banks||{}).length*6+(Game.save.nightRewards?.laundry?20:0))/Hero.BASE.health;
+  Hero.bonus.health=1+(Skills.picked('health')*5+(Game.save.items.calm?25:0)+(Game.save.items.woodsband?15:0)+(s8().lt.includes('rush')?40:0)+Object.keys(s8().banks||{}).length*6+(Game.save.nightRewards?.laundry?20:0)+(typeof Finds==='undefined'?0:Finds.worth('hp')))/Hero.BASE.health;
   if(Game.save.hp>Hero.stat('health'))Game.save.hp=Hero.stat('health');
   if(document.querySelector('#hero-health'))UI.health(Game.save.hp,Hero.stat('health'));
   if(!has('sm',3))rush=false;if(!has('hg',3)&&double==='hg')double=null;if(!has('ri',3)&&double==='ri')double=null;

@@ -64,7 +64,7 @@ function architecture(T){
  });
  const atlas=new T.CanvasTexture(canvas);atlas.colorSpace=T.SRGBColorSpace;atlas.flipY=false;
  atlas.generateMipmaps=false;atlas.minFilter=T.LinearFilter;
- const material=new T.MeshLambertMaterial({map:atlas,side:T.DoubleSide,vertexColors:true});
+ const material=new T.MeshLambertMaterial({map:atlas,side:T.DoubleSide,vertexColors:true});material.defines={TALLFOG:''};
  material.onBeforeCompile=shader=>{
   shader.vertexShader='attribute vec4 bay; varying vec4 vBay;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvBay=bay;');
   shader.fragmentShader='varying vec4 vBay;\n'+shader.fragmentShader.replace('#include <map_fragment>',`

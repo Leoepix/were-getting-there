@@ -44,7 +44,7 @@ const [,,port=8172,picture]=process.argv;
    o.stuck=[];for(const w in GunParts.FITS){for(const k of GunParts.FITS[w].l)GunParts.put(w,k);for(const c of[true,false]){Game.save.chase=c;Guns.equip(w);Game.save.mag[w]=GUN[w].mag;tick(40);Guns.press('fire');tick(1);Guns.press('fire',false);tick(3);if(Game.save.mag[w]>=GUN[w].mag)o.stuck.push(w)}}
    o.clean=GunParts.clean({pistol:{own:['dot','scope','x','dot'],on:['dot','mag']},ak47:{own:['dot','holo'],on:['dot','holo']},rocket:{own:['dot']},m4:5});return o});
   const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' is not '+b);
-  assert.deepEqual([o.quiet,o.loud],[[0,false],[1,true]],'only a suppressed shot goes unheard');near(o.muzzle,-.24);near(o.hip,.6*.85);near(o.aimed,.85);near(o.again,.6*.85);near(o.smg,.85);near(o.smg2,.85);near(o.off,1);assert.ok(o.kick);
+  assert.deepEqual([o.quiet,o.loud],[[0,false],[1,true]],'only a suppressed shot goes unheard');near(o.muzzle,-.19);near(o.hip,.6*.85);near(o.aimed,.85);near(o.again,.6*.85);near(o.smg,.85);near(o.smg2,.85);near(o.off,1);assert.ok(o.kick);
   assert.deepEqual(o.sights,['scope']);assert.equal(o.scope,true);assert.deepEqual(o.holo,[false,false,true]);near(o.both,.325);assert.deepEqual(o.stuck,[]);
   assert.deepEqual(o.clean,{pistol:{own:['dot'],on:['dot']},ak47:{own:['dot','holo'],on:['dot']}});
   // the key

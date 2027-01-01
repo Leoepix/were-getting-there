@@ -2,15 +2,42 @@
 
 One list for the whole project: the main game's content, the owner's own changes, and the open fixes. It combines the to-do page, the main-game inventory and the to-do part of [the handoff README](PHILLY-REBUILD-README.md).
 
-- **State:** December 31, 2026, 3:35 PM Eastern, branch `dox-branch-map-rebuild` at `8090c1c7`. Read the newest commits before trusting a status.
-- **When you merge something, tick it here in the same pull request.** Add anything you find missing.
+- **State:** January 1, 2027, 2:45 PM Eastern, branch `dox-branch-map-rebuild` at `3207e3b0`. Read the newest commits before trusting a status. What changed, day by day: [CHANGELOG.md](CHANGELOG.md).
+- **When you merge something, tick it here and add a line to [CHANGELOG.md](CHANGELOG.md) in the same pull request.** Add anything you find missing.
 - **Ticked** means it is in that branch. Most of it was only checked by script, and the random events haven't been played or tested at all.
+- and the like means it is being built and was not merged when this was written. Check [who is on what](#who-is-on-what) first.
 - **Goal:** "the game needs to be one to one when we post it." Everything in part 2 has to work on the real-size map before release.
 
 **Contents:** [Just finished](#just-finished) · [Who is on what](#who-is-on-what) · [What to do next](#what-to-do-next) · [Porting rules](#porting-rules) · [Part 1: changes and new ideas](#part-1-changes-and-new-ideas) · [Part 2: main game content](#part-2-main-game-content) · [Part 3: map, transit and fixes](#part-3-map-transit-and-fixes) · [Part 4: built, waiting for the owner's check](#part-4-built-waiting-for-the-owners-check)
 
 ## Just finished
 
+January 1:
+
+- [x] **The Pulse arcade, Market Shift and McGillin's quizzo,** on the sidewalk until their rooms are built ([side-games.md](docs/side-games.md))
+- [x] **Wheelies and close passes** on motorcycles, dirt bikes and quads ([stunts.md](docs/stunts.md))
+- [x] **Fishing** on the Schuylkill and the Delaware: 14 signed places, ten kinds of fish, a log ([fishing.md](docs/fishing.md))
+- [x] **Heavy Rotation,** the recording studio off Girard with the 16-step beat maker ([studio.md](docs/studio.md))
+- [x] **New sky:** volumetric clouds, pink and blue sunsets, and a day that passes, 30 minutes light and 10 dark ([sky.md](docs/sky.md))
+- [x] **The far skyline and distant lights:** towers, street lamps, moving headlights and bridge lights, seen from across the city ([sky.md](docs/sky.md))
+- [x] **Main menu** with its own logo, and the loading screen and Esc menu in the same look ([hud.md](docs/hud.md))
+- [x] **Parked cars along the city's streets,** which can be stolen ([street-parking.md](docs/street-parking.md))
+- [x] **Nunzio's tire runs, clinic escorts and the car theft games**; the pulse box was already in with the phone ([crime-work.md](docs/crime-work.md))
+- [x] **Short waits**: the next bus or train comes in from out of sight soon after you reach a stop or platform, and trains stand at stations for less time ([buses.md](docs/buses.md), [rail.md](docs/rail.md))
+- [x] **People in train stations,** who also board, ride and get off ([npcs.md](docs/npcs.md))
+- [x] **Chinatown** with its gate ([chinatown.md](docs/chinatown.md)), **Eastern State Penitentiary** at real size ([penitentiary.md](docs/penitentiary.md)) and **Willow Grove Park Mall** ([willow-grove.md](docs/willow-grove.md))
+- [x] **The nine missing features from the main game's December 31 update,** listed [further down](#added-to-main-on-december-31-not-in-the-counts-above)
+- [x] **All 200 city challenges** ([city-games.md](docs/city-games.md))
+- [x] **Weapon attachments:** ten parts for 16 guns ([guns.md](docs/guns.md))
+- [x] **SEPTA+,** the line builder after the story ([septa-plus.md](docs/septa-plus.md))
+- [x] **Four musician missions and three side stories** ([side-stories.md](docs/side-stories.md))
+- [x] **Five bank heists, 12 Tow Crew lots, Rita's Impound and ten traffic jams** ([heists.md](docs/heists.md))
+- [x] **Bank, 19 homes, seven car dealers, three body shops and a garage** ([bank-homes-cars.md](docs/bank-homes-cars.md))
+- [x] **The phone (Y)** with its apps ([phone.md](docs/phone.md)), and the **13 neighborhood minigames** ([hood-games.md](docs/hood-games.md))
+
+December 31:
+
+- [x] **Shops you walk into,** 28 kinds ([stores.md](docs/stores.md))
 - [x] **New UI:** calm HUD, Esc menu, map search, one style for every panel ([hud.md](docs/hud.md))
 - [x] **Slower XP:** practice targets, police and skill levels no longer race you to the top ([skills.md](docs/skills.md))
 - [x] **Police rework,** merged December 31: witnesses and 911 calls, a search area you can escape, roadblocks, and a helicopter that circles high up ([npcs.md](docs/npcs.md))
@@ -31,30 +58,28 @@ Check here before starting something, so nothing is built twice.
 
 | Work | Status |
 | --- | --- |
-| Main story: dungeon, Gridlock, the acts and the ending | Done December 31, waiting for the owner's play test. SEPTA+ is built (docs/septa-plus.md); the corkboard is not started |
-| Jobs, driving shifts, deliveries and races | Done by another agent and merged December 31 |
-| Bosses, friend quests, stamp minigames, random events | Merged December 31 |
-| Pulse arcade, Market Shift and McGillin's quizzo | In progress since January 1 |
+| Collectibles and the corkboard | Built, waiting for the owner's play test ([collectibles.md](docs/collectibles.md)). Three keepsakes wait for their rooms: whoever builds Friends Central, Manayunk or the velvet room calls `Finds.earn` there |
+| Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
+
+Work in progress arrives as pull requests into `dox-branch-map-rebuild`. If a row here is old and no branch or open pull request matches it, ask the owner whether it is free.
 
 ## What to do next
 
 A suggestion, not the owner's decision. Nobody is known to have started these.
 
-1. Things to spend money on: homes, car dealers, body shops, the bank and weapon attachments are in.
-2. The rest of crime and street work: tire runs and clinic escorts. Heists, Tow Crew lots and traffic jams are in ([heists.md](docs/heists.md)).
-3. Done: musician missions and side stories ([side-stories.md](docs/side-stories.md)).
-4. The arcade. The 200 city challenges are in ([city-games.md](docs/city-games.md)). The 13 neighborhood minigames are in ([hood-games.md](docs/hood-games.md)). `Mini.run` already works here ([minigames.md](docs/minigames.md)).
-5. Places to go inside, and collectibles.
-6. The twelve features that joined `main` on December 31.
-7. Citywide inspection, optimization and graphics.
+1. Play through what is built and fix it: [part 4](#part-4-built-waiting-for-the-owners-check).
+2. Places to go inside, with new rooms.
+3. ~~Collectibles and keepsakes~~: built.
+4. Railroad crossings and the other free activities.
+5. Citywide inspection, optimization and graphics.
 
 ## Porting rules
 
 - **Reuse the main game.** Friends, Dolores, the final boss, the SEPTA models and the funny events can come straight over. "we just update their placements. we can make it slightly more polished, but leave it jank since thats its charm."
 - **Rebuild the interiors.** The old rooms are not good enough; keep their tasks.
 - **Leave out** anything redundant, and features added to the main game from January 1, 2027.
-- **Copy newer files over first.** This branch still loads most of the original's quest and minigame files but never starts them, and some differ from `main`. It lacks the newest ones altogether: fishing, clinics, tire runs, food effects and railroad crossings.
+- **Copy newer files over first.** This branch still loads most of the original's quest and minigame files but never starts them, and some differ from `main`. It lacks the newest ones altogether: clinics, tire runs, food effects and railroad crossings.
 - **Move everything.** The original map is 0.3 of real size, so its stored x and z positions are wrong here. The 30 stamp places and the friends have real latitude and longitude in the code (`SITES` in `js/places.js`, `FRIENDS`).
 - **Hook in** with `Quests.by.<id>.run`, `Ride.earn` and `Skills.award` ([ride.md](docs/ride.md)).
 
@@ -65,7 +90,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - [x] XP, levels, skill map and the five gun skills
 - [x] Slow XP down
 - [x] Quest list with markers, nearest first
-- [ ] The other seven skills. They need enemies, stamina, crouching or shops
+- [x] The other seven skills, with stamina, crouching, blocking and close and thrown weapons ([skills.md](docs/skills.md))
 - [x] Friend quests that pay XP instead of a stamp, so players explore freely ([friend-quests.md](docs/friend-quests.md))
 - [x] Tie the 30 stamps into leveling and progression: every star is 100 XP for a skill the player picks, and a stamp is 100 XP toward the character level (docs/minigames.md)
 - [x] Decide what opens the bosses: the XP level. The levels are a first guess in one table ([bosses.md](docs/bosses.md))
@@ -78,13 +103,13 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - [ ] Tank drives through poles and thin trees
 - [ ] Walkers sometimes pace back and forth
 - [ ] More things for people to do: reading on benches, walking dogs, haggling in the street, plus ideas from the main game
-- [ ] Passengers on buses, trains and platforms
+- [x] People in the train stations and on the trains: waiting, wandering, getting on and off ([npcs.md](docs/npcs.md))
+- [x] Passengers on buses and at bus stops, who get on and off: at most 30 at a time, near you ([buses.md](docs/buses.md))
 - [ ] Shop, quest and story characters, and vendors. The 12 friends and CJ are in
 
 ### Guns
 
 - [x] Flames, rockets that explode on the ground, tracers from the muzzle, bow, weapon wheel, new sounds
-- [ ] Proper iron sights that show where you're shooting, with more triangles so aiming is easier
 - [x] Weapon attachments: ten parts for 16 guns, sold at gun shop counters, P puts them on ([guns.md](docs/guns.md))
 - [ ] Try rockets inside a station; that last fix was never run
 - [x] Shops you walk into: 28 kinds, inside the real buildings, with guns sold in the gun shops
@@ -97,7 +122,8 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - [x] Traffic in the city, and taking a car that has stopped
 - [x] Traffic in New Jersey, the Main Line and the suburbs, with signals where the records put them
 - [ ] Traffic leftovers: cars brush in busy crossings, some turns cut a curb
-- [ ] Parked cars on streets and in open lots (was on hold)
+- [x] Parked cars along the city's streets ([street-parking.md](docs/street-parking.md))
+- [ ] Parked cars in open lots (on hold), and along streets past the city line
 - [x] Car repairs: body shops fix and respray ([bank-homes-cars.md](docs/bank-homes-cars.md))
 - [ ] Trains hitting cars
 - [ ] Dents, and poles and signs that break
@@ -106,9 +132,11 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 
 ### Places
 
-- [ ] **Chinatown:** add the arch and Chinese architecture so it looks like the real place
+- [x] **Chinatown:** the Friendship Gate, tiled roofs, balconies, signs in two languages and lanterns ([chinatown.md](docs/chinatown.md))
+- [x] **Willow Grove Park Mall:** store fronts, carousel, a garage you can walk, real lots ([willow-grove.md](docs/willow-grove.md)). The stores can't be entered
 - [ ] 30th Street Station, Franklin Institute and Reading Terminal at real size
 - [x] Stadiums: Lincoln Financial Field, Citizens Bank Park, Xfinity Mobile Arena, Franklin Field, the Palestra and Liacouras Center ([stadiums.md](docs/stadiums.md)). The last three of these are outsides only
+- [x] Eastern State Penitentiary at real size, with an open gate and seven cellblocks to walk ([penitentiary.md](docs/penitentiary.md)). The newer blocks are closed shells, and there are no exhibits
 
 ### Playing together
 
@@ -122,13 +150,13 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | --- | --- | --- |
 | Story bosses and dungeon floors | 5 line bosses, 6 lieutenants, 7 floors, 4 Gridlock fights | All of them |
 | Stamp minigames | 30 | 30 |
-| Friend quests | 12 | 12. Keepsakes are still missing |
+| Friend quests | 12 | 12 |
 | Musician missions and side stories | 7 | 7 |
 | Neighborhood minigames | 13 | 13 |
 | City challenges | 200 (10 games, 20 levels each) | 200 |
 | Other minigames | 5 | 0 |
 | Jobs, shifts, courier runs and races | 21 | 21 |
-| Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 28 |
+| Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 34 |
 | Random events | 34 | 34 |
 | Places to go inside | 25, plus 19 homes | 19 homes |
 
@@ -181,7 +209,7 @@ Needs all 11 boss keys and all 12 friend quests.
 
 - [x] Dot's and Gridlock's radio calls: 12 story beats, plus Gridlock's taunts now and then. The call about his five banks comes at level 7
 - [x] Seven tapes found in the dungeon
-- [ ] The corkboard at home that fills with what you know
+- [x] The corkboard at home that fills with what you know
 
 ### The 30 stamps
 
@@ -236,7 +264,7 @@ Each is a place with its own minigame, up to three stars and food to buy. Ten of
 
 #### The 12 friends
 
-Each finished quest gives a gift that changes how you play and a wearable keepsake. The quests and gifts are in; the keepsakes are not.
+Each finished quest gives a gift that changes how you play and a wearable keepsake. Both are in.
 
 - [x] Theo D, Fairmount: find a spring, gear and gauge for the Pretzel Cannon
 - [x] Isaac, North Philly: ride all six kinds of transit, for a key that halves waits
@@ -288,13 +316,13 @@ Stars add up to six prizes, ending with a solid gold sports car at 36. All in ([
 
 #### Other minigames
 
-- [ ] Market Shift: run three tickets at once in the Reading Terminal kitchen
-- [ ] Pulse arcade: Last train, South Street
-- [ ] Pulse arcade: Over the bridge
-- [ ] Pulse arcade: After hours
-- [ ] McGillin's quizzo: five questions for cash
+- [x] Market Shift: run three tickets at once in the Reading Terminal kitchen
+- [x] Pulse arcade: Last train, South Street
+- [x] Pulse arcade: Over the bridge
+- [x] Pulse arcade: After hours
+- [x] McGillin's quizzo: five questions for cash
 
-The three Pulse cabinets share four modes: Four Keys, Drumline, Fruit Catch and Orbit.
+The three Pulse cabinets share four modes: Four Keys, Drumline, Fruit Catch and Orbit. All five are in ([side-games.md](docs/side-games.md)), checked by script only. They stand on the sidewalk until the rooms for Pulse, Reading Terminal and McGillin's are built; a room starts them with `SideGames.play(id)`.
 
 #### City challenges
 
@@ -350,10 +378,12 @@ Jobs, shifts, deliveries and races are in ([jobs.md](docs/jobs.md)), checked by 
 - [x] 12 Tow Crew lots to shut down: 69th Street, Kensington & Allegheny, Hunting Park, Grays Ferry, Port Richmond, Woodland Avenue, Strawberry Mansion, Washington Avenue, Frankford, 52nd Street, South Camden, Norristown
 - [x] Rita's Impound, off Roosevelt Boulevard: the Tow Crew's boss fight
 - [x] 10 traffic jams to bust: Broad & the Boulevard, City Ave & Monument, Washington & Columbus, Front & Girard, 63rd & Market, 22nd & the Parkway, Broad & Oregon, Main & Ridge, Torresdale & Kensington, 40th & Walnut
-- [ ] Nunzio's tire runs, four night dumps you can also clean up: Penrose Ferry Road, Milnor Street, the end of Allegheny Avenue, Hog Island Road
-- [ ] Clinic escorts: walk patients past protesters at Callowhill Women's Health and Spruce Hill Family Clinic
-- [ ] Car theft: timing games for lock, wires and starter, where noise brings police. Pulling out a driver at a stop already works
-- [ ] Pulse box puzzle: a three-light hack that distracts the crowd and gives speed or a full BOO meter
+- [x] Nunzio's tire runs, four night dumps you can also clean up: Penrose Ferry Road, Milnor Street, the end of Allegheny Avenue, Hog Island Road
+- [x] Clinic escorts: walk patients past protesters at Callowhill Women's Health and Spruce Hill Family Clinic
+- [x] Car theft: timing games for lock, wires and starter, where noise brings police. Pulling out a driver at a stop already works
+- [x] Pulse box puzzle: a three-light hack that distracts the crowd and gives speed (this map has no BOO meter)
+
+How they work: [docs/crime-work.md](docs/crime-work.md).
 
 ### Random world events
 
@@ -431,7 +461,7 @@ These are not in the count of 34, but the city needs them to feel the same.
 - [x] Crowds that follow the hour
 - [x] Car traffic that turns, queues and makes room for police (everywhere)
 - [ ] 31 railroad crossings with gates, where trains hit whoever stays on the track
-- [ ] Goon types: Cone-Head, Boot Crab, Rogue Pigeon, Road Rager, Delay Phantom, Ticket Bandit, Out-of-Town Fan, Repo Man, Red Light Camera, Riot Plate and the Tow Crew (Delay Phantom and the Tow Crew are still missing; the others come in ambushes and fights)
+- [x] Goon types, each with its own attack: Cone-Head, Boot Crab, Rogue Pigeon, Road Rager, Delay Phantom, Ticket Bandit, Out-of-Town Fan, Repo Man, Red Light Camera, Riot Plate and the Tow Crew. Crews with a lockbox on corners ([events.md](docs/events.md))
 
 ### Everything else to do
 
@@ -474,20 +504,21 @@ The interiors need a rebuild; the tasks are what to keep.
 
 #### Collectibles
 
-- [ ] 16 landmark photos: Love Letter Murals, the skyline, City Hall, I-95 traffic, Ben Franklin Bridge, the Delaware, Battleship New Jersey, Camden Waterfront, Walt Whitman Bridge, PSFS sign, Zoo Balloon, Boathouse Row, Art Museum, Eastern State's walls, the Main Line in autumn, Bridgeport Viaduct
-- [ ] 16 plaques: Delaware County Courthouse, Media Theatre, St. Thomas of Villanova, Parrish Hall, Indian King Tavern, Haddy the Hadrosaurus, Scottish Rite Auditorium, Swedish Log Cabin, Lansdowne Theater, Anthony Wayne Theater, Nitre Hall, Cliveden, Sedgwick Theater, Merion Friends Meeting, Penn Treaty Park, Fleisher Art Memorial
-- [ ] 40 garden gnomes
-- [ ] 118 lost SEPTA tokens
-- [ ] 18 keepsakes from quests and places
+- [x] 16 landmark photos: Love Letter Murals, the skyline, City Hall, I-95 traffic, Ben Franklin Bridge, the Delaware, Battleship New Jersey, Camden Waterfront, Walt Whitman Bridge, PSFS sign, Zoo Balloon, Boathouse Row, Art Museum, Eastern State's walls, the Main Line in autumn, Bridgeport Viaduct
+- [x] 16 plaques: Delaware County Courthouse, Media Theatre, St. Thomas of Villanova, Parrish Hall, Indian King Tavern, Haddy the Hadrosaurus, Scottish Rite Auditorium, Swedish Log Cabin, Lansdowne Theater, Anthony Wayne Theater, Nitre Hall, Cliveden, Sedgwick Theater, Merion Friends Meeting, Penn Treaty Park, Fleisher Art Memorial
+- [x] 40 garden gnomes
+- [x] 118 lost SEPTA tokens
+- [x] 14 keepsakes from friends and musicians, one worn at a time
+- [ ] 4 keepsakes from places to go inside: ready, waiting for the rooms
 
 #### Free activities
 
-- [ ] Fishing: both rivers, 14 named spots, 10 kinds of fish
-- [ ] Recording studio off Girard: build and save 16-step beats
+- [x] Fishing: both rivers, 14 named spots, 10 kinds of fish ([fishing.md](docs/fishing.md))
+- [x] Recording studio off Girard: build and save 16-step beats ([studio.md](docs/studio.md))
 - [ ] Three rolling goals at a time, such as driving 4 km or finding a gnome
-- [ ] Wheelies and close passes for points and cash
+- [x] Wheelies and close passes for points and cash ([stunts.md](docs/stunts.md))
 - [ ] BOO meter, style and hoagie-to-cannon street fighting
-- [ ] Food effects: too many cheesesteaks and pretzels back you up and slow you down, and five pharmacies sell remedies
+- [ ] Food effects: too many cheesesteaks and pretzels back you up and slow you down. Check what the pharmacies already sell ([diseases.md](docs/diseases.md))
 - [ ] Career perks: a point per promotion for health, ice capacity, healing or pay, plus one equipped keepsake
 - [x] Rider IDs: other names and outfits to switch between
 - [ ] Dismemberment and ragdolls, scorched wreckage, and a switch to turn gore off (guns already leave blood)
@@ -507,20 +538,20 @@ The interiors need a rebuild; the tasks are what to keep.
 
 ### Added to `main` on December 31, not in the counts above
 
-These joined the main game after the list above was made (#95), before the January 1 cutoff. None is in the 1:1 build yet.
+These joined the main game after the list above was made (#95), before the January 1 cutoff. All but the last are in the 1:1 build.
 
-- [ ] Fine Lil Jawn's cookie bakery, 27th and Snyder (#81)
-- [ ] Twenty-One Days, the Ebola prevention quest (#82)
-- [ ] Dunking, strength training and breakable backboards (#83)
-- [ ] Express trains on the real SEPTA timetable (#84)
-- [ ] Climbing wall in Crum Lynne (#85)
-- [ ] mighty old x wise dox, a fortune teller in 12 weird places (#86)
-- [ ] Cornhub, the in-game food app (#87)
-- [ ] Heavier body types, trans characters and eight neighbors (#88)
-- [ ] Diseases, treatments, walk-in clinics and floods (#89)
-- [ ] Woods Party mission, 69th and Sherwood (#90)
-- [ ] Jawn Snapper, the in-game photo app (#91)
-- [ ] Bad Jawn Locater, the dating app (#92)
+- [x] Fine Lil Jawn's cookie bakery, 27th and Snyder (#81)
+- [x] Twenty-One Days, the Ebola prevention quest (#82)
+- [x] Dunking, strength training and breakable backboards (#83)
+- [x] Express trains on the real SEPTA timetable (#84)
+- [x] Climbing wall in Crum Lynne (#85)
+- [x] mighty old x wise dox, a fortune teller in 12 weird places (#86)
+- [x] Cornhub, the in-game food app (#87)
+- [x] Heavier body types, trans characters and eight neighbors (#88)
+- [x] Diseases, treatments, walk-in clinics and floods (#89)
+- [x] Woods Party mission, 69th and Sherwood (#90)
+- [x] Jawn Snapper, the in-game photo app (#91)
+- [x] Bad Jawn Locater, the dating app (#92)
 - [ ] Shukun's rebuilt model (#69, still open on `main`)
 
 ## Part 3: map, transit and fixes
@@ -557,7 +588,7 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 - [ ] Station overhaul: every station and route in full detail, checked against photos (on hold until the owner says so)
 - [ ] Station stairs that sit clear of the road and parallel to it
 - [ ] 30th Street lower station and tunnel models
-- [ ] Speed up time and train intervals later on. "lets get a working 1 to 1 build with real times" first
+- [x] Shorter waits: the next bus or train comes in from out of sight, and trains stand at stations for less time ([buses.md](docs/buses.md), [rail.md](docs/rail.md))
 - [ ] Bus stops on bridges have no pole, and a few routes float or sink where heights jump
 - [ ] Citywide train clearance scan, then the underpass and ramp checks
 
@@ -574,6 +605,7 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 ### Final pass
 
 - [ ] Citywide inspection
+- [ ] Before the game is ever sold: the voices and the spa's sounds (ElevenLabs) and the friends' songs (Suno) were made on free plans that don't allow commercial use. They need paid plans and new recordings ([SOURCES.md](SOURCES.md))
 - [ ] Optimization update
 - [ ] Graphics update
 
@@ -585,12 +617,23 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 - [ ] 11 bosses: difficulty and the levels that open them
 - [ ] Random events and disasters. Never run in the game, so try these first
 - [ ] Jobs, driving shifts, deliveries and races: times, pay and difficulty
+- [ ] Shops you walk into, the phone and its apps
+- [ ] Short waits, and people in the train stations. The speed with a full station is unmeasured
+- [ ] Chinatown, Eastern State Penitentiary and Willow Grove. Colors and small details are partly estimates, since few photos could be downloaded
+- [ ] The 13 neighborhood minigames and the 200 city challenges. Every other challenge level was played by script, and XP is a first guess
+- [ ] Weapon attachments
+- [ ] The nine December 31 features: diseases, the Ebola quest, Woods Party, wise dox, express trains, dunking, climbing, the bakery, the neighbors
+- [ ] Bank, homes, car dealers and body shops
+- [ ] Heists, Tow Crew lots and traffic jams: difficulty
+- [ ] Musician missions and side stories: difficulty, and the stage shows, which the script won without playing
+- [ ] The main story from the opening film to the ending, and SEPTA+ costs and fares
 - [ ] New gun sounds and models
 - [ ] Super speed explosions
 - [ ] Car traffic, city and suburbs
 - [ ] Buses and stadiums
 - [ ] Player and movement, dev mode
 - [ ] Guns, XP, levels and the five gun skills
+- [ ] The other seven skills, stamina, crouching, close and thrown weapons, goon types, crews on corners
 - [ ] People, and street trouble: pickpockets, knife attackers and shooters
 - [ ] Driving cars and motorcycles, train driving and super speed
 - [ ] Store name variety and citywide street details

@@ -6,7 +6,7 @@
 'use strict';
 Loadout.open=function(){
  if(!Game.playing()||UI.fading||Game.cam||Game.veh||UI.open||$('wheel'))return;
- const list=Game.arms(),n=list.length,split=n>18,outer=split?16:n,size=split?13:Math.min(16,76*Math.sin(Math.PI/n)),opened=performance.now();
+ const list=Game.arms(),n=list.length,split=n>18,outer=split?Math.max(16,Math.round(n*.62)):n,size=split?Math.min(13,84*Math.sin(Math.PI/outer)):Math.min(16,76*Math.sin(Math.PI/n)),opened=performance.now();
  const spots=list.map((w,i)=>{const inner=i>=outer,r=inner?26:split?42:39,a=2*Math.PI*(inner?(i-outer)/(n-outer):i/outer);return[50+r*Math.sin(a),50-r*Math.cos(a)]});
  let at=Math.max(0,Game.wpn),x=50,y=50,aimed=false;
  // Opening a card normally lets go of the mouse.

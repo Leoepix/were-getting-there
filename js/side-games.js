@@ -67,9 +67,9 @@ const SideGames=(()=>{
  function win(id,n){
   const side=S().side,had=stars(id),more=Math.max(0,Math.min(3,n)-had),xp=(round?XP.win:0)+more*XP.star,q=CABS.some(c=>c[0]===id)?'pulse':id;
   if(more)side.stars[id]=had+more;if(xp)Skills.award(xp);
-  const sweep=!side.sweep&&cleared()===3;if(sweep){side.sweep=true;Ride.earn(SWEEP,'',true);Snd.play('stamp')}
+  const sweep=!side.sweep&&cleared()===3;if(sweep){side.sweep=true;Ride.earn(SWEEP,'',true);Snd.play('stamp');if(typeof Finds!=='undefined')Finds.earn('pulse',true)}
   if(S().track===q&&Quests.by[q].over())S().track=null;
-  if(sweep)UI.toast('Clean sweep',`All three cabinets cleared. +$${SWEEP}, +${xp} XP`,5);
+  if(sweep)UI.toast('Clean sweep',`All three cabinets cleared. +$${SWEEP}, +${xp} XP and the Neon token, a keepsake for your bag`,5);
   else if(more)UI.toast(`${show(stars(id))} ${MGS[id].title}`,`+${xp} XP`,4);
   repaint()
  }

@@ -9,7 +9,7 @@ const Trains=(()=>{
  async function load(){
   const r=await fetch('map/phases.json'),ph={...r.ok?await r.json():{},...Rails.data.phases},f=FAST&&await fetch(Rails.data.phases?'map/suburb/rail-fast.json':'map/fast.json'),quick=f&&f.ok?await f.json():null;
   plans=plans.concat(Rails.data.services.map(sv=>{
-   const [p=0,far=0,near=0,mid=0]=ph[sv.id]||[],t=quick?.lines[sv.id],s=t&&RailPlan.plan(sv,[0,0],true),fast=s&&Math.abs(s.cycle-t[1])<.1&&t[2].every(m=>m.length===s.stops.length+1),q=fast?s:RailPlan.plan(sv,[far,near,mid]);
+   const [p=0,...pad]=ph[sv.id]||[],t=quick?.lines[sv.id],s=t&&RailPlan.plan(sv,[0,0],true),fast=s&&Math.abs(s.cycle-t[1])<.1&&t[2].every(m=>m.length===s.stops.length+1),q=fast?s:RailPlan.plan(sv,pad);
    // map/fast.json was made for other tracks: this line keeps its real timetable.
    if(quick&&!fast)console.warn('No test timetable for',sv.id,'- run raw/rebuild/fast.cjs');
    q.phase=fast?t[0]:p;q.fast=fast?{every:quick.every,period:quick.period,on:t[2],ends:RailPlan.pieces(q)}:null;q.trains=Math.max(1,Math.round(q.cycle/q.head));q.step=q.cycle/q.trains;
@@ -33,9 +33,15 @@ const Trains=(()=>{
   for(const [k,c] of sets)if(k.startsWith(id+':')){scrap(c);sets.delete(k)}
  }
  const scrap=c=>{for(const v of c.cars)v.drop?.();disposeTree(c.grp)};
+ // Lines with trains that pass stations or keep hours (js/express-city.js).
+ const fast=q=>typeof Express!=='undefined'&&!q.plus&&Express.has(q),leg=(q,o)=>q.two?o.r:o.s<q.split?0:1;
  // Every train of a line that is on the map now, as [name, where].
  function* running(q){
-  if(!q.fast){for(let k=0;k<q.trains;k++){const o=RailPlan.state(q,clock-q.phase-k*q.step);if(o)yield[k,o]}return}
+  if(!q.fast){const special=!!fast(q);for(let k=0;k<q.trains;k++){
+    const t=clock-q.phase-k*q.step,o=RailPlan.state(q,t);if(!o)continue;
+    if(special){const x=Express.trip(q,k,Math.floor(t/q.cycle),leg(q,o));if(x?.rest){if(!(ride&&ride.q===q&&ride.k===k))continue}else if(x)Express.bend(x,o,o.t)}
+    yield[k,o]
+   }return}
   // The test timetable: each departure runs once, on the pieces of its trip where the track is free.
   const {every,period,on,ends}=q.fast;
   for(let j=0;j<on.length;j++){
@@ -159,7 +165,7 @@ const Trains=(()=>{
    const id=q.id+':'+k,at=poses(q,o);if(ownCars&&!(own.q===q&&own.k===k)&&!mine&&meets(id,q,at))continue;
    const c=consist(q,k);seen.add(id);c.grp.visible=true;c.used=clock;
    const p={q,k,o,cars:[],sx:0,to:toward(q,o)};now.push(p);p.sx=o.stop?(o.stop.side||1):0;
-   board(c,q,(q.mode==='R'?'':q.art==='P'?'':q.id+' ')+tidy(p.to));
+   board(c,q,(o.xp?Express.label(q,o):'')+(q.mode==='R'?'':q.art==='P'?'':q.id+' ')+tidy(p.to));
    const e=o.open*o.open*(3-2*o.open);
    c.cars.forEach((v,i)=>{
     const w=at[i];p.cars.push(w);v.car.position.set(w.x,w.y,w.z);v.car.rotation.set(w.pitch,w.yaw,0);
@@ -236,7 +242,7 @@ const Trains=(()=>{
  function inform(){
   if(clock<tick)return;tick=clock+.25;let t=null;
   if(ride){
-   const q=ride.q,o=ride.o;const to='To '+tidy(toward(q,o)),nx=o.stop?(o.stop.final?null:o.stop.next):q.stops.find(s=>s.run===o.r&&s.s>o.s-1)||q.stops[0];
+   const q=ride.q,o=ride.o;const to=(o.xp&&Express.label(q,o)?'Express to ':'To ')+tidy(toward(q,o)),n1=o.stop?(o.stop.final?null:o.stop.next):q.stops.find(s=>s.run===o.r&&s.s>o.s-1)||q.stops[0],nx=o.xp?Express.next(o.xp,n1):n1;
    t={tag:label(q),tone:q.color||COLOR[q.art],title:o.stop?tidy(o.stop.name):nx?'Next stop '+tidy(nx.name):'Last stop',sub:to+(o.stop?nx?', next '+tidy(nx.name):', last stop':'')}
   }else if(Stations.on&&!Stations.on.extra){
    const st=Stations.on,l=arrivals(st.id);t={title:st.n,rows:l.slice(0,4).map(a=>({tag:label(a.q),tone:a.q.color||COLOR[a.q.art],to:tidy(a.to),say:a.say}))}
@@ -249,6 +255,12 @@ const Trains=(()=>{
   for(const q of plans)for(const s of q.stops)if(s.id===id&&!(s.final)){
    let best=Infinity,here=false;
    if(q.fast){const {every,period,on}=q.fast;for(let j=0;j<on.length;j++)if(on[j][s.k]==='1'&&on[j][s.k+1]==='1'){let d=(((s.t+q.phase+j*every-clock)%period)+period)%period;if(d>period-s.dt+3)here=true;best=Math.min(best,d)}if(!here&&best===Infinity)continue}
+   else if(fast(q)){
+    const r=leg(q,{r:s.run,s:s.s});let xp=null;
+    for(let k=0;k<q.trains;k++){const t=clock-q.phase-k*q.step,n=Math.floor(t/q.cycle);
+     for(let i=n;i<n+3;i++){const x=Express.trip(q,k,i,r);if(x?.rest||x?.skip?.has(s))continue;const [a,b]=Express.time(x?.legs?x:null,s),d=i*q.cycle+a-t;if(i*q.cycle+b-t<3)continue;if(d<best){best=d;xp=x}if(d<=0)here=true;break}}
+    if(best===Infinity)continue;if(xp?.legs?.some(l=>l.a.s>=s.s&&l.a.run===s.run)){out.push({q,d:best,to:'Express '+toward(q,{r:s.run,s:s.s+1}),say:here||best<=0?'boarding':best<60?'under 1 min':Math.round(best/60)+' min'});continue}
+   }
    else for(let k=0;k<q.trains;k++){const t=(((clock-q.phase-k*q.step)%q.cycle)+q.cycle)%q.cycle;let d=s.t-t;if(d<-s.dt+3)d+=q.cycle;if(d<=0)here=true;best=Math.min(best,d)}
    out.push({q,d:best,to:toward(q,{r:s.run,s:s.s+1}),say:here||best<=0?'boarding':best<60?'under 1 min':Math.round(best/60)+' min'})
   }
@@ -269,11 +281,32 @@ const Trains=(()=>{
   const q=plans.find(q=>q.id===id),o=q&&at(q,k);if(!o)return false;const i=q.cars>>1;
   ride={q,k,i,w:0,u:0,r:o.r,o,pose:pose(q,o,i)};Stations.on=false;Metro.reset();settle();return true
  }
+ /* ---- for js/short-wait.js ---- */
+ let skipped=0;
+ /** Seconds until the next train of line q stands at its stop s; 0 or less while one does. */
+ function eta(q,s){
+  let best=Infinity;if(q.fast)return best;
+  for(let k=0;k<q.trains;k++){if(blown.get(q.id+':'+k)>clock)continue;const t=(((clock-q.phase-k*q.step)%q.cycle)+q.cycle)%q.cycle;let d=s.t-t;if(d<-s.dt+3)d+=q.cycle;best=Math.min(best,d)}return best
+ }
+ /** Every train within r metres of the player t seconds from now: [{id,y,open,at:[[x,z] of its ends and middle]}]. */
+ function scene(t,r=640){
+  const L=[];clock+=t;
+  try{for(const q of plans)for(const [k,o] of all(q)){
+   if(ride?.q===q&&ride.k===k||blown.get(q.id+':'+k)>clock)continue;const p=q.runs[o.r],a=RailPlan.at(p,o.s,_a);if(Math.hypot(a[0]-P.x,a[2]-P.z)>r+q.half)continue;
+   const dark=kind(q,o.r,o.s)===DARK;if(dark&&!under)continue;
+   L.push({id:q.id+':'+k,y:a[1],open:o.open,dark,at:[-q.half,0,q.half].map(e=>{const b=RailPlan.at(p,o.s+e,_b);return [b[0],b[2]]})})
+  }}finally{clock-=t}
+  return L
+ }
+ // An express keeps its own times round the stations it passes (js/express-city.js).
+ const rest=()=>ride?.o.xp&&ride.o.since!==undefined?ride.o.stop?{since:ride.o.since,left:ride.o.left,stop:true}:null:ride&&!own?.o?RailPlan.rest(ride.q,clock-(own?.q===ride.q&&own.k===ride.k?own.base:ride.q.phase+ride.k*ride.q.step)):null;
+ /** The player needn't wait for this: every train is t seconds further on at once, buses and the day are not. */
+ const hurry=t=>{clock+=t;skipped+=t;tick=0};
  function init(){root=new T.Group();root.name='Trains';W.scene.add(root)}
  /** Blown up (js/clear-way.js): gone for half an hour of the timetable. */
  function remove(p){const i=now.indexOf(p);if(i<0)return;now.splice(i,1);const id=p.q.id+':'+p.k;blown.set(id,clock+1800);const c=sets.get(id);if(c)c.grp.visible=false}
  /** The way ahead of the train the player is on: how fast it goes, and the place m metres in front of its nose. */
  function way(){if(!ride)return null;const q=ride.q,o=ride.o,r=q.runs[o.r];return {v:o.v||0,at:m=>{let s=o.s+q.half+m;if(s>r.L){if(!q.ring)return null;s-=r.L}return RailPlan.at(r,s,[0,0,0])}}}
  function reset(){ride=null;now=[];blown.clear()}
- return {lay,lift,wheel,name:q=>tidy(q.name),way,remove,due,pick,aboard,load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
+ return {eta,scene,rest,hurry,get skipped(){return skipped},lay,lift,wheel,name:q=>tidy(q.name),way,remove,due,pick,aboard,load,init,update,move,board:boardAt,reset,pose,kind,arrivals,get ride(){return ride},get now(){return now},get plans(){return plans},get under(){return under},get clock(){return clock},advance:t=>{clock+=t},get root(){return root}}
 })();

@@ -76,7 +76,7 @@ const MotorCity=(()=>{
  function sell(D){
   const L=S().garage;if(!L.length){UI.toast('Bring me something to work on','Drive a car into the bay.',3);return}
   show(`<h2>${esc(D.n)}</h2><p class="lead">Sell something from your garage, or drive a car into the bay for paint and repairs.</p><div class="cars">${L.map((g,i)=>tile(g.m,g.col,'Sell for '+money(Motor.value(g)),i)).join('')}</div><div class="row"><button id="mx">Never mind</button></div>`);$('mx').onclick=shut;
-  each((i,b)=>{if(!b.dataset.s){b.dataset.s=1;b.querySelector('span').textContent='Tap again to sell';return}const g=L[i],c=Motor.value(g);lose(g);shut();Ride.earn(c,'',true);UI.toast('Sold: +'+money(c),MOTORS[g.m].n,3);Ride.store()})
+  each((i,b)=>{if(!b.dataset.s){b.dataset.s=1;b.querySelector('span').textContent='Tap again to sell';return}const g=L[i],c=Motor.value(g);lose(g);shut();Ride.earn(c,'',true,1);UI.toast('Sold: +'+money(c),MOTORS[g.m].n,3);Ride.store()})
  }
  const seen=()=>Police.n>0&&Police.status?.state!=='coming'&&/seen|held/.test(Police.status?.state||'');
  function bay(D){
@@ -92,7 +92,7 @@ const MotorCity=(()=>{
   if($('b5'))$('b5').onclick=()=>{Snd.play('ui');$('b5').lastElementChild.style.color=StarMissions.recolor()};
   if($('b2'))$('b2').onclick=()=>{if(!Ride.pay(fix))return;v.hp=100;if(g)g.hp=100;shut();Snd.play('good');UI.toast('Good as new','Better, honestly.',2.4);Ride.store()};
   if($('b3'))$('b3').onclick=()=>{if(full()){Snd.play('bad');UI.toast('No place to keep it','Buy a home with parking first.',3);return}if(!Ride.pay(pap))return;const q=Motor.give(v.id,v.col0,v.hp);v.hot=0;v.gid=s.mycar=q.id;shut();Snd.play('stamp');UI.toast(M.n+': yours now','The paperwork says you’ve had it since 2019. Congratulations.',4);Ride.store()};
-  if($('b4'))$('b4').onclick=()=>{if(wait>0){Snd.play('bad');UI.toast('Too soon','He’s still got parts from the last one.',2.4);return}shut();Driver.leave()||Driver.leave(false);Driver.remove(v);s.scrapT=s.stats.time+240;Ride.earn(scrap,'Sold for parts');if(Police.n&&!seen())Police.clear();Ride.store()}
+  if($('b4'))$('b4').onclick=()=>{if(wait>0){Snd.play('bad');UI.toast('Too soon','He’s still got parts from the last one.',2.4);return}shut();Driver.leave()||Driver.leave(false);Driver.remove(v);s.scrapT=s.stats.time+240;Ride.earn(scrap,'Sold for parts',false,1);if(Police.n&&!seen())Police.clear();Ride.store()}
  }
  /* ---- where they stand ---- */
  const live=new Set();let line,told='',near=null,wait=0;

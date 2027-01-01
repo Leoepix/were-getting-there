@@ -1,11 +1,9 @@
 /* skills.js: XP, levels and perk points, from the approved skill tree design.
    Skills rise by use from 10 to 100, each skill level feeds the character level
    (js/levels.js, the same curve as the first game), and every character level
-   gives one perk point and one pick. What the perks do is gun-perks.js, the
-   screen is skill-map.js.
-
-   Only the five gun skills are open. To open another: give it `on`, call
-   Skills.gain(id, xp) where it is practised and read its perks with Skills.has. */
+   gives one perk point and one pick. The screen is skill-map.js. What the perks do:
+   gun-perks.js for the guns, moves.js, melee.js, grit.js, sneak.js and hustle.js
+   for the other seven. A new perk reads Skills.has, practice calls Skills.gain(id, xp). */
 'use strict';
 const Skills=(()=>{
  const KEEP=CityScale.save+'-skills',LOW=10,TOP=100,SAVE='skills';
@@ -21,7 +19,7 @@ const Skills=(()=>{
   ['Last Stop','Enemies under a quarter health can be finished in one move. It refills stamina and carries you to the next one.']],
  ['sn','Sneak','#5a4fa3','#fff','Passing enemies unseen, attacks they never saw coming, losing the police','0.4% harder to notice per level',['Soft Shoes','20%, 30%, then 40% harder to hear.'],
   ['Strike',['Blindside','Unseen attacks do double with guns and four times with knives.'],['Lights Out','Silent takedown from behind.'],['Vanish','Two seconds out of sight and enemies forget you. Police heat drops one star.']],
-  ['Hide',['Part of the Crowd','Stand in a crowd or sit at a bus stop and nobody picks you out.'],['Tiptoe Sprint','Sprinting makes no more noise than walking.'],['Muffler','Handguns and SMGs can take a suppressor.']],
+  ['Hide',['Part of the Crowd','Stand in a crowd or sit at a bus stop and nobody picks you out.'],['Tiptoe Sprint','Sprinting makes no more noise than walking.'],['Muffler','Nobody close by hears a suppressed handgun or SMG either.']],
   ['Ghost Train','An unseen kill makes you invisible for 4 seconds. Another kill in that time starts it again.']],
  ['ri','Rifles','#17784d','#fff','Hits and kills with the Carbine, AK, M4A4, SAR, LR-300 and Barrett','+0.5% rifle damage per level',['Sight Picture','+15% rifle damage per rank.'],
   ['Distance',['Deep Breath','Hold Shift while aiming a rifle: time slows for up to 2 seconds, then you need to catch your breath.'],['Long Block','Beyond 20 meters, damage climbs with distance, up to +40%.'],['Through and Through','Bullets go through one enemy into the next.']],
@@ -56,11 +54,11 @@ const Skills=(()=>{
   ['Good arm',['Read the Arc','See where a throw or arrow will land.'],['Quiet Arrow','Bows make no noise and half the arrows can be picked up.'],['Folding Chair','Lawn chairs bounce to a second enemy and come back twice as fast.']],
   ['Snowballs at Santa','Every fifth throw does triple, stuns the whole crowd and fills the boo meter.']],
  ['hu','Hustle','#84368f','#fff','Jobs, deals, finding new shops, talking your way through','+0.3% cash from everything per level',['Know a Guy','+10% cash from jobs and prizes per rank.'],
-  ['Business',['The Regular','15% off in any shop you have visited three times.'],['By the Case','Ammo costs half.'],['Side Door','Sell what you find to any shop, not only dealers.']],
+  ['Business',['The Regular','15% off in any shop you have visited three times.'],['By the Case','Attachments for your guns cost half.'],['Side Door','Sell what you find to any shop, not only dealers.']],
   ['Street smarts',['Corner Rumors','Shop owners mark hidden quests and places on your map.'],['Light Fingers','Pick pockets from behind.'],['Smooth Talker','Talk one heat star away, once a day.']],
   ['Own the Block','Buy into shops. They pay you every day and their street looks out for you.']]
- ].map(([id,name,color,ink,learn,auto,base,a,b,end])=>({id,name,color,ink,learn,auto,base,a,b,end,on:false,later:({kn:'enemies',bl:'enemies',th:'enemies',to:'enemies',mo:'the stamina bar',sn:'crouching and enemy sight',hu:'shops and quests'})[id]}));
- const by=Object.fromEntries(S.map(s=>[s.id,s]));for(const id of['hg','ri','sm','he','sh'])by[id].on=true;
+ ].map(([id,name,color,ink,learn,auto,base,a,b,end])=>({id,name,color,ink,learn,auto,base,a,b,end,on:true}));
+ const by=Object.fromEntries(S.map(s=>[s.id,s]));
  /* Transfers join two neighbours on the map: the two skills, a name and what it does. */
  const T=[['hg','kn','Close Quarters','Keep a handgun in one hand and a knife in the other. Shooting doesn’t break a knife combo.'],['sn','ri','Rooftop Pigeon','The first rifle shot on somebody who hasn’t seen you does triple.'],['sm','he','Fireworks Stand','The last five bullets in every SMG magazine set things on fire.'],['sh','mo','Slide and Pump','Shotgun shots during a slide or dash always knock down.'],['to','bl','Fourth and Long','Taking a hit charges your next swing. The harder the hit, the harder the swing.'],['th','hu','Ballpark Vendor','Any food you buy comes with free pretzels to throw.']];
  /* How slow it goes: PACE stretches every skill level. Practice targets pay a quarter, and only up to DRILL. */
@@ -132,11 +130,11 @@ const Skills=(()=>{
   Snd.play('ui');changed();return true
  }
  function clear(k,force){if(fighting()&&!force)return false;for(const {id} of S)if(!k||id===k)s().p[id]=[0,0,0,0];s().t=k?s().t.filter(i=>!T[i].slice(0,2).includes(k)):[];changed();return true}
- function pick(k){if(picks()<1||!(k in PICKS)||k==='stamina')return false;s().picks[k]++;Snd.play('coin');changed();if(k==='health'){Game.save.hp=Math.min(Hero.stat('health'),Game.save.hp+5);UI.health(Game.save.hp,Hero.stat('health'))}return true}
+ function pick(k){if(picks()<1||!(k in PICKS))return false;s().picks[k]++;Snd.play('coin');changed();if(k==='health'){Game.save.hp=Math.min(Hero.stat('health'),Game.save.hp+5);UI.health(Game.save.hp,Hero.stat('health'))}return true}
  /* At 100 the number can be retired: back to 10, points back, 5% more for good. */
  function retire(k){
   if(level(k)<TOP||fighting())return false;
-  clear(k);s().r[k]=(s().r[k]||0)+1;s().lv[k]=LOW;s().x[k]=0;Snd.play('win');UI.toast('Number retired',by[k].name+' starts again at 10, with 5% more damage for good.',4);changed();return true
+  clear(k);s().r[k]=(s().r[k]||0)+1;s().lv[k]=LOW;s().x[k]=0;Snd.play('win');UI.toast('Number retired',by[k].name+' starts again at 10, 5% better for good.',4);changed();return true
  }
  /* ---- XP ---- */
  function gain(k,xp){

@@ -1,0 +1,32 @@
+/* The sick line beside the map, the fever tint, the clinic counter and the Health app (js/sick-city.js) */
+#sick{position:absolute;left:calc(100% + 14px);top:66px;width:max-content;max-width:210px;font:600 14px/1.25 var(--d);color:#d3e88c;text-shadow:0 1px 3px #000a}
+#sick:empty{display:none}
+#fever{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,#9fae2c66 78%,#6d2f1ca6 100%);transition:opacity .4s}
+#clinic .rx button{text-align:left;padding:12px 14px}#clinic .rx :is(b,span,small){display:block}#clinic .rx em{position:absolute;right:12px;top:12px;font:700 17px var(--d)}#clinic .rx button{position:relative}
+#handset.sick{text-align:left}#handset.sick label{display:flex;justify-content:space-between;align-items:center;margin:16px 0;font-size:15px}
+#clinic h3 { margin:14px 0 4px; font:800 22px/1.15 var(--d) }
+#clinic p { margin:4px 0 10px }
+#clinic [aria-pressed=true] { outline:2px solid #5cffb0 }
+#clinic .dishes b { padding-right:62px }
+#clinic .dishes button:disabled { opacity:.55 }
+#handset.sick { background:linear-gradient(160deg,#123f52,#14263a 70%) }
+#handset.sick section { text-align:left; padding:12px 2px 4px }
+#handset.sick h3 { margin:4px 0; font:800 28px/1.1 var(--d); color:#8dffba }
+#handset.sick h4 { margin:18px 0 8px; font:700 17px/1.2 var(--d); color:#d6e6ee }
+#handset.sick p { margin:0 0 8px; line-height:1.35 }
+#handset.sick .ail { margin-bottom:10px; padding:10px 12px; border-radius:12px; background:#0a1a24; border-left:4px solid #c9e07a }
+#handset.sick .ail b { font:800 21px/1.15 var(--d) }
+#handset.sick .ail.s2 { border-color:#ffbe5c }
+#handset.sick .ail.s3 { border-color:#ff6b5c }
+#handset.sick .ail p { margin:4px 0 }
+#handset.sick .warn { padding:8px 12px; border-radius:10px; background:#7a3b2a }
+#handset.sick section > button { width:100%; margin-bottom:8px; background:#ffffff18; border-radius:14px; text-align:left }
+#handset.sick .med { display:flex; align-items:center; gap:12px; padding:10px 12px }
+#handset.sick .med span { flex:1; min-width:0 }
+#handset.sick .med b, #handset.sick .med small { display:block }
+#handset.sick .med small { color:#c4d3cb; margin-top:3px; font:500 14px/1.2 var(--b) }
+#handset.sick .med em { font:800 16px/1 var(--d); color:#ffd23f; white-space:nowrap }
+#handset.sick #sick-go { text-align:center; background:#1f6f8f; color:#fff }
+#handset.sick details { padding:8px 0; border-bottom:1px solid #ffffff1c }
+#handset.sick summary { cursor:pointer; font:600 16px/1.3 var(--b) }
+#handset.sick details p { margin:6px 0 }

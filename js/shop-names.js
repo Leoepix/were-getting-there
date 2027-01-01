@@ -40,11 +40,12 @@ const ShopNames=(()=>{
   return out
  }
  function letter(t){
-  const list=[...new Set(t.shops.map(s=>s.n))],row=new Map(list.map((n,i)=>[n,i])),Q=new Quads(Math.ceil(list.length/2));
-  for(const s of t.shops)Q.add(s.x,s.y,s.z,Math.atan2(s.e.n[0],s.e.n[1]),s.w,s.w/8,row.get(s.n));
+  const shops=t.shops.filter(s=>!s.han);if(!shops.length){t.shopMesh=new T3.Group();return}   // Chinatown's are lettered in js/chinatown.js
+  const list=[...new Set(shops.map(s=>s.n))],row=new Map(list.map((n,i)=>[n,i])),Q=new Quads(Math.ceil(list.length/2));
+  for(const s of shops)Q.add(s.x,s.y,s.z,Math.atan2(s.e.n[0],s.e.n[1]),s.w,s.w/8,row.get(s.n));
   const m=Q.mesh(nameMat(list));m.name='Shop names';t.group.add(m);t.shopMesh=m
  }
- function wipe(t){const m=t.shopMesh;t.shopMesh=null;t.group.remove(m);m.geometry.dispose();m.material.map.dispose();m.material.dispose()}
+ function wipe(t){const m=t.shopMesh;t.shopMesh=null;if(!m.isMesh)return;t.group.remove(m);m.geometry.dispose();m.material.map.dispose();m.material.dispose()}
  /* one tile a frame, so walking into a busy street costs nothing you can feel */
  function update(tiles,p,all){
   let best=null,near=NEAR;
