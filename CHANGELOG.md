@@ -4,7 +4,7 @@ The 1:1 rebuild comes first, written for whoever works on it next. Below it are 
 
 ## 1:1 Philadelphia rebuild
 
-State: January 1, 2027, 2:40 PM Eastern, branch `dox-branch-map-rebuild` at `f5543dd7`. The first game is being moved onto a real-size map.
+State: January 1, 2027, 2:45 PM Eastern, branch `dox-branch-map-rebuild` at `3207e3b0`. The first game is being moved onto a real-size map.
 
 **Picking this up:** read [PHILLY-REBUILD-README.md](PHILLY-REBUILD-README.md) for how to run it and how the owner works, then [PHILLY-TODO.md](PHILLY-TODO.md) for everything left and who is on what. Each entry below links the notes that explain its code. When something lands, move it from "In progress" to "Done" here and tick it there.
 
@@ -12,19 +12,9 @@ Nearly everything below was checked by script in headless Chromium only. Treat d
 
 ### In progress
 
-Not in the branch when this was written. Each is its own pull request, so look there for the current state.
+- **The three Pulse cabinets, Market Shift and McGillin's quizzo** (#113), not merged when this was written. Look there for the current state.
 
-Built, waiting to be merged:
-
-- **Shorter waits** (#106): the next bus or train comes in from out of sight, and trains stand at stations for less time. `/?waits` keeps the real waits.
-- **Eastern State Penitentiary** (#107) at real size, with an open gate, the hub and the seven original cellblocks. The newer blocks are closed shells.
-- **Willow Grove Park Mall** (#108): store fronts, carousel, a garage you can walk, real parking lots. The stores can't be entered.
-- **Chinatown** (#109): the Friendship Gate over 10th Street, tiled roofs, balconies, signs in Chinese and English.
-- **People in train stations** (#110): they wait, board, ride, get off and wander about. Passengers on buses are not part of it.
-
-Being built:
-
-- **The three Pulse cabinets, Market Shift and McGillin's quizzo** (#113).
+Nothing else is known to be under way. What is free is under "What to do next" in [PHILLY-TODO.md](PHILLY-TODO.md).
 
 ### Decided
 
@@ -35,6 +25,11 @@ Being built:
 
 ### Done January 1
 
+- **Shorter waits** (#106): the next bus or train comes in from out of sight, and trains stand at stations for less time. `/?waits` keeps the real waits. One part of `raw/rig/buses.cjs`, `wheel`, fails with and without this change ([buses.md](docs/buses.md), [rail.md](docs/rail.md)).
+- **People in train stations** (#110): they wait, board, ride, get off and wander about. Passengers on buses are not part of it ([npcs.md](docs/npcs.md)).
+- **Chinatown** (#109): the Friendship Gate over 10th Street, tiled roofs, balconies, signs in Chinese and English ([chinatown.md](docs/chinatown.md)).
+- **Eastern State Penitentiary** (#107) at real size, with an open gate, the hub and the seven original cellblocks. The newer blocks are closed shells ([penitentiary.md](docs/penitentiary.md)).
+- **Willow Grove Park Mall** (#108): store fronts, carousel, a garage you can walk, real parking lots. The stores can't be entered ([willow-grove.md](docs/willow-grove.md)).
 - **The nine features missing from the main game's December 31 update** (#111): diseases, walk-in clinics and pharmacies ([diseases.md](docs/diseases.md)), Twenty-One Days, the Ebola quest, the Woods Party ([woods-party.md](docs/woods-party.md)), mighty old x wise dox, express trains ([driving-trains.md](docs/driving-trains.md)), strength and dunking, the climbing wall, Fine Lil Jawn's bakery, and eight neighbors with more body types ([neighbors.md](docs/neighbors.md)). The phone check, `raw/rig/phone.cjs`, ran out of time and did not pass.
 - **All 200 city challenges**, 100 in the city and 100 outside it. Every other level was played by script (#112, [city-games.md](docs/city-games.md)).
 - **Weapon attachments**: ten parts for 16 guns, sold in the gun shops ([guns.md](docs/guns.md)).

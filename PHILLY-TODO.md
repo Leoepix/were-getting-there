@@ -2,10 +2,10 @@
 
 One list for the whole project: the main game's content, the owner's own changes, and the open fixes. It combines the to-do page, the main-game inventory and the to-do part of [the handoff README](PHILLY-REBUILD-README.md).
 
-- **State:** January 1, 2027, 2:40 PM Eastern, branch `dox-branch-map-rebuild` at `f5543dd7`. Read the newest commits before trusting a status. What changed, day by day: [CHANGELOG.md](CHANGELOG.md).
+- **State:** January 1, 2027, 2:45 PM Eastern, branch `dox-branch-map-rebuild` at `3207e3b0`. Read the newest commits before trusting a status. What changed, day by day: [CHANGELOG.md](CHANGELOG.md).
 - **When you merge something, tick it here and add a line to [CHANGELOG.md](CHANGELOG.md) in the same pull request.** Add anything you find missing.
 - **Ticked** means it is in that branch. Most of it was only checked by script, and the random events haven't been played or tested at all.
-- **(in PR 109)** and the like means it is built but was not merged when this was written. Check [who is on what](#who-is-on-what) first.
+- **(in progress, PR 113)** and the like means it is being built and was not merged when this was written. Check [who is on what](#who-is-on-what) first.
 - **Goal:** "the game needs to be one to one when we post it." Everything in part 2 has to work on the real-size map before release.
 
 **Contents:** [Just finished](#just-finished) · [Who is on what](#who-is-on-what) · [What to do next](#what-to-do-next) · [Porting rules](#porting-rules) · [Part 1: changes and new ideas](#part-1-changes-and-new-ideas) · [Part 2: main game content](#part-2-main-game-content) · [Part 3: map, transit and fixes](#part-3-map-transit-and-fixes) · [Part 4: built, waiting for the owner's check](#part-4-built-waiting-for-the-owners-check)
@@ -14,7 +14,9 @@ One list for the whole project: the main game's content, the owner's own changes
 
 January 1:
 
-- [x] **Short waits**: the next bus or train comes in from out of sight soon after you reach a stop or platform, and trains stand at stations for less time (docs/buses.md, docs/rail.md)
+- [x] **Short waits**: the next bus or train comes in from out of sight soon after you reach a stop or platform, and trains stand at stations for less time ([buses.md](docs/buses.md), [rail.md](docs/rail.md))
+- [x] **People in train stations,** who also board, ride and get off ([npcs.md](docs/npcs.md))
+- [x] **Chinatown** with its gate ([chinatown.md](docs/chinatown.md)), **Eastern State Penitentiary** at real size ([penitentiary.md](docs/penitentiary.md)) and **Willow Grove Park Mall** ([willow-grove.md](docs/willow-grove.md))
 - [x] **The nine missing features from the main game's December 31 update,** listed [further down](#added-to-main-on-december-31-not-in-the-counts-above)
 - [x] **All 200 city challenges** ([city-games.md](docs/city-games.md))
 - [x] **Weapon attachments:** ten parts for 16 guns ([guns.md](docs/guns.md))
@@ -48,11 +50,6 @@ Check here before starting something, so nothing is built twice.
 | Work | Status |
 | --- | --- |
 | The three Pulse cabinets, Market Shift and McGillin's quizzo | In progress since January 1 (PR 113) |
-| Chinatown, with the Friendship Gate | Built, waiting to be merged (PR 109) |
-| Willow Grove Park Mall | Built, waiting to be merged (PR 108) |
-| Eastern State Penitentiary at real size | Built, waiting to be merged (PR 107) |
-| Shorter waits for buses and trains, and shorter station stops | Built, waiting to be merged (PR 106) |
-| People in train stations, who also board and get off | In the build (PR 110) |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. The corkboard is not started |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
 
@@ -127,11 +124,10 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 ### Places
 
 - [x] **Chinatown:** the Friendship Gate, tiled roofs, balconies, signs in two languages and lanterns ([chinatown.md](docs/chinatown.md))
-- [ ] **Willow Grove:** rebuild the mall **(in PR 108)**
-- [ ] **Eastern State Penitentiary:** rebuild it at real size **(in PR 107)**
+- [x] **Willow Grove Park Mall:** store fronts, carousel, a garage you can walk, real lots ([willow-grove.md](docs/willow-grove.md)). The stores can't be entered
 - [ ] 30th Street Station, Franklin Institute and Reading Terminal at real size
 - [x] Stadiums: Lincoln Financial Field, Citizens Bank Park, Xfinity Mobile Arena, Franklin Field, the Palestra and Liacouras Center ([stadiums.md](docs/stadiums.md)). The last three of these are outsides only
-- [x] Eastern State Penitentiary at real size, with an open gate and seven cellblocks to walk ([penitentiary.md](docs/penitentiary.md))
+- [x] Eastern State Penitentiary at real size, with an open gate and seven cellblocks to walk ([penitentiary.md](docs/penitentiary.md)). The newer blocks are closed shells, and there are no exhibits
 
 ### Playing together
 
@@ -580,7 +576,7 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 - [ ] Station overhaul: every station and route in full detail, checked against photos (on hold until the owner says so)
 - [ ] Station stairs that sit clear of the road and parallel to it
 - [ ] 30th Street lower station and tunnel models
-- [ ] Shorter waits **(in PR 106)**: bring the next bus or train in down the route, out of the player's sight, as the first game did, and cut how long trains sit at a station. "its annoying to wait 4 minutes for the bus"
+- [x] Shorter waits: the next bus or train comes in from out of sight, and trains stand at stations for less time ([buses.md](docs/buses.md), [rail.md](docs/rail.md))
 - [ ] Bus stops on bridges have no pole, and a few routes float or sink where heights jump
 - [ ] Citywide train clearance scan, then the underpass and ramp checks
 
@@ -610,6 +606,8 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 - [ ] Random events and disasters. Never run in the game, so try these first
 - [ ] Jobs, driving shifts, deliveries and races: times, pay and difficulty
 - [ ] Shops you walk into, the phone and its apps
+- [ ] Short waits, and people in the train stations. The speed with a full station is unmeasured
+- [ ] Chinatown, Eastern State Penitentiary and Willow Grove. Colors and small details are partly estimates, since few photos could be downloaded
 - [ ] The 13 neighborhood minigames and the 200 city challenges. Every other challenge level was played by script, and XP is a first guess
 - [ ] Weapon attachments
 - [ ] The nine December 31 features: diseases, the Ebola quest, Woods Party, wise dox, express trains, dunking, climbing, the bakery, the neighbors
