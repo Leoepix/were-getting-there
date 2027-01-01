@@ -105,7 +105,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 
 ### Places
 
-- [ ] **Chinatown:** add the arch and Chinese architecture so it looks like the real place
+- [x] **Chinatown:** the Friendship Gate, tiled roofs, balconies, signs in two languages and lanterns ([chinatown.md](docs/chinatown.md))
 - [ ] 30th Street Station, Franklin Institute and Reading Terminal at real size
 - [x] Stadiums: Lincoln Financial Field, Citizens Bank Park, Xfinity Mobile Arena, Franklin Field, the Palestra and Liacouras Center ([stadiums.md](docs/stadiums.md)). The last three of these are outsides only
 

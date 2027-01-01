@@ -150,7 +150,7 @@ The owner's phase order, with where each phase stands:
 
 1. **Terrain and city streaming.** Done.
 2. **Roads, highways, railways, freecam.** Done as a base. 2.1, the infrastructure fixes, has spots left.
-3. **Buildings.** Mostly done. Chinatown and three landmarks are left.
+3. **Buildings.** Mostly done. Three landmarks are left.
 4. **Trees and parks.** Done, with small fixes left.
 5. **Street details.** Done citywide.
 6. **Vehicles, people and transit.** Done as a base: trains, buses, driving, traffic, people and police.

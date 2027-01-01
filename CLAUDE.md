@@ -78,6 +78,7 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - heist-city.js and street-work.js (1:1 map, after home-city.js): the five bank heists, the Tow Crew lots with Rita's Impound, and the traffic jams. `Depths.seal`/`Depths.guest` put the city away for any other closed room. See docs/heists.md, test raw/rig/heists.cjs.
 - star-missions.js, dead-air.js, spa-city.js and river-city.js (1:1 map, after street-work.js): the four musician missions and three side stories, with side-room.js for their closed rooms. Losing the river battle fills `Stadiums.ruins`. See docs/side-stories.md, test raw/rig/side-stories.cjs.
 - plus-land.js and plus-city.js (1:1 map, after street-work.js): SEPTA+, the lines the player builds after the story, and the flight to Pittsburgh. map/plus.bin is the land and roofs of the whole map. See docs/septa-plus.md, test raw/rig/plus-city.cjs.
+- chinatown.js (1:1 map, after street-details.js): the Friendship Gate, and what it adds to the shops around it by wrapping `BlockTypes.draw`. See docs/chinatown.md, test raw/rig/chinatown.cjs.
 - operator.js (1:1 map): the driver's seat of trains and trolleys, and super speed on F. clear-way.js blows up vehicles in the way at super speed. See docs/driving-trains.md.
 - ui.js: `Inp.wants()` is the only rule for capturing the pointer. game.js, play.js, nav.js.
 
