@@ -22,7 +22,7 @@ Nothing new starts during a fight, a mission, a disaster or a police chase. Play
 
 - Pictures are taken with E near the scene or with the phone's camera, and pay when you send them on the phone's tip line.
 - Standing with somebody who is harassed is one press of E. How it ends depends on chance, on a passer-by and on how often you have done it.
-- The corner crowd wants 4 seconds of drift, donut or burnout. There are no wheelies here yet.
+- The corner crowd wants 4 seconds of drift, donut or burnout. Wheelies are in [stunts.md](stunts.md) and don't count for it.
 - You can't go inside a house party or a rave. Interiors are a task of their own.
 - Disasters throw loose cars about but don't break street furniture.
 - Car meets avoid crossings with trolley tracks. Traffic waits outside while one is on.

@@ -15,6 +15,8 @@ Any car can be driven, the parked ones in garages included.
 | V, mouse | outside or driver's seat, look around |
 | H | horn |
 
+On motorcycles, dirt bikes and quads Space is a wheelie, not the handbrake: [stunts.md](stunts.md).
+
 In dev mode the Vehicles tab puts any of the 36 in front of you or under you (docs/dev-mode.md). F (freecam) and every jump to another place leave the car where it is. The last 8 cars left standing stay, until a reload.
 
 - `js/drive-physics.js`: engine, gears, grip, drifting, suspension. The same code as on `main`, with a few optional numbers in the profile.
