@@ -15,7 +15,7 @@
 const Quests=(()=>{
  const P=Game.P,SEE=150,GONE=190,NEAR=2.7,KIND={food:['Food','#ff9b3d'],fun:['Food and a game','#ffd23f'],friend:['Friend','#ff7ac0'],shop:['Shop','#5cd6ff'],job:['Job','#5cffb0'],race:['Race','#b98cff'],boss:['Boss','#ff5a3a'],game:['Neighborhood game','#c6f24e']};
  // Places the first game set by hand instead of by coordinates.
- const AT={dilworth:[39.9524,-75.1652],chinatown:[39.9538,-75.1566],eastern:[39.9683,-75.1727],fishing:[39.9660,-75.1287],charlie:[40.0541,-75.3247]};
+ const AT={dilworth:[39.9524,-75.1652],chinatown:[39.95372,-75.15626],eastern:[39.96736,-75.17280],fishing:[39.9660,-75.1287],charlie:[40.0541,-75.3247]};
  const list=[],by={};let near=null,errand=null,line=null,beam=null,text='',told='',ask,wait=0,turn=0,todo=null;
  const S=()=>Game.save,dist=q=>Math.hypot(q.x-P.x,q.z-P.z);
  /* ---- the places ---- */

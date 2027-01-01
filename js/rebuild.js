@@ -501,7 +501,7 @@ const Rebuild=(()=>{
   Metro.update(swift,view);Trains.update(swift,view);Buses.update(swift,view);if(typeof Traffic!=='undefined'&&!loading)Traffic.update(dt,view);
   if(foot)Hero.end();
   Guns.update(dt,foot&&!overview);
-  if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview&&!Home.in;Crowd.update(dt,view);if(!still){Police.update(dt,live);Heavy.update(dt,live);Trouble.update(dt,live);if(typeof Events!=='undefined')Events.update(dt,live)}}
+  if(!loading&&typeof Crowd!=='undefined'){const live=!flight&&!overview&&!Home.in;if(typeof Riders!=='undefined')Riders.update(dt,view);Crowd.update(dt,view);if(!still){Police.update(dt,live);Heavy.update(dt,live);Trouble.update(dt,live);if(typeof Events!=='undefined')Events.update(dt,live)}}
   Ride.update(dt);Quests.update(dt,foot&&!overview&&!loading&&!Home.in);if(!loading&&typeof FriendQuests!=='undefined'){Bosses.update(dt);Depths.update(dt);FriendKit.update(dt);FriendQuests.update(dt);CityJobs.update(dt)}if(typeof PhoneCity!=='undefined'){PhoneCity.update(dt);BankCity.update(dt);MotorCity.update(dt);HomeCity.update(dt);HeistCity.update(dt);StreetWork.update(dt);PlusCity.update(dt);StarMissions.update(dt);SideStories.update(dt)}
   if(typeof Stores!=='undefined')Stores.tick(dt,foot&&!overview&&!loading&&!Home.in);
   if(flight||overview||!foot)Hero.away(dt);else Hero.camera(dt);
@@ -527,7 +527,7 @@ const Rebuild=(()=>{
   }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
   Hud.load(.62,'Building streets');W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Guns.init();Skills.init();await Hero.init();Ride.init();
+  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Guns.init();Skills.init();if(typeof Riders!=='undefined')Riders.init();await Hero.init();Ride.init();
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();if(typeof Parks!=='undefined')await Parks.load();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
   panel.innerHTML='<section></section><div></div>';

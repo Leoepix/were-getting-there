@@ -150,7 +150,7 @@ The owner's phase order, with where each phase stands:
 
 1. **Terrain and city streaming.** Done.
 2. **Roads, highways, railways, freecam.** Done as a base. 2.1, the infrastructure fixes, has spots left.
-3. **Buildings.** Mostly done. Chinatown and three landmarks are left.
+3. **Buildings.** Mostly done. Three landmarks are left.
 4. **Trees and parks.** Done, with small fixes left.
 5. **Street details.** Done citywide.
 6. **Vehicles, people and transit.** Done as a base: trains, buses, driving, traffic, people and police.
@@ -216,6 +216,7 @@ Detail follows where people walk: full models at landmarks, rich detail along Fo
 | `node raw/rig/player.cjs` | Running, jumping and dodging against walls, falls, health |
 | `node raw/rig/stores.cjs` | Walks into the gun shops, buys a gun, and the building is whole again afterwards |
 | `node raw/rig/npcs.cjs` | People walk, nobody inside buildings, police come and go |
+| `node raw/rig/riders.cjs` | People in train stations wait, wander, board and get off; nobody leaves the floor |
 | `node raw/rig/parks.cjs`, `buildings.cjs`, `freecam.cjs`, `citymap.cjs`, `report.cjs` | One feature each |
 
 Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East, `regions.cjs` times out in cloud browsers, and `districts.cjs` fails at the map overlay, probably because the map page was replaced.
@@ -241,7 +242,7 @@ Not every failure is new: `rails.cjs` gives a false alarm at Chestnut Hill East,
 | The El | `docs/metro.md` | `js/metro.js` |
 | The player, movement, health | `docs/player.md` | `js/hero.js`, `js/player.js` |
 | Guns | `docs/guns.md` | `js/guns.js`, `js/arms.js`, `js/gun-sounds.js`, `js/gun-effects.js`, `js/weapon-wheel.js` |
-| People and police | `docs/npcs.md` | `js/walkways.js`, `js/crowd.js`, `js/police.js` |
+| People and police | `docs/npcs.md` | `js/walkways.js`, `js/crowd.js`, `js/riders.js`, `js/police.js` |
 | Shops you walk into | `docs/stores.md` | `js/stores.js`, `js/store-kinds.js`, `raw/blender/stores.py` |
 | Skills | `docs/skills.md` | `js/skills.js`, `js/gun-perks.js`, `js/skill-map.js` |
 | Parks | `docs/parks.md` | `js/parks.js`, `js/wild.js` |
