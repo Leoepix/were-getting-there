@@ -17,6 +17,7 @@ const Hud=(()=>{
   foot:['On foot',[['Shift','Sprint'],['Z','Weapons'],['G','Map'],['Esc','Menu'],['W A S D','Walk'],['Space','Jump'],['X','Dodge'],['E','Use or get in'],['Tab','Inventory'],['L','Quests'],['C','Call a car'],['Y','Phone'],['V','First or third person']],4],
   gun:['Weapons',[['Click','Shoot'],['Right-click','Aim'],['R','Reload'],['H','Put away'],['Z','Choose another'],['P','Attachments'],['Scroll','Next one']],4],
   car:['Driving',[['Space','Handbrake'],['Shift','Boost'],['V','Camera'],['E','Get out'],['W A S D','Drive'],['H','Horn']],4],
+  bike:['On a motorcycle',[['Space','Hold for a wheelie, tap to balance'],['S','Brake, front wheel down'],['Shift','Boost'],['E','Get off'],['W A S D','Ride'],['V','Camera'],['H','Horn']],4],
   ride:['On board',[['F','Hold for super speed'],['E','Drive, from the front'],['V','First or third person']],2],
   cab:['Driving a train or bus',[['W','Power'],['S','Brake'],['F','Hold for super speed'],['E','Hand back the controls'],['H','Horn']],4],
   fly:['Freecam',[['E','Up'],['Q','Down'],['Shift','Faster'],['F','Land here'],['W A S D','Fly']],4],
@@ -97,13 +98,13 @@ const Hud=(()=>{
   keys=make('div','keys')
  }
  /* ---- while playing ---- */
- const mode=()=>{const m=Rebuild.mode();return m==='freecam'?'fly':m==='aerial view'?'':m==='driving a train'?'cab':m==='driving'?'car':Hero.riding()?'ride':Guns.gun?'gun':'foot'};
+ const mode=()=>{const m=Rebuild.mode();return m==='freecam'?'fly':m==='aerial view'?'':m==='driving a train'?'cab':m==='driving'?Stunts.two(Driver.on)?'bike':'car':Hero.riding()?'ride':Guns.gun?'gun':'foot'};
  const text=(e,v)=>{if(e.textContent!==v)e.textContent=v};
  /** Called every frame; most of it only looks a few times a second. */
  function tick(){
   // Not the frame's clock: a perk slows that one down.
   const now=performance.now();if(now<late)return;late=now+200;volume();
-  const m=mode(),B=document.body.classList;B.toggle('driving',m==='car');B.toggle('at-cab',m==='cab');
+  const m=mode(),B=document.body.classList;B.toggle('driving',m==='car'||m==='bike');B.toggle('at-cab',m==='cab');
   if(m!==shown){
    shown=m;keys.classList.remove('on');hide=0;const k=KEYS[m];
    if(set.hints&&k&&(told[m]=(told[m]||0)+1)<4){keys.innerHTML=k[1].slice(0,k[2]).map(([q,s])=>`<span>${caps(q)}${esc(s)}</span>`).join('');keys.classList.add('on');hide=now+9000}

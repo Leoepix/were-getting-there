@@ -17,7 +17,7 @@ const Driver=(()=>{
   const m=motorMesh(id,col);if(!M.ride)RealFleet.rigKitCar(m,M.k);return m
  }
  const under=(v,x,z,y)=>Rebuild.ground(x,z,y,v.level);
- function pose(v){const s=v.rd;v.m.position.set(v.x,v.h0+v.lift+.04+s.heave,v.z);v.m.rotation.set(s.pitch,v.h,s.roll-(v.K.ride&&!v.K.offroad&&v.K.L<1.2?v.lean||0:0),'YXZ')}
+ function pose(v){const s=v.rd;v.m.position.set(v.x,v.h0+v.lift+.04+s.heave,v.z);v.m.rotation.set(s.pitch,v.h,s.roll-(v.K.ride&&!v.K.offroad&&v.K.L<1.2?v.lean||0:0),'YXZ');Stunts.tilt(v)}
  /** Put a car somewhere: kind or MOTORS id, {x,z,yaw,y,col,level}. Returns the car, or null where nothing holds it up. */
  function spawn(kind,{x,z,yaw=0,y,col,level=0}={}){
   const id=idOf(kind),K=MOTORS[id];if(!K||!CarModels.ready)return null;
@@ -60,7 +60,7 @@ const Driver=(()=>{
    if(!spot){solid(v,false);return false}
    P.x=spot.x;P.y=spot.y;P.z=spot.z;Rebuild.level=spot.level
   }else solid(v,true);
-  on=null;v.v=0;v.rd=RoadDrive.state(v.rd.p,v.h,0,v.h0);v.lift=0;v.lean=0;settle(v,.6);pose(v);v.m.visible=true;if(v.rider)v.rider.visible=false;
+  Stunts.stop();on=null;v.v=0;v.rd=RoadDrive.state(v.rd.p,v.h,0,v.h0);v.lift=0;v.lean=0;settle(v,.6);pose(v);v.m.visible=true;if(v.rider)v.rider.visible=false;
   if(v.c){W.cam.remove(v.c);disposeTree(v.c);v.c=null}
   P.yaw=v.h;P.pitch=-.05;fov=72;sound(false);show(false);Rebuild.controls();return true
  }
@@ -115,11 +115,11 @@ const Driver=(()=>{
   }
   v.h0=h
  }
- function bump(v,force){if(force<1.6||v.bumped>0)return;v.bumped=.3;v.shake=limit(force*.02,.03,.3);v.hits=(v.hits||0)+1;v.hardest=Math.max(v.hardest||0,force);thump(limit(force/14,.15,1));CarCrash.feel(v,force)}
+ function bump(v,force){if(force<1.6)return;if(v.contact)v.struck=true;if(v.bumped>0)return;v.bumped=.3;v.shake=limit(force*.02,.03,.3);v.hits=(v.hits||0)+1;v.hardest=Math.max(v.hardest||0,force);thump(limit(force/14,.15,1));CarCrash.feel(v,force)}
  /* ---------- every frame at the wheel ---------- */
  function update(dt,keys){
   const v=on,s=v.rd,k=c=>keys.has(c);if(!(dt>0))return;
-  const gas=k('KeyW')?1:0,brake=k('KeyS')?1:0,steer=(k('KeyA')?1:0)-(k('KeyD')?1:0),hand=k('Space'),want=(k('ShiftLeft')||k('ShiftRight'))&&gas&&!brake&&s.grounded;
+  const gas=k('KeyW')?1:0,brake=k('KeyS')?1:0,steer=(k('KeyA')?1:0)-(k('KeyD')?1:0),hand=k('Space')&&!Stunts.lift(v,true),want=(k('ShiftLeft')||k('ShiftRight'))&&gas&&!brake&&s.grounded;
   const boost=want&&v.nos>0&&!v.spent;v.nos=Driver.endless?1:limit(v.nos+(boost?-dt/4:dt/9),0,1);if(v.nos<=0)v.spent=true;else if(v.nos>.25)v.spent=false;
   v.boosting=boost;v.bumped=Math.max(0,(v.bumped||0)-dt);v.edge=Math.max(0,(v.edge||0)-dt);v.wait=false;v.mu=grip(v);
   // Never more than half a metre between two looks at what is ahead.
@@ -132,7 +132,7 @@ const Driver=(()=>{
   // Looking around turns with the car, and drifts back to the road once the mouse rests.
   const moved=P.yaw-seenYaw;look=limit(look+moved,-Math.PI,Math.PI);still=Math.abs(moved)>1e-5?0:still+dt;
   if(still>1.2&&Math.abs(s.forward)>3)look=ease(look,0,2.2,dt);
-  v.h=s.h;v.v=s.vx*-Math.sin(s.h)+s.vz*-Math.cos(s.h);v.st=s.steer;v.rpm=s.rpm;v.gear=s.gear;
+  v.h=s.h;v.v=s.vx*-Math.sin(s.h)+s.vz*-Math.cos(s.h);v.st=s.steer;v.rpm=s.rpm;v.gear=s.gear;Stunts.update(v,dt,keys);
   seenYaw=P.yaw=v.h+look;pose(v);VehicleRealism.update(v);
   const f80=v.c?.userData.f80;if(f80){f80.wheel.rotation.z=-v.st*.98;f80.needles[0].rotation.z=-2.35+limit(Math.abs(v.v)/s.p.max,0,1)*4.7;f80.needles[1].rotation.z=-2.35+limit(s.rpm/s.p.red,0,1)*4.7}
   dials(v,dt);hum(v,k('KeyH'))
@@ -153,9 +153,9 @@ const Driver=(()=>{
    cam.position.set(x+wob(),Math.max(lerp(head,y0+H,v.back/D),(Math.abs(floor-v.h0)<8?floor:v.h0-9)+.45)+wob(),z+wob());
    cam.lookAt(v.x-sx*3,y0+1.1+big*.4+Math.max(-1,P.pitch*2.5),v.z-cz*3)
   }else{
-   const K=v.K,seat=K.ride||K.offroad?0:.38,c=Math.cos(v.h),n=Math.sin(v.h);
-   cam.position.set(v.x-c*seat+n*.1,y0+K.eye+s.heave,v.z+n*seat+c*.1);
-   cam.rotation.set(P.pitch+s.pitch+wob()*.2,P.yaw+wob()*.2,s.roll,'YXZ');v.c?.rotation.set(-P.pitch,-look,0)
+   const up=v===on?Stunts.up:0,K=v.K,seat=K.ride||K.offroad?0:.38,c=Math.cos(v.h),n=Math.sin(v.h);
+   cam.position.set(v.x-c*seat+n*.1,y0+K.eye+s.heave+Math.sin(up)*.22,v.z+n*seat+c*.1);
+   cam.rotation.set(P.pitch+s.pitch+up*.42+wob()*.2,P.yaw+wob()*.2,s.roll,'YXZ');v.c?.rotation.set(-P.pitch+up*.34,-look,0)
   }
   fov=ease(fov,72+fast*(chase?12:8)+(v.boosting?5:0),4,dt);cam.fov=fov;cam.updateProjectionMatrix()
  }
