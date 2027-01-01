@@ -67,6 +67,7 @@ const keys=async b=>{
   for(const k of ['f','m','j'])await p.keyboard.press(k);await p.waitForTimeout(500);assert.deepEqual(await at(),from,'F, M, J and the numbers leave you where you are');
   // A shop or a minigame on screen keeps its numbers.
   await p.evaluate(()=>{UI.card('<p>x</p>')});await p.keyboard.press('2');await p.waitForTimeout(120);assert.equal(await hold(),'hands');await p.evaluate(()=>UI.card(null));
+  await p.evaluate(()=>{SideGames.play('alequiz');document.querySelector('#mgo').click()});await p.waitForTimeout(300);assert.equal(await p.evaluate(()=>MiniHost.on),true);await p.keyboard.press('2');await p.waitForTimeout(120);assert.equal(await hold(),'hands','the quizzo keeps its numbers');await p.evaluate(()=>{Mini.finish();document.querySelector('#mok').click()});await p.waitForFunction(()=>!MiniHost.on);
   // F flies in dev mode only, and leaving it lands.
   await p.keyboard.press('F2');await p.keyboard.press('f');await p.waitForFunction(()=>Rebuild.mode()==='freecam');await p.keyboard.press('2');await p.keyboard.press('F2');await p.waitForFunction(()=>Rebuild.mode()==='on foot'&&!Rebuild.loading&&!Dev.on);
   console.log('numbers',got.join());await p.keyboard.press('4');await p.waitForFunction(()=>Guns.gun)}
