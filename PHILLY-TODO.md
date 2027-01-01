@@ -58,8 +58,8 @@ Check here before starting something, so nothing is built twice.
 | The three Pulse cabinets, Market Shift and McGillin's quizzo | In progress since January 1 (PR 113) |
 | The other seven skills (knives, blunt, throwing, sneak, movement, toughness, hustle) with crouching and stamina, and the goon types | In progress since January 1, 2:50 PM ET |
 | Recording studio off Girard: the room and the 16-step beats | In progress since January 1 |
-| Collectibles (photos, plaques, gnomes, tokens, keepsakes) and the corkboard | In progress since January 1 (dox2's "Add collectibles and the corkboard" thread) |
-| Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. The corkboard is not started |
+| Collectibles and the corkboard | Built, waiting for the owner's play test ([collectibles.md](docs/collectibles.md)). Four keepsakes wait for their rooms: whoever builds Friends Central, Manayunk, the velvet room or Pulse calls `Finds.earn` there |
+| Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
 
 Work in progress arrives as pull requests into `dox-branch-map-rebuild`. If a row here is old and no branch or open pull request matches it, ask the owner whether it is free.
@@ -70,7 +70,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 
 1. Play through what is built and fix it: [part 4](#part-4-built-waiting-for-the-owners-check).
 2. Places to go inside, with new rooms.
-3. Collectibles and keepsakes: photos, plaques, gnomes, tokens.
+3. ~~Collectibles and keepsakes~~: built.
 4. Railroad crossings, fishing, and the other free activities.
 5. Citywide inspection, optimization and graphics.
 
@@ -150,7 +150,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | --- | --- | --- |
 | Story bosses and dungeon floors | 5 line bosses, 6 lieutenants, 7 floors, 4 Gridlock fights | All of them |
 | Stamp minigames | 30 | 30 |
-| Friend quests | 12 | 12. Keepsakes are still missing |
+| Friend quests | 12 | 12 |
 | Musician missions and side stories | 7 | 7 |
 | Neighborhood minigames | 13 | 13 |
 | City challenges | 200 (10 games, 20 levels each) | 200 |
@@ -209,7 +209,7 @@ Needs all 11 boss keys and all 12 friend quests.
 
 - [x] Dot's and Gridlock's radio calls: 12 story beats, plus Gridlock's taunts now and then. The call about his five banks comes at level 7
 - [x] Seven tapes found in the dungeon
-- [ ] The corkboard at home that fills with what you know
+- [x] The corkboard at home that fills with what you know
 
 ### The 30 stamps
 
@@ -264,7 +264,7 @@ Each is a place with its own minigame, up to three stars and food to buy. Ten of
 
 #### The 12 friends
 
-Each finished quest gives a gift that changes how you play and a wearable keepsake. The quests and gifts are in; the keepsakes are not.
+Each finished quest gives a gift that changes how you play and a wearable keepsake. Both are in.
 
 - [x] Theo D, Fairmount: find a spring, gear and gauge for the Pretzel Cannon
 - [x] Isaac, North Philly: ride all six kinds of transit, for a key that halves waits
@@ -504,11 +504,12 @@ The interiors need a rebuild; the tasks are what to keep.
 
 #### Collectibles
 
-- [ ] 16 landmark photos: Love Letter Murals, the skyline, City Hall, I-95 traffic, Ben Franklin Bridge, the Delaware, Battleship New Jersey, Camden Waterfront, Walt Whitman Bridge, PSFS sign, Zoo Balloon, Boathouse Row, Art Museum, Eastern State's walls, the Main Line in autumn, Bridgeport Viaduct
-- [ ] 16 plaques: Delaware County Courthouse, Media Theatre, St. Thomas of Villanova, Parrish Hall, Indian King Tavern, Haddy the Hadrosaurus, Scottish Rite Auditorium, Swedish Log Cabin, Lansdowne Theater, Anthony Wayne Theater, Nitre Hall, Cliveden, Sedgwick Theater, Merion Friends Meeting, Penn Treaty Park, Fleisher Art Memorial
-- [ ] 40 garden gnomes
-- [ ] 118 lost SEPTA tokens
-- [ ] 18 keepsakes from quests and places
+- [x] 16 landmark photos: Love Letter Murals, the skyline, City Hall, I-95 traffic, Ben Franklin Bridge, the Delaware, Battleship New Jersey, Camden Waterfront, Walt Whitman Bridge, PSFS sign, Zoo Balloon, Boathouse Row, Art Museum, Eastern State's walls, the Main Line in autumn, Bridgeport Viaduct
+- [x] 16 plaques: Delaware County Courthouse, Media Theatre, St. Thomas of Villanova, Parrish Hall, Indian King Tavern, Haddy the Hadrosaurus, Scottish Rite Auditorium, Swedish Log Cabin, Lansdowne Theater, Anthony Wayne Theater, Nitre Hall, Cliveden, Sedgwick Theater, Merion Friends Meeting, Penn Treaty Park, Fleisher Art Memorial
+- [x] 40 garden gnomes
+- [x] 118 lost SEPTA tokens
+- [x] 14 keepsakes from friends and musicians, one worn at a time
+- [ ] 4 keepsakes from places to go inside: ready, waiting for the rooms
 
 #### Free activities
 

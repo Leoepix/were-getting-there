@@ -110,7 +110,7 @@ const Hud=(()=>{
   }
   if(hide&&now>hide){hide=0;keys.classList.remove('on')}
   const free=!document.pointerLockElement&&!Inp.free&&!document.querySelector('dialog[open],#wheel');look.classList.toggle('on',free);
-  const hp=$('hp');hp.classList.toggle('full',hp.getAttribute('aria-valuenow')===hp.getAttribute('aria-valuemax'));
+  const hp=$('hp');hp.classList.toggle('full',hp.getAttribute('aria-valuemax')-hp.getAttribute('aria-valuenow')<.5);
   const v=Rebuild.flight||P,at=[v.x.toFixed(0),v.z.toFixed(0),Stations.on&&Stations.on.n,m].join();
   if(at!==wasAt){wasAt=at;const s=Rebuild.flight?Dev.near(v.x,v.z):null,q=s?{street:s.r?.n||'',hood:s.h||''}:place();text(where.querySelector(':scope>b'),Hero.riding()?q.hood:q.street||q.hood);text(where.querySelector('span:not(#cash)'),q.street&&!Hero.riding()?q.hood:'')}
   // Cash and the goal come from js/ride.js, which has no place of its own for them.

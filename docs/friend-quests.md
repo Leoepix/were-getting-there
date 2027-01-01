@@ -23,9 +23,8 @@ Progress is `Game.save.q[id]`: 0 not asked, 99 done. The fields are at the end o
 ## Not here yet
 
 - Jameo's Hype Man fills a crowd meter this map doesn't have. Winston can be walked again.
-- Lyle's token finder has no tokens to find.
 - Charlie's guest wing waits for homes.
-- The wearable keepsakes and the friends' songs.
+- The friends' songs. Keepsakes are in [collectibles.md](collectibles.md).
 
 ## Checked
 

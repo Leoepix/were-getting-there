@@ -146,7 +146,7 @@ const Finds=(()=>{
  const dots=f=>{if(!S().items.finder)return;for(const q of LOST)if(!has(q))f(q.spot||q)};
  function maps(){
   const over=CityMap.over;CityMap.over=(g,v)=>{
-   dots(o=>{const u=v.X(o.x),w=v.Y(o.z);if(u<0||w<0||u>v.w||w>v.h)return;v.disc(u,w,5*v.d,'#0c1b23');v.disc(u,w,3.4*v.d,'#ffd23f')});over?.(g,v)};
+   dots(o=>{const u=v.X(o.x),w=v.Y(o.z);if(u<0||w<0||u>v.w||w>v.h)return;v.disc(u,w,6.6*v.d,'#0c1b23');v.disc(u,w,5*v.d,'#ffd23f');v.disc(u,w,1.8*v.d,'#8a5a12')});over?.(g,v)};
   const mini=Quests.mini;Quests.mini=(g,x,z,k,c)=>{dots(o=>{const u=(o.x-x)*k,w=(o.z-z)*k;if(Math.hypot(u,w)>c-14)return;g.beginPath();g.arc(c+u,c+w,6.5,0,7);g.fillStyle='#0a2635';g.fill();g.beginPath();g.arc(c+u,c+w,4.6,0,7);g.fillStyle='#ffd23f';g.fill()});mini(g,x,z,k,c)}
  }
  /* ---- wiring ---- */

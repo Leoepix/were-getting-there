@@ -34,7 +34,7 @@ body.paused :is(#mini-city,#hero-health,#where,#ride,#goal,#act,#heat,#guns,#dia
 #hero-health #hp::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--u-text) calc(var(--pips)*18deg),#0007 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,#0000 calc(100% - 4px),#000 calc(100% - 3px))}
 #hero-health #hp.low::before{background:conic-gradient(var(--u-bad) calc(var(--pips)*18deg),#0007 0)}
 #hero-health #hp::after{content:none}
-#hero-health #hpn{position:absolute;left:calc(100% + 14px);top:18px;font:600 24px/1 var(--d);font-variant-numeric:tabular-nums;text-align:left;transition:opacity .4s}
+#hero-health #hpn{position:absolute;left:calc(100% + 14px);top:-12px;font:600 24px/1 var(--d);font-variant-numeric:tabular-nums;text-align:left;transition:opacity .4s}
 #hero-health #hpn::after{content:"health";display:block;color:inherit;letter-spacing:0;font:500 14px/1.4 var(--d)}
 #hero-health #hp.full #hpn{opacity:0}#hero-health #hp.low #hpn{color:var(--u-bad)}
 #where{position:fixed;left:calc(var(--u-edge) + var(--u-map) + 28px);bottom:calc(var(--u-edge) + 14px);z-index:9;pointer-events:none;max-width:min(320px,38vw)}

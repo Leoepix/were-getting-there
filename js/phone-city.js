@@ -44,7 +44,7 @@ const PhoneCity=(()=>{
   cbp:['Citizens Bank Park','Citizens Bank Way',39.9061,-75.1665,30,700,90,150,'A giant Liberty Bell lights up here after every Phillies home run.'],
   viaduct:['Schuylkill from the Bridgeport Viaduct','The M, just before Norristown',40.1085,-75.344,5,400,10,200,'A steel trestle over half a mile long, carrying little one- and two-car trains.'],
   love:['Love Letter Murals','The El, between 63rd and 51st',39.9615,-75.235,5,190,6,14,'Steve Powers’ fifty rooftop murals make one long love letter, written to be read from the train.',()=>SightsCity.WALLS.map(w=>[w[0],w[1]])],
-  sky:['The Center City Skyline','From across a river, or any track with a view',39.9527,-75.1685,170,2200,700,800,'For most of a century, nothing was allowed to stand taller than William Penn’s hat.'],
+  sky:['The Center City Skyline','From across a river, or any track with a view',39.9527,-75.1685,170,3800,700,800,'For most of a century, nothing was allowed to stand taller than William Penn’s hat.'],
   ship:['Battleship New Jersey','PATCO, or the Camden waterfront',39.9395,-75.1331,16,800,40,145,'Launched from the Philadelphia Navy Yard in 1942.',()=>[SightsCity.SHIP]],
   aqua:['Camden Waterfront','Wiggins Park, or from Penn’s Landing',39.9446,-75.1311,16,800,20,80,'The glass dome is the aquarium. There are sharks in there. And hippos.',()=>[[2766,712]]],
   balloon:['The Zoo Balloon','34th and Girard',39.9717,-75.1955,58,800,25,14,'It floats over the oldest zoo in the United States.',()=>[SightsCity.ZOO]],
