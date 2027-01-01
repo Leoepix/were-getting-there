@@ -50,6 +50,7 @@ Check here before starting something, so nothing is built twice.
 | Work | Status |
 | --- | --- |
 | The three Pulse cabinets, Market Shift and McGillin's quizzo | In progress since January 1 (PR 113) |
+| The other seven skills (knives, blunt, throwing, sneak, movement, toughness, hustle) with crouching and stamina, and the goon types | In progress since January 1, 2:50 PM ET |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. The corkboard is not started |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
 
