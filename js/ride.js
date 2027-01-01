@@ -29,6 +29,8 @@ const Ride=(()=>{
   best:counts(0,1e9),beat,boost:int(0,1e6,0),
   // the friends' stories (friend-quests.js)
   // guns bought or given. A game saved before the gun shops opened has no list and keeps them all.
+  // what is screwed onto them (gun-parts.js)
+  gunparts:v=>GunParts.clean(v),
   guns:v=>Array.isArray(v)?v.filter(w=>GUN[w]):null,
   modes:counts(1,1),parts:some(3),bryce:some(3),dox:int(0,3,0),treyN:int(0,3,0),friends:int(0,99,0),gabeChoice:v=>v==='stay'||v==='leave'?v:null};
  let old=null,was='',t=0,said=false,shown='',safe=null,when=0,warned=false,box;
@@ -49,7 +51,7 @@ const Ride=(()=>{
   // guns.js hands out every gun. A new game keeps one pistol, the rest hang in the gun shops (store-kinds.js).
   Guns.keep(r.guns===undefined&&old?null:s.guns||['pistol']);
   Object.assign(s.items,FIELDS.items(r.items));
-  const m=FIELDS.mag(r.mag);for(const w in m)if(GUN[w]&&w in s.mag)s.mag[w]=Math.min(m[w],GUN[w].mag);
+  GunParts.fit();const m=FIELDS.mag(r.mag);for(const w in m)if(GUN[w]&&w in s.mag)s.mag[w]=Math.min(m[w],GUN[w].mag);
   s.hp=Math.min(s.hp,Hero.stat('health'));UI.health(s.hp,Hero.stat('health'));
   if(old){when=old.at||0;if(Number.isFinite(old.day))W.day=((old.day%1)+1)%1;if(['clear','rain','snow'].includes(old.weather))W.weather=old.weather}
   Game.store=store;Game.earn=earn;UI.hud=()=>{UI.health(S().hp,Hero.stat('health'));draw()};

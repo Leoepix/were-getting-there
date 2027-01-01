@@ -9,6 +9,7 @@ The original game's 21 guns and the HMLMG on the 1:1 map: `js/guns.js`. The guns
 | Left click, right click | Shoot, aim (scopes on the carbine and the Barrett) |
 | R | Reload. With empty hands R still reports an issue; B always does |
 | Scroll | Next gun |
+| P | Attachments |
 | J | Three practice targets in front of you, again to clear them |
 
 **As in the original:** damage, rate, spread, recoil, reload times, zoom, the AK, rocket, hit and headshot recordings, muzzle flash, tracers, damage numbers, bodies that fall, blood, blast marks.
@@ -27,6 +28,32 @@ The original game's 21 guns and the HMLMG on the 1:1 map: `js/guns.js`. The guns
 - The targets are Tow Crew stand-ins with an enemy's health at your level (docs/skills.md). One runs, none shoot, and they get up after 6 seconds.
 - Buildings and poles stop bullets but don't break. Underground station walls (for bullets) and passing trains don't stop them yet. Shooting inside a moving train is not tested.
 - People on the street can be shot and run away, and the police come (docs/npcs.md).
+
+## Attachments
+
+New, not from the original: `js/gun-parts.js`, style `css/gun-parts.css`. The counter of a gun shop sells them, P opens the same screen anywhere to put them on and take them off. A part belongs to one gun for good.
+
+| Part | Price | What it does |
+| --- | --- | --- |
+| Red dot | $90 | Clear dot, aims 25% faster |
+| Holo sight | $140 | Ring and dot, slightly closer, aims 10% faster |
+| 4x scope | $190 | Zoom, aims 25% slower. AK, SAR, LR-300, HMLMG |
+| Suppressor | $240 | Nobody hears the shot, no flash, 8% less damage |
+| Muzzle brake | $95 | 35% less kick |
+| Choke | $70 | Shotgun pellets 30% closer together |
+| Extended magazine | $85 | Half again as many rounds, reloads 12% slower |
+| Longer shell tube | $75 | Two more shells in the Pump |
+| Foregrip | $65 | 20% less kick, 15% tighter |
+| Laser | $80 | A red point where the gun looks, 40% tighter without aiming |
+
+- One part per slot: sight, muzzle, magazine, grip, laser. The prices and effects are a first guess in the table `PARTS`.
+- Iron sights are as they were. The Carbine, Barrett and M4A4 keep their built-in optics and take no others. Bows, the Eoka, flare gun, flamethrower and rocket launcher take nothing.
+- Parts show in the hands, in third person and on the screen. Guns on shop walls are the plain ones.
+- A suppressed shot is also unheard by bank guards in a quiet heist. Hitting somebody in front of witnesses still counts. The Muffler perk of the closed Sneak skill was going to unlock suppressors; decide that when Sneak opens.
+- To add one: a line in `PARTS`, a shape in `MAKE`, its id in `FITS` for each gun that takes it. Numbers go through `Guns.bonus(what, k, [gun], 'part')`, beside a perk for the same gun.
+- Saved as `gunparts` (js/ride.js). Dev mode, You: Own them all.
+
+Test: `node raw/rig/gun-parts.cjs`, with a file name at the end for a picture of every gun.
 
 ## Supplied models
 
