@@ -14,6 +14,7 @@ One list for the whole project: the main game's content, the owner's own changes
 
 January 1:
 
+- [x] **Main menu** with its own logo, and the loading screen and Esc menu in the same look ([hud.md](docs/hud.md))
 - [x] **Parked cars along the city's streets,** which can be stolen ([street-parking.md](docs/street-parking.md))
 - [x] **Nunzio's tire runs, clinic escorts and the car theft games**; the pulse box was already in with the phone ([crime-work.md](docs/crime-work.md))
 - [x] **Short waits**: the next bus or train comes in from out of sight soon after you reach a stop or platform, and trains stand at stations for less time ([buses.md](docs/buses.md), [rail.md](docs/rail.md))
