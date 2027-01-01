@@ -227,7 +227,7 @@ const StoreKinds=(()=>{
  function buyGun(U,w){
   if(U.fear>0)return UI.toast('The clerk is hiding','Give it a moment.',2);
   if(owned(w)){Guns.equip(w);return}
-  if(!Ride.pay(price(w),GUN[w].n))return;Guns.give(w);Guns.equip(w);UI.toast(GUN[w].n,'Yours. Q opens the weapon wheel.',3);Ride.store()
+  if(!Ride.pay(price(w),GUN[w].n))return;Guns.give(w);Guns.equip(w);UI.toast(GUN[w].n,'Yours. Z opens the weapon wheel.',3);Ride.store()
  }
  function counter(U){
   if(U.fear>0){Snd.play('bad');return UI.toast('The clerk is hiding','No one buys anything from somebody shooting.',2.4)}
@@ -239,6 +239,7 @@ const StoreKinds=(()=>{
   if(U.guns.length)at.guns=[...new Set(U.guns)].sort((a,b)=>price(a)-price(b));
   const deals=(K.deals||[]).map(([n,p,t,f,b])=>({n,p,t,f,b}));
   if(K.looks)LOOKS.forEach((l,i)=>deals.push({n:l.n,p:45,t:'A different outfit',f:()=>Hero.dress(i),has:()=>Game.save.look===i}));
+  if(U.k==='g')deals.unshift({n:'Attachments',p:0,go:'Look',t:'Sights, suppressors, magazines, grips and lasers for the guns you own',f:()=>{document.querySelector('#inventory').close();GunParts.open(true)}});
   if(deals.length)at.deals=deals;
   if(!at.food&&!at.sell&&!at.guns&&!at.deals){Snd.play('ui');UI.say('Clerk',line);clearTimeout(U.hush);U.hush=setTimeout(()=>UI.say('',''),3200);return}
   Bag.stand(at)
