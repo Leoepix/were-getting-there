@@ -5,12 +5,13 @@ The original game's 21 guns and the HMLMG on the 1:1 map: `js/guns.js`. The guns
 | Key | Action |
 | --- | --- |
 | Z | Weapon wheel: tap and click, or hold and let go on a gun. Z, Esc or right click closes it |
+| 1 to 9 | A kind of weapon each: handguns, shotguns, submachine guns, rifles, bows, heavy, knives, bat and hoagie, things to throw. Takes out the one used last; again for the next of its kind. In the wheel too |
+| 0 | Empty hands |
 | H | Put the gun away, take it out |
 | Left click, right click | Shoot, aim (scopes on the carbine and the Barrett) |
 | R | Reload. With empty hands R still reports an issue; B always does |
 | Scroll | Next gun |
 | P | Attachments |
-| J | Three practice targets in front of you, again to clear them |
 
 **As in the original:** damage, rate, spread, recoil, reload times, zoom, the AK, rocket, hit and headshot recordings, muzzle flash, tracers, damage numbers, bodies that fall, blood, blast marks.
 
@@ -25,7 +26,7 @@ The original game's 21 guns and the HMLMG on the 1:1 map: `js/guns.js`. The guns
 - Rockets, flares and arrows burst or stick on streets, bridges, platforms, and station walls and tracks.
 - A new game starts with the Broad Street 9, and with the pretzel and the hoagie for close by (`MELEE` in `js/friend-quests.js`, with the Slugger). Both are swung, three in a row, the third hits hardest. The other guns are bought in gun shops, a few in hardware, sports and pawn shops (docs/stores.md). A game saved before the shops opened keeps every gun. Reserves never run out.
 - Dev mode hands out any gun: its weapon buttons, or All guns under Stores.
-- The targets are Tow Crew stand-ins with an enemy's health at your level (docs/skills.md). One runs, none shoot, and they get up after 6 seconds.
+- Practice targets are in dev mode (tab You). They are Tow Crew stand-ins with an enemy's health at your level (docs/skills.md). One runs, none shoot, and they get up after 6 seconds.
 - Buildings and poles stop bullets but don't break. Underground station walls (for bullets) and passing trains don't stop them yet. Shooting inside a moving train is not tested.
 - People on the street can be shot and run away, and the police come (docs/npcs.md). Not for shooting during a fight the game started, and for 6 seconds after it: `FriendKit.combat()`. Killing a bystander or hitting an officer still counts.
 - Cones, boots and other goons without arms and legs are hit as two boxes as wide as they are drawn (`Guns.hull`). Somebody closer than 2.5 m is aimed at where they stand.
@@ -69,6 +70,6 @@ To add one with pictures: a line in `GUNS` in `guns_pack.py`, then its barrel le
 - `Guns.on('shot' | 'hit' | 'down', f)` reports the gun, its `kind` (handgun, shotgun, smg, rifle, bow, heavy), the body part, damage and distance.
 - `Guns.bonus('reload', .8, 'handgun')` scales damage, reload, spread, recoil, magazine or rate, for one kind, for all, or for one gun with `['ak47']`.
 - Something shaped like a person can be shot once it is in `Guns.marks` with `x, y, z, a, hp, up`, a mesh `m` and clothes `w`.
-- `Guns.give(id)`, `Guns.equip(id)`, `Guns.targets()`, `Guns.trace(from, direction, range)`.
+- `Guns.give(id)`, `Guns.equip(id)`, `Guns.slot(0 to 9)`, `Guns.targets()`, `Guns.trace(from, direction, range)`.
 
 Tests: `node raw/rig/guns.cjs`, and `node raw/rig/encounters.cjs` for shooting every goon and boss, the police and the two starting weapons.

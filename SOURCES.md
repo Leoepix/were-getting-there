@@ -372,3 +372,8 @@ Looked up December 31, 2026. Times, prices and odds are game rules, not medicine
 
 - Buildings, heights, lamps and roads come from the map's own files, listed above.
 - The stepped crowns of the best known towers (raw/rebuild/skyline.py) and the four Roxborough antenna masts (js/skyline.js) are approximate, from general knowledge, not surveyed.
+
+## City sounds
+
+- Everything in `js/city-sound.js` except three files is worked out in code from sines and noise: cars, trains, buses, birds, insects, water, weather, horns, sirens and bells. No recordings or samples were used for them. The bird and insect patterns are approximations written from general knowledge of their calls, not from a recording or a source that was checked.
+- `audio/ambience/traffic-bed.mp3`, `sidewalk-walla.mp3` and `rail-pass.mp3` came with the original game. Its code calls them original generated clips, but nobody wrote down what made them or under which terms. Find that out before the game is sold.

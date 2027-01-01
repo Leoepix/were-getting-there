@@ -14,19 +14,18 @@ const CASES=[
  ['outside the city',20500,60,-5000,1e5,[0,150]]
 ];
 (async()=>{
- const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
+ const b=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
  try{
   const p=await b.newPage({viewport:{width:480,height:300}}),errors=[],bad=[];
   p.on('pageerror',e=>errors.push(e.message));
   await p.goto(`http://127.0.0.1:${port}/`);
   await p.waitForFunction(()=>typeof Game!=='undefined'&&Game.mode==='street'&&document.querySelector('#report'),null,{timeout:120000});
-  // Without moving, F and F again changes nothing, on foot and from the aerial view.
-  for(const aerial of [false,true]){
-   const r=await p.evaluate(async aerial=>{
-    if(aerial)dispatchEvent(new KeyboardEvent('keydown',{code:'KeyM'}));
+  // Without moving, F and F again changes nothing.
+  {
+   const r=await p.evaluate(async()=>{
     const a=[Game.P.x,Game.P.y,Game.P.z];await Rebuild.toggleFlight();await Rebuild.toggleFlight();
     return [a,[Game.P.x,Game.P.y,Game.P.z],Rebuild.mode()]
-   },aerial);
+   });
    assert.deepEqual(r[1],r[0]);assert.equal(r[2],'on foot')
   }
   for(const [name,x,y,z,far,range] of CASES){

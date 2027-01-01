@@ -6,23 +6,24 @@
    and a key). While the menu is open the game stands still (Hud.paused). */
 'use strict';
 const Hud=(()=>{
- const P=Game.P,KEEP='phl-hud',set={size:1,hints:true,volume:1};
+ const P=Game.P,KEEP='phl-hud',set={size:1,hints:true,volume:1,city:.7};
  try{Object.assign(set,JSON.parse(localStorage.getItem(KEEP)))}catch(e){}
  const store=()=>{try{localStorage.setItem(KEEP,JSON.stringify(set))}catch(e){}};
  const make=(tag,id,html='')=>{const e=document.createElement(tag);e.id=id;e.innerHTML=html;document.body.append(e);return e};
  const caps=k=>k.split(' ').map(v=>/^(or|to)$/.test(v)?v:`<kbd>${esc(v)}</kbd>`).join(' ');
  /* Every key, by what you are doing. The number says how many of a group show up on
     screen the first times you do it. */
+ const SLOTS=[['1','Handguns'],['2','Shotguns'],['3','Submachine guns'],['4','Rifles'],['5','Bows'],['6','Heavy weapons'],['7','Knives'],['8','Bat and hoagie'],['9','Pretzels and other things to throw']];
  const KEYS={
-  foot:['On foot',[['Shift','Sprint'],['Z','Weapons'],['G','Map'],['Esc','Menu'],['W A S D','Walk'],['Space','Jump'],['X','Dodge'],['Q','Crouch'],['E','Use or get in'],['Tab','Inventory'],['L','Quests'],['C','Call a car'],['Y','Phone'],['V','First or third person']],4],
-  gun:['Weapons',[['Click','Shoot'],['Right-click','Aim'],['R','Reload'],['H','Put away'],['Z','Choose another'],['P','Attachments'],['Scroll','Next one']],4],
-  hand:['Close and thrown weapons',[['Click','Hit or throw'],['Right-click','Block, or parry'],['Q','Crouch'],['H','Put away'],['Z','Choose another'],['N','Throw the knife, with the perk'],['R','Show off the knife'],['Scroll','Next one']],4],
+  foot:['On foot',[['Shift','Sprint'],['1 to 9','Weapons'],['G','Map'],['Esc','Menu'],['Z','Weapon wheel'],['W A S D','Walk'],['Space','Jump'],['X','Dodge'],['Q','Crouch'],['E','Use or get in'],['Tab','Inventory'],['L','Quests'],['C','Call a car'],['Y','Phone'],['V','First or third person']],4],
+  gun:['Weapons',[['Click','Shoot'],['Right-click','Aim'],['R','Reload'],['1 to 9','Switch, again for the next of its kind'],['0','Empty hands'],['H','Put away'],['Z','Weapon wheel'],['P','Attachments'],['Scroll','Next one'],...SLOTS],4],
+  hand:['Close and thrown weapons',[['Click','Hit or throw'],['Right-click','Block, or parry'],['Q','Crouch'],['1 to 9','Switch weapons'],['0','Empty hands'],['H','Put away'],['Z','Weapon wheel'],['N','Throw the knife, with the perk'],['R','Show off the knife'],['Scroll','Next one']],4],
   car:['Driving',[['Space','Handbrake'],['Shift','Boost'],['V','Camera'],['E','Get out'],['W A S D','Drive'],['H','Horn']],4],
   bike:['On a motorcycle',[['Space','Hold for a wheelie, tap to balance'],['S','Brake, front wheel down'],['Shift','Boost'],['E','Get off'],['W A S D','Ride'],['V','Camera'],['H','Horn']],4],
   ride:['On board',[['F','Hold for super speed'],['E','Drive, from the front'],['V','First or third person']],2],
   cab:['Driving a train or bus',[['W','Power'],['S','Brake'],['F','Hold for super speed'],['E','Hand back the controls'],['H','Horn']],4],
-  fly:['Freecam',[['E','Up'],['Q','Down'],['Shift','Faster'],['F','Land here'],['W A S D','Fly']],4],
-  any:['Any time',[['G','City map'],['Y','Phone'],['K','Skills'],['F','Freecam'],['M','View from above'],['1 to 0','Jump to a place'],['B','Report a problem'],['F2','Dev mode'],['Esc','This menu']],0]
+  fly:['Flying, in dev mode',[['E','Up'],['Q','Down'],['Shift','Faster'],['F','Land here'],['W A S D','Fly']],4],
+  any:['Any time',[['G','City map'],['Y','Phone'],['K','Skills'],['B','Report a problem'],['F2','Dev mode'],['Esc','This menu']],0]
  };
  let menu,where,keys,look,nav,opened=0,held=-1e3,paused=false,told={},shown='',hide=0,late=0,wasAt='';
  /* One player for the title and Esc menus, outside the game's audio context.
@@ -36,7 +37,7 @@ const Hud=(()=>{
  }
  function stopMenuMusic(){menuMusic?.pause()}
  /* ---- the menu ---- */
- const ORDER=['Resume','Open city map','Phone','Skills','Inventory','Bag','Quests','Saved game','Outfit','Clouds','Sprint','Freecam','Targets','Report','Main menu'],NAME={'Open city map':'City map',Sprint:'Always sprint',Targets:'Practice targets',Report:'Report a problem'},LESS=7;
+ const ORDER=['Resume','Open city map','Phone','Skills','Inventory','Bag','Quests','Saved game','Outfit','Clouds','Sprint','Report','Main menu'],NAME={'Open city map':'City map',Sprint:'Always sprint',Report:'Report a problem'},LESS=7;
  const STAY=/^(Always sprint|Outfit|Clouds)/;
  function tidy(){
   const box=nav.querySelector('section');box.querySelector('hr')?.remove();
@@ -68,9 +69,10 @@ const Hud=(()=>{
  const size=()=>document.documentElement.style.setProperty('--hud',set.size);size();
  function settings(){
   const e=document.createElement('div');e.className='sets';
-  e.innerHTML=`<label>Volume<input type="range" min="0" max="1" step=".05" value="${set.volume}"></label><div>Size of the display<span class="u-seg">${[['Small',.85],['Medium',1],['Large',1.2]].map(([n,v])=>`<button type="button" data-size="${v}" aria-pressed="${v===set.size}">${n}</button>`).join('')}</span></div><label>Show keys on screen<input class="u-tick" type="checkbox" ${set.hints?'checked':''}></label>`;
+  e.innerHTML=`<label>Volume<input type="range" min="0" max="1" step=".05" value="${set.volume}"></label><label>City sounds<input type="range" data-city min="0" max="1" step=".05" value="${set.city}"></label><div>Size of the display<span class="u-seg">${[['Small',.85],['Medium',1],['Large',1.2]].map(([n,v])=>`<button type="button" data-size="${v}" aria-pressed="${v===set.size}">${n}</button>`).join('')}</span></div><label>Show keys on screen<input class="u-tick" type="checkbox" ${set.hints?'checked':''}></label>`;
   e.onclick=v=>{const b=v.target.closest('button');if(!b)return;set.size=+b.dataset.size;size();store();for(const o of e.querySelectorAll('button'))o.setAttribute('aria-pressed',String(o===b))};
   e.querySelector('[type=range]').oninput=v=>{set.volume=+v.target.value;volume();store()};
+  e.querySelector('[data-city]').oninput=v=>{set.city=+v.target.value;store()};
   e.querySelector('.u-tick').onchange=v=>{set.hints=v.target.checked;told={};store()};return e
  }
  const list=()=>Object.keys(KEYS).map(k=>`<section><h3>${KEYS[k][0]}</h3><dl>${KEYS[k][1].filter(([q])=>k==='any'||!(k==='foot'&&/^(G|Esc)$/.test(q))).map(([q,s])=>`<dt>${caps(q)}</dt><dd>${esc(s)}</dd>`).join('')}</dl></section>`).join('');
@@ -137,5 +139,5 @@ const Hud=(()=>{
   e.classList.toggle('empty',!!g&&!n&&!left);e.classList.toggle('low',!!g&&!wait&&n<=g.mag*.25);
   e.innerHTML=`<div><span>${esc(this.name(w))}</span>${wait?'<strong>Reloading</strong>':g?`<strong>${n}<small>${left}</small></strong>`:this.ammo(w)?`<strong>${this.ammo(w)}</strong>`:''}</div>${this.icon(w)}`
  };
- return {init,open,settings,keys:list,press,place,volume,syncMenuMusic,/** The mouse was let go for something else than the menu. */hold(){held=performance.now()},tick,board,ask,line,get soundVolume(){return .8*set.volume},get paused(){return paused||MainMenu.on||(typeof LaunchIntro!=='undefined'&&LaunchIntro.on)},hint(t){text(look.firstChild,t)},load(k,t){$('bar').style.width=k*100+'%';if(t)$('lmsg').textContent=t}}
+ return {init,open,settings,keys:list,press,place,volume,syncMenuMusic,/** The mouse was let go for something else than the menu. */hold(){held=performance.now()},tick,board,ask,line,get soundVolume(){return .8*set.volume},/** How loud js/city-sound.js may be, 0 to 1. */get city(){return set.city},get paused(){return paused||MainMenu.on||(typeof LaunchIntro!=='undefined'&&LaunchIntro.on)},hint(t){text(look.firstChild,t)},load(k,t){$('bar').style.width=k*100+'%';if(t)$('lmsg').textContent=t}}
 })();
