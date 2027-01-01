@@ -309,6 +309,10 @@ Top speed or 0 to 60 mph of the named models, read 2026-12-31. The rest in `js/c
 - audio/sfx/spa-*.mp3 were made with ElevenLabs (elevenlabs.io) with the stock voice "Callum", on a free plan. The terms noted above for audio/voice apply to them too: credit, and no commercial use.
 - The musicians are made-up cameos. The river battle stands on the map data listed above; the fleet, the radio and the Pretzel Marshal are original models.
 
+## Willow Grove
+
+- Mall, stores, doors, footbridges, parking aisles, islands and footways (map/suburb/willow.json, raw/rebuild/suburb/hand): © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, read through api.openstreetmap.org. Colours, lettering, roofs, the carousel's look, cars, trees and lamps are estimates, see docs/willow-grove.md.
+
 ## Express trains
 
 - js/express-data.js, the trains that skip stations, comes from the [SEPTA GTFS release v202612200](https://github.com/septadev/GTFS/releases) (rail feed, and B2 in the bus feed), weekday service on 13 January 2027. No other line has expresses today: PATCO's own schedule feed (version 10, 21 May to 31 December 2026, read from the [Mobility Database](https://mobilitydatabase.org/feeds/gtfs/mdb-3035) copy) and M1 in the SEPTA feed list only trains that stop everywhere on weekdays. Rebuild with `python3 raw/gen/express.py`.

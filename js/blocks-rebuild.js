@@ -120,6 +120,7 @@ const Survey=(()=>{
     const [a,b]=ring[i],[c,d]=ring[(i+1)%ring.length],w=Math.hypot(c-a,d-b);
     if(w<.05)continue;
     if(garage&&ring===rings[0]&&i===garage.L.edge){ParkingDecks.wall(t,garage,ring[i],ring[(i+1)%ring.length],bottom,top);continue}
+    if(garage?.L.gaps){for(const [p,q,way] of ParkingDecks.pieces(garage,ring[i],ring[(i+1)%ring.length])){const m=(p+q)/2/w,o=addCol(a+(c-a)*m,b+(d-b)*m,(q-p)/2,.065,Math.atan2(b-d,c-a),'tower');o.y0=bottom;o.y1=way?garage.roof-.05:top;o.fid=fid;t.colO.push(o)}continue}
     const o=addCol((a+c)/2,(b+d)/2,w/2,.065,Math.atan2(b-d,c-a),'tower');
     o.y0=typeof OuterLandmarks!=='undefined'&&OuterLandmarks.lift(fid)?base+OuterLandmarks.lift(fid):bottom;o.y1=top;o.fid=fid;t.colO.push(o)
    }

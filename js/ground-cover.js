@@ -202,6 +202,7 @@ const GroundCover=(()=>{
  }
  // Every row of stalls on this tile, in the tile's own metres
  function rows(t,visit){
+  if(typeof WillowGrove!=='undefined')for(const [x,z,k,side,count] of WillowGrove.rows(t.i,t.j)){const a=k*Math.PI/256;visit(x-t.i*128,z-t.j*128,k,Math.cos(a),Math.sin(a),side,count*2.7)}
   const p=pages.get((t.i>>3)+'_'+(t.j>>3));if(!p)return;
   const view=new DataView(p),count=view.getUint32(260,true),ox=(t.i&7)*128,oz=(t.j&7)*128;
   const X=t.i*128,Z=t.j*128,hand=touching(X,Z,100);

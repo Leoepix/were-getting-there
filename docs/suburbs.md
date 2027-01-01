@@ -34,5 +34,8 @@ With the game served on PORT (8172): `raw/rig/crossings.cjs` measures and walks 
 ## King of Prussia mall
 Mall Boulevard runs under the halls between the Plaza and the Court (Overture marks it as a passage). `landmarks.py` cuts the street out of the mall's outline and gives the part above it as a `mallbridge`, whose walls start 5.2 m up. Store names are placed by Overture's points.
 
+## Willow Grove
+The mall, its garage and lots are detailed by hand: [willow-grove.md](willow-grove.md).
+
 ## Highways and places put right by hand
 `map/highway/` holds changes laid over `map/suburb` when a page loads (js/highway-land.js): ribbons, ground heights, street bridges, extra asphalt, streets left out or added. All of it is written by `raw/rebuild/suburb/highways.py`, which joins the suburbs' highways into one network with smooth heights, shared edges and graded ground ([highways-todo.md](highways-todo.md), section 3). Run it again after rebuilding `map/suburb`. Single places, such as the Knights Road bridge over the Poquessing Creek (`byhand.py`), are kept in `raw/rebuild/suburb/hand/`, which highways.py reads. Check with `raw/rebuild/suburb/clips.py` and `raw/rig/suburb-highways.cjs`. `?plainhighways` turns them off.
