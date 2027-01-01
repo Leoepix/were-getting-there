@@ -58,8 +58,8 @@ const Express=(()=>{
  function bend(x,o,t){
   for(const l of x.legs){
    if(t<l.a.t||t>=l.b.t+l.b.dt)continue;
-   if(t<l.go||t>=l.to){const s=t<l.go?l.a:l.b,from=t<l.go?l.a.t:l.to,till=t<l.go?l.go:l.b.t+l.b.dt,u=t-from,left=till-t;Object.assign(o,{s:s.s,v:0,stop:s,left,open:Math.min(1,Math.max(0,(u-.8)/1.5))*Math.min(1,Math.max(0,(left-.8)/1.5))})}
-   else{const u=t-l.go,T=l.p.T;let i=0,j=T.length-1;while(i<j){const m=(i+j+1)>>1;if(T[m]<=u)i=m;else j=m-1}const w=u-T[i];Object.assign(o,{s:l.p.S[i]+l.p.W[i]*w+l.p.A[i]*w*w/2,v:l.p.W[i]+l.p.A[i]*w,stop:null,open:0,left:undefined})}
+   if(t<l.go||t>=l.to){const s=t<l.go?l.a:l.b,from=t<l.go?l.a.t:l.to,till=t<l.go?l.go:l.b.t+l.b.dt,u=t-from,left=till-t;Object.assign(o,{s:s.s,v:0,stop:s,left,since:u,open:Math.min(1,Math.max(0,(u-.8)/1.5))*Math.min(1,Math.max(0,(left-.8)/1.5))})}
+   else{const u=t-l.go,T=l.p.T;let i=0,j=T.length-1;while(i<j){const m=(i+j+1)>>1;if(T[m]<=u)i=m;else j=m-1}const w=u-T[i];Object.assign(o,{s:l.p.S[i]+l.p.W[i]*w+l.p.A[i]*w*w/2,v:l.p.W[i]+l.p.A[i]*w,stop:null,open:0,left:undefined,since:-1})}
    break
   }
   o.xp=x;return o

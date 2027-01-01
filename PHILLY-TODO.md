@@ -14,6 +14,7 @@ One list for the whole project: the main game's content, the owner's own changes
 
 January 1:
 
+- [x] **Short waits**: the next bus or train comes in from out of sight soon after you reach a stop or platform, and trains stand at stations for less time (docs/buses.md, docs/rail.md)
 - [x] **The nine missing features from the main game's December 31 update,** listed [further down](#added-to-main-on-december-31-not-in-the-counts-above)
 - [x] **All 200 city challenges** ([city-games.md](docs/city-games.md))
 - [x] **Weapon attachments:** ten parts for 16 guns ([guns.md](docs/guns.md))

@@ -586,11 +586,11 @@ const Metro=(()=>{
   }
   const stop=(i,dir,dt)=>{line.push({t,dt,s:stations[i].s,v:0,a:0,dir,stop:i});t+=dt};
   // ?trains=fast, for testing: a train a minute. Every other one turns back before Frankford, where one takes most of two minutes.
-  const fast=new URLSearchParams(location.search).get('trains')==='fast',D=fast?14:24;
-  if(west)stop(0,1,fast?14:60);else leg(56,stations[0].s,1,20,0);
+  const fast=new URLSearchParams(location.search).get('trains')==='fast',D=14,END=fast?14:30;
+  if(west)stop(0,1,END);else leg(56,stations[0].s,1,20,0);
   let f0=0;for(let i=0;i<last;i++){if(i||!west)stop(i,1,D);if(i===last-1)f0=line.length;leg(stations[i].s,stations[i+1].s,1,0,0)}
-  stop(last,1,fast?14:60);stop(last,-1,fast?14:60);
-  for(let i=last;i>0;i--){leg(stations[i].s,stations[i-1].s,-1,0,0);if(fast&&i===last)for(const q of line.slice(f0))q.odd=true;stop(i-1,-1,west&&i===1?fast?14:60:D)}
+  stop(last,1,END);stop(last,-1,END);
+  for(let i=last;i>0;i--){leg(stations[i].s,stations[i-1].s,-1,0,0);if(fast&&i===last)for(const q of line.slice(f0))q.odd=true;stop(i-1,-1,west&&i===1?END:D)}
   if(!west)leg(stations[0].s,56,-1,0,20);
   trains=fast?2*Math.ceil((t+5)/120):Math.round((t+40)/330);cycle=fast?trains*60:Math.max(t+40,trains*300);line.end=t;clock=Date.now()/1000%cycle
  }
@@ -841,6 +841,17 @@ const Metro=(()=>{
  // A train under way, in the open if there is one: where it is, then a place in it.
  function pick(){const a=Array.from({length:trains},(_,k)=>state(k)).filter(p=>p&&p.stop===undefined).sort((a,b)=>b.v-a.v),p=a.find(p=>kind(p.s))||a[0];return p?{k:p.k,...pose(p,2)}:null}
  function aboard(k){const p=state(k);if(!p)return false;ride={k,i:2,w:0,u:0,dir:p.dir,pose:pose(p,2)};on=true;settle();return true}
+ /* For js/short-wait.js, as in js/trains.js. */
+ function scene(t,r=720){
+  const L=[];clock+=t;
+  try{for(let k=0;k<trains;k++){const p=ride?.k===k||blown.get(k)>clock?null:state(k);if(!p)continue;const a=at(p.s,side(p,p.s)*half(p.s));if(Math.hypot(a[0]-P.x,a[2]-P.z)>r+CARS*CAR/2)continue;
+   L.push({id:k,y:a[1],open:p.open,dark:!kind(p.s),at:[-1,0,1].map(e=>{const b=at(clamp(p.s+e*CARS*CAR/2,0,(n-1)*STEP),0);return [b[0],b[2]]})})}}finally{clock-=t}
+  return L
+ }
+ function rest(){
+  const p=ride&&!own?.o?state(ride.k):null;if(!p||p.stop===undefined||!(p.q>=0))return null;const q=line[p.q],t=((own?.k===ride.k?clock-own.base:clock+ride.k*cycle/trains)%cycle+cycle)%cycle;return {since:t-q.t,left:q.t+q.dt-t,stop:true}
+ }
+ const hurry=t=>{clock+=t};
  /* ---- under the street ---- */
  function buried(v){
   if(ride)return!kind(ride.pose.s);
@@ -866,7 +877,7 @@ const Metro=(()=>{
  }
  function reset(){on=false;ride=null}
  const spot=(i,v,o=0,up=PLAT)=>{const st=stations[i];return at(st.s+o,v??(st.island?0:st.edge+1),up)};
- return {wheel,berth,way,remove,due,pick,aboard,load,init,footprints,punch,art,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,roomy,rail,half,wait,
+ return {scene,rest,hurry,kind,wheel,berth,way,remove,due,pick,aboard,load,init,footprints,punch,art,states:()=>Array.from({length:trains},(_,k)=>state(k)).filter(Boolean),clip,update,stream,move,owns,reset,spot,at,locate,floor,roomy,rail,half,wait,
   get stations(){return stations},get trains(){return now},get on(){return on},get ride(){return ride},
   get portal(){return portal},get lengths(){return n*STEP},advance:t=>{clock+=t},get root(){return root}}
 })();

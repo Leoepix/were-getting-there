@@ -12,7 +12,7 @@ const Buses=(()=>{
  const LONG=new Set(['6','16','18','23','33','47','52','56','BLVDDIR','L1_OWL','B1_OWL']),WIRE=new Set(['59','66','75']);
  const runs=[],live=[],calls=new Map(),wires=[];let D=null,px,pz,py,first,root,ride=null,scan=0,ready=false,tried=false,serial=0,clock0=0;
  const blown=new Map(); // blown up in front of the player: off the road until then
- const angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),clock=()=>Trains.clock;
+ const angle=a=>Math.atan2(Math.sin(a),Math.cos(a)),clock=()=>Trains.clock-Trains.skipped; // waits cut for trains (js/short-wait.js) are not theirs
  /* ---- the routes ---- */
  async function load(){
   tried=true;const r=await fetch('map/buses.bin');if(!r.ok)throw Error('Missing bus routes');
@@ -112,7 +112,37 @@ const Buses=(()=>{
     if(d>SHOW||!fresh&&d<300&&inView(q[0],q[2],12)||live.some(b=>Math.hypot(b.p.x-q[0],b.p.z-q[2])<21))continue;start(R,k,s)
    }
   }
-  for(const b of [...live]){const d=Math.hypot(b.p.x-view.x,b.p.z-view.z);if(ride?.b!==b&&own?.b!==b&&(d>GONE||!runsNow(b.R,b.k)&&d>150&&!inView(b.p.x,b.p.z,12)||b.block>70&&d>40&&!inView(b.p.x,b.p.z,12)))end(b)}
+  for(const b of [...live]){const d=Math.hypot(b.p.x-view.x,b.p.z-view.z);if(ride?.b!==b&&own?.b!==b&&(d>GONE||!runsNow(b.R,b.k)&&d>150&&!inView(b.p.x,b.p.z,12)||b.block>70&&d>40&&!inView(b.p.x,b.p.z,12)||b.extra&&b.rush===undefined&&!b.stop&&d>110&&ShortWait.hidden(b.p.x,b.p.y,b.p.z)))end(b)}
+ }
+ /* ---- the next bus for the player ----
+    Somebody at a stop doesn't wait for the timetable: the bus due next is put on its route just out of sight, and drives
+    in from there. Lines take turns, no more than three at a time, and only those that run at this hour. */
+ const GAP=12,AGAIN=35,AWAY=[110,125,140,155,170,190,210,235,260,290,320,360,400,450],served=new Map();let stood=0,stand=null,lately=0;
+ function spotFor(R,s){ // room there, and not in the player's sight
+  const q=at(R,s,_a),spec=BusCars.SPEC[R.kind],y=isNaN(q[1])?0:q[1];if(Math.hypot(q[0]-P.x,q[2]-P.z)<70||live.some(b=>Math.hypot(b.p.x-q[0],b.p.z-q[2])<23))return false;
+  for(const m of[spec.axle+2,-(spec.tail?spec.joint+spec.tail.L:spec.back)]){const e=at(R,R.ring?s+m:clamp(s+m,0,R.L-.1),_c);if(!ShortWait.hidden(e[0],y,e[2],300))return false;
+   if(typeof Traffic!=='undefined'&&Traffic.a.some(o=>Math.abs(o.y-y)<4&&Math.hypot(o.x-(q[0]+e[0])/2,o.z-(q[2]+e[2])/2)<8))return false}
+  return true
+ }
+ function bring(dt){
+  const s=ShortWait.on&&!ride&&!Rebuild.flight&&!Hero.inside()&&!Hero.down&&!(typeof Driver!=='undefined'&&Driver.on)?BusStops.at(P,6):null;
+  lately+=dt;if(!s||!s.settled||!calls.has(s.id)){stand=null;return}if(stand!==s.id){stand=s.id;stood=0;served.clear();lately=GAP}stood+=dt;if(stood<1)return;
+  let coming=0;const want=[];
+  for(const R of new Set(calls.get(s.id))){if(!R.built)build(R);for(const p of R.stops){if(p.id!==s.id||s.calls.find(c=>c.id===R.id&&c.dir===p.d)?.ends)continue;
+   const key=R.id+'/'+p.d;let on=null;
+   for(const b of live)if(b.R===R){if(b.stop===p){on='here';served.set(key,stood);break}let d=togo(b,p);if(d<-3&&R.ring)d+=R.L;if(d<-3||d>1000)continue;const t=grid(R,R.T,p.s)-grid(R,R.T,b.s);if(b.block<12&&(b.rush===s.id||(t<0?t+R.cycle:t)<35)){on='near';break}}
+   if(on){coming++;continue}
+   if(stood-(served.get(key)??-1e9)>AGAIN)want.push({R,p,key})}}
+  if(coming>2||coming&&lately<GAP||!want.length||live.filter(b=>b.rush===s.id).length>2)return;
+  // the line that has waited longest, then the one due next
+  const t1=q=>{let m=1e9,k=-1;const{R,p}=q,T1=grid(R,R.T,p.s);for(let i=0;i<R.N;i++){if(!runsNow(R,i)||blown.get(R.id+'/'+R.n+'/'+i)>clock())continue;const b=live.find(b=>b.R===R&&b.k===i);if(b&&(b.near||b.riders||own?.b===b||!ShortWait.hidden(b.p.x,b.p.y,b.p.z)))continue;
+   let d=b?T1-grid(R,R.T,b.s):T1-((clock()-R.phase-i*R.step)%R.cycle+R.cycle)%R.cycle;if(d<0)d+=R.cycle;if(d<m){m=d;k=i}}q.k=k;q.due=m;return q};
+  for(const q of want.map(t1).filter(q=>q.k>=0).sort((a,b)=>(served.get(a.key)??-1)-(served.get(b.key)??-1)||a.due-b.due)){
+   const {R,p}=q;let from=null;
+   for(const m of AWAY){const s=p.s-m;if(!R.ring&&s<0)break;if(spotFor(R,wrap(R,s))){from=wrap(R,s);break}}
+   if(from===null)continue;
+   const old=live.find(b=>b.R===R&&b.k===q.k);if(old)end(old);const b=start(R,q.k,from);b.rush=s.id;b.extra=true;lately=0;return
+  }
  }
  /* ---- what a driver minds ---- */
  let cell=null;
@@ -147,7 +177,8 @@ const Buses=(()=>{
  /** Will this bus call at that stop? Whoever waits there, somebody who gets off, or the player. */
  function serves(b,q){
   const s=BusStops.get(q.id);if(!s)return false;if(ride?.b===b&&(b.ask||q===b.R.stops.at(-1)&&!b.R.ring))return true;
-  if(!ride&&!Rebuild.flight&&Math.hypot(P.x-s.x,P.z-s.z)<9&&Math.abs(P.y-b.p.y)<4)return true;
+  if(!ride&&!Rebuild.flight&&(b.rush===q.id&&stand===q.id||Math.hypot(P.x-s.x,P.z-s.z)<9)&&Math.abs(P.y-b.p.y)<4)return true;
+  if(b.rush!==undefined&&b.rush===stand)return false; // straight to whoever waits for it
   if(waiting.get(s.id)?.length)return true;return hash2(b.seed+q.k*3,q.id)<.36
  }
  /* The pole may stand some metres from the point in the feed: pull up with the front door at it. */
@@ -167,10 +198,12 @@ const Buses=(()=>{
   let v=grid(R,R.V,b.s+b.v*.4),q=stopAt(R,b.next);const room=d=>Math.sqrt(Math.max(0,2*BRK*.8*d));
   if(q){pull(b,q);let d=togo(b,q);if(d<-3){b.next++;b.go=null;if(!R.ring&&b.next>=R.stops.length)b.next=-1;q=null}
    else if(d<55){if(b.go!==b.next&&(d>b.v*b.v/2/BRK||b.v<.5)&&serves(b,q))b.go=b.next;
-    if(b.go===b.next){v=Math.min(v,room(d-.15));if(d<.5&&b.v<.6){b.stop=q;b.stay=DWELL+(ride?.b===b?4:0);b.v=0;b.ask=false;b.go=null;if(ride?.b===b||Math.hypot(b.p.x-P.x,b.p.z-P.z)<30)Snd.play('open');return}}}}
+    if(b.go===b.next){v=Math.min(v,room(d-.15));if(d<.5&&b.v<.6){b.rush=undefined;b.stop=q;b.stay=ride?.b!==b?DWELL:b.ask?DWELL+2:6;b.v=0;b.ask=false;b.go=null;if(ride?.b===b||Math.hypot(b.p.x-P.x,b.p.z-P.z)<30)Snd.play('open');return}}}}
+  // One brought in for the player doesn't sit at a red light round the corner that nobody sees.
+  const unseen=b.rush!==undefined&&(b.peek=(b.peek||0)-dt)<0?(b.peek=.4,b.dark=ShortWait.hidden(b.p.x,b.p.y,b.p.z)):b.rush!==undefined&&b.dark;
   if(b.v<14||b.near){
    const t=performance.now()/1000+(StreetDetails.shift||0),nose=b.s+b.spec.front;
-   for(const l of lights(R)){let d=l.s-nose;if(R.ring&&d<-R.L/2)d+=R.L;d-=8.5;if(d<-4||d>70)continue;const c=StreetDetails.light(l.o,t);if(c==='red'&&d>-2.5||c==='amber'&&d>b.v*b.v/2/BRK)v=Math.min(v,room(d-.5));break}
+   if(!unseen)for(const l of lights(R)){let d=l.s-nose;if(R.ring&&d<-R.L/2)d+=R.L;d-=8.5;if(d<-4||d>70)continue;const c=StreetDetails.light(l.o,t);if(c==='red'&&d>-2.5||c==='amber'&&d>b.v*b.v/2/BRK)v=Math.min(v,room(d-.5));break}
    if((b.look=(b.look||0)-dt)<0){b.look=.12+Math.random()*.06;b.free=clearAhead(b,Math.max(10,b.v*b.v/1.8+7))-b.v*.1}
    v=Math.min(v,room(b.free-1.6));if(b.free<2.4&&b.v<.3){b.block+=dt;if(b.block>6&&(b.honk-=dt)<0&&b.near){b.honk=9+Math.random()*8;Snd.play('honk')}}else b.block=Math.max(0,b.block-dt*3)
   }
@@ -243,7 +276,7 @@ const Buses=(()=>{
   if(!ready||!BusStops.ready||!Trains.root||Rebuild.loading)return;
   // Dev mode moved the clock: everybody but the player's bus is somewhere else now.
   const c=clock();if(Math.abs(c-clock0)>8+dt*2)for(const b of [...live])if(ride?.b!==b)end(b);clock0=c;
-  if((scan-=dt)<0||!live.length&&scan<.4){scan=.5;roster(view)}
+  if((scan-=dt)<0||!live.length&&scan<.4){const gap=.5-scan;scan=.5;roster(view);bring(gap)}
   if((crowdT-=dt)<0){crowdT=.6;queue(view)}
   const n=Math.max(1,Math.ceil(dt/.05)),night=U.night?.value>.35,old=ride&&{...ride.b.p};
   for(const b of [...live]){
