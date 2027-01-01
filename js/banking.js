@@ -39,6 +39,7 @@ const Bank = (() => {
     return true;
   }
   function nearby(site) {
+    if (globalThis.PHL_REBUILD) return BankCity.near(site);
     const G = Game, P = G.P;
     return site && G.mode === 'street' && !G.veh && !Under() && !Home.in && !Inn.deck && !Combat.on &&
       Math.hypot(P.x - site.x, P.z - site.z) < 2.2 && Math.abs(P.y - site.y) < 2;
@@ -59,9 +60,9 @@ const Bank = (() => {
   // shift qualifies. Side bonuses, refunds, sales and cheats do not.
   function payroll(wage) {
     const b = state();
-    if (Dev.on || !b.rate || !valid(wage)) return;
+    if (Dev.on || !b.rate || !valid(wage)) return '';
     const own = Math.floor(wage * b.rate / 100);
-    if (!own || Game.save.cash < own) return;
+    if (!own || Game.save.cash < own) return '';
     const match = Math.min(own, Math.floor(wage * .05));
     Game.save.cash -= own;
     b.contributions += own;
@@ -74,6 +75,8 @@ const Bank = (() => {
       record('Plan growth', gain, true);
     }
     UI.hud();
+    // On the 1:1 map the job's own message has room for it (city-jobs.js).
+    if (globalThis.PHL_REBUILD) return ` ${money(own)} went to your 401(k), plus ${money(match)} match.`;
     UI.toast('401(k) · ' + money(plan(b)), money(own) + ' from pay + ' + money(match) + ' match', 3);
     // All three callers save when they finish the paycheck.
   }
@@ -205,7 +208,7 @@ const Bank = (() => {
   }
   function locations() {
     const p = Game.mapPos() || Game.P;
-    const list = sites.map((s, i) => ({ s, i, d: Math.hypot(p.x - s.x, p.z - s.z) / .3 }));
+    const list = sites.map((s, i) => ({ s, i, d: Math.hypot(p.x - s.x, p.z - s.z) / (globalThis.PHL_REBUILD ? 1 : .3) }));
     return '<p>Choose a location to set your destination.</p>' + list.sort((a, b) => a.d - b.d).map(({ s, i, d }) =>
       `<button class="bk-pin" data-pin="${i}">${esc(s.name)} <small>${d < 1000 ? Math.round(d) + ' m' : (d / 1000).toFixed(1) + ' km'}</small></button>`).join('');
   }
@@ -226,6 +229,7 @@ const Bank = (() => {
     for (const el of root.querySelectorAll('[data-pin]')) el.onclick = () => {
       if (Miss.on || Jobs.j) { $('bk-status').textContent = 'Finish the current job before changing your route.'; return; }
       const p = sites[+el.dataset.pin], S = Game.save;
+      if (globalThis.PHL_REBUILD) { UI.card(null); PhoneCity.guide({ n: p.name, x: p.x, z: p.z }); return; }
       S.track = S.target = null; S.wp = { x: p.x, z: p.z, n: p.name };
       UI.card(null); Game.reguide(); Game.store(); UI.toast('Destination set', p.name, 2);
     };
@@ -256,7 +260,7 @@ const Bank = (() => {
   }
 
   const dark = '#123046', mint = '#5ff0c1', brass = '#c1a26e';
-  function addATM(P, x, z, area) {
+  function kiosk() {
     const g = new GB(), K = new T3.Group();
     g.bx(0, -.18, 0, 1.16, 2.4, .68, dark);
     g.box(0, 1.82, .345, 1.2, .05, .11, mint, { glow: 1.1 });
@@ -267,7 +271,11 @@ const Bank = (() => {
     g.box(0, .65, .365, .63, .1, .07, '#071b26');
     g.box(0, .73, .4, .6, .025, .04, mint, { glow: 1 });
     neon(K, 'ATM', 0, 2.035, .353, 1.05, .32, mint, { bg: dark, ink: mint, glow: 1 });
-    K.add(g.mesh()); K.position.set(x, 0, z); Gfx.adopt(K); P.G.add(K);
+    K.add(g.mesh()); return K;
+  }
+  function addATM(P, x, z, area) {
+    const K = kiosk();
+    K.position.set(x, 0, z); Gfx.adopt(K); P.G.add(K);
     const center = L2W(P, x, z + .09), p = L2W(P, x, z + 1.65);
     addCol(center.x, center.z, .58, .47, P.ry, 'place');
     sites.push({ k: 'atm', name: 'ATM · ' + area, x: p.x, y: P.y, z: p.z, ry: P.ry,
@@ -344,5 +352,17 @@ const Bank = (() => {
       list.push({ c: 'Banking', n: q.name, s: q.d, x: q.x, z: q.z, a: q.ry, f: (q.name + ' ' + q.d).toLowerCase() });
     return list;
   };
-  return { open, debit, available, paymentLabel, pay, transfer, trade, price, redeem, sites };
+  /* For the 1:1 map (bank-city.js): the play clock, the ticker and a saved account that may be damaged. */
+  function tick(dt) { state().elapsed += dt; if (board) drawBoard(); }
+  const ticker = () => { board ||= canvasTex(1024, 256, () => {}); lastQuote = -1; drawBoard(); return board; };
+  function check(v) {
+    const b = fresh(), n = (x, m = 1e9) => Number.isFinite(x) ? Math.round(clamp(x, 0, m)) : 0; if (!v || typeof v !== 'object') return b;
+    for (const k of ['balance', 'contributions', 'match', 'growth', 'checks']) b[k] = n(v[k]);
+    b.elapsed = Number.isFinite(v.elapsed) ? Math.max(0, v.elapsed) : 0; b.debit = !!v.debit; b.rate = rates.includes(v.rate) ? v.rate : 0;
+    b.shares = stocks.map((_, i) => n(v.shares?.[i], 99));
+    b.log = (Array.isArray(v.log) ? v.log : []).filter(e => e && typeof e.label === 'string' && Number.isFinite(e.amount) && Number.isFinite(e.balance)).slice(0, 40)
+      .map(e => ({ label: e.label.slice(0, 80), amount: e.amount, retirement: !!e.retirement, balance: e.balance, minute: n(e.minute) }));
+    return b;
+  }
+  return { open, debit, available, paymentLabel, pay, transfer, trade, price, redeem, sites, payroll, tick, ticker, kiosk, check };
 })();

@@ -166,8 +166,8 @@ const Driver=(()=>{
   if(best)return best;const c=typeof Traffic!=='undefined'&&Traffic.nearest(P.x,P.y,P.z,1.8);if(c)return {t:c};const q=CarModels.nearest(P.x,P.y,P.z,REACH);return q&&idOf(q.o.k)?q:null
  }
  function board(q){
-  if(q.v)return enter(q.v);if(q.t)return enter(Traffic.take(q.t));
-  const {o}=q;CarModels.take(q);return enter(spawn(o.k,{x:o.x,z:o.z,y:o.y,yaw:o.a,col:o.c,level:Rebuild.level}))
+  if(q.v)return enter(q.v);if(q.t){const v=enter(Traffic.take(q.t));if(v)v.hot=1;return v}
+  const {o}=q;CarModels.take(q);const v=enter(spawn(o.k,{x:o.x,z:o.z,y:o.y,yaw:o.a,col:o.c,level:Rebuild.level}));if(v)v.hot=1;return v
  }
  /* Room for this kind of car here, nose along h, on ground that is nearly level? Its height, or null. */
  function fits(id,x,z,h,y){
@@ -181,7 +181,7 @@ const Driver=(()=>{
   const [name,x,z,yaw=0]=at,id=idOf(kind);
   for(const along of [0,7,-7,14,-14,22,-22,32,-32,45,-45])for(const flip of [0,Math.PI])for(const side of [1.9,0]){
    const h=yaw+flip,c=Math.cos(h),n=Math.sin(h),X=x+c*side-n*along,Z=z-n*side-c*along,g=fits(id,X,Z,h);if(!g)continue;
-   const old=cars.find(v=>v.id===id&&v!==on);if(old&&kind===last)remove(old);
+   const old=cars.find(v=>v.id===id&&v!==on&&!v.gid);if(old&&kind===last)remove(old);
    const v=spawn(id,{x:X,z:Z,yaw:h,y:g.h,level:g.level,col:col||old?.col0});if(v)say(v.name+' is waiting on '+title(name));return v
   }
   say('No room for a car on '+title(name));return null
@@ -207,7 +207,7 @@ const Driver=(()=>{
   if(code==='KeyE'){
    if(on){if(Math.abs(on.v)>4)say('Slow down before you get out');else if(!leave())say('No room to get out here')}
    else{const q=closest();if(q)board(q)}
-  }else if(code==='KeyC'&&!on)call();
+  }else if(code==='KeyC'&&!on)(Driver.summon||call)();
   else if(code==='KeyV'&&on)Hero.view()
  }
  /* ---------- on screen ---------- */

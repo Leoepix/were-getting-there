@@ -143,7 +143,7 @@ const PhoneCity=(()=>{
   if((wait-=dt)>0)return;wait=.4;people();boxes();
   const w=S().wp;if(w&&!w.key&&dist(w)<9)unpin()
  }
- return {init,update,open,close,after,press,card,food,hub,far,dist,guide,unpin,follow,host,leave,beside,free,fits,SIGHT,get on(){return showing}}
+ return {init,update,open,close,after,press,card,hold,food,hub,far,dist,guide,unpin,follow,host,leave,beside,free,fits,SIGHT,get on(){return showing}}
 })();
 
 /* ==== the tip line: pictures first, money when you send them ==== */

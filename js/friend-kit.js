@@ -14,7 +14,7 @@
 const FriendKit=(()=>{
  const P=Game.P,S=()=>Game.save,dist=(x,z)=>Math.hypot(x-P.x,z-P.z),floor=()=>Hero.floor;
  const loaded=(x,z)=>Rebuild.tiles.has(tkey(Math.floor(x/128),Math.floor(z/128)));
- const onStreet=()=>/^(on foot|driving)$/.test(Rebuild.mode())&&!Hero.inside()&&!Hero.down&&!Rebuild.loading&&!Depths.on;
+ const onStreet=()=>/^(on foot|driving)$/.test(Rebuild.mode())&&!Hero.inside()&&!Hero.down&&!Rebuild.loading&&!Depths.on&&!Home.in;
  const open=()=>!!document.querySelector('dialog[open],#wheel')||UI.fading;
  /* The floor near a height, or the plain ground. Null while the land is loading. */
  function ground(x,z,y){
@@ -142,6 +142,7 @@ const FriendKit=(()=>{
  function look(){
   near=null;let l=1e9;if(open()||Hero.down||Rebuild.flight||Operator.on||Driver.on)return;
   const add=(x,y,z,r,label,fn)=>{const d=dist(x,z);if(d<r&&Math.abs(y-floor())<2.2&&d<l){l=d;near={label,fn}}};
+  if(Home.in)return HomeCity.uses(add);
   if(onStreet())for(const A of Cast.a)if(A.m&&A.talk)add(A.x,A.gy,A.z,3,'Talk to '+(CAST[A.id]?.name||A.id),A.talk);for(const f of uses)f(add)
  }
  /* ---- goons ---- */

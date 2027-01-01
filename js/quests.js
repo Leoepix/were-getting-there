@@ -48,6 +48,8 @@ const Quests=(()=>{
  function wear(){for(const k in WEAR)WEAR[k]()}
  /* ---- where exactly: the free sidewalk nearest to the real address ---- */
  function settle(q){
+  // A place that knows its own spot (motor-city.js, home-city.js).
+  if(q.find){const s=q.find(q);if(!s)return false;q.spot=s;return true}
   // Somewhere in the woods, not on the nearest sidewalk.
   if(q.wild){const y=Rebuild.tiles.has(tkey(Math.floor(q.x/128),Math.floor(q.z/128)))?Rebuild.surface(q.x,q.z):NaN,o=Number.isFinite(y)&&Rebuild.land(q.x,y+1,q.z);if(!o){q.late=(q.late||0)+1;return false}q.spot={x:o.x,y:o.y,z:o.z,a:q.wild===1?0:q.wild};return true}
   if(!Rebuild.tiles.has(tkey(Math.floor(q.x/128),Math.floor(q.z/128))))return false;
@@ -145,7 +147,7 @@ const Quests=(()=>{
   }
   if(todo&&settle(todo)){show(todo);todo=null}
   for(const q of list)if(q.g){
-   const d=dist(q.spot);q.bob.visible=!done(q)&&(q.over?true:q.hint?!S().q[q.id]:!S().met[q.id]);q.bob.position.y=(q.kind==='friend'?2.15:2.45)+Math.sin(t*3)*.08;q.bob.rotation.y=t*2;
+   const d=dist(q.spot);q.bob.visible=!done(q)&&!q.plain&&(q.over?true:q.hint?!S().q[q.id]:!S().met[q.id]);q.bob.position.y=(q.kind==='friend'?2.15:2.45)+Math.sin(t*3)*.08;q.bob.rotation.y=t*2;
    if(q.m)q.g.rotation.y+=angDiff(q.g.rotation.y,d<7?Math.atan2(P.x-q.spot.x,P.z-q.spot.z):q.spot.a)*Math.min(1,dt*4)
   }
   guide(errand||by[S().track]||null)

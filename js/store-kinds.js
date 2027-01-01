@@ -221,16 +221,16 @@ const StoreKinds=(()=>{
  }
  const U_t=()=>U.time.value;
  /* ---------- buying ---------- */
- const word=U=>{const K=kind(U.k);return K.menu?/[xrbcyi]/.test(U.k)?'Order at the counter':'Buy something':K.deals?'Get in the chair':K.guns&&U.guns.length&&U.k!=='h'?'Look at the guns':K.wear||K.looks?'See what they have':'Talk to the clerk'};
+ const word=U=>{const K=kind(U.k);return U.k==='k'?'Bank at the counter':K.menu?/[xrbcyi]/.test(U.k)?'Order at the counter':'Buy something':K.deals?'Get in the chair':K.guns&&U.guns.length&&U.k!=='h'?'Look at the guns':K.wear||K.looks?'See what they have':'Talk to the clerk'};
  function owned(w){return !!Game.save.items[w]}
  function buyGun(U,w){
   if(U.fear>0)return UI.toast('The clerk is hiding','Give it a moment.',2);
   if(owned(w)){Guns.equip(w);return}
-  if(!Ride.pay(price(w)))return;Guns.give(w);Guns.equip(w);UI.toast(GUN[w].n,'Yours. Q opens the weapon wheel.',3);Ride.store()
+  if(!Ride.pay(price(w),GUN[w].n))return;Guns.give(w);Guns.equip(w);UI.toast(GUN[w].n,'Yours. Q opens the weapon wheel.',3);Ride.store()
  }
  function counter(U){
   if(U.fear>0){Snd.play('bad');return UI.toast('The clerk is hiding','No one buys anything from somebody shooting.',2.4)}
-  const K=kind(U.k),line=K.say[Math.floor(Math.random()*K.say.length)];
+  const K=kind(U.k),line=K.say[Math.floor(Math.random()*K.say.length)];if(U.k==='k')return BankCity.teller(U);
   if(K.menu)for(const [n,p,h,f,m] of K.menu)Bag.FOOD[n]??={n,price:p,heal:h,fast:f==='speed',med:m};
   const at={id:'store',kind:'store',n:U.name,say:line};
   if(K.menu)at.food=K.menu.map(m=>[m[0]]);

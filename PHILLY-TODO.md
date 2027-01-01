@@ -40,7 +40,7 @@ Check here before starting something, so nothing is built twice.
 
 A suggestion, not the owner's decision. Nobody is known to have started these.
 
-1. Things to spend money on: homes, car dealers, body shops, the bank, then weapon attachments.
+1. Things to spend money on: weapon attachments. Homes, car dealers, body shops and the bank are in.
 2. Heists, Tow Crew lots, traffic jams and the rest of crime and street work.
 3. Musician missions and side stories.
 4. The 200 city challenges and the arcade. The 13 neighborhood minigames are in ([hood-games.md](docs/hood-games.md)). `Mini.run` already works here ([minigames.md](docs/minigames.md)).
@@ -97,7 +97,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - [x] Traffic in New Jersey, the Main Line and the suburbs, with signals where the records put them
 - [ ] Traffic leftovers: cars brush in busy crossings, some turns cut a curb
 - [ ] Parked cars on streets and in open lots (was on hold)
-- [ ] Car repairs
+- [x] Car repairs: body shops fix and respray ([bank-homes-cars.md](docs/bank-homes-cars.md))
 - [ ] Trains hitting cars
 - [ ] Dents, and poles and signs that break
 - [ ] Riders thrown off motorcycles in a crash
@@ -129,7 +129,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | Jobs, shifts, courier runs and races | 21 | 21 |
 | Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 0 |
 | Random events | 34 | 34 |
-| Places to go inside | 25, plus 19 homes | 0 |
+| Places to go inside | 25, plus 19 homes | 19 homes |
 
 ### Main story and bosses
 
@@ -269,7 +269,7 @@ These are fictional cameos, and the game says so on screen.
 
 #### Neighborhood minigames
 
-Stars add up to six prizes, ending with a solid gold sports car at 36. All in ([hood-games.md](docs/hood-games.md)), checked by script only. The trophy waits for homes.
+Stars add up to six prizes, ending with a solid gold sports car at 36. All in ([hood-games.md](docs/hood-games.md)), checked by script only.
 
 - [x] Cut the Grass: Mrs. Delvecchio's lawn, Havertown
 - [x] Leaf Wars: the Hendersons' yard, Media
@@ -466,10 +466,10 @@ The interiors need a rebuild; the tasks are what to keep.
 
 #### Homes
 
-- [ ] 18 homes to buy: Kensington, Frankford, West Philly, South Philly, Fishtown, Manayunk, Rittenhouse, Gladwyne, Queen Village, Drexel Hill, Cherry Hill, Havertown, Collingswood, Conshohocken, Mount Airy, Media, Haddonfield, Chestnut Hill
-- [ ] Charlie's guest wing, free after his quest
-- [ ] Decorating: 21 things to buy, paint and floors, with usable items such as a pool table, jukebox, piano, drums and telescope
-- [ ] Sleeping, cooking and having people over
+- [x] 18 homes to buy: Kensington, Frankford, West Philly, South Philly, Fishtown, Manayunk, Rittenhouse, Gladwyne, Queen Village, Drexel Hill, Cherry Hill, Havertown, Collingswood, Conshohocken, Mount Airy, Media, Haddonfield, Chestnut Hill ([bank-homes-cars.md](docs/bank-homes-cars.md))
+- [x] Charlie's guest wing, free after his quest
+- [x] Decorating: 21 things to buy, paint and floors, with usable items such as a pool table, jukebox, piano, drums and telescope
+- [x] Sleeping, cooking and having people over
 
 #### Collectibles
 
@@ -492,8 +492,8 @@ The interiors need a rebuild; the tasks are what to keep.
 - [ ] Dismemberment and ragdolls, scorched wreckage, and a switch to turn gore off (guns already leave blood)
 - [ ] Map filters, and question marks that get their name when you visit
 - [ ] Phone version with touch controls
-- [ ] Dealers, body shops, garage and car boosts: seven dealers and three body shops
-- [ ] Bank account, seven ATMs, debit, three made-up stocks and a 401(k) with a job match
+- [x] Dealers, body shops, garage: seven dealers and three body shops ([bank-homes-cars.md](docs/bank-homes-cars.md)). Boosts came with driving
+- [x] Bank account, seven ATMs, debit, three made-up stocks and a 401(k) with a job match ([bank-homes-cars.md](docs/bank-homes-cars.md))
 - [x] In-game phone (Y) with apps: jobs, leads, tip line, social feed, music and rider IDs
 - [ ] Sandbox: ramps, trampolines, crates, barrels, walls, cones and city repair
 - [ ] Breaking the city: rockets and explosions that take down buildings

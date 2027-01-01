@@ -40,7 +40,7 @@ const Bag=(()=>{
  const block=(t,rows,none)=>`<section><h3>${t}</h3>${rows.length?`<ul>${rows.join('')}</ul>`:`<p class="none">${none}</p>`}</section>`;
  const good=f=>[f.heal&&'+'+f.heal+' health',f.fast&&'faster feet for '+BUFF+' seconds'].filter(Boolean).join(', ');
  function draw(){
-  dialog.querySelector('h2').textContent=at?at.n:'';dialog.classList.toggle('stand',!!at);dialog.querySelector('.money').textContent=$n(Ride.cash);
+  dialog.querySelector('h2').textContent=at?at.n:'';dialog.classList.toggle('stand',!!at);dialog.querySelector('.money').textContent=at&&Bank.debit()?Bank.paymentLabel():$n(Ride.cash);
   dialog.querySelector('nav').innerHTML=at?'':TABS.map(([k,n])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${k===tab}">${n}</button>`).join('');
   // The button that was pressed is drawn again: keep the keyboard on it.
   const f=main.contains(document.activeElement)?{...document.activeElement.dataset}:null;
@@ -68,7 +68,7 @@ const Bag=(()=>{
    +`<div class="pick">${button('Save now','store','',Dev.on)}${button(sure?'Yes, erase it all':'Start over','fresh')}${sure?button('Keep my game','keep'):''}</div>${sure?'<p class="warn">This erases your cash, bag, stamps, skills and levels. It can’t be undone.</p>':''}`
  }
  function stand_(){
-  const s=S(),c=Ride.cash,note=`<p class="status">${esc(at.say||'')}</p>`;
+  const s=S(),c=Math.floor(Bank.available()),note=`<p class="status">${esc(at.say||'')}</p>`;
   return note+(at.game?`<ul>${row('',MGS[at.game].title,Stamps.stars(at.id)+(at.kind==='food'?'The game here. It pays, and three stars fill the stamp':'The game here. Win it for the stamp'),button('Play','play',at.id))}</ul>`:'')+(at.food?`<ul>${at.food.map(([n])=>{const f=FOOD_[n],have=s.bag[n]||0;return row('',n+(have?' ×'+have:''),good(f)+(at.kind==='food'&&n===at.sig&&!s.stamps[at.id]?'. Eat this one here for the stamp':''),
     button((f.med?'Use · ':'Eat · ')+$n(f.price),'buyeat',n,c<f.price)+button('Bag it','buy',n,c<f.price||have>=FULL))}).join('')}</ul>`:'')
    +(at.food&&at.kind!=='store'?`<h3>Deliveries</h3><ul>${CityJobs.board().map(o=>row('',o.n,o.d,button(o.b,'deliver',o.k,o.off))).join('')}</ul>`:'')
@@ -79,11 +79,11 @@ const Bag=(()=>{
  function eat(f){Hero.heal(Math.min(hp(),S().hp+f.heal));if(f.fast)Game.buff.speed=BUFF;Snd.play('eat');Quests.wear()}
  const DO={
   eat(k){const b=S().bag;if(!b[k])return;if(!--b[k])delete b[k];eat(FOOD_[k]);Cornhub.ate(k);Ride.store()},
-  buyeat(k){if(!Ride.pay(FOOD_[k].price))return;const q=at;eat(FOOD_[k]);Cornhub.ate(k);if(q.kind==='food'&&k===q.sig&&!S().stamps[q.id])dialog.close();Quests.ate(q,k);Ride.store()},
-  buy(k){const b=S().bag;if((b[k]||0)>=FULL||!Ride.pay(FOOD_[k].price))return;b[k]=(b[k]||0)+1;Ride.store()},
-  wear(k){if(S().items[k]||!Ride.pay(ITEMS[k][1]))return;S().items[k]=1;Quests.wear();UI.toast(ITEMS[k][0],ITEMS[k][2],3);Ride.store()},
-  deal(k){const d=at.deals[k];if(!d||!Ride.pay(d.p))return;d.f();Snd.play('win');Ride.store()},
-  gun(k){if(S().items[k]||!Ride.pay(StoreKinds.price(k)))return;Guns.give(k);UI.toast(Loadout.name(k),'Yours. It’s in the bag and on the weapon wheel.',3);Ride.store()},
+  buyeat(k){if(!Ride.pay(FOOD_[k].price,k))return;const q=at;eat(FOOD_[k]);Cornhub.ate(k);if(q.kind==='food'&&k===q.sig&&!S().stamps[q.id])dialog.close();Quests.ate(q,k);Ride.store()},
+  buy(k){const b=S().bag;if((b[k]||0)>=FULL||!Ride.pay(FOOD_[k].price,k))return;b[k]=(b[k]||0)+1;Ride.store()},
+  wear(k){if(S().items[k]||!Ride.pay(ITEMS[k][1],ITEMS[k][0]))return;S().items[k]=1;Quests.wear();UI.toast(ITEMS[k][0],ITEMS[k][2],3);Ride.store()},
+  deal(k){const d=at.deals[k];if(!d||!Ride.pay(d.p,d.n))return;d.f();Snd.play('win');Ride.store()},
+  gun(k){if(S().items[k]||!Ride.pay(StoreKinds.price(k),Loadout.name(k)))return;Guns.give(k);UI.toast(Loadout.name(k),'Yours. It’s in the bag and on the weapon wheel.',3);Ride.store()},
   play(k){const q=Quests.by[k];dialog.close();Stamps.play(q)},
   deliver(k){const q=at;dialog.close();CityJobs.deliver(q,k)},
   arm(k){Guns.equip(k)},
