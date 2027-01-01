@@ -17,7 +17,7 @@ const GunPerks=(()=>{
   const fan=has('hg',2,3);GUN.revolver.auto=fan?1:0;b('rate',fan?.15/Guns.BASE.revolver.rate:1,['revolver']);
   // Slugs: one bullet with most of the shell's weight.
   const slug=has('sh',2,3)&&Skills.slug,G=GUN.shotgun;G.d=slug?74:PUMP.d;G.n2=slug?undefined:PUMP.n2;if(slug){G.sp=.007;G.r=70}
-  Hero.bonus.health=1+(Skills.picked('health')*5+(Game.save.items.calm?25:0)+(s8().lt.includes('rush')?40:0)+(Game.save.nightRewards?.laundry?20:0))/Hero.BASE.health;
+  Hero.bonus.health=1+(Skills.picked('health')*5+(Game.save.items.calm?25:0)+(s8().lt.includes('rush')?40:0)+Object.keys(s8().banks||{}).length*6+(Game.save.nightRewards?.laundry?20:0))/Hero.BASE.health;
   if(Game.save.hp>Hero.stat('health'))Game.save.hp=Hero.stat('health');
   if(document.querySelector('#hero-health'))UI.health(Game.save.hp,Hero.stat('health'));
   if(!has('sm',3))rush=false;if(!has('hg',3)&&double==='hg')double=null;if(!has('ri',3)&&double==='ri')double=null;
@@ -60,7 +60,7 @@ const GunPerks=(()=>{
  H.silent=w=>double==='ri'&&skill(w)==='ri';
  /* ---- what a hit does ---- */
  H.damage=e=>{
-  const {q,gun:w,part,distance:d}=e,k=SKILL[e.kind];if(!k)return;let m=Skills.power(k);
+  const {q,gun:w,part,distance:d}=e,k=SKILL[e.kind];if(!k)return;let m=Skills.power(k)*(Game.save.items.busted?1.25:1); // what beating Rita brings (street-work.js)
   if(!e.burn){
    if(k==='hg'){
     if(part==='head'&&has('hg',1,1))m*=1.25;

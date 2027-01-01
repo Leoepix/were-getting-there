@@ -3,11 +3,11 @@
    Each floor is a grid of cells: 0 rock, 1 floor, 2 the shaft, 3 the ramp down, 4 the ramp coming in from above. */
 'use strict';
 const DN = 28, DC = 4, DX = 0, DZ = 0, DY = -40, DH = 14, RJ0 = 8, RJ1 = 17;
-// The dungeon is under the origin, the other three scenes are outside the map. Presence
+// The dungeon and the bank hall are under the origin (only one is ever on), the other two scenes are outside the map. Presence
 // in a reserved cell alone never activates indoor physics. Other queries (e.g.
 // the street exit while saving, or City Hall's roof) still sample the city.
 const SceneSpace = Object.freeze({
-  dungeon: DX, vault: 62000, inn: 65000, guest: 67000,
+  dungeon: DX, vault: 0, inn: 65000, guest: 67000,
   reserved(x,z) {
     return Math.abs(z) <= 512 && (Math.abs(x-this.dungeon)<=512 || Math.abs(x-this.vault)<=512 ||
       Math.abs(x-this.inn)<=512 || Math.abs(x-this.guest)<=512);

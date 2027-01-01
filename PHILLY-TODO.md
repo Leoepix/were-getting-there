@@ -41,7 +41,7 @@ Check here before starting something, so nothing is built twice.
 A suggestion, not the owner's decision. Nobody is known to have started these.
 
 1. Things to spend money on: weapon attachments. Homes, car dealers, body shops and the bank are in.
-2. Heists, Tow Crew lots, traffic jams and the rest of crime and street work.
+2. The rest of crime and street work: tire runs and clinic escorts. Heists, Tow Crew lots and traffic jams are in ([heists.md](docs/heists.md)).
 3. Musician missions and side stories.
 4. The 200 city challenges and the arcade. The 13 neighborhood minigames are in ([hood-games.md](docs/hood-games.md)). `Mini.run` already works here ([minigames.md](docs/minigames.md)).
 5. Places to go inside, and collectibles.
@@ -127,7 +127,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | City challenges | 200 (10 games, 20 levels each) | 0 |
 | Other minigames | 5 | 0 |
 | Jobs, shifts, courier runs and races | 21 | 21 |
-| Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 0 |
+| Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 28 |
 | Random events | 34 | 34 |
 | Places to go inside | 25, plus 19 homes | 19 homes |
 
@@ -178,7 +178,7 @@ Needs all 11 boss keys and all 12 friend quests.
 
 #### Story extras
 
-- [x] Dot's and Gridlock's radio calls: 12 story beats, plus Gridlock's taunts now and then. The call about his five banks waits for the heists
+- [x] Dot's and Gridlock's radio calls: 12 story beats, plus Gridlock's taunts now and then. The call about his five banks comes at level 7
 - [x] Seven tapes found in the dungeon
 - [ ] The corkboard at home that fills with what you know
 
@@ -345,10 +345,10 @@ Jobs, shifts, deliveries and races are in ([jobs.md](docs/jobs.md)), checked by 
 
 #### Crime and street work
 
-- [ ] Bank heists, loud by day or quiet at night, where the money is yours only once nobody is chasing you: Gridley Savings Fund (Center City), Standstill Savings (East Passyunk), Third Federal Wait and Loan (Kensington), Delay and Trust (Chestnut Hill), Bank of the Middle Lane (Mayfair)
-- [ ] 12 Tow Crew lots to shut down: 69th Street, Kensington & Allegheny, Hunting Park, Grays Ferry, Port Richmond, Woodland Avenue, Strawberry Mansion, Washington Avenue, Frankford, 52nd Street, South Camden, Norristown
-- [ ] Rita's Impound, off Roosevelt Boulevard: the Tow Crew's boss fight
-- [ ] 10 traffic jams to bust: Broad & the Boulevard, City Ave & Monument, Washington & Columbus, Front & Girard, 63rd & Market, 22nd & the Parkway, Broad & Oregon, Main & Ridge, Torresdale & Kensington, 40th & Walnut
+- [x] Bank heists, loud by day or quiet at night, where the money is yours only once nobody is chasing you: Gridley Savings Fund (Center City), Standstill Savings (East Passyunk), Third Federal Wait and Loan (Kensington), Delay and Trust (Chestnut Hill), Bank of the Middle Lane (Mayfair)
+- [x] 12 Tow Crew lots to shut down: 69th Street, Kensington & Allegheny, Hunting Park, Grays Ferry, Port Richmond, Woodland Avenue, Strawberry Mansion, Washington Avenue, Frankford, 52nd Street, South Camden, Norristown
+- [x] Rita's Impound, off Roosevelt Boulevard: the Tow Crew's boss fight
+- [x] 10 traffic jams to bust: Broad & the Boulevard, City Ave & Monument, Washington & Columbus, Front & Girard, 63rd & Market, 22nd & the Parkway, Broad & Oregon, Main & Ridge, Torresdale & Kensington, 40th & Walnut
 - [ ] Nunzio's tire runs, four night dumps you can also clean up: Penrose Ferry Road, Milnor Street, the end of Allegheny Avenue, Hog Island Road
 - [ ] Clinic escorts: walk patients past protesters at Callowhill Women's Health and Spruce Hill Family Clinic
 - [ ] Car theft: timing games for lock, wires and starter, where noise brings police. Pulling out a driver at a stop already works

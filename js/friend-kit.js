@@ -208,7 +208,7 @@ const FriendKit=(()=>{
   Hero.on('dash',()=>dashed=U.time.value);Hero.on('hurt',()=>Q_.hits=(Q_.hits||0)+1);Hero.on('ko',()=>{lose();if(Miss.on)Miss.fail('You ran out of Health.')});
   Guns.people.push(goons);
   const ex=Crowd.excuse;Crowd.excuse=(k,...v)=>!!fight&&(k==='shot'||v[0]&&Math.hypot(v[0].x-fight.cx,v[0].z-fight.cz)<fight.R+20&&k==='hurt')||ex?.(k,...v);
-  const dmg=Guns.hook.damage;Guns.hook.damage=e=>{dmg?.(e);if(Game.buff.power>0)e.dmg*=2}
+  const dmg=Guns.hook.damage;Guns.hook.damage=e=>{dmg?.(e);if(Game.buff.power>0)e.dmg*=2;if(S().items.buster)e.dmg*=1.15}
  }
  /* ---- the job at hand ---- */
  Miss.el=()=>{let e=$('mis');if(!e){e=document.createElement('div');e.id='mis';e.innerHTML='<b></b><span></span><em></em><div><i></i></div>';document.body.append(e)}return e};
