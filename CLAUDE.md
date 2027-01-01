@@ -75,6 +75,7 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - phone-city.js (1:1 map, last of the phone scripts): `PhoneCity`, what connects main's phone (handset.js, portable.js, streetapps.js, cornhub.js, jawnsnapper.js, bjl.js) to this map, with `Snapshot` (camera) and `Tips`. See docs/phone.md, test raw/rig/phone.cjs.
 - depths.js and story-film.js (1:1 map, after bosses.js): the end of the main story, the opening film and the first lesson. See docs/main-story.md, test raw/rig/main-story.cjs.
 - bank-city.js, motor-city.js and home-city.js (1:1 map, after phone-city.js): ATMs, car dealers, body shops, the garage and homes to buy, inside real buildings. See docs/bank-homes-cars.md, test raw/rig/money.cjs.
+- heist-city.js and street-work.js (1:1 map, after home-city.js): the five bank heists, the Tow Crew lots with Rita's Impound, and the traffic jams. `Depths.seal`/`Depths.guest` put the city away for any other closed room. See docs/heists.md, test raw/rig/heists.cjs.
 - operator.js (1:1 map): the driver's seat of trains and trolleys, and super speed on F. clear-way.js blows up vehicles in the way at super speed. See docs/driving-trains.md.
 - ui.js: `Inp.wants()` is the only rule for capturing the pointer. game.js, play.js, nav.js.
 

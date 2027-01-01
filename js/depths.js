@@ -15,7 +15,7 @@ const Depths=(()=>{
  // How much he can take: eyes and engine on the El, then the three fights on the last floor.
  const HP={eye:2200,core:4000,grid1:7500,grid2:8000,grid3:8500,pylon:420};
  EN.pylon.hp=HP.pylon;
- let on=false,again=false,hid=[],keep=null,was=null,cols=[],music=0,busy=false,push=null,line,said='',drawn=0,me=null,idle=null,froze=false,beat=0,quiet=0,gap=210;
+ let on=false,guest=null,ways=[],again=false,hid=[],keep=null,was=null,cols=[],music=0,busy=false,push=null,line,said='',drawn=0,me=null,idle=null,froze=false,beat=0,quiet=0,gap=210;
  const friends=()=>Object.keys(FRIENDS).filter(k=>Pals.done(k)).length,all=()=>Object.keys(FRIENDS).length;
  const ready=()=>!s8().shell&&(again||Bosses.keys()>=11&&friends()>=all());
  /* ---- the floors as something solid ---- */
@@ -42,29 +42,36 @@ const Depths=(()=>{
  };
  /* ---- in and out ---- */
  const stays=c=>c.isLight||c===W.cam||c===Me.G||c===W.spot.target||c.isPoints&&c!==W.rain||c.name==='Mate';
- function begin(k){
+ /* Put the city away. u answers for the ground meanwhile, fall() is what running out of Health does. */
+ function seal(u,fall){
   if(Driver.on)Driver.leave();Metro.reset();Stations.reset();Trains.reset();Buses.reset();Rebuild.level=0;
   Police.clear();Heavy.clear();Trouble.clear();Events.clear();Quests.update(1,false);
-  D.plan();on=D.on=true;D.state=D.fresh();
   hid=W.scene.children.filter(c=>c.visible&&!stays(c));for(const c of hid)c.visible=false;
-  keep=[...COL];COL.clear();was={rescue:Hero.rescue,god:Hero.god};for(const k in under){was[k]=Rebuild[k];Rebuild[k]=under[k]}
-  Hero.rescue=()=>was.rescue?.()||(fall(),true);
-  if(!D.sh)D.shaft();D.sh.visible=true;document.body.classList.add('depths');
+  keep=[...COL];COL.clear();was={rescue:Hero.rescue,god:Hero.god};ways=Object.keys(u);for(const k of ways){was[k]=Rebuild[k];Rebuild[k]=u[k]}
+  Hero.rescue=()=>was.rescue?.()||(fall(),true);document.body.classList.add('depths')
+ }
+ /* And back. Nobody is moved. */
+ function unseal(){
+  const late=[...COL];COL.clear();for(const [k,v] of keep)if(v.length)COL.set(k,v);for(const [k,v] of late){const a=COL.get(k);a?a.push(...v):COL.set(k,v)}keep=null;
+  for(const c of hid)c.visible=true;hid=[];for(const k of ways)Rebuild[k]=was[k];Hero.rescue=was.rescue;Hero.god=was.god;was=null;
+  W.ug=0;W.pl.forEach(l=>{l.intensity=0});Gfx.mirror=null;Game.slow=0;document.body.classList.remove('depths','bossfight');goal('')
+ }
+ function begin(k){
+  seal(under,fall);D.plan();on=D.on=true;D.state=D.fresh();
+  if(!D.sh)D.shaft();D.sh.visible=true;
   clearInterval(music);if(Snd.ctx){Snd.style='menu';Snd.combat=false;Snd.next=Snd.ctx.currentTime+.1;music=setInterval(()=>{if(!document.hidden&&!Hud.paused&&Snd.ctx)Snd.seq()},40)}
   D.go(clamp(k??s8().lv,0,6))
  }
  /* At once, without moving the player: whoever calls this puts them somewhere. */
  function drop(){
-  if(!on)return;if(Combat.on)Combat.end(true);Haz.clear();D.bossOff?.();
+  if(guest){guest.drop();return}if(!on)return;if(Combat.on)Combat.end(true);Haz.clear();D.bossOff?.();
   on=D.on=false;D.said=-1;D.fin=null;D.idle=null;busy=false;push=null;
   for(const k in D.G)disposeTree(D.G[k].G);D.G={};solids();D.box=D.box.map(()=>[]);D.th=D.th.map(()=>[]);D.sh.visible=false;
-  const late=[...COL];COL.clear();for(const [k,v] of keep)if(v.length)COL.set(k,v);for(const [k,v] of late){const a=COL.get(k);a?a.push(...v):COL.set(k,v)}keep=null;
-  for(const c of hid)c.visible=true;hid=[];for(const k in under)Rebuild[k]=was[k];Hero.rescue=was.rescue;Hero.god=was.god;was=null;
-  W.ug=0;W.pl.forEach(l=>{l.intensity=0});Gfx.mirror=null;Game.slow=0;document.body.classList.remove('depths','bossfight');
-  clearInterval(music);music=0;Snd.combat=false;goal('')
+  unseal();
+  clearInterval(music);music=0;Snd.combat=false
  }
  function enter(k){
-  if(on||busy||UI.fading)return;
+  if(on||guest||busy||UI.fading)return;
   if(Miss.busy()||K.fight||Bosses.on||Events.fight){UI.toast('Not right now','Finish what you are doing first.',2.4);return}
   busy=true;UI.fade(()=>{busy=false;begin(k)},'<small>Philadelphia City Hall</small>Going down',.9)
  }
@@ -93,6 +100,7 @@ const Depths=(()=>{
  }
  /* ---- every frame down there, in place of the city's ---- */
  function frame(dt,f,r,fast){
+  if(guest)return guest.frame(dt,f,r,fast);
   if(Game.dv){push={...Game.dv,t:Game.dash||.2};Game.dv=null;Game.dash=0}
   if(push){if((push.t-=dt)<=0)push=null;else{P.kx=push.x;P.kz=push.z}}
   Quests.wear();Hero.begin();if(!UI.fading)Hero.walk(dt,f,r,fast);Hero.end();
@@ -106,7 +114,7 @@ const Depths=(()=>{
   if(!line){line=document.createElement('div');line.id='depth-goal';document.body.append(line)}
   if(t===said)return;said=t;const m=/^<b>(.*?)<\/b>:? ?(.*)$/.exec(t);line.innerHTML=m&&m[2]?`<b>${m[1]}</b><span>${m[2]}</span>`:t?`<span>${t}</span>`:''
  }
- const words=UI.goal;UI.goal=function(t){on?goal(t):words.call(this,t)};
+ const words=UI.goal;UI.goal=function(t){on||guest?goal(t):words.call(this,t)};
  /* The round map becomes the floor's plan, north up like the map of the city. */
  function plan(){
   const c=$('mini-city');if(!c)return;const g=c.getContext('2d'),R=180,z=3.4,m=D.L[D.k];g.save();g.fillStyle='#0d0b12';g.fillRect(0,0,360,360);g.translate(R,R);g.scale(z,z);g.translate(-P.x,-P.z);
@@ -174,8 +182,6 @@ const Depths=(()=>{
   Object.defineProperties(k,{n:{get:()=>s8().shell?'Gridlock':'Something riding alongside the El'},x:{get:()=>stop().x},z:{get:()=>stop().z}})
  }
  /* ---- the story's own calls on the radio ---- */
- // The five banks are not in this version of the city yet, so nobody mentions them.
- const SKIP=new Set(typeof BANKS_HERE==='undefined'?['money']:[]);
  function story(dt){
   const q=s8(),still=Story.frozen();
   if(still&&!froze){Police.clear();Heavy.clear();Trouble.clear();Events.clear()}froze=still;
@@ -183,7 +189,7 @@ const Depths=(()=>{
   if((beat-=dt)>0)return;light();beat=1.2;
   if(UI.fading||K.open()||Combat.on||Final.on||Bosses.on||K.fight||Miss.on||Radio.busy()||Rebuild.loading||Rebuild.flight||Film.on||Hero.down||Learn9.on)return;
   // Dot is gone from her desk between the standstill and the end.
-  for(const b of Story.BEATS)if((!still||b.id==='under')&&!SKIP.has(b.id)&&!q.heard.includes(b.id)&&b.when(S())){q.heard.push(b.id);b.run();Ride.store();beat=14;return}
+  for(const b of Story.BEATS)if((!still||b.id==='under')&&!q.heard.includes(b.id)&&b.when(S())){q.heard.push(b.id);b.run();Ride.store();beat=14;return}
   // Now and then he has something to say.
   if(q.act>=2&&!q.end&&(quiet+=1.2)>gap){quiet=0;const T=Story.threat();gap=rnd(260,420)-T*110;Radio.play([['grid',pick(T<.4?GSAY[0]:T<.75?GSAY[1]:GSAY[2])]])}
  }
@@ -195,9 +201,9 @@ const Depths=(()=>{
  }
  function init(){
   places();K.uses.push(prompts);Guns.people.push(marks);
-  const hurt=Game.hurt;Game.hurt=function(d,env){if(on){if(Game.inv>0||busy)return;Game.inv=.55;Game.shake(.25)}hurt.call(this,d,env)};
-  Hero.on('dash',()=>{if(on)Game.inv=Math.max(Game.inv||0,.36)});
-  const ex=Crowd.excuse;Crowd.excuse=(...a)=>on||ex?.(...a);
+  const hurt=Game.hurt;Game.hurt=function(d,env){if(on||guest){if(Game.inv>0||busy)return;Game.inv=.55;Game.shake(.25)}hurt.call(this,d,env)};
+  Hero.on('dash',()=>{if(on||guest)Game.inv=Math.max(Game.inv||0,.36)});
+  const ex=Crowd.excuse;Crowd.excuse=(...a)=>on||!!guest||ex?.(...a);
   DevUI.add('you',function(){
    const go=f=>()=>{this.close();f()};
    return this.h('Main story',s8().end?'finished':s8().shell?'the door is open':'before Gridlock')
@@ -214,5 +220,7 @@ const Depths=(()=>{
   if(!p){UI.toast('No train out there now','Try again in a moment.',2);return}if(Driver.on)Driver.leave();
   return Rebuild.aboard(p,()=>Metro.aboard(p.k))
  }
- return {HP,XP,init,update,frame,enter,leave,drop,begin,king,gone,ready,ride,friends,get on(){return on},set again(v){again=v}}
+ return {HP,XP,init,update,frame,enter,leave,drop,begin,king,gone,ready,ride,friends,seal,unseal,get on(){return on||!!guest},
+  /* Another place sealed off from the city that wants the same seat (heist-city.js): {frame, drop}. */
+  set guest(v){guest=v},get guest(){return guest},set again(v){again=v}}
 })();

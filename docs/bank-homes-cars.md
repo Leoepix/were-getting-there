@@ -40,4 +40,4 @@ Saved in `homes`, `six`, `hday`, `rentD`, `garage`, `mycar`, `scrapT` and `bank`
 
 `node raw/rig/money.cjs PORT bank,cars,homes,walk [PICTURE FOLDER]`, headless Chromium, 2027-01-01: every ATM opens; all ten lots stand where they should; buying, test drive, repair, respray, papers and selling; all 19 homes entered, every E in them reachable on foot, and left again; the building whole again afterwards. Not checked: Safari, touch, sound, a real graphics card, how it feels to play.
 
-Not here yet: bank heists, and saving while inside a home puts you at its door.
+Saving while inside a home puts you at its door. The five banks you can rob are in [heists.md](heists.md).

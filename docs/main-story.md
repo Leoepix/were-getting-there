@@ -31,7 +31,7 @@ Ported from the first game: Gridlock on the El, the night everything stops, seve
 
 ## Not here yet
 
-SEPTA+, the corkboard at home (waits for homes), the call about the five banks (waits for the heists), the "Gridlock's grip" meter.
+SEPTA+, the corkboard at home (waits for homes), the "Gridlock's grip" meter.
 
 ## Trying it
 

@@ -27,7 +27,8 @@ const Bosses=(()=>{
  const whole=(v,a,b,d)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
  Ride.FIELDS.bosses=v=>some(v,Object.keys(LINES));
  Ride.FIELDS.s8=v=>({...JSON.parse(JSON.stringify(SAVE0_EXTRA.s8)),lt:some(v?.lt,Object.keys(LTS)),met:some(v?.met,Object.keys(LEVEL)),
-  act:whole(v?.act,1,4,1),heard:some(v?.heard,Story.BEATS.map(b=>b.id)),shell:v?.shell?1:0,lv:whole(v?.lv,0,6,0),top:whole(v?.top,0,6,0),tapes:some(v?.tapes,[0,1,2,3,4,5,6]),freed:v?.freed?1:0,end:whole(v?.end,0,2,0)});
+  act:whole(v?.act,1,4,1),heard:some(v?.heard,Story.BEATS.map(b=>b.id)),shell:v?.shell?1:0,lv:whole(v?.lv,0,6,0),top:whole(v?.top,0,6,0),tapes:some(v?.tapes,[0,1,2,3,4,5,6]),freed:v?.freed?1:0,end:whole(v?.end,0,2,0),
+  ...HeistCity.check(v)});
  /* ---- both kinds of fight ---- */
  function tune(v){
   clearInterval(music);music=0;if(!Snd.ctx)return;if(!v){Snd.combat=false;return}
