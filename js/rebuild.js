@@ -468,6 +468,7 @@ const Rebuild=(()=>{
  const again=()=>{requestAnimationFrame(t=>frame(GunPerks.clock(t)))};
  function frame(now){
   if(MiniHost.frame()){last=now;return again()}
+  if(MainMenu.on){last=now;MainMenu.frame(now);return again()}
   if(Hud.paused){last=now;renderFrame();return again()}
   const real=clamp((now-last)/1000,0,.05),rate=Dev.on?Dev.rate:1,dt=real*rate;last=now;
   const on=k=>Number(keys.has(k)),f=on('KeyW')-on('KeyS'),r=on('KeyD')-on('KeyA');
@@ -527,7 +528,7 @@ const Rebuild=(()=>{
   }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
   Hud.load(.62,'Building streets');W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Guns.init();Skills.init();if(typeof Riders!=='undefined')Riders.init();await Hero.init();Ride.init();
+  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=Sky.DAY;await Guns.init();Skills.init();if(typeof Riders!=='undefined')Riders.init();await Hero.init();Ride.init();
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();if(typeof Parks!=='undefined')await Parks.load();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
   panel.innerHTML='<section></section><div></div>';
@@ -538,7 +539,7 @@ const Rebuild=(()=>{
   runButton=document.createElement('button');runButton.textContent='Sprint';
   const lookButton=document.createElement('button'),wear=()=>lookButton.textContent='Outfit · '+LOOKS[Game.save.look].n;wear();
   lookButton.onclick=()=>{Hero.dress();wear()};
-  section.append(flyButton,runButton,lookButton);
+  section.append(flyButton,runButton,lookButton);Sky.button(section);
   flyButton.onclick=toggleFlight;
   runButton.onclick=()=>{sprint=!sprint;controls()};
   controls();
@@ -593,7 +594,7 @@ const Rebuild=(()=>{
    overview=false;flight={x,y,z,yaw,pitch};stream(true,flight);controls()
   }
   Report.init();SkillMap.init(section);Quests.init();if(typeof StoreKinds!=='undefined')StoreKinds.init();Stamps.init(section);Bag.init(section);GunPerks.init();GunParts.init(section);if(typeof FriendQuests!=='undefined'){FriendQuests.init();Bosses.init();Depths.init();CityJobs.init();HoodGames.init(section);CityChallenges.init();BankCity.init();MotorCity.init();HomeCity.init();HeistCity.init();StreetWork.init();PlusCity.init();StarMissions.init();SideStories.init();PhoneCity.init();Finds.init()}mouse.init(canvas);Guns.start(canvas,mouse,controls);
-  Hud.load(1);Dev.near(P.x,P.z);$('menu').classList.add('off');setTimeout(()=>$('menu').style.display='none',800);$('fade').style.display='';frame(performance.now());Film.fresh()
+  Hud.load(1);Dev.near(P.x,P.z);$('menu').classList.add('off');setTimeout(()=>$('menu').style.display='none',800);$('fade').style.display='';frame(performance.now());MainMenu.boot(()=>Film.fresh())
  }
  /** Hold the free camera at one point, looking at another. */
  async function eye([x,y,z],[a,b,c]){

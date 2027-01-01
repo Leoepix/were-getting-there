@@ -74,7 +74,7 @@ const East=(()=>{
    rod(at(-15,h),at(15,h),1,blue);
    for(const s of [-1,1])rod(at(15*s,h),at(-15*s,h+14),.52,light)
   }
-  const mesh=g.mesh();mesh.name='Ben Franklin Bridge · Philadelphia';W.city.add(mesh)
+  const mesh=g.mesh(Sky.tall(MAT.vc));mesh.name='Ben Franklin Bridge · Philadelphia';W.city.add(mesh)
  }
  return {build,floor,center,height}
 })();

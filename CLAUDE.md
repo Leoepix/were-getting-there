@@ -83,8 +83,12 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - operator.js (1:1 map): the driver's seat of trains and trolleys, and super speed on F. clear-way.js blows up vehicles in the way at super speed. See docs/driving-trains.md.
 - diseases.js, sick-city.js and twentyone.js (1:1 map, after river-city.js): illnesses, walk-in clinics inside real pharmacies and the Ebola quest; stand.js puts story people at a real address. See docs/diseases.md, tests raw/rig/{sick,twentyone}.cjs.
 - builds.js (right after kit.js), neighbors.js, wise-dox.js and woods-party.js (1:1 map): heavier bodies, eight neighbors, the fortune teller and the Woods Party. See docs/neighbors.md and docs/woods-party.md.
+- tire-runs.js, clinic-escorts.js and car-theft.js (1:1 map): Nunzio's tire runs, the clinic escorts and breaking into parked cars. See docs/crime-work.md, test raw/rig/crime-work.cjs.
+- street-parking.js (1:1 map, after traffic.js): `StreetParking`, cars parked at the curb, placed when a tile's poles are. See docs/street-parking.md, test raw/rig/street-parking.cjs.
 - express-data.js and express-city.js (1:1 map): trains that skip stations as SEPTA's timetable says; trains.js asks `Express`. See docs/driving-trains.md, test raw/rig/express.cjs.
 - jawn-city.js, dunk.js, gym-city.js and climb.js (1:1 map): the cookie bakery, dunks and strength, the climbing wall. Test raw/rig/late-places.cjs.
+- sky.js (1:1 map, after world.js): `Sky`, the sky, clouds, haze color and length of the day. See docs/sky.md, pictures raw/rig/sky.cjs.
+- skyline.js (1:1 map, after rebuild.js): `Skyline`, far towers, street lamps and headlights past the detailed map, from map/skyline.bin (raw/rebuild/skyline.py). See docs/sky.md.
 - ui.js: `Inp.wants()` is the only rule for capturing the pointer. game.js, play.js, nav.js.
 
 World is 0.3 map scale in every direction including height, x east, z south, City Hall at the origin. Save key is `wgt` in localStorage; old saves must keep loading. New fields go in SAVE0_EXTRA.

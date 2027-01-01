@@ -6,5 +6,6 @@ js/hud.js decides what is on screen, css/hud.css how it looks. The style sheet l
 - **Esc** opens the menu and the game stands still (`Hud.paused`). Any button added to `#navigator section` lands there; text like `Skills · K · 3` becomes a name, a key and a count.
 - **Keys on screen** show for nine seconds, the first three times you do something. The full list is `KEYS` in js/hud.js and stands in the menu.
 - **For other files:** `Hud.board(id, data)` for a board at the top, `Hud.line()` with `Hud.ask(el, 'E  ·  Open')` for a line about a key, `Hud.hold()` before letting go of the mouse for something else than the menu.
+- **The main menu** is js/main-menu.js. It opens once the city has loaded, and from the Esc menu, and the game stands still (`MainMenu.on`). Settings and the key list come from `Hud.settings()` and `Hud.keys()`. A link to a place skips it, and so does a browser run by a script; `?menu` shows it there. A new button in the Esc menu gets its icon from `OF` in that file. Nothing is saved while it is open. Both menus and the loading screen are styled by css/main-menu.css. Test: `node raw/rig/main-menu.cjs`.
 - **Colors** are the `--u-*` variables at the top of css/hud.css. Yellow is only for what wants an answer.
 - Settings (volume, size, keys) are in localStorage `phl-hud`.
