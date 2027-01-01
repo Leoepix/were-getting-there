@@ -93,7 +93,7 @@ const Goons=(()=>{
  function act(e,dt,d,v){
   e.dt=dt;
   if(e.air!==undefined){e.up_=(e.up_||0)+e.air*dt;e.air-=Phys.g*dt;if(e.up_<=0){e.up_=0;delete e.air}}
-  if(Math.abs(e.px||0)+Math.abs(e.pz||0)>.2){const n={x:e.x+e.px*dt,z:e.z+e.pz*dt,y:e.y+.6};collide(n,.35);const g=Rebuild.ground(n.x,n.z,e.y,0);if(g&&Math.abs(g.h-e.y)<.8){e.x=n.x;e.z=n.z;e.y=g.h}const k=Math.exp(-4*dt);e.px*=k;e.pz*=k}
+  if(Math.abs(e.kvx||0)+Math.abs(e.kvz||0)>.2){const n={x:e.x+e.kvx*dt,z:e.z+e.kvz*dt,y:e.y+.6};collide(n,.35);const g=Rebuild.ground(n.x,n.z,e.y,0);if(g&&Math.abs(g.h-e.y)<.8){e.x=n.x;e.z=n.z;e.y=g.h}const k=Math.exp(-4*dt);e.kvx*=k;e.kvz*=k}
   if(e.stun>0){e.stun-=dt;e.wind=e.burst=e.rush=0;still(e,dt);return true}
   if(Hero.down)return false;
   if(Police.hook.veil?.()){e.wind=e.burst=0;still(e,dt);e.a+=Math.sin(now()*2+e.seed)*dt*2;return true}
@@ -122,11 +122,11 @@ const Goons=(()=>{
   /* known: somebody told the player about it, so it is on the map, with more in the box. */
   function spawn(o={}){
    if(busy)return;busy=true;
-   EV.seek({lo:o.near?18:55,hi:o.near?60:150,near:o.near,w:1.5,room:1},q=>{
+   EV.seek({lo:o.near?18:55,hi:o.near?60:150,near:o.near,w:1.1,room:.6},q=>{
     busy=false;if(!q){if(o.near)UI.toast('No room for them here','Try another street.',2);return}
     const n=level(),tow=Arms.mine().length&&n>=5&&Math.random()<.45,who=o.list||(tow?['crewb','crewp',n>8?'crews':'crewb']:Array.from({length:n>8?3:2},()=>pick(pool().filter(k=>!/^crew/.test(k))))),c={x:q.x,y:q.y,z:q.z,a:[],q,known:!!o.known,st:q.st,tow};
     const g=new GB();g.bx(0,0,0,.5,.34,.34,'#3a4650');g.box(0,.34,0,.52,.04,.36,'#ffb020');g.box(0,.2,.18,.1,.1,.02,'#d8dce0');c.m=g.mesh();c.m.name='Lockbox';c.m.position.set(q.x,q.y+.02,q.z);c.m.rotation.y=q.out;W.scene.add(c.m);
-    who.forEach((k,i)=>{const a=i/who.length*TAU+.6,x=q.x+Math.cos(a)*1.3,z=q.z+Math.sin(a)*1.3,y=Rebuild.ground(x,z,q.y,0)?.h??q.y;if(collide({x,y:y+.6,z},.3))return;const e=EV.goon(k,x,y,z,{apart:1,unaware:1,aw:0,crew:c});e.a=e.home=a+Math.PI/2+rnd(-.5,.5);e.bar.visible=false;c.a.push(e)});
+    who.forEach((k,i)=>{const a=rnd(0,TAU),l=(i%2?1:-1)*(1.15+(i>>1)*1.2),x=q.x+Math.sin(q.a)*l,z=q.z+Math.cos(q.a)*l,y=Rebuild.ground(x,z,q.y,0)?.h??q.y;if(collide({x,y:y+.6,z},.3))return;const e=EV.goon(k,x,y,z,{apart:1,unaware:1,aw:0,crew:c});e.a=e.home=a+Math.PI/2+rnd(-.5,.5);e.bar.visible=false;c.a.push(e)});
     if(!c.a.length){disposeTree(c.m);return}L.push(c);if(o.near)UI.toast('A crew on the corner','They haven’t seen you.',2.4);o.then?.(c)
    })
   }
@@ -165,7 +165,7 @@ const Goons=(()=>{
   /* Somebody was hit. A quiet kill only makes the others look round. */
   function heard(e,down,quiet){const c=e.crew;if(!c||c.hot)return;if(!down||!quiet)alert(c,down?'That was loud':'They felt that');else for(const o of c.a)if(o!==e&&o.up)o.aw=Math.min(.85,(o.aw||0)+(Math.cos(Math.atan2(e.x-o.x,e.z-o.z)-o.a)>.3?.8:.25))}
   const noise=r=>{for(const c of[...L])if(!c.hot&&c.a.length&&dist(c,P)<r)alert(c,'They heard the shot')};
-  EV.parts.push({k:'crews',update,off(k){if(k==='crews')for(const c of[...L])if(!c.hot)drop(c)},clear(){for(const c of[...L])drop(c)},
+  EV.parts.push({k:'crews',update,off(k){if(k==='crews')for(const c of[...L])if(!c.hot)drop(c)},clear(){busy=false;for(const c of[...L])drop(c)},
    hand(){const c=box();return c?['Take the lockbox',()=>take(c)]:null},
    pins:()=>L.filter(c=>c.known&&(c.a.length||c.m)).map(c=>({name:'A crew and a lockbox',lines:['On '+c.st+', or so the story goes'],x:c.x,z:c.z}))});
   return {L,all,spawn,alert,heard,noise,drop}
