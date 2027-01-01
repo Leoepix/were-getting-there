@@ -528,7 +528,7 @@ const Rebuild=(()=>{
   }
   vine=JSON.parse(new TextDecoder().decode(await unpack(VINE64,Uint8Array)));Interchange.prepare();Interchange.tieBanks(vine);index();West.prepare();
   Hud.load(.62,'Building streets');W.scene=new T.Scene();W.cam=new T.PerspectiveCamera(72,1,.08,2200);W.city=W.group=new T.Group();
-  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=0;await Guns.init();Skills.init();if(typeof Riders!=='undefined')Riders.init();await Hero.init();Ride.init();
+  W.scene.add(W.city,W.cam);Metro.init();Rails.init();Stations.init();Trains.init();await Geography.near(1350,-318);East.build();GroundCover.finish(W.city);W.day=.48;W.dayRate=Sky.DAY;await Guns.init();Skills.init();if(typeof Riders!=='undefined')Riders.init();await Hero.init();Ride.init();
   const canvas=$('gl');buildRenderer(canvas);buildSky();buildWeather();if(typeof Parks!=='undefined')await Parks.load();resize();addEventListener('resize',resize);
   const panel=document.createElement('aside');panel.id='navigator';
   panel.innerHTML='<section></section><div></div>';
