@@ -149,7 +149,7 @@ MGS.marketshift={
     }
     const slot=id=>S.orders.find(o=>o.id===id),station=(x,title,key,o,available)=>{rr(g,x,448,220,140,10,o?.stage==='cooked'?'#28754f':available?'#465b63':'#303a41');tx(g,title,x+12,472,20,'#f7f2e6');tx(g,'['+key+']',x+205,472,19,'#f7e0a0','right');tx(g,o?o.r.name.split(' ').slice(0,2).join(' '):available?'Ready':'Select ticket',x+12,520,22,'#fff');if(o){const limit=o.stage==='prep'?o.r.prep:o.stage==='cook'?o.r.cook:o.r.hold;rr(g,x+12,554,196,12,5,'#263138');rr(g,x+12,554,196*Math.max(0,Math.min(1,o.progress/limit)),12,5,o.stage==='cooked'?'#ffcf65':'#81cfab');}};
     station(50,'Prep','Q',slot(S.prep),S.prep===null);station(286,'Burner 1','A',slot(S.burners[0]),S.burners[0]===null);station(522,'Burner 2','S',slot(S.burners[1]),S.burners[1]===null);station(758,'Serve','SPACE',null,MarketShift.find(S)?.stage==='cooked');station(994,'Discard','X',null,!!MarketShift.find(S));
-    tx(g,S.notice,50,638,25,'#f7e0a0');tx(g,'Served '+S.served+'   •   Lost '+S.missed+'   •   Burned '+S.burned,50,683,24,'#d0d8dd');
+    tx(g,S.notice,50,638,25,'#f7e0a0');tx(g,'Served '+S.served+'   •   Lost '+S.missed+'   •   Burned '+S.burned,190,683,24,'#d0d8dd');
   },
   hud:S=>S.score+' served'
 };
