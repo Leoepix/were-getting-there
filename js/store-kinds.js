@@ -177,6 +177,7 @@ const StoreKinds=(()=>{
   const lamp=K.light||'s_light',nx=Math.max(1,Math.round(W_/3.2)),nv=Math.max(1,Math.round(D/3.4));
   for(let i=0;i<nx;i++)for(let j=0;j<nv;j++)put(lamp,L+W_*(i+.5)/nx,D*(j+.5)/nv,0,{y:H-F-.01,free:1,soft:1});
   if(H-F>3.2&&q%3===0)put('s_fan',(L+R)/2,D/2+.8,0,{y:H-F,free:1,soft:1});
+  K.extra?.(U,put);
   // an OPEN sign in the window beside the door
   for(const o of U.bays){const c=(Math.max(o.x0,half+.1)+Math.min(o.x1,R))/2;if(o.x1<=half+.9||o.x0>=R-.4||c+.35>R)continue;put('s_open',c,.13,0,{y:Math.min(1.75,U.head-F-.5),free:1,soft:1});break}
   yield;
@@ -221,7 +222,7 @@ const StoreKinds=(()=>{
  }
  const U_t=()=>U.time.value;
  /* ---------- buying ---------- */
- const word=U=>{const K=kind(U.k);return U.k==='k'?'Bank at the counter':K.menu?/[xrbcyi]/.test(U.k)?'Order at the counter':'Buy something':K.deals?'Get in the chair':K.guns&&U.guns.length&&U.k!=='h'?'Look at the guns':K.wear||K.looks?'See what they have':'Talk to the clerk'};
+ const word=U=>{const K=kind(U.k);return K.word?K.word:U.k==='k'?'Bank at the counter':K.menu?/[xrbcyi]/.test(U.k)?'Order at the counter':'Buy something':K.deals?'Get in the chair':K.guns&&U.guns.length&&U.k!=='h'?'Look at the guns':K.wear||K.looks?'See what they have':'Talk to the clerk'};
  function owned(w){return !!Game.save.items[w]}
  function buyGun(U,w){
   if(U.fear>0)return UI.toast('The clerk is hiding','Give it a moment.',2);
@@ -230,13 +231,13 @@ const StoreKinds=(()=>{
  }
  function counter(U){
   if(U.fear>0){Snd.play('bad');return UI.toast('The clerk is hiding','No one buys anything from somebody shooting.',2.4)}
-  const K=kind(U.k),line=K.say[Math.floor(Math.random()*K.say.length)];if(U.k==='k')return BankCity.teller(U);
+  const K=kind(U.k),line=K.say[Math.floor(Math.random()*K.say.length)];if(U.k==='k')return BankCity.teller(U);if(K.run)return K.run(U);
   if(K.menu)for(const [n,p,h,f,m] of K.menu)Bag.FOOD[n]??={n,price:p,heal:h,fast:f==='speed',med:m};
   const at={id:'store',kind:'store',n:U.name,say:line};
   if(K.menu)at.food=K.menu.map(m=>[m[0]]);
   if(K.wear)at.sell=K.wear;
   if(U.guns.length)at.guns=[...new Set(U.guns)].sort((a,b)=>price(a)-price(b));
-  const deals=(K.deals||[]).map(([n,p,t,f])=>({n,p,t,f}));
+  const deals=(K.deals||[]).map(([n,p,t,f,b])=>({n,p,t,f,b}));
   if(K.looks)LOOKS.forEach((l,i)=>deals.push({n:l.n,p:45,t:'A different outfit',f:()=>Hero.dress(i),has:()=>Game.save.look===i}));
   if(deals.length)at.deals=deals;
   if(!at.food&&!at.sell&&!at.guns&&!at.deals){Snd.play('ui');UI.say('Clerk',line);clearTimeout(U.hush);U.hush=setTimeout(()=>UI.say('',''),3200);return}
