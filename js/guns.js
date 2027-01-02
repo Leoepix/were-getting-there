@@ -262,7 +262,7 @@ const Guns=(()=>{
    const o=V3(P.x,P.y+1.5,P.z),d=V3(x,f.y+1.2,z).sub(o),L=d.length();if(wall(o,d.normalize(),L)<L)continue;
    marks.push(target(marks.length,x,f.y,z));n=marks.length;break
   }
-  UI.toast(marks.length?'Practice targets':'No room for targets here',marks.length?'Tow Crew stand-ins at your level: one stands, one holds a gun, one runs. Good for the first levels of a skill. J clears them.':'Try a wider street.',2.6);
+  UI.toast(marks.length?'Practice targets':'No room for targets here',marks.length?'Tow Crew stand-ins at your level: one stands, one holds a gun, one runs. Good for the first levels of a skill. The same button in dev mode clears them.':'Try a wider street.',2.6);
   if(marks.length&&!Game.wpn)equip(GUNS[last-1]||'pistol');said();return marks.length
  }
  function stand(dt){
@@ -304,6 +304,15 @@ const Guns=(()=>{
  /* null: all of them */
  function keep(l){if(!l)return;const w=equipped(),b=Game.arms()[last];for(const k of GUNS)if(!l.includes(k))delete Game.save.items[k];const at=k=>Math.max(0,Game.arms().indexOf(k));Game.wpn=at(w);last=at(b)||Math.min(1,Game.arms().length-1);UI.weapons?.()}
  const save=()=>{try{localStorage.setItem(KEEP,JSON.stringify({gun:Game.wpn?inhand():null}))}catch(e){}};
+ /* The number keys: 1 to 9 are the kinds in KIND, in that order, 0 is empty hands. A key takes out the one of its kind
+    used last; pressed again, the next one you own. */
+ const SLOT={handgun:'handgun',shotgun:'shotgun',smg:'submachine gun',rifle:'rifle',bow:'bow',heavy:'heavy weapon',knife:'knife',blunt:'bat or hoagie',thrown:'thing to throw'},slots=Object.keys(KIND),recent={};
+ const digit=w=>slots.indexOf(kind(w))+1;
+ function slot(n){
+  const was=inhand(),k=slots[n-1],L=n?Game.arms().filter(w=>kind(w)===k):['hands'];if(!L.length){UI.toast(`No ${SLOT[k]} yet`,`It goes on ${n} once you have one.`,1.6);return false}
+  const i=L.indexOf(was),w=i>=0?L[(i+1)%L.length]:L.includes(recent[k])?recent[k]:L[0];if(w===was)return true;
+  Snd.play('ui');return equip(w)
+ }
  const holster=()=>equip(Game.wpn?'hands':Game.arms()[last]||Game.arms()[1]);
  // Third person. aim: 0 held low, 1 up at the target. Both hands on long guns.
  function brace(q){const w=equipped();if(GUN[w].two){q.cross=.3;q.sh[0]=-1.2-P.pitch;q.el[0]=-.34}else{q.cross=.36;q.sh[0]=-1.33-P.pitch;q.el[0]=-.12}
@@ -401,13 +410,15 @@ const Guns=(()=>{
   addEventListener('keydown',e=>{
    if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open]')||!onFoot())return;
    if(e.code==='KeyZ'){dispatchEvent(new Event('blur'));Loadout.open()}
-   if(e.code==='KeyH')holster();if(e.code==='KeyJ')targets()
+   if(e.code==='KeyH')holster();
+   // Not while a minigame or a card on screen counts on the numbers.
+   if(/^Digit[0-9]$/.test(e.code)&&!UI.open&&!MiniHost.on&&!Rebuild.loading&&!$('wheel'))slot(+e.code[5])
   });
   // Picking on the wheel changes the gun without going through equip.
-  const f=UI.weapons;UI.weapons=function(){f.apply(this,arguments);const w=equipped();if(w!==held){held=w;if(Game.wpn)last=Game.wpn;hook.drawn?.(w);save();said()}};
-  const b=document.createElement('button');b.textContent='Targets · J';b.onclick=()=>{b.blur();targets()};document.querySelector('#navigator section')?.append(b);controls()
+  const f=UI.weapons;UI.weapons=function(){f.apply(this,arguments);recent[kind(inhand())]=inhand();const w=equipped();if(w!==held){held=w;if(Game.wpn)last=Game.wpn;hook.drawn?.(w);save();said()}};
+  controls()
  }
- const hint=()=>(!ready?'':equipped()?' · Click shoot · Right click aim · R reload · Z or scroll changes gun · H puts it away · B report':' · Z guns')+(ready?' · K skills':'');
+ const hint=()=>(!ready?'':equipped()?' · Click shoot · Right click aim · R reload · 1 to 9, Z or scroll changes gun · H puts it away · B report':' · 1 to 9 or Z guns')+(ready?' · K skills':'');
  /* what: a name in FIELD; k multiplies the original number; only: a kind of gun, ['ak47'] for one gun, or all.
     by: 'part' for what is screwed onto one gun (gun-parts.js), so that it stays beside a perk for the same gun. */
  const FIELD={damage:'d',reload:'rl',spread:'sp',recoil:'kick',magazine:'mag',rate:'rate',range:'r',reserve:'cap'},bonuses={};
@@ -416,5 +427,5 @@ const Guns=(()=>{
  }
  /* Shooting or loading brings a sprint down to a walk. Perks lift that (hook.sprints). */
  const steady=()=>{const w=equipped();return !!w&&(clock-fired<.45||Arms.rl>0&&Arms.rw===w)&&!hook.sprints?.(w,Arms.rl>0&&Arms.rw===w)};
- return {hook,grounded,aim,puff,fall,hurt,hull,inHand(w){inHand(w);return third},BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,keep,holster,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
+ return {hook,grounded,aim,puff,fall,hurt,hull,inHand(w){inHand(w);return third},BASE,steady,knock,shove,ignite,disarm,blast,wall,after(t,f){soon.push({t,f})},init,start,update,show,hint,brace,carry,equip,give,keep,holster,slot,digit,targets,clear,trace,bonus,kind,marks,people,everyone,burning,streak,barrel,flying,on(k,f){(calls[k]??=[]).push(f)},get gun(){return equipped()},press(k,v=true){if(k==='aim')right=v;else{left=v;hit=v}}}
 })();

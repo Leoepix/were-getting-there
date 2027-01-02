@@ -3,6 +3,13 @@ Photos were looked at to get shapes, colours and layout. None are in the game or
 
 69th Street: Wikimedia Commons, Category:69th_Street_Transportation_Center (SEPTA69thStreetTerminalExterior2007.jpg, SEPTA69thStreetTerminalExterior2017.jpg, 69th_Street.jpg, 69thStrTerminalFront1908.jpg, 69th_Street_Transportation_Center.jpg and _2.jpg, SEPTA_Light_Rail.jpg); SAH Archipedia node 18010 (McClatchy Building); Wikipedia, 69th Street Transit Center.
 
+The 1:1 station model in `js/terminal69.js` also uses these architectural and photographic references.
+
+- [Historic American Engineering Record PA-507-A](https://tile.loc.gov/storage-services/master/pnp/habshaer/pa/pa3700/pa3703/data/pa3703data.pdf), pp. 1–3 and 8, for the 1906 station, arches, gables, mezzanine and circulation. The site plan is schematic.
+- SidewalkMD’s [Great Hall](https://commons.wikimedia.org/wiki/File:69th_St_Transit_Center_Great_Hall.jpg) and Ii2nmd’s [interior](https://commons.wikimedia.org/wiki/File:SEPTA69thStreetTerminalInterior2017.jpg), [entrance](https://commons.wikimedia.org/wiki/File:SEPTA69thStreetTerminalExterior2017.jpg) and [street view](https://commons.wikimedia.org/wiki/File:69th_Street_Transportation_Center_2.jpg) for the gallery, ceiling, fan, lamps, floor and facade.
+- Mtruch’s [footbridge](https://commons.wikimedia.org/wiki/File:SEPTA69thStreetTerminalExterior2007.jpg), Mr. Matté’s [Market Street view](https://commons.wikimedia.org/wiki/File:PA_3_wb_at_69th_Street_Transportation_Center,_March_2025.jpg) and Yesums’s [West Terminal](https://commons.wikimedia.org/wiki/File:69th_Street.jpg) for the truss, lettering and bus canopies.
+- David Wilson’s [El stairway](https://commons.wikimedia.org/wiki/File:20140526_15_Market_Frankford_El_@_69th_St._\(16602513850\).jpg) and [platform](https://commons.wikimedia.org/wiki/File:20140526_16_Market_Frankford_El_@_69th_St._\(16772888036\).jpg) for the railings, blue column bases and canopy supports.
+
 Other places, from Wikimedia Commons searches and categories:
 - City Hall (Category:Philadelphia_City_Hall), Dilworth Park, Clothespin
 - 30th Street Station (William H. Gray III 30th Street Station (53585709922).jpg)
@@ -218,6 +225,8 @@ City of Philadelphia layers on services.arcgis.com (org fLeGjb7u4uXqeF9q): Bike_
 - Roof shapes and heights, pavement edges and parked aircraft: NOAA 2022 Philadelphia laser survey (dataset 9848), public domain.
 - Written descriptions: green-tinted entry glass and composite stone at [Terminals D and E](https://aviationindustry-news.com/phl-upgrades-entryways-at-terminals-d-and-e/); clear and blue glass and metal panels at [Terminal F](https://build-construct.com/transportation/philadelphia-airport-terminal-f-architectural-glass-leed-gold-airport-expansion-design/); aluminum and metal-panel walls at [Terminal A-West and the ramp tower](https://www.turnerconstruction.com/projects/philadelphia-international-airport-terminal-a-west-and-ramp-control-tower). The patterns are estimates.
 - Terminal A-West's layout and materials, from written descriptions by [KPF](https://www.kpf.com/project/us-airways-international-terminal-one), [Severud](https://www.severud.com/2016/02/18/terminal-a-west) and the [facade engineer](https://mauve-giraffe.squarespace.com/philadelphia-airport): aluminum panels, a glass ticket hall, north clerestories. Where each material sits is an estimate.
+- Plaques inside the terminals: phl.org's history pages for the [1980s](https://www.phl.org/about/history/history1980), [2000s](https://www.phl.org/about/history/history2000) and [2010s](https://www.phl.org/about/history/history2010), its [guide to the terminals](https://www.phl.org/newsroom/guide-to-PHL-Terminals) and [FAQ](https://www.phl.org/faqs). Facts only; the rooms, art and flights are invented.
+- King of Prussia mall plaque: [Wikipedia](https://en.wikipedia.org/wiki/King_of_Prussia_(shopping_mall)). Facts only; the rooms and shops are invented.
 - Photographs, looked at for color and shape and not copied into the game: Philadelphia International Airport's [media album](https://www.flickr.com/photos/phlairport/albums/72177720312325293/), offered for media and general public use with credit (the views from the ramp tower and the FAA tower over the hangars were used most); an [aerial by formulanone](https://www.flickr.com/photos/formulanone/32906478202), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
 - The original terminal's brick and the A-West roof: [SAH Archipedia](https://sah-archipedia.org/buildings/PA-02-PH202).
 - Curbside fronts, canopies and sign wording are estimates, not checked against a photograph. Aircraft colors are invented; no airline name or logo is shown.
@@ -320,6 +329,10 @@ Weekday boardings per station, in `ON` in js/riders.js. They come from different
 - Lanes: © OpenStreetMap contributors, ODbL. Average speeds and the mix of vehicles are estimates.
 - Signals past the city line: PennDOT [Traffic Signal Asset Management System](https://gis.penndot.gov/arcgis/rest/services/tsams/tsams/MapServer) (marked Operational, read 2026-12-30) in Pennsylvania, [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL) in New Jersey and Delaware and for the heads of divided junctions. Taken over from `js/signals.js` of the main game (`raw/gen/official-signals.py`), so to a third of a metre. West of longitude -75.38 read straight from PennDOT on 2026-12-31 (`raw/rebuild/suburb/signals.py`). Timing and phases are the game's own.
 
+## Launch film
+
+- The Dubb Studios clip at the start of video/intro.mp4 is an AI-made video supplied for the game. Its spoken line, "This is a Dubb Studios production", was made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), stock voice am_michael.
+
 ## Side stories
 
 - Fountain of Youth Med Spa is made up, and so is the Injector. The building, the rooms, both characters and the furniture are original models (raw/blender/spa_people.py, spa_props.py). Shukun is in the game with his agreement, as the game’s owner reports.
@@ -371,4 +384,16 @@ Looked up December 31, 2026. Times, prices and odds are game rules, not medicine
 ## The far skyline
 
 - Buildings, heights, lamps and roads come from the map's own files, listed above.
-- The stepped crowns of the best known towers (raw/rebuild/skyline.py) and the four Roxborough antenna masts (js/skyline.js) are approximate, from general knowledge, not surveyed.
+- The stepped crowns of the best known towers (raw/rebuild/skyline.py) are approximate, from general knowledge, not surveyed.
+- The Roxborough masts (js/antenna-farm.js): places from OpenStreetMap, tops and shapes from the [2022 Philadelphia lidar survey](https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/entwine/geoid18/9848/ept.json), the Fox mast's height and who used which mast from [Tower Site of the Week](https://www.fybush.com/site-031009.html).
+
+## City sounds
+
+- Everything in `js/city-sound.js` except three files is worked out in code from sines and noise: cars, trains, buses, birds, insects, water, weather, horns, sirens and bells. No recordings or samples were used for them. The bird and insect patterns are approximations written from general knowledge of their calls, not from a recording or a source that was checked.
+- `audio/ambience/traffic-bed.mp3`, `sidewalk-walla.mp3` and `rail-pass.mp3` came with the original game. Its code calls them original generated clips, but nobody wrote down what made them or under which terms. Find that out before the game is sold.
+- Park paths people walk on (`map/parks/people.bin`, `raw/parks/independence.json`): © OpenStreetMap contributors, ODbL, the latter through Overture Maps release 2026-12-16.0. How busy each park is is a guess.
+
+## Bikes
+
+Looked up January 1, 2027.
+- How many people ride where, and at which hour: [DVRPC bicycle counts](https://cloud.dvrpc.org/), 2010 to 2026, through the commission's public traffic count service. `raw/gen/bikes.py` fetches them and writes `js/bike-data.js`. Streets without a count get an estimate from the counts around them and from what they have for bikes, so those numbers are a calculation, not a count.

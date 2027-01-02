@@ -116,7 +116,9 @@ const Survey=(()=>{
    if(typeof Industry!=='undefined'&&Industry.omit(fid)){t.surveyCount++;continue}
    if(HighwayPhase.plaza(t,fid,rings[0],h)){t.surveyCount++;continue}
    const garage=typeof ParkingDecks!=='undefined'&&ParkingDecks.begin(t,fid,rings,top);
-   for(const ring of rings)for(let i=0;i<ring.length;i++){
+   const terminal=typeof Terminal69!=='undefined'&&Terminal69.owns(fid);
+   if(terminal)Terminal69.colliders(t);
+   else for(const ring of rings)for(let i=0;i<ring.length;i++){
     const [a,b]=ring[i],[c,d]=ring[(i+1)%ring.length],w=Math.hypot(c-a,d-b);
     if(w<.05)continue;
     if(garage&&ring===rings[0]&&i===garage.L.edge){ParkingDecks.wall(t,garage,ring[i],ring[(i+1)%ring.length],bottom,top);continue}

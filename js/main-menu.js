@@ -17,7 +17,7 @@ const MainMenu=(()=>{
   bag:'M5 8h14l1 12H4zM8.5 8V7a3.5 3.5 0 017 0v1',flag:'M6 21V4h12l-2.5 4L18 12H6',disk:'M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6',shirt:'M8 4l-5 3.5L5 11l2-1v10h10V10l2 1 2-3.5L16 4c-1 2.4-7 2.4-8 0z',
   run:'M4 7h9M2 12h9M4 17h9M14 6l6 6-6 6',camera:'M4 7h4l1.5-2.5h5L16 7h4v12H4zM12 16a3.3 3.3 0 100-6.6 3.3 3.3 0 000 6.6z',target:'M12 20a8 8 0 100-16 8 8 0 000 16zM12 2v5M12 17v5M2 12h5M17 12h5',
   note:'M4 4h16v12h-9l-5 4v-4H4zM12 7.5v3.5M12 13.4h.01',bolt:'M13 3L5 13.5h6L10 21l8-10.5h-6z',home:'M4 11l8-7 8 7M6 9.5V20h12V9.5',dot:'M12 15a3 3 0 100-6 3 3 0 000 6z'};
- const OF={Resume:'play','City map':'map',Phone:'phone',Skills:'star',Inventory:'bag',Quests:'flag','Saved game':'disk',Outfit:'shirt','Always sprint':'run',Freecam:'camera','Practice targets':'target','Report a problem':'note',Attachments:'sliders','Random events':'bolt','Neighborhood stars':'star','Stamp boost':'bolt','Main menu':'home'};
+ const OF={Resume:'play','City map':'map',Phone:'phone',Skills:'star',Inventory:'bag',Quests:'flag','Saved game':'disk',Outfit:'shirt','Always sprint':'run','Report a problem':'note',Attachments:'sliders','Random events':'bolt','Neighborhood stars':'star','Stamp boost':'bolt','Main menu':'home'};
  const draw=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]||ICON.dot}"/></svg>`,icon=name=>draw(OF[name]);
  const logo='<div class="logo" role="img" aria-label="We’re Getting There"><span>We’re</span><span>Getting</span><span>There</span></div>';
  const hints=more=>`<footer class="m-hints">${more}</footer>`;
