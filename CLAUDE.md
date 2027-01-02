@@ -97,6 +97,7 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - studio-city.js (1:1 map, after gym-city.js): Heavy Rotation, the recording studio on North Broad Street, round the beat maker of soundstage.js. See docs/studio.md, test raw/rig/studio.cjs.
 - goons.js, moves.js, melee.js, grit.js, sneak.js and hustle.js (1:1 map, after events.js): what each goon does and the crews on corners, stamina and crouching (`Hero.moves`), close and thrown weapons (`Guns.hook.bare`), and the perks of the seven skills beside the guns. Money through `Ride.earn` gets the Hustle bonus unless `flat`. See docs/skills.md, test raw/rig/street-skills.cjs.
 - city-sound.js (1:1 map, last before boot): `CitySound`, the background sound of the city, in place of atmosphere.js, which this map doesn't load. See docs/city-sound.md, test raw/rig/city-sound.cjs.
+- travel-rooms.js (1:1 map, after indoors.js): the rooms inside PHL and the King of Prussia mall. See docs/airport-mall-interiors.md, test raw/rig/travel-rooms.cjs.
 - ui.js: `Inp.wants()` is the only rule for capturing the pointer. game.js, play.js, nav.js.
 
 World is 0.3 map scale in every direction including height, x east, z south, City Hall at the origin. Save key is `wgt` in localStorage; old saves must keep loading. New fields go in SAVE0_EXTRA.

@@ -162,7 +162,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | Jobs, shifts, courier runs and races | 21 | 21 |
 | Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 34 |
 | Random events | 34 | 34 |
-| Places to go inside | 25, plus 19 homes | 19 homes |
+| Places to go inside | 25, plus 19 homes | 10 (five downtown, the airport and the mall), plus 19 homes |
 
 ### Main story and bosses
 
@@ -481,10 +481,17 @@ The interiors need a rebuild; the tasks are what to keep. How a room plugs in, a
 - [x] Independence Hall: sign the sheet
 - [ ] The Franklin Institute: walk through the Giant Heart in order
 - [ ] Eastern State Penitentiary: find the tunnel
+<<<<<<< HEAD
 - [ ] King of Prussia mall: get upstairs to the food court
 - [x] McGillin's Olde Ale House: play quizzo
 - [x] Ralph's Italian Restaurant: eat a whole dinner
 - [x] Dalessandro's Steaks: order right
+=======
+- [x] King of Prussia mall: get upstairs to the food court (built, waiting for the play test: [notes](docs/airport-mall-interiors.md))
+- [ ] McGillin's Olde Ale House: play quizzo
+- [ ] Ralph's Italian Restaurant: eat a whole dinner
+- [ ] Dalessandro's Steaks: order right
+>>>>>>> origin/dox-branch-map-rebuild
 - [ ] Friends' Central School: sort the library returns
 - [x] Switchback Apartments, Manayunk: find the parcel
 - [x] The Velvet Room: run the stage lights
@@ -493,10 +500,10 @@ The interiors need a rebuild; the tasks are what to keep. How a room plugs in, a
 - [ ] Free Library, Fishtown: the same
 - [ ] Head House Books: the same
 - [ ] West Philly Book Nook: the same
-- [ ] PHL Terminal A: read the transit board
-- [ ] PHL Terminal B: the same
-- [ ] PHL Terminals C & D: the same
-- [ ] PHL Terminals E & F: the same
+- [x] PHL Terminal A: read the transit board (built, waiting for the play test: [notes](docs/airport-mall-interiors.md))
+- [x] PHL Terminal B: the same
+- [x] PHL Terminals C & D: the same
+- [x] PHL Terminals E & F: the same
 - [x] Fountain of Youth Med Spa: see Side stories
 
 #### Homes
