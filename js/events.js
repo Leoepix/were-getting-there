@@ -48,6 +48,8 @@ const Events=(()=>{
   const e=Walkways.spot(w,s,0,{});for(const u of[W,W/2]){const x=e.x+e.nx*u,z=e.z+e.nz*u,g=Rebuild.ground(x,z,q.y,0);if(!g||Math.abs(g.h-q.y)>.35||Walkways.road(x,z)||Rebuild.indoors(x,z,g.h)||collide({x,y:g.h+.6,z},.3))return false;q.x=x;q.z=z;q.y=g.h}
   q.w=W;return true
  }
+ /* On the roadway m metres from the kerb beside q. Measured here, because r.kerb can be the other side's. */
+ function curb(q,m){for(let d=.25;d<9;d+=.25)if(Walkways.road(q.x-q.nx*d,q.z-q.nz*d)){d+=m;const x=q.x-q.nx*d,z=q.z-q.nz*d;return Walkways.road(x,z)?{x,z,y:Rebuild.ground(x,z,q.y,0)?.h}:null}return null}
  const street=n=>/[a-z]/.test(n)?n:n.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase());
  function search(){
   const j=looks[0];if(!j)return;const t=performance.now();
@@ -202,7 +204,7 @@ const Events=(()=>{
     if(!q||on){if(near&&!q)UI.toast('No room for it here','Try another street.',2);return}
     const E={k,D,q,x:q.x,y:q.y,z:q.z,a:q.out,t:0,m:new T3.Group()};
     if(D.car){ // beside the kerb, on the road side
-     const o=Walkways.on(q.r,q.s),n=Math.max(.5,q.r.kerb-1.15),x=o[0]+q.nx*n,z=o[1]+q.nz*n,y=Rebuild.ground(x,z,q.y,0)?.h;if(y===undefined||collide({x,y:y+.6,z},1.5)){if((spawn.n=(spawn.n||0)+1)%12)spawn(k,near);return}
+     const {x,y,z}=curb(q,1.15)||{};if(y===undefined||collide({x,y:y+.6,z},1.5)){if((spawn.n=(spawn.n||0)+1)%12)spawn(k,near);return}
      E.car=Driver.spawn('minivan',{x,z,y,yaw:q.a+(q.r.sides.indexOf(q.w)?Math.PI:0),col:'#7d8f9a'});if(E.car)E.car.flat=1 // not to be driven
     }
     E.m.name='Event';E.m.position.set(q.x,q.y+.02,q.z);E.m.rotation.y=q.out;W.scene.add(E.m);on=E;D.make(E);if(E.box){E.col=addCol(q.x,q.z,...E.box,q.out,'prop');E.col.y0=q.y-1;E.col.y1=q.y+.9}
@@ -265,9 +267,11 @@ const Events=(()=>{
   function done(e,n,why,stay){e.on=0;t=Math.max(t,20);if(!stay)rm(e);reward(raise(n),e.D.n,why)}
   const fail=e=>{e.on=0;rm(e)};
   function brawl(e,list,pay,why){e.on=1;const p={x:e.x,y:e.y,z:e.z};hide(e,true);start(list,{at:p,win:()=>done(e,pay,why),lose:()=>fail(e)})}
+  /* Nothing to climb or walk round on the straight way from the grate: no minutes behind a fence. */
+  const open=(e,x,z)=>{const l=Math.hypot(x-e.x,z-e.z);for(let d=1,y=e.y;d<l;d+=.8){const u=e.x+(x-e.x)*d/l,v=e.z+(z-e.z)*d/l,g=Rebuild.ground(u,v,y+.1,0);if(!g||Math.abs(g.h-y)>.5||collide({x:u,y:g.h+.6,z:v},.3))return false;y=g.h}return true};
   function leak(e){
    const O=[],N=12;let got=0;e.on=1;
-   for(let i=0;i<N;i++)for(let k=0;k<20;k++){const b=i/N*TAU+rnd(-.2,.2),d=rnd(4,19),x=e.x+Math.cos(b)*d,z=e.z+Math.sin(b)*d,h=Rebuild.ground(x,z,e.y+.1,0);if(!h||Math.abs(h.h-e.y)>1.5||collide({x,y:h.h+.6,z},.6)||Rebuild.indoors(x,z,h.h))continue;
+   for(let i=0;i<N;i++)for(let k=0;k<40;k++){const b=i/N*TAU+rnd(-.2,.2),d=rnd(4,19),x=e.x+Math.cos(b)*d,z=e.z+Math.sin(b)*d,h=Rebuild.ground(x,z,e.y+.1,0);if(!h||Math.abs(h.h-e.y)>1.5||collide({x,y:h.h+.6,z},.6)||Rebuild.indoors(x,z,h.h)||!open(e,x,z))continue;
     const g=new GB();g.add('cyl24',0,0,0,.3,.07,.3,'#f4f1e8',{rx:Math.PI/2,glow:1.4});g.add('torusT',0,0,0,.34,.34,.5,'#c8a0ff',{glow:3});g.box(0,.08,.05,.04,.18,.02,'#14161a');g.box(.06,0,.05,.13,.04,.02,'#14161a');const m=g.mesh();m.position.set(x,h.h+.9,z);W.scene.add(m);O.push({m,y:h.h,i});break}
    const all=O.length;if(!all)return done(e,5,'They sank before you got there');
    begin({n:e.D.n,t:34,late:'They sank back down.',txt:`0 of ${all} minutes`,off:w=>{for(const o of O)if(!o.x)disposeTree(o.m);w?done(e,34,all===12?'Twelve minutes, returned to their owners':'Every minute, returned to its owner'):fail(e)},
@@ -336,12 +340,12 @@ const Events=(()=>{
    if(on)end();kind??=Math.random()<.72?'crime':'hate';if(kind==='crime')k??=pick(Object.keys(CRIMES).filter(k=>k!==last));
    const car=CRIMES[k]?.car,go=n=>seek({lo:near?9:30,hi:near?60:70,near,w:1.2,f:car?.2:.6,room:.6,end:car?9:3},q=>{
     if(!q||on){if(near&&!q)UI.toast('No room for it here','Try another street.',2);return}
-    let v=null,by=null;if(car){const o=Walkways.on(q.r,q.s),m=Math.max(.5,q.r.kerb-1.1),x=o[0]+q.nx*m,z=o[1]+q.nz*m,y=Rebuild.ground(x,z,q.y,0)?.h;
+    let v=null,by=null;if(car){const {x,y,z}=curb(q,1.1)||{};
      // a car of somebody's: one that already stands there will do
      v=y===undefined||collide({x,y:y+.6,z},1.4)?null:Driver.spawn(car,{x,z,y,yaw:q.a});
      // right beside it on the sidewalk side, or with the legs sticking out from under it
      if(v){const m=CarCrash.size(v.K).w+(k==='cat'?1.3:.5);by={x:x+q.nx*m,z:z+q.nz*m};by.y=Rebuild.ground(by.x,by.z,q.y+.1,0)?.h;if(by.y===undefined||collide({x:by.x,y:by.y+.6,z:by.z},.25)){Driver.remove(v);v=null}}
-     if(!v){if(n<8)return go(n+1);if(near)UI.toast('No room for it here','Try another street.',2);return}}
+     if(!v){if(n<16)return go(n+1);if(near)UI.toast('No room for it here','Try another street.',2);return}}
     const E=on={kind,k,q,x:q.x,y:q.y,z:q.z,...by,t:0,life:150,L:[],G:null,v,st:q.st};kind==='crime'?crime(E):hate(E);
     if(near||told<now()){told=now()+240;UI.toast(kind==='crime'?E.D.t:'Somebody’s getting yelled at',kind==='crime'?'Look around. Get close enough for a picture.':'Look around. You could step in.',4)}
    });go(0)
