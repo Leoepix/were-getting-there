@@ -17,6 +17,7 @@ January 1:
 - [x] **People in the parks:** walking, jogging, with dogs, on benches and on the grass ([npcs.md](docs/npcs.md))
 - [x] **City sounds:** traffic, trains, voices, birds, water, weather, stations and a quieter night, from what is really around you ([city-sound.md](docs/city-sound.md))
 - [x] **Five downtown landmarks inside, at real size:** City Hall with its tower deck, Reading Terminal Market, 30th Street Station, the Wanamaker Building and Independence Hall ([interiors.md](docs/interiors.md))
+- [x] **Seven museums, libraries and bookshops inside:** the Art Museum, the Franklin Institute, the Parkway Central and Fishtown libraries, Head House Books, West Philly Book Nook and Friends' Central School ([museums-libraries.md](docs/museums-libraries.md))
 - [x] **The Pulse arcade, Market Shift and McGillin's quizzo,** on the sidewalk until their rooms are built ([side-games.md](docs/side-games.md))
 - [x] **Wheelies and close passes** on motorcycles, dirt bikes and quads ([stunts.md](docs/stunts.md))
 - [x] **Fishing** on the Schuylkill and the Delaware: 14 signed places, ten kinds of fish, a log ([fishing.md](docs/fishing.md))
@@ -61,7 +62,7 @@ Check here before starting something, so nothing is built twice.
 
 | Work | Status |
 | --- | --- |
-| Collectibles and the corkboard | Built, waiting for the owner's play test ([collectibles.md](docs/collectibles.md)). Three keepsakes wait for their rooms: whoever builds Friends Central, Manayunk or the velvet room calls `Finds.earn` there |
+| Collectibles and the corkboard | Built, waiting for the owner's play test ([collectibles.md](docs/collectibles.md)). Two keepsakes wait for their rooms: whoever builds Manayunk or the velvet room calls `Finds.earn` there |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
 
@@ -138,7 +139,7 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 
 - [x] **Chinatown:** the Friendship Gate, tiled roofs, balconies, signs in two languages and lanterns ([chinatown.md](docs/chinatown.md))
 - [x] **Willow Grove Park Mall:** store fronts, carousel, a garage you can walk, real lots ([willow-grove.md](docs/willow-grove.md)). The stores can't be entered
-- [ ] 30th Street Station, Franklin Institute and Reading Terminal at real size
+- [x] 30th Street Station, Franklin Institute and Reading Terminal at real size
 - [x] Stadiums: Lincoln Financial Field, Citizens Bank Park, Xfinity Mobile Arena, Franklin Field, the Palestra and Liacouras Center ([stadiums.md](docs/stadiums.md)). The last three of these are outsides only
 - [x] Eastern State Penitentiary at real size, with an open gate and seven cellblocks to walk ([penitentiary.md](docs/penitentiary.md)). The newer blocks are closed shells, and there are no exhibits
 
@@ -477,22 +478,22 @@ The interiors need a rebuild; the tasks are what to keep. How a room plugs in, a
 - [x] Reading Terminal Market: eat, then feed the pig
 - [x] 30th Street Station: find three lost suitcases
 - [x] The Wanamaker Building: play the organ
-- [ ] Philadelphia Museum of Art: straighten three crooked paintings
+- [x] Philadelphia Museum of Art: straighten three crooked paintings
 - [x] Independence Hall: sign the sheet
-- [ ] The Franklin Institute: walk through the Giant Heart in order
+- [x] The Franklin Institute: walk through the Giant Heart in order
 - [ ] Eastern State Penitentiary: find the tunnel
 - [x] King of Prussia mall: get upstairs to the food court (built, waiting for the play test: [notes](docs/airport-mall-interiors.md))
 - [ ] McGillin's Olde Ale House: play quizzo
 - [ ] Ralph's Italian Restaurant: eat a whole dinner
 - [ ] Dalessandro's Steaks: order right
-- [ ] Friends' Central School: sort the library returns
+- [x] Friends' Central School: sort the library returns
 - [ ] Switchback Apartments, Manayunk: find the parcel
 - [ ] The Velvet Room: run the stage lights
 - [ ] Pulse Rhythm Arcade: clear all three cabinets
-- [ ] Free Library, Parkway Central: read the Friends stories
-- [ ] Free Library, Fishtown: the same
-- [ ] Head House Books: the same
-- [ ] West Philly Book Nook: the same
+- [x] Free Library, Parkway Central: read the Friends stories
+- [x] Free Library, Fishtown: the same
+- [x] Head House Books: the same
+- [x] West Philly Book Nook: the same
 - [x] PHL Terminal A: read the transit board (built, waiting for the play test: [notes](docs/airport-mall-interiors.md))
 - [x] PHL Terminal B: the same
 - [x] PHL Terminals C & D: the same
