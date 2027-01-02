@@ -481,17 +481,10 @@ The interiors need a rebuild; the tasks are what to keep. How a room plugs in, a
 - [x] Independence Hall: sign the sheet
 - [ ] The Franklin Institute: walk through the Giant Heart in order
 - [ ] Eastern State Penitentiary: find the tunnel
-<<<<<<< HEAD
-- [ ] King of Prussia mall: get upstairs to the food court
+- [x] King of Prussia mall: get upstairs to the food court (built, waiting for the play test: [notes](docs/airport-mall-interiors.md))
 - [x] McGillin's Olde Ale House: play quizzo
 - [x] Ralph's Italian Restaurant: eat a whole dinner
 - [x] Dalessandro's Steaks: order right
-=======
-- [x] King of Prussia mall: get upstairs to the food court (built, waiting for the play test: [notes](docs/airport-mall-interiors.md))
-- [ ] McGillin's Olde Ale House: play quizzo
-- [ ] Ralph's Italian Restaurant: eat a whole dinner
-- [ ] Dalessandro's Steaks: order right
->>>>>>> origin/dox-branch-map-rebuild
 - [ ] Friends' Central School: sort the library returns
 - [x] Switchback Apartments, Manayunk: find the parcel
 - [x] The Velvet Room: run the stage lights
