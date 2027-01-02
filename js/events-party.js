@@ -130,7 +130,7 @@ const Parties=(()=>{
    Tunes.mix();const e=on;if(!e){if(E.may('parties')&&E.calm()&&(t-=dt)<0){t=60;start()}return}
    const d=E.dist(P,e);if((e.left-=dt)<=0||d>350){stop();return}if(e.L.some(p=>!E.here(p)||p.hp<p.max)){stop(true);return}
    if(d<34&&!e.seen){e.seen=1;UI.toast(e.D.name,e.q.st+' · '+e.q.hood,3)}
-   if(d<130){const T=U.time.value,rave=e.k==='rave',c=e.D.col[Math.floor(T*(rave?2.1:.55))%3];E.dance(e.L,rave?1.3:.9,rave?7:5);e.flash.color.set(c);e.flash.emissive.set(c);e.flash.emissiveIntensity=1.2+.75*Math.sin(T*(rave?7:5));e.light.color.set(c);e.light.intensity=6+3*Math.sin(T*(rave?7:5))}
+   if(d<130){const T=U.time.value,rave=e.k==='rave',c=e.D.col[Math.floor(T*(rave?2.1:.55))%3];E.dance(e.L.filter(p=>!p.fear),rave?1.3:.9,rave?7:5);e.flash.color.set(c);e.flash.emissive.set(c);e.flash.emissiveIntensity=1.2+.75*Math.sin(T*(rave?7:5));e.light.color.set(c);e.light.intensity=6+3*Math.sin(T*(rave?7:5))}
   },
   /* say hello: a drink and a little health, once a party */
   hand(){const e=on;return e&&!e.met&&!E.driving()&&E.dist(P,e)<4&&Math.abs(P.y-e.y)<2?['Join the party',()=>{e.met=1;E.mend(40);Snd.play('crowd');UI.say('DJ','Stay as long as you like. The party keeps playing.')}]:null},
@@ -163,7 +163,9 @@ const Meets=(()=>{
   if(!R)return null;const bays=[],L=[];
   for(let j=0;j<24&&bays.length<2;j++){const a=j*TA/24,q={x:x+Math.cos(a)*(R+4),z:z+Math.sin(a)*(R+4),a};if(Walkways.road(q.x,q.z)&&ground(q.x,q.z,y,1.7)!==null&&!bays.some(b=>Math.hypot(b.x-q.x,b.z-q.z)<8))bays.push(q)}
   if(bays.length<2)return null;
-  for(let k=0;k<5&&L.length<MOST;k++){const r=R+2.2+k*1.15;for(let j=0;j<64&&L.length<MOST;j++){const a=j*TA/64+k*.055,X=x+Math.cos(a)*r+rnd(-.15,.15),Z=z+Math.sin(a)*r+rnd(-.15,.15);if(bays.some(b=>Math.abs(Math.sin(a-b.a))*r<2.4&&Math.cos(a-b.a)>0)||L.some(p=>Math.hypot(p.x-X,p.z-Z)<.68))continue;const h=ground(X,Z,y,.3);if(h===null||Rebuild.indoors(X,Z,h))continue;L.push({x:X,y:h,z:Z})}}
+  // every street keeps a lane clear through the crowd, or nobody could drive in without hitting somebody
+  const lane=(X,Z)=>n.legs.some(l=>{const u=X-x,w=Z-z;return u*l.x+w*l.z>0&&Math.abs(u*l.z-w*l.x)<2});
+  for(let k=0;k<7&&L.length<MOST;k++){const r=R+2.2+k*1.15;for(let j=0;j<64&&L.length<MOST;j++){const a=j*TA/64+k*.055,X=x+Math.cos(a)*r+rnd(-.15,.15),Z=z+Math.sin(a)*r+rnd(-.15,.15);if(bays.some(b=>Math.abs(Math.sin(a-b.a))*r<2.4&&Math.cos(a-b.a)>0)||lane(X,Z)||L.some(p=>Math.hypot(p.x-X,p.z-Z)<.68))continue;const h=ground(X,Z,y,.3);if(h===null||Rebuild.indoors(X,Z,h))continue;L.push({x:X,y:h,z:Z})}}
   return L.length>=24?{y,R,bays,L}:null
  }
  const names=n=>[...new Set(n.legs.map(l=>E.street(l.name)))].slice(0,2).join(' & ');
@@ -215,7 +217,7 @@ const Meets=(()=>{
    const d=E.dist(P,e);e.live+=dt;if((e.left-=dt)<0||d>420){stop();return}
    // somebody got hurt: everybody runs, and that was that
    if(!e.fled&&e.L.some(p=>!E.here(p)||p.hp<p.max||p.flat)){e.fled=1;stop('broken up',true,{x:P.x,z:P.z,gun:0,far:90});UI.toast('EVERYBODY RUN!','Somebody got hit.',3);return}
-   if(d<170){E.dance(e.L,.8,6);stunt(e,dt)}
+   if(d<170){E.dance(e.L.filter(p=>!p.fear),.8,6);stunt(e,dt)}
    const v=E.driving(),inside=v&&d<e.r+1.8&&!v.K.ride;
    if(inside){if(!e.joined){e.joined=true;UI.toast('Your turn','Show controlled drifts or donuts in the circle.',3)}const hp=v.hp??100;e.total+=score(e.score,v.rd,dt,hp<(v.seen??hp)-1);v.seen=hp}
    else{e.score.quiet+=dt;if(e.score.quiet>1.1)e.score.streak=0}

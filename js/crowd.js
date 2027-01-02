@@ -105,6 +105,7 @@ const Crowd=(()=>{
  }
  function scare(p,from){
   if(p.cop){tell('cop',p,from);return}
+  if(!p.way)return; // part of an event and on no sidewalk: the event itself says when they run (Events.release)
   if(p.pal){p.pal.pal=null;p.pal=null}
   from.at??=U.time.value;const l=p.l;
   // Still at the kerb: run along it. On the way over towards the danger: back again.
@@ -127,7 +128,7 @@ const Crowd=(()=>{
  /* Back on their feet where they landed. */
  function rise(p,dt){
   if((p.wait-=dt)>0)return;const b=p.body?.P?.[0];if(b){const f=Rebuild.footing(b.x,b.z,p.y+1,2);if(f&&Math.abs(f.y-p.y)<1.5){p.x=b.x;p.z=b.z;p.y=f.y}}
-  if(p.body&&Phys.a.includes(p.body))Phys.gone(p.body);p.body=null;p.flat=false;p.up=true;p.m.visible=true;p.mode='walk';p.l=null;p.s=Walkways.where(p.way,p.x,p.z);p.lost=0;if(!p.held){p.fear=0;scare(p,{x:P.x,z:P.z,far:60})}
+  if(p.body&&Phys.a.includes(p.body))Phys.gone(p.body);p.body=null;p.flat=false;p.up=true;p.m.visible=true;p.mode=p.way?'walk':'stand';p.l=null;if(p.way)p.s=Walkways.where(p.way,p.x,p.z);p.lost=0;if(!p.held){p.fear=0;scare(p,{x:P.x,z:P.z,far:60})}
  }
  /* ---- a step ---- */
  /* Two who walk together turn round together. */
