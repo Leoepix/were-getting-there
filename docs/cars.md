@@ -65,3 +65,15 @@ Breaking into parked cars is in docs/crime-work.md, moving traffic in docs/traff
 
 With the repository served on 8172: `node raw/rig/car-models.cjs` (sizes, noses, colliders, cars touching, drawing cost) and `node raw/rig/parking-decks.cjs 0 50` (walks one or two garages, which is enough for a change to the cars).
 - `node raw/rig/car-crash.cjs 8172`: made-up walls at 7 to 250 mph, a bent barrier, a shoved car, a garage, trunks, I-95, the Ben Franklin Bridge, a pier, backing out, and walking round a car. `ONLY=walls,cars` picks parts.
+
+## Company in the car
+
+js/ride-along.js. Your partner from Bad Jawn Locater, your kids and any friend walking with you who is built from parts (`Mates`, js/friend-kit.js) get in when you do. They walk round the car, open a door, sit down and close it. The partner sits in front, kids in the back. They get out again when you do, and ride pillion on motorbikes, quads and scooters.
+
+- The car stays put until they are in: about three seconds, four at most (`v.hold`, js/driver.js). In a timed job, a fight or with police after you, they are in their seats at once.
+- The doors are cut out of the body while they are open (`cut`), and the body is whole again afterwards. Door edges come from `RealFleet.D[k].doors` where a car has them.
+- With company the windows of the plain cars become see-through, and there is somebody at the wheel. A car driven alone looks as it did.
+- The poses are codes -10 to -13 of `MAT.walk` (js/kit.js).
+- Babies in a stroller, pets, friends drawn from picture sheets and anybody without a seat are out of sight on the way, as before. Bicycles have no second seat.
+
+Check: `node raw/rig/ride-along.cjs PORT [picture folder]`.

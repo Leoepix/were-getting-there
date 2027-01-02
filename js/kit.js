@@ -52,7 +52,7 @@ function kitPerson(o = {}) {
   if (w.hat === 'conductor' || w.hat === 'ben') { const q = new GB(); if (w.hat === 'conductor') { q.cyl(0, 1.715, 0, .1, .07, '#1b2a44'); q.cyl(0, 1.775, 0, .118, .02, '#1b2a44'); q.box(0, 1.722, .115, .13, .012, .07, '#101820'); q.box(0, 1.75, .1, .045, .03, .012, '#ffd34d'); } else { q.add('sph', 0, 1.66, -.02, .098, .11, .11, '#cfcabd'); for (const s of [-1, 1]) { q.add('torusT', s * .032, 1.657, .1, .022, .022, .03, '#d4af37'); q.box(s * .09, 1.6, -.02, .03, .16, .1, '#cfcabd'); } } m.add(q.mesh()); } return m;
 }
 /* walking people: hips, knees, shoulders and elbows all move, worked out on the graphics chip. aPh = phase, stride code, fade.
-   The code: -1 is somebody sitting, -2 on the grass, RIDE somebody on a bike, whose phase is the turn of the cranks. Otherwise it is 10 x what they hold + how they move.
+   The code: -1 is somebody sitting, -2 on the grass, -10 to -13 getting into a car, RIDE somebody on a bike, whose phase is the turn of the cranks. Otherwise it is 10 x what they hold + how they move.
    Holding: 0 nothing, 1 a knife, 2 a knife arm drawn back (0) to stretched out (1), 3 a gun at the ready, 4 a gun aimed, 5 and 6 the same with a rifle,
    7 a phone, 8 their own folded arms, 9 talking with a hand (js/crowd.js).
    Moving: 0 to 1.9 walking, longer steps as it grows, 3 and up running. Always make it with gait().
@@ -69,6 +69,8 @@ void rx(inout vec3 p,inout vec3 n,float y,float a){float c=cos(a),s=sin(a);vec2 
 void bend(inout vec3 p,inout vec3 n,float el,float sh){rx(p,n,${J.el.toFixed(2)},-el*limb.z);rx(p,n,${J.sh.toFixed(2)},-sh*limb.y);}
 void step1(inout vec3 p,inout vec3 n){float k=abs(limb.x),sd=sign(limb.x),hold=aPh.y<0.?0.:floor(aPh.y*.1+.0001),m=aPh.y-hold*10.;
 bool run=hold!=2.&&m>2.9;float t=uT*(run?${BEAT.run.toFixed(1)}:${BEAT.walk.toFixed(1)})+aPh.x,a=hold==2.?0.:run?min(m-3.,1.6):clamp(m,0.,1.6);
+if(aPh.y<-9.5){/* getting into a car (ride-along.js): -10 standing to -11 sitting, legs stretched out, to -11.4 knees bent; -12 to -13 reaching for the door */float c=-aPh.y-10.;
+if(c<1.5){if(k>.5&&k<1.5){rx(p,n,${J.knee.toFixed(2)},(.5*min(c,1.)+1.5*max(c-1.,0.))*limb.z);rx(p,n,${(J.hip - .02).toFixed(2)},-1.6*min(c,1.)*limb.y);}else if(k>1.5)bend(p,n,.18+.9*min(c,1.),.3*min(c,1.));p.y-=.44*min(c,1.);}else if(k>1.5)bend(p,n,sd>0.?.18+.3*(c-2.):.18,sd>0.?1.1*(c-2.):0.);return;}
 if(aPh.y<-2.5){/* on a bike (RIDE): aPh.x is where the cranks are, feet on the pedals, hands on the bar */
 if(k>.5&&k<1.5){float q=aPh.x+(sd<0.?3.14159:0.),y=.6-.16*cos(q),z=.24+.16*sin(q),d=min(.88,sqrt(y*y+z*z)),a=.43,b=.47;rx(p,n,${J.knee.toFixed(2)},(3.14159-acos(clamp((a*a+b*b-d*d)/(2.*a*b),-1.,1.)))*limb.z);rx(p,n,${(J.hip - .02).toFixed(2)},-(atan(z,y)+acos(clamp((a*a+d*d-b*b)/(2.*a*d),-1.,1.)))*limb.y);}
 else{if(k>1.5)bend(p,n,.8,.74);rx(p,n,${J.hip.toFixed(2)},.42);}p.y+=.07;p.z-=.24;return;}
