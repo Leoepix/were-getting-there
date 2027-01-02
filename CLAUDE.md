@@ -68,6 +68,7 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - events.js, events-party.js, disasters-city.js, css/events.css (1:1 map, after trouble.js): random events. `Events.LEVEL` is the only place that says from which XP level each starts; each kind is a part in `Events.parts` (`update`, `hand`, `pins`, `clear`). `Tunes` plays party-catalog.js. `Traffic.shut` closes a street. The older party-events.js, takeovers.js and streetlife.js do not run on this map. See docs/events.md. Test raw/rig/parties-disasters.cjs.
 - friend-kit.js and friend-quests.js (1:1 map): the twelve friends' quests and gifts. They replace Talk, Marks, Mates, Cast, Miss and Game.streetFight with ones that know this map. See docs/friend-quests.md.
 - city-jobs.js (1:1 map, after friend-quests.js): `CityJobs`, the jobs, driving shifts, food deliveries and races. See docs/jobs.md.
+- raw/rig/events.cjs PORT PART plays what js/events.js starts, part by part. See docs/events.md.
 - hud.js and css/hud.css (1:1 map, loaded last): everything on screen, the Esc menu and the shared look (`--u-*` colors). See docs/hud.md.
 - mini-host.js and stamps.js (1:1 map): the 30 stamp minigames, any `UI.card`, and the XP boost a stamp gives. See docs/minigames.md.
 - side-games.js (1:1 map, after city-challenges.js): `SideGames`, the Pulse cabinets, Market Shift and McGillin's quizzo; rooms start one with `SideGames.play(id, done)`. See docs/side-games.md, test raw/rig/side-games.cjs.
