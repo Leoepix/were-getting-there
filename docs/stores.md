@@ -10,6 +10,7 @@ Walk through the door of a shop and you are inside the building, with no loading
 - Seven of the nine real gun shops are open and on the quest list under Shops. The nearest to the start is Firing Line in Pennsport. Every gun in the game hangs on the wall: E in front of one buys it. The counter lists them all, attachments for the guns you own (docs/guns.md), and a vest that takes a quarter off damage.
 - Food, drinks, medicine, clothes, outfits, haircuts and manicures do what they say. Flower, pet, book, phone, music and furniture shops, galleries, banks and offices only have somebody to talk to so far.
 - Fire a gun inside and the clerk ducks behind the counter and sells nothing for 18 seconds.
+- Aim a gun at the clerk to rob the place ([robberies.md](robberies.md)).
 
 ## How it works
 

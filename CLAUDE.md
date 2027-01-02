@@ -89,6 +89,7 @@ POST `/save/x.js` writes into `js/`, `/save/x.jpg` or `.txt` into `shots/`.
 - diseases.js, sick-city.js and twentyone.js (1:1 map, after river-city.js): illnesses, walk-in clinics inside real pharmacies and the Ebola quest; stand.js puts story people at a real address. See docs/diseases.md, tests raw/rig/{sick,twentyone}.cjs.
 - builds.js (right after kit.js), neighbors.js, wise-dox.js and woods-party.js (1:1 map): heavier bodies, eight neighbors, the fortune teller and the Woods Party. See docs/neighbors.md and docs/woods-party.md.
 - tire-runs.js, clinic-escorts.js and car-theft.js (1:1 map): Nunzio's tire runs, the clinic escorts and breaking into parked cars. See docs/crime-work.md, test raw/rig/crime-work.cjs.
+- stickup.js (1:1 map, after car-theft.js): `Stickup`, robbing any shop of stores.js. See docs/robberies.md, test raw/rig/stickup.cjs.
 - street-parking.js (1:1 map, after traffic.js): `StreetParking`, cars parked at the curb, placed when a tile's poles are. See docs/street-parking.md, test raw/rig/street-parking.cjs.
 - express-data.js and express-city.js (1:1 map): trains that skip stations as SEPTA's timetable says; trains.js asks `Express`. See docs/driving-trains.md, test raw/rig/express.cjs.
 - finds.js and sights-city.js (1:1 map): tokens, gnomes, plaques, keepsakes, the corkboard, and things to photograph. See docs/collectibles.md.

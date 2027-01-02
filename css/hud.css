@@ -79,6 +79,7 @@ body .toast b{font:600 15px/1.35 var(--d);color:var(--u-text)}body .toast span{d
 #thief.ask{bottom:218px}
 .ask.plain{padding:8px 18px}
 .ask.high{bottom:164px}
+.ask.top,.thumbs .ask.top{top:22px;bottom:auto}
 .devui .ask{left:calc(50vw - min(210px,23vw))}
 #keys,#look{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:20px;font:500 14.5px/1.5 var(--d);white-space:nowrap;pointer-events:none;transition:opacity .6s;opacity:0}
 #keys.on,#look.on{opacity:1}#look.on~#keys{opacity:0}

@@ -386,6 +386,7 @@ Jobs, shifts, deliveries and races are in ([jobs.md](docs/jobs.md)), checked by 
 - [x] Nunzio's tire runs, four night dumps you can also clean up: Penrose Ferry Road, Milnor Street, the end of Allegheny Avenue, Hog Island Road
 - [x] Clinic escorts: walk patients past protesters at Callowhill Women's Health and Spruce Hill Family Clinic
 - [x] Car theft: timing games for lock, wires and starter, where noise brings police. Pulling out a driver at a stop already works
+- [x] Robbing stores, new on this map: any shop you can walk into, with clerks who may be armed ([robberies.md](docs/robberies.md))
 - [x] Pulse box puzzle: a three-light hack that distracts the crowd and gives speed (this map has no BOO meter)
 
 How they work: [docs/crime-work.md](docs/crime-work.md).

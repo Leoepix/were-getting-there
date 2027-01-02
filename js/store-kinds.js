@@ -80,6 +80,8 @@ const StoreKinds=(()=>{
   o:{size:[12,13],floor:RUG,wall:[0xeeece4,0xc4c8c4],accents:['#2a3c5c','#3f5a48','#6a5a4a'],left:['s_chairs','s_plant'],right:['s_wall_book','s_plant'],mid:['@desk'],counter:['s_counter'],top:['s_register'],back:['s_wall_book','s_art'],
    say:['Do you have an appointment?','Have a seat. Somebody will be with you. Eventually.']}
  };
+ /* stickup.js: word(U) and counter(U) may answer in place of the shop */
+ const hook={};
  const kind=k=>KIND[k]||KIND.o,size=k=>kind(k).size,pick=(l,s)=>l[s%l.length];
  function look(U){
   const K=kind(U.k),q=U.seed;
@@ -187,7 +189,7 @@ const StoreKinds=(()=>{
   const many=/[kEoDmBj]/.test(U.k)?q%2:W_*D>90?2:q%3?1:0;
   for(let i=0,n=0;i<14&&n<many;i++){const x=L+.6+hash2(q+i,5)*(W_-1.2),v=1.9+hash2(q+i,9)*Math.max(0,front-3);if(put.hit([x-.28,x+.28,v-.28,v+.28])||Math.abs(x-cx)<.7&&v>front-1.6)continue;n++;
    const m=body(U,q*5+i*31),a=hash2(q,i)*TAU;m.position.set(x,F,-v);m.rotation.y=a;U.folk.push({m,x,v,a,home:a,y:F});U.cols.push([x,v,.22,.22,1.7]);put.keep(x-.3,x+.3,v-.3,v+.3);yield}
-  U.uses.push({x:cx,v:cv,r:Math.min(2.4,1.25+cw/3),f:-.2,last:.25,say:()=>U.fear>0?'The clerk is hiding':word(U),act:counter});
+  U.uses.push({x:cx,v:cv,r:Math.min(2.4,1.25+cw/3),f:-.2,last:.25,say:()=>hook.word?.(U)||(U.fear>0?'The clerk is hiding':word(U)),act:counter});
   // a wide counter can be used anywhere along it
   if(cw>2.6)for(const s of [-1,1])U.uses.push({...U.uses[U.uses.length-1],x:cx+s*cw/3})
  }
@@ -211,14 +213,14 @@ const StoreKinds=(()=>{
   }
   return out
  }
- function body(U,seed,o={}){const m=kitPerson({seed:seed%9973+1,...o});m.name='In a store';m.userData.at=0;U.G.add(m);return m}
+ function body(U,seed,o={}){const who={seed:seed%9973+1,...o},m=kitPerson(who);m.userData.who=who;m.name='In a store';m.userData.at=0;U.G.add(m);return m}
 
  /* every frame while the room is open: heads toward whoever is close, down when there is shooting */
  function live(U,dt,x,w){
   if(U.fear>0)U.fear-=dt;
   for(const f of U.folk){
    const d=Math.hypot(x-f.x,w-f.v),to=d<(f===U.clerk?5:1.8)&&w>-1.5?Math.atan2(x-f.x,-(w-f.v)):f.home;f.m.rotation.y+=angDiff(f.m.rotation.y,to)*Math.min(1,dt*3.5);
-   const down=U.fear>0?f===U.clerk?.95:.55:0,y=f.y-down;f.m.position.y=damp(f.m.position.y,y+Math.sin(U_t()*1.7+f.x*5)*.004,6,dt)
+   const down=U.fear>0?f===U.clerk?U.held?0:.95:.55:0,y=f.y-down;f.m.position.y=damp(f.m.position.y,y+Math.sin(U_t()*1.7+f.x*5)*.004,6,dt)
   }
  }
  const U_t=()=>U.time.value;
@@ -231,6 +233,7 @@ const StoreKinds=(()=>{
   if(!Ride.pay(price(w),GUN[w].n))return;Guns.give(w);Guns.equip(w);UI.toast(GUN[w].n,'Yours. Z opens the weapon wheel.',3);Ride.store()
  }
  function counter(U){
+  if(hook.counter?.(U))return;
   if(U.fear>0){Snd.play('bad');return UI.toast('The clerk is hiding','No one buys anything from somebody shooting.',2.4)}
   const K=kind(U.k),line=K.say[Math.floor(Math.random()*K.say.length)];if(U.k==='k')return BankCity.teller(U);if(K.run)return K.run(U);
   if(K.menu)for(const [n,p,h,f,m] of K.menu)Bag.FOOD[n]??={n,price:p,heal:h,fast:f==='speed',med:m};
@@ -259,5 +262,5 @@ const StoreKinds=(()=>{
    return this.h('Stores','to the nearest one you can walk into')+this.seg(Object.keys(NAMES).map(k=>this.b(NAMES[k],()=>{this.close();Stores.go(k).then(n=>n||UI.toast('None close by','',2))})))+this.seg([this.b('All guns',()=>GUNS.forEach(w=>Guns.give(w)))])
   })
  }
- return {init,NAMES,KIND,size,look,board,fill,live,price,list,buyGun,counter,scare,SET}
+ return {hook,init,NAMES,KIND,size,look,board,fill,live,price,list,buyGun,counter,scare,SET}
 })();
