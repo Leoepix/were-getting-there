@@ -568,6 +568,7 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 - [x] Trees clip into roads
 - [x] I-76 and the Schuylkill missing from the player map
 - [x] Burnouts should spawn smoke
+- [x] Radio towers over Manayunk vanish when you get close ([sky.md](docs/sky.md))
 
 ### Roads, highways and ground
 
@@ -600,6 +601,7 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 - [x] Industry, factories, ports and walkable piers
 - [x] Map past the city line, which 23 of the original landmarks need
 - [x] Made-up fountains in playgrounds and rec centers: decided
+- [ ] Manayunk visual update, with its real, distinct bridges. The owner wants it "eventually"
 - [ ] Piers 3, 5 and 9 and Navy Yard Piers 4 and 5: sheds fill the decks, leaving only a ledge to walk on
 - [ ] Trim 87 suburban tree crowns that hang over train tracks
 - [ ] Ground spike under the Henry Avenue Bridge blocks a Wissahickon trail, (-4604, -10102)

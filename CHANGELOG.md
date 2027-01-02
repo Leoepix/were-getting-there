@@ -23,6 +23,7 @@ Nothing is listed here right now; open pull requests show what is under way. Wha
 
 ### Done January 1
 
+- **The radio towers over Manayunk** stay when you walk up to them. All 12 stand at their real places, with lattice and guy wires ([sky.md](docs/sky.md)).
 - **People in the parks**: walkers, joggers, dogs on leashes, people on benches, at picnic tables and on the grass, in 415 parks. Busy by day, nearly empty at night and in the rain ([npcs.md](docs/npcs.md)).
 - **City sounds.** Traffic, trains, voices, birds, water, weather, stations and a quieter night, from what is really around you, with a City sounds slider. The dungeon, vaults and side-story rooms have their music back ([city-sound.md](docs/city-sound.md)).
 - **The Pulse arcade, Market Shift and McGillin's quizzo**: three rhythm cabinets off South Street with four modes each, the Reading Terminal kitchen on 12th Street and five questions for cash on Drury Street. They stand on the sidewalk until their rooms are built ([side-games.md](docs/side-games.md)).
