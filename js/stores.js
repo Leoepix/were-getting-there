@@ -22,7 +22,8 @@ const Stores=(()=>{
  const MADE='diddnxxClzdtfm';
  let root=null,ready=false,loading=false,job=null,wait=0,inside=null,line=null,near=null,glass=null,colors=[];
  const API={get inside(){return inside},get near(){return near},get ready(){return ready}};
- const live=new Set(),stats={built:0,worst:0,closed:0};
+ const live=new Set(),away=new Set(),   /* away: names whose building has a room of its own (bar-rooms.js) */
+  stats={built:0,worst:0,closed:0};
 
  async function load(){
   if(loading||!on)return;loading=true;
