@@ -52,7 +52,7 @@ test('muted autoplay fallback, explicit sound retry, and visibility recovery',as
 test('hosted launch reads the MP4 from the served binary route and releases the Blob on skip',async()=>{
  const {intro,find,flush,requests,blobs,revoked}=setup({hosted:true});let opened=0;
  intro.play(()=>opened++);await flush();
- const v=find('video');assert.deepEqual(requests,['map/launch-intro-06611b5b.bin']);
+ const v=find('video');assert.deepEqual(requests,['map/launch-intro-54570377.bin']);
  assert.equal(v.src,'blob:launch-intro');assert.equal(blobs[0].type,'video/mp4');assert.equal(v.paused,false);
  find('div').children[2].onclick();assert.equal(opened,1);assert.deepEqual(revoked,['blob:launch-intro'])
 });

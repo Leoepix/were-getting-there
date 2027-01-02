@@ -150,7 +150,7 @@ const Fishing=(()=>{
  function step(dt){
   if(!K.onStreet()||K.open()||K.fight||Combat.on||Guns.gun||Math.hypot(P.x-F.x0,P.z-F.z0)>3){stop();return}
   const hit=tap;tap=false;F.t+=dt;const T=U.time.value;
-  F.move=F.st!=='fight'&&['KeyW','KeyA','KeyS','KeyD'].some(k=>keys.has(k))?F.move+dt:0;if(F.move>.45){stop();return}
+  F.move=F.st!=='fight'&&(['KeyW','KeyA','KeyS','KeyD'].some(k=>keys.has(k))||Math.hypot(Thumbs.axis.x,Thumbs.axis.y)>.4)?F.move+dt:0;if(F.move>.45){stop();return}
   let bend=0;
   if(F.st==='cast'){const u=Math.min(1,F.t/.8);F.x=lerp(F.x0,F.tx,u);F.z=lerp(F.z0,F.tz,u);F.y=lerp(P.y+1.6,F.ty,u)+Math.sin(u*Math.PI)*2.4;if(u>=1){F.st='wait';F.t=0;Snd.play('splash')}}
   else if(F.st==='wait'){

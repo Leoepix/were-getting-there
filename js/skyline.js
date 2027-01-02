@@ -38,14 +38,17 @@ vec3 air(vec3 c,vec3 w){vec3 d=w-cameraPosition;float l=length(d);float f=mix(1.
    }
    for(let i=from;i<P.length/3;i++)cen.push(m[0],m[1]);if(H>112)tops.push([m[0],g+H+2.5,m[1],0])
   }
-  /* the masts of the Roxborough antenna farm; places and heights are approximate */
-  for(const [la,lo,h] of [[40.0420,-75.2397,330],[40.0394,-75.2369,300],[40.0386,-75.2430,345],[40.0401,-75.2407,260]]){
-   const [x,z]=CityScale.project(la,lo),g=100,w=1.3,r=[[x-w,z-w],[x-w,z+w],[x+w,z+w],[x+w,z-w]];col.set('#a9584e');
-   const from=P.length/3;for(let i=0;i<4;i++)wall(r[i],r[(i+1)%4],g,g+h,g+h,col,g,0,2);for(let i=from;i<P.length/3;i++)cen.push(x,z);for(const f of [.33,.66,1])tops.push([x,g+h*f,z,1])
-  }
+  /* The masts of Roxborough, js/antenna-farm.js. `cen` holds 1e6 plus the mast's number instead of a place:
+     they hide one by one, when the real mast is up, and not by distance like the towers. */
+  AntennaFarm.list.forEach((m,i)=>{
+   const from=P.length/3,n=AntennaFarm.BANDS,H=m.top-m.g,at=y=>{const w=Math.max(y>m.top-m.pole+.1?.4:AntennaFarm.wide(m,y)*.6,.7)/2;return [[m.x-w,m.z-w],[m.x-w,m.z+w],[m.x+w,m.z+w],[m.x+w,m.z-w]]};
+   for(let j=0;j<n;j++){const y=m.g+H*j/n,t=m.g+H*(j+1)/n,A=at(y),B=at(t);col.set(AntennaFarm.band((j+.5)/n));for(let k=0;k<4;k++)wall(A[k],A[(k+1)%4],y-(j?0:6),t,t,col,m.g,0,2,B[k],B[(k+1)%4])}
+   if(m.arms){const y=m.top-6.4,r=m.arms;col.set('#b8452f');for(const [u,v] of [[1,0],[0,1]])wall([m.x-u*r,m.z-v*r],[m.x+u*r,m.z+v*r],y,m.top,m.top,col,m.g,0,2)}
+   for(let k=from;k<P.length/3;k++)cen.push(1e6+i,0);for(const f of [.33,.66,1])tops.push([m.x,m.g+H*f+.5,m.z,1])
+  });
   const g=new T.BufferGeometry(),a=(n,v,s)=>g.setAttribute(n,new T.Float32BufferAttribute(v,s));a('position',P,3);a('normal',N,3);a('color',C,3);a('q',Q,2);a('s',S,3);a('cen',cen,2);g.setIndex(I);
-  const m=new T.ShaderMaterial({uniforms:U0,vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:8,
-   vertexShader:`attribute vec2 q,cen;attribute vec3 s;varying vec3 w,n,c,z;varying vec2 v;void main(){w=position;n=normal;c=color;v=q;z=s;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);if(distance(cen,cameraPosition.xz)<${HIDE}.)gl_Position=vec4(0.,0.,9.,1.);}`,
+  const m=new T.ShaderMaterial({uniforms:{...U0,up:{value:AntennaFarm.up}},vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:8,
+   vertexShader:`uniform float up[${AntennaFarm.list.length}];attribute vec2 q,cen;attribute vec3 s;varying vec3 w,n,c,z;varying vec2 v;void main(){w=position;n=normal;c=color;v=q;z=s;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);if(cen.x>9e5?up[int(cen.x-1e6+.5)]>.5:distance(cen,cameraPosition.xz)<${HIDE}.)gl_Position=vec4(0.,0.,9.,1.);}`,
    fragmentShader:`varying vec3 w,n,c,z;varying vec2 v;uniform vec3 sunC,sun,amb;${AIR}
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21)+z.x*7.);p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){

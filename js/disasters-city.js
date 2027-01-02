@@ -30,7 +30,7 @@ const Disasters = (() => {
   const floor = p => Rebuild.ground(p.x, p.z, p.y + .1, 0)?.h ?? height(p.x, p.z);
   const covered = p => (Rebuild.footing(p.x, p.z, p.y + 45, 60)?.y ?? -1e3) > p.y + 2.1;
   const car = () => typeof Driver !== 'undefined' && Driver.on || null;
-  function schedule(rate) { wait = rate === 'off' ? Infinity : rate === 'frequent' ? rnd(60, 120) : rnd(480, 840); }
+  function schedule(rate) { wait = rate === 'off' ? Infinity : rate === 'frequent' ? rnd(30, 60) : rnd(240, 420); }
   function rate(value) { Events.S().rate = value; schedule(value); Ride.store(); }
   function blocked(auto = false) {
     if (Rebuild.flight || Rebuild.loading) return 'Land first to start a disaster.';

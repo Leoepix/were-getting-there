@@ -20,7 +20,7 @@ const Crowd=(()=>{
  const CRY=['AAAAAAH!','RUN!','OH MY GOD!','HELP!','CALL 911!','NOOOO!','MOVE! MOVE!','GET AWAY!'],SHOT=['GUN! GUN!','RUN!','OH MY GOD!','GET DOWN!','CALL 911!','THEY’RE SHOOTING!','MOVE! MOVE!','AAAAAAH!'];
  /* Others who look and fear the same but go their own ways: {a, alarm} each (riders.js). */
  const looks=[],a=[],also=[],free=[],calls={},tell=(k,...v)=>{if(Crowd.excuse?.(k,...v))return;for(const f of calls[k]||[])f(...v)},to={};
- let ready=false,ways=[],list=0,want=0,beat=0,fresh=0,spread=0,quiet=0,amount=1,last=null,eye=P;
+ let ready=false,ways=[],list=0,want=0,green=[],lawn=0,parks=0,beat=0,fresh=0,spread=0,quiet=0,amount=1,last=null,eye=P;
  /* ---- the looks ---- */
  function look(w){
   const L=[0,1].map(l=>{
@@ -45,12 +45,13 @@ const Crowd=(()=>{
   return Math.min(MOST-6,Math.round((n*5.5+(n<3?5:9))*hour(h)*(W.weather==='rain'||W.weather==='snow'?.55:1)*amount*Math.min(1,ways.length/14)))
  }
  function survey(){
-  ways=[];list=0;for(const r of Walkways.near(eye.x,eye.z,FAR))for(const w of r.sides||[]){const m=w.q[w.q.length>>1],d=Math.hypot(m.x-eye.x,m.z-eye.z);if(d>FAR+60)continue;const k=(w.s1-w.s0)*(.5+Math.min(m.hi-m.lo,3.2))*(r.foot?.3:1);ways.push([w,list+=k])}
+  ways=[];green=[];list=lawn=0;for(const r of Walkways.near(eye.x,eye.z,FAR))for(const w of r.sides||[]){const m=w.q[w.q.length>>1],d=Math.hypot(m.x-eye.x,m.z-eye.z);if(d>FAR+60)continue;if(r.park){green.push([w,lawn+=(w.s1-w.s0)/100*r.park.busy]);continue}const k=(w.s1-w.s0)*(.5+Math.min(m.hi-m.lo,3.2))*(r.foot?.3:1);ways.push([w,list+=k])}
  }
  /* The percent of a weekday's people on foot who are out in this hour. */
  const share=()=>{const h=((W.day*24-.5)%24+24)%24,i=Math.floor(h);return lerp(WALK.rest[i],WALK.rest[(i+1)%24],h-i)};
  const cry=p=>talk(p,pick(p.fear?.gun?SHOT:CRY),'#ffd8c8');
- const some=()=>{const k=Math.random()*list;let i=0,j=ways.length-1;while(i<j){const m=i+j>>1;ways[m][1]<k?i=m+1:j=m}return ways[i]?.[0]};
+ const some=(L=ways,all=list)=>{const k=Math.random()*all;let i=0,j=L.length-1;while(i<j){const m=i+j>>1;L[m][1]<k?i=m+1:j=m}return L[i]?.[0]};
+ const inPark=p=>!!p.way?.r?.park;
  function person(v,x,y,z,o){const p=make(v,x,y,z,o);p.lane=p.f;a.push(p);return p}
  function make(v,x,y,z,o){
   if(!ready)init();return {civ:1,i:'p'+v,v,w:looks[v].w,m:{visible:true,position:V3(),rotation:new T3.Euler(),scale:V3(1,1,1)},x,y,z,a:0,sc:v<LOOK?looks[v].w.h*rnd(.97,1.03):1,head:1.8,up:true,flat:false,hp:60,max:60,jolt:0,f0:0,ph:rnd(0,6),gv:0,hold:0,t:0,mode:'walk',f:rnd(.05,.8),d:Math.random()<.5?1:-1,sp:rnd(1.05,1.65),s:0,way:null,fear:0,wait:0,age:0,stuck:0,lost:0,turns:0,...o}
@@ -64,9 +65,10 @@ const Crowd=(()=>{
    const h=o.y1-y;if(h<.4||h>.95||o.w<.35||o.d<.25||o.w>1.6||o.d>1.6||o.car)continue;const d=Math.hypot(o.x-x,o.z-z);if(d<l&&!a.some(p=>p.on===o)){l=d;b=o}}
   return b
  }
- function birth(first){
-  const w=some();if(!w)return;const s=rnd(w.s0+1,w.s1-1);Walkways.spot(w,s,.5,to);const d=Math.hypot(to.x-eye.x,to.z-eye.z);
+ function birth(first,park){
+  const w=park?some(green,lawn):some();if(!w)return;const s=rnd(w.s0+1,w.s1-1);Walkways.spot(w,s,.5,to);const d=Math.hypot(to.x-eye.x,to.z-eye.z);
   if(d>FAR||d<(first?7:22)||!first&&d<75&&inView(to.x,to.z,3))return;
+  if(park){ParkPeople.birth(w,s,{...to},first,{a,person,place,open,flat,other,LOOK});return}
   // a piece of sidewalk that leads nowhere is for standing about
   const shut=w.shut||Walkways.links(w,0)?.length===0&&Walkways.links(w,1)?.length===0,loiter=!w.r.foot&&Math.random()<.18;if(shut&&!loiter)return;
   const v=Math.floor(Math.random()*LOOK),side=Math.atan2(-to.nx,-to.nz);
@@ -108,7 +110,7 @@ const Crowd=(()=>{
   // Still at the kerb: run along it. On the way over towards the danger: back again.
   if(p.mode==='cross'){if(!p.kerb){p.mode='walk';p.l=null}else if((l.x-p.x)*(from.x-p.x)+(l.z-p.z)*(from.z-p.z)>0){p.l={...l,x:l.px,z:l.pz,y:p.from[2],w:p.way,e:p.s*2>p.way.s0+p.way.s1?1:0};p.from=[p.x,p.z,p.y]}}
   else{if(p.mode!=='walk')p.s=Walkways.where(p.way,p.x,p.z);p.mode='walk'}
-  p.pause=0;p.on=null;p.hold=0;p.talk=0;p.fear=from;p.ft=rnd(9,20);p.run=rnd(4.2,5.8);p.hush=rnd(0,1.2);away(p)
+  p.pause=0;p.on=null;p.hold=0;p.talk=0;if(p.code===ParkPeople.GRASS)p.code=undefined;p.fear=from;p.ft=rnd(9,20);p.run=rnd(4.2,5.8);p.hush=rnd(0,1.2);away(p)
  }
  function away(p){const w=p.way;if(!w)return;Walkways.spot(w,p.s,p.f,to);if((Math.sin(to.a)*(p.fear.x-p.x)+Math.cos(to.a)*(p.fear.z-p.z))*p.d>0)p.d*=-1}
  const talk=(p,t,c='#fff')=>{if(Math.hypot(p.x-eye.x,p.z-eye.z)<34&&inView(p.x,p.z))Game.popW(V3(p.x,p.y+2.05,p.z),t,c)};
@@ -133,7 +135,7 @@ const Crowd=(()=>{
  function next(p){
   const e=p.d>0?1:0,L=Walkways.links(p.way,e);if(!L){p.pause=.4;if((p.stuck+=.4)>3){turn(p);p.stuck=0}return}
   p.stuck=0;let o=null,m=-1;
-  for(const l of L){let k=(l.cross?.8:1)*(l.turn>2.6?.12:l.turn<.6?1.5:1)*(l.w.r.foot?.35:1)*Math.random();if(p.fear){const x=p.fear.x-p.x,z=p.fear.z-p.z;k*=((l.x-p.x)*x+(l.z-p.z)*z)>.35*l.d*Math.hypot(x,z)?.05:1}if(k>m){m=k;o=l}}
+  for(const l of L){let k=(l.cross?.8:1)*(l.turn>2.6?.12:l.turn<.6?1.5:1)*(l.w.r.park?p.park?2:.6:l.w.r.foot?.35:1)*Math.random();if(p.fear){const x=p.fear.x-p.x,z=p.fear.z-p.z;k*=((l.x-p.x)*x+(l.z-p.z)*z)>.35*l.d*Math.hypot(x,z)?.05:1}if(k>m){m=k;o=l}}
   // Nowhere to run but back at it: stay there, out of breath.
   if(p.fear&&m<.05&&Math.hypot(p.x-p.fear.x,p.z-p.fear.z)>12){p.pause=rnd(1.5,3);return}
   if(!o){turn(p);return}
@@ -220,16 +222,18 @@ const Crowd=(()=>{
  function update(dt,view){
   if(!ready)init();eye=view;eyeSync();beat++;quiet-=dt;
   // somewhere else all of a sudden: start over
-  if(last&&Math.hypot(view.x-last.x,view.z-last.z)>90){for(const p of [...a])if(!p.held)drop(p);fresh=0;ways=[]}
+  if(last&&Math.hypot(view.x-last.x,view.z-last.z)>90){for(const p of [...a])if(!p.held)drop(p);fresh=0;ways=[];green=[]}
   last={x:view.x,z:view.z};
   // one street at a time, nearest first and a millisecond a frame
-  {let b=null,l=FAR+40;for(const r of (Walkways.near(view.x,view.z,FAR)))if(!r.sides){const q=Walkways.on(r,r.len/2),d=Math.hypot(q[0]-view.x,q[1]-view.z)-r.len/2;if(d<l){l=d;b=r}}if(b)Walkways.build(b,fresh<1?4:1)}
-  if((fresh+=dt)<3?beat%4===0:beat%30===0){survey();want=wanted();const h=view.y-(Rebuild.surface(view.x,view.z)??view.y);if(h>220)want=0}
-  const first=fresh<4;for(let i=first?6:2;i--&&a.length<want&&ways.length;)birth(first);
+  {let b=null,l=FAR+40;for(const r of (Walkways.near(view.x,view.z,FAR)))if(!r.sides&&(!r.park||ParkPeople.ready(r))){const q=Walkways.on(r,r.len/2),d=Math.hypot(q[0]-view.x,q[1]-view.z)-r.len/2;if(d<l){l=d;b=r}}if(b)Walkways.build(b,fresh<1?4:1)}
+  if((fresh+=dt)<3?beat%4===0:beat%30===0){survey();want=wanted();const h=view.y-(Rebuild.surface(view.x,view.z)??view.y);parks=ParkPeople.wanted(lawn,hour('rest'))*amount|0;if(h>220)want=parks=0;want=Math.min(want,MOST-6-parks)}
+  const first=fresh<4;let walks=0,strolls=0;for(const p of a)inPark(p)?strolls++:walks++;
+  for(let i=first?6:2;i--&&walks<want&&ways.length;walks=a.length-strolls)birth(first);
+  if(lawn)for(let i=first?6:1,n=a.length;i--&&strolls<parks;strolls+=a.length-n,n=a.length)birth(first,true);
   car(dt);
   for(const p of [...a]){
    const d=Math.hypot(p.x-view.x,p.z-view.z);if(p.yo>0)p.yo-=dt;p.jolt=Math.max(0,p.jolt-dt*5);if(p.burn)Guns.burning(p,dt);
-   if(!p.held&&!p.keep&&(d>GONE||p.lost>9&&(d>90||!inView(p.x,p.z))||a.length>want+8&&d>50&&!inView(p.x,p.z))){drop(p);continue}
+   if(!p.held&&!p.keep&&(d>GONE||p.lost>9&&(d>90||!inView(p.x,p.z))||(inPark(p)?strolls>parks+8:walks>want+8)&&d>50&&!inView(p.x,p.z))){drop(p);continue}
    if(!p.up){if(p.flat)rise(p,dt);else drop(p);continue}
    p.f0=Math.min(1,p.f0+dt*(first?4:1.1));if(p.held||still&&p.set)continue;p.set=1;
    // whoever nobody sees moves every third frame
@@ -237,7 +241,7 @@ const Crowd=(()=>{
   }
   // fear jumps over to whoever is next to them
   if((spread-=dt)<0){spread=.25;const L=a.filter(p=>p.fear&&U.time.value-p.fear.at<9);if(L.length&&L.length<a.length)for(const p of a)if(!p.fear&&p.up&&!p.held&&!p.cop)for(const q of L)if(q.fear&&Math.abs(q.x-p.x)<6&&Math.abs(q.z-p.z)<6&&Math.hypot(p.x-q.fear.x,p.z-q.fear.z)<q.fear.far*.6){scare(p,q.fear);break}}
-  draw()
+  ParkPeople.update(dt,a,eye);draw()
  }
  const _q=new T3.Quaternion(),_u=V3(0,1,0),_m=new T3.Matrix4(),_p=V3(),_s=V3();
  function draw(){
@@ -250,5 +254,5 @@ const Crowd=(()=>{
   for(const l of looks)for(const m of l.L){m.visible=m.count>0;if(m.count){m.instanceMatrix.needsUpdate=true;m.userData.ph.needsUpdate=true}}
  }
  function clear(){for(const p of [...a])drop(p);fresh=0}
- return {a,also,make,join,share,cry,tell,update,alarm,scare,strike,drop,person,clear,talk,badge,LOOK,on(k,f){(calls[k]??=[]).push(f)},set still(v){still=!!v},get want(){return want},get amount(){return amount},set amount(v){amount=v;fresh=0;want=wanted();for(const p of [...a])if(a.length>want)drop(p)}}
+ return {a,also,make,join,share,cry,tell,update,alarm,scare,strike,drop,person,clear,talk,badge,LOOK,on(k,f){(calls[k]??=[]).push(f)},get still(){return still},set still(v){still=!!v},get want(){return want+parks},get parks(){return parks},get amount(){return amount},set amount(v){amount=v;fresh=0;want=wanted();parks=ParkPeople.wanted(lawn,hour('rest'))*v|0;for(const p of [...a])if(a.length>want+parks)drop(p)}}
 })();

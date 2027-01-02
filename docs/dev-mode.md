@@ -6,7 +6,7 @@ The original game's dev mode on the 1:1 map. ` or F2 turns it on and off. The pa
 | --- | --- |
 | ` or F2 | on, off. You stay where you are |
 | T | the panel. The game goes on, WASD walks, dragging the city looks around |
-| F | freecam. In dev mode the wheel sets its speed, and jumps keep you flying |
+| F | freecam, only in dev mode. The wheel sets its speed, leaving dev mode lands, and jumps keep you flying |
 | I | position details: metres, heading, tile, street, nearest station |
 | U | hide everything of dev mode, or bring it back |
 | B, or R with empty hands | report, as always |

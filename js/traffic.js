@@ -187,6 +187,7 @@ const Traffic=(()=>{
   for(const v of Driver.cars){const S=CarCrash.size(v.K),s=Math.sin(v.h),k=Math.cos(v.h),mine=v===Driver.on;for(const m of[-S.L*.65,0,S.L*.65])put(v.x+s*m,v.z+k*m,S.w,v.h0,mine?-s*v.v:0,mine?-k*v.v:0,v,mine?'you':'still')}
   if(typeof Police!=='undefined'){for(const v of Police.cars){const s=Math.sin(v.a),k=Math.cos(v.a);for(const m of[-1.6,0,1.6])put(v.x+s*m,v.z+k*m,1,v.y,s*v.v,k*v.v,v,v.men||v.dead?'still':'police')}for(const o of Police.men)put(o.x,o.z,.4,o.y,0,0,o,'man')}
   if(typeof Crowd!=='undefined')for(const p of Crowd.a)if(!p.held&&p.up&&!p.dare&&(p.mode==='cross'&&p.kerb||p.fear)){const g=p.gv||0;put(p.x,p.z,.45,p.y,0,0,p,'man');if(g>.3)put(p.x+Math.sin(p.a)*g*.9,p.z+Math.cos(p.a)*g*.9,.45,p.y,0,0,p,'man')}
+  if(typeof Cyclists!=='undefined')for(const b of Cyclists.a){const s=Math.sin(b.p.a),k=Math.cos(b.p.a);for(const m of[-.5,.5])put(b.p.x+s*m,b.p.z+k*m,.4,b.p.y,s*b.v,k*b.v,b,'bike')}
   for(const h of shut){const n=Math.ceil(h.r*TAU/2);for(let i=0;i<n;i++)put(h.x+Math.cos(i*TAU/n)*h.r,h.z+Math.sin(i*TAU/n)*h.r,.8,h.y,0,0,h,'hold')}
   if(!Rebuild.flight&&!Driver.on&&!Hero.inside())put(P.x,P.z,.4,P.y,P.kx||0,P.kz||0,P,'man');
  }

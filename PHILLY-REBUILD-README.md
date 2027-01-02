@@ -184,15 +184,14 @@ Detail follows where people walk: full models at landmarks, rich detail along Fo
 | WASD, Shift, mouse | Walk, sprint, look. Click to capture the mouse, Esc to free it |
 | Space, X | Jump, dodge |
 | V | First or third person |
+| 1 to 9, 0 | A kind of weapon each, empty hands (docs/guns.md) |
 | Z, H | Weapon wheel, gun away or out (docs/guns.md) |
 | K | Skill map: levels, perks (docs/skills.md) |
 | Q | Crouch |
 | Click, right click, R | Shoot, aim, reload while a gun is out |
-| J | Practice targets |
 | B | Report an issue, also with a gun out |
-| F | Freecam on or off. E and Q go up and down |
+| F2, then F | Dev mode, freecam on or off. E and Q go up and down |
 | G | City map: scroll to zoom, drag to move, click a street or station to go there |
-| M | Aerial view |
 | R | Report a problem: click the spot, add a note, press Enter |
 
 **Useful links**

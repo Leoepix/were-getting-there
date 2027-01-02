@@ -6,6 +6,7 @@ The original game's random events on the 1:1 map, with its words, odds, rewards 
 | --- | --- | --- |
 | `js/events.js` | Levels, places, people, goon fights, missions with a clock, neighbors, orange marks, crimes, ambushes, train fights, daredevils, fed-up drivers, the page behind Esc | `six.js`, `pins8.js`, `streetlife.js`, `game/play.js`, `street-drama.js`, `fed-up.js` |
 | `js/events-party.js` | Party music, block party, house party, warehouse rave, car meet | `party-events.js`, `takeovers.js` |
+| `js/moments.js` | Somebody asks for a smoke, poop from a roof, top hats | `moments.js` |
 | `js/disasters-city.js` | Tornado, volcano, tsunami, earthquake, hurricane, hailstorm | `disasters.js`, `disaster-fx.js`, `disaster-ui.js`, `river-cloud.js` |
 
 ## When they come
@@ -13,6 +14,13 @@ The original game's random events on the 1:1 map, with its words, odds, rewards 
 `LEVEL` at the top of `js/events.js` is the only place that says from which XP level each kind starts. The original used stamps and acts. Neighbors, crimes, parties, car meets and traffic trouble start at level 1, orange marks and disasters at 2, ambushes and train fights at 3, the minute leak and runaway meter at 5, the chrome convoy at 10. These numbers are a first guess.
 
 Nothing new starts during a fight, a mission, a disaster or a police chase. Players switch kinds off, and start disasters by hand, under Esc, "Random events". Dev mode has a button for each event (T, World).
+
+Since January 2, 2027 every wait between events is half of what it was, with the same chance each time. Two kinds go by windows of time instead:
+
+- **A smoke?** 3% in every five minutes that somebody you walk past asks. Say no and one in five pulls a knife, stabs once and runs. Fighting back is no crime.
+- **Poop from a roof**, 3% in every ten minutes: 30 seconds of blurred sight and 30% slower legs. Only where a roof edge has a clear line to your head.
+
+One person in a hundred wears a top hat and drops twice the money.
 
 ## Music
 

@@ -85,6 +85,9 @@ const FriendQuests=(()=>{
   },
   goal(){
    if(!Mates.has('lyle'))return null;
+   if(!Hero.riding()){
+    const transfer=Terminal69.goal(P,true);if(transfer)return transfer
+   }
    if(rode<20&&!Hero.riding()&&dist(...HALL)>9000){
     if(!stop||U.time.value-look>4){look=U.time.value;let l=1500;stop=null;for(const R of Buses.runs)if(R.id==='104')for(const [,i] of R.raw){const s=BusStops.get(i);if(s){const d=dist(s.x,s.z);if(d<l){l=d;stop=s}}}}
     if(stop)return{x:stop.x,z:stop.z,n:'The 104 to 69th Street'}

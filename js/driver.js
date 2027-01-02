@@ -119,7 +119,7 @@ const Driver=(()=>{
  /* ---------- every frame at the wheel ---------- */
  function update(dt,keys){
   const v=on,s=v.rd,k=c=>keys.has(c);if(!(dt>0))return;
-  const gas=k('KeyW')?1:0,brake=k('KeyS')?1:0,steer=(k('KeyA')?1:0)-(k('KeyD')?1:0),hand=k('Space')&&!Stunts.lift(v,true),want=(k('ShiftLeft')||k('ShiftRight'))&&gas&&!brake&&s.grounded;
+  const {x:tx,y:ty}=Thumbs.axis,gas=k('KeyW')?1:ty<-.15?-ty:0,brake=k('KeyS')?1:ty>.25?ty:0,steer=(k('KeyA')?1:0)-(k('KeyD')?1:0)-tx,hand=k('Space')&&!Stunts.lift(v,true),want=(k('ShiftLeft')||k('ShiftRight'))&&gas&&!brake&&s.grounded;
   const boost=want&&v.nos>0&&!v.spent;v.nos=Driver.endless?1:limit(v.nos+(boost?-dt/4:dt/9),0,1);if(v.nos<=0)v.spent=true;else if(v.nos>.25)v.spent=false;
   v.boosting=boost;v.bumped=Math.max(0,(v.bumped||0)-dt);v.edge=Math.max(0,(v.edge||0)-dt);v.wait=false;v.mu=grip(v);
   // Never more than half a metre between two looks at what is ahead.

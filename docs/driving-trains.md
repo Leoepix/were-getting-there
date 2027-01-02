@@ -5,7 +5,7 @@ Brought over from the original game (js/cab.js, `Game.drive`). Everything is in 
 ## For the player
 - In the first car of any train or trolley, E takes the controls. W is power, S or Space the brake, H the horn. Stop within 5.5 m of the mark and the doors open by themselves; within 1.2 m is a perfect stop. E hands the train back.
 - Running past a stop by 7 m skips it. At the end of a line the train changes ends and the player drives back.
-- F held on board is super speed, 3.6 times as in the original, riding or driving. A short tap keeps it on until the next tap. Off a train, F is still freecam, and the Freecam button works on board.
+- F held on board is super speed, 3.6 times as in the original, riding or driving. A short tap keeps it on until the next tap. Off a train, F is freecam in dev mode.
 
 - At super speed any vehicle blocking your way blows up: cars, police, tanks, other buses, trolleys and trains. It brings no police and no XP, and it can't hurt you on board.
 

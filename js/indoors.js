@@ -122,7 +122,7 @@ const Indoors=(()=>{
    const y=o.y||0,X=ax==='x',box=(g,m,yy,w,hh,d,col)=>X?g.bx(m,yy,at,w,hh,d,col):g.bx(at,yy,m,d,hh,w,col);let a=a0;
    for(const [m,w,dh=2.6] of[...gaps,[a1+50,100]]){
     const b=Math.min(a1,m-w/2);if(b>a+.01)X?this.wall(a,at-t/2,b,at+t/2,h,c,o):this.wall(at-t/2,a,at+t/2,b,h,c,o);
-    if(m-w/2<a1){if(h>dh)this.on(o.tex,()=>box(this.g,m,y+dh,w,h-dh,t,c));const k=o.trim||'#e8dfc8';for(const e of[-1,1])box(this.g,m+e*(w/2-.06),y,.14,dh,t+.14,k);box(this.g,m,y+dh-.06,w+.2,.2,t+.16,k);if(h>dh)X?this.hit(m,at,w/2,t/2,0,{y0:y+dh,y1:y+h,lid:1}):this.hit(at,m,t/2,w/2,0,{y0:y+dh,y1:y+h,lid:1})}
+    if(m-w/2<a1-.01){if(h>dh)this.on(o.tex,()=>box(this.g,m,y+dh,w,h-dh,t,c));const k=o.trim||'#e8dfc8';for(const e of[-1,1])box(this.g,m+e*(w/2-.06),y,.14,dh,t+.14,k);box(this.g,m,y+dh-.06,w+.2,.2,t+.16,k);if(h>dh)X?this.hit(m,at,w/2,t/2,0,{y0:y+dh,y1:y+h,lid:1}):this.hit(at,m,t/2,w/2,0,{y0:y+dh,y1:y+h,lid:1})}
     a=m+w/2
    }
   }
