@@ -58,8 +58,8 @@ const [,,port=8172,start='clarion',shots]=process.argv,only=(process.env.ONLY||'
   if(shots){await p.evaluate(()=>{const h=Heavy.helis[0],P=Game.P;if(h){P.yaw=Math.atan2(-(h.x-P.x),-(h.z-P.z));P.pitch=.75;tick(1)}});await shot('helicopter');await p.evaluate(()=>{W.day=.98;Game.P.pitch=.1;tick(20)});await shot('night')}
   // With the officers gone, a roof over the head is enough for the helicopter.
   const lose=await p.evaluate(()=>{
-   const real=Hero.inside;Hero.inside=()=>true;let i=0;for(;i<30*90&&Police.n;i++)tick(1);Hero.inside=real;const o={n:Police.n,secs:+(i/30).toFixed(1)};tick(30*25);o.helis=Heavy.helis.length;Police.clear();Heavy.clear();tick(5);o.left=W.scene.children.filter(m=>/^(Patrol car|Officer|Police helicopter|Searchlight)$/.test(m.name)).length;return o
-  });say('lose',lose);assert.equal(lose.n,0);assert.equal(lose.helis,0);assert.equal(lose.left,0);
+   const real=Hero.inside;Hero.inside=()=>true;let i=0;for(;i<30*90&&Police.n;i++)tick(1);Hero.inside=real;const o={n:Police.n,secs:+(i/30).toFixed(1)};tick(30*25);o.helis=Heavy.helis.length;Police.clear();Heavy.clear();tick(5);o.light=W.spot.intensity;o.left=W.scene.children.filter(m=>/^(Patrol car|Officer|Police helicopter|Searchlight)$/.test(m.name)).length;return o
+  });say('lose',lose);assert.equal(lose.n,0);assert.equal(lose.helis,0);assert.equal(lose.left,0);assert.equal(lose.light,0,'searchlight left on');
   }
   assert.deepEqual(errors,[]);console.log('Police passed')
  }finally{await b.close()}
