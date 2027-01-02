@@ -401,8 +401,6 @@ const TravelRooms=(()=>{
  /* Doors outside: where the terminals' doors are (Airport.doors), 1.7 m out; a is the
     way the wall faces. The mall's are two of its real entrances. */
  const D=(x,z,a,o={})=>({x,z,a,...o}),SW='Southwest Philadelphia';
- /* Standing still on an escalator: the steps carry P.z, this carries the feet. */
- const lifts=()=>{const P=Game.P,x=P.x-IX,e=Inn.esc.find(e=>Math.abs(e.x-x)<.8&&P.z>Math.min(e.z0,e.z1)-.3&&P.z<Math.max(e.z0,e.z1)+.3);if(!e||P.y<IY-.5)return;const y=Inn.floor(P.x,P.z,P.y+.5);if(Math.abs(y-P.y)<.62&&P.y-y<.2)P.y=y};
  const LIST={
   phla:{n:'PHL Terminal A – international',hood:SW,hi:'Departures, arrivals, and a train hiding upstairs.',aim:'go upstairs and read the <b>transit board</b>.',sky:1.05,hue:'#f6f8ff',hue2:'#a8a399',shine:1,cell:2,build:A,
    door:D(-7091.6,8517.4,-2.88),doors:[{door:D(-7120.7,8525.3,-2.88),in:[20,-3,0]}]},
@@ -415,7 +413,7 @@ const TravelRooms=(()=>{
   kop:{n:'King of Prussia mall',hood:'King of Prussia',hi:'You parked in Green. Remember that. You won’t.',aim:'find your way <b>upstairs</b> to the food court.',sky:1.2,hue:'#fbfdff',hue2:'#a89f92',shine:1,cell:2.2,build:mall,
    door:D(-19648,-15102.5,-2.62),doors:[{door:D(-19659.3,-14974,0.65),in:[-6,-3,0]}]}
  };
- for(const id in LIST)Indoors.add(id,{...LIST[id],tick:lifts});
+ for(const id in LIST)Indoors.add(id,LIST[id]);
  /* A door whose part of the map isn't loaded yet (in at E, out at F): right there, not on the nearest street. */
  SideStories.parts.push({init(){for(const id in LIST)[LIST[id],...LIST[id].doors||[]].forEach(({door:d},n)=>{const q=Quests.by['in-'+id+(n?'-'+n:'')];if(q)Object.assign(q,{exact:true,x:d.x+Math.sin(d.a)*1.8,z:d.z+Math.cos(d.a)*1.8})})}});
  return{LIST,station,platform,now}
