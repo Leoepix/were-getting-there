@@ -153,7 +153,8 @@ body.driving #guns #loadout{display:none}
 /* inventory, quests, saved game and shops: one sheet of rows, no boxes in boxes */
 #inventory{width:min(700px,94vw);height:min(640px,88vh);border:0;border-radius:14px;background:var(--u-panel);color:var(--u-text);font:400 16px/1.4 var(--d);box-shadow:0 18px 60px #0009}
 #inventory[open]{animation:u-fade .16s ease-out}
-#inventory.stand{height:fit-content;max-height:88vh}
+/* a shop is as tall as what it sells. The list needs its own height (not flex:1): Safari otherwise squashes the sheet to a strip. */
+#inventory.stand{height:fit-content;max-height:88vh}#inventory.stand .body{flex:0 1 auto}
 #inventory header{padding:18px 18px 12px 24px;gap:16px;border:0;flex-wrap:nowrap}
 #inventory h2{font:600 24px/1.2 var(--d);min-width:0}
 #inventory nav{gap:22px}
