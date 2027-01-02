@@ -8,7 +8,7 @@
    way as it goes round, and bridges, the El and stations hide you. After
    75 seconds it has to refuel, and the next one takes a while. At five
    dots a marksman in the door shows a red line for a second and a half before
-   he fires. Five dots also bring a tank, which shells whatever is in the way
+   he fires. Five dots also bring two tanks (TANKS), which shell whatever is in the way
    and drives over cars. Both go when the heat does.
 
    Buildings have their real height here, read from the survey's outlines.
@@ -22,7 +22,7 @@
 'use strict';
 const Heavy=(()=>{
  const P=Game.P,MOST=2,HP=320,HIGH=105,RING=130,SEE=230,SPEED=32,BEAM=15,TRACK=12,STAY=75,REST=45,THP=1400,TSPEED=6.5,LOAD=4.5,NEAR=14,SHELL=42,HW=1.75,HL=3.4;
- const helis=[],shells=[],last={x:0,z:0},at0={x:0,z:0};let ready=false,tank=null,age=0,next=0,tankIn=0,safe=0,thud=0,rumble=0;
+ const helis=[],shells=[],last={x:0,z:0},at0={x:0,z:0};const tanks=[],TANKS=2,SNIPER=64;let ready=false,age=0,next=0,tankIn=0,safe=0,thud=0,rumble=0;
  const away=(x,z)=>Math.hypot(x-P.x,z-P.z),driving=()=>typeof Driver!=='undefined'&&Driver.on||null;
  const ok=()=>Police.n>0&&!Hero.inside(),shout=s=>{UI.toast('Police',s,2);Snd.say(s,{rate:1.12,pitch:.86,cut:false})};
  const eye=()=>({x:P.x,y:P.y+(driving()?.9:1.2),z:P.z});
@@ -105,8 +105,8 @@ const Heavy=(()=>{
  const HULL=[['hull',0,1,0,1.85,.8,3.5,1],['turret',0,1.9,0,1.15,.55,1.7,1]];
  function targets(){
   const L=[];for(const h of helis)if(h.st!=='down')L.push(target(h,h.hb,heliHit,HP));
-  if(tank)L.push(target(tank,HULL,(e,q)=>{e.hp-=q.blast?q.dmg:q.dmg*(GUN[q.gun]?.av||1)*.04},THP));
-  for(const c of Police.cars)if(!(c.fuse>0)){c.hp??=100;L.push(target(c,CAR,carHit,100))}
+  for(const tank of tanks)L.push(target(tank,HULL,(e,q)=>{e.hp-=q.blast?q.dmg:q.dmg*(GUN[q.gun]?.av||1)*.04},THP));
+  for(const c of Police.cars)if(!(c.fuse>0)){const full=c.swat?Swat.HP:100;c.hp??=full;L.push(target(c,c.swat?Swat.parts():CAR,carHit,full))}
   return L
  }
  /* Patrol cars: the cabin hits the driver, wheels slow it down, the body burns in the end. */
@@ -253,7 +253,7 @@ const Heavy=(()=>{
   for(const c of h.crew){
    if(c.hp<=0||!c.far)continue;c.cd-=dt;const o=muzzle(h,c),turn=angDiff(h.a+c.s*Math.PI/2,Math.atan2(E.x-o.x,E.z-o.z)),on=Police.n>=5&&h.seen>1&&!Hero.down&&Math.abs(turn)<.8;c.m.rotation.y=c.s*Math.PI/2+(h.los?clamp(turn,-.8,.8):0);
    if(!on||c.cd>0){if(!on)c.aim=0;beam(c);continue}c.aim=(c.aim||0)+dt;beam(c,o,E);if(c.aim<1.5)continue;
-   c.aim=0;c.cd=rnd(5,7.5);beam(c);bullet(o,'barrett',.009,36)
+   c.aim=0;c.cd=rnd(4,6);beam(c);bullet(o,'barrett',.006,SNIPER)
   }
  }
  function beam(c,o,E){
@@ -280,7 +280,7 @@ const Heavy=(()=>{
   let near=1e9;for(const h of [...helis]){
    if(h.hp<=0&&h.st!=='down'){h.st='down';h.los=false;h.t=0;h.ha=h.a;next=REST;dark(h);for(const c of h.crew)beam(c);UI.toast('Helicopter down','Watch where it lands.',2.2)}
    if(h.st==='down'){if(!fall(h,dt))continue}
-   else if(!n||h.gone){ // over, or out of fuel: up and away, still not through anything
+   else if(!n||h.gone||h.st==='out'){ // over, or out of fuel, and then there is no turning round: up and away, still not through anything
     if(h.st!=='out'){h.st='out';dark(h);if(n){next=REST;UI.toast('Helicopter','It’s low on fuel. Move while it’s gone.',3)}}h.los=false;h.go??=Math.atan2(h.x-P.x,h.z-P.z);h.a+=clamp(angDiff(h.a,h.go),-1.1*dt,1.1*dt);h.v=damp(h.v,SPEED+10,.6,dt);h.y+=(roof(h.x+Math.sin(h.a)*45,h.z+Math.cos(h.a)*45,5)+20>h.y?26:5)*dt;h.x+=Math.sin(h.a)*h.v*dt;h.z+=Math.cos(h.a)*h.v*dt;h.roll=damp(h.roll||0,0,1.5,dt);for(const c of h.crew)beam(c);if(away(h.x,h.z)>380){drop(h);continue}
    }else{fly(h,dt);shine(h,dt);shoot(h,dt);if(h.hp<HP*.45&&Math.random()<dt*9)smoke(h.x,h.y+1.8,h.z)}
    const D=h.m.userData,b=U.time.value*4%1<.5;D.R.rotation.y+=dt*24;D.T.rotation.x+=dt*30;D.L[0].visible=b;D.L[1].visible=!b;place(h);near=Math.min(near,Math.hypot(h.x-P.x,h.y-P.y,h.z-P.z))
@@ -288,19 +288,16 @@ const Heavy=(()=>{
   if(near<300&&(thud-=dt)<0){thud=.105;Snd.nz(.09,105,{v:.17*(1-near/300),type:'lowpass',to:60})}
  }
  /* ---- the tank ---- */
- function tankMesh(){
-  const G=new T3.Group(),g=new GB(),o='#55603f',k='#22251f',d='#3b442c';
-  g.box(0,1.02,0,2.7,.62,6.3,o);g.box(0,1.2,2.6,2.6,.5,1.5,o,{rx:.3});g.box(0,1.35,-2.5,2.5,.22,1.4,d);for(const s of[-1,1]){g.box(s*1.45,.55,0,.62,.95,6.5,k);g.box(s*1.45,1.1,0,.74,.1,6.7,d);for(let i=0;i<6;i++)g.add('cyl24',s*1.77,.46,-2.5+i,.42,.08,.42,'#4a5138',{rz:Math.PI/2});g.box(s*.95,1.2,3.12,.22,.16,.08,'#fff2c0',{glow:3})}
-  const T=new T3.Group(),q=new GB();q.box(0,.38,-.2,2.15,.72,2.7,o);q.box(0,.36,1.2,1.6,.55,.6,o,{rx:.25});q.add('cyl24',.5,.85,-.4,.42,.22,.42,d);q.rod(V3(0,.42,1.3),V3(0,.42,5),.12,d);q.box(0,.42,5,.34,.34,.5,k);q.rod(V3(-.8,.7,-1.2),V3(-.8,2.6,-1.4),.02,k);T.add(q.mesh());T.position.y=1.4;
-  G.add(g.mesh(),T);G.userData={T};G.name='Tank';return G
- }
+ // Its looks are in tank-model.js.
+ const tankMesh=()=>TankModel.make();
  /* On a street out of sight, with a way from there to you. */
  function roll(near=85){
   const L=Walkways.net(last.x,last.z);for(let i=0;i<30&&L.p.length;i++){
-   const p=L.p[Math.random()*L.p.length|0],d=away(p.x,p.z);if(d<near||d>210||inView(p.x,p.z,6)&&d<150||Police.cars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<14))continue;
+   const p=L.p[Math.random()*L.p.length|0],d=away(p.x,p.z);if(d<near||d>210||inView(p.x,p.z,6)&&d<150||Police.cars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<14)||tanks.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<16))continue;
    const way=Walkways.route(p,last,last);if(!way||way.length<4||way.length>60)continue;const s=way[0],q=way[2],y=Rebuild.surface(s.x,s.z);if(!Rebuild.ground(s.x,s.z,y,0)||collide({x:s.x,y:y+.6,z:s.z},1.7))continue;
-   const m=tankMesh(),a=Math.atan2(q.x-s.x,q.z-s.z);W.scene.add(m);tank={m,x:s.x,y,z:s.z,a,ta:a,v:0,hp:THP*Skills.foe(Skills.me()).hp,load:2,way,i:0,at:{...last},rt:2};stand(tank);
-   shout('They sent a tank. Everybody clear the street!');UI.toast('Tank','Its shells blow up everything. Rockets and grenades hurt it, bullets hardly do.',5);return true
+   const m=tankMesh(),a=Math.atan2(q.x-s.x,q.z-s.z);W.scene.add(m);const tank={m,x:s.x,y,z:s.z,a,ta:a,v:0,hp:THP*Skills.foe(Skills.me()).hp,load:2,way,i:0,at:{...last},rt:2};tanks.push(tank);stand(tank);
+   if(tanks.length>1){shout('Second tank coming in!');UI.toast('A second tank','They cover each other. Keep a building in between.',4);return true}
+   shout('They sent a tank. Everybody clear the street!');UI.toast('Tank','Its shells blow up everything. Rockets and grenades hurt it, bullets hardly do. Another one is on its way.',5);return true
   }
   return false
  }
@@ -330,8 +327,10 @@ const Heavy=(()=>{
   // Close enough to shoot: it stands, and leaves room to run.
   e.hold=e.los&&d<(e.hold?NEAR+6:NEAR);if(e.hold||Math.hypot(q.x-e.x,q.z-e.z)<3)go=0;if(e.back>0){e.back-=dt;go=-3}
   e.v=damp(e.v,go,1.4,dt);if(!e.hold)e.a+=clamp(off,-1,1)*.95*dt*(e.back>0?.4:1);
+  // Not into the other one: whoever is further away waits behind it.
+  for(const o of tanks)if(o!==e){const x=o.x-e.x,z=o.z-e.z,D=Math.hypot(x,z)||1,front=(x*Math.sin(e.a)+z*Math.cos(e.a))*Math.sign(e.v||1);if(D<9.5&&front>0&&(d>away(o.x,o.z)||D<7.6))e.v=damp(e.v,0,9,dt);if(D<6.9){e.x-=x/D*(6.9-D)*.5;e.z-=z/D*(6.9-D)*.5}}
   const ox=e.x,oz=e.z,oy=e.y;e.x+=Math.sin(e.a)*e.v*dt;e.z+=Math.cos(e.a)*e.v*dt;
-  const near=new Set();for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of COL.get(ckey(Math.floor(e.x/CC)+i,Math.floor(e.z/CC)+j))||[])if(o!==e.col&&o.y1>e.y+.6&&o.y0<e.y+2)near.add(o);
+  const near=new Set();for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of COL.get(ckey(Math.floor(e.x/CC)+i,Math.floor(e.z/CC)+j))||[])if(o!==e.col&&o.tag!=='tank'&&o.y1>e.y+.6&&o.y0<e.y+2)near.add(o);
   crush(e,near,dt);
   // Poles, hydrants and thin trunks don't stop it. Walls do.
   for(const u of[1.9,-1.9]){const c={x:e.x+Math.sin(e.a)*u,z:e.z+Math.cos(e.a)*u},x=c.x,z=c.z;for(const o of near)if(o.tag!=='car'&&o.tag!=='parked'&&Math.max(o.w,o.d)>=.6)pushBox(c,1.6,o);e.x+=c.x-x;e.z+=c.z-z}
@@ -345,42 +344,46 @@ const Heavy=(()=>{
   e.load-=dt;const off=angDiff(e.ta,e.los?Math.atan2(E.x-e.x,E.z-e.z):e.a);e.ta+=clamp(off,-1.1*dt,1.1*dt);if(!e.los||e.load>0||Math.abs(off)>.05||Hero.down){e.set=0;return}
   // It stops moving the gun for half a second first: that is the moment to jump.
   if(!e.set)Snd.tone(320,.4,{type:'square',v:.06});if((e.set+=dt)<.55)return;e.set=0;e.load=LOAD;
-  const p=V3(e.x+Math.sin(e.ta)*5.4,e.y+1.85,e.z+Math.cos(e.ta)*5.4),D=V3(E.x+rnd(-.8,.8),E.y-.5,E.z+rnd(-.8,.8)).sub(p).normalize(),g=new GB();g.sph(0,0,0,.14,'#ffb347',{glow:8,sz:2.4});const m=g.mesh(MAT.vc,false);m.frustumCulled=false;m.position.copy(p);m.lookAt(p.clone().add(D));W.scene.add(m);shells.push({m,p,d:D,t:0});
+  const p=V3(e.x+Math.sin(e.ta)*5.4,e.y+1.85,e.z+Math.cos(e.ta)*5.4),D=V3(E.x+rnd(-.8,.8),E.y-.5,E.z+rnd(-.8,.8)).sub(p).normalize(),g=new GB();g.sph(0,0,0,.14,'#ffb347',{glow:8,sz:2.4});const m=g.mesh(MAT.vc,false);m.frustumCulled=false;m.position.copy(p);m.lookAt(p.clone().add(D));W.scene.add(m);shells.push({m,p,d:D,t:0,by:e});e.kick=.45;
   Snd.play('boom');Game.shake(clamp(.6-d/120,.05,.5));FX8.emit(24,p.clone(),{k:1,c:'#cfcac2',sp:3,life:1.2,s:.6,g:0});e.v-=1.5
  }
  /* It goes off on the first thing it meets: a wall, a car, the ground or you. */
  function shell(s,dt){
-  s.t+=dt;const h=Guns.trace(s.p,s.d,SHELL*dt,new Set([tank?.tgt])),m=me(s.p,s.d,h.t);s.p.addScaledVector(s.d,m?m.t:h.t);s.m.position.copy(s.p);if(!m&&!h.what&&s.t<4)return true;
-  disposeTree(s.m);s.p.addScaledVector(s.d,-.15);boom(s.p.x,s.p.y,s.p.z,6.5,125,tank);return false
+  s.t+=dt;const h=Guns.trace(s.p,s.d,SHELL*dt,new Set([s.by?.tgt])),m=me(s.p,s.d,h.t);s.p.addScaledVector(s.d,m?m.t:h.t);s.m.position.copy(s.p);if(!m&&!h.what&&s.t<4)return true;
+  disposeTree(s.m);s.p.addScaledVector(s.d,-.15);boom(s.p.x,s.p.y,s.p.z,6.5,125,s.by);return false
  }
- function noTank(){if(tank){stand(tank,false);disposeTree(tank.m);tank=null}}
+ function noTank(e){for(const o of e?[e]:[...tanks]){const i=tanks.indexOf(o);if(i<0)continue;tanks.splice(i,1);stand(o,false);disposeTree(o.m)}}
  function ground(dt){
-  const on=Police.n>=5&&ok();for(let i=shells.length;i--;)if(!shell(shells[i],dt))shells.splice(i,1);tankIn-=dt;const e=tank;
-  if(!e){if(on&&tankIn<=0)tankIn=roll()?0:1.5;return}
-  if(e.hp<=0){const {x,y,z}=e;noTank();tankIn=45;boom(x,y+1,z,8,160);bits(x,y+1,z,18,['#55603f','#22251f','#3b442c'],.4,.9);UI.toast('Tank destroyed','They have more than one.',3);return}
-  const d=away(e.x,e.z);if(d>260||!on&&d>60&&!inView(e.x,e.z)){noTank();tankIn=4;return}
+  const on=Police.n>=5&&ok();for(let i=shells.length;i--;)if(!shell(shells[i],dt))shells.splice(i,1);tankIn-=dt;
+  if(on&&tanks.length<TANKS&&tankIn<=0)tankIn=roll()?6:1.5;for(const e of[...tanks])oneTank(e,on,dt)
+ }
+ function oneTank(e,on,dt){
+  if(e.hp<=0){const {x,y,z}=e;noTank(e);tankIn=Math.max(tankIn,45);boom(x,y+1,z,8,160);bits(x,y+1,z,18,['#55603f','#22251f','#3b442c'],.4,.9);UI.toast('Tank destroyed',tanks.length?'One down. The other one saw that.':'They have more where those came from.',3);return}
+  const d=away(e.x,e.z);if(d>260||!on&&d>60&&!inView(e.x,e.z)){noTank(e);tankIn=Math.max(tankIn,4);return}
   if(on){drive(e,dt);gun(e,dt)}else{e.v=0;e.los=false}if(e.hp<THP*.4&&Math.random()<dt*8)smoke(e.x,e.y+2.2,e.z);
-  e.m.position.set(e.x,e.y+.03+(e.bump||0),e.z);e.m.rotation.set(e.pitch||0,e.a,0,'YXZ');e.m.userData.T.rotation.y=e.ta-e.a;
+  e.m.position.set(e.x,e.y+.03+(e.bump||0),e.z);e.m.rotation.set(e.pitch||0,e.a,0,'YXZ');
+  // The tracks go with the ground, and against each other in a turn.
+  const D=e.m.userData,mv=e.px===undefined?0:(e.x-e.px)*Math.sin(e.a)+(e.z-e.pz)*Math.cos(e.a),w=e.pa===undefined?0:angDiff(e.pa,e.a)*1.45;e.px=e.x;e.pz=e.z;e.pa=e.a;D.roll(mv+w,mv-w);D.T.rotation.y=e.ta-e.a;e.kick=Math.max(0,(e.kick||0)-dt);D.B.position.z=-e.kick;{const b=U.time.value*4%1<.5;D.L[0].visible=b;D.L[1].visible=!b}
   if(d<90&&(rumble-=dt)<0){rumble=.16;Snd.nz(.17,85,{v:.2*(1-d/90)*(.5+Math.abs(e.v)/9),type:'lowpass',to:50})}
  }
  /* ---- every frame ---- */
  function init(){
   ready=true;Guns.people.push(targets);Hero.on('ko',()=>wipe());at0.x=P.x;at0.z=P.z;
   // The player's own rockets: Guns has seen to people and police, this is the rest.
-  const f=Guns.hook.blast;Guns.hook.blast=e=>{f?.(e);if(e.w!=='rocket')return;scorch(e.p,e.R,e.dmg);if(!e.child&&!Hero.inside()&&!FriendKit.combat())Police.crime(Police.n<4?1:0,'Explosion reported',null,250)};
-  Walkways.traffic.push(add=>{if(tank)add(tank.x,tank.z,Math.sin(tank.a)*tank.v,Math.cos(tank.a)*tank.v)})
+  const f=Guns.hook.blast;Guns.hook.blast=e=>{f?.(e);if(e.w!=='rocket')return;scorch(e.p,e.R,e.dmg);if(typeof Trouble!=='undefined'&&Trouble.live())return;if(!e.child&&!Hero.inside()&&!FriendKit.combat())Police.crime(Police.n<4?1:0,'Explosion reported',null,250)};
+  Walkways.traffic.push(add=>{for(const tank of tanks)add(tank.x,tank.z,Math.sin(tank.a)*tank.v,Math.cos(tank.a)*tank.v)})
  }
  function wipe(){for(const h of [...helis])drop(h);noTank();for(const s of shells.splice(0))disposeTree(s.m);burning.length=0;age=next=tankIn=0;forget()}
- const sees=()=>helis.some(h=>h.los)||!!tank?.los;
+ const sees=()=>helis.some(h=>h.los)||tanks.some(e=>e.los);
  function update(dt,active){
   if(!ready)init();if(Math.hypot(P.x-at0.x,P.z-at0.z)>300)wipe();at0.x=P.x;at0.z=P.z;if(!active||!(dt>0))return;safe-=dt;
   const n=Police.n;last.x=Police.at.x;last.z=Police.at.z;
-  fires(dt);if(n>=4||helis.length)air(dt);if(n>=5||tank||shells.length)ground(dt);if(n<4&&!helis.length&&!tank&&cells.size)forget()
+  fires(dt);if(n>=4||helis.length)air(dt);if(n>=5||tanks.length||shells.length)ground(dt);if(n<4&&!helis.length&&!tanks.length&&cells.size)forget()
  }
  /* For dev mode: raises the heat to what the unit takes, and brings one at once. */
  function call(kind){
   if(!ready)init();const need={heli:4,tank:5}[kind];if(!need||!Police.on||Hero.inside())return false;if(Police.n<need)Police.set(need);if(Police.n<need)return false;last.x=Police.at.x;last.z=Police.at.z;
-  if(kind==='heli')return helis.length<MOST&&!!heli();if(tank)return true;return roll(60)
+  if(kind==='heli')return helis.length<MOST&&!!heli();return tanks.length>=TANKS||roll(60)
  }
- return {update,call,boom,wreck,clear:wipe,sees,roof,helis,shells,kinds:{heli:'Helicopter',tank:'Tank'},get tank(){return tank}}
+ return {update,call,boom,wreck,clear:wipe,sees,roof,helis,shells,kinds:{heli:'Helicopter',tank:'Tank'},tanks,/* the first one */get tank(){return tanks[0]||null}}
 })();

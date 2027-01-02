@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const [,,port=8172]=process.argv;
 (async()=>{
- const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
+ const b=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
  try{
   const p=await b.newPage({viewport:{width:1000,height:620}}),errors=[];
   p.on('pageerror',e=>errors.push(e.message));
@@ -31,7 +31,7 @@ const [,,port=8172]=process.argv;
   await p.waitForSelector('#pause[open]');assert.equal(await p.evaluate(()=>Hud.paused),true);await p.keyboard.press('w');await p.waitForTimeout(400);assert.equal(await locked(),false);assert.equal(await sweep(),0);
   await p.locator('#navigator button',{hasText:'Resume'}).click();await p.waitForFunction(()=>!Hud.paused);if(!await locked())await p.mouse.click(500,300);await held(true);
   // Freecam turns its own view.
-  await p.keyboard.press('f');await p.waitForFunction(()=>Rebuild.mode()==='freecam');
+  await p.keyboard.press('F2');await p.keyboard.press('f');await p.waitForFunction(()=>Rebuild.mode()==='freecam');
   const cam=()=>p.evaluate(()=>W.cam.rotation.y),a=await cam(),foot=await yaw();
   await p.mouse.move(300,300);await p.mouse.move(380,300,{steps:4});await p.waitForFunction(a=>W.cam.rotation.y!==a,a);
   assert.equal(await yaw(),foot);

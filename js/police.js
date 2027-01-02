@@ -23,7 +23,7 @@
 'use strict';
 const Police=(()=>{
  const P=Game.P,men=[],cars=[],dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
- let ready=false,on=true,n=0,t=0,ct=0,box=0,met=false,age=0,send=0,last={x:0,z:0},stage=0,contact=0,attempt=0,nextShot=0,zap=null,siren=0,note=0,el,was='',busy=false,safe=0,slow=0,extra=0,budget=0,frame=0,call=null,bodies=0,fallen=0,known=null,plain=1,mix=0,hint=0,blocked=0,told=0,told2=0,here=false;
+ let ready=false,on=true,n=0,t=0,ct=0,box=0,met=false,age=0,send=0,last={x:0,z:0},stage=0,contact=0,attempt=0,nextShot=0,hot=false,zap=null,siren=0,note=0,el,was='',busy=false,safe=0,slow=0,extra=0,budget=0,frame=0,call=null,bodies=0,fallen=0,heardOf=0,known=null,plain=1,mix=0,hint=0,blocked=0,told=0,told2=0,here=false;
  /* street-skills.js: veil() nobody can see the player, plain() how easily they are noticed, quiet() nobody here calls, lost() they got away */
  const hook={};
  const CARS=[0,1,2,3,4,6],EVERY=[0,14,11,9,7,5];
@@ -31,7 +31,7 @@ const Police=(()=>{
  const pace=()=>{const v=driving();return v?Math.abs(v.v):Math.hypot(P.kx,P.kz)};
  function init(){
   ready=true;el=document.createElement('div');el.id='heat';el.style.cssText='position:fixed;z-index:30;color:#fff;top:22px;right:22px;pointer-events:none';document.body.append(el);
-  Guns.people.push(()=>men);
+  Guns.people.push(()=>men);{const f=Guns.hook.damage;Guns.hook.damage=e=>{f?.(e);if(e.q.swat&&!e.melee)e.dmg=Swat.hit(e.q,e.dmg,e)}}
   Guns.on('hit',e=>{const o=e.target;if(!men.includes(o))return;o.cd=Math.max(o.cd,.35);if(o.hp>0)offence(2,'Assaulting an officer',o)});
   Guns.on('down',e=>{const o=e.target;if(men.includes(o)){lose(o);killed()}});
   Crowd.on('shot',()=>offence(1,'Shots fired',null,110));
@@ -44,11 +44,11 @@ const Police=(()=>{
  const where=()=>({x:P.x,z:P.z}),area=()=>35+n*12,need=()=>10+n*5;
  /* Something that deserves this many dots. who: an officer it was done to. loud: how far it is heard, m. */
  function offence(to,why,who,loud=0){
-  if(!on||busy)return;to=Math.min(5,to);
+  if(!on||busy)return;to=Math.min(5,to);const shot=why==='Shots fired';
   // While they look at the player there is nothing to report, only to add.
-  if(who||here&&n){raise(to,why,who);return}
+  if(who||here&&n){raise(to,why,who);if(shot||who)open();return}
   const spot=o=>{const d=dist(o,P);return d<(loud?70:45)&&(loud&&d<40||(o.a===undefined||d<8||Math.abs(angDiff(o.a,Math.atan2(P.x-o.x,P.z-o.z)))<1.5)&&sight(o,70))};
-  if(men.some(o=>o.up&&spot(o))||cars.some(c=>!c.men&&!c.dead&&spot(c))||Crowd.a.some(p=>p.cop&&p.up&&spot(p))||typeof Heavy!=='undefined'&&Heavy.sees()){raise(to,why);return}
+  if(men.some(o=>o.up&&spot(o))||cars.some(c=>!c.men&&!c.dead&&spot(c))||Crowd.a.some(p=>p.cop&&p.up&&spot(p))||typeof Heavy!=='undefined'&&Heavy.sees()){raise(to,why);if(shot)open();return}
   if(call){if(to>call.to){call.to=to;call.why=why}if(loud||dist(call,P)<30){call.x=P.x;call.z=P.z}return}
   if(hint>0&&to<=told2)return;hint=2;told2=to;
   // Whoever saw it, nearest first. Looking costs a little, so a few are enough.
@@ -58,6 +58,8 @@ const Police=(()=>{
   if(!w.length&&loud<200){if(!n)UI.toast('Nobody saw that','No witnesses, no police.',2.2);return}
   call={to,why,x:P.x,z:P.z,w,t:w.length?w.length>4?4.5:7:10}
  }
+ /* They saw the player shoot, or were shot at. Until the chase is over there are no warnings and no Taser: whoever sees them fires, at one dot as at five. */
+ function open(){if(!n||hot)return;hot=true;zap=null;shout('Shots fired! Take them down!')}
  /* The call goes on while one of them can still talk. */
  function phone(dt){
   const c=call;if(!c)return;
@@ -78,7 +80,7 @@ const Police=(()=>{
  const killed=()=>{fallen++;offence(Math.max(fallen>7?5:fallen>2?4:3,Math.min(n,5)),'Officer down',true)};
  function report(){contact=attempt=stage=0;nextShot=0;zap=null}
  function calm(a,b){
-  const had=n;n=0;t=0;box=0;call=null;bodies=fallen=0;here=false;report();for(const c of cars)c.bye=1;for(const o of men){o.los=false;o.aw=0;o.seek=null;o.bye=o.bye||0;o.cover=null}
+  const had=n;n=0;t=0;box=0;call=null;hot=false;bodies=fallen=0;here=false;report();for(const c of cars)c.bye=1;for(const o of men){o.los=false;o.aw=0;o.seek=null;o.bye=o.bye||0;o.cover=null}
   if(had&&a){UI.toast(a,b||'',3.4);Snd.play('good')}draw()
  }
  function clear(){calm();shut.length=0;for(const o of [...men])lose(o,true);for(const c of [...cars])scrap(c)}
@@ -101,11 +103,11 @@ const Police=(()=>{
  /* Dressing one takes some milliseconds, so there are LOOKS of each kind, dressed
     one a frame before the first patrol car is there. Officers of one look share
     its shape on the graphics card; bodies nobody uses any more wait in spare. */
- const LOOKS=5,dress={pistol:[],m4:[]},spare=[];
+ const LOOKS=5,dress={pistol:[],m4:[],swat:[]},spare=[];
  function wear(gun){
   const L=dress[gun],i=L.length,v=gun!=='pistol',w={...Crowd.badge(whois({seed:i*17+5,plain:1,body:i%3===1?'f':'m'}),i*4%7),shirt:v?'#20262e':'#27477f',long:v,top:'crop'};
-  const m=kitFriend({h:1,w,right:1,look:q=>{q.dome(0,1.735,0,.166,'#141b2b');q.box(0,1.745,.17,.22,.02,.13,'#0c111c');q.box(0,1.79,.155,.05,.05,.02,'#ffd34d');q.box(.09,1.36,.17,.05,.06,.02,'#ffd34d');q.box(0,.95,0,.35,.07,.24,'#0e1116');if(v)q.box(0,1.24,0,.4,.4,.3,'#12161c')},
-   hand:q=>{q.base=new T3.Matrix4().makeBasis(V3(-1,0,0),V3(0,0,1),V3(0,1,0)).setPosition(-.235,.8,.03);GUNM[gun==='pistol'?'sidearm':gun](q);q.base=null}});
+  const m=kitFriend({h:1,w,right:1,look:q=>{if(gun==='swat'){q.dome(0, 1.7, 0, .185, '#14171c', { sy: 1.05 }); q.box(0, 1.69, .168, .24, .1, .05, '#5f7f96'); for (const x of [-1, 1]) q.box(x * .175, 1.64, 0, .04, .16, .15, '#0c0e12'); q.box(0, 1.25, 0, .5, .5, .4, '#171b21'); q.box(0, 1.3, .205, .36, .1, .02, '#dfe5ec'); for (const x of [-.14, 0, .14]) q.box(x, 1.1, .215, .1, .16, .06, '#0c0e12'); for (const x of [-1, 1]) { q.box(x * .11, .5, .1, .13, .15, .06, '#0c0e12'); q.box(x * .27, 1.42, 0, .14, .12, .22, '#171b21'); } q.box(0, .95, 0, .42, .09, .3, '#0c0e12');return}q.dome(0,1.735,0,.166,'#141b2b');q.box(0,1.745,.17,.22,.02,.13,'#0c111c');q.box(0,1.79,.155,.05,.05,.02,'#ffd34d');q.box(.09,1.36,.17,.05,.06,.02,'#ffd34d');q.box(0,.95,0,.35,.07,.24,'#0e1116');if(v)q.box(0,1.24,0,.4,.4,.3,'#12161c')},
+   hand:q=>{q.base=new T3.Matrix4().makeBasis(V3(-1,0,0),V3(0,0,1),V3(0,1,0)).setPosition(-.235,.8,.03);GUNM[gun==='pistol'?'sidearm':gun==='swat'?'m4':gun](q);q.base=null}});
   L.push({w,g:m.geometry})
  }
  function mesh(gun){
@@ -118,7 +120,7 @@ const Police=(()=>{
   e.m.visible=true;e.m.scale.set(1,1,1);W.scene.add(e.m);return e
  }
  function officer(x,y,z,a,o={}){
-  const gun=n>=4?'m4':'pistol',seed=Math.random()*1e5|0,body=mesh(gun),{m,w}=body,level=Skills.me(),hp=(gun==='m4'?150:90)*Skills.foe(level).hp;
+  const gun=n>=4?'m4':'pistol',seed=Math.random()*1e5|0,body=mesh(o.swat?'swat':gun),{m,w}=body,level=Skills.me(),hp=(gun==='m4'?150:90)*Skills.foe(level).hp;
   const q={i:'c'+seed,cop:1,m,w,wear:body,gunk:gun,level,hp,max:hp,head:1.8,sc:1,up:true,flat:false,jolt:0,burn:null,x,y,z,a,cd:rnd(.7,1.6),side:Math.random()<.5?1:-1,v:0,turn:0,los:false,car:null,look:0,...o};men.push(q);return q
  }
  /* An officer on their round has seen it. */
@@ -126,9 +128,9 @@ const Police=(()=>{
  function lose(o,all){
   const i=men.indexOf(o);if(i>=0)men.splice(i,1);W.scene.remove(o.m);if(o.wear)spare.push(o.wear);o.wear=null;if(o.car&&!all&&o.hp<=0)o.car.lost=(o.car.lost||0)+1;if(o.body&&(all||o.flat)&&Phys.a.includes(o.body))Phys.gone(o.body)
  }
- /* Out of both front doors. */
+ /* Out of both front doors, and out of the back of a van as well. */
  function out(c){
-  c.men=1;c.v=0;solid(c,true);for(const s of[-1,1]){const x=c.x+Math.cos(c.a)*s*1.75,z=c.z-Math.sin(c.a)*s*1.75,q={x,z,y:c.y+.6};collide(q,.35);const g=Rebuild.ground(q.x,q.z,c.y,0);officer(q.x,g?.h??c.y,q.z,c.a,{car:c,side:s,foot:dist(c,last)>36})}
+  c.men=1;c.v=0;solid(c,true);for(const [s,b]of c.swat?[[-1,1],[1,1],[-1,-1.6],[1,-1.6]]:[[-1,0],[1,0]]){const w=c.swat?2.05:1.75,x=c.x+Math.cos(c.a)*s*w+Math.sin(c.a)*b,z=c.z-Math.sin(c.a)*s*w+Math.cos(c.a)*b,q={x,z,y:c.y+.6};collide(q,.35);const g=Rebuild.ground(q.x,q.z,c.y,0);officer(q.x,g?.h??c.y,q.z,c.a,{car:c,side:s,swat:c.swat,foot:dist(c,last)>36})}
  }
  const eyes=V3(),to=V3();
  /* Is there nothing solid between this one and the player? */
@@ -269,12 +271,12 @@ const Police=(()=>{
   Hero.hurt(Math.min(60,dmg*(h.part==='head'?2.2:h.part==='chest'?1:.7)));P.kx+=D.x*1.5;P.kz+=D.z*1.5
  }
  const shout=s=>{UI.toast('Police',s,2);Snd.say(s,{rate:1.12,pitch:.86,cut:false})};
- const armed=()=>n>=2&&stage===5&&contact-attempt>=(n>=4?1:3);
+ const armed=()=>hot&&n>0||n>=2&&stage===5&&contact-attempt>=(n>=4?1:3);
  /* Everybody shares one clock, so nobody skips the warnings. */
  function escalate(dt){
   const L=men.filter(o=>o.up&&o.los&&!o.bye).sort((a,b)=>dist(a,P)-dist(b,P)),f=L[0],v=driving();nextShot-=dt;
   if(!f){zap=null;if(t>4&&stage){report()}return}
-  contact+=dt;
+  contact+=dt;if(hot){zap=null;stage=5;return}
   if(!stage){stage=1;shout(v?'Pull over!':'Police! Stop right there!')}
   // An officer is down, or it has gone far already: no more talking.
   if(n>=4&&stage<5&&contact>1){stage=5;attempt=contact;shout('Drop it! Drop it now!')}
@@ -290,9 +292,9 @@ const Police=(()=>{
   if(stage===4&&n>=2&&contact-attempt>=3){stage=5;attempt=contact;shout('Last warning! Stop now!')}
  }
  /* ---- patrol cars ---- */
- function solid(c,yes){for(const o of c.cols||[])rmCol(o);c.cols=null;if(!yes)return;const put=(w,d,off,h)=>{const o=addCol(c.x+Math.sin(c.a)*off,c.z+Math.cos(c.a)*off,w,d,c.a,'car');o.y0=c.y-.3;o.y1=c.y+h;o.patrol=c;return o};c.cols=[put(1,2.35,0,1.05),put(.85,1.45,-.35,1.72)]}
- function scrap(c){solid(c,false);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);W.scene.remove(c.m);garage.push(c.m)}
- const garage=[],make=()=>{const m=Patrol.mesh();m.name='Patrol car';m.traverse(o=>{if(o.isMesh)o.castShadow=true});return m};
+ function solid(c,yes){for(const o of c.cols||[])rmCol(o);c.cols=null;if(!yes)return;const put=(w,d,off,h)=>{const o=addCol(c.x+Math.sin(c.a)*off,c.z+Math.cos(c.a)*off,w,d,c.a,'car');o.y0=c.y-.3;o.y1=c.y+h;o.patrol=c;return o};c.cols=c.swat?[put(1.22,2.95,0,2.45)]:[put(1,2.35,0,1.05),put(.85,1.45,-.35,1.72)]}
+ function scrap(c){solid(c,false);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);W.scene.remove(c.m);(c.swat?vans:garage).push(c.m)}
+ const garage=[],vans=[],van=()=>{const m=Swat.mesh();m.traverse(o=>{if(o.isMesh)o.castShadow=true});return m},make=()=>{const m=Patrol.mesh();m.name='Patrol car';m.traverse(o=>{if(o.isMesh)o.castShadow=true});return m};
  function spawn(){
   const L=Walkways.net(last.x,last.z);if(!L.p.length)return false;
   // From a side nobody comes from yet, as long as there is one.
@@ -300,7 +302,7 @@ const Police=(()=>{
   for(let i=0,tries=0;i<60&&tries<3;i++){
    const p=L.p[Math.random()*L.p.length|0],d=dist(p,P),e=dist(p,last);if(e<120||e>300||d<120||inView(p.x,p.z,6)&&d<230||cars.some(c=>dist(c,p)<12)||i<40&&busy.some(a=>Math.abs(angDiff(a,side(p)))<.9))continue;
    tries++;const R=way(p,last);if(!R||R.length<4||R.length>70)continue;const s=R[0],q=R[2],y=Rebuild.surface(s.x,s.z);if(!Number.isFinite(y)||!Rebuild.ground(s.x,s.z,y,0)||collide({x:s.x,y:y+.6,z:s.z},1))continue;
-   const m=garage.pop()||make(),a=Math.atan2(q.x-s.x,q.z-s.z);W.scene.add(m);cars.push({m,x:s.x,z:s.z,y,a,v:6,st:0,stk:0,rev:0,way:R,i:0,at:{...last},rt:4,look:0,los:false});return true
+   const swat=Swat.next(n,cars)?1:0,m=swat?vans.pop()||van():garage.pop()||make(),a=Math.atan2(q.x-s.x,q.z-s.z);W.scene.add(m);if(swat&&!heardOf){heardOf=1;UI.toast('SWAT','Four to a van, and bullets do a quarter less to them.',4)}cars.push({m,swat,x:s.x,z:s.z,y,a,v:6,st:0,stk:0,rev:0,way:R,i:0,at:{...last},rt:4,look:0,los:false});return true
   }
   return false
  }
@@ -396,14 +398,14 @@ if(far<14||Math.hypot(c.x-(c.jx??1e9),c.z-(c.jz??1e9))>4){c.jx=c.x;c.jz=c.z;c.ja
  function update(dt,active){
   if(!ready)init();budget=1;ct-=dt;safe-=dt;if(slow>0&&(slow-=dt)<=0){const w=Hero.boost.walk/.4;Math.abs(w-1)<.01?delete Hero.boost.walk:Hero.boost.walk=w}
   if(!active||busy)return;
-  if(++frame>200||n){const k=dress.pistol.length<LOOKS?'pistol':dress.m4.length<LOOKS&&n!==1?'m4':0;if(k&&frame%(n?2:20)===0){wear(k);budget=0}else if(!n&&frame<330&&frame%40===2&&garage.length<3)garage.push(make());else if(!n&&frame===204)Walkways.net(P.x,P.z)}
+  if(++frame>200||n){const k=dress.pistol.length<LOOKS?'pistol':dress.m4.length<LOOKS&&n!==1?'m4':dress.swat.length<LOOKS&&n>2?'swat':0;if(k&&frame%(n?2:20)===0){wear(k);budget=0}else if(!n&&frame<330&&frame%40===2&&garage.length<3)garage.push(make());else if(!n&&frame===204)Walkways.net(P.x,P.z)}
   hint-=dt;if(call){phone(dt);if(!n)draw()}
   if(!n&&!men.length&&!cars.length)return;
   if(n){
    // Until the first officer is there, whoever sees the player go tells the dispatcher, for a few seconds.
    if(!met&&age<9&&(told-=dt)<0){told=3;const p=Crowd.a.find(p=>p.up&&!p.cop&&dist(p,P)<35);if(p&&sight(p,35))last=where()}
    age+=dt;send-=dt;blocked-=dt;const seen=observe(dt);
-   if(send<=0&&(!met||seen)&&cars.filter(c=>!c.bye&&!c.dead&&!c.block).length<CARS[n])send=spawn()?age<12?1.6:EVERY[n]:.12;
+   if(send<=0&&(!met||seen)&&cars.filter(c=>!c.bye&&!c.dead&&!c.block).length<CARS[n]+(n>3&&!cars.some(c=>c.swat&&!c.bye&&!c.dead)?1:0))send=spawn()?age<12?1.6:EVERY[n]:.12;
    if(n>2&&seen&&blocked<0&&pace()>11)blocked=block()?28:1;
    // The clock runs once somebody is there to look.
    if(seen){t=0;met=true}else if(met||age>45||age>4&&[...men,...cars].some(o=>!o.bye&&!o.dead&&dist(o,last)<25)){t+=dt*pace2();if(t>3)met=true}
@@ -415,5 +417,5 @@ if(far<14||Math.hypot(c.x-(c.jx??1e9),c.z-(c.jz??1e9))>4){c.jx=c.x;c.jz=c.z;c.ja
   for(const c of [...cars])if(cars.includes(c))drive(c,dt);for(const o of [...men])if(men.includes(o))man(o,dt)
  }
  Walkways.traffic.push(add=>{for(const c of cars)add(c.x,c.z,Math.sin(c.a)*c.v,Math.cos(c.a)*c.v)});
- return {kit:{officer,walk,door,ahead,roll,show,solid,bump,block},men,cars,crime,get status(){return status()},get at(){return last},get level(){return n},clear,calm,hook,/* One dot less; the last one ends it. */ease(a,b){if(!n)return;if(n===1)return calm(a,b);n--;t=0;draw();UI.toast(a,b||'',3)},update,spawn:()=>spawn(),get n(){return n},get stage(){return stage},get on(){return on},set on(v){on=v;if(!v)clear()},set(k){if(k>n)raise(k,'Dev mode');else if(!k)clear();else{n=k;draw()}}}
+ return {kit:{officer,walk,door,ahead,roll,show,solid,bump,block},men,cars,crime,get status(){return status()},get at(){return last},get level(){return n},clear,calm,hook,/* One dot less; the last one ends it. */ease(a,b){if(!n)return;if(n===1)return calm(a,b);n--;t=0;draw();UI.toast(a,b||'',3)},update,spawn:()=>spawn(),get n(){return n},get stage(){return stage},get armed(){return armed()},get hot(){return hot},set hot(v){hot=!!v},get on(){return on},set on(v){on=v;if(!v)clear()},set(k){if(k>n)raise(k,'Dev mode');else if(!k)clear();else{n=k;draw()}}}
 })();
