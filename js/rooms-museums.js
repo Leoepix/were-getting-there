@@ -4,11 +4,12 @@
    the rooms are new. What is measured and what is a guess: docs/museums-libraries.md. */
 'use strict';
 const RoomKit=(()=>{
- const H=Math.PI/2,T=(B,k)=>B.tex?B.tex(k):B.g,m4=new T3.Matrix4(),q4=new T3.Quaternion(),UP=V3(0,1,0),ONE=V3(1,1,1);
+ const H=Math.PI/2, /* Boxes with a real surface. Brick, wood and stone pictures have their own colour, so what is passed only tints them. */
+ PALE={brick:.86,wood:.78,herringbone:.78,travertine:.6,marble:.35},pale=(k,c)=>PALE[k]?'#'+C(c).clone().lerp(C('#ffffff'),PALE[k]).getHexString():c,T=(B,k)=>{const g=B.tex(k);return{box:(x,y,z,w,h,d,c,o)=>g.box(x,y,z,w,h,d,pale(k,c),o),bx:(x,y,z,w,h,d,c,o)=>g.bx(x,y,z,w,h,d,pale(k,c),o),on(f){f(g)}}},m4=new T3.Matrix4(),q4=new T3.Quaternion(),UP=V3(0,1,0),ONE=V3(1,1,1);
  /* draw in a frame standing at x, y, z and turned by ry: its front is +z */
  function frame(g,x,y,z,ry,f){const was=g.base;g.base=new T3.Matrix4().compose(V3(x,y,z),q4.setFromAxisAngle(UP,ry),ONE);f(g);g.base=was}
  function floor(B,k,x0,z0,x1,z1,y,col,th=.3){B.I.fl.push({x0,x1,z0,z1,y});T(B,k).box((x0+x1)/2,y-th/2,(z0+z1)/2,x1-x0,th,z1-z0,col)}
- const ceil=(B,k,x0,z0,x1,z1,y,col)=>B.ceil(x0,z0,x1,z1,y,col,{tex:k});
+ const ceil=(B,k,x0,z0,x1,z1,y,col)=>B.ceil(x0,z0,x1,z1,y,pale(k,col),{tex:k});
  function block(B,k,x0,z0,x1,z1,y,h,col,solid=1){T(B,k).bx((x0+x1)/2,y,(z0+z1)/2,x1-x0,h,z1-z0,col);if(solid)B.hit((x0+x1)/2,(z0+z1)/2,(x1-x0)/2,(z1-z0)/2,0,{y0:y,y1:y+h,low:h<1.5?1:0})}
  /* a wall along x or z, `at` its middle, with doorways [middle, width, height] */
  function run(B,k,ax,a,b,at,h,col,gaps=[],o={}){
@@ -19,6 +20,10 @@ const RoomKit=(()=>{
    if(e>c+.01){put(c,e,y,h,col);solid(c,e);if(o.dado)put(c,e,y,o.dh||1.1,o.dado,t+.08,o.dk||k);if(!o.bare){put(c,e,y,.18,tr,t+.12);put(c,e,y+h-.22,.22,tr,t+.16)}}
    if(m-w/2<b){put(m-w/2,m+w/2,y+dh,h-dh,col);if(h>dh)ax==='x'?B.hit(m,at,w/2,t/2,0,{y0:y+dh,y1:y+h,lid:1}):B.hit(at,m,t/2,w/2,0,{y0:y+dh,y1:y+h,lid:1});for(const s of[-1,1])put(m+s*(w/2+.02)-.12,m+s*(w/2+.02)+.12,y,dh,tr,t+.14);put(m-w/2-.14,m+w/2+.14,y+dh-.02,.24,tr,t+.18)}c=m+w/2
   }
+ }
+ /* B.stairs along z, with a dark edge on every step so that you can see them */
+ function steps(B,x0,z0,x1,z1,ya,yb,col){
+  B.stairs(x0,z0,x1,z1,ya,yb,'z',col);const n=Math.max(2,Math.round(Math.abs(yb-ya)/.18)),L=z1-z0,up=yb>ya,c=shade(col,.6);for(let i=0;i<n;i++){const y=lerp(ya,yb,(i+(up?1:0))/n),z=z0+L*(i+(up?0:1))/n;B.g.box((x0+x1)/2,y-.03,z+(up?-.004:.004),x1-x0,.045,.02,c)}
  }
  /* the street door at the origin, seen from inside */
  function door(B,w,h,o={}){
@@ -79,7 +84,7 @@ const RoomKit=(()=>{
  const painting=i=>{const p=PAINT[i%PAINT.length];return{n:p[0],draw:(g,w,h)=>p[1](g,w,h,new RNG(i*31+5))}};
  /* a framed picture that hangs at x, y, z and can hang crooked */
  function hang(B,i,x,y,z,ry,w,h){const k=new T3.Group(),f=new GB(),c=hash2(i,3)>.35?'#b58a38':'#3a2a1e';for(const s of[-1,1]){f.box(s*(w/2+.06),0,.03,.14,h+.26,.12,c);f.box(0,s*(h/2+.06),.03,w+.26,.14,.12,c);f.box(s*(w/2-.0),0,.07,.03,h,.04,shade(c,1.3));f.box(0,s*h/2,.07,w,.03,.04,shade(c,1.3))}const p=panel(canvasTex(320,Math.round(320*h/w),painting(i).draw),w,h,.42);p.position.z=.05;k.add(f.mesh(),p);k.position.set(x+Math.sin(ry)*.04,y,z+Math.cos(ry)*.04);k.rotation.order='YXZ';k.rotation.y=ry;live(B,k);k.traverse(o=>o.userData.live=1);return k}
- return{T,H,frame,floor,ceil,block,run,door,window:window_,books,shelf,table,chair,armchair,lamp,pendant,vitrine,live,painting,hang,SPINE,ell,daubs,sky}
+ return{T,H,steps,frame,floor,ceil,block,run,door,window:window_,books,shelf,table,chair,armchair,lamp,pendant,vitrine,live,painting,hang,SPINE,ell,daubs,sky}
 })();
 
 (()=>{
@@ -90,7 +95,7 @@ const RoomKit=(()=>{
  const TAP=k=>(g,w,h)=>{const R=new RNG(k*71+3);g.fillStyle='#5c4630';g.fillRect(0,0,w,h);g.fillStyle='#8c6a34';g.fillRect(w*.03,h*.03,w*.94,h*.94);K.daubs(g,w,h,R,120,['#b98a44','#5c6a44','#8a4434','#d0ac64'],h*.02,h*.98,8,5);g.save();g.beginPath();g.rect(w*.1,h*.11,w*.8,h*.78);g.clip();K.sky(g,w,h,'#8fa0a0','#c9b88c',h*.6);g.fillStyle='#6f7448';g.fillRect(0,h*.62,w,h);K.daubs(g,w,h,R,90,['#5c6a40','#8a8450','#a89a64'],h*.62,h,16,5);
   for(let i=0;i<11;i++){const x=w*R.r(.14,.86),y=h*R.r(.55,.74),s=h*R.r(.1,.14),c=R.pick(['#8a3430','#37507a','#b98a38','#d0c0a0','#5a3a4a']);K.ell(g,x,y+s*.6,s*.34,s*.85,c);K.ell(g,x,y-s*.42,s*.17,s*.2,'#c99a74');g.strokeStyle='#4a3420';g.lineWidth=3;if(R.chance(.5)){g.beginPath();g.moveTo(x+s*.3,y+s);g.lineTo(x+s*.5,y-s*1.9);g.stroke()}if(R.chance(.3)){K.ell(g,x+s*.5,y+s*.9,s*.8,s*.42,'#a88a68');K.ell(g,x+s*1.2,y+s*.4,s*.25,s*.36,'#a88a68')}}
   if(k%2){g.fillStyle='#b9a888';for(let i=0;i<4;i++)g.fillRect(w*(.16+i*.2),h*.16,w*.04,h*.34);g.fillRect(w*.13,h*.13,w*.72,h*.05)}g.restore()};
- add('art',{ll:[39.96555,-75.1802],start:[0,-2.2,0],hi:'You ran up the steps. Most people stop there.',aim:'the guard has <b>three crooked paintings</b>.',sky:1.5,hue:'#fff4e2',
+ add('art',{ll:[39.96555,-75.1802],start:[0,-2.2,0],hi:'You ran up the steps. Most people stop there.',aim:'The guard has <b>three crooked paintings</b>.',sky:1.3,hue:'#fff6ea',
   build(B){
    const g=B.g,I=B.I,W=13,HH=18,Y=6;
    /* the east foyer */
@@ -104,8 +109,8 @@ const RoomKit=(()=>{
    for(const s of[-1,1]){K.run(B,'travertine','z',-58,-14,s*(W+.2),Y,stone,[],{trim,dado:warm});K.run(B,'travertine','z',-58,-14,s*(W+.2),HH-Y,stone,[[-28,3.2,3.6]],{y:Y,trim,dado:warm})}
    K.run(B,'travertine','x',-W-.4,W+.4,-58.2,HH,stone,[],{trim,dado:warm});
    /* the stair: 2 flights of 3 m, a landing between */
-   B.stairs(-6,-31,6,-24,3,0,'z','#d9c9a4');K.block(B,'travertine',-6,-33,6,-31,0,2.7,stone,0);B.hit(0,-32,6,1,0,{y0:0,y1:2.75});I.fl.push({x0:-6,x1:6,z0:-33,z1:-31,y:3});g.box(0,2.88,-32,12,.24,2,'#d9c9a4');
-   K.block(B,'travertine',-6,-40.2,6,-33,0,2.98,stone,0);B.hit(0,-36.6,6,3.6,0,{y0:0,y1:2.75});B.stairs(-6,-40,6,-33,6,3,'z','#d9c9a4');
+   K.steps(B,-6,-31,6,-24,3,0,'#d9c9a4');K.block(B,'travertine',-6,-33,6,-31,0,2.7,stone,0);B.hit(0,-32,6,1,0,{y0:0,y1:2.75});I.fl.push({x0:-6,x1:6,z0:-33,z1:-31,y:3});g.box(0,2.88,-32,12,.24,2,'#d9c9a4');
+   K.block(B,'travertine',-6,-40.2,6,-33,0,2.98,stone,0);B.hit(0,-36.6,6,3.6,0,{y0:0,y1:2.75});K.steps(B,-6,-40,6,-33,6,3,'#d9c9a4');
    const rise=z=>z>-31?(-24-z)*3/7:z>-33?3:3+(-33-z)*3/7;
    for(const s of[-1,1])for(let z=-24.5;z>-40;z--){const y=rise(z),x=s*6.3;T(B,'travertine').bx(x,0,z,.6,y+.95,1.01,stone);g.bx(x,y+.95,z,.76,.14,1.01,trim);B.hit(x,z,.3,.5,0,{y0:-1,y1:y+1.1})}
    for(const s of[-1,1]){T(B,'travertine').bx(s*6.3,0,-23.3,1.3,1.5,1.3,stone);g.bx(s*6.3,1.5,-23.3,1.5,.16,1.5,trim);B.hit(s*6.3,-23.3,.65,.65);g.cyl(s*6.3,1.66,-23.3,.1,1.9,'#8a6a2c');g.sph(s*6.3,3.75,-23.3,.32,'#fff2d0',{glow:1.9});B.light(s*6.3,4.2,-22.6,60)}
@@ -167,10 +172,10 @@ const RoomKit=(()=>{
   const L=Math.hypot(x1-x0,z1-z0),n=Math.round(L/.34),a=Math.atan2(x1-x0,z1-z0);let from=0;
   for(let i=0;i<=n;i++){const d=i/n*L,o=gaps.find(q=>d>q[0]&&d<q[1]),x=lerp(x0,x1,i/n),z=lerp(z0,z1,i/n),r=.2+hash2(i,Math.round(L*9+x0*3))*.13,c=cols[Math.floor(hash2(i,5)*cols.length)];B.g.add('cyl',x,o?(h+2.25)/2:h/2,z,r,o?h-2.25:h,r,c,{rx:(hash2(i,2)-.5)*.05});if(!o&&i%2)B.g.add('sph',x,.25+hash2(i,8)*h*.8,z,r*1.35,.42,r*1.35,c)}
   for(const q of[...gaps,[L,L]]){if(q[0]-from>.05){const m=(from+q[0])/2/L;B.hit(lerp(x0,x1,m),lerp(z0,z1,m),.28,(q[0]-from)/2,a)}from=q[1]}
-  for(const q of gaps){const m=(q[0]+q[1])/2/L;K.frame(B.g,lerp(x0,x1,m),0,lerp(z0,z1,m),a+H,g=>{for(const s of[-1,1])for(let j=0;j<5;j++)g.add('sph',s*((q[1]-q[0])/2-.04-j*.05),2.25-j*.24,0,.14,.26,.3,'#f0c8b4');g.add('torus',0,1.55,0,(q[1]-q[0])/2+.05,.95,.9,'#e8b09c')})}
+  for(const q of gaps){const m=(q[0]+q[1])/2/L;K.frame(B.g,lerp(x0,x1,m),0,lerp(z0,z1,m),a+H,g=>{for(const s of[-1,1])for(let j=0;j<5;j++)g.add('sph',s*((q[1]-q[0])/2-.04-j*.05),2.25-j*.24,0,.14,.26,.3,'#f0c8b4');})}
  }
  const chart=(t,f)=>(c,w,h)=>{c.fillStyle='#10131a';c.fillRect(0,0,w,h);c.fillStyle='#f4efe2';c.font=`700 ${h*.13|0}px ${FONT}`;c.textAlign='center';c.fillText(t,w/2,h*.17);f(c,w,h)};
- add('frank',{ll:[39.9582,-75.1723],start:[0,-2,0],hi:'Please touch some of it.',aim:'walk through the <b>Giant Heart</b>, the way the blood goes.',sky:1.35,hue:'#fff4e6',
+ add('frank',{ll:[39.9582,-75.1723],start:[0,-2,0],hi:'Please touch some of it.',aim:'Walk through the <b>Giant Heart</b>, the way the blood goes.',sky:1.35,hue:'#fff4e6',
   build(B){
    const g=B.g,I=B.I,m='#e6decb',tr='#f4eedf',P=Game.P,px=()=>P.x-IX;
    /* portico door and vestibule */
@@ -209,7 +214,7 @@ const RoomKit=(()=>{
      q.bx(-22.5,1.15,0,11,2.5,3,k);q.box(-22.5,3.7,0,10.6,.12,2.7,d);q.add('sph',-25.5,3.66,0,2.4,.5,1.1,'#121314');for(const x of[-27,-25.2,-23.4,-21.6,-19.8,-18])for(const e of[-1,1])wheel(x,.42,e*.78,4);q.box(-22.5,.95,0,11.2,.4,1.6,d)});
     for(const e of[-1,1]){B.sign('60000',-30,3.05,z+e*1.54,e>0?0:Math.PI,1.3,.42,{bg:'#1c2024',ink:'#e8c668'});B.sign('BALDWIN',-22.5,2.9,z+e*1.54,e>0?0:Math.PI,5,.7,{bg:'#1c2024',ink:'#e8c668'})}B.hit(-32.6,z,15.4,1.8,0,{y0:0,y1:4});
     /* a platform and steps up into the cab */
-    B.stairs(-31,z+4.4,-29,z+7,1.8,0,'z','#5a5f64');K.floor(B,'concrete',-31.4,z+1.85,-28.6,z+4.4,1.8,'#6a6f74',.2);for(const x of[-31.4,-28.6])B.rail(x,z+1.9,x,z+4.4,1.8,'#e0b02a','#5a5f64');
+    K.steps(B,-31,z+4.4,-29,z+7,1.8,0,'#5a5f64');K.floor(B,'concrete',-31.4,z+1.85,-28.6,z+4.4,1.8,'#6a6f74',.2);for(const x of[-31.4,-28.6])B.rail(x,z+1.9,x,z+4.4,1.8,'#e0b02a','#5a5f64');
     B.use(-30,z+2.3,1.7,'Blow the whistle',()=>{for(const f of[311,370,466])Snd.tone(f,1.5,{v:.09});UI.say('Somebody’s kid','Again! Do it again!')},{y:1.8});
     B.plaque('60000',-24,cz+5.4,0,'Baldwin 60000','The sixty-thousandth locomotive from Baldwin, which started out on North Broad Street. Built in 1926, here since 1933, and about 350 tons with its tender. No railroad ever bought it. For years it moved a few feet on its track to give visitors a ride. It’s retired from that now too.');B.npc(-17,cz+6.4,-2.2,{shirt:'#c8641a'},'Explainer',['They put it in first and finished the building around it. You don’t carry 350 tons through a gift shop.','Ten driving wheels, each one taller than a fourth grader. We check.']);B.crowd([[-36,cz+5.2,Math.PI],[-43,cz+6,2.7]]);B.m('i_waitbench',-36,0,cz+8.4,0,.9)}
    /* ---- the Giant Heart ---- */
@@ -217,7 +222,7 @@ const RoomKit=(()=>{
    const red=['#a8323a','#b83e42','#8f2832','#c04a48'],blu=['#3a4f92','#465ea6','#2f4180','#5468a8'],mix=['#7a3a62','#8f4468','#6a3458'],HW=6.6,zf=hc+6,zb=hc-5.4,hh=3.1;
    /* chambers: blue side in at the front, out of the back to the lungs, home to the red side and out by the aorta */
    meat(B,.2,zf,HW,zf,hh,blu,[[2.2,4]]);meat(B,-HW,zf,-.2,zf,hh,red,[[2.3,4.1]]);meat(B,HW,zf,HW+.5,hc,hh,blu);meat(B,HW+.5,hc,HW-.4,zb,hh,blu);meat(B,-HW,zf,-HW-.5,hc,hh,red);meat(B,-HW-.5,hc,-HW+.4,zb,hh,red);meat(B,0,zf,0,zb,hh,mix);meat(B,.2,hc+.3,HW+.3,hc+.3,hh,blu,[[2.3,4.1]]);meat(B,-HW-.3,hc+.3,-.2,hc+.3,hh,red,[[2.4,4.2]]);meat(B,.2,zb,HW-.4,zb,hh,blu,[[2,3.8]]);meat(B,-HW+.4,zb,-.2,zb,hh,red,[[2.3,4.1]]);
-   for(const s of[-1,1])for(let i=0;i<22;i++)g.add('cyl',s*3.5,hh+.12+hash2(i,s+4)*.12,zb+.2+i*.52,.34,7.6,.34,(s<0?red:blu)[i%4],{rz:H});
+   for(const s of[-1,1])for(let i=0;i<22;i++)g.add('cyl',s*3.3,hh+.12+hash2(i,s+4)*.12,zb+.2+i*.52,.34,6.6,.34,(s<0?red:blu)[i%4],{rz:H});
    for(const s of[-1,1])for(let i=0;i<34;i++)g.add('sph',s*(.8+hash2(i,3)*5.2),2.45+hash2(i,9)*.35,zb+.8+hash2(i,5)*10,.15,.06,.15,s<0?'#e05058':'#5a78d8',{glow:.5,rx:hash2(i,1)*2});
    /* the outside: a loft with the two ways in front left open, and the big vessels on top */
    {const n=44,m=12,f=(a,v)=>{const c=Math.cos(a),s=Math.sin(a),e=v*H,w=Math.pow(Math.cos(e*.98),.42),lump=1+.035*Math.sin(a*5+v*6)+.03*Math.sin(a*3-v*9);return[c*8.4*w*lump+(.7*v*v),v*7.2,hc+.3+s*7.3*w*lump]};

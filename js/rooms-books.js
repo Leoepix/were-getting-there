@@ -13,13 +13,13 @@
   const y=o.y||0,g=B.g,w=2.4;K.shelf(B,x,z,ry,w,2.1,{y,col:o.col||'#5e3f28',sign:'FRIENDS OF PHILADELPHIA',bg:'#7d2f33',rows:5});
   K.frame(g,x,y,z,ry,q=>{ids.forEach((id,i)=>{const u=(i-(ids.length-1)/2)*.42,c=K.SPINE[(i*5+2)%12];q.box(u,1.27,.24,.32,.44,.045,c,{rx:-.14});q.box(u,1.34,.268,.24,.1,.01,'#f0e2ba',{rx:-.14});q.box(u,1.16,.246,.18,.14,.01,shade(c,1.5),{rx:-.14})});q.box(0,1.02,.25,w,.04,.16,'#8a6a42')});
   const s=Math.sin(ry),c=Math.cos(ry);B.use(x+s*1.2,z+c*1.2,1.8,'Read the Friends stories',()=>PhillyBooks.shelf(ids),{y});B.light(x+s*1.4,y+2.7,z+c*1.4,30);
-  const was=left(ids);B.I.task=was&&!sig(B.I.k)?`<b>${esc(INNAME(B))}</b>: read the <b>Friends stories</b>, ${was} to go.`:null;let n=was;
+  const was=left(ids);B.I.task=was&&!sig(B.I.k)?`<b>${esc(INNAME(B))}</b>: Read the <b>Friends stories</b>, ${was} to go.`:null;let n=was;
   B.I.tick.push(()=>{const k=left(ids);if(k===n)return;n=k;if(!sig(B.I.k)){B.I.task=k?`<b>${esc(INNAME(B))}</b>: ${k} of the Friends stories to go.`:null;B.I.tell()}});
   // Everything here was read before the shelf could count it: in another branch, say.
   B.I.tick.push(()=>{if(!left(ids)&&!sig(B.I.k)&&!UI.fading&&!FriendKit.open())B.I.sig('Local reader','You’ve read everything on this shelf.',50)})
  }
  const INNAME=B=>Indoors.by[B.I.k].n;
- const set=(id,o)=>{const l=loc(id);Indoors.add(id,{n:l[1],hood:l[2],ll:l[3].slice(0,2),ids:l[4],hi:'Readable stories about the Friends.',aim:'read the <b>Friends stories</b>.',...o})};
+ const set=(id,o)=>{const l=loc(id);Indoors.add(id,{n:l[1],hood:l[2],ll:l[3].slice(0,2),ids:l[4],hi:'Readable stories about the Friends.',aim:'Read the <b>Friends stories</b>.',...o})};
  const reader=(B,x,z,ry,o={})=>B.npc(x,z,ry,{pose:'sit',ghost:1,...o});
  /* a long reading table with lamps, chairs and a reader or two */
  function readingTable(B,x,z,ry,w,o={}){
@@ -34,19 +34,19 @@
  }
 
  /* ================= Free Library, Parkway Central ================= */
- set('parkwaylibrary',{ll:[39.9592,-75.1710],start:[0,-2.2,0],hi:'Four floors of books, one stuffed raven, and a shelf about your friends.',sky:1.5,hue:'#fff1da',
+ set('parkwaylibrary',{ll:[39.9592,-75.1710],start:[0,-2.2,0],hi:'Four floors of books, one stuffed raven, and a shelf about your friends.',sky:1.3,hue:'#fff5e6',
   build(B){
    const g=B.g,st='#ddd0b6',tr='#efe6d2',oak='#5f3f26',Y=6,ids=Indoors.by.parkwaylibrary.ids;
    /* entrance hall, 24 by 13, under the reading room */
-   K.floor(B,'marble',-12,-13,12,0,0,'#d6c9ae');K.run(B,'travertine','x',-12.4,12.4,.2,Y-.4,st,[[0,4,3.8]],{trim:tr,dado:'#b9a888'});for(const s of[-1,1])K.run(B,'travertine','z',-13,0,s*12.2,Y-.4,st,[[-6.5,3.4,3.4]],{trim:tr,dado:'#b9a888'});K.door(B,4,3.8,{frame:'#5a4526'});
+   K.floor(B,'marble',-12,-13,12,0,0,'#d6c9ae');K.run(B,'travertine','x',-12.4,12.4,.2,Y-.4,st,[[0,4,3.8]],{trim:tr,dado:'#b9a888'});for(const s of[-1,1])K.run(B,'travertine','z',-13,0,s*12.2,Y-.4,st,[[-6.5,3.4,3.4]],{trim:tr,dado:'#b9a888'});K.door(B,4,3.8,{frame:'#5a4526'});K.ceil(B,'plaster',-12,-13,12,0,Y-.52,tr);
    for(let i=-5;i<6;i++)for(let j=0;j<6;j++)if((i+j)%2)g.box(i*2.1,.006,-1.4-j*2.1,1.5,.012,1.5,'#9c6a52',{ry:PI/4});
-   for(const x of[-8.6,-3.9,3.9,8.6]){B.col(x,-12.3,Y-.5,0,6);B.col(x,-1.2,Y-.5,0,6)}for(let i=0;i<4;i++)g.box(0,Y-.62,-2-i*3,24,.24,.4,tr);
+   for(const x of[-8.6,-3.9,3.9,8.6]){B.col(x,-12.3,Y-.5,0,6);B.col(x,-1.2,Y-.5,0,6)}for(let i=0;i<4;i++)g.box(0,Y-.64,-2-i*3,24,.24,.4,st);
    desk(B,-7.2,-6.6,H,4.4,{col:oak,who:'Librarian',t:'Ask the librarian',lines:['The Friends stories? Through there on the left, in Philbrick Hall. Five of them. You’re allowed to sit down.','Up the grand staircase for Pepper Hall. Keep going if you want to meet a raven.','The building opened in 1927. It looks like the courthouse next door on purpose: the two of them were copied from a pair in Paris.']});B.sign('INFORMATION',-7.2,3.1,-6.6,H,2.8,.4,{bg:'#1f3a5a'});
    B.sign('PHILBRICK HALL',-11.97,4.1,-6.5,H,4,.55,{bg:'#1f3a5a',ink:'#f2e6c4'});B.sign('CHILDREN’S DEPARTMENT',11.97,4.1,-6.5,-H,4.4,.55,{bg:'#b0522c',ink:'#fff'});for(const s of[-1,1])B.light(s*7,4.2,-6.5,55);B.light(0,4.4,-4,55);B.m('i_waitbench',7.6,0,-11.4,PI,.9);
    /* the grand staircase: up the middle to the landing, then back along both walls */
    K.floor(B,'marble',-10,-27,10,-13,0,'#d6c9ae');const hh=13;for(const s of[-1,1])K.run(B,'travertine','z',-27,-13,s*10.2,hh,st,[],{trim:tr,dado:'#b9a888'});K.run(B,'travertine','x',-10.4,10.4,-27.2,hh,st,[],{trim:tr,dado:'#b9a888'});for(const s of[-1,1])K.run(B,'travertine','x',s<0?-12.4:10,s<0?-10:12.4,-13.2,Y-.4,st,[],{trim:tr});K.ceil(B,'plaster',-10,-27,10,-13,hh,tr);
-   B.stairs(-3.2,-22,3.2,-15,3,0,'z','#e6dcc6');K.floor(B,'marble',-10,-27,10,-22,3,'#d9ccb2',.4);B.hit(0,-22.3,10,.2,0,{y0:-1,y1:2.7});T(B,'travertine').bx(0,0,-22.2,20,2.7,.3,st);
-   for(const s of[-1,1]){const a=s<0?-9.95:6.2,b=s<0?-6.2:9.95;B.stairs(a,-22,b,-15,3,Y,'z','#e6dcc6');T(B,'travertine').bx((a+b)/2,0,-18.5,3.75,2.98,7,st);B.hit((a+b)/2,-18.5,1.9,3.5,0,{y0:-1,y1:2.75});
+   K.steps(B,-3.2,-22,3.2,-15,3,0,'#e6dcc6');K.floor(B,'marble',-10,-27,10,-22,3,'#d9ccb2',.4);B.hit(0,-22.3,10,.2,0,{y0:-1,y1:2.7});T(B,'travertine').bx(0,0,-22.2,20,2.7,.3,st);
+   for(const s of[-1,1]){const a=s<0?-9.95:6.2,b=s<0?-6.2:9.95;K.steps(B,a,-22,b,-15,3,Y,'#e6dcc6');T(B,'travertine').bx((a+b)/2,0,-18.5,3.75,2.98,7,st);B.hit((a+b)/2,-18.5,1.9,3.5,0,{y0:-1,y1:2.75});
     for(let i=0;i<7;i++){const z=-21.5+i,y0=3-i*3/7,y1=3+(i+1)*3/7;for(const [x,y] of[[s*3.35,y0],[s*6.05,y1]]){T(B,'travertine').bx(x,0,z,.3,y+.8,1.01,st);g.bx(x,y+.8,z,.42,.12,1.01,tr);B.hit(x,z,.15,.5,0,{y0:-1,y1:y+1.05,low:0})}}}
    K.floor(B,'marble',-12,-15,12,-13,Y,'#d9ccb2',.4);
    /* William Pepper, seated, on the landing */
@@ -66,14 +66,14 @@
     B.plaque('grip',21.9,-7.9,-H,'Grip','Charles Dickens’s pet raven. He talked, he bit, and he died in 1841. Dickens had him stuffed and put him in Barnaby Rudge. Edgar Allan Poe reviewed the book in Philadelphia, thought the bird could have been used for more, and a few years later wrote a poem about that. Upstairs on the real third floor, he still isn’t saying anything.',{y:Y});
     B.npc(18.4,-11.8,.9,{shirt:'#4a3a52',y:Y},'Rare books librarian',['Don’t ask him to say it. Everybody asks him to say it.','We have letters in Dickens’s own hand, and medieval books with gold in them. The bird gets the visitors.']);B.light(20.5,Y+3.5,-9.5,50);B.light(23,Y+3.2,-9.5,24)}
    /* Philbrick Hall: fiction, and the Friends */
-   {const h=5.6,x0=-32,x1=-12.4,z0=-16,z1=0;K.floor(B,'wood',x0,z0,-12,z1,0,'#a5794c');K.run(B,'plaster','x',x0-.4,x1,z0-.2,h,'#e8dfca',[],{trim:tr});K.run(B,'plaster','x',x0-.4,x1,.2,h,'#e8dfca',[],{trim:tr});K.run(B,'plaster','z',z0,z1,x0-.2,h,'#e8dfca',[],{trim:tr});K.run(B,'plaster','z',z0,-13.4,x1+.2,h,'#e8dfca',[],{trim:tr});K.ceil(B,'plaster',x0,z0,x1,z1,h,'#f4eee0');
+   {const h=5.6,x0=-32,x1=-12.4,z0=-16,z1=0;K.floor(B,'wood',x0,z0,-12,z1,0,'#a5794c');K.run(B,'plaster','x',x0-.4,x1,z0-.2,h,'#e8dfca',[],{trim:tr});K.run(B,'plaster','x',x0-.4,x1,.2,h,'#e8dfca',[],{trim:tr});K.run(B,'plaster','z',z0,z1,x0-.2,h,'#e8dfca',[],{trim:tr});K.run(B,'plaster','z',z0,-13.4,x1+.2,h,'#e8dfca',[],{trim:tr});K.ceil(B,'plaster',x0,z0,x1,z1,h-.12,'#f4eee0');
     for(let i=0;i<4;i++){K.window(B,-29.5+i*4.9,3.6,-.02,PI,2.6,2.7);K.shelf(B,-29.5+i*4.9,-.3,PI,4,1.5,{col:oak})}for(let i=0;i<4;i++)K.shelf(B,-29.6+i*4.6,z0+.3,0,4.2,2.3,{col:oak,sign:['MYSTERY','SCIENCE FICTION','ROMANCE','NEW AND GOOD'][i]});
-    for(let i=0;i<4;i++)K.shelf(B,-28.4+i*3.4,-11.4,H,4.4,1.9,{col:oak,both:1,d:.62});friends(B,ids,x0+.35,-5.2,H,{col:oak});for(const z of[-3.1,-7.2])K.armchair(B,x0+2.2,z,H+(z>-5?-.5:.5)+PI*0,'#6a3432');readingTable(B,-25.4,-5.2,H,4.4);readingTable(B,-20.4,-5.2,H,4.4);for(const x of[-28,-22,-16])for(const z of[-4.5,-11])K.pendant(B,x,4.2,z,h,50);B.npc(-15.4,-8.6,-.6,{shirt:'#7a5a2c'},'A man with nine books',['You can take out fifty. I asked. She said it like she’d been asked before.','It’s quiet, it’s warm, it’s free, and they have bathrooms. Name another building like that.']);B.crowd([[-26.7,-13.4,PI]])}
+    for(let i=0;i<4;i++)K.shelf(B,-28.4+i*3.4,-11.4,H,4.4,1.9,{col:oak,both:1,d:.62});friends(B,ids,x0+.35,-5.2,H,{col:oak});for(const z of[-3.1,-7.2])K.armchair(B,x0+2.2,z,H+(z>-5?-.5:.5)+PI*0,'#6a3432');readingTable(B,-25.4,-5.2,H,4.4);readingTable(B,-20.4,-5.2,H,4.4);for(const x of[-28,-22,-16])for(const z of[-4.5,-11])K.pendant(B,x,4.2,z,h-.12,50);B.npc(-15.4,-8.6,-.6,{shirt:'#7a5a2c'},'A man with nine books',['You can take out fifty. I asked. She said it like she’d been asked before.','It’s quiet, it’s warm, it’s free, and they have bathrooms. Name another building like that.']);B.crowd([[-26.7,-13.4,PI]])}
    /* the children's room */
-   {const h=5.6,x0=12.4,x1=27,z0=-13;K.floor(B,'carpet',12,z0,x1,0,0,'#5a8a8c');const c='#f0e2b8';K.run(B,'plaster','x',x0,x1+.4,z0-.2,h,c,[],{trim:'#d8703a'});K.run(B,'plaster','x',x0,x1+.4,.2,h,c,[],{trim:'#d8703a'});K.run(B,'plaster','z',z0,0,x1+.2,h,c,[],{trim:'#d8703a'});K.ceil(B,'plaster',x0,z0,x1,0,h,'#f8f2e2');for(let i=0;i<3;i++)K.window(B,15.4+i*4.4,3.5,-.02,PI,2.6,2.7);
+   {const h=5.6,x0=12.4,x1=27,z0=-13;K.floor(B,'carpet',12,z0,x1,0,0,'#5a8a8c');const c='#f0e2b8';K.run(B,'plaster','x',x0,x1+.4,z0-.2,h,c,[],{trim:'#d8703a'});K.run(B,'plaster','x',x0,x1+.4,.2,h,c,[],{trim:'#d8703a'});K.run(B,'plaster','z',z0,0,x1+.2,h,c,[],{trim:'#d8703a'});K.ceil(B,'plaster',x0,z0,x1,0,h-.12,'#f8f2e2');for(let i=0;i<3;i++)K.window(B,15.4+i*4.4,3.5,-.02,PI,2.6,2.7);
     const pal=['#e0503a','#f0b030','#4a9ad0','#58b060','#a060b0','#f08a3a'];for(let i=0;i<3;i++)K.shelf(B,15.4+i*4.4,-.3,PI,3.6,1.3,{col:'#d8b070',pal});for(let i=0;i<3;i++)K.shelf(B,15.4+i*4.4,z0+.3,0,3.6,1.7,{col:'#d8b070',pal,sign:['PICTURE BOOKS','DINOSAURS, MOSTLY','CHAPTER BOOKS'][i],bg:'#b0522c'});
     for(let r=5;r>0;r--)g.cyl(20,.0+(5-r)*.004,-6.6,r*.55,.012,pal[r%6],{hi:1});for(let i=0;i<7;i++){const a=i/7*TAU+.3;if(i===3)continue;g.add('sph',20+Math.sin(a)*2.1,.16,-6.6+Math.cos(a)*2.1,.34,.2,.34,pal[(i+2)%6])}K.armchair(B,20,-10.2,0,'#3a7a9a');B.npc(20,-10.12,0,{pose:'sit',ghost:1,shirt:'#d8703a',t:'Listen to the story'},'Story time',['“…and the trolley said, I’m not late. I’m exactly as late as I meant to be.”','One more page. Then one more after that. That’s how it always goes.']);for(const a of[.3,1.2,2.1,4.8])B.npc(20+Math.sin(a)*2.1,-6.6+Math.cos(a)*2.1,a+PI,{pose:'sit',h:.6,y:-.1,ghost:1,seed:a*10|0});
-    for(const x of[16.5,23])K.pendant(B,x,4.1,-6.5,h,60)}
+    for(const x of[16.5,23])K.pendant(B,x,4.1,-6.5,h-.12,60)}
    B.crowd([[4.6,-4.2,-1],[-2.6,-10,.5]]);B.walker([[2,-3],[2,-13.8],[4.6,-14,3],[-4.6,-13.9],[-2.4,-3,3]]);B.walker([[-9,-14],[9,-14,4],[13.4,-12.6,5]],{y:Y})
   }});
 
@@ -84,7 +84,7 @@
    K.floor(B,'wood',-W,D,W,0,0,'#b08a5c');K.run(B,'brick','x',-W-.4,W+.4,.2,h,br,[[0,3,3.2]],{trim:tr});for(const s of[-1,1])K.run(B,'brick','z',D,0,s*(W+.2),h,br,[],{trim:tr});K.run(B,'brick','x',-W-.4,W+.4,D-.2,h,br,[],{trim:tr});K.ceil(B,'wood',-W,D,W,0,h,'#8a6844');K.door(B,3,3.2,{frame:'#8d2a22'});
    for(let i=0;i<7;i++)g.box(0,h-.2,-1.5-i*3,W*2,.34,.22,'#5e4028');for(const s of[-1,1])K.window(B,s*3.7,2.6,-.02,PI,1.7,2.8);for(const x of[-3.4,0,3.4])K.window(B,x,5.5,-.02,PI,1.7,1.9,{arch:1});
    /* the balcony of 1989 */
-   K.floor(B,'wood',-W,D,W,-12.5,Y,'#b08a5c',.3);B.stairs(3.9,-12.5,5.5,-5.6,Y,0,'z','#8a6844');for(let i=0;i<7;i++){const y=Y*(1-(i+.5)/7);B.hit(3.8,-12+i,.06,.5,0,{y0:-1,y1:y+1.05});g.box(3.8,y+1,-12+i,.06,.06,1.13,'#2f6a5a',{rx:Math.atan2(Y,6.9)});g.bx(3.8,y-.1,-12+i,.04,1.1,.04,'#2f6a5a')}B.rail(-W,-12.5,3.8,-12.5,Y,'#2f6a5a','#dfd6c0');for(const x of[-5,0,3.5])g.bx(x,0,-12.7,.24,Y-.3,.24,'#e6dcc4');
+   K.floor(B,'wood',-W,D,W,-12.5,Y,'#b08a5c',.3);K.steps(B,3.9,-12.5,5.5,-5.6,Y,0,'#8a6844');for(let i=0;i<7;i++){const y=Y*(1-(i+.5)/7);B.hit(3.8,-12+i,.06,.5,0,{y0:-1,y1:y+1.05});g.box(3.8,y+1,-12+i,.06,.06,1.13,'#2f6a5a',{rx:Math.atan2(Y,6.9)});g.bx(3.8,y-.1,-12+i,.04,1.1,.04,'#2f6a5a')}B.rail(-W,-12.5,3.8,-12.5,Y,'#2f6a5a','#dfd6c0');for(const x of[-5,0,3.5])g.bx(x,0,-12.7,.24,Y-.3,.24,'#e6dcc4');
    for(const z of[-3.4,-7,-10.4])K.shelf(B,-W+.3,z,H,3.1,2.3,{col:oak,sign:z===-3.4?'NEW THIS WEEK':z===-7?'FICTION':'MYSTERIES'});for(const z of[-3])K.shelf(B,W-.3,z,-H,3.4,2.3,{col:oak,sign:'NEIGHBORHOOD HISTORY'});
    desk(B,0,-10.6,0,3.4,{col:'#2f6a5a',who:'Branch librarian',t:'Talk to the librarian',lines:['Mind the floor by the front. That’s where the engines rolled out, and it never forgot.','The Friends shelf is up on the balcony. Dox, Jameo and Bryce. Good light up there.','It opened as a library in 1950. Before that it smelled of horse, and on a wet day it still has opinions.']});
    K.table(B,-1.2,-5.2,0,2.4,1.1,{col:oak});for(const [x,z,a] of[[-1.8,-4.3,PI],[-.6,-4.3,PI],[-1.8,-6.1,0],[-.6,-6.1,0]])K.chair(B,x,z,a,{col:'#2f6a5a'});reader(B,-1.8,-6.1,0);for(let i=0;i<5;i++)g.box(-1.9+i*.34,.82,-5.2+hash2(i,2)*.3,.24,.04,.32,K.SPINE[i*2],{ry:i});
@@ -145,7 +145,7 @@
  /* ================= Friends' Central School ================= */
  const SHELF=[['History','#8c303d'],['Art','#287666'],['Transit','#1a428a'],['Science','#6a4a92'],['Cooking','#b0642a']];
  const BOOK=[['A Hundred Years on Market Street',0],['Who Was William Penn’s Hat?',0],['Murals in Watercolor',1],['How to Draw a Rowhouse',1],['Philadelphia Streetcars',2],['Why the El Is Loud',2],['What Lives in the Schuylkill',3],['Lightning, Kites and Keys',3],['Water Ice at Home',4],['The Long Roll: A Hoagie History',4]];
- Indoors.add('friendscentral',{start:[0,-1.9,0],aim:'sort the <b>library returns</b>.',sky:1.6,hue:'#fff4e0',
+ Indoors.add('friendscentral',{start:[0,-1.9,0],aim:'Sort the <b>library returns</b>.',sky:1.6,hue:'#fff4e0',
   build(B){
    const g=B.g,I=B.I,W=8.5,D=-19,h=5.6,c='#ece2cb',tr='#f8f0de',oak='#a8733e';
    K.floor(B,'wood',-W,D,W,0,0,'#b58a5a');K.run(B,'plaster','x',-W-.4,W+.4,.2,h,c,[[0,2.6,2.9]],{trim:tr,dado:'#405863'});for(const s of[-1,1])K.run(B,'plaster','z',D,0,s*(W+.2),h,c,[],{trim:tr,dado:'#405863'});K.run(B,'plaster','x',-W-.4,W+.4,D-.2,h,c,[],{trim:tr,dado:'#405863'});K.ceil(B,'wood',-W,D,W,0,h,'#c49a68');K.door(B,2.6,2.9,{frame:'#284048'});
@@ -160,7 +160,7 @@
    B.use(0,-7.1,1.7,'Take the next return',()=>{held=stack[n];top[n].visible=false;Snd.play('ui');UI.toast('The spine says',held[0],3);say()},{off:()=>!on||held||n===5});
    B.use(0,-7.1,1.7,'Sort another cart',()=>{on=true;n=0;held=null;for(const p of top)p.visible=true;for(const p of placed)p.visible=false;say()},{off:()=>on});
    SHELF.forEach(([name,col],i)=>{const x=(i-2)*3.2;K.shelf(B,x,D+.34,0,2.9,2.5,{col:oak,sign:name.toUpperCase(),bg:col,pal:[col,shade(col,1.35),shade(col,.7),'#d9ad60','#d8cbb0']});
-    B.use(x,D+1.6,1.5,'Shelve it in '+name,()=>{if(held[1]!==i){Snd.play('bad');UI.toast('Check the spine',`“${held[0]}” isn’t ${name.toLowerCase()}.`,2.4);return}placed[i].visible=true;held=null;n++;Snd.play('stamp');if(n===5){on=false;I.sig('All caught up','The last one is back on its shelf. Nobody will ever know how good you were at this.',85)}else say()},{off:()=>!held})});
+    B.use(x,D+1.6,1.5,'Shelve it in '+name,()=>{if(held[1]!==i){Snd.play('bad');UI.toast('Check the spine',`“${held[0]}” isn’t ${name.toLowerCase()}.`,2.4);return}placed[i].visible=true;held=null;n++;Snd.play('stamp');if(n===5){on=false;I.sig('All caught up','The last one is back on its shelf. Nobody will ever know how good you were at this.',85);Finds.earn?.('friendscentral')}else say()},{off:()=>!held})});
    if(on)say();
    desk(B,-5.6,-1.5,PI*.5+.0,2.2,{col:'#405863',top:oak});B.npc(-3.4,-2.9,.8,{pose:'wave',t:'Ask about returns'},'Volunteer',['Five returns, one for each shelf at the back. Take one off the cart, read the title and put it where it belongs.','If the spine says streetcars, you want Transit. I promise the next one is harder.']);
    B.plaque('fcs',3.2,-2.3,0,'Friends’ Central','A Quaker school that started in 1845 in the middle of the city and moved out here to City Avenue in 1925. In Meeting for Worship everybody sits quietly until somebody has something worth saying. The library works the same way.');B.crowd([[1.6,-14.6,2.8]]);B.walker([[-1.6,-4],[-1.4,-13,4],[1.6,-12.4],[1.6,-4,3]],{h:.9})
