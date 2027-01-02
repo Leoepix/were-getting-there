@@ -49,7 +49,7 @@ December 31:
 - [x] **The 12 friend quests** and their gifts ([friend-quests.md](docs/friend-quests.md))
 - [x] **11 bosses,** opened by XP level ([bosses.md](docs/bosses.md))
 - [x] **The rest of the main story:** opening film, first lesson, Gridlock, seven floors, the ending ([main-story.md](docs/main-story.md))
-- [x] **31 more random events,** disasters included, not played yet ([events.md](docs/events.md))
+- [x] **31 more random events,** disasters included, run by script, not played by a person yet ([events.md](docs/events.md))
 - [x] **Jobs, driving shifts, deliveries and five races** ([jobs.md](docs/jobs.md))
 - [x] **Gun sounds and models:** supplied recordings, nine new models and the HMLMG ([guns.md](docs/guns.md))
 - [x] **Super speed blows up vehicles** that block your bus, trolley or train
@@ -391,7 +391,7 @@ How they work: [docs/crime-work.md](docs/crime-work.md).
 
 ### Random world events
 
-Most need the player on the street, playing solo, with no mission running. The times are the original's own settings. Ported on 2026-12-31 but not played yet: see [docs/events.md](docs/events.md) for what differs. Acts and stamps are XP levels now, all in `LEVEL` at the top of `js/events.js`.
+Most need the player on the street, playing solo, with no mission running. The times are the original's own settings. Ported on 2026-12-31 and run by script on 2027-01-02, not played by a person yet: see [docs/events.md](docs/events.md) for what differs. Acts and stamps are XP levels now, all in `LEVEL` at the top of `js/events.js`.
 
 #### Neighbors in trouble
 

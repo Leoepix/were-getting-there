@@ -28,6 +28,7 @@ Nothing is listed here right now; open pull requests show what is under way. Wha
 - **Helicopters** no longer stop the game when your wanted level climbs back while one is leaving.
 - **Police**: two tanks instead of one and a new tank model, SWAT vans with four officers from four dots, officers who shoot as soon as they see you shoot, harder hitting helicopter marksmen. Fighting back against robbers, shooters and knife attackers brings no police. Attackers sometimes turn on the officer chasing them ([npcs.md](docs/npcs.md)).
 - **Events twice as often**, and three new things on the sidewalk: somebody who wants a smoke, poop from a roof, top hats with double the money. Pickpockets run 25% slower and come 25% sooner ([events.md](docs/events.md)).
+- **Neighbors, orange marks, street crimes, ambushes, train fights and traffic trouble run for the first time**: hurting somebody in one could freeze the game, 15 kinds never came in the suburbs or New Jersey, and the car thieves couldn't be photographed. Fixed, with a check for each ([events.md](docs/events.md)).
 - **Cyclists** from the region's real bike counts, in bike lanes, on streets and on park paths ([npcs.md](docs/npcs.md)).
 - **Playing by touch**: a stick, looking with the right thumb, and buttons that change with what you are doing ([hud.md](docs/hud.md)).
 

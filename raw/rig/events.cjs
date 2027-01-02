@@ -37,7 +37,8 @@ const RUN={
   ok(await walk(e,2.6,60),'never reached, '+(D(e)|0)+' m left at '+[P.x|0,P.z|0]);tick(8);ok(line()===e.D.act,'E says '+line());ok(lines().length===1,'lines: '+lines());await snap(k);press('KeyE');let s='';
   if(k==='minutes')while(E.mission){window.got=E.mission.txt+' with '+(E.mission.t|0)+' s left';const o=W.scene.children.filter(m=>m.isMesh&&!m.name&&m.material===MAT.vc&&D(m.position,e)<21&&Math.abs(m.position.y-P.y-1)<2).sort((a,b)=>D(a.position)-D(b.position))[0];if(!o)break;await walk(()=>o.parent&&E.mission?o.position:null,1.2,15)}
   if(k==='rush'){s=E.mission.txt+', '+(D(E.mission)|0)+' m in '+Math.round(E.mission.t)+' s';// the walker knows no way round a block: put down near the corner, it walks the end
-   const m=E.mission,o=Rebuild.land(m.x+(e.x-m.x)/D(m,e)*35,m.y+1,m.z+(e.z-m.z)/D(m,e)*35);Object.assign(P,{x:o.x,y:o.y,z:o.z});tick(5);await rest(500);await walk(()=>E.mission,10,40)}
+   const m=E.mission,o=Rebuild.land(m.x+(e.x-m.x)/D(m,e)*35,m.y+1,m.z+(e.z-m.z)/D(m,e)*35);// in hops: one long jump counts as travelling and ends the mission
+   while(D(o)>1){const f=Math.min(1,90/D(o));P.x+=(o.x-P.x)*f;P.z+=(o.z-P.z)*f;P.y=o.y;tick(1)}P.y=o.y;await rest(500);await walk(()=>E.mission,10,40)}
   if(k==='meter')while(E.mission)await walk(()=>E.mission,.5,8);
   if(k==='show'){ok(Driver.on,'no car');key('KeyW');key('KeyS');await until(()=>!E.mission,20);key('KeyW',false);key('KeyS',false)}
   await until(()=>!E.fight,90,fists);ok(!E.mission&&!E.fight,'not finished');ok(Ride.cash-c>=4,'not paid: '+(window.got||''));if(k!=='party')ok(!M.a.length,'still there');if(Driver.on)Driver.leave();tick(30);return far+' m away, $'+(Ride.cash-c)+(s&&', '+s)});M.clear()`,

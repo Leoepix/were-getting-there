@@ -53,3 +53,24 @@ A part is `{k, update(dt), hand(), pins(), clear(), off(kind)}`, added with `Eve
 | Riot Plate | 13 in trains, 15 on the street | The plate stops most of it from the front. Get behind, hit during the wind-up, or break it (Cracked Bell). It charges |
 
 From level 4, two to four of them also stand on a corner with a lockbox ("Crews on corners" behind Esc). They don't know you are there until they see or hear you (docs/skills.md). Take the box under their noses, take them out one by one, or start a fight. Dev mode, You tab: one of each, an ambush, a crew.
+
+## Checking js/events.js
+
+With `python3 play.py 8172` running: `node raw/rig/events.cjs 8172 PART`, one to four minutes each. A simple bot walks up, presses E and does what the event asks.
+
+| Part | What it plays |
+|---|---|
+| `neighbors`, `marks`, `scenes` | Every neighbor, orange mark, crime and harassment scene, to the end |
+| `fights`, `trains`, `traffic` | Ambushes four ways, fights on the El, T1, B1 and PATCO, fed-up drivers and daredevils |
+| `suburbs` | Whether all 17 kinds find a place in Ardmore, Camden and King of Prussia |
+| `hurt` | Somebody in the event is knocked over or hit: the game goes on and the event ends |
+| `alone` | Six minutes with nothing started by hand |
+
+`ONLY='cat|smash'` in front runs single steps. Difficulty isn't judged: the bot is often knocked out at level 12, also when it runs away.
+
+Where things stand, in case you add one:
+
+- `curb(q, m)` is the place on the road m metres from the kerb beside a sidewalk spot. Don't use `r.kerb` for that, it can belong to the other side of the street.
+- A scene that needs more width than the sidewalk has takes open, level grass beside it (`verge`).
+- Nothing new starts during a quest, job, race, boss, heist or in a room (`busy`).
+- While an event shows its E line (`Events.asking`), cars and quests nearby don't show theirs.
