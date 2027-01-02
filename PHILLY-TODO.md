@@ -16,6 +16,7 @@ January 1:
 
 - [x] **People in the parks:** walking, jogging, with dogs, on benches and on the grass ([npcs.md](docs/npcs.md))
 - [x] **City sounds:** traffic, trains, voices, birds, water, weather, stations and a quieter night, from what is really around you ([city-sound.md](docs/city-sound.md))
+- [x] **Five downtown landmarks inside, at real size:** City Hall with its tower deck, Reading Terminal Market, 30th Street Station, the Wanamaker Building and Independence Hall ([interiors.md](docs/interiors.md))
 - [x] **The Pulse arcade, Market Shift and McGillin's quizzo,** on the sidewalk until their rooms are built ([side-games.md](docs/side-games.md))
 - [x] **Wheelies and close passes** on motorcycles, dirt bikes and quads ([stunts.md](docs/stunts.md))
 - [x] **Fishing** on the Schuylkill and the Delaware: 14 signed places, ten kinds of fish, a log ([fishing.md](docs/fishing.md))
@@ -161,7 +162,7 @@ Names and counts come from the original game's own data, `main` at `4bf4276a`. N
 | Jobs, shifts, courier runs and races | 21 | 21 |
 | Bank heists, tow lots, traffic jams, tire runs, clinic escorts | 34 | 34 |
 | Random events | 34 | 34 |
-| Places to go inside | 25, plus 19 homes | 5 (the airport and the mall), plus 19 homes |
+| Places to go inside | 25, plus 19 homes | 10 (five downtown, the airport and the mall), plus 19 homes |
 
 ### Main story and bosses
 
@@ -470,14 +471,14 @@ These are not in the count of 34, but the city needs them to feel the same.
 
 #### Places to go inside, with their task
 
-The interiors need a rebuild; the tasks are what to keep.
+The interiors need a rebuild; the tasks are what to keep. How a room plugs in, and how the done ones were measured: [interiors.md](docs/interiors.md).
 
-- [ ] City Hall: find the tower elevator and go up
-- [ ] Reading Terminal Market: eat, then feed the pig
-- [ ] 30th Street Station: find three lost suitcases
-- [ ] The Wanamaker Building: play the organ
+- [x] City Hall: find the tower elevator and go up
+- [x] Reading Terminal Market: eat, then feed the pig
+- [x] 30th Street Station: find three lost suitcases
+- [x] The Wanamaker Building: play the organ
 - [ ] Philadelphia Museum of Art: straighten three crooked paintings
-- [ ] Independence Hall: sign the sheet
+- [x] Independence Hall: sign the sheet
 - [ ] The Franklin Institute: walk through the Giant Heart in order
 - [ ] Eastern State Penitentiary: find the tunnel
 - [x] King of Prussia mall: get upstairs to the food court (built, waiting for the play test: [notes](docs/airport-mall-interiors.md))

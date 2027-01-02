@@ -397,3 +397,13 @@ Looked up December 31, 2026. Times, prices and odds are game rules, not medicine
 
 Looked up January 1, 2027.
 - How many people ride where, and at which hour: [DVRPC bicycle counts](https://cloud.dvrpc.org/), 2010 to 2026, through the commission's public traffic count service. `raw/gen/bikes.py` fetches them and writes `js/bike-data.js`. Streets without a count get an estimate from the counts around them and from what they have for bikes, so those numbers are a calculation, not a count.
+
+## Places to go inside (downtown)
+
+Measurements and materials for js/rooms-downtown.js. Nothing was taken from Street View or Google Earth, and no photograph was copied.
+
+- 30th Street Station: 290 by 135 feet, 95 feet high, coffered ceiling, five-storey windows, Tennessee marble floor ([Great American Stations](https://www.greatamericanstations.com/stations/PHL)); ceiling colours and the war memorial ([SAH Archipedia](https://archipediavm.upress.virginia.edu/buildings/PA-02-PH143)).
+- Wanamaker Building: the Grand Court is about 122 by 66 feet and 150 feet high, five bays by three, white marble arcade with green marble, three tiers of piers, the organ on the south wall and the Eagle at the north end ([interior nomination, City of Philadelphia](https://www.phila.gov/media/20190401093001/1301-25-Chestnut-St-interior-nomination.pdf)).
+- Reading Terminal Market: four columns of stalls and numbered avenues ([market map, 2023](https://readingterminalmarket.org/wp-content/uploads/2023/08/rtm-map-20230816.pdf)). The stall names are made up or generic.
+- City Hall: Mayor's Reception Room 50 feet square and 30 high, Conversation Hall (the Judges' Consultation Room in the book) 42 ft 5 in by 46 ft 3 in by 30 ft 4 in, red granite columns three feet thick in the north vestibule ([illustrated description, 1901](https://archive.org/details/illustrateddescr00phil)); blue and gold ceiling, yellow tile in the corridors, portrait reliefs ([National Register nomination](https://npgallery.nps.gov/GetAsset/b7e04e22-561d-42a0-95da-9cea7148d3a9)); deck ([Wikipedia](https://en.wikipedia.org/wiki/Philadelphia_City_Hall)).
+- Independence Hall: seating in two blocks with an aisle ([National Park Service](https://home.nps.gov/inde/learn/historyculture/places-independencehall-assemblyroom.htm)), the courtroom's bench, dock, jury boxes, arches and coat of arms ([National Park Service](https://www.nps.gov/articles/000/pa-supreme-courtroom-history.htm)), the stair and its Venetian window ([National Park Service](https://www.nps.gov/inde/learn/historyculture/places-independencehall-architecture-interior.htm)). The 40-foot rooms, 20-foot ceilings, paint and floors are from general knowledge, not a cited survey.
