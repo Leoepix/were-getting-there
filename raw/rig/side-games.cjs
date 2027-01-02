@@ -33,7 +33,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),[,,p
    at='cabinets';
    for(const id of['pulseEl','pulseBridge','pulseRiver'])for(const mode of['keys','drum','catch','orbit']){at=id+' '+mode;
     const r=await E(([id,mode])=>{const out=[],real=Beat.tickClock,play=Beat.play;let time=0;const sync=S=>{S.pNow=S.pBase=performance.now();S.pos=S.base=time};Beat.tickClock=sync;Beat.play=()=>{};
-     try{for(let s=0;s<2;s++){SideGames.play(id);const pick=(k,v)=>document.querySelector(`#msetup [data-${k}="${v}"]`).click();pick('mode',mode);const L=[...document.querySelectorAll('#msetup [data-s]')].map(b=>b.dataset.s);pick('s',L[s]);pick('d',1);document.querySelector('#mgo').click();Mini.count=0;const S=Mini.S;
+     try{for(let s=0;s<2;s++){if(Hud.paused)document.getElementById('pause').close();SideGames.play(id);const pick=(k,v)=>document.querySelector(`#msetup [data-${k}="${v}"]`).click();pick('mode',mode);const L=[...document.querySelectorAll('#msetup [data-s]')].map(b=>b.dataset.s);pick('s',L[s]);pick('d',1);document.querySelector('#mgo').click();Mini.count=0;const S=Mini.S;
        for(time=-1;time<S.end+.7&&Mini.cur;time+=.05){sync(S);Mini.D.update(S,.05,{auto:true,key:()=>false,tap:()=>false})}
        const res=[L[s],S.pulseId,S.n.length,S.score,!!S.over];Mini.finish();document.querySelector('#mok').click();out.push(res)}}finally{Beat.tickClock=real;Beat.play=play}return{out,stars:SideGames.stars(id),on:MiniHost.on,mode:Game.mode}},[id,mode]);
     ok(r.out.every(o=>o[1]===mode&&o[2]>30&&o[3]>=96&&o[4])&&r.stars===3&&!r.on&&r.mode==='street',at+' '+JSON.stringify(r.out))}

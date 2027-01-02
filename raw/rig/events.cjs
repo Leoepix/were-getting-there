@@ -39,7 +39,7 @@ const RUN={
   if(k==='rush'){s=E.mission.txt+', '+(D(E.mission)|0)+' m in '+Math.round(E.mission.t)+' s';// the walker knows no way round a block: put down near the corner, it walks the end
    const m=E.mission,o=Rebuild.land(m.x+(e.x-m.x)/D(m,e)*35,m.y+1,m.z+(e.z-m.z)/D(m,e)*35);// in hops: one long jump counts as travelling and ends the mission
    while(D(o)>1){const f=Math.min(1,90/D(o));P.x+=(o.x-P.x)*f;P.z+=(o.z-P.z)*f;P.y=o.y;tick(1)}P.y=o.y;await rest(500);await walk(()=>E.mission,10,40)}
-  if(k==='meter')while(E.mission)await walk(()=>E.mission,.5,8);
+  if(k==='meter')while(E.mission){await walk(()=>E.mission,.5,8);tick(2)}
   if(k==='show'){ok(Driver.on,'no car');key('KeyW');key('KeyS');await until(()=>!E.mission,20);key('KeyW',false);key('KeyS',false)}
   await until(()=>!E.fight,90,fists);ok(!E.mission&&!E.fight,'not finished');ok(Ride.cash-c>=4,'not paid: '+(window.got||''));if(k!=='party')ok(!M.a.length,'still there');if(Driver.on)Driver.leave();tick(30);return far+' m away, $'+(Ride.cash-c)+(s&&', '+s)});M.clear()`,
  scenes:`const S=E.Scenes;for(const [kind,k] of [...Object.keys(S.CRIMES).map(k=>['crime',k]),...[0,1,2,3,4].map(i=>['hate',i])])await one(kind+' '+k,async()=>{S.end();Driver.cars.filter(v=>v!==Driver.on).forEach(v=>Driver.remove(v));S.spawn(kind,k,true);const o=await until(()=>S.on,15);ok(o,'no place for it');const far=D(o)|0;if(o.D.car)ok(o.v,'no car');
