@@ -23,6 +23,7 @@ Nothing is listed here right now; open pull requests show what is under way. Wha
 
 ### Done January 2
 
+- **Inside PHL and the King of Prussia mall**: a ticket hall, baggage claim, the C and D walkway, the big checkpoint, and a two-floor mall with 32 shops. Their old tasks are back, with live train times on the transit boards ([airport-mall-interiors.md](docs/airport-mall-interiors.md)).
 - **Five downtown landmarks inside, rebuilt at real size**: City Hall, Reading Terminal Market, 30th Street Station, the Wanamaker Building and Independence Hall, with the first game's tasks. City Hall's elevator goes up to the real deck, 150 m over the city. `js/indoors.js` is the shared way to add more ([interiors.md](docs/interiors.md)).
 - **Seven museums, libraries and bookshops inside, rebuilt**: the Art Museum, the Franklin Institute with its Giant Heart, the Parkway Central and Fishtown libraries, Head House Books, West Philly Book Nook and Friends' Central School, with the first game's tasks ([museums-libraries.md](docs/museums-libraries.md)).
 - **Helicopters** no longer stop the game when your wanted level climbs back while one is leaving.
