@@ -18,12 +18,12 @@ const Hud=(()=>{
   foot:['On foot',[['Shift','Sprint'],['1 to 9','Weapons'],['G','Map'],['Esc','Menu'],['Z','Weapon wheel'],['W A S D','Walk'],['Space','Jump'],['X','Dodge'],['Q','Crouch'],['E','Use or get in'],['Tab','Inventory'],['L','Quests'],['C','Call a car'],['Y','Phone'],['V','First or third person']],4],
   gun:['Weapons',[['Click','Shoot'],['Right-click','Aim'],['R','Reload'],['1 to 9','Switch, again for the next of its kind'],['0','Empty hands'],['H','Put away'],['Z','Weapon wheel'],['P','Attachments'],['Scroll','Next one'],...SLOTS],4],
   hand:['Close and thrown weapons',[['Click','Hit or throw'],['Right-click','Block, or parry'],['Q','Crouch'],['1 to 9','Switch weapons'],['0','Empty hands'],['H','Put away'],['Z','Weapon wheel'],['N','Throw the knife, with the perk'],['R','Show off the knife'],['Scroll','Next one']],4],
-  car:['Driving',[['Space','Handbrake'],['Shift','Boost'],['V','Camera'],['E','Get out'],['W A S D','Drive'],['H','Horn']],4],
+  car:['Driving',[['Space','Handbrake'],['Shift','Boost'],['V','Camera'],['E','Get out'],['W A S D','Drive'],['H','Horn'],['J','Radio on or off'],[', .','Song back or next'],['[ ]','Station'],['- =','Radio volume'],['K','Radio panel']],4],
   bike:['On a motorcycle',[['Space','Hold for a wheelie, tap to balance'],['S','Brake, front wheel down'],['Shift','Boost'],['E','Get off'],['W A S D','Ride'],['V','Camera'],['H','Horn']],4],
   ride:['On board',[['F','Hold for super speed'],['E','Drive, from the front'],['V','First or third person']],2],
   cab:['Driving a train or bus',[['W','Power'],['S','Brake'],['F','Hold for super speed'],['E','Hand back the controls'],['H','Horn']],4],
   fly:['Flying, in dev mode',[['E','Up'],['Q','Down'],['Shift','Faster'],['F','Land here'],['W A S D','Fly']],4],
-  any:['Any time',[['G','City map'],['Y','Phone'],['K','Skills'],['B','Report a problem'],['F2','Dev mode'],['Esc','This menu']],0]
+  any:['Any time',[['G','City map'],['Y','Phone'],['K','Skills, on foot'],['B','Report a problem'],['F2','Dev mode'],['Esc','This menu']],0]
  };
  let menu,where,keys,look,nav,opened=0,held=-1e3,paused=false,told={},shown='',hide=0,late=0,wasAt='';
  /* One player for the title and Esc menus, outside the game's audio context.

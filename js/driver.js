@@ -30,7 +30,7 @@ const Driver=(()=>{
   while(cars.length>KEEP){const o=cars.filter(c=>c!==on&&c!==v).sort((a,b)=>Math.hypot(b.x-P.x,b.z-P.z)-Math.hypot(a.x-P.x,a.z-P.z))[0];if(!o)break;remove(o)}
   return v
  }
- function remove(v){if(v===on)leave();solid(v,false);disposeTree(v.m);const i=cars.indexOf(v);if(i>=0)cars.splice(i,1)}
+ function remove(v){if(v===on)leave();RideAlong.gone(v);solid(v,false);disposeTree(v.m);const i=cars.indexOf(v);if(i>=0)cars.splice(i,1)}
  /* lets the suspension find the slope a car is put down on */
  function settle(v,time){const keep=[P.x,P.z];P.x=v.x;P.z=v.z;v.rd.y=v.h0;for(let t=0;t<time;t+=.05)RoadDrive.suspension(v,v.rd,.05,(x,z)=>under(v,x,z,v.h0)?.h??v.h0);[P.x,P.z]=keep}
  function enter(v){
@@ -41,7 +41,7 @@ const Driver=(()=>{
   v.c=cockpit(v.K.ride?'bike':'car',v.col0,v.K);VehicleRealism.outside(v);W.cam.add(v.c);
   if(v.K.ride&&!v.rider){v.rider=rider(v);if(v.rider)v.m.add(v.rider)}
   if(v.rider)v.rider.visible=true;
-  sound(true);show(true);Rebuild.controls();return v
+  sound(true);show(true);Rebuild.controls();RideAlong.enter(v);return v
  }
  function rider(v){
   if(v.K.L>1.7)return null;
@@ -60,7 +60,7 @@ const Driver=(()=>{
    if(!spot){solid(v,false);return false}
    P.x=spot.x;P.y=spot.y;P.z=spot.z;Rebuild.level=spot.level
   }else solid(v,true);
-  Stunts.stop();on=null;v.v=0;v.rd=RoadDrive.state(v.rd.p,v.h,0,v.h0);v.lift=0;v.lean=0;settle(v,.6);pose(v);v.m.visible=true;if(v.rider)v.rider.visible=false;
+  RideAlong.leave(v,step);Stunts.stop();on=null;v.v=0;v.rd=RoadDrive.state(v.rd.p,v.h,0,v.h0);v.lift=0;v.lean=0;settle(v,.6);pose(v);v.m.visible=true;if(v.rider)v.rider.visible=false;
   if(v.c){W.cam.remove(v.c);disposeTree(v.c);v.c=null}
   P.yaw=v.h;P.pitch=-.05;fov=72;sound(false);show(false);Rebuild.controls();return true
  }
@@ -119,7 +119,7 @@ const Driver=(()=>{
  /* ---------- every frame at the wheel ---------- */
  function update(dt,keys){
   const v=on,s=v.rd,k=c=>keys.has(c);if(!(dt>0))return;
-  const {x:tx,y:ty}=Thumbs.axis,gas=k('KeyW')?1:ty<-.15?-ty:0,brake=k('KeyS')?1:ty>.25?ty:0,steer=(k('KeyA')?1:0)-(k('KeyD')?1:0)-tx,hand=k('Space')&&!Stunts.lift(v,true),want=(k('ShiftLeft')||k('ShiftRight'))&&gas&&!brake&&s.grounded;
+  const {x:tx,y:ty}=Thumbs.axis,wait=v.hold>0,gas=wait?0:k('KeyW')?1:ty<-.15?-ty:0,brake=wait?0:k('KeyS')?1:ty>.25?ty:0,steer=(k('KeyA')?1:0)-(k('KeyD')?1:0)-tx,hand=wait||k('Space')&&!Stunts.lift(v,true),want=(k('ShiftLeft')||k('ShiftRight'))&&gas&&!brake&&s.grounded;
   const boost=want&&v.nos>0&&!v.spent;v.nos=Driver.endless?1:limit(v.nos+(boost?-dt/4:dt/9),0,1);if(v.nos<=0)v.spent=true;else if(v.nos>.25)v.spent=false;
   v.boosting=boost;v.bumped=Math.max(0,(v.bumped||0)-dt);v.edge=Math.max(0,(v.edge||0)-dt);v.wait=false;v.mu=grip(v);
   // Never more than half a metre between two looks at what is ahead.
