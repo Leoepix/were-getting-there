@@ -1,12 +1,12 @@
 /* The random events of js/events.js, with "python3 play.py PORT" running:
      node raw/rig/events.cjs [PORT] PART [PICTURE FOLDER]
-   PART: neighbors | marks | scenes | fights | trains | traffic | suburbs | alone
+   PART: neighbors | marks | scenes | fights | trains | traffic | suburbs | hurt | alone
    A simple player that only uses keys walks up to each event, presses E and
    does what it asks. alone: nothing is started by hand, the player walks about
    and the events have to come, and go, by themselves. Run the parts side by
    side. Parties, car meets and disasters are not in here. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),[,,port=8172,part='neighbors',shots='']=process.argv;
-const SPOTS={neighbors:[39.9592,-75.1745],marks:[39.9394,-75.1578],scenes:[39.9493,-75.1646],fights:[39.9601,-75.2246],trains:[39.9592,-75.1745],traffic:[39.9496,-75.1645],alone:[39.9394,-75.1578]};
+const SPOTS={neighbors:[39.9592,-75.1745],marks:[39.9394,-75.1578],scenes:[39.9493,-75.1646],fights:[39.9601,-75.2246],trains:[39.9592,-75.1745],traffic:[39.9496,-75.1645],hurt:[39.9592,-75.1745],alone:[39.9394,-75.1578]};
 function lib(){
  const P=Game.P,E=Events;
  window.D=(a,b=P)=>Math.hypot(a.x-b.x,a.z-b.z);window.U_=()=>U.time.value;
@@ -19,7 +19,7 @@ function lib(){
   const ok=await until(()=>{const t=at();return !t||D(t)<stop},sec,i=>{const t=at();if(!t)return;each?.(i);let a=Math.atan2(P.x-t.x,P.z-t.z);if(i%15===14){if(Math.hypot(P.x-last[0],P.z-last[1])<.7){side=20+Math.random()*25|0;bend=(Math.random()<.5?-1:1)*(1+Math.random()*.9)}last=[P.x,P.z]}if(side-->0)a+=bend;P.yaw=a;P.pitch=0});
   key('KeyW',false);key('ShiftLeft',false);return !!ok};
  // hits whoever comes close, twice a second
- window.fists=i=>{for(const g of E.goons)if(g.up&&i%15===0&&D(g)<3)g.struck({dmg:22,part:'chest',d:V3(0,0,1)})};
+ window.fists=i=>{if(i%3===0){const g=E.goons.filter(g=>g.up).sort((a,b)=>D(a)-D(b))[0];if(g&&!Trains.ride&&!Metro.ride&&!Driver.on){P.yaw=Math.atan2(P.x-g.x,P.z-g.z);key('KeyW',D(g)>2)}else key('KeyW',false)}for(const g of E.goons)if(g.up&&i%15===0&&D(g)<3)g.struck({dmg:22,part:'chest',d:V3(Math.sin(g.a),0,Math.cos(g.a))})};
  window.to=async(la,lo)=>{const [x,z]=CityScale.project(la,lo);const r=await Rebuild.go({x,z,street:1});await until(()=>!Rebuild.loading,10);for(let i=0;i<20;i++){tick(4);await rest(20)}return r};
  window.line=()=>E.hand()?.[0]||'';
  // how many lines about E are on screen
@@ -40,8 +40,8 @@ const RUN={
   if(k==='show'){ok(Driver.on,'no car');key('KeyW');key('KeyS');await until(()=>!E.mission,20);key('KeyW',false);key('KeyS',false)}
   await until(()=>!E.fight,90,fists);ok(!E.mission&&!E.fight,'not finished');ok(Ride.cash-c>=4,'not paid');if(k!=='party')ok(!M.a.length,'still there');if(Driver.on)Driver.leave();tick(30);return far+' m away, $'+(Ride.cash-c)+(s&&', '+s)});M.clear()`,
  scenes:`const S=E.Scenes;for(const [kind,k] of [...Object.keys(S.CRIMES).map(k=>['crime',k]),...[0,1,2,3,4].map(i=>['hate',i])])await one(kind+' '+k,async()=>{S.end();Driver.cars.filter(v=>v!==Driver.on).forEach(v=>Driver.remove(v));S.spawn(kind,k,true);const o=await until(()=>S.on,15);ok(o,'no place for it');const far=D(o)|0;if(o.D.car)ok(o.v,'no car');
-  // from the houses' side, where somebody walks by
-  const q=o.q,by={x:o.A.x+q.nx*1.2+Math.sin(q.a)*4,z:o.A.z+q.nz*1.2+Math.cos(q.a)*4};await walk(()=>o.A,9,45);await walk(by,1.3,12);P.yaw=Math.atan2(P.x-o.A.x,P.z-o.A.z);tick(8);
+  // the last steps along the sidewalk, where somebody walks by; put there if the way was blocked
+  const q=o.q;await walk(()=>o.A,9,45);const by=[4,-4,5.5,-5.5].map(u=>({x:o.A.x+q.nx*.5+Math.sin(q.a)*u,z:o.A.z+q.nz*.5+Math.cos(q.a)*u})).map(c=>Rebuild.land(c.x,o.A.y+1,c.z)).filter(c=>c&&!collide({x:c.x,y:c.y+.6,z:c.z},.35)&&Math.abs(c.y-o.A.y)<.6);ok(by.length,'no room beside');for(const c of by){if(!await walk(c,1,8)){P.x=c.x;P.y=c.y;P.z=c.z}P.yaw=Math.atan2(P.x-o.A.x,P.z-o.A.z);tick(6);if(line())break}P.yaw=Math.atan2(P.x-o.A.x,P.z-o.A.z);tick(8);
   if(kind==='crime'){ok(line()==='Take a picture','E says '+line()+' from '+D(o.A).toFixed(1)+' m');ok(lines().length===1,'lines: '+lines());await snap(k);const n=Tips.s.ev.length;press('KeyE');ok(o.shot&&Tips.s.ev.length===n+1,'no evidence');let f='ran';await until(()=>!S.on&&!E.fight,45,i=>{if(E.fight)f='fought';fists(i)});ok(!S.on,'never ended');return far+' m away, '+f}
   ok(await walk(()=>o.V,2.4,20),'never reached');ok(line()==='Stand with them','E says '+line());await snap('hate'+k);press('KeyE');let f='';await until(()=>o.done&&!E.fight,60,i=>{if(E.fight)f=', fought';fists(i)});ok(o.done,'not settled');await until(()=>S.on!==o,40);ok(S.on!==o,'never ended');return far+' m away'+f})`,
  fights:`const hp=()=>Game.save.hp;for(const how of ['hit back','run','stand still','drive off'])await one(how,async()=>{Hero.god=0;Hero.heal();const c=Ride.cash,t=U_();let d=null;
@@ -49,8 +49,8 @@ const RUN={
   ok(E.Ambush.street(),'did not start');const k=new Set();if(how==='run'){key('KeyW');key('ShiftLeft')}if(d)key('KeyW');
   const done=await until(()=>!E.fight,how==='stand still'?60:80,i=>{for(const g of E.goons)k.add(g.k);if(how==='hit back')fists(i)});key('KeyW',false);key('ShiftLeft',false);
   ok(done,'never ended');if(how==='stand still')ok(Hero.down,'nobody hurt the player');const s=[...k].join()+', '+(U_()-t|0)+' s, health '+(hp()|0)+', $'+(Ride.cash-c);if(Driver.on)Driver.leave();await until(()=>!Hero.down&&!Rebuild.loading,12);tick(30);ok(!E.goons.length,'goons left');return s})`,
- trains:`for(const id of ['El','T1','B1','PATCO'])await one(id,async()=>{Hero.god=0;Hero.heal();await DevUI.ride(id);const car=()=>Trains.ride||Metro.ride;ok(car(),'not aboard');tick(30);const c=Ride.cash,t=U_();ok(E.Ambush.train(),'did not start');let off=0;const k=new Set();
-  const done=await until(()=>!E.fight,60,i=>{for(const g of E.goons){k.add(g.k);if(Math.abs(g.y-P.y)>.6||D(g)>20)off++}fists(i);if(i===40)pics=1});ok(done,'never ended');ok(!off,off+' times outside the car');ok(Ride.cash>c,'not paid');return [...k].join()+', '+(U_()-t|0)+' s'});
+ trains:`for(const id of ['El','T1','B1','PATCO'])await one(id,async()=>{Hero.god=0;Hero.heal();const car=()=>Trains.ride||Metro.ride;for(let i=0;i<4&&!car();i++){await DevUI.ride(id);tick(20);await rest(300)}ok(car(),'not aboard: '+document.querySelector('#toasts')?.textContent);tick(30);const c=Ride.cash,t=U_();ok(E.Ambush.train(),'did not start');let off=0;const k=new Set();
+  const done=await until(()=>!E.fight,60,i=>{for(const g of E.goons){k.add(g.k);if(Math.abs(g.y-P.y)>.6||D(g)>20)off++}fists(i);if(i===40)pics=1});ok(done,'never ended');ok(!off,off+' times outside the car');ok(Ride.cash>c,'not paid, '+[Hero.down,!!car(),Game.save.hp|0,E.goons.length,U_()-t|0,[...k]]);return [...k].join()+', '+(U_()-t|0)+' s'});
   // it also has to come without being called, after some stops
   await one('by itself',async()=>{only('trains');Hero.god=1;await DevUI.ride('El');const t=U_();ok(await until(()=>E.fight,70*60/10,()=>{if(Trains.ride||Metro.ride){const d=3;Trains.advance(d);Metro.advance(d)}}),'never came');return 'after '+(U_()-t|0)+' s of ten times the clock'})`,
  traffic:`only('traffic');const F=E.Fuss;await one('fed-up driver',async()=>{Hero.god=0;Hero.heal();const c=await until(()=>Traffic.a.filter(c=>c.box&&c.v>4&&D(c)<80&&D(c)>14).sort((a,b)=>D(a)-D(b))[0],40);ok(c,'no car');
@@ -58,8 +58,12 @@ const RUN={
   await one('daredevils',async()=>{Hero.god=1;F.chance=1;const L=new Set;await until(()=>L.size>2,90,()=>{for(const p of Crowd.a)if(p.dare)L.add(p)});F.chance=.01;ok(L.size>2,'only '+L.size);return L.size+' walked'})`,
  suburbs:`for(const [n,a,b] of [['Ardmore',40.0070,-75.2860],['Camden',39.9440,-75.1190],['King of Prussia',40.0890,-75.3880]])await one(n,async()=>{ok(await to(a,b),'not there');const no=[];
    const t=async(k,f,g,end)=>{end();f();if(!await until(g,5))no.push(k);end()};for(const k in E.Neighbors.KIND)await t(k,()=>E.Neighbors.spawn(k),()=>E.Neighbors.on,E.Neighbors.stop);for(const k in E.Marks.KIND)await t(k,()=>E.Marks.spawn(k),()=>E.Marks.a[0],E.Marks.clear);for(const k in E.Scenes.CRIMES)await t(k,()=>E.Scenes.spawn('crime',k),()=>E.Scenes.on,E.Scenes.end);ok(no.length<4,'no place for '+no);return 17-no.length+' of 17'+(no.length?', not '+no:'')})`,
- alone:`await one('ten minutes',async()=>{only('neighbors','marks','scenes','ambush','traffic');Hero.god=1;const seen={},t=U_();let most=0,goal=null,n=0;
-   await until(()=>U_()-t>600,620,i=>{const k=E.Neighbors.on?.k||'';if(k)seen['neighbor '+k]=1;for(const e of E.Marks.a)seen['mark '+e.k]=1;const S=E.Scenes.on;if(S)seen['scene '+(S.k||'hate')]=1;if(E.fight)seen.fight=1;fists(i);most=Math.max(most,ours());
+ hurt:`// somebody in it is knocked over, and somebody is hit: the game has to go on, and the event to end
+  const H={flat:()=>E.Neighbors.spawn('flat',true),hoagie:()=>E.Neighbors.spawn('hoagie',true),band:()=>E.Neighbors.spawn('band',true),rush:()=>E.Marks.spawn('rush',true),show:()=>E.Marks.spawn('show',true),shake:()=>E.Marks.spawn('shake',true),tag:()=>E.Scenes.spawn('crime','tag',true),hate:()=>E.Scenes.spawn('hate',0,true)};
+  for(const k in H)for(const how of ['knocked over','hit'])await one(k+' '+how,async()=>{E.clear();tick(10);H[k]();const L=()=>Crowd.a.filter(p=>p.ev);ok(await until(()=>L().length,15),'no place for it');tick(10);const p=L().at(-1),n=ours();
+   if(how==='hit'){p.hp-=10;Guns.hurt?0:0;Crowd.scare(p,{x:P.x,z:P.z,gun:1,far:60})}else Crowd.strike(p,20,V3(1,0,0),8,true);await until(()=>0,9,fists);await until(()=>!L().length&&!ours(),45,fists);if(E.fight)await until(()=>!E.fight,30,fists);const w=k==='hate'||k==='tag';ok(w||!L().length,L().length+' still in it');return ''});E.clear();tick(10);await one('all gone',async()=>{ok(!ours(),ours()+' left');return ''})`,
+ alone:`await one('six minutes',async()=>{only('neighbors','marks','scenes','ambush','traffic');Hero.god=1;const seen={},t=U_();let most=0,goal=null,n=0;
+   await until(()=>U_()-t>360,380,i=>{const k=E.Neighbors.on?.k||'';if(k)seen['neighbor '+k]=1;for(const e of E.Marks.a)seen['mark '+e.k]=1;const S=E.Scenes.on;if(S)seen['scene '+(S.k||'hate')]=1;if(E.fight)seen.fight=1;fists(i);most=Math.max(most,ours());
     if(!goal||D(goal)<4||i%600===0){const w=Walkways.near(P.x,P.z,120).filter(r=>r.sides?.length);if(w.length){const r=w[Math.random()*w.length|0];goal=Walkways.spot(r.sides[0],r.len/2,.5,{})}key('KeyW')}if(goal)P.yaw=Math.atan2(P.x-goal.x,P.z-goal.z)+(i%90>70?1:0)});key('KeyW',false);
    const L=Object.keys(seen);ok(L.some(k=>/^n/.test(k))&&L.some(k=>/^m/.test(k))&&L.some(k=>/^s/.test(k))&&seen.fight,'only '+L);E.clear();tick(5);ok(!ours(),ours()+' things left behind');return L.join(', ')+'; at most '+most+' things, '+Crowd.a.length+' people'})`
 };

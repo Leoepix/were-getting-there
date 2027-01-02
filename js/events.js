@@ -36,7 +36,7 @@ const Events=(()=>{
  }
  const mid=r=>{const q=Walkways.on(r,r.len/2);return Math.hypot(q[0]-P.x,q[1]-P.z)};
  function place(o,w){
-  const s=rnd(w.s0+3,w.s1-3),q=Walkways.spot(w,s,o.f??.8,{});if(o.w&&q.w<o.w&&!verge(w,s,q,o.w))return null;const d=dist(q,P);
+  const e=Math.min(o.end||3,(w.s1-w.s0)/2-1),s=rnd(w.s0+e,w.s1-e),q=Walkways.spot(w,s,o.f??.8,{});if(o.w&&q.w<o.w&&!verge(w,s,q,o.w))return null;const d=dist(q,P);
   if(d<o.lo||d>o.hi||!loaded(q.x,q.z)||d<45&&!o.near&&inView(q.x,q.z,1)||o.ok&&!o.ok(q))return null;
   const at={x:q.x,y:q.y,z:q.z};if(o.middle){const m=Walkways.on(w.r,s);at.x=m[0];at.z=m[1];at.y=Rebuild.ground(at.x,at.z,q.y,0)?.h;if(at.y===undefined||Math.abs(at.y-q.y)>.8)return null}
   else if(Walkways.road(q.x,q.z))return null;
@@ -58,7 +58,9 @@ const Events=(()=>{
   }
  }
  /* ---- people who belong to a scene ---- */
- function folk(x,y,z,a,o={}){return Crowd.person(o.v??Math.floor(Math.random()*Crowd.LOOK),x,y,z,{held:1,keep:1,mode:'stand',f0:1,a,home:a,ev:1,...o})}
+ function folk(x,y,z,a,o={}){const p=Crowd.person(o.v??Math.floor(Math.random()*Crowd.LOOK),x,y,z,{held:1,keep:1,mode:'stand',f0:1,a,home:a,ev:1,...o});path(p);return p}
+ /* The sidewalk they stand on or by: whoever is knocked down or scared needs one to go on along. How far off it is. */
+ function path(p){let l=1e9;for(const r of Walkways.near(p.x,p.z,40))for(const w of r.sides||[]){const s=Walkways.where(w,p.x,p.z),q=Walkways.spot(w,s,.5,{}),d=dist(q,p);if(d<l&&Math.abs(q.y-p.y)<2){l=d;p.way=w;p.s=s}}return l}
  const here=p=>Crowd.a.includes(p);
  /* Somebody with clothes of their own. Their mesh is ours to move. */
  function actor(x,y,z,a,o={}){
@@ -72,8 +74,7 @@ const Events=(()=>{
  /* They go on with their day, or run. */
  function release(p,from){
   if(!here(p))return;if(p.mesh){const {x,y,z,a}=p;disposeTree(p.mesh);Crowd.drop(p);p=folk(x,y,z,a)}
-  let l=1e9;for(const r of Walkways.near(p.x,p.z,40))for(const w of r.sides||[]){const s=Walkways.where(w,p.x,p.z),q=Walkways.spot(w,s,.5,{}),d=dist(q,p);if(d<l&&Math.abs(q.y-p.y)<2){l=d;p.way=w;p.s=s}}
-  if(l>25){Crowd.drop(p);return}p.ev=p.keep=0;p.held=false;p.code=undefined;p.mode='walk';p.l=null;p.gv=0;if(from)Crowd.scare(p,from)
+  if(path(p)>25){Crowd.drop(p);return}p.ev=p.keep=0;p.held=false;p.code=undefined;p.mode='walk';p.l=null;p.gv=0;if(from)Crowd.scare(p,from)
  }
  function gone(p){if(p.mesh){disposeTree(p.mesh);p.mesh=null}if(here(p))Crowd.drop(p)}
  /* A crowd having a good time where they stand. k is how lively, beat the song's pace. */
@@ -197,7 +198,7 @@ const Events=(()=>{
   const at=(E,u,v)=>{const a=E.q.out;return {x:E.x+Math.cos(a)*u+Math.sin(a)*v,z:E.z-Math.sin(a)*u+Math.cos(a)*v}};
   function spawn(k,near){
    if(on)stop();k??=pick(Object.keys(KIND));const D=KIND[k];
-   seek({lo:near?10:34,hi:near?70:80,near,w:D.w||0,f:D.car?.1:.75,room:D.w?1.2:.5,ok:D.car&&(q=>{const r=q;return true})},q=>{
+   seek({lo:near?10:34,hi:near?70:80,near,w:D.w||0,f:D.car?.1:.75,room:D.w?1.2:.5,end:D.car?9:3},q=>{
     if(!q||on){if(near&&!q)UI.toast('No room for it here','Try another street.',2);return}
     const E={k,D,q,x:q.x,y:q.y,z:q.z,a:q.out,t:0,m:new T3.Group()};
     if(D.car){ // beside the kerb, on the road side
@@ -214,7 +215,8 @@ const Events=(()=>{
   return {k:'neighbors',KIND,spawn,stop,win,get on(){return on},off(k){if(k==='neighbors')stop()},
    update(dt){
     for(let i=old.length;i--;){const c=old[i];if(c===driving()||!Driver.cars.includes(c))old.splice(i,1);else if((c.left-=dt)<0&&!inView(c.x,c.z,3)){Driver.remove(c);old.splice(i,1)}}
-    const E=on;if(E){E.t+=dt;E.D.tick?.(E,dt);const d=dist(E,P);if(d>230||E.t>150&&d>30)stop();return}
+    const E=on;if(E){E.t+=dt;if([E.p,...(E.L||[])].some(p=>p&&(!here(p)||p.hp<p.max||p.flat))){stop();return} // somebody got hurt
+     E.D.tick?.(E,dt);const d=dist(E,P);if(d>230||E.t>150&&d>30)stop();return}
     if(!may('neighbors')||!calm())return;if((t-=dt)<0){t=40;spawn()}
    },
    hand(){const E=on;if(!E||driving())return null;if(nuts)return ['Tighten ('+(nuts.n+1)+' of 4)',()=>tighten()];const q=E.car||E;return dist(q,P)<E.D.r&&Math.abs(P.y-E.y)<2?[E.D.act,()=>E.D.go?E.D.go(E):win()]:null},
@@ -332,7 +334,7 @@ const Events=(()=>{
   function person(E,u,v,a,o){const q=at(E,u,v),p=actor(q.x,Rebuild.ground(q.x,q.z,E.y+.1,0)?.h??E.y,q.z,a,o);E.L.push(p);return p}
   function spawn(kind,k,near){
    if(on)end();kind??=Math.random()<.72?'crime':'hate';if(kind==='crime')k??=pick(Object.keys(CRIMES).filter(k=>k!==last));
-   const car=CRIMES[k]?.car,go=n=>seek({lo:near?9:30,hi:near?60:70,near,w:1.2,f:car?.2:.6,room:.6},q=>{
+   const car=CRIMES[k]?.car,go=n=>seek({lo:near?9:30,hi:near?60:70,near,w:1.2,f:car?.2:.6,room:.6,end:car?9:3},q=>{
     if(!q||on){if(near&&!q)UI.toast('No room for it here','Try another street.',2);return}
     let v=null,by=null;if(car){const o=Walkways.on(q.r,q.s),m=Math.max(.5,q.r.kerb-1.1),x=o[0]+q.nx*m,z=o[1]+q.nz*m,y=Rebuild.ground(x,z,q.y,0)?.h;
      // a car of somebody's: one that already stands there will do
@@ -500,7 +502,7 @@ const Events=(()=>{
  function draw(why=''){
   const D=typeof Disasters==='undefined'?null:Disasters;
   page.innerHTML=`<header><h2>Random events</h2><button aria-label="Close">Close</button></header><p>Switch off what you don’t want to happen by itself.</p><div class="kinds">${Object.entries(NAMES).map(([k,n])=>`<button data-off="${k}" aria-pressed="${!S().off[k]}"><span>${n}</span><em>${S().off[k]?'Off':level()<LEVEL[k]?'From level '+LEVEL[k]:'On'}</em></button>`).join('')}</div>`
-   +(D?`<h3>Natural disasters</h3><div class="rate">${[['off','Off'],['occasional','Every 8 to 14 minutes'],['frequent','Every 1 to 2 minutes']].map(([k,n])=>`<button data-rate="${k}" aria-pressed="${S().rate===k}">${n}</button>`).join('')}</div><p aria-live="polite">${why||'Or start one now. You get a 6 second warning, and $30 the first time you live through each.'}</p><div class="disasters">${D.current?'<button data-stop="1">End the '+D.current.def.name.toLowerCase()+'</button>':Object.entries(D.types).map(([k,d])=>`<button data-start="${k}" style="--accent:${d.color}">${D.icon(k)}<b>${d.name}${S().survived[k]?' ✓':''}</b><small>${d.hint}</small></button>`).join('')}</div>`:'')
+   +(D?`<h3>Natural disasters</h3><div class="rate">${[['off','Off'],['occasional','Every 4 to 7 minutes'],['frequent','Every 30 to 60 seconds']].map(([k,n])=>`<button data-rate="${k}" aria-pressed="${S().rate===k}">${n}</button>`).join('')}</div><p aria-live="polite">${why||'Or start one now. You get a 6 second warning, and $30 the first time you live through each.'}</p><div class="disasters">${D.current?'<button data-stop="1">End the '+D.current.def.name.toLowerCase()+'</button>':Object.entries(D.types).map(([k,d])=>`<button data-start="${k}" style="--accent:${d.color}">${D.icon(k)}<b>${d.name}${S().survived[k]?' ✓':''}</b><small>${d.hint}</small></button>`).join('')}</div>`:'')
  }
  return {LEVEL,NAMES,S,may,calm,forget,update,clear,open,toggle,seek,place,folk,actor,stand,go,face,release,gone,here,dance,rows,start,goon,goons,begin,finish,reward,raise,mend,shout,excuse,parts,brain,flying,Neighbors,Marks,Scenes,Ambush,Fuss,street,loaded,dist,driving,pace,get fight(){return fight},get mission(){return mission},hand,/* E is an event's just now: nobody else shows a line about it */get asking(){return said}}
 })();
