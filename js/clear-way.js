@@ -14,9 +14,9 @@ const ClearWay=(()=>{
   for(const o of Traffic.a)add(o.x,o.z,o.y,o.a,o.L,o.W,o.v,e=>{Traffic.remove(o);car(o.q.M,o,e)});
   for(const o of Driver.cars)if(!(o.fuse>0)){const S=CarCrash.size(o.K);add(o.x,o.z,o.h0,o.h,S.L,S.w,0,e=>{Driver.remove(o);car(o.K,{x:o.x,y:o.h0,z:o.z,a:o.h+Math.PI,v:0},e)})}
   // Patrol cars have a fuse and a crew (js/heavy-rebuild.js): light it.
-  for(const o of Police.cars)if(!(o.fuse>0))add(o.x,o.z,o.y,o.a,2.4,1,o.v||0,()=>{o.fuse=.001});
+  for(const o of Police.cars)if(!(o.fuse>0))add(o.x,o.z,o.y,o.a,o.swat?3:2.4,o.swat?1.25:1,o.v||0,()=>{o.fuse=.001});
   for(const o of Trouble.cars)add(o.x,o.z,o.y,o.a,2.4,1,o.v||0,e=>{Trouble.scrap(o);car(MOTORS.commuter,o,e)});
-  const tank=Heavy.tank;if(tank&&tank.hp>0)add(tank.x,tank.z,tank.y,tank.a,3.5,1.85,tank.v||0,()=>{tank.hp=0});
+  for(const tank of Heavy.tanks)if(tank.hp>0)add(tank.x,tank.z,tank.y,tank.a,3.5,1.85,tank.v||0,()=>{tank.hp=0});
   const mine=Buses.ride?.b,train=Trains.ride,el=Metro.ride;
   for(const b of Buses.live)if(b!==mine){
    const q=b.spec,o=b.p,m=(q.back-q.front)/2,L=(q.back+q.front)/2,end=e=>{Buses.remove(b);hulk(o.x+Math.sin(o.yaw)*m,o.y,o.z+Math.cos(o.yaw)*m,o.yaw,L,q.W/2,q.H,'#7d8790',e)};

@@ -3,12 +3,13 @@
    Serve the repository on 8172 first. PART=0/3 checks a third of the stops. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{
- const b=await chromium.launch({args:['--enable-unsafe-swiftshader']});
+ const base='http://127.0.0.1:'+(process.argv[2]||8172)+'/';
+ const b=await chromium.launch({executablePath:process.env.CH,args:['--enable-unsafe-swiftshader']});
  try{
   const p=await b.newPage({viewport:{width:480,height:300}});
   p.on('pageerror',e=>{console.error(e.stack);process.exitCode=1});
-  await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8172/')?r.continue():r.fulfill({body:''}));
-  await p.goto('http://127.0.0.1:8172/');await p.waitForFunction(()=>Game.mode==='street',null,{timeout:60000});
+  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.fulfill({body:''}));
+  await p.goto(base+'?start=69th');await p.waitForFunction(()=>typeof Game!=='undefined'&&Game.mode==='street',null,{timeout:120000});
   const [part,of]=(process.env.PART||'0/1').split('/').map(Number);
   if(part===0)console.log('trains',await p.evaluate(()=>{
    // A whole cycle: no jumps, no two trains on one track closer than 200 m.
@@ -41,8 +42,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
      const foot=q.street>0?q.b:q.a,head=q.street>0?q.a:q.b,d=Math.sign(foot-head),m=(q.v0+q.v1)/2,g=Math.sign(m);
      const [x,,z]=Metro.at(foot+d*1.6,m);
      await Rebuild.start(0,['check',x,z,0,0,(q.street>0?q.yb:q.ya)]);
-     const h=Rebuild.sample(x,z);P.y=h;
-     const e=Metro.at(foot,m),ground=Rebuild.sample(e[0],e[2]);
+     const entry=(x,z)=>Rebuild.deckAt(x,z,P.y)??Rebuild.sample(x,z);
+     P.y=entry(x,z);
+     const e=Metro.at(foot,m),ground=entry(e[0],e[2]);
      let path;
      if(st.under){
       const w=st.stairs.find(w=>w.inner&&Math.sign(w.b-st.s)===q.d&&(st.island||Math.sign(w.v0+w.v1)===g)),wm=(w.v0+w.v1)/2,D=Math.sign(w.b-w.a);

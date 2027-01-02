@@ -17,7 +17,7 @@
 'use strict';
 const Trouble=(()=>{
  const P=Game.P,L=[],men=[],cars=[],armed=[],down=[],dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),K=Police.kit;
- const EVERY=300,KNIFE=.3,SPREE=.3,MOST=100,YOU=7,GUNS_=.03,MORE=.3,GUNMOST=4,REACH=13,AIM=.6,GUNYOU=15,WAIT=.7,SHOOT=10,now=()=>U.time.value;
+ const EVERY=150,KNIFE=.3,TURN=.4,CUTMAN=38,EXCUSE=12,SPREE=.3,MOST=100,YOU=7,GUNS_=.03,MORE=.3,GUNMOST=4,REACH=13,AIM=.6,GUNYOU=15,WAIT=.7,SHOOT=10,now=()=>U.time.value;
  let ready=false,on=true,since=-99,told=0,heard=0,lastFoe=-999,siren=0,note=0,safe=0;
  const driving=()=>typeof Driver!=='undefined'&&Driver.on||null,pace=()=>{const v=driving();return v?Math.abs(v.v):Math.hypot(P.kx,P.kz)};
  const here=p=>Crowd.a.includes(p),where=p=>p.flat&&p.body?.P?.[0]||p,ear=(p,r)=>dist(p,P)<r;
@@ -75,7 +75,7 @@ const Trouble=(()=>{
     'hunt' after a victim, 'you' after the player, 'run' getting away, 'held' by the police. */
  const of=p=>L.find(e=>e.a===p),spree=(lo=1,hi=MOST)=>lo+Math.floor(Math.random()*(hi-lo+1));
  function begin(a,v,left,o={}){
-  claim(a);a.level=Skills.me();const e={a,v,left,big:left>10||!!o.high,high:!!o.high,gun:!!o.gun,n:0,vt:0,tries:0,cuts:0,calm:0,rt:0,jab:o.gun?.9:.35,phase:'hunt',m:o.gun?gunMesh():knifeMesh()};L.push(e);Snd.play('swish');return e
+  claim(a);a.foul=1;a.level=Skills.me();const e={a,v,left,mug:!!o.mug,big:left>10||!!o.high,high:!!o.high,gun:!!o.gun,n:0,vt:0,tries:0,cuts:0,calm:0,rt:0,jab:o.gun?.9:.35,phase:'hunt',m:o.gun?gunMesh():knifeMesh()};L.push(e);Snd.play('swish');return e
  }
  /* Two people on the same sidewalk, near enough to notice and not in your face. */
  function start(left,o){
@@ -107,7 +107,7 @@ const Trouble=(()=>{
   const p=e.a;return e.n>0&&!(e.calm>0)&&!Hero.down&&!Hero.inside()&&!Rebuild.flight&&(e.gun||!driving())&&dist(p,P)<(e.gun?GUNYOU:e.big?16:YOU)&&Math.abs(P.y-p.y)<(e.gun?3:1.6)&&near(p)>14&&sight(p,P)&&!closer(e)
  }
  function act(e,dt){
-  const p=e.a;e.face=false;if(e.phase==='held')return held(e,dt);if(!p.up){e.aim=false;return}if(e.phase==='run'){if(e.gun&&fight(e,dt)){away(e,dt);return}away(e,dt);return}
+  const p=e.a;e.face=false;if(e.phase==='held')return held(e,dt);if(!p.up){e.aim=false;return}if(e.phase==='run'){if(!(e.gun?fight(e,dt):turnOn(e,dt))&&!p.held&&p.code!==undefined)p.code=undefined;away(e,dt);return}
   e.calm-=dt;if(e.phase!=='you'&&(e.st=(e.st||0)-dt)<0&&(e.st=.15,sees(e))){e.phase='you';e.yt=0;e.jab=e.gun?1:.5;e.blind=0;release(e);UI.toast('They saw you','Run, or put them down.',2.6);Snd.play('alarm')}
   if(e.phase==='you')you(e,dt);else hunt(e,dt)
  }
@@ -140,7 +140,7 @@ const Trouble=(()=>{
  function release(e){const v=e.v;if(e.held&&same(e)){v.prey=null;if(!v.own){let_(v);Crowd.scare(v,{x:e.a.x,z:e.a.z,gun:e.gun,far:60})}}e.v=null;e.held=0}
  /* Faster than you walk, slower than you run. */
  function you(e,dt){
-  const p=e.a;if(!e.gun){
+  const p=e.a;if(!e.gun&&!e.mug){
    // and nobody on the way to you is spared
    if(!same(e)||(e.vt+=dt)>5){if(same(e))e.skip=e.v;if(e.v)release(e);if((e.bt=(e.bt||0)-dt)<0){e.bt=.2;const q=between(p,e.skip);if(q)choose(e,q)}}
    if(e.v)return strike(e,dt)
@@ -149,7 +149,7 @@ const Trouble=(()=>{
   if(e.gun){const see=d<30&&sight(p,P);e.blind=see?0:e.blind+dt;e.aim=see;over||=e.yt>7||e.blind>1.5;if(!over){if(face(p,P,dt)&&(e.jab-=dt)<=0&&see){e.jab=rnd(.8,1.3);fire(p,'Somebody shot you');loud(e)}return}}
   else over||=e.yt>11||d>20||!!driving();
   if(over){e.aim=false;e.calm=other?1.5:e.gun?15:12;e.phase='hunt';e.v=null;if(e.left<1)flee(e);return}
-  if(d>1.25){e.jab=Math.max(e.jab,.22);return}e.face=true;if((e.jab-=dt)<=0){e.jab=.62;Snd.play('swish');harm(15,'Somebody with a knife got you')}
+  if(d>1.25){e.jab=Math.max(e.jab,.22);return}e.face=true;if((e.jab-=dt)<=0){e.jab=.62;Snd.play('swish');harm(e.mug?10:15,'Somebody with a knife got you');if(e.mug){e.n=1;UI.toast('They stabbed you','And now they run.',3);call(e);flee(e)}}
  }
  /* ---- with a gun: they keep their distance, aim, and may miss ---- */
  function shoot(e,dt){
@@ -169,6 +169,17 @@ const Trouble=(()=>{
   const o=e.cop;if(!o||(e.stood+=dt)>2.2){e.rounds=0;e.back=rnd(1,2);return stop()}
   p.held=true;e.aim=true;const d=dist(o,p);if(face(p,o,dt)&&(e.jab-=dt)<=0){e.jab=rnd(.35,.6);e.rounds--;const hit=Math.random()<clamp(.62-d/60,.2,.55),s=aimed(p,o,!hit);bang(s.o,s.D,hit?d:d+12);if(hit)struckMan(o,rnd(18,30),s.D,e);if(!(e.rounds>0))e.back=rnd(1.3,2.4)}return true
  }
+ /* An officer right behind somebody with a knife: TURN of them don't keep running, but turn round and use it. That goes for one officer and a few cuts,
+    then they run on. From then on the police shoot (e.fought). True: busy with it. */
+ function turnOn(e,dt){
+  const p=e.a,stop=()=>{e.cop=null;e.stood=0;if(p.held){rejoin(p);p.keep=1}return false};if(e.mug||e.fought>3)return false;
+  let o=e.cop;if(o&&!men.includes(o))return stop();
+  if(!o){if((e.back=(e.back||0)-dt)>0)return false;e.back=.2;let l=3.4;for(const q of men){const d=dist(q,p);if(q.up&&d<l&&Math.abs(q.y-p.y)<1.5){l=d;o=q}}if(!o||e.dare===false)return false;
+   e.dare??=Math.random()<TURN;if(!e.dare)return false;e.cop=o;e.stood=0;e.jab=.45}
+  if((e.stood+=dt)>3.5){e.dare=false;return stop()}
+  p.held=true;e.face=true;if(go(p,o,5.6,dt,1.05)>1.35){e.jab=Math.max(e.jab,.25);return true}
+  if((e.jab-=dt)<=0){e.jab=.55;e.fought=(e.fought||0)+1;if(ear(p,45)){Snd.play('swish');Snd.play('hit')}if(e.fought===1&&ear(p,110)){shout('Officer stabbed! Open fire!')}struckMan(o,CUTMAN,V3((o.x-p.x),.25,(o.z-p.z)).normalize(),e);if(!men.includes(o)||e.fought>3){e.dare=false;return stop()}}return true
+ }
  /* ---- getting away ---- */
  function flee(e){const p=e.a,q=close(p)||P;release(e);e.phase='run';e.left=0;e.aim=false;e.turn=0;if(p.up)bolt(p,q,rnd(4.9,6.4))}
  function away(e,dt){
@@ -184,18 +195,22 @@ const Trouble=(()=>{
   const p=e.a;if(!here(p)||dist(p,P)>230){end(e);return}p.code=p.up&&e.phase!=='held'?e.gun?gait(p.gv,e.aim?4:3):e.face?20+reach(e):gait(p.gv,1):undefined;
   e.m.visible=p.up&&e.phase!=='held'&&dist(p,EYE.p)<130;if(e.m.visible)e.gun?poseGun(p,e.m,e.aim):poseKnife(e)
  }
- /* Somebody is attacking people right here, or was a moment ago: shooting then is no crime. */
- function live(r=90){if(L.some(e=>(e.phase!=='held'||e.ht<6)&&dist(where(e.a),P)<r))since=now();return now()-since<6}
+ /* Somebody is attacking or robbing people right here, or was a moment ago: shooting then is no crime. */
+ function live(r=90){if(L.some(e=>(e.phase!=='held'||e.ht<6)&&dist(where(e.a),P)<r)||thief&&(thief.me||thief.took)&&dist(where(thief.a),P)<r)since=now();return now()-since<EXCUSE}
+ /* A shot that was meant for them: one that hits somebody standing by, or an officer, is forgiven three times per attack. */
+ function stray(p){const e=L.find(e=>e.phase!=='held'&&dist(where(e.a),p)<14)||(thief&&dist(where(thief.a),p)<14?thief:null);return !!e&&live()&&(e.stray=(e.stray||0)+1)<4}
  /* You got to them. */
  function stopped(e,dead){
   if(e.told>=(dead?2:1))return;e.told=dead?2:1;const saved=e.held&&e.v||e.left>0;if(dead||saved)UI.toast(saved?'You stopped it':'You got them',e.n?'Nobody else gets hurt today.':'They get to go home tonight.',3);
   if(!e.paid){e.paid=1;Ride.thanks()}
  }
  /* Crowd asks before it tells the police about a shot or somebody hurt. True: nobody holds this against the player. */
- function excuse(k,p){
-  if(k==='shot')return live();if(k!=='hurt'&&k!=='down')return false;
+ function excuse(k,p,...v){
+  if(k==='shot')return live();if(k!=='hurt'&&k!=='down')return false;const car=v[0]?.car;
   const e=of(p);if(e){since=now();if(e.phase==='held'){if(k==='down')end(e);else{claim(p)}return true}stopped(e,k==='down');if(k==='down')end(e);else{e.calm=12;flee(e)}return true}
-  if(thief&&thief.a===p&&thief.phase!=='near'){robbed(k==='down');return true}return false
+  if(thief&&thief.a===p){since=now();robbed(k==='down');return true}
+  // got away, or let go by now: still one of them
+  if(p.foul){since=now();return true}return !car&&stray(p)
  }
  /* ---- people with a gun of their own ----
     How many adults own one by kind of place: 20% in cities, 30% in suburbs (Pew Research Center, June 2023, see SOURCES.md). EDGE, the parts of the city
@@ -303,13 +318,13 @@ const Trouble=(()=>{
   }else if(e){
    const p=e.a,q=where(p),d=dist(o,q);o.ft=0;
    // Whoever has hurt that many, or has a gun, gets no more warnings: they stop, aim and fire until they are on the ground. Then it is cuffs like for anybody else.
-   if((e.n>SHOOT||e.gun)&&p.up&&d<24&&d>1.5&&Math.abs(q.y-o.y)<3&&sight(o,p)){
+   if((e.n>SHOOT||e.gun||e.fought)&&p.up&&d<24&&d>1.5&&Math.abs(q.y-o.y)<3&&sight(o,p)){
     aim=1;o.cd-=dt;if(!e.told2){e.told2=1;shout(`Drop the ${e.gun?'gun':'knife'}! Drop it!`)}walk(p,0);
     if(o.cd<=0&&Math.abs(angDiff(o.a,Math.atan2(p.x-o.x,p.z-o.z)))<.15){
      o.cd=rnd(.6,1.1);const hit=Math.random()<clamp(1-d/36,.3,.8)*(e.gun&&p.gv>1?.6:1),s=aimed(o,p,!hit);bang(s.o,s.D,hit?d:d+12);
      // That is the end of picking people: they run, and shoot back.
      if(e.gun){e.cop=o;if(e.phase!=='run'){flee(e);e.back=.5}}if(hit)struck(e,s.D)}
-   }else if(walk(q,6.5,1)<1.5&&Math.abs(q.y-o.y)<1.6&&!(e.high&&e.left>0&&p.up))arrest(e,o)
+   }else if(walk(q,6.5,1)<1.5&&Math.abs(q.y-o.y)<1.6&&!(e.high&&e.left>0&&p.up)&&!(e.cop&&!e.gun&&p.up&&(e.cop===o||!e.fought)))arrest(e,o)
   }else{
    o.ft=(o.ft||0)+dt;const d=leave(home?dist(o,home)>20?4.6:2.8:1.6);if(home&&d<.9||dist(o,P)>100||o.ft>(home?45:12)&&!inView(o.x,o.z)||o.ft>60){lose(o);return}
   }
@@ -339,7 +354,7 @@ const Trouble=(()=>{
  /* ---- pickpockets ----
     They come up from behind somebody with a black backpack, take a wallet and run, then walk on as if nothing had happened.
     An orange arrow hangs over them for a minute: catch them (E, or any hit). */
- const FAST=1.3,LEFT=60;let thief=null,bag=null,box,ask,shown='';
+ const FAST=.975,COME=1.3/.75,LEFT=60;let thief=null,bag=null,box,ask,shown='';
  function packMesh(){
   const G=new T3.Group(),b=new GB();b.box(0,0,0,.32,.44,.17,'#0b0b0d');b.box(0,-.08,-.1,.24,.2,.06,'#141417');b.box(0,.23,.01,.26,.04,.13,'#17171a');for(const s of[-1,1])b.box(s*.12,.06,.22,.045,.4,.03,'#0b0b0d');b.box(0,.235,-.05,.08,.03,.02,'#2a2a30');
   const pack=b.mesh(MAT.vc,false),arrow=new T3.Group(),k=new T3.MeshBasicMaterial({color:'#ff8a1c',depthTest:false,transparent:true,fog:false,toneMapped:false}),tip=new T3.Mesh(new T3.ConeGeometry(.3,.5,4),k),bar=new T3.Mesh(new T3.BoxGeometry(.2,.5,.2),k);
@@ -350,17 +365,17 @@ const Trouble=(()=>{
   // You, if it is worth their while and you are on foot. From behind, as long as somebody is there.
   if(Ride.cash>=10&&!Game.save.items.valerie&&!driving()&&!Hero.down&&!Rebuild.flight){
    let a=null,l=1e9;for(const p of Crowd.a){if(!free(p)||p.fear||p.mode==='cross'||p.w.x.includes('pack')||Math.abs(p.y-P.y)>2)continue;const d=dist(p,P),r=d+(inView(p.x,p.z)?25:0);if(d>5&&d<far+8&&r<l&&sight(p,P)){l=r;a=p}}
-   if(a){claim(a);thief={a,v:P,me:true,phase:'near',t:0,left:LEFT,took:0,m:packMesh()};return true}
+   if(a){claim(a);a.foul=1;thief={a,v:P,me:true,phase:'near',t:0,left:LEFT,took:0,m:packMesh()};return true}
   }
   let best=null,l=1e9;const A=Crowd.a.filter(p=>free(p)&&!p.fear&&p.mode!=='cross'&&Math.abs(p.y-P.y)<2&&dist(p,P)<far+8);
   for(const v of A)for(const a of A){if(a===v||a.pal===v||a.w.x.includes('pack'))continue;const d=dist(a,v),r=d+dist(v,P)+(inView(v.x,v.z)?0:10);if(d>3&&d<far&&r<l&&sight(a,v)){l=r;best=[a,v]}}
-  if(!best)return false;claim(best[0]);thief={a:best[0],v:best[1],phase:'near',t:0,left:LEFT,took:0,m:packMesh()};return true
+  if(!best)return false;claim(best[0]);best[0].foul=1;thief={a:best[0],v:best[1],phase:'near',t:0,left:LEFT,took:0,m:packMesh()};return true
  }
  function rob(e,dt){
   const p=e.a;e.t+=dt;if(!here(p)){off(e.took?'gone':'');return}const q=where(p),d=dist(q,P);
   if(e.phase==='near'){
    const v=e.v;if(e.t>45||d>70||(e.me?driving()||Hero.down||Hero.inside()||Rebuild.flight:!here(v)||!v.up||v.fear||v.held)||L.length||Police.n){off('');return}
-   if(go(p,v,FAST*1.9+Math.min(2.4,e.me?pace():v.gv*1.45),dt,.7)<1&&Math.abs(v.y-p.y)<1.3){e.took=e.me?Ride.lift():1;e.phase='run';e.t=0;e.m.userData.arrow.visible=true;if(!e.me){v.pause=5;Crowd.talk(v,'Yo! My wallet!')}Snd.play('swish');Snd.play('bad');UI.toast('Pickpocket!',(e.me?`Somebody took ${$n(e.took)} from you. `:'They took somebody’s wallet. ')+'Black backpack, orange arrow. You have a minute.',5);bolt(p,P,rnd(4.6,5.4)*FAST)}
+   if(go(p,v,COME*1.9+Math.min(2.4,e.me?pace():v.gv*1.45),dt,.7)<1&&Math.abs(v.y-p.y)<1.3){e.took=e.me?Ride.lift():1;e.phase='run';e.t=0;e.m.userData.arrow.visible=true;if(!e.me){v.pause=5;Crowd.talk(v,'Yo! My wallet!')}Snd.play('swish');Snd.play('bad');UI.toast('Pickpocket!',(e.me?`Somebody took ${$n(e.took)} from you. `:'They took somebody’s wallet. ')+'Black backpack, orange arrow. You have a minute.',5);bolt(p,P,rnd(4.6,5.4)*FAST)}
   }else if(e.phase==='flee'){scared(p,P);if(d>90||e.t>20){off('');return}}
   else{
    if((e.left-=dt)<=0){off('gone');return}
@@ -390,11 +405,11 @@ const Trouble=(()=>{
   box.innerHTML=t;box.style.display=t?'block':'none';Hud.ask(ask,h?'E  ·  '+h[0]:'')
  }
  /* ---- every frame ---- */
- const roll=[dice(EVERY,KNIFE,()=>start(Math.random()<SPREE?spree():1)),dice(EVERY,GUNS_,()=>start(many(),{gun:1})),dice(240,.35,()=>lift())],many=()=>Math.random()<MORE?2+Math.floor(Math.random()*(GUNMOST-1)):1;
+ const roll=[dice(EVERY,KNIFE,()=>start(Math.random()<SPREE?spree():1)),dice(EVERY,GUNS_,()=>start(many(),{gun:1})),dice(120,.35,()=>lift())],many=()=>Math.random()<MORE?2+Math.floor(Math.random()*(GUNMOST-1)):1;
  function init(){
   ready=true;box=Hud.line('high');box.id='thief';ask=Hud.line('high');
   {const f=Crowd.excuse;Crowd.excuse=(k,...v)=>f?.(k,...v)||excuse(k,...v)} // others may have asked first (friend-kit.js, depths.js)
-  Guns.people.push(()=>men);Guns.on('hit',e=>{if(men.includes(e.target))turn()});
+  Guns.people.push(()=>men);Guns.on('hit',e=>{if(men.includes(e.target)&&!stray(e.target))turn()});
   Crowd.on('shot',()=>look(1));
   for(const k of['hurt','down'])Crowd.on(k,(p,e)=>{if(p.own?.foe)p.own.foe=null;look(!e?.car);if(k==='hurt'&&e?.car&&p.civ&&!p.cop&&has(p)&&!down.some(o=>o.p===p))down.push({p,t:0})});
   Walkways.traffic.push(add=>{for(const c of cars)add(c.x,c.z,Math.sin(c.a)*c.v,Math.cos(c.a)*c.v)});
@@ -414,7 +429,7 @@ const Trouble=(()=>{
  }
  function clear(){for(const e of[...L])end(e);for(const o of[...armed])lower(o,true);down.length=0;wipe();off('');unbag();since=-99}
  const ok=(r,t,s)=>{if(ready)UI.toast(r?t:'Nobody close enough',r?s:'Try a busier street.',2);return !!r};
- const api={update,clear,hand,L,men,cars,scrap,armed,all:false,live,
+ const api={/* somebody who only wants you, once (moments.js) */mug(p){if(!free(p)&&!p.held)return null;const e=begin(p,null,0,{mug:1});e.phase='you';e.yt=0;e.blind=0;e.jab=.5;return e},foul:p=>!!p.foul,claim,release:let_,go,face,sight,isFree:free,update,clear,hand,L,men,cars,scrap,armed,all:false,live,
   /* For dev mode. spree: true for 1 to 100 people, 'high' for 50 to 100 and nothing makes them run before. api.all: everybody carries. */
   knife(s){const n=s==='high'?spree(50):s?spree():1;return ok(force(n,{high:s==='high'}),s?'Knife spree':'Somebody pulls a knife',n>1?n+' people.':'')},
   shooter(){return ok(force(many(),{gun:1}),'Somebody starts shooting','')},

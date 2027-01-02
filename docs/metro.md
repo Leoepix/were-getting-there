@@ -19,6 +19,12 @@ Trains follow a timetable that depends on time alone: 12 six-car trains, about f
 
 While the player is deep in the tunnel the city above is not drawn.
 
+## 69th Street
+
+`js/terminal69.js` uses metres in the frame of the building footprint in `map/suburb/landmarks.bin`. The Market Street arcade is the baseline. The Great Hall, west wing and enclosed crossing follow the outline. The mapped railway sets the platform position and height. The hall elevation, stair widths, roof, footbridge, canopies, openings and interior fittings are estimates from the [survey and photographs](../SOURCES.md), fitted to the game's terrain.
+
+Market Street, the footbridge and the North, West and South terminals lead into the same raised concourse. The building spans the El, so the rail filter keeps this footprint and the building uses walls with openings instead of a solid perimeter. `Rebuild.deckAt` handles those approaches. The hole in the crossing and the stairs down to the island use the same coordinates as `Metro.move`. The first lesson changes to boarding at the bottom. Lyle’s 104 transfer follows the same signs. Westbound trains unload here. Board an eastbound train on the north side for 15th Street.
+
 ## Rebuild and check
 
     cd raw/rebuild
@@ -27,5 +33,6 @@ While the player is deep in the tunnel the city above is not drawn.
     cd ../..
     python -m http.server 8172 --bind 127.0.0.1
     node raw/rig/metro.cjs
+    node raw/rig/terminal69.cjs
 
 metro.cjs walks every street stair to its platform and back, checks a full timetable for jumps and close trains, then rides from 8th to 2nd Street. PART=0/3, 1/3 and 2/3 run it in three parallel parts. `?start=el15`, `el46`, `el5` and `el63` open on a platform.

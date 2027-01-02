@@ -2,7 +2,7 @@
    its search and its buttons are js/devmenu.js; this file replaces what they
    act on, because the old world, missions and cars don't exist here.
    ` or F2 turns it on and off, T opens the panel, I shows details, U hides it.
-   F (freecam) and R or B (report) are the ones Rebuild and Report already have.
+   F (freecam) is in Rebuild and only flies while this is on. R or B (report) is Report's.
    Other systems add a section with DevUI.add('you', () => html). */
 'use strict';
 (()=>{
@@ -42,7 +42,7 @@
     DevUI.off();this.rate=1;this.full=0;this.outline(0);this.boxes(0);for(const k in this.layers)this.layer(k,1);
     Hero.god=0;for(const k in Hero.boost)delete Hero.boost[k];
     if(!this.data.keep){for(const k in Game.save)delete Game.save[k];const s=JSON.parse(this.snap);Object.assign(Game.save,s);if(!Game.arms()[Game.wpn])Game.wpn=0;UI.health(Game.save.hp,Hero.stat('health'));Hero.dress(s.look);Object.assign(W,this.sky);this.crew();if(typeof Guns!=='undefined'){GunParts.refit();UI.weapons()}}
-    Game.noSave=this.was;this.on=0;this.hid=this.clean=0;this.panel(false);
+    Game.noSave=this.was;this.on=0;this.hid=this.clean=0;this.panel(false);if(Rebuild.flight&&!Film.on)this.setFly(0);
     UI.toast('Dev mode off',this.data.keep?'You stay right here, and what you changed stays as it is.':'You stay right here. Everything else is back to how it was.',3.5)
    }
    Rebuild.controls()
