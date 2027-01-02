@@ -391,7 +391,7 @@ if(far<14||Math.hypot(c.x-(c.jx??1e9),c.z-(c.jz??1e9))>4){c.jx=c.x;c.jz=c.z;c.ja
  function apart(c,o){if(c.men)return;const x=c.x-o.x,z=c.z-o.z,k=Math.hypot(x,z);if(k<3.2&&k>.01){c.x+=x/k*(3.2-k)*.4;c.z+=z/k*(3.2-k)*.4}}
  /* ---- taken away ---- */
  function bust(){
-  busy=true;HeistCity.lost();const car=driving();Snd.play('lose');n=0;box=0;draw();
+  busy=true;HeistCity.lost();Stickup.lost();const car=driving();Snd.play('lose');n=0;box=0;draw();
   UI.fade(async()=>{try{clear();const s=Rebuild.nearestStreet(P.x+rnd(-260,260),P.z+rnd(-260,260));if(car)Driver.leave(false);if(s)await Rebuild.start(0,[s[0],s[1],s[2],0,P.yaw]);UI.toast('Let go with a warning',pick(['The desk sergeant gave you a transit map and a long look.','You spent an hour under a poster about responsible parking.','You explained yourself. It took a while.']),5)}finally{busy=false}},car?'Pulled over':'Under arrest',.8)
  }
  /* ---- every frame ---- */

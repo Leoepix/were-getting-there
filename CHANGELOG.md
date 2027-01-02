@@ -23,6 +23,7 @@ Nothing is listed here right now; open pull requests show what is under way. Wha
 
 ### Done January 2
 
+- **Robbing stores**: aim a gun at the clerk in any shop you can walk into and they fill a bag. Some have a gun of their own, somebody always calls the police, and the money is yours once you lose them ([robberies.md](docs/robberies.md)).
 - **Six bars, restaurants and rooms inside**: McGillin's, Ralph's and Dalessandro's in their real buildings, the Velvet Room, the Pulse arcade and the Switchback Apartments, with the first game's tasks. The quizzo and the cabinets moved in from the sidewalk ([bar-rooms.md](docs/bar-rooms.md)).
 - **Parties, car meets and disasters run for the first time**: driving at the crowd of a car meet froze the game, and cars had no clear way in. Raves came to churches, and no party ever came to the suburbs. All four are fixed. The disasters needed no changes ([events.md](docs/events.md)).
 - **Inside PHL and the King of Prussia mall**: a ticket hall, baggage claim, the C and D walkway, the big checkpoint, and a two-floor mall with 32 shops. Their old tasks are back, with live train times on the transit boards ([airport-mall-interiors.md](docs/airport-mall-interiors.md)).
