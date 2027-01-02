@@ -169,7 +169,7 @@ const Events=(()=>{
 
  /* ==== neighbours in trouble: one at a time, every few minutes ==== */
  const Neighbors=(()=>{
-  let on=null,t=95;
+  let on=null,t=48;
   const band=['#e8b020','#c8302a','#2f6fd0','#7a2ad0','#3aa06a'];
   const KIND={
    turkey:{n:'Loose turkey',txt:'Wild turkey on the loose. Somebody grab it.',act:'Grab the turkey',r:1.7,
@@ -208,7 +208,7 @@ const Events=(()=>{
     UI.toast(D.n,D.txt+' Follow the ! on your map.',4.5)
    })
   }
-  function stop(){const E=on;if(!E)return;on=null;nuts=null;disposeTree(E.m);if(E.col)rmCol(E.col);for(const p of[E.p,...(E.L||[])])if(p)release(p);if(E.car)E.car.flat=0;if(E.car&&E.car!==driving()&&Driver.cars.includes(E.car))E.car.left=20,old.push(E.car);t=rnd(180,300)}
+  function stop(){const E=on;if(!E)return;on=null;nuts=null;disposeTree(E.m);if(E.col)rmCol(E.col);for(const p of[E.p,...(E.L||[])])if(p)release(p);if(E.car)E.car.flat=0;if(E.car&&E.car!==driving()&&Driver.cars.includes(E.car))E.car.left=20,old.push(E.car);t=rnd(90,150)}
   const old=[];
   function win(){const E=on;if(!E)return;const [a,b,c]=E.D.done();stop();reward(c,a,b)}
   return {k:'neighbors',KIND,spawn,stop,win,get on(){return on},off(k){if(k==='neighbors')stop()},
@@ -327,7 +327,7 @@ const Events=(()=>{
    {v:{seed:176,body:'m',skin:'#6a4029',w:{top:'braids'}},l:['I’m calling somebody about you!','What are you even doing here?'],a:'Waiting for the bus. Like everybody.'},
    {v:{seed:219,body:'h',w:{shirt:'#2f8f5a',x:['pack']}},l:['Speak English!','This is America!'],a:'I speak three languages. You’re struggling with one.'}
   ],PRIDE=['#e8303a','#f58a1f','#f7d02c','#2fa35a','#2f6fd0','#7a3fb0'];
-  let on=null,t=45,last='',told=0,fuse=0,white=null;
+  let on=null,t=23,last='',told=0,fuse=0,white=null;
   const at=(E,u,v)=>{const a=E.q.out;return {x:E.x+Math.cos(a)*u+Math.sin(a)*v,z:E.z-Math.sin(a)*u+Math.cos(a)*v}};
   function person(E,u,v,a,o){const q=at(E,u,v),p=actor(q.x,Rebuild.ground(q.x,q.z,E.y+.1,0)?.h??E.y,q.z,a,o);E.L.push(p);return p}
   function spawn(kind,k,near){
@@ -379,12 +379,12 @@ const Events=(()=>{
   }
   function settle(E,t){if(E.done||on!==E)return;E.done=1;E.t=0;E.life=14;S().stood++;mend(20);Skills.award(XP*2);Snd.play('crowd');UI.toast('You stood with them',t,5);E.thanks=1.3;Ride.store()}
   function end(){const E=on;if(!E)return;on=null;for(const p of E.L)if(here(p)&&p.up&&!p.flat)dist(p,P)<80&&p!==E.A?release(p):gone(p);else if(p.mesh)gone(p);if(E.G)disposeTree(E.G);if(E.v&&E.v!==driving()&&Driver.cars.includes(E.v)&&dist(E.v,P)>25)Driver.remove(E.v)}
-  return {k:'scenes',CRIMES,HATE,spawn,end,flash,name,photo:snap,/* the scene, when the one to blame is in plain sight within r */look:r=>on&&!on.gone&&!on.done&&sees(on,r)?on:null,/* too many tips were sent */wonder(){fuse=rnd(50,110)},get on(){return on},off(k){if(k==='scenes')end()},
+  return {k:'scenes',CRIMES,HATE,spawn,end,flash,name,photo:snap,/* the scene, when the one to blame is in plain sight within r */look:r=>on&&!on.gone&&!on.done&&sees(on,r)?on:null,/* too many tips were sent */wonder(){fuse=rnd(25,55)},get on(){return on},off(k){if(k==='scenes')end()},
    /* somebody of ours was hit: true, and it is no crime, when it is the one doing wrong */
    struck(p){const E=on;if(!E||p!==E.A)return false;if(!E.shot&&!E.paid){E.paid=1;Ride.thanks()}if(E.kind==='hate')settle(E,'He won’t be back on this block.');else E.bye??=0;return true},
    update(dt){
     if(fuse>0&&calm()&&!driving()&&(fuse-=dt)<=0){fuse=0;UI.toast('“You the one with the camera?”','Somebody figured out who’s been talking.',3.4);Snd.play('alarm');start(['suspect','suspect','suspect'],{win:()=>{Ride.earn(20,'Nobody saw anything');Snd.play('crowd')}})}
-    const E=on;if(!E){if(!may('scenes')||!calm())return;if((t-=dt)>0)return;t=rnd(75,150);spawn();return}
+    const E=on;if(!E){if(!may('scenes')||!calm())return;if((t-=dt)>0)return;t=rnd(38,75);spawn();return}
     E.t+=dt;const d=dist(P,E),A=E.A;if(d>150||E.t>E.life&&d>30||E.t>E.life*2||E.gone&&E.t>9){end();return}
     for(const p of E.L)if(p.mesh&&here(p)&&p!==A)p.v=damp(p.v||0,0,8,dt);
     if(E.kind==='crime'){
@@ -408,7 +408,7 @@ const Events=(()=>{
 
  /* ==== goons who come for you: on the street, and on the train ==== */
  const Ambush=(()=>{
-  let t=rnd(90,150),since2=0,open=null,pend=null,line=null;
+  let t=rnd(45,75),since2=0,open=null,pend=null,line=null;
   function street_(){
    const n=level(),pool=Goons.pool();UI.toast('AMBUSH!','Goons found you on '+street(Rebuild.nearestStreet(P.x,P.z)?.[0]||'the street')+'.',2.6);Snd.play('alarm');
    return start(Array.from({length:Math.min(6,2+(n/7|0))},()=>pick(pool)),{max:4,win(){Ride.earn(3+(n/6|0),'Block’s clear');mend(10);Snd.play('crowd')}})
@@ -423,7 +423,7 @@ const Events=(()=>{
     // from one stop to the next is a leg. After two quiet ones they may board.
     const o=doors();if(o===null){open=null;pend=null}
     else{if(open!==null&&open>.4&&o<=.4){since2++;const p=since2<2?0:.3+.12*(since2-2);if(may('trains')&&!fight&&Math.random()<p)pend=rnd(1.2,2.6)}open=o;if(pend!==null&&(pend-=dt)<0){pend=null;since2=0;train()}}
-    if(!may('ambush')||!calm()||driving()||Rebuild.mode()!=='on foot'||Quests.near)return;if((t-=dt)<0){t=rnd(110,200);street_()}
+    if(!may('ambush')||!calm()||driving()||Rebuild.mode()!=='on foot'||Quests.near)return;if((t-=dt)<0){t=rnd(55,100);street_()}
    },hand:()=>null,pins:()=>[],clear(){end(false);pend=null}}
  })();
 

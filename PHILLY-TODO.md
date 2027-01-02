@@ -5,7 +5,7 @@ One list for the whole project: the main game's content, the owner's own changes
 - **State:** January 1, 2027, 2:45 PM Eastern, branch `dox-branch-map-rebuild` at `3207e3b0`. Read the newest commits before trusting a status. What changed, day by day: [CHANGELOG.md](CHANGELOG.md).
 - **When you merge something, tick it here and add a line to [CHANGELOG.md](CHANGELOG.md) in the same pull request.** Add anything you find missing.
 - **Ticked** means it is in that branch. Most of it was only checked by script, and the random events haven't been played or tested at all.
-- **(in progress, PR 113)** and the like means it is being built and was not merged when this was written. Check [who is on what](#who-is-on-what) first.
+- and the like means it is being built and was not merged when this was written. Check [who is on what](#who-is-on-what) first.
 - **Goal:** "the game needs to be one to one when we post it." Everything in part 2 has to work on the real-size map before release.
 
 **Contents:** [Just finished](#just-finished) · [Who is on what](#who-is-on-what) · [What to do next](#what-to-do-next) · [Porting rules](#porting-rules) · [Part 1: changes and new ideas](#part-1-changes-and-new-ideas) · [Part 2: main game content](#part-2-main-game-content) · [Part 3: map, transit and fixes](#part-3-map-transit-and-fixes) · [Part 4: built, waiting for the owner's check](#part-4-built-waiting-for-the-owners-check)
@@ -14,6 +14,9 @@ One list for the whole project: the main game's content, the owner's own changes
 
 January 1:
 
+- [x] **People in the parks:** walking, jogging, with dogs, on benches and on the grass ([npcs.md](docs/npcs.md))
+- [x] **City sounds:** traffic, trains, voices, birds, water, weather, stations and a quieter night, from what is really around you ([city-sound.md](docs/city-sound.md))
+- [x] **The Pulse arcade, Market Shift and McGillin's quizzo,** on the sidewalk until their rooms are built ([side-games.md](docs/side-games.md))
 - [x] **Wheelies and close passes** on motorcycles, dirt bikes and quads ([stunts.md](docs/stunts.md))
 - [x] **Fishing** on the Schuylkill and the Delaware: 14 signed places, ten kinds of fish, a log ([fishing.md](docs/fishing.md))
 - [x] **Heavy Rotation,** the recording studio off Girard with the 16-step beat maker ([studio.md](docs/studio.md))
@@ -57,8 +60,7 @@ Check here before starting something, so nothing is built twice.
 
 | Work | Status |
 | --- | --- |
-| The three Pulse cabinets, Market Shift and McGillin's quizzo | In progress since January 1 (PR 113) |
-| Collectibles and the corkboard | Built, waiting for the owner's play test ([collectibles.md](docs/collectibles.md)). Four keepsakes wait for their rooms: whoever builds Friends Central, Manayunk, the velvet room or Pulse calls `Finds.earn` there |
+| Collectibles and the corkboard | Built, waiting for the owner's play test ([collectibles.md](docs/collectibles.md)). Three keepsakes wait for their rooms: whoever builds Friends Central, Manayunk or the velvet room calls `Finds.earn` there |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
 
@@ -102,7 +104,8 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - [ ] Check whether three or more wanted dots are still too deadly after the rework
 - [ ] Tank drives through poles and thin trees
 - [ ] Walkers sometimes pace back and forth
-- [ ] More things for people to do: reading on benches, walking dogs, haggling in the street, plus ideas from the main game
+- [x] People in the parks, with dogs, on benches and on the grass
+- [ ] More things for people to do: reading on benches, haggling in the street, plus ideas from the main game
 - [x] People in the train stations and on the trains: waiting, wandering, getting on and off ([npcs.md](docs/npcs.md))
 - [x] Passengers on buses and at bus stops, who get on and off: at most 30 at a time, near you ([buses.md](docs/buses.md))
 - [ ] Shop, quest and story characters, and vendors. The 12 friends and CJ are in
@@ -316,13 +319,13 @@ Stars add up to six prizes, ending with a solid gold sports car at 36. All in ([
 
 #### Other minigames
 
-- [ ] Market Shift: run three tickets at once in the Reading Terminal kitchen **(in progress, PR 113)**
-- [ ] Pulse arcade: Last train, South Street **(in progress, PR 113)**
-- [ ] Pulse arcade: Over the bridge **(in progress, PR 113)**
-- [ ] Pulse arcade: After hours **(in progress, PR 113)**
-- [ ] McGillin's quizzo: five questions for cash **(in progress, PR 113)**
+- [x] Market Shift: run three tickets at once in the Reading Terminal kitchen
+- [x] Pulse arcade: Last train, South Street
+- [x] Pulse arcade: Over the bridge
+- [x] Pulse arcade: After hours
+- [x] McGillin's quizzo: five questions for cash
 
-The three Pulse cabinets share four modes: Four Keys, Drumline, Fruit Catch and Orbit.
+The three Pulse cabinets share four modes: Four Keys, Drumline, Fruit Catch and Orbit. All five are in ([side-games.md](docs/side-games.md)), checked by script only. They stand on the sidewalk until the rooms for Pulse, Reading Terminal and McGillin's are built; a room starts them with `SideGames.play(id)`.
 
 #### City challenges
 
@@ -565,6 +568,7 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 - [x] Trees clip into roads
 - [x] I-76 and the Schuylkill missing from the player map
 - [x] Burnouts should spawn smoke
+- [x] Radio towers over Manayunk vanish when you get close ([sky.md](docs/sky.md))
 
 ### Roads, highways and ground
 
@@ -597,6 +601,7 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 - [x] Industry, factories, ports and walkable piers
 - [x] Map past the city line, which 23 of the original landmarks need
 - [x] Made-up fountains in playgrounds and rec centers: decided
+- [ ] Manayunk visual update, with its real, distinct bridges. The owner wants it "eventually"
 - [ ] Piers 3, 5 and 9 and Navy Yard Piers 4 and 5: sheds fill the decks, leaving only a ledge to walk on
 - [ ] Trim 87 suburban tree crowns that hang over train tracks
 - [ ] Ground spike under the Henry Avenue Bridge blocks a Wissahickon trail, (-4604, -10102)

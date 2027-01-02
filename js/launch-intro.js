@@ -4,7 +4,7 @@
    the exact same MP4 bytes; a typed Blob lets the browser play them normally. */
 'use strict';
 const LaunchIntro=(()=>{
- const MP4='video/intro.mp4',DATA='map/launch-intro-06611b5b.bin',TIMEOUT=30000;
+ const MP4='video/intro.mp4',DATA='map/launch-intro-54570377.bin',TIMEOUT=30000;
  let active=null,finished=false,spaceHeld=false;
  function status(s,text){s.message.textContent=text;s.message.hidden=!text}
  function finish(s){

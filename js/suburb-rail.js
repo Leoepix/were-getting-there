@@ -134,6 +134,8 @@ const SuburbRail=(()=>{
   const S=typeof Stations==='undefined'?[]:Stations.list.filter(s=>!s.u&&Math.abs(s.c[0]-t.i*128-64)<260&&Math.abs(s.c[1]-t.j*128-64)<260).flatMap(s=>s.P.flatMap(p=>p.c));
   const M=box&&t.i*128<box[1]+20&&t.i*128+148>box[0]&&t.j*128<box[3]+20&&t.j*128+148>box[2];if(!L.length&&!S.length&&!M)return;
   D.b=D.b.filter(b=>{
+   // The upper concourse bridges both tracks. Its own walls stop above the trains.
+   if(typeof Terminal69!=='undefined'&&Terminal69.owns(b[3]))return true;
    if(typeof b[3]!=='string')return true;const R=b[1][0];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const [x,z] of R){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
    const hit=(x,z)=>{if(x<x0||x>x1||z<z0||z>z1)return false;let c=false;for(let n=0,m=R.length-1;n<R.length;m=n++){const [a,b]=R[n],[p,q]=R[m];if((b>z)!==(q>z)&&x<(p-a)*(z-b)/(q-b)+a)c=!c}return c};
    for(const q of L){if(Math.max(q.a[0],q.b[0])<x0-2||Math.min(q.a[0],q.b[0])>x1+2||Math.max(q.a[2],q.b[2])<z0-2||Math.min(q.a[2],q.b[2])>z1+2)continue;const n=Math.ceil(q.l/1.5);for(let i=0;i<=n;i++)for(const o of[-2.2,0,2.2])if(hit(q.a[0]+(q.b[0]-q.a[0])*i/n+q.na[0]*o,q.a[2]+(q.b[2]-q.a[2])*i/n+q.na[1]*o))return false}

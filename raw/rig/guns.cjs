@@ -59,7 +59,18 @@ const keys=async b=>{
  await p.waitForFunction(()=>document.pointerLockElement);await p.waitForTimeout(700);await p.mouse.move(160,60);await p.mouse.down();await p.waitForFunction(()=>Game.save.mag.pistol===4);await p.mouse.up();
  await p.mouse.down({button:'right'});await p.waitForFunction(()=>Game.ads&&Hero.first);await p.mouse.up({button:'right'});await p.waitForFunction(()=>!Game.ads);
  await p.keyboard.press('r');await p.waitForFunction(()=>Game.save.mag.pistol===12);assert.equal((await gun())[2],false,'R reloads instead of reporting');
- await p.keyboard.press('z');await p.waitForFunction(()=>document.querySelector('#wheel'));assert.ok(await p.evaluate(()=>!!document.pointerLockElement),'the wheel keeps the mouse');await p.keyboard.press('7');await p.waitForFunction(()=>Guns.gun&&Guns.gun!=='pistol'&&!document.querySelector('#wheel'));
+ await p.keyboard.press('z');await p.waitForFunction(()=>document.querySelector('#wheel'));assert.ok(await p.evaluate(()=>!!document.pointerLockElement),'the wheel keeps the mouse');await p.keyboard.press('4');await p.waitForFunction(()=>Guns.kind(Guns.gun||'')==='rifle'&&!document.querySelector('#wheel'));
+ // The number keys: a kind each, again for the next one, back to the one used last, 0 for empty hands. Nobody moves.
+ {const at=()=>p.evaluate(()=>[Game.P.x,Game.P.z,Rebuild.mode(),Guns.marks.length]),hold=()=>p.evaluate(()=>Game.arms()[Game.wpn]),from=await at(),got=[];
+  for(const k of ['1','1','2','1','8','9','7','6','5','3','4','0']){await p.keyboard.press(k);await p.waitForTimeout(120);got.push(await hold())}
+  assert.equal(got[0],'pistol');assert.notEqual(got[1],'pistol');assert.equal(got[3],got[1]);assert.deepEqual([got[2],got[4],got[5]],['shotgun','hoagie','pretzel']);assert.equal(got.at(-1),'hands');
+  for(const k of ['f','m','j'])await p.keyboard.press(k);await p.waitForTimeout(500);assert.deepEqual(await at(),from,'F, M, J and the numbers leave you where you are');
+  // A shop or a minigame on screen keeps its numbers.
+  await p.evaluate(()=>{UI.card('<p>x</p>')});await p.keyboard.press('2');await p.waitForTimeout(120);assert.equal(await hold(),'hands');await p.evaluate(()=>UI.card(null));
+  await p.evaluate(()=>{SideGames.play('alequiz');document.querySelector('#mgo').click()});await p.waitForTimeout(300);assert.equal(await p.evaluate(()=>MiniHost.on),true);await p.keyboard.press('2');await p.waitForTimeout(120);assert.equal(await hold(),'hands','the quizzo keeps its numbers');await p.evaluate(()=>{Mini.finish();document.querySelector('#mok').click()});await p.waitForFunction(()=>!MiniHost.on);
+  // F flies in dev mode only, and leaving it lands.
+  await p.keyboard.press('F2');await p.keyboard.press('f');await p.waitForFunction(()=>Rebuild.mode()==='freecam');await p.keyboard.press('2');await p.keyboard.press('F2');await p.waitForFunction(()=>Rebuild.mode()==='on foot'&&!Rebuild.loading&&!Dev.on);
+  console.log('numbers',got.join());await p.keyboard.press('4');await p.waitForFunction(()=>Guns.gun)}
  await p.waitForFunction(()=>document.pointerLockElement);await p.mouse.wheel(0,100);const was=(await gun())[0];await p.waitForTimeout(400);
  await p.keyboard.press('b');await p.waitForFunction(()=>document.querySelector('dialog[open]'));await p.evaluate(()=>document.querySelector('dialog[open]').close());
  await p.keyboard.press('h');await p.waitForFunction(()=>!Guns.gun);await p.keyboard.press('r');await p.waitForFunction(()=>document.querySelector('dialog[open]'));

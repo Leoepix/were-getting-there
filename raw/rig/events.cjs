@@ -23,13 +23,13 @@ function lib(){
  window.to=async(la,lo)=>{const [x,z]=CityScale.project(la,lo);const r=await Rebuild.go({x,z,street:1});await until(()=>!Rebuild.loading,10);for(let i=0;i<20;i++){tick(4);await rest(20)}return r};
  window.line=()=>E.hand()?.[0]||'';
  // how many lines about E are on screen
- window.lines=()=>[...document.querySelectorAll('.ask,#act')].filter(e=>e.offsetParent!==null&&/^E/.test(e.textContent)).map(e=>e.textContent);
+ window.lines=()=>[...document.querySelectorAll('.ask,#act')].filter(e=>getComputedStyle(e).display!=='none'&&/^E/.test(e.textContent)).map(e=>e.textContent);
  window.only=(...on)=>{E.S().off={};for(const k in E.NAMES)if(!on.includes(k))E.S().off[k]=1;E.S().rate='off'};
  window.ours=()=>W.scene.children.filter(m=>m.name==='Event'||m.name==='Goon').length;
 }
 const RUN={
  neighbors:`const N=E.Neighbors;for(const k of Object.keys(N.KIND))await one(k,async()=>{N.spawn(k,true);ok(await until(()=>N.on,15),'no place for it');const o=N.on,c=Ride.cash,far=D(o)|0;
-  ok(await walk(()=>N.on&&(N.on.car||N.on),o.D.r*.8,45),'never reached');tick(8);ok(line()===o.D.act,'E says '+line());ok(lines().length===1,'lines: '+lines());await snap(k);press('KeyE');
+  ok(await walk(()=>N.on&&(N.on.car||N.on),o.D.r*.8,45),'never reached');tick(/turkey|cart/.test(k)?1:8);ok(line()===o.D.act,'E says '+line());ok(lines().length===1,'lines: '+lines());await snap(k);press('KeyE');
   if(k==='flat')for(let i=0;i<4&&N.on;i++){await until(()=>{const s=document.querySelector('#nuts').style,g=n=>parseFloat(s.getPropertyValue(n));return g('--at')>g('--lo')+2&&g('--at')<g('--lo')+g('--w')-2},20);press('KeyE')}
   ok(!N.on,'not finished');ok(Ride.cash-c>=12,'not paid');tick(30);return far+' m away, $'+(Ride.cash-c)})`,
  marks:`const M=E.Marks;for(const k of Object.keys(M.KIND))await one(k,async()=>{M.clear();tick(3);M.spawn(k,true);const e=await until(()=>M.a[0],15);ok(e,'no place for it');const c=Ride.cash,far=D(e)|0;
@@ -41,7 +41,7 @@ const RUN={
   await until(()=>!E.fight,90,fists);ok(!E.mission&&!E.fight,'not finished');ok(Ride.cash-c>=4,'not paid');if(k!=='party')ok(!M.a.length,'still there');if(Driver.on)Driver.leave();tick(30);return far+' m away, $'+(Ride.cash-c)+(s&&', '+s)});M.clear()`,
  scenes:`const S=E.Scenes;for(const [kind,k] of [...Object.keys(S.CRIMES).map(k=>['crime',k]),...[0,1,2,3,4].map(i=>['hate',i])])await one(kind+' '+k,async()=>{S.end();Driver.cars.filter(v=>v!==Driver.on).forEach(v=>Driver.remove(v));S.spawn(kind,k,true);const o=await until(()=>S.on,15);ok(o,'no place for it');const far=D(o)|0;if(o.D.car)ok(o.v,'no car');
   // from the houses' side, where somebody walks by
-  const q=o.q,by={x:o.A.x+q.nx*1.2+Math.sin(q.a)*4,z:o.A.z+q.nz*1.2+Math.cos(q.a)*4};await walk(by,1.3,40);P.yaw=Math.atan2(P.x-o.A.x,P.z-o.A.z);tick(8);
+  const q=o.q,by={x:o.A.x+q.nx*1.2+Math.sin(q.a)*4,z:o.A.z+q.nz*1.2+Math.cos(q.a)*4};await walk(()=>o.A,9,45);await walk(by,1.3,12);P.yaw=Math.atan2(P.x-o.A.x,P.z-o.A.z);tick(8);
   if(kind==='crime'){ok(line()==='Take a picture','E says '+line()+' from '+D(o.A).toFixed(1)+' m');ok(lines().length===1,'lines: '+lines());await snap(k);const n=Tips.s.ev.length;press('KeyE');ok(o.shot&&Tips.s.ev.length===n+1,'no evidence');let f='ran';await until(()=>!S.on&&!E.fight,45,i=>{if(E.fight)f='fought';fists(i)});ok(!S.on,'never ended');return far+' m away, '+f}
   ok(await walk(()=>o.V,2.4,20),'never reached');ok(line()==='Stand with them','E says '+line());await snap('hate'+k);press('KeyE');let f='';await until(()=>o.done&&!E.fight,60,i=>{if(E.fight)f=', fought';fists(i)});ok(o.done,'not settled');await until(()=>S.on!==o,40);ok(S.on!==o,'never ended');return far+' m away'+f})`,
  fights:`const hp=()=>Game.save.hp;for(const how of ['hit back','run','stand still','drive off'])await one(how,async()=>{Hero.god=0;Hero.heal();const c=Ride.cash,t=U_();let d=null;
@@ -74,7 +74,7 @@ const RUN={
   await p.evaluate(()=>{window.held=true;const draws=renderFrame;window.renderFrame=()=>{};let add=0;const real=performance.now.bind(performance);performance.now=()=>real()+add;window.tick=n=>{for(let i=0;i<n;i++){add+=33;frame(performance.now())}};window.rest=ms=>new Promise(f=>setTimeout(f,ms));window.snap=async n=>{window.renderFrame=draws;tick(2);await shoot(n);window.renderFrame=()=>{}}});
   await p.evaluate(lib);
   await p.evaluate(([code,at])=>new (Object.getPrototypeOf(async()=>{}).constructor)('at',`const P=Game.P,E=Events,ok=(v,t)=>{if(!v)throw Error(t)};let pics=0;
-   const one=async(n,f)=>{try{const r=await f();await report(String(n),true,r||'')}catch(e){await report(String(n),false,e.message.slice(0,300))}};
+   const one=async(n,f)=>{try{const r=await f();await report(String(n),true,r||'')}catch(e){await report(String(n),false,(e.message+(/^[A-Z]/.test(e.stack)&&e.name!=='Error'?' '+e.stack.split('\\n').slice(1,5).join(' | '):'')).slice(0,600))}};
    for(let i=0;i<60&&Skills.me()<12;i++)Skills.award(4000);Trouble.on=false;Police.on=false;Hero.god=1;only();tick(60);if(at)await to(...at);E.clear();${code}`)(at),[RUN[part],SPOTS[part]]);
   assert(!errors.length,errors.join('\n'))
  }catch(e){bad++;console.log('BAD ',part,e.message.slice(0,1500))}finally{await b.close()}

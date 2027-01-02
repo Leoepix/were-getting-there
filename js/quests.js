@@ -60,7 +60,7 @@ const Quests=(()=>{
    if(l-14>least)break;if(!Walkways.build(r,2))return false;
    for(const w of r.sides)for(let i=-6;i<=6;i++){
     const s=Walkways.where(w,q.x,q.z)+i*3;if(s<w.s0+1.5||s>w.s1-1.5)continue;
-    const o=Walkways.spot(w,s,.92,{}),d=Math.hypot(o.x-q.x,o.z-q.z)+(o.w<2.4?25:0)+(r.foot?20:0);if(d>=least||collide({x:o.x,y:o.y+.6,z:o.z},.75)||Rebuild.indoors(o.x,o.z,o.y))continue;
+    const o=Walkways.spot(w,s,.92,{}),d=Math.hypot(o.x-q.x,o.z-q.z)+(o.w<2.4?25:0)+(r.foot?20:0);if(d>=least||collide({x:o.x,y:o.y+.6,z:o.z},.75)||q.wide&&[-1,1].some(u=>collide({x:o.x-o.nz*q.wide*u,y:o.y+.6,z:o.z+o.nx*q.wide*u},.6)||Rebuild.indoors(o.x-o.nz*q.wide*u,o.z+o.nx*q.wide*u,o.y))||Rebuild.indoors(o.x,o.z,o.y))continue;
     least=d;best={x:o.x,y:o.y,z:o.z,a:Math.atan2(-o.nx,-o.nz)}
    }
   }
@@ -124,7 +124,7 @@ const Quests=(()=>{
  function guide(q){
   const e=$('goal');let s='';
   if(q){const o=aim(q),d=dist(o),a=Math.round((Math.atan2(o.x-P.x,-(o.z-P.z))+P.yaw)*180/Math.PI/5)*5;s=(o.n||q.n)+'|'+(d<20?'':d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km');if(a!==turn){turn=a;e.style.setProperty('--turn',a+'deg')}}
-  if(s!==text){text=s;e.replaceChildren();if(q){const i=document.createElement('i'),b=document.createElement('b'),m=document.createElement('span');b.textContent=s.split('|')[0];m.textContent=s.split('|')[1]||'Right here';e.append(i,b,m)}}
+  if(s!==text){text=s;e.replaceChildren();if(q){const i=document.createElement('i'),b=document.createElement('b'),m=document.createElement('span');b.textContent=Thumbs.words(s.split('|')[0]);m.textContent=s.split('|')[1]||'Right here';e.append(i,b,m)}}
   const far=q&&dist(aim(q));
   if(q&&!beam){const m=new T3.MeshBasicMaterial({transparent:true,opacity:.4,depthWrite:false,fog:false,toneMapped:false});m.userData.own=true;beam=new T3.Mesh(new T3.CylinderGeometry(1,1,1,8,1,true),m);beam.name='Quest beam';beam.frustumCulled=false;W.scene.add(beam)}
   if(beam){beam.visible=!!q&&far>6;if(beam.visible){
@@ -162,5 +162,5 @@ const Quests=(()=>{
  /* For the city map: its spots, in the form it uses for stations. */
  const pins=()=>{const l=open().map(q=>({quest:q.id,name:q.n,lines:[KIND[q.kind][0]],x:(S().track===q.id?aim(q):at(q)).x,z:(S().track===q.id?aim(q):at(q)).z,color:color(q),mark:KIND[q.kind][2],done:done(q),me:!errand&&S().track===q.id}));if(errand)l.push({quest:'errand',name:errand.n,lines:['Your job'],x:errand.x,z:errand.z,color:color(errand),me:true});return l};
  async function go(id){const q=by[id];if(!q)return false;const o=q.spot;return Rebuild.go(o?{n:q.n,x:o.x+Math.sin(o.a)*1.8,z:o.z+Math.cos(o.a)*1.8,a:o.a}:{n:q.n,x:q.x,z:q.z,street:!q.exact})}
- return {init,add,settle,list,by,KIND,WEAR,open,update,track,ate,mini,pins,pin,go,done,use,words,wear,get near(){return near},get errand(){return errand},set errand(v){errand=v}}
+ return {init,add,settle,hide,list,by,KIND,WEAR,open,update,track,ate,mini,pins,pin,go,done,use,words,wear,get near(){return near},get errand(){return errand},set errand(v){errand=v}}
 })();
