@@ -23,8 +23,10 @@ const Events=(()=>{
  Ride.FIELDS.events=v=>{const o=FRESH();if(!v||typeof v!=='object')return o;o.off=flags(v.off);if(['off','occasional','frequent'].includes(v.rate))o.rate=v.rate;for(const k in v.survived||{})if(count(v.survived[k]))o.survived[k]=count(v.survived[k]);for(const k of['n','stood','tips','best'])o[k]=count(v[k]);return o};
  const S=()=>Game.save.events??=FRESH(),level=()=>Skills.me(),may=k=>!S().off[k]&&level()>=(LEVEL[k]||1);
  function toggle(k){const o=S().off;if(o[k])delete o[k];else{o[k]=1;for(const p of parts)p.off?.(k)}Ride.store()}
+ /* A quest, job, race, boss or heist is on. */
+ const busy=()=>typeof FriendQuests!=='undefined'&&(FriendQuests.busy()||Bosses.on||Depths.on)||Combat.on||Story.frozen();
  /* Nothing else going on: the moment for something new. */
- const calm=()=>!fight&&!mission&&!(typeof FriendQuests!=='undefined'&&FriendQuests.busy())&&!Police.n&&!Trouble.L.length&&!Trouble.thief&&!Hero.down&&!Hero.inside()&&!Rebuild.flight&&!(typeof Disasters!=='undefined'&&Disasters.current);
+ const calm=()=>!fight&&!mission&&!busy()&&!Police.n&&!Trouble.L.length&&!Trouble.thief&&!Hero.down&&!Hero.inside()&&!Rebuild.flight&&!(typeof Disasters!=='undefined'&&Disasters.current);
  /* ---- somewhere on a sidewalk ----
     seek({lo,hi},f) looks for a clear place lo to hi metres away, a few milliseconds a frame, and calls f with it, or with null. */
  const looks=[];let seeking=null;
@@ -34,12 +36,17 @@ const Events=(()=>{
  }
  const mid=r=>{const q=Walkways.on(r,r.len/2);return Math.hypot(q[0]-P.x,q[1]-P.z)};
  function place(o,w){
-  const s=rnd(w.s0+3,w.s1-3),q=Walkways.spot(w,s,o.f??.8,{}),d=dist(q,P);
-  if(d<o.lo||d>o.hi||!loaded(q.x,q.z)||d<45&&!o.near&&inView(q.x,q.z,1)||q.w<(o.w||0)||o.ok&&!o.ok(q))return null;
+  const s=rnd(w.s0+3,w.s1-3),q=Walkways.spot(w,s,o.f??.8,{});if(o.w&&q.w<o.w&&!verge(w,s,q,o.w))return null;const d=dist(q,P);
+  if(d<o.lo||d>o.hi||!loaded(q.x,q.z)||d<45&&!o.near&&inView(q.x,q.z,1)||o.ok&&!o.ok(q))return null;
   const at={x:q.x,y:q.y,z:q.z};if(o.middle){const m=Walkways.on(w.r,s);at.x=m[0];at.z=m[1];at.y=Rebuild.ground(at.x,at.z,q.y,0)?.h;if(at.y===undefined||Math.abs(at.y-q.y)>.8)return null}
   else if(Walkways.road(q.x,q.z))return null;
   if(collide({x:at.x,y:at.y+.6,z:at.z},o.room||.7)||Quests.list.some(k=>k.spot&&dist(k.spot,at)<9))return null;
   return Object.assign(at,{w,s,r:w.r,a:q.a,nx:q.nx,nz:q.nz,W:q.w,out:Math.atan2(-q.nx,-q.nz),st:street(w.r.name),hood:hoodAt(at.x,at.z).n||'Philadelphia'})
+ }
+ /* A sidewalk too narrow for a scene, as in most suburbs: half of it goes on the grass beside it, where that is open and level. */
+ function verge(w,s,q,W){
+  const e=Walkways.spot(w,s,0,{});for(const u of[W,W/2]){const x=e.x+e.nx*u,z=e.z+e.nz*u,g=Rebuild.ground(x,z,q.y,0);if(!g||Math.abs(g.h-q.y)>.35||Walkways.road(x,z)||Rebuild.indoors(x,z,g.h)||collide({x,y:g.h+.6,z},.3))return false;q.x=x;q.z=z;q.y=g.h}
+  q.w=W;return true
  }
  const street=n=>/[a-z]/.test(n)?n:n.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase());
  function search(){
@@ -57,7 +64,8 @@ const Events=(()=>{
  function actor(x,y,z,a,o={}){
   const w={...whois({plain:1,...o}),...(o.w||{})},m=kitFriend({h:w.h||1,w,look:o.look,hand:o.hand});m.name='Event';W.scene.add(m);const p=folk(x,y,z,a,{w,mesh:m,gv:0});p.sc=w.h||1;stand(p);return p
  }
- function stand(p){const m=p.mesh;if(!m)return;m.visible=p.up;m.position.set(p.x,p.y+.02+(p.low||0),p.z);m.rotation.y=p.a;m.userData.walk(clamp((p.v||0)/3.2,0,1.6),p.arm||0)}
+ function stand(p){const m=p.mesh;if(!m)return;m.visible=p.up;m.position.set(p.x,p.y+.02+(p.lie?.16:p.low||0),p.z);m.rotation.set(p.lie?-Math.PI/2:0,p.a,0,'YXZ'); // lie: on their back, head away from where they face
+  m.userData.walk(clamp((p.v||0)/3.2,0,1.6),p.arm||0)}
  function go(p,q,sp,dt,stop=.3){const d=dist(p,q);p.turn??=0;p.side??=1;p.v??=0;const r=K.walk(p,q,d>stop?sp:0,dt);if(d>stop)p.a+=angDiff(p.a,r.a)*Math.min(1,dt*8);return d}
  const face=(p,q,dt)=>{p.a+=angDiff(p.a,Math.atan2(q.x-p.x,q.z-p.z))*Math.min(1,dt*5);p.v=damp(p.v||0,0,8,dt)};
  const shout=(p,t,c='#fff')=>{if(p&&here(p))Crowd.talk(p,t,c)};
@@ -194,13 +202,13 @@ const Events=(()=>{
     const E={k,D,q,x:q.x,y:q.y,z:q.z,a:q.out,t:0,m:new T3.Group()};
     if(D.car){ // beside the kerb, on the road side
      const o=Walkways.on(q.r,q.s),n=Math.max(.5,q.r.kerb-1.15),x=o[0]+q.nx*n,z=o[1]+q.nz*n,y=Rebuild.ground(x,z,q.y,0)?.h;if(y===undefined||collide({x,y:y+.6,z},1.5)){if((spawn.n=(spawn.n||0)+1)%12)spawn(k,near);return}
-     E.car=Driver.spawn('minivan',{x,z,y,yaw:q.a+(q.r.sides.indexOf(q.w)?Math.PI:0),col:'#7d8f9a'})
+     E.car=Driver.spawn('minivan',{x,z,y,yaw:q.a+(q.r.sides.indexOf(q.w)?Math.PI:0),col:'#7d8f9a'});if(E.car)E.car.flat=1 // not to be driven
     }
     E.m.name='Event';E.m.position.set(q.x,q.y+.02,q.z);E.m.rotation.y=q.out;W.scene.add(E.m);on=E;D.make(E);if(E.box){E.col=addCol(q.x,q.z,...E.box,q.out,'prop');E.col.y0=q.y-1;E.col.y1=q.y+.9}
     UI.toast(D.n,D.txt+' Follow the ! on your map.',4.5)
    })
   }
-  function stop(){const E=on;if(!E)return;on=null;nuts=null;disposeTree(E.m);if(E.col)rmCol(E.col);for(const p of[E.p,...(E.L||[])])if(p)release(p);if(E.car&&E.car!==driving()&&Driver.cars.includes(E.car))E.car.left=20,old.push(E.car);t=rnd(180,300)}
+  function stop(){const E=on;if(!E)return;on=null;nuts=null;disposeTree(E.m);if(E.col)rmCol(E.col);for(const p of[E.p,...(E.L||[])])if(p)release(p);if(E.car)E.car.flat=0;if(E.car&&E.car!==driving()&&Driver.cars.includes(E.car))E.car.left=20,old.push(E.car);t=rnd(180,300)}
   const old=[];
   function win(){const E=on;if(!E)return;const [a,b,c]=E.D.done();stop();reward(c,a,b)}
   return {k:'neighbors',KIND,spawn,stop,win,get on(){return on},off(k){if(k==='neighbors')stop()},
@@ -233,7 +241,7 @@ const Events=(()=>{
   };
   function spawn(k,near){
    const L=Object.keys(KIND).filter(q=>!a.some(e=>e.k===q)&&(!KIND[q].need||level()>=LEVEL[KIND[q].need]));k??=pick(L);if(!k)return;if(a.some(e=>e.k===k))rm(a.find(e=>e.k===k));const D=KIND[k];
-   seek({lo:near?12:70,hi:near?90:300,near,len:D.street?46:40,kerb:D.street?6.2:0,middle:D.street,w:D.street?0:1.3,room:D.street?1.1:.8,ok:q=>!a.some(e=>dist(e,q)<90)},q=>{
+   seek({lo:near?12:70,hi:near?90:300,near,len:D.street?46:40,kerb:D.street?6.2:0,middle:D.street,w:D.street?0:1.3,room:D.street?1.1:.8,ok:q=>!a.some(e=>dist(e,q)<(near?24:90))},q=>{
     if(!q){if(near)UI.toast('No room for it here','Try another street.',2);return}
     a.push({k,D,q,x:q.x,y:q.y,z:q.z,life:rnd(260,420),L:[]});if(near)UI.toast(D.n,'Follow the orange ! on your map.',3)
    })
@@ -300,7 +308,7 @@ const Events=(()=>{
      if(e.L.some(p=>p.hp<p.max||!here(p))&&!e.on)rm(e,true)
     }
    },
-   hand(){if(fight||mission)return null;for(const e of a)if(e.m&&!e.on&&!e.fed&&dist(e,P)<(driving()?e.k==='show'?9:0:e.k==='party'?4.5:3.4)&&Math.abs(e.y-P.y)<2)return [e.D.act,()=>e.D.go(e)];return null},
+   hand(){if(fight||mission||busy())return null;for(const e of a)if(e.m&&!e.on&&!e.fed&&dist(e,P)<(driving()?e.k==='show'?9:0:e.k==='party'?4.5:3.4)&&Math.abs(e.y-P.y)<2)return [e.D.act,()=>e.D.go(e)];return null},
    pins:()=>a.map(e=>({name:e.near||s8().lt.includes('detour')?e.D.n:'Something’s going on',lines:[e.near||s8().lt.includes('detour')?e.D.d:e.D.h+' It won’t last.'],x:e.x,z:e.z})),clear(){for(const e of[...a])rm(e)}}
  })();
 
@@ -326,16 +334,19 @@ const Events=(()=>{
    if(on)end();kind??=Math.random()<.72?'crime':'hate';if(kind==='crime')k??=pick(Object.keys(CRIMES).filter(k=>k!==last));
    const car=CRIMES[k]?.car,go=n=>seek({lo:near?9:30,hi:near?60:70,near,w:1.2,f:car?.2:.6,room:.6},q=>{
     if(!q||on){if(near&&!q)UI.toast('No room for it here','Try another street.',2);return}
-    let v=null;if(car){const o=Walkways.on(q.r,q.s),m=Math.max(.5,q.r.kerb-1.1),x=o[0]+q.nx*m,z=o[1]+q.nz*m,y=Rebuild.ground(x,z,q.y,0)?.h;
+    let v=null,by=null;if(car){const o=Walkways.on(q.r,q.s),m=Math.max(.5,q.r.kerb-1.1),x=o[0]+q.nx*m,z=o[1]+q.nz*m,y=Rebuild.ground(x,z,q.y,0)?.h;
      // a car of somebody's: one that already stands there will do
-     v=y===undefined||collide({x,y:y+.6,z},1.4)?null:Driver.spawn(car,{x,z,y,yaw:q.a});if(!v&&n<8&&!CarModels.nearest?.(q.x,q.y,q.z,4))return go(n+1)}
-    const E=on={kind,k,q,x:q.x,y:q.y,z:q.z,t:0,life:150,L:[],G:null,v,st:q.st};kind==='crime'?crime(E):hate(E);
+     v=y===undefined||collide({x,y:y+.6,z},1.4)?null:Driver.spawn(car,{x,z,y,yaw:q.a});
+     // right beside it on the sidewalk side, or with the legs sticking out from under it
+     if(v){const m=CarCrash.size(v.K).w+(k==='cat'?1.3:.5);by={x:x+q.nx*m,z:z+q.nz*m};by.y=Rebuild.ground(by.x,by.z,q.y+.1,0)?.h;if(by.y===undefined||collide({x:by.x,y:by.y+.6,z:by.z},.25)){Driver.remove(v);v=null}}
+     if(!v){if(n<8)return go(n+1);if(near)UI.toast('No room for it here','Try another street.',2);return}}
+    const E=on={kind,k,q,x:q.x,y:q.y,z:q.z,...by,t:0,life:150,L:[],G:null,v,st:q.st};kind==='crime'?crime(E):hate(E);
     if(near||told<now()){told=now()+240;UI.toast(kind==='crime'?E.D.t:'Somebody’s getting yelled at',kind==='crime'?'Look around. Get close enough for a picture.':'Look around. You could step in.',4)}
    });go(0)
   }
   function crime(E){
    const D=E.D=CRIMES[E.k],o=E.q.out,g=new GB(),k=E.k;last=k;
-   const back=k==='tag'?o+Math.PI:k==='porch'||k==='tires'?E.q.a:o;
+   const back=k==='tag'||k==='cat'?o+Math.PI:k==='porch'||k==='tires'?E.q.a:o;
    E.A=person(E,0,0,back,{body:pick(['m','m','f']),seed:Math.random()*999|0,w:{shirt:pick(['#23262e','#3a2f2a','#2c3a30','#5a2430']),pants:'#1f2229',long:true,x:['hood'],top:'beanie'},hand:h=>{if(k==='tag'){h.cyl(.27,.82,.09,.035,.17,'#e8303a');h.cyl(.27,.99,.09,.018,.03,'#f4f1ea')}else if(k==='smash')h.rod(V3(.27,.84,.09),V3(.3,.9,.62),.03,'#8a8f96');else if(k==='cat'){h.box(.27,.84,.14,.08,.16,.3,'#e8901a');h.box(.27,.84,.42,.012,.09,.34,'#c9ced4')}}});
    E.A.home=back;
    if(k==='tag'){g.bx(0,0,-.95,3.2,2.5,.16,'#c98a6a');['#2f8f8a','#f0b23a','#d94f5a','#3f5fae'].forEach((q,i)=>g.box(-1.1+i*.72,1.3+(i%2)*.4,-.86,.7,.7,.02,q,{rz:.78}));g.box(.2,1.2,-.84,1.9,.12,.04,'#16181d',{rz:.24});g.box(.1,1.45,-.84,1.5,.12,.04,'#16181d',{rz:-.3})}
@@ -348,7 +359,8 @@ const Events=(()=>{
    if(Math.random()<.55||S().stood>=3)E.B=person(E,5.4,0,a-Math.PI/2,{seed:300+Math.floor(Math.random()*90),w:{shirt:'#f4f1ea',long:false,x:[]},look:g=>PRIDE.forEach((c,i)=>g.box(0,1.33-i*.032,.128,.2,.032,.008,c))})
   }
   function flash(){if(!white){white=document.createElement('div');white.id='snap';document.body.append(white)}white.classList.remove('on');void white.offsetWidth;white.classList.add('on');Snd.play('shutter')}
-  const sees=(E,r)=>{const A=E.A;if(!A||!here(A)||!A.up||dist(A,P)>r||Math.abs(A.y-P.y)>4||!inView(A.x,A.z))return false;const o=V3(P.x,P.y+1.6,P.z),d=V3(A.x-P.x,A.y+1.2-P.y-1.6,A.z-P.z),l=d.length();return l<1||Guns.wall(o,d.divideScalar(l),l)>l-1.2};
+  const sees=(E,r)=>{const A=E.A;if(!A||!here(A)||!A.up||dist(A,P)>r||Math.abs(A.y-P.y)>4||!inView(A.x,A.z))return false;const o=V3(P.x,P.y+1.6,P.z);
+   return (A.lie?[.3]:[1.2,1.65]).some(h=>{const d=V3(A.x-P.x,A.y+h-P.y-1.6,A.z-P.z),l=d.length();return l<1||Guns.wall(o,d.divideScalar(l),l)>l-(A.lie?.4:1.2)})};
   const name=E=>E.kind==='crime'?E.D.n:'Harassment';
   /* A picture is evidence for the tip line on your phone (Tips in phone-city.js). Closer pays more, and a better one of the same replaces it. */
   function snap(E,q){
@@ -378,8 +390,8 @@ const Events=(()=>{
     if(E.kind==='crime'){
      if(!A)return;if(!here(A)||!A.up){if(!here(A)&&A.mesh)gone(A);stand(A);if(!here(A)){E.gone=1;return}return}
      if(E.made>0&&(E.made-=dt)<=0){UI.say(E.D.n,E.D.say);if(Math.random()<.5&&calm()&&!driving()){UI.toast('They saw the flash','And they are not running away.',2.6);Snd.play('alarm');E.gone=1;E.t=0;brawl(E,()=>Ride.earn(10,'Dropped it on the way down'));return}E.bye=0}
-     if(E.bye!==undefined){if((E.bye-=dt)>0){A.a=A.home+Math.sin(now()*2.3)*.22;stand(A);return}if(!E.gone){E.gone=1;E.t=0;const l=dist(A,P)||1;E.run={x:A.x+(A.x-P.x)/l*70,z:A.z+(A.z-P.z)/l*70};if(E.shot&&!(E.made<=0))UI.toast('A patrol car’s two blocks out',`The ${E.D.n.toLowerCase()} just heard it too.`,3.4)}A.low=0;go(A,E.run,5.2,dt);stand(A);return}
-     A.a=A.home+Math.sin(now()*2.3)*.22;A.low=E.k==='cat'?-.5:0;A.arm=E.k==='tag'?4:0;stand(A);
+     if(E.bye!==undefined){if((E.bye-=dt)>0){A.a=A.home+Math.sin(now()*2.3)*.22;stand(A);return}if(!E.gone){E.gone=1;E.t=0;const l=dist(A,P)||1;E.run={x:A.x+(A.x-P.x)/l*70,z:A.z+(A.z-P.z)/l*70};if(E.shot&&!(E.made<=0))UI.toast('A patrol car’s two blocks out',`The ${E.D.n.toLowerCase()} just heard it too.`,3.4)}A.lie=0;go(A,E.run,5.2,dt);stand(A);return}
+     A.a=A.home+Math.sin(now()*2.3)*.22;A.lie=E.k==='cat'?1:0;A.arm=E.k==='tag'?4:0;stand(A);
      if((E.fx=(E.fx||0)-dt)<0&&d<40){E.fx=rnd(.5,1.3);if(E.k==='cat'){Snd.nz(.35,2600,{v:.05,to:1900});FX8.emit(4,V3(A.x,A.y+.5,A.z),{c:'#ffc46a',sp:4,life:.4,s:.05,g:9})}if(E.k==='tag')Snd.nz(.3,4200,{v:.03});if(E.k==='smash')Snd.nz(.12,3400,{v:.06})}return
     }
     if(E.thanks>0&&(E.thanks-=dt)<=0)shout(E.V,'Thank you. For real.','#9affc8');
@@ -490,5 +502,5 @@ const Events=(()=>{
   page.innerHTML=`<header><h2>Random events</h2><button aria-label="Close">Close</button></header><p>Switch off what you don’t want to happen by itself.</p><div class="kinds">${Object.entries(NAMES).map(([k,n])=>`<button data-off="${k}" aria-pressed="${!S().off[k]}"><span>${n}</span><em>${S().off[k]?'Off':level()<LEVEL[k]?'From level '+LEVEL[k]:'On'}</em></button>`).join('')}</div>`
    +(D?`<h3>Natural disasters</h3><div class="rate">${[['off','Off'],['occasional','Every 8 to 14 minutes'],['frequent','Every 1 to 2 minutes']].map(([k,n])=>`<button data-rate="${k}" aria-pressed="${S().rate===k}">${n}</button>`).join('')}</div><p aria-live="polite">${why||'Or start one now. You get a 6 second warning, and $30 the first time you live through each.'}</p><div class="disasters">${D.current?'<button data-stop="1">End the '+D.current.def.name.toLowerCase()+'</button>':Object.entries(D.types).map(([k,d])=>`<button data-start="${k}" style="--accent:${d.color}">${D.icon(k)}<b>${d.name}${S().survived[k]?' ✓':''}</b><small>${d.hint}</small></button>`).join('')}</div>`:'')
  }
- return {LEVEL,NAMES,S,may,calm,forget,update,clear,open,toggle,seek,place,folk,actor,stand,go,face,release,gone,here,dance,rows,start,goon,goons,begin,finish,reward,raise,mend,shout,excuse,parts,brain,flying,Neighbors,Marks,Scenes,Ambush,Fuss,street,loaded,dist,driving,pace,get fight(){return fight},get mission(){return mission},hand}
+ return {LEVEL,NAMES,S,may,calm,forget,update,clear,open,toggle,seek,place,folk,actor,stand,go,face,release,gone,here,dance,rows,start,goon,goons,begin,finish,reward,raise,mend,shout,excuse,parts,brain,flying,Neighbors,Marks,Scenes,Ambush,Fuss,street,loaded,dist,driving,pace,get fight(){return fight},get mission(){return mission},hand,/* E is an event's just now: nobody else shows a line about it */get asking(){return said}}
 })();
