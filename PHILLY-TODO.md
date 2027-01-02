@@ -18,7 +18,7 @@ January 1:
 - [x] **City sounds:** traffic, trains, voices, birds, water, weather, stations and a quieter night, from what is really around you ([city-sound.md](docs/city-sound.md))
 - [x] **Five downtown landmarks inside, at real size:** City Hall with its tower deck, Reading Terminal Market, 30th Street Station, the Wanamaker Building and Independence Hall ([interiors.md](docs/interiors.md))
 - [x] **Seven museums, libraries and bookshops inside:** the Art Museum, the Franklin Institute, the Parkway Central and Fishtown libraries, Head House Books, West Philly Book Nook and Friends' Central School ([museums-libraries.md](docs/museums-libraries.md))
-- [x] **The Pulse arcade, Market Shift and McGillin's quizzo,** on the sidewalk until their rooms are built ([side-games.md](docs/side-games.md))
+- [x] **The Pulse arcade, Market Shift and McGillin's quizzo** ([side-games.md](docs/side-games.md))
 - [x] **Wheelies and close passes** on motorcycles, dirt bikes and quads ([stunts.md](docs/stunts.md))
 - [x] **Fishing** on the Schuylkill and the Delaware: 14 signed places, ten kinds of fish, a log ([fishing.md](docs/fishing.md))
 - [x] **Heavy Rotation,** the recording studio off Girard with the 16-step beat maker ([studio.md](docs/studio.md))
@@ -50,7 +50,7 @@ December 31:
 - [x] **The 12 friend quests** and their gifts ([friend-quests.md](docs/friend-quests.md))
 - [x] **11 bosses,** opened by XP level ([bosses.md](docs/bosses.md))
 - [x] **The rest of the main story:** opening film, first lesson, Gridlock, seven floors, the ending ([main-story.md](docs/main-story.md))
-- [x] **31 more random events,** disasters included, not played yet ([events.md](docs/events.md))
+- [x] **31 more random events,** disasters included, run by script, not played by a person yet ([events.md](docs/events.md))
 - [x] **Jobs, driving shifts, deliveries and five races** ([jobs.md](docs/jobs.md))
 - [x] **Gun sounds and models:** supplied recordings, nine new models and the HMLMG ([guns.md](docs/guns.md))
 - [x] **Super speed blows up vehicles** that block your bus, trolley or train
@@ -62,7 +62,7 @@ Check here before starting something, so nothing is built twice.
 
 | Work | Status |
 | --- | --- |
-| Collectibles and the corkboard | Built, waiting for the owner's play test ([collectibles.md](docs/collectibles.md)). Two keepsakes wait for their rooms: whoever builds Manayunk or the velvet room calls `Finds.earn` there |
+| Collectibles and the corkboard | Built, waiting for the owner's play test ([collectibles.md](docs/collectibles.md)) |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
 
@@ -327,7 +327,7 @@ Stars add up to six prizes, ending with a solid gold sports car at 36. All in ([
 - [x] Pulse arcade: After hours
 - [x] McGillin's quizzo: five questions for cash
 
-The three Pulse cabinets share four modes: Four Keys, Drumline, Fruit Catch and Orbit. All five are in ([side-games.md](docs/side-games.md)), checked by script only. They stand on the sidewalk until the rooms for Pulse, Reading Terminal and McGillin's are built; a room starts them with `SideGames.play(id)`.
+The three Pulse cabinets share four modes: Four Keys, Drumline, Fruit Catch and Orbit. All five are in ([side-games.md](docs/side-games.md)), checked by script only. The cabinets and the quizzo are inside Pulse and McGillin's ([bar-rooms.md](docs/bar-rooms.md)); the kitchen is in Reading Terminal Market and on the sidewalk outside.
 
 #### City challenges
 
@@ -392,7 +392,7 @@ How they work: [docs/crime-work.md](docs/crime-work.md).
 
 ### Random world events
 
-Most need the player on the street, playing solo, with no mission running. The times are the original's own settings. Ported on 2026-12-31 but not played yet: see [docs/events.md](docs/events.md) for what differs. Acts and stamps are XP levels now, all in `LEVEL` at the top of `js/events.js`.
+Most need the player on the street, playing solo, with no mission running. The times are the original's own settings. Ported on 2026-12-31 and run by script on 2027-01-02, not played by a person yet: see [docs/events.md](docs/events.md) for what differs. Acts and stamps are XP levels now, all in `LEVEL` at the top of `js/events.js`.
 
 #### Neighbors in trouble
 
@@ -472,7 +472,7 @@ These are not in the count of 34, but the city needs them to feel the same.
 
 #### Places to go inside, with their task
 
-The interiors need a rebuild; the tasks are what to keep. How a room plugs in, and how the done ones were measured: [interiors.md](docs/interiors.md).
+The interiors need a rebuild; the tasks are what to keep. How a room plugs in, and how the done ones were measured: [interiors.md](docs/interiors.md). The bars, restaurants, arcade and apartments: [bar-rooms.md](docs/bar-rooms.md).
 
 - [x] City Hall: find the tower elevator and go up
 - [x] Reading Terminal Market: eat, then feed the pig
@@ -483,13 +483,13 @@ The interiors need a rebuild; the tasks are what to keep. How a room plugs in, a
 - [x] The Franklin Institute: walk through the Giant Heart in order
 - [ ] Eastern State Penitentiary: find the tunnel
 - [x] King of Prussia mall: get upstairs to the food court (built, waiting for the play test: [notes](docs/airport-mall-interiors.md))
-- [ ] McGillin's Olde Ale House: play quizzo
-- [ ] Ralph's Italian Restaurant: eat a whole dinner
-- [ ] Dalessandro's Steaks: order right
+- [x] McGillin's Olde Ale House: play quizzo
+- [x] Ralph's Italian Restaurant: eat a whole dinner
+- [x] Dalessandro's Steaks: order right
 - [x] Friends' Central School: sort the library returns
-- [ ] Switchback Apartments, Manayunk: find the parcel
-- [ ] The Velvet Room: run the stage lights
-- [ ] Pulse Rhythm Arcade: clear all three cabinets
+- [x] Switchback Apartments, Manayunk: find the parcel
+- [x] The Velvet Room: run the stage lights
+- [x] Pulse Rhythm Arcade: clear all three cabinets
 - [x] Free Library, Parkway Central: read the Friends stories
 - [x] Free Library, Fishtown: the same
 - [x] Head House Books: the same

@@ -5,25 +5,25 @@
    landmarks85.js). The quizzo was a row of cards there. Here it is a minigame like
    the others, so that it pauses, works by touch and gives stars.
 
-   Until their rooms are built they stand on the sidewalk outside. A room starts one
-   with SideGames.play(id), or moves the whole stand indoors by giving the place a
-   find: Quests.by.alequiz.find = () => ({x, y, z, a}).
+   The cabinets and the quizzo are inside the Pulse arcade and McGillin's (bar-rooms.js).
+   The kitchen is in Reading Terminal Market and on the sidewalk outside. A room starts a game with
+   SideGames.play(id, done): done gets the stars, and false means it couldn't start. Or it moves the kitchen's stand
+   indoors by giving the place a find: Quests.by.marketshift.find = () => ({x, y, z, a}).
 
    wide: how far to either side of the middle has to be free of walls.
 
-   Places in quests.js of the kind `game`: pulse, marketshift, alequiz. Saved in
+   A place in quests.js of the kind `game`: marketshift. Saved in
    Game.save.side: stars[id] 1 to 3, day of the last paid quizzo, sweep once all
    three cabinets are cleared. See docs/side-games.md. */
 'use strict';
 const SideGames=(()=>{
  const P=Game.P,S=()=>Game.save,XP={win:10,star:40},SWEEP=175,DAY=700,PRIZE=[0,25,50,100];
- const CABS=[['pulseEl','#55cfff'],['pulseBridge','#ffd351'],['pulseRiver','#ff78b9']],ids=[...CABS.map(c=>c[0]),'marketshift','alequiz'],MOST=ids.length*3;
- const WHERE={pulse:{ll:[39.94140,-75.14970],wide:1.5,n:'Pulse Rhythm Arcade',area:'South Street',c:'#242347',say:'Four modes, three cabinets, six tracks. Free play.'},
-  marketshift:{ll:[39.9527,-75.1594],wide:1.5,n:'Reading Terminal kitchen',area:'Reading Terminal Market',c:'#315b4b',who:'Kitchen manager',say:'Three tickets, two burners, one of you. Apron’s on the hook.'},
-  alequiz:{ll:[39.9500,-75.1624],wide:1.6,n:'McGillin’s quizzo',area:'Drury Street, Midtown Village',c:'#1f3a2c',who:'Quizzo host',say:'Pens down when I say pens down. Phones down now.'}};
+ const CABS=['pulseEl','pulseBridge','pulseRiver'],ids=[...CABS,'marketshift','alequiz'],MOST=ids.length*3;
+ const WHERE={marketshift:{ll:[39.9527,-75.1594],wide:1.5,n:'Reading Terminal kitchen',area:'Reading Terminal Market',c:'#315b4b',who:'Kitchen manager',say:'Three tickets, two burners, one of you. Apron’s on the hook.'},
+  alequiz:{n:'McGillin’s quizzo',who:'Quizzo host',say:'Pens down when I say pens down. Phones down now.'}};
  const FRESH=()=>({stars:{},day:-1,sweep:false});
  Ride.FIELDS.side=v=>({stars:Object.fromEntries(ids.filter(k=>v?.stars?.[k]>=1).map(k=>[k,Math.min(3,Math.round(v.stars[k]))])),day:Number.isInteger(v?.day)?v.day:-1,sweep:v?.sweep===true});
- const stars=id=>S().side.stars[id]||0,sum=()=>ids.reduce((a,k)=>a+stars(k),0),show=n=>'★'.repeat(n)+'☆'.repeat(3-n),cleared=()=>CABS.filter(c=>stars(c[0])).length;
+ const stars=id=>S().side.stars[id]||0,sum=()=>ids.reduce((a,k)=>a+stars(k),0),show=n=>'★'.repeat(n)+'☆'.repeat(3-n),cleared=()=>CABS.filter(stars).length;
  /* ---- the quizzo ---- */
  const today=()=>Math.floor((S().stats.time||0)/DAY),BOX=i=>[330,392+i*98,860,84];let round=true;
  MGS.alequiz={
@@ -59,39 +59,20 @@ const SideGames=(()=>{
  };
  MGS.marketshift.street=1;
  /* ---- playing ---- */
- function play(id){
-  if(MiniHost.on||UI.fading||FriendKit.open()||!ids.includes(id))return;
+ function play(id,done){
+  if(MiniHost.on||UI.fading||FriendKit.open()||!ids.includes(id))return false;
   const o=WHERE[id];round=true;if(o?.who)UI.say(o.who,o.say);
-  Mini.run(id,o?o.n:`Pulse · ${cleared()} of 3 cleared`,st=>{UI.say();if(st)win(id,st);Ride.store()})
+  Mini.run(id,o?o.n:`Pulse · ${cleared()} of 3 cleared`,st=>{UI.say();if(st)win(id,st);Ride.store();done?.(st)});return true
  }
  function win(id,n){
-  const side=S().side,had=stars(id),more=Math.max(0,Math.min(3,n)-had),xp=(round?XP.win:0)+more*XP.star,q=CABS.some(c=>c[0]===id)?'pulse':id;
+  const side=S().side,had=stars(id),more=Math.max(0,Math.min(3,n)-had),xp=(round?XP.win:0)+more*XP.star;
   if(more)side.stars[id]=had+more;if(xp)Skills.award(xp);
   const sweep=!side.sweep&&cleared()===3;if(sweep){side.sweep=true;Ride.earn(SWEEP,'',true);Snd.play('stamp');if(typeof Finds!=='undefined')Finds.earn('pulse',true)}
-  if(S().track===q&&Quests.by[q].over())S().track=null;
+  if(S().track===id&&Quests.by[id]?.over())S().track=null;
   if(sweep)UI.toast('Clean sweep',`All three cabinets cleared. +$${SWEEP}, +${xp} XP and the Neon token, a keepsake for your bag`,5);
-  else if(more)UI.toast(`${show(stars(id))} ${MGS[id].title}`,`+${xp} XP`,4);
-  repaint()
+  else if(more)UI.toast(`${show(stars(id))} ${MGS[id].title}`,`+${xp} XP`,4)
  }
  /* ---- what stands there ---- */
- const name=(t,bg,x,y,z,w,h,ink)=>{const m=panel(signTex(t,{bg,ink,center:true,w:512,h:Math.round(512*h/w)}),w,h,.9);m.position.set(x,y,z);return m};
- const GAP=1.34;
- /* Three cabinets side by side. Each screen shows one of the modes, as they did in the arcade. */
- function arcade(){
-  const g=new GB(),out=[],led={glow:1.35};
-  CABS.forEach(([id,c],i)=>{
-   const x=(i-1)*GAP,n=stars(id);
-   g.bx(x,0,-.32,1.1,2.1,.5,'#111329');g.bx(x,0,0,1.02,.92,.34,'#303354');for(const s of[-1,1])g.bx(x+s*.56,0,-.16,.05,2.14,.56,c,{glow:1.6});
-   g.box(x,1.42,-.06,.96,.74,.02,'#20203c');
-   if(i===1){for(let j=0;j<15;j++)g.bx(x-.42+j*.06,1.1,-.045,.04,.06+.12*Math.sin(j*.7)**2,.012,'#ffd351',led);g.add('torusT',x-.32,1.5,-.04,.11,.11,.11,'#57f1d5',led);for(let j=0;j<4;j++)g.add('cyl',x-.12+j*.17,1.5,-.04,.055,.03,.055,j===1?'#55cfff':'#ff635e',{rx:Math.PI/2,glow:1.4})}
-   else if(i===2){g.add('torusT',x,1.42,-.04,.27,.27,.17,'#57f1d5',led);for(let j=0;j<8;j++){const a=j*Math.PI/4;g.box(x+.27*Math.sin(a),1.42+.27*Math.cos(a),-.03,.09,.06,.02,j<2?'#ffd351':c,{rz:-a,glow:1.6})}}
-   else for(let j=0;j<4;j++)g.box(x-.33+j*.22,1.16+(j*3)%5*.13,-.04,.16,.07,.02,LANEC[j],led);
-   for(let j=0;j<4;j++)g.box(x-.33+j*.22,.95,.03,.17,.05,.13,LANEC[j],{glow:1});
-   out.push(name(MGS[id].title.toUpperCase(),c,x,1.96,-.05,.98,.186,'#18152a'),name(n?show(n):'TARGET '+MGS[id].star[0]+'%','#18152a',x,.5,.18,.8,.152,c))
-  });
-  out.push(name('PULSE  /  RHYTHM ARCADE','#18152a',0,2.38,-.25,3.1,.44,'#55cfff'));for(const s of[-1,1])g.bx(s*1.3,2,-.32,.06,.5,.06,'#303354');
-  out.push(g.mesh(MAT.vc));return{m:out,col:[2.03,.56]}
- }
  function person(seed,shirt,x,z){const p=kitPerson({seed,plain:1,shirt});p.position.set(x,0,z);return p}
  function post(t,c,x,out,g){g.cyl(x,0,-.15,.04,2.3,'#3a3f45');const s=panel(CityJobs.sign({n:t,c}),1.5,.56,.5,{double:true});s.position.set(x,2.1,-.1);out.push(s)}
  function kitchen(){
@@ -103,26 +84,14 @@ const SideGames=(()=>{
   g.box(1.35,1.72,-.34,1.7,.03,.03,'#8d979f');for(const u of[-.84,.84])g.cyl(1.35+u,.9,-.34,.018,.82,'#8d979f');for(let i=0;i<3;i++)g.box(.85+i*.5,1.58,-.32,.24,.28,.012,'#f7f2e2');
   out.push(g.mesh(MAT.vc));return{m:out}
  }
- function pub(){
-  const g=new GB(),out=[person(8311,'#2f5d46',-.1,-.2)];post('McGillin’s Quizzo',WHERE.alequiz.c,-1.3,out,g);
-  // A tall table with two pints and the answer sheets, and the chalkboard.
-  g.cyl(.95,0,-.1,.26,.04,'#22262b');g.cyl(.95,.04,-.1,.035,1.0,'#22262b');g.cyl(.95,1.04,-.1,.36,.045,'#7a4a2a');for(const [x,z] of[[.8,-.22],[1.12,0]]){g.cyl(x,1.085,z,.045,.14,'#d98a1e');g.cyl(x,1.225,z,.047,.025,'#fff6e0')}g.box(.98,1.09,-.22,.17,.008,.22,'#f7f2e2',{ry:.3});
-  g.box(1.95,.66,-.16,.72,1.1,.05,'#8a5a2c',{rx:-.12});const s=panel(canvasTex(256,384,(c,w,h)=>{c.fillStyle='#1f2d27';c.fillRect(0,0,w,h);c.fillStyle='#f4f1e6';c.textAlign='center';['QUIZZO','5 questions','3 right $25','4 right $50','5 right $100'].forEach((t,i)=>{c.font=`800 ${i?36:60}px ${FONT}`;c.fillText(t,w/2,82+i*66)})}),.62,.94,.35);s.position.set(1.95,.67,-.125);s.rotation.x=-.12;out.push(s);
-  out.push(g.mesh(MAT.vc));return{m:out}
- }
- /* New stars show on the cabinets the next time the stand is drawn. */
- function repaint(){const q=Quests.by.pulse;if(q?.g)Quests.hide(q)}
- const facing=()=>{const q=Quests.by.pulse,o=q.spot;if(!o)return 0;const u=(P.x-o.x)*Math.cos(o.a)-(P.z-o.z)*Math.sin(o.a);return clamp(Math.round(u/GAP)+1,0,2)};
  function init(){
   S().side??=FRESH();
-  const put=(id,build,of)=>{const o=WHERE[id],[x,z]=CityScale.project(...o.ll);return Quests.add({id,kind:'game',n:o.n,area:o.area,say:o.say,x,z,wide:o.wide,build,act:'Play '+(MGS[id]?.title||o.n),
-   over:()=>of.every(k=>stars(k)>=3),hint:()=>of.length>1?`${cleared()} of 3 cabinets cleared`:(stars(id)?show(stars(id))+' · ':'')+MGS[id].title,run:()=>play(id)})};
-  const q=put('pulse',arcade,CABS.map(c=>c[0]));put('marketshift',kitchen,['marketshift']);put('alequiz',pub,['alequiz']);
-  // The cabinet you stand in front of.
-  Object.defineProperty(q,'act',{get:()=>'Play '+MGS[CABS[facing()][0]].title});q.run=()=>play(CABS[facing()][0]);
+  const o=WHERE.marketshift,[x,z]=CityScale.project(...o.ll);
+  Quests.add({id:'marketshift',kind:'game',n:o.n,area:o.area,say:o.say,x,z,wide:o.wide,build:kitchen,act:'Play '+MGS.marketshift.title,
+   over:()=>stars('marketshift')>=3,hint:()=>(stars('marketshift')?show(stars('marketshift'))+' · ':'')+MGS.marketshift.title,run:()=>play('marketshift')});
   if(typeof DevUI!=='undefined')DevUI.add('you',function(){return this.h('Arcade, kitchen and quizzo',sum()+' of '+MOST+' stars')
-   +this.seg(ids.map(id=>this.b(MGS[id].title,async()=>{this.close();if(await Quests.go(CABS.some(c=>c[0]===id)?'pulse':id))play(id)})))
-   +this.seg([this.b('+3 stars',()=>{const id=ids.find(k=>stars(k)<3);this.close();round=true;if(id)win(id,3)}),this.b('New quizzo day',()=>{S().side.day=-1;this.close()}),this.b('Clear stars',()=>{S().side=FRESH();repaint();this.draw()})])})
+   +this.seg(ids.map(id=>this.b(MGS[id].title,async()=>{this.close();if(id!=='marketshift'){SideRoom.drop();const k=id==='alequiz'?'ale':'pulse';await Quests.go('in-'+k);await Indoors.begin(k);play(id)}else if(await Quests.go(id))play(id)})))
+   +this.seg([this.b('+3 stars',()=>{const id=ids.find(k=>stars(k)<3);this.close();round=true;if(id)win(id,3)}),this.b('New quizzo day',()=>{S().side.day=-1;this.close()}),this.b('Clear stars',()=>{S().side=FRESH();this.draw()})])})
  }
  return {init,play,win,stars,sum,cleared,MOST,ids}
 })();

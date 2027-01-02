@@ -23,7 +23,7 @@ Lyle's gift, `items.finder`, puts every token not yet found on both maps as a go
 ## Keepsakes
 The effects are more health, food that heals more, better pay from jobs, or 3 more of each food in the bag for each point of the original's "ice" (this map has no water ice).
 
-Fourteen come from the friends and the musicians' missions, also for quests finished before this was added. Friends' Central School's (`friendscentral`) comes from sorting its library returns ([museums-libraries.md](museums-libraries.md)). **Two wait for rooms that aren't built yet**: the Switchback Apartments in Manayunk (`manayunk`) and the Velvet Room (`velvet`). The Pulse arcade's (`pulse`) comes from clearing its three cabinets ([side-games.md](side-games.md)). When the room's task is done, call `Finds.earn('velvet')`, or set `s85().inn.velvet.sig` as the original does. Nothing else is needed.
+Fourteen come from the friends and the musicians' missions, also for quests finished before this was added. The Switchback Apartments (`manayunk`), the Velvet Room (`velvet`) and the Pulse arcade (`pulse`) give theirs for their tasks ([bar-rooms.md](bar-rooms.md)), and Friends' Central School (`friendscentral`) for sorting its library returns ([museums-libraries.md](museums-libraries.md)).
 
 ## The corkboard
 It hangs in every home that has a board in its plan. E opens what you know: the eleven bosses and their keys, Gridlock, the door under City Hall, the banks (once Dot has called about them) and the tapes. "Follow" marks a place. Up to four of the player's own pictures are pinned on the board itself.

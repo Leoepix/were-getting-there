@@ -227,7 +227,7 @@ const Indoors=(()=>{
    in(){
     cur.o=o;if(at[3])P.y=IY+at[3];const q=s85().inn[d.id],first=!q.n;q.n=(q.n||0)+1;if(first){Ride.earn(25,'First time in '+d.n);Skills.award(40);full()}d.in?.();Ride.store()
    },
-   out(){d.out?.();cur=null;hall=null;lit=null;Gfx.mirror=null;for(const l of W.pl){l.intensity=0;l.distance=32;l.decay=1.5}},tick(dt){const q=Inn.esc.find(e=>Math.abs(P.x-IX-e.x)<.7&&P.z>Math.min(e.z0,e.z1)-.1&&P.z<Math.max(e.z0,e.z1)+.1);if(q)P.y=Inn.floor(P.x,P.z,P.y+.5);if(back&&!MiniHost.on&&(played-=dt)<0){const f=back;back=null;f()}d.tick?.(dt)},after:()=>{glow();d.after?.()},
+   out(){d.out?.();cur=null;hall=null;lit=null;Gfx.mirror=null;for(const l of W.pl){l.intensity=0;l.distance=32;l.decay=1.5}},tick(dt){const q=Inn.esc.find(e=>Math.abs(P.x-IX-e.x)<.7&&P.z>Math.min(e.z0,e.z1)-.1&&P.z<Math.max(e.z0,e.z1)+.1);if(q)P.y=Inn.floor(P.x,P.z,P.y+.5);d.tick?.(dt)},after:()=>{glow();d.after?.()},
    fall(){leave(0,'You sat down for a minute',()=>{S().hp=Hero.stat('health')*.6;UI.health(S().hp,Hero.stat('health'))})}};
   // Set before begin() builds it.
   const b=o.build;cur={id:d.id,d,o};o.build=b;return o
@@ -242,9 +242,8 @@ const Indoors=(()=>{
   $('mx').onclick=()=>UI.card(null);$('card').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const q=L[+b.dataset.i];if(!Ride.pay(this.price(q[1]),q[0]))return;if(q[2]){Game.heal(q[2]);S().stats.eat85=(S().stats.eat85||0)+1}Snd.play(q[2]?'eat':'coin');UI.card(null);if(q[4])q[4]();else UI.toast(q[0],q[3]||'',3);Ride.store()})
  };
  Inn.go=function(x,z,yaw,y=0){UI.fade(()=>{Object.assign(P,{x:IX+x,y:IY+y,z,yaw,pitch:0,vy:0,kx:0,kz:0});K.trail.length=0;for(const m of Mates.a)m.fresh=1},'',.25);Snd.play('open')};
- let played=0,back=null; /* SideGames keeps its own stars and doesn't call back: see tick() */
  /* A minigame in there. The room waits, and you stand where you stood. */
- Inn.play=function(g,name,cb){if(!cur)return;const o=cur.o,h=o.hush,end=s=>{o.hush=h;cb?.(s)};o.hush=true;if(typeof SideGames!=='undefined'&&SideGames.ids.includes(g)){played=1.5;back=()=>{o.hush=h;cb?.()};SideGames.play(g)}else Mini.run(g,name,end)};
+ Inn.play=function(g,name,cb){if(!cur)return;const o=cur.o,h=o.hush,end=s=>{o.hush=h;cb?.(s)};o.hush=true;if(typeof SideGames!=='undefined'&&SideGames.ids.includes(g)){if(!SideGames.play(g,end))o.hush=h}else Mini.run(g,name,end)};
  /* ---- the sign on the sidewalk ---- */
  function post(n){
   const G=new T3.Group(),g=new GB();for(const e of[-1,1]){g.cyl(e*.95,0,0,.07,2.5,'#2a3a34');g.sph(e*.95,2.62,0,.13,'#ffe6b0',{glow:3})}g.box(0,2.06,0,1.9,.9,.08,'#1f3a2c');for(const y of[1.6,2.52])g.box(0,y,0,1.9,.05,.1,'#c9a227');G.add(g.mesh(MAT.vc));

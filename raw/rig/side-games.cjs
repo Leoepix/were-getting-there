@@ -3,7 +3,7 @@
    games:  simple players that only use the keys. Market Shift and the quizzo in
            full, and every cabinet, song and mode through its chart with a made-up
            clock, so nothing here says how the music sounds.
-   places: goes to each stand, starts it with a press of E, pauses, leaves, wins,
+   places: goes to the kitchen's stand, starts it with a press of E, pauses, leaves, wins,
            and checks stars, cash, the daily quizzo, the clean sweep and a reload. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),[,,port=8172,what='games',shots='']=process.argv;
 (async()=>{
@@ -33,7 +33,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),[,,p
    at='cabinets';
    for(const id of['pulseEl','pulseBridge','pulseRiver'])for(const mode of['keys','drum','catch','orbit']){at=id+' '+mode;
     const r=await E(([id,mode])=>{const out=[],real=Beat.tickClock,play=Beat.play;let time=0;const sync=S=>{S.pNow=S.pBase=performance.now();S.pos=S.base=time};Beat.tickClock=sync;Beat.play=()=>{};
-     try{for(let s=0;s<2;s++){SideGames.play(id);const pick=(k,v)=>document.querySelector(`#msetup [data-${k}="${v}"]`).click();pick('mode',mode);const L=[...document.querySelectorAll('#msetup [data-s]')].map(b=>b.dataset.s);pick('s',L[s]);pick('d',1);document.querySelector('#mgo').click();Mini.count=0;const S=Mini.S;
+     try{for(let s=0;s<2;s++){if(Hud.paused)document.getElementById('pause').close();SideGames.play(id);const pick=(k,v)=>document.querySelector(`#msetup [data-${k}="${v}"]`).click();pick('mode',mode);const L=[...document.querySelectorAll('#msetup [data-s]')].map(b=>b.dataset.s);pick('s',L[s]);pick('d',1);document.querySelector('#mgo').click();Mini.count=0;const S=Mini.S;
        for(time=-1;time<S.end+.7&&Mini.cur;time+=.05){sync(S);Mini.D.update(S,.05,{auto:true,key:()=>false,tap:()=>false})}
        const res=[L[s],S.pulseId,S.n.length,S.score,!!S.over];Mini.finish();document.querySelector('#mok').click();out.push(res)}}finally{Beat.tickClock=real;Beat.play=play}return{out,stars:SideGames.stars(id),on:MiniHost.on,mode:Game.mode}},[id,mode]);
     ok(r.out.every(o=>o[1]===mode&&o[2]>30&&o[3]>=96&&o[4])&&r.stars===3&&!r.on&&r.mode==='street',at+' '+JSON.stringify(r.out))}
@@ -42,11 +42,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),[,,p
    const hit=await E(()=>new Promise(f=>{const S=Mini.S,k=Beat.cfg().keys,t0=performance.now();const go=()=>{if(Mini.cur&&S.pos!==undefined)for(const n of S.n){if(!n.j&&!n.sent&&n.t-S.pos<.02&&n.t-S.pos>-.1){n.sent=1;dispatchEvent(new KeyboardEvent('keydown',{key:k[n.l],bubbles:true}));setTimeout(()=>dispatchEvent(new KeyboardEvent('keyup',{key:k[n.l],bubbles:true})),Math.max(40,n.e?(n.e-n.t)*1000:40))}}if(performance.now()-t0>14000)f([S.cnt,S.score]);else setTimeout(go,8)};go()}));
    ok(hit[0].slice(0,4).reduce((a,b)=>a+b)>=5,'keys count in real time: '+JSON.stringify(hit));await pic('pulse-keys').catch(()=>{});
   }
-  if(what==='places')for(const [id,game] of[['pulse','pulseBridge'],['marketshift','marketshift'],['alequiz','alequiz']]){
+  if(what==='places')for(const [id,game] of[['marketshift','marketshift']]){
    at=id;const o=await E(async id=>{const q=Quests.by[id],t=Date.now();let ok=false;while(!q.g&&Date.now()-t<60000){if(!ok&&!Rebuild.loading)ok=await Quests.go(id);if(Hud.paused)document.getElementById('pause').close();tick(4);await rest(15)}if(!q.g)return{seen:false};
     const s=q.spot;window.back=(r,t,u=0)=>{const P=Game.P,x=s.x+Math.sin(s.a+t)*r+Math.cos(s.a)*u,z=s.z+Math.cos(s.a+t)*r-Math.sin(s.a)*u,o=Rebuild.land(x,s.y+1,z);if(o){P.x=o.x;P.z=o.z;P.y=o.y;Rebuild.level=o.level}P.yaw=Math.atan2(P.x-s.x-Math.cos(s.a)*u,P.z-s.z+Math.sin(s.a)*u);P.pitch=0};back(1.6,0);for(let i=0;i<40;i++){tick(2);await rest(15)}
-    const acts=[];if(id==='pulse')for(const u of[-1.34,0,1.34]){back(1.5,0,u);tick(8);acts.push(document.querySelector('#act').textContent)}back(1.6,0);tick(8);
-    return{seen:true,near:Quests.near?.id,street:Rebuild.nearestStreet(s.x,s.z)[0],off:Math.round(Math.hypot(s.x-q.x,s.z-q.z)),road:Walkways.road(s.x,s.z),acts,at:[s.x,s.z].map(Math.round)}},id);
+    back(1.6,0);tick(8);
+    return{seen:true,near:Quests.near?.id,street:Rebuild.nearestStreet(s.x,s.z)[0],off:Math.round(Math.hypot(s.x-q.x,s.z-q.z)),road:Walkways.road(s.x,s.z),at:[s.x,s.z].map(Math.round)}},id);
    ok(o.seen&&o.near===id&&!o.road,'stands on the sidewalk '+JSON.stringify(o));
    if(shots)for(const [n,r,t] of[['a',4.2,.25],['b',8,-.5]]){await E(([r,t])=>{back(r,t);tick(6)},[r,t]);await pic(id+'-'+n)}
    await E(()=>{back(1.6,0);tick(8);const P=Game.P;window.here=[P.x,P.y,P.z];window.c0=Ride.cash});
@@ -55,12 +55,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),[,,p
    await p.keyboard.press('Escape');ok(await p.locator('#card #ql').count()===1,id+' pauses on Escape');await p.click('#ql');
    ok(await E(g=>{tick(4);const P=Game.P;return!MiniHost.on&&!SideGames.stars(g)&&Ride.cash===c0&&Math.hypot(P.x-here[0],P.y-here[1],P.z-here[2])<.05},game),id+' can be left, nothing paid');
    await start();await p.click('#mgo');const r=await E(async g=>{tick(90);const was=Mini.id;Mini.S.score=g==='alequiz'?5:100;Mini.finish();const t=document.querySelector('#card').innerText;document.querySelector('#mok').click();await rest(20);tick(4);const P=Game.P;return{was,stars:SideGames.stars(g),paid:Ride.cash-c0,back:Math.hypot(P.x-here[0],P.y-here[1],P.z-here[2])<.05,on:MiniHost.on,cam:W.cam.parent===W.scene}},game);
-   ok(r.was===game&&r.stars===3&&r.paid===(id==='alequiz'?100:12)&&r.back&&!r.on&&r.cam,id+' won '+JSON.stringify(r));
-   if(id==='alequiz'){const again=await E(async()=>{const c=Ride.cash;SideGames.play('alequiz');document.querySelector('#mgo').click();tick(90);Mini.S.score=5;Mini.finish();const t=document.querySelector('#card').innerText;document.querySelector('#mok').click();return[Ride.cash-c,/paid round/.test(t)]});assert.deepEqual(again,[0,true]);ok(1,'a second quizzo the same day pays nothing')}
+   ok(r.was===game&&r.stars===3&&r.paid===12&&r.back&&!r.on&&r.cam,id+' won '+JSON.stringify(r));
   }
   if(what==='places'){
-   at='sweep';const s=await E(()=>{const c=Ride.cash;SideGames.win('pulseEl',1);SideGames.win('pulseRiver',1);const a=Ride.cash-c;SideGames.win('pulseRiver',3);Ride.store();if(!Game.save.finds.keep.includes('pulse'))return'no token';return[a,Ride.cash-c,Quests.done(Quests.by.pulse),SideGames.sum()]});assert.deepEqual(s,[175,175,false,13]);ok(1,'clean sweep pays once');
-   await E(async()=>{tick(4);await rest(60);for(const d of document.querySelectorAll('dialog[open]'))d.close();Bag.open('quests');document.querySelector('#inventory [data-k=game]').click()});const t=await p.locator('#inventory').innerText();ok(/Pulse Rhythm Arcade/.test(t)&&/Reading Terminal kitchen/.test(t)&&/McGillin/.test(t),'in the quest list');await E(()=>document.querySelector('#inventory').close());
+   at='quizzo';const again=await E(()=>{const go=()=>{const c=Ride.cash;SideGames.play('alequiz');document.querySelector('#mgo').click();tick(90);Mini.S.score=5;Mini.finish();const t=document.querySelector('#card').innerText;document.querySelector('#mok').click();return[Ride.cash-c,/paid round/.test(t)]};return[go(),go()]});assert.deepEqual(again,[[100,false],[0,true]]);ok(1,'a second quizzo the same day pays nothing');
+   at='sweep';const s=await E(()=>{const c=Ride.cash;SideGames.win('pulseBridge',3);SideGames.win('pulseEl',1);SideGames.win('pulseRiver',1);const a=Ride.cash-c;SideGames.win('pulseRiver',3);Ride.store();if(!Game.save.finds.keep.includes('pulse'))return'no token';return[a,Ride.cash-c,SideGames.sum()]});assert.deepEqual(s,[175,175,13]);ok(1,'clean sweep pays once');
+   await E(async()=>{tick(4);await rest(60);for(const d of document.querySelectorAll('dialog[open]'))d.close();Bag.open('quests');document.querySelector('#inventory [data-k=game]').click()});const t=await p.locator('#inventory').innerText();ok(/Reading Terminal kitchen/.test(t),'in the quest list');await E(()=>document.querySelector('#inventory').close());
    at='reload';await ready();assert.deepEqual(await E(()=>[SideGames.sum(),Game.save.side.sweep,SideGames.stars('alequiz')]),[13,true,3]);ok(1,'kept after a reload');
    at='bad save';await E(()=>{const k=CityScale.save+'-ride',r=JSON.parse(localStorage[k]);r.save.side={stars:{pulseEl:99,x:2,alequiz:-1},day:'x',sweep:1};window.addEventListener('pagehide',()=>{localStorage[k]=JSON.stringify(r)})});await ready();assert.deepEqual(await E(()=>Game.save.side),{stars:{pulseEl:3},day:-1,sweep:false});ok(1,'a damaged save is repaired')
   }

@@ -23,6 +23,7 @@ Nothing is listed here right now; open pull requests show what is under way. Wha
 
 ### Done January 2
 
+- **Six bars, restaurants and rooms inside**: McGillin's, Ralph's and Dalessandro's in their real buildings, the Velvet Room, the Pulse arcade and the Switchback Apartments, with the first game's tasks. The quizzo and the cabinets moved in from the sidewalk ([bar-rooms.md](docs/bar-rooms.md)).
 - **Parties, car meets and disasters run for the first time**: driving at the crowd of a car meet froze the game, and cars had no clear way in. Raves came to churches, and no party ever came to the suburbs. All four are fixed. The disasters needed no changes ([events.md](docs/events.md)).
 - **Inside PHL and the King of Prussia mall**: a ticket hall, baggage claim, the C and D walkway, the big checkpoint, and a two-floor mall with 32 shops. Their old tasks are back, with live train times on the transit boards ([airport-mall-interiors.md](docs/airport-mall-interiors.md)).
 - **Five downtown landmarks inside, rebuilt at real size**: City Hall, Reading Terminal Market, 30th Street Station, the Wanamaker Building and Independence Hall, with the first game's tasks. City Hall's elevator goes up to the real deck, 150 m over the city. `js/indoors.js` is the shared way to add more ([interiors.md](docs/interiors.md)).
@@ -30,6 +31,7 @@ Nothing is listed here right now; open pull requests show what is under way. Wha
 - **Helicopters** no longer stop the game when your wanted level climbs back while one is leaving.
 - **Police**: two tanks instead of one and a new tank model, SWAT vans with four officers from four dots, officers who shoot as soon as they see you shoot, harder hitting helicopter marksmen. Fighting back against robbers, shooters and knife attackers brings no police. Attackers sometimes turn on the officer chasing them ([npcs.md](docs/npcs.md)).
 - **Events twice as often**, and three new things on the sidewalk: somebody who wants a smoke, poop from a roof, top hats with double the money. Pickpockets run 25% slower and come 25% sooner ([events.md](docs/events.md)).
+- **Neighbors, orange marks, street crimes, ambushes, train fights and traffic trouble run for the first time**: hurting somebody in one could freeze the game, 15 kinds never came in the suburbs or New Jersey, and the car thieves couldn't be photographed. Fixed, with a check for each ([events.md](docs/events.md)).
 - **Cyclists** from the region's real bike counts, in bike lanes, on streets and on park paths ([npcs.md](docs/npcs.md)).
 - **Playing by touch**: a stick, looking with the right thumb, and buttons that change with what you are doing ([hud.md](docs/hud.md)).
 
