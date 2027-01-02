@@ -221,23 +221,35 @@ const Heavy=(()=>{
   if((h.rt=(h.rt||0)-dt)<0){h.rt=.15;h.need=h.ring?.y||h.y;const s=Math.sin(h.a),c=Math.cos(h.a);for(let u=0;u<90;u+=15)h.need=Math.max(h.need,roof(h.x+s*u,h.z+c*u,5)+18)}
   h.y+=clamp((h.need-h.y)*.8,-9,30)*dt;h.x+=Math.sin(h.a)*h.v*dt;h.z+=Math.cos(h.a)*h.v*dt;h.roll=damp(h.roll||0,-.24*f,1.5,dt);h.pitch=damp(h.pitch||0,.09,1.5,dt)
  }
- /* The searchlight: a soft disc on the ground, and a beam at night. */
+ /* The searchlight. What it lights is done by W.spot, a real light that is always in the scene, so
+    people, cars and walls in it light up too. There is one, for the helicopter whose light is nearest.
+    The beam is haze in the air: soft at its edge, bright at the lamp, gone before the ground. */
+ const HAZE={vertexShader:'varying vec3 n,e;varying float k;void main(){k=-position.y;vec4 p=modelViewMatrix*vec4(position,1.);e=-p.xyz;n=mat3(modelViewMatrix)*vec3(normal.x,0.,normal.z);gl_Position=projectionMatrix*p;}',
+  fragmentShader:'varying vec3 n,e;varying float k;uniform float a;void main(){float l=length(e),f=abs(dot(normalize(n),e/l));gl_FragColor=vec4(vec3(.86,.93,1.),a*f*f*mix(1.,.2,sqrt(k))*smoothstep(1.,.72,k)*smoothstep(4.,30.,l));}'};
  function lamp(){
-  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,4,32,32,32);q.addColorStop(0,'rgba(255,255,255,.95)');q.addColorStop(.75,'rgba(255,255,255,.6)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);
-  const mat=o=>{const m=new T3.MeshBasicMaterial({color:'#eaf2ff',transparent:true,depthWrite:false,blending:T3.AdditiveBlending,fog:false,...o});m.userData.own=true;return m};
-  const disc=new T3.Mesh(new T3.PlaneGeometry(2,2,12,12).rotateX(-Math.PI/2),mat({map:new T3.CanvasTexture(c),polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
-  const beam=new T3.Mesh(new T3.CylinderGeometry(.6,BEAM*.8,1,24,1,true).translate(0,-.5,0),mat({side:T3.DoubleSide}));for(const m of[disc,beam]){m.frustumCulled=false;m.name='Searchlight';W.scene.add(m)}return {disc,beam}
+  const own=m=>{m.userData.own=true;return m},base={transparent:true,depthWrite:false,blending:T3.AdditiveBlending};
+  const beam=new T3.Mesh(new T3.CylinderGeometry(.035,1,1,40,1,true).translate(0,-.5,0),own(new T3.ShaderMaterial({...HAZE,...base,uniforms:{a:{value:0}}})));
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.1,'rgba(240,247,255,.75)');q.addColorStop(.24,'rgba(220,234,255,.16)');q.addColorStop(1,'rgba(200,220,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);
+  const flare=new T3.Sprite(own(new T3.SpriteMaterial({map:new T3.CanvasTexture(c),fog:false,...base})));
+  for(const m of[beam,flare]){m.frustumCulled=false;m.name='Searchlight';W.scene.add(m)}return {beam,flare}
  }
+ /* On whatever the light meets first on its way down: a roof, a bridge, the ground. */
+ function meets(h){const X=h.lx-h.x,Z=h.lz-h.z,Y=h.ly-h.y,n=Math.ceil(Math.hypot(X,Z)/4);for(let i=3;i<n;i++){const u=i/n;if(roof(h.x+X*u,h.z+Z*u)>h.y+Y*u+.5)return u}return 1}
  function shine(h,dt){
   // On to the player while it sees them, else in loops over the place where they were.
   let x=P.x,z=P.z,v=TRACK;if(!h.los){const u=h.t*.55+h.i*3,r=8+(h.t*2.3)%38;x=last.x+Math.sin(u)*r;z=last.z+Math.cos(u*1.3)*r;v=13}
   const dx=x-h.lx,dz=z-h.lz,d=Math.hypot(dx,dz);if(d>120){h.lx=x-dx/d*60;h.lz=z-dz/d*60}else{const m=Math.min(d,v*dt);if(d>.01){h.lx+=dx/d*m;h.lz+=dz/d*m}}
-  const y=Math.max(Rebuild.surface(h.lx,h.lz)||0,lid(h.lx,h.lz)),L=h.lamp,n=U.night.value;h.ly=damp(h.ly??y,y,8,dt);
-  L.disc.position.set(h.lx,h.ly+.06,h.lz);L.disc.scale.set(BEAM,1,BEAM);L.disc.material.opacity=lerp(.16,.045,n);
-  const p=L.disc.geometry.attributes.position;if((h.dt=(h.dt||0)-dt)<0){h.dt=.1;for(let i=0;i<p.count;i++)p.setY(i,Math.max(-6,Math.min(6,(Rebuild.surface(h.lx+p.getX(i)*BEAM,h.lz+p.getZ(i)*BEAM)??y)-h.ly)));p.needsUpdate=true}
-  const o=V3(h.x,h.y+.2,h.z),e=V3(h.lx,h.ly,h.lz).sub(o),l=e.length();L.beam.visible=n>.35;L.beam.position.copy(o);L.beam.scale.set(1,l,1);L.beam.quaternion.setFromUnitVectors(V3(0,-1,0),e.divideScalar(l));L.beam.material.opacity=.018*n
+  const y=Math.max(Rebuild.surface(h.lx,h.lz)||0,lid(h.lx,h.lz)),L=h.lamp,n=U.night.value;h.ly=damp(h.ly??y,y,8,dt);if((h.mt=(h.mt||0)-dt)<0){h.mt=.1;h.cut=meets(h)}
+  const o=V3(h.x+Math.sin(h.a)*1.9,h.y+.15,h.z+Math.cos(h.a)*1.9),e=V3(h.lx,h.ly,h.lz).sub(o),l=e.length(),far=l*h.cut;e.divideScalar(l);h.o=o;h.far=far;h.full=l;
+  L.beam.position.copy(o);L.beam.scale.set(BEAM*h.cut,far,BEAM*h.cut);L.beam.quaternion.setFromUnitVectors(V3(0,-1,0),e);L.beam.material.uniforms.a.value=lerp(.15,2.6,n);
+  const c=W.cam.position,at=c.clone().sub(o).normalize().dot(e);L.flare.position.copy(c).sub(o).setLength(5).add(o);L.flare.scale.setScalar(lerp(5,9,n)*(.55+1.6*Math.pow(Math.max(0,at),6)));L.flare.material.opacity=lerp(.45,.9,n)
  }
- function dark(h){for(const m of[h.lamp?.disc,h.lamp?.beam])if(m){W.scene.remove(m);m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}h.lamp=null}
+ /* The real light goes to the one that shines nearest to the player, or out. */
+ function light(){
+  let b=null,m=1e9;for(const h of helis)if(h.lamp&&h.o){const d=away(h.lx,h.lz);if(d<m){m=d;b=h}}const S=W.spot;if(!b){if(S.userData.heli){S.intensity=0;S.userData.heli=0}return}
+  S.userData.heli=1;S.color.set('#e6f0ff');S.decay=0;S.penumbra=.45;S.distance=b.far*1.35;S.angle=Math.atan(BEAM/b.full);S.intensity=lerp(9,7,U.night.value);S.position.copy(b.o);S.target.position.set(b.lx,b.ly,b.lz);S.target.updateMatrixWorld()
+ }
+ function dark(h){for(const m of[h.lamp?.beam,h.lamp?.flare])if(m){W.scene.remove(m);if(!m.isSprite)m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}h.lamp=null}
  /* Where a crew member's muzzle is. */
  function muzzle(h,c){const lx=c.s*1.6,lz=seat(c.i)[1],s=Math.sin(h.a),k=Math.cos(h.a);return V3(h.x+lx*k+lz*s,h.y+1.62,h.z-lx*s+lz*k)}
  /* Is a building between the helicopter and the player? Their outlines are known farther out than their walls. */
@@ -285,6 +297,7 @@ const Heavy=(()=>{
    }else{fly(h,dt);shine(h,dt);shoot(h,dt);if(h.hp<HP*.45&&Math.random()<dt*9)smoke(h.x,h.y+1.8,h.z)}
    const D=h.m.userData,b=U.time.value*4%1<.5;D.R.rotation.y+=dt*24;D.T.rotation.x+=dt*30;D.L[0].visible=b;D.L[1].visible=!b;place(h);near=Math.min(near,Math.hypot(h.x-P.x,h.y-P.y,h.z-P.z))
   }
+  light();
   if(near<300&&(thud-=dt)<0){thud=.105;Snd.nz(.09,105,{v:.17*(1-near/300),type:'lowpass',to:60})}
  }
  /* ---- the tank ---- */
@@ -370,7 +383,7 @@ const Heavy=(()=>{
   const f=Guns.hook.blast;Guns.hook.blast=e=>{f?.(e);if(e.w!=='rocket')return;scorch(e.p,e.R,e.dmg);if(!e.child&&!Hero.inside()&&!FriendKit.combat())Police.crime(Police.n<4?1:0,'Explosion reported',null,250)};
   Walkways.traffic.push(add=>{if(tank)add(tank.x,tank.z,Math.sin(tank.a)*tank.v,Math.cos(tank.a)*tank.v)})
  }
- function wipe(){for(const h of [...helis])drop(h);noTank();for(const s of shells.splice(0))disposeTree(s.m);burning.length=0;age=next=tankIn=0;forget()}
+ function wipe(){for(const h of [...helis])drop(h);light();noTank();for(const s of shells.splice(0))disposeTree(s.m);burning.length=0;age=next=tankIn=0;forget()}
  const sees=()=>helis.some(h=>h.los)||!!tank?.los;
  function update(dt,active){
   if(!ready)init();if(Math.hypot(P.x-at0.x,P.z-at0.z)>300)wipe();at0.x=P.x;at0.z=P.z;if(!active||!(dt>0))return;safe-=dt;
