@@ -23,6 +23,7 @@ Nothing is listed here right now; open pull requests show what is under way. Wha
 
 ### Done January 2
 
+- **Six bars, restaurants and rooms inside**: McGillin's, Ralph's and Dalessandro's in their real buildings, the Velvet Room, the Pulse arcade and the Switchback Apartments, with the first game's tasks. The quizzo and the cabinets moved in from the sidewalk ([bar-rooms.md](docs/bar-rooms.md)).
 - **Five downtown landmarks inside, rebuilt at real size**: City Hall, Reading Terminal Market, 30th Street Station, the Wanamaker Building and Independence Hall, with the first game's tasks. City Hall's elevator goes up to the real deck, 150 m over the city. `js/indoors.js` is the shared way to add more ([interiors.md](docs/interiors.md)).
 - **Helicopters** no longer stop the game when your wanted level climbs back while one is leaving.
 - **Police**: two tanks instead of one and a new tank model, SWAT vans with four officers from four dots, officers who shoot as soon as they see you shoot, harder hitting helicopter marksmen. Fighting back against robbers, shooters and knife attackers brings no police. Attackers sometimes turn on the officer chasing them ([npcs.md](docs/npcs.md)).

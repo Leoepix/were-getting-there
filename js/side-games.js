@@ -6,8 +6,8 @@
    the others, so that it pauses, works by touch and gives stars.
 
    The cabinets and the quizzo are inside the Pulse arcade and McGillin's (bar-rooms.js).
-   The kitchen stands on the sidewalk until its room is built. A room starts a game with
-   SideGames.play(id, done), where done gets the stars, or moves the kitchen's stand
+   The kitchen is in Reading Terminal Market and on the sidewalk outside. A room starts a game with
+   SideGames.play(id, done): done gets the stars, and false means it couldn't start. Or it moves the kitchen's stand
    indoors by giving the place a find: Quests.by.marketshift.find = () => ({x, y, z, a}).
 
    wide: how far to either side of the middle has to be free of walls.
@@ -60,9 +60,9 @@ const SideGames=(()=>{
  MGS.marketshift.street=1;
  /* ---- playing ---- */
  function play(id,done){
-  if(MiniHost.on||UI.fading||FriendKit.open()||!ids.includes(id))return;
+  if(MiniHost.on||UI.fading||FriendKit.open()||!ids.includes(id))return false;
   const o=WHERE[id];round=true;if(o?.who)UI.say(o.who,o.say);
-  Mini.run(id,o?o.n:`Pulse · ${cleared()} of 3 cleared`,st=>{UI.say();if(st)win(id,st);Ride.store();done?.(st)})
+  Mini.run(id,o?o.n:`Pulse · ${cleared()} of 3 cleared`,st=>{UI.say();if(st)win(id,st);Ride.store();done?.(st)});return true
  }
  function win(id,n){
   const side=S().side,had=stars(id),more=Math.max(0,Math.min(3,n)-had),xp=(round?XP.win:0)+more*XP.star;
@@ -93,5 +93,5 @@ const SideGames=(()=>{
    +this.seg(ids.map(id=>this.b(MGS[id].title,async()=>{this.close();if(id!=='marketshift'){SideRoom.drop();const k=id==='alequiz'?'ale':'pulse';await Quests.go('in-'+k);await Indoors.begin(k);play(id)}else if(await Quests.go(id))play(id)})))
    +this.seg([this.b('+3 stars',()=>{const id=ids.find(k=>stars(k)<3);this.close();round=true;if(id)win(id,3)}),this.b('New quizzo day',()=>{S().side.day=-1;this.close()}),this.b('Clear stars',()=>{S().side=FRESH();this.draw()})])})
  }
- return {init,play,has:id=>ids.includes(id),win,stars,sum,cleared,MOST,ids}
+ return {init,play,win,stars,sum,cleared,MOST,ids}
 })();

@@ -21,9 +21,8 @@ const Stores=(()=>{
  /* what the made-up signs on unnamed corner stores sell (SHOPN) */
  const MADE='diddnxxClzdtfm';
  let root=null,ready=false,loading=false,job=null,wait=0,inside=null,line=null,near=null,glass=null,colors=[];
- const API={get inside(){return inside},get near(){return near},get ready(){return ready}};
- const live=new Set(),away=new Set(),   /* away: names whose building has a room of its own (bar-rooms.js) */
-  stats={built:0,worst:0,closed:0};
+ const API={away:new Set(),/* names whose building has a room of its own (bar-rooms.js) */get inside(){return inside},get near(){return near},get ready(){return ready}};
+ const live=new Set(),stats={built:0,worst:0,closed:0};
 
  async function load(){
   if(loading||!on)return;loading=true;
@@ -81,7 +80,7 @@ const Stores=(()=>{
   if(S.named)for(const s of S.signs)if(!done.has(key(s))){let best=null,l=60;for(const d of D){const q=Math.hypot(s.x-d.x,s.z-d.z);if(!taken.has(d)&&q<l){l=q;best=d}}if(best)give(s,best)}
   const rooms=[];
   for(const d of units){
-   if(S.named&&away.has(d.s.n)){stats.closed++;continue}
+   if(S.named&&API.away.has(d.s.n)){stats.closed++;continue}
    const v=d.v,s=d.s,U={S,v,x:d.x,z:d.z,n:[d.nx,d.nz],a:[d.nz,-d.nx],k:S.named?s.k:MADE[s.g],name:S.named?s.n:SHOPN[s.g].replace(/’/g,'’'),seed:(b.seed*7+Math.round(d.x*3+d.z*5)>>>0)%99991};
    if(API.swap)U.k=API.swap(U.k,U);
    U.to=(x,z)=>[(x-U.x)*U.a[0]+(z-U.z)*U.a[1],-((x-U.x)*U.n[0]+(z-U.z)*U.n[1])];U.at=(x,vv)=>[U.x+U.a[0]*x-U.n[0]*vv,U.z+U.a[1]*x-U.n[1]*vv];

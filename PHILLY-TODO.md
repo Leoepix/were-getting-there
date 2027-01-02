@@ -17,7 +17,7 @@ January 1:
 - [x] **People in the parks:** walking, jogging, with dogs, on benches and on the grass ([npcs.md](docs/npcs.md))
 - [x] **City sounds:** traffic, trains, voices, birds, water, weather, stations and a quieter night, from what is really around you ([city-sound.md](docs/city-sound.md))
 - [x] **Five downtown landmarks inside, at real size:** City Hall with its tower deck, Reading Terminal Market, 30th Street Station, the Wanamaker Building and Independence Hall ([interiors.md](docs/interiors.md))
-- [x] **The Pulse arcade, Market Shift and McGillin's quizzo,** on the sidewalk until their rooms are built ([side-games.md](docs/side-games.md))
+- [x] **The Pulse arcade, Market Shift and McGillin's quizzo** ([side-games.md](docs/side-games.md))
 - [x] **Wheelies and close passes** on motorcycles, dirt bikes and quads ([stunts.md](docs/stunts.md))
 - [x] **Fishing** on the Schuylkill and the Delaware: 14 signed places, ten kinds of fish, a log ([fishing.md](docs/fishing.md))
 - [x] **Heavy Rotation,** the recording studio off Girard with the 16-step beat maker ([studio.md](docs/studio.md))
@@ -61,7 +61,7 @@ Check here before starting something, so nothing is built twice.
 
 | Work | Status |
 | --- | --- |
-| Collectibles and the corkboard | Built, waiting for the owner's play test ([collectibles.md](docs/collectibles.md)). Three keepsakes wait for their rooms: whoever builds Friends Central, Manayunk or the velvet room calls `Finds.earn` there |
+| Collectibles and the corkboard | Built, waiting for the owner's play test ([collectibles.md](docs/collectibles.md)). One keepsake waits for its room: whoever builds Friends' Central calls `Finds.earn` there |
 | Main story: dungeon, Gridlock, the acts, the ending and SEPTA+ | Built, waiting for the owner's play test. Another agent has the story; ask before changing it. |
 | Suburban highways, buses, New Jersey, cars | Other agents had these. Ask the owner before starting |
 
@@ -326,7 +326,7 @@ Stars add up to six prizes, ending with a solid gold sports car at 36. All in ([
 - [x] Pulse arcade: After hours
 - [x] McGillin's quizzo: five questions for cash
 
-The three Pulse cabinets share four modes: Four Keys, Drumline, Fruit Catch and Orbit. All five are in ([side-games.md](docs/side-games.md)), checked by script only. They stand on the sidewalk until the rooms for Pulse, Reading Terminal and McGillin's are built; a room starts them with `SideGames.play(id)`.
+The three Pulse cabinets share four modes: Four Keys, Drumline, Fruit Catch and Orbit. All five are in ([side-games.md](docs/side-games.md)), checked by script only. The cabinets and the quizzo are inside Pulse and McGillin's ([bar-rooms.md](docs/bar-rooms.md)); the kitchen is in Reading Terminal Market and on the sidewalk outside.
 
 #### City challenges
 
@@ -471,7 +471,7 @@ These are not in the count of 34, but the city needs them to feel the same.
 
 #### Places to go inside, with their task
 
-The interiors need a rebuild; the tasks are what to keep. How a room plugs in, and how the done ones were measured: [interiors.md](docs/interiors.md).
+The interiors need a rebuild; the tasks are what to keep. How a room plugs in, and how the done ones were measured: [interiors.md](docs/interiors.md). The bars, restaurants, arcade and apartments: [bar-rooms.md](docs/bar-rooms.md).
 
 - [x] City Hall: find the tower elevator and go up
 - [x] Reading Terminal Market: eat, then feed the pig
@@ -482,13 +482,13 @@ The interiors need a rebuild; the tasks are what to keep. How a room plugs in, a
 - [ ] The Franklin Institute: walk through the Giant Heart in order
 - [ ] Eastern State Penitentiary: find the tunnel
 - [ ] King of Prussia mall: get upstairs to the food court
-- [ ] McGillin's Olde Ale House: play quizzo
-- [ ] Ralph's Italian Restaurant: eat a whole dinner
-- [ ] Dalessandro's Steaks: order right
+- [x] McGillin's Olde Ale House: play quizzo
+- [x] Ralph's Italian Restaurant: eat a whole dinner
+- [x] Dalessandro's Steaks: order right
 - [ ] Friends' Central School: sort the library returns
-- [ ] Switchback Apartments, Manayunk: find the parcel
-- [ ] The Velvet Room: run the stage lights
-- [ ] Pulse Rhythm Arcade: clear all three cabinets
+- [x] Switchback Apartments, Manayunk: find the parcel
+- [x] The Velvet Room: run the stage lights
+- [x] Pulse Rhythm Arcade: clear all three cabinets
 - [ ] Free Library, Parkway Central: read the Friends stories
 - [ ] Free Library, Fishtown: the same
 - [ ] Head House Books: the same
