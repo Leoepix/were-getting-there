@@ -320,6 +320,10 @@ Weekday boardings per station, in `ON` in js/riders.js. They come from different
 - Lanes: © OpenStreetMap contributors, ODbL. Average speeds and the mix of vehicles are estimates.
 - Signals past the city line: PennDOT [Traffic Signal Asset Management System](https://gis.penndot.gov/arcgis/rest/services/tsams/tsams/MapServer) (marked Operational, read 2026-12-30) in Pennsylvania, [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL) in New Jersey and Delaware and for the heads of divided junctions. Taken over from `js/signals.js` of the main game (`raw/gen/official-signals.py`), so to a third of a metre. West of longitude -75.38 read straight from PennDOT on 2026-12-31 (`raw/rebuild/suburb/signals.py`). Timing and phases are the game's own.
 
+## Launch film
+
+- The Dubb Studios clip at the start of video/intro.mp4 is an AI-made video supplied for the game. Its spoken line, "This is a Dubb Studios production", was made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), stock voice am_michael.
+
 ## Side stories
 
 - Fountain of Youth Med Spa is made up, and so is the Injector. The building, the rooms, both characters and the furniture are original models (raw/blender/spa_people.py, spa_props.py). Shukun is in the game with his agreement, as the game’s owner reports.
