@@ -38,7 +38,7 @@ const {chromium}=require('playwright'),[,,port=8172,what='cityhall,market,statio
      if(task[id])await step(id+' task',async([id,src])=>{const c=Game.save.cash,s0=JSON.stringify(s85().inn[id]),x=await(0,eval)('('+src+')')();const a=s85().inn[id].sig,c1=Game.save.cash;await(0,eval)('('+src+')')();return{bad:!a,s0,paid:c1-c,again:Game.save.cash-c1,said:said.slice(-2)}},[id,task[id].toString()]);
      await pic(id)
     }
-    if(id==='market'&&!n)await step('kitchen shift',async()=>{await rest(200);tick(80);document.querySelectorAll('dialog[open]').forEach(d=>d.close());stand(use('Work a kitchen'));E();for(let i=0;i<100&&!MiniHost.on;i++){await rest(30);tick(1)}const on=MiniHost.on,z=Game.P.z;await rest(200);MiniHost.close?.();Mini.quit?.();return{bad:!on||!SideRoom.on,z,mini:Object.keys(MiniHost)}});
+    if(id==='market'&&!n)await step('kitchen shift',async()=>{await rest(200);tick(80);document.querySelectorAll('dialog[open]').forEach(d=>d.close());stand(use('Work a kitchen'));E();for(let i=0;i<100&&!MiniHost.on;i++){await rest(30);tick(1)}const on=MiniHost.on,z=Game.P.z;await rest(200);MiniHost.leave();for(let i=0;i<60&&MiniHost.on;i++){await rest(30);tick(1)}tick(60);return{bad:!on||!!MiniHost.on||!SideRoom.on||Math.abs(Game.P.z-z)>.5,hush:SideRoom.on?.hush}});
     await step(`${id} out ${n}`,async([id,n])=>{const L=Inn.th.filter(t=>t.out);stand(L[Math.min(n,L.length-1)]);E();for(let i=0;i<200&&SideRoom.on;i++){await rest(20);tick(1)}await rest(60);tick(4);const P=Game.P,q=Quests.by['in-'+id+(n?'-'+n:'')],d=Math.hypot(P.x-q.spot.x,P.z-q.spot.z),f=(-Math.sin(P.yaw)*(P.x-q.spot.x)-Math.cos(P.yaw)*(P.z-q.spot.z))/d;return{bad:!!SideRoom.on||!W.city.visible||d>6||f<.5,d:+d.toFixed(1),f:+f.toFixed(2)}},[id,n])
    }
   }
