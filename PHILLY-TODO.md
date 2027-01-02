@@ -556,6 +556,7 @@ These joined the main game after the list above was made (#95), before the Janua
 - [x] Woods Party mission, 69th and Sherwood (#90)
 - [x] Jawn Snapper, the in-game photo app (#91)
 - [x] Bad Jawn Locater, the dating app (#92)
+- [x] Partners and kids get into the car with you, doors and all ([cars.md](docs/cars.md))
 - [ ] Shukun's rebuilt model (#69, still open on `main`)
 
 ## Part 3: map, transit and fixes
