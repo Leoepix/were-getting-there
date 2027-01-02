@@ -297,7 +297,7 @@ const VehicleRealism = (() => {
     if(typeof Gfx!=='undefined'&&Gfx.dress){Gfx.dress(paint,'paint');Gfx.dress(metal,'metal');}
     return surfaceMats=[paint,plastic,metal,rubber,lamp,tail,glass,plate];
   }
-  function splitSurfaces(mesh,p,wheel=false){
+  function splitSurfaces(mesh,p,wheel=false,plain=false){
     const old=mesh?.geometry;if(!old?.index||!old.attributes.color)return;
     const g=old.clone(),pos=g.attributes.position,col=g.attributes.color,c=Array.from({length:13},(_,i)=>C(carCol(i)[0])),b=Array.from({length:8},()=>[]);
     for(let i=0;i<g.index.count;i+=3){
@@ -309,15 +309,15 @@ const VehicleRealism = (() => {
     }
     g.clearGroups();let offset=0;const ix=[];
     b.forEach((q,m)=>{if(q.length){g.addGroup(offset,q.length,m);for(const j of q)ix.push(j);offset+=q.length;}});
-    g.setIndex(ix);g.userData.shared=false;mesh.geometry=g;mesh.material=surfaces();
+    g.setIndex(ix);g.userData.shared=false;mesh.geometry=g;mesh.material=plain?surfaces().map((m,i)=>i===6?m:MAT.car):surfaces();
     if(!old.userData.shared)old.dispose();
   }
-  function outside(v){
-    if(!v?.c?.userData?.realisticCabin||!profiles[v.K?.k])return;
+  function outside(v,any){ // any: also the plain cars, whose windows are dark otherwise (ride-along.js)
+    if(!v?.c?.userData?.realisticCabin||!any&&!profiles[v.K?.k]||v.m.userData.realisticExterior)return;
     const p=v.c.userData.profile,body=v.m.isInstancedMesh?v.m:v.m.children.find(o=>o.isInstancedMesh);
     if(!body)return;
-    splitSurfaces(body,p);
-    for(const w of v.m.userData.roadWheels||[]){
+    splitSurfaces(body,p,false,any&&!profiles[v.K?.k]);
+    if(!any||profiles[v.K?.k])for(const w of v.m.userData.roadWheels||[]){
       const m=w.spin.children.find(o=>o.isMesh);if(m)splitSurfaces(m,p,true);
       // Calipers move with steering/suspension, but do not rotate with the rim.
       if(w.pivot&&w.pivot.position.x){const r=v.K.road?.radius||.345,cal=new T3.Mesh(rounded(.045,r*.43,r*.27,.012),material(v.K.t==='l'?'#9d2828':'#575a5f',.42,.24));cal.position.set(Math.sign(w.pivot.position.x)*.065,r*.12,r*.43);cal.name='fixed brake caliper';w.pivot.add(cal);}
