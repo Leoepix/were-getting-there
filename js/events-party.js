@@ -89,18 +89,18 @@ const Block=(()=>{
 /* ---- house parties and warehouse raves: a crowd in front of a real building ---- */
 const Parties=(()=>{
  const P=Game.P,E=Events,DEF={
-  house:{name:'House party',R:85,life:180,min:6,max:14,col:['#f5a94e','#ed6577','#725cf7'],area:[25,520],h:[3,15]},
-  rave:{name:'Warehouse rave',R:145,life:240,min:14,max:30,col:['#4be5fd','#c54aff','#ff437a'],area:[700,1e6],h:[4,17]}
+  house:{name:'House party',R:85,life:180,min:6,max:14,col:['#f5a94e','#ed6577','#725cf7'],area:[25,520],h:[3,15],far:16,kinds:/^(row|twin|house|flats)$/},
+  rave:{name:'Warehouse rave',R:145,life:240,min:14,max:30,col:['#4be5fd','#c54aff','#ff437a'],area:[700,1e6],h:[4,17],far:16,kinds:/^(warehouse|factory|loft|storage)$/}
  };
  let on=null,t=60;const night=()=>W.day>=.79||W.day<.24;
  const area=p=>{let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=p[j][0]*p[i][1]-p[i][0]*p[j][1];return Math.abs(a/2)},within=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
  /* The building at x, z: how high it is and how much ground it covers. */
- function building(x,z){for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const T=Survey.data.tiles[tkey(Math.floor(x/128)+a,Math.floor(z/128)+b)];for(const o of T?.b||[]){const r=o[1]?.[0];if(r&&Math.abs(r[0][0]-x)<160&&Math.abs(r[0][1]-z)<160&&within(r,x,z))return {h:o[0],area:area(r)}}}return null}
- /* The wall behind this bit of sidewalk. */
- function wall(q,D){for(let d=.4;d<9;d+=.4){const x=q.x+q.nx*d,z=q.z+q.nz*d,b=building(x,z);if(b)return b.area>=D.area[0]&&b.area<=D.area[1]&&b.h>=D.h[0]&&b.h<=D.h[1]?{d:d-.2,...b}:null}return null}
+ function building(x,z){for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const T=Survey.data.tiles[tkey(Math.floor(x/128)+a,Math.floor(z/128)+b)];for(const o of T?.b||[]){const r=o[1]?.[0];if(r&&Math.abs(r[0][0]-x)<160&&Math.abs(r[0][1]-z)<160&&within(r,x,z))return {h:o[0],area:area(r),kind:Survey.data.uses[o[3]]?.[2]||''}}}return null}
+ /* The wall behind this bit of sidewalk, if the city's records say it is the right kind of building. */
+ function wall(q,D){for(let d=.4;d<D.far;d+=.4){const x=q.x+q.nx*d,z=q.z+q.nz*d,b=building(x,z);if(b)return D.kinds.test(b.kind)&&b.area>=D.area[0]&&b.area<=D.area[1]&&b.h>=D.h[0]&&b.h<=D.h[1]?{d:d-.2,...b}:null}return null}
  function start(k,near){
   if(on){if(near)stop();else return}k??=night()&&Math.random()<.55?'rave':'house';const D=DEF[k];let got=null;
-  E.seek({lo:near?8:30,hi:near?190:Math.min(D.R+45,185),near,f:.5,w:1.2,room:.5,ok:q=>got=wall(q,D)},q=>{
+  E.seek({lo:near?8:30,hi:near?190:Math.min(D.R+45,185),near,f:.5,w:.6,room:.5,ok:q=>(got=wall(q,D))&&(q.w>=1.2||got.d>2)},q=>{
    if(!q||on){if(near&&!q)UI.toast(k==='rave'?'No warehouse near here':'No house near here','Try another part of the city.',2.5);else t=32;return}
    build({k,D,q,b:got,x:q.x,y:q.y,z:q.z,left:D.life,L:[],kind:k,R:D.R})
   })
@@ -108,8 +108,10 @@ const Parties=(()=>{
  function build(e){
   const {D,q,b}=e,G=e.m=new T3.Group(),g=new GB(),rave=e.k==='rave',w=q.w,hi=b.d;G.name='Event';G.position.set(q.x,q.y+.02,q.z);G.rotation.y=q.out; // +z is the street, the wall at z -hi
   e.flash=PartyKit.glow(D.col[0]);
-  for(const u of[-1,1]){const m=new T3.Mesh(new T3.BoxGeometry(rave?2.4:.8,rave?.8:1.05,.06),e.flash);m.position.set(u*(rave?4.6:1.7),Math.min(b.h*.55,rave?4.6:2.5),-hi+.1);G.add(m)}
-  const n=rave?9:4;for(let i=0;i<n;i++)g.sph((i-(n-1)/2)*.8,Math.min(b.h*.7,3.3)-Math.abs(i-(n-1)/2)*.03,-hi+.15,.075,PartyKit.COL[i%4],{glow:3});
+  // is the same wall behind this, u to the side? Nothing may hang in the air past a corner
+  const c=Math.cos(q.out),n=Math.sin(q.out),solid=(u,d)=>building(q.x+c*u-n*d,q.z-n*u-c*d),flat=u=>!!solid(u,hi+.35)&&!solid(u,hi-.35);
+  for(const u of[-1,1].filter(u=>[-1,0,1].every(k=>flat(rave?u*4.6+k*1.2:u*1.7+k*.4)))){const m=new T3.Mesh(new T3.BoxGeometry(rave?2.4:.8,rave?.8:1.05,.06),e.flash);m.position.set(u*(rave?4.6:1.7),Math.min(b.h*.55,rave?4.6:2.5),-hi+.1);G.add(m)}
+  const N=rave?9:4;for(let i=0;i<N;i++)g.sph((i-(N-1)/2)*.8,Math.min(b.h*.7,3.3)-Math.abs(i-(N-1)/2)*.03,-hi+.15,.075,PartyKit.COL[i%4],{glow:3});
   for(const u of rave?[-3.4,3.4]:[1.5]){PartyKit.speaker(g,u,0,-hi+.55,rave?1.25:.8);if(rave)PartyKit.speaker(g,u,1.75,-hi+.55,.8)}
   G.add(g.mesh());neon(G,rave?'WAREHOUSE RAVE':'PARTY',0,rave?3.4:2.75,-hi+.16,rave?3.4:1.7,.5,D.col[1],{glow:.9});
   e.light=new T3.PointLight(D.col[0],9,16,1.6);e.light.position.set(0,2.8,-hi+1.6);G.add(e.light);W.scene.add(G);
