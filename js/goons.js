@@ -117,7 +117,7 @@ const Goons=(()=>{
 
  /* ==== crews on corners ==== */
  const Crews=(()=>{
-  const L=[];let t=rnd(50,90),busy=false;
+  const L=[];let t=rnd(25,45),busy=false;
   const all=()=>L.flatMap(c=>c.a);
   /* known: somebody told the player about it, so it is on the map, with more in the box. */
   function spawn(o={}){
@@ -149,7 +149,7 @@ const Goons=(()=>{
    e.m.position.set(e.x,e.y+.02+(e.D.fly?e.D.fly*.75+Math.sin(T*3+e.seed)*.1:0),e.z);e.m.rotation.set(0,e.a,0)
   }
   function update(dt){
-   if(EV.may('crews')&&!Dev.fly&&(t-=dt)<0){t=rnd(70,140);if(L.length<2&&EV.calm()&&Rebuild.mode()!=='freecam')spawn()}
+   if(EV.may('crews')&&!Dev.fly&&(t-=dt)<0){t=rnd(35,70);if(L.length<2&&EV.calm()&&Rebuild.mode()!=='freecam')spawn()}
    for(const c of[...L]){
     if(dist(c,P)>230||Rebuild.flight&&dist(c,P)>160){drop(c);continue}
     const live=Rebuild.mode()==='on foot'||Driver.on;

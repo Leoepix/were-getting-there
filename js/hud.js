@@ -75,7 +75,8 @@ const Hud=(()=>{
   e.querySelector('[data-city]').oninput=v=>{set.city=+v.target.value;store()};
   e.querySelector('.u-tick').onchange=v=>{set.hints=v.target.checked;told={};store()};return e
  }
- const list=()=>Object.keys(KEYS).map(k=>`<section><h3>${KEYS[k][0]}</h3><dl>${KEYS[k][1].filter(([q])=>k==='any'||!(k==='foot'&&/^(G|Esc)$/.test(q))).map(([q,s])=>`<dt>${caps(q)}</dt><dd>${esc(s)}</dd>`).join('')}</dl></section>`).join('');
+ const TOUCH=[['Left thumb','Walk, or steer: up is gas, down is the brake. Push it all the way to sprint'],['Right thumb','Look around'],['White button','What you can do right here'],['Big button','Your weapon: slide on it to aim. Boost in a car, super speed on board'],['Aim, Reload','With a gun in your hand'],['Dodge','Once somebody is after you'],['Menu','Map, phone, weapons, bag, skills and this page']];
+ const list=()=>typeof Thumbs!=="undefined"&&Thumbs.on?`<section><h3>Touch</h3><dl>${TOUCH.map(([q,s])=>`<dt>${esc(q)}</dt><dd>${esc(s)}</dd>`).join('')}</dl></section>`:Object.keys(KEYS).map(k=>`<section><h3>${KEYS[k][0]}</h3><dl>${KEYS[k][1].filter(([q])=>k==='any'||!(k==='foot'&&/^(G|Esc)$/.test(q))).map(([q,s])=>`<dt>${caps(q)}</dt><dd>${esc(s)}</dd>`).join('')}</dl></section>`).join('');
  const press=name=>[...nav.querySelectorAll('button')].find(b=>{tidy();return b.dataset.name===name})?.click();
  function init(panel){
   nav=panel;menu=make('dialog','pause',`<div>${MainMenu.logo}<h2></h2><p></p></div><div class="more"><h3>Settings</h3><div class="sets"></div><div class="keys"></div></div>${MainMenu.hints('<button type="button">Back <kbd>Esc</kbd></button>')}`);menu.querySelector('footer button').onclick=()=>menu.close();menu.setAttribute('aria-label','Menu');
@@ -129,7 +130,7 @@ const Hud=(()=>{
  }
  function ask(e,t){
   if(e.was===t)return;e.was=t;let plain=true;
-  e.innerHTML=t.split(/\s{4,}/).map(s=>{const m=/^(\S{1,5})\s+·\s+(.+)$/.exec(s);if(m)plain=false;return m?`<span><kbd>${esc(m[1])}</kbd>${esc(m[2])}</span>`:`<span>${esc(s)}</span>`}).join('');
+  e.innerHTML=Thumbs.words(t).split(/\s{4,}/).map(s=>{const m=/^(\S{1,5})\s+·\s+(.+)$/.exec(s);if(m)plain=false;return m?`<span><kbd>${esc(m[1])}</kbd>${esc(m[2])}</span>`:`<span>${esc(s)}</span>`}).join('');
   e.classList.toggle('plain',plain);e.style.display=t?'block':'none'
  }
  const line=more=>{const e=document.createElement('div');e.className='ask '+(more||'');e.style.display='none';document.body.append(e);return e};

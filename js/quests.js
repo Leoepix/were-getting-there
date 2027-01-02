@@ -124,7 +124,7 @@ const Quests=(()=>{
  function guide(q){
   const e=$('goal');let s='';
   if(q){const o=aim(q),d=dist(o),a=Math.round((Math.atan2(o.x-P.x,-(o.z-P.z))+P.yaw)*180/Math.PI/5)*5;s=(o.n||q.n)+'|'+(d<20?'':d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km');if(a!==turn){turn=a;e.style.setProperty('--turn',a+'deg')}}
-  if(s!==text){text=s;e.replaceChildren();if(q){const i=document.createElement('i'),b=document.createElement('b'),m=document.createElement('span');b.textContent=s.split('|')[0];m.textContent=s.split('|')[1]||'Right here';e.append(i,b,m)}}
+  if(s!==text){text=s;e.replaceChildren();if(q){const i=document.createElement('i'),b=document.createElement('b'),m=document.createElement('span');b.textContent=Thumbs.words(s.split('|')[0]);m.textContent=s.split('|')[1]||'Right here';e.append(i,b,m)}}
   const far=q&&dist(aim(q));
   if(q&&!beam){const m=new T3.MeshBasicMaterial({transparent:true,opacity:.4,depthWrite:false,fog:false,toneMapped:false});m.userData.own=true;beam=new T3.Mesh(new T3.CylinderGeometry(1,1,1,8,1,true),m);beam.name='Quest beam';beam.frustumCulled=false;W.scene.add(beam)}
   if(beam){beam.visible=!!q&&far>6;if(beam.visible){
