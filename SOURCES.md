@@ -188,3 +188,8 @@ Looked up December 31, 2026. Times, prices and odds are game rules, not medicine
 - The parade of September 28, 1918: [Wikipedia](https://en.wikipedia.org/wiki/Philadelphia_Liberty_Loans_Parade)
 - The other short facts in the Health app come from general knowledge and were not checked against a source.
 - The Get Well Walk-In Clinics are made up.
+
+## Bikes
+
+Looked up January 1, 2027.
+- How many people ride where, and at which hour: [DVRPC bicycle counts](https://cloud.dvrpc.org/), 2010 to 2026, through the commission's public traffic count service. `raw/gen/bikes.py` fetches them and writes `js/bike-data.js`. Streets without a count get an estimate from the counts around them and from what they have for bikes, so those numbers are a calculation, not a count.

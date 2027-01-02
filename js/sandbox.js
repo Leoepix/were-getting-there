@@ -75,7 +75,7 @@ const Folk = {
   },
   hurt(p, dmg, d, f = 3, part = 'chest', down, remote = false) {
     if (!p.r || p.rag) return; p.hp = (p.hp === undefined ? 60 : p.hp) - dmg; Game.pop && Game.popW(V3(p.x, p.y + 1.95, p.z), part === 'head' ? 'Head! ' + Math.round(dmg) : String(Math.round(dmg)), part === 'head' ? '#ffd23f' : '#fff'); Snd.play('hit'); Impact.hit(p.x, p.y, p.z, part, dmg, d); this.panic(p.x, p.z);
-    if (p.hp <= 0) { this.fall(p, d, f, 1, Impact.cut(part, dmg, d, p.a), remote); if (remote) return; Law.crime(Heat.n < 3 ? 1 : 0, 'Somebody’s down. Witnesses called it in'); if (Math.random() < .5) Arms.drop(p.dx, p.dz, 'cash'); } else if (down || f > 5) this.fall(p, d, f, 0); else { p.fl = 6; p.st = 0; if (!remote) Law.crime(Heat.n ? 0 : 1, 'Assault'); }
+    if (p.hp <= 0) { this.fall(p, d, f, 1, Impact.cut(part, dmg, d, p.a), remote); if (remote) return; Law.crime(Heat.n < 3 ? 1 : 0, 'Somebody’s down. Witnesses called it in'); const hat = typeof TopHat !== 'undefined' && TopHat.has(p); if (hat || Math.random() < .5) Arms.drop(p.dx, p.dz, hat ? 'cash2' : 'cash'); } else if (down || f > 5) this.fall(p, d, f, 0); else { p.fl = 6; p.st = 0; if (!remote) Law.crime(Heat.n ? 0 : 1, 'Assault'); }
   },
   /* down for good, or knocked over and back up in a few seconds */
   fall(p, d, f, dead, cut, remote = false) {

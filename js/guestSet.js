@@ -53,7 +53,7 @@
       '<p>The last bus has passed the same tree three times. Nobody on the floor can leave until you break the sound system.</p>' +
       '<p><b>Two boss fights.</b> Your Health and ice refill for each set. The second set has its own checkpoint.</p>' +
       '<p class="perk">' + NightRewards.preview('rave') + '</p>' +
-      (Inp.touch ? '<p>Move with the stick. Throw to attack, Dodge to evade, Use to work a speaker.</p>' :
+      (Inp.touch ? '<p>Move with the stick. The red button attacks, Dodge evades, the white button works a speaker.</p>' :
         '<p><kbd>WASD</kbd> Move &nbsp; <kbd>Shift</kbd> Run &nbsp; <kbd>X</kbd> Dodge &nbsp; <kbd>E</kbd> Use a speaker<br>Click to attack. Hold right-click with a pretzel to block. Press Esc to leave.</p>') +
       '<label class="ck"><input id="guestGentle" type="checkbox"> Reduce jumpscares and sudden sounds</label>' +
       '<div class="row"><button class="big" id="guestGo">' + (resume ? 'Continue at the headliner' : 'Take the mic') +

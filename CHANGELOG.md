@@ -4,6 +4,18 @@ Player-facing notes for each version. Versions 1 to 4.5 came before these notes.
 
 ## Next
 
+- Phone controls start over. One white button says what you can do right here, the big one is your weapon (slide on it to aim) or the boost in a car, and Aim, Swap, Dodge, Ice and Boo only show when they help. Map, phone, weapons, photo, radio, chat and Pause are behind **Menu**.
+- Two tanks at five stars instead of one, with a new model.
+- SWAT vans from four stars, four officers each. Their plates stop a quarter of every bullet.
+- Police who see you shoot start shooting at once, at any number of stars. Helicopter marksmen hit harder.
+- Officers arrest people on a knife spree again. Four in ten attackers stab at an officer who chases them, and then the police shoot.
+- Pickpockets run 25% slower and take their pick 25% sooner.
+- Every random event comes twice as often: the same chance, in half the time.
+- Now and then somebody asks you for a smoke. Say no and one in five pulls a knife, stabs once and runs.
+- Now and then somebody on a roof throws poop on your head: 30 seconds of blurred sight and 30% slower legs.
+- One person in a hundred wears a top hat and drops twice the money.
+- Cyclists, in bike lanes, on streets and on park trails. How many ride where, and at which hour, comes from the region's real bike counts.
+- The game looks for updates 50% more often.
 - Dunk in the Big 5 Shootout at Cecil B. Moore: press Space or the DUNK button to drive in, then press again when the marker is in the gold. Two points, three for a perfect one.
 - Train your strength on the weight bench outside. From strength 7 of 10 a perfect dunk breaks the backboard for six points, at 10 every dunk does, and a new one comes down from the ceiling.
 - Express trains. Eight Regional Rail lines run them in the rush hours, on the real SEPTA timetable: the 5:08 PM to Thorndale goes nonstop from 30th Street to Wayne, and mornings run the other way. Platform boards show what comes next, a timetable hangs on the middle pillar, and an express runs straight through stations it skips, with a local behind it. The route guide tells you when an express passes your stop.

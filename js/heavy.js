@@ -1,5 +1,5 @@
 /* heavy.js: what comes at four and five stars. Chopper: from four stars two police helicopters with four officers each, three with rifles in one door and a marksman in the other,
-   and one more every MORE seconds. Tank: at five stars a tank that shells whatever is in the way and drives over cars. All of it follows Heat.n and goes when it drops.
+   and one more every MORE seconds. Tank: at five stars two tanks (Tank.MOST), one behind the other, that shell whatever is in the way and drive over cars. Their looks are in tank-model.js. All of it follows Heat.n and goes when it drops.
    Solo play only. Dev mode, World tab, has a button for each. Run node --test raw/rig/heavy.test.cjs. */
 'use strict';
 const Heavy = {
@@ -14,7 +14,7 @@ const Heavy = {
 };
 
 const Chopper = {
-  a: [], t: 0, FIRST: 2, MORE: 40, MOST: 6, HP: 320, SEE: 75, SPEED: 32, age: 0,
+  a: [], t: 0, FIRST: 2, MORE: 40, MOST: 6, HP: 320, SEE: 75, SPEED: 32, /* what one round of the marksman and of a rifle does */ SNIPER: 68, RIFLE: 14, age: 0,
   want() { return Heat.n >= 4 && Heavy.ok() ? Math.min(this.MOST, this.FIRST + Math.floor(this.age / this.MORE)) : 0; },
   /* nose towards +z. The rifles are on its right hand (local -x), the marksman on the other side. */
   mesh() {
@@ -54,8 +54,8 @@ const Chopper = {
     const E = Heavy.eye(), d = Math.hypot(E.x - h.x, E.y - h.y, E.z - h.z), quiet = Talk.on || UI.open || Sand.dead > 0; if ((h.lt = (h.lt || 0) - dt) < 0) { h.lt = .18; h.los = d < this.SEE && Heavy.clear({ x: h.x, y: h.y + .6, z: h.z }, E); } h.seen = h.los ? (h.seen || 0) + dt : 0;
     for (const c of h.crew) {
       if (c.hp <= 0) continue; c.cd -= dt; const o = this.muzzle(h, c), dx = E.x - o.x, dz = E.z - o.z, off = Math.abs(angDiff(h.a + c.s * Math.PI / 2, Math.atan2(dx, dz))), on = h.los && !quiet && off < .8; c.m.rotation.y = c.s * Math.PI / 2 + clamp(angDiff(h.a + c.s * Math.PI / 2, Math.atan2(dx, dz)), -.8, .8) * (h.los ? 1 : 0); c.m.rotation.x = 0;
-      if (c.far) { /* a red line for a second and a half, then one round */ if (!on) { c.aim = 0; this.beam(c); continue; } if (c.cd > 0) { this.beam(c); continue; } c.aim = (c.aim || 0) + dt; this.beam(c, o, E); if (c.aim < 1.5) continue; c.aim = 0; c.cd = rnd(3.5, 5); this.beam(c); Law.fire(o, 'barrett', .012 + d * .0002, 42); continue; }
-      if (!on || h.seen < 1.6 || c.cd > 0) continue; c.n = (c.n || 0) + 1; c.cd = c.n % 4 ? .16 : rnd(1.4, 2.6); Law.fire(o, 'm4', .05 + d * .0012, 11);
+      if (c.far) { /* a red line for a second and a half, then one round */ if (!on) { c.aim = 0; this.beam(c); continue; } if (c.cd > 0) { this.beam(c); continue; } c.aim = (c.aim || 0) + dt; this.beam(c, o, E); if (c.aim < 1.5) continue; c.aim = 0; c.cd = rnd(3.5, 5); this.beam(c); Law.fire(o, 'barrett', .006 + d * .00012, this.SNIPER); continue; }
+      if (!on || h.seen < 1.6 || c.cd > 0) continue; c.n = (c.n || 0) + 1; c.cd = c.n % 4 ? .16 : rnd(1.4, 2.6); Law.fire(o, 'm4', .045 + d * .001, this.RIFLE);
     }
   },
   beam(c, o, E) { if (!o) { if (c.l) c.l.visible = false; return; } if (!c.l) { c.l = new T3.Mesh(new T3.CylinderGeometry(.012, .012, 1, 5).rotateX(Math.PI / 2), new T3.MeshBasicMaterial({ color: '#ff2030', transparent: true, opacity: .75, depthWrite: false, toneMapped: false })); c.l.frustumCulled = false; W.city.add(c.l); } const e = V3(E.x, E.y, E.z); c.l.visible = true; c.l.position.copy(o).lerp(e, .5); c.l.lookAt(e); c.l.scale.z = o.distanceTo(e); },
@@ -77,15 +77,12 @@ const Chopper = {
 };
 
 const Tank = {
-  e: null, t: 0, HP: 1400, SPEED: 6.5, LOAD: 4.5, NEAR: 14, SHELL: 42, HW: 1.75, HL: 3.4, shells: [],
-  mesh() {
-    const G = new T3.Group(), g = new GB(), o = '#55603f', k = '#22251f', d = '#3b442c';
-    g.box(0, 1.02, 0, 2.7, .62, 6.3, o); g.box(0, 1.2, 2.6, 2.6, .5, 1.5, o, { rx: .3 }); g.box(0, 1.35, -2.5, 2.5, .22, 1.4, d); for (const s of [-1, 1]) { g.box(s * 1.45, .55, 0, .62, .95, 6.5, k); g.box(s * 1.45, 1.1, 0, .74, .1, 6.7, d); for (let i = 0; i < 6; i++) g.add('cyl24', s * 1.77, .46, -2.5 + i, .42, .08, .42, '#4a5138', { rz: Math.PI / 2 }); g.box(s * .95, 1.2, 3.12, .22, .16, .08, '#fff2c0', { glow: 3 }); }
-    const T = new T3.Group(), q = new GB(); q.box(0, .38, -.2, 2.15, .72, 2.7, o); q.box(0, .36, 1.2, 1.6, .55, .6, o, { rx: .25 }); q.add('cyl24', .5, .85, -.4, .42, .22, .42, d); q.rod(V3(0, .42, 1.3), V3(0, .42, 5), .12, d); q.box(0, .42, 5, .34, .34, .5, k); q.rod(V3(-.8, .7, -1.2), V3(-.8, 2.6, -1.4), .02, k); T.add(q.mesh()); T.position.y = 1.4; G.add(g.mesh(), T); G.userData = { T }; G.traverse(m => { m.frustumCulled = false; }); return G;
-  },
+  /* all of them; e is the first */
+  a: [], MOST: 2, get e() { return this.a[0] || null; }, t: 0, HP: 1400, SPEED: 6.5, LOAD: 4.5, NEAR: 14, SHELL: 42, HW: 1.75, HL: 3.4, shells: [],
+  mesh: () => TankModel.make(),
   parts: () => [['hull', 0, 1, 0, 1.75, .75, 3.3, 1], ['turret', 0, 1.85, 0, 1.1, .45, 1.6, 1]],
-  spawn(P) { const L = []; Heat.spawn(P, Dispatch.last || P, L); const c = L[0]; if (!c) return false; disposeTree(c.m); const m = this.mesh(); W.city.add(m); this.e = { m, x: c.x, y: c.y, z: c.z, a: c.a, ta: c.a, v: 0, hp: this.HP, load: 2, hb: this.parts() }; this.place(this.e); Dispatch.shout('They sent a tank. Everybody clear the street!'); UI.toast('Tank', 'Its shells blow up everything. Rockets and grenades hurt it, bullets hardly do.', 5); return true; },
-  place(e) { e.m.position.set(e.x, e.y + (e.bump || 0), e.z); e.m.rotation.set(e.pitch || 0, e.a, 0, 'YXZ'); e.m.userData.T.rotation.y = e.ta - e.a; },
+  spawn(P) { const L = []; Heat.spawn(P, Dispatch.last || P, L); const c = L[0]; if (!c) return false; disposeTree(c.m); if (this.a.some(o => Math.hypot(o.x - c.x, o.z - c.z) < 12)) return false; const m = this.mesh(), e = { m, x: c.x, y: c.y, z: c.z, a: c.a, ta: c.a, v: 0, hp: this.HP, load: 2, hb: this.parts() }; W.city.add(m); this.a.push(e); this.place(e); if (this.a.length > 1) { Dispatch.shout('Second tank coming in!'); UI.toast('A second tank', 'They cover each other. Keep a building in between.', 4); return true; } Dispatch.shout('They sent a tank. Everybody clear the street!'); UI.toast('Tank', 'Its shells blow up everything. Rockets and grenades hurt it, bullets hardly do. Another one is on its way.', 5); return true; },
+  place(e) { e.m.position.set(e.x, e.y + (e.bump || 0), e.z); e.m.rotation.set(e.pitch || 0, e.a, 0, 'YXZ'); const D = e.m.userData; D.T.rotation.y = e.ta - e.a; if (!D.roll) return; /* the tracks go with the ground, and against each other in a turn */ const s = Math.sin(e.a), k = Math.cos(e.a), go = e.px === undefined ? 0 : (e.x - e.px) * s + (e.z - e.pz) * k, turn = e.pa === undefined ? 0 : angDiff(e.pa, e.a) * 1.45; e.px = e.x; e.pz = e.z; e.pa = e.a; D.roll(go + turn, go - turn); e.kick = Math.max(0, (e.kick || 0) - .03); D.B.position.z = -e.kick; const b = U.time.value * 4 % 1 < .5; D.L[0].visible = b; D.L[1].visible = !b; },
   /* a car under the tracks is flat, and doesn't go up like one that is hit */
   crush(e, dt) {
     const v = Math.abs(e.v), P = Game.P, flat = (id, x, y, z, a) => { const b = Impact.wreck(MOTORS[id] || MOTORS.commuter, x, y, z, a, 0); if (b?.m) b.m.scale.y = .42; e.lift = .7; if (Math.hypot(x - P.x, z - P.z) < 90) { Snd.play('hit'); Snd.nz(.5, 500, { v: .3, to: 90 }); } FX8.emit(10, V3(x, y + .6, z), { c: '#ffd27a', sp: 4, life: .5, s: .05, g: 9 }); }; if (v < .4) return;
@@ -98,7 +95,10 @@ const Tank = {
   drive(e, dt, P) {
     const goal = Dispatch.last || P, d = Math.hypot(P.x - e.x, P.z - e.z); if ((e.rt = (e.rt || 0) - dt) < 0) { e.rt = .6; const g = d < 26 && e.los ? { x: P.x, z: P.z } : Heat.route(e, goal); e.goal = { x: g.x, z: g.z }; }
     const want = Math.atan2(e.goal.x - e.x, e.goal.z - e.z), off = angDiff(e.a, want); let go = this.SPEED * clamp(1.15 - Math.abs(off) * .9); /* close enough to shoot: it stands, and leaves room to run */ e.hold = e.los && d < (e.hold ? this.NEAR + 6 : this.NEAR); if (e.hold) go = 0; if (e.back > 0) { e.back -= dt; go = -3; } e.v = damp(e.v, go, 1.4, dt); if (!e.hold) e.a += clamp(off, -1, 1) * .95 * dt * (e.back > 0 ? .4 : 1);
-    const ox = e.x, oz = e.z; e.x += Math.sin(e.a) * e.v * dt; e.z += Math.cos(e.a) * e.v * dt; Force.quietly(() => this.crush(e, dt)); let hit = false;
+    const ox = e.x, oz = e.z;
+    /* not into the other one: whoever is further away waits behind it */
+    for (const o of this.a) if (o !== e) { const x = o.x - e.x, z = o.z - e.z, D = Math.hypot(x, z) || 1, ahead = (x * Math.sin(e.a) + z * Math.cos(e.a)) * Math.sign(e.v || 1); if (D < 9.5 && ahead > 0 && (d > Math.hypot(P.x - o.x, P.z - o.z) || D < 7.6)) e.v = damp(e.v, 0, 9, dt); if (D < 6.9) { e.x -= x / D * (6.9 - D) * .5; e.z -= z / D * (6.9 - D) * .5; } }
+    e.x += Math.sin(e.a) * e.v * dt; e.z += Math.cos(e.a) * e.v * dt; Force.quietly(() => this.crush(e, dt)); let hit = false;
     for (const u of [1.9, -1.9]) { const x = e.x + Math.sin(e.a) * u, z = e.z + Math.cos(e.a) * u; for (const o of Wreck.near(x, z, 1.6)) if (o.tag !== 'car' && o.tag !== 'share' && !(o.tag === 'prop' && Math.max(o.w, o.d) < .6) && !(o.y0 > -1e8)) { const q = { x, z }; if (pushBox(q, 1.6, o)) { e.x += q.x - x; e.z += q.z - z; hit = true; } } }
     if (isWater(e.x, e.z) && !deckAt(e.x, e.z, e.y)) { e.x = ox; e.z = oz; hit = true; } e.stk = Math.hypot(e.x - ox, e.z - oz) < Math.abs(e.v) * dt * .3 && Math.abs(go) > 1 ? (e.stk || 0) + dt : 0; if (e.stk > 1.4) { e.stk = 0; e.back = 1.8; e.a += rnd(-.3, .3); }
     const f = groundY(e.x + Math.sin(e.a) * 2.4, e.z + Math.cos(e.a) * 2.4, e.y + .8), b = groundY(e.x - Math.sin(e.a) * 2.4, e.z - Math.cos(e.a) * 2.4, e.y + .8); e.lift = Math.max(0, (e.lift || 0) - dt * .9); e.bump = damp(e.bump || 0, Math.min(.5, e.lift), 7, dt); e.y = damp(e.y, (f + b) / 2, 9, dt); e.pitch = damp(e.pitch || 0, Math.atan2(b - f, 4.8) - (e.lift > .35 ? .09 : 0), 6, dt);
@@ -108,36 +108,39 @@ const Tank = {
     if (!e.los || e.load > 0 || Math.abs(off) > .05 || Talk.on || UI.open || Sand.dead > 0) { e.set = 0; return; } /* it stops moving the gun for half a second first: that is the moment to jump */ if (!e.set) Snd.tone(320, .4, { type: 'square', v: .06 }); if ((e.set += dt) < .55) return; e.set = 0; e.load = this.LOAD; this.fire(e, E);
   },
   fire(e, E) {
-    const p = V3(e.x + Math.sin(e.ta) * 5.4, e.y + 1.85, e.z + Math.cos(e.ta) * 5.4), D = V3(E.x + rnd(-.8, .8), E.y - .5, E.z + rnd(-.8, .8)).sub(p).normalize(), g = new GB(); g.sph(0, 0, 0, .14, '#ffb347', { glow: 8, sz: 2.4 }); const m = g.mesh(MAT.vc, false); m.frustumCulled = false; m.position.copy(p); m.lookAt(p.clone().add(D)); W.city.add(m); this.shells.push({ m, p, d: D, t: 0 });
+    const p = V3(e.x + Math.sin(e.ta) * 5.4, e.y + 1.85, e.z + Math.cos(e.ta) * 5.4), D = V3(E.x + rnd(-.8, .8), E.y - .5, E.z + rnd(-.8, .8)).sub(p).normalize(), g = new GB(); g.sph(0, 0, 0, .14, '#ffb347', { glow: 8, sz: 2.4 }); const m = g.mesh(MAT.vc, false); m.frustumCulled = false; m.position.copy(p); m.lookAt(p.clone().add(D)); W.city.add(m); this.shells.push({ m, p, d: D, t: 0, by: e }); e.kick = .45;
     Snd.play('boom'); Game.shake(clamp(.6 - Math.hypot(E.x - e.x, E.z - e.z) / 120, .05, .5)); FX8.emit(24, p.clone(), { k: 1, c: '#cfcac2', sp: 3, life: 1.2, s: .6, g: 0 }); e.v -= 1.5;
   },
   /* it goes off on the first thing it meets: a wall, a car, the ground or you */
   shell(s, dt) {
-    s.t += dt; const L = this.SHELL * dt, h = Hit.ray(s.p, s.d, L), me = Hit.me(s.p, s.d, L); let t = L, hit = s.t > 4; for (const q of [h, me]) if (q && q.q !== this.e && q.t <= t) { t = q.t; hit = true; }
+    s.t += dt; const L = this.SHELL * dt, h = Hit.ray(s.p, s.d, L), me = Hit.me(s.p, s.d, L); let t = L, hit = s.t > 4; for (const q of [h, me]) if (q && q.q !== s.by && q.t <= t) { t = q.t; hit = true; }
     for (let u = 0; u < t; u += .4) { const x = s.p.x + s.d.x * u, y = s.p.y + s.d.y * u, z = s.p.z + s.d.z * u; if (y < groundY(x, z, y + .3) || Heavy.solid(x, z, y)) { t = u; hit = true; break; } }
     s.p.addScaledVector(s.d, t); s.m.position.copy(s.p); if (!hit) return true; disposeTree(s.m); Game.killed = 'A tank got you'; Force.quietly(() => { this.own = 1; try { Boom.at(s.p.x, s.p.y, s.p.z, 6.5, 125, 0); } finally { this.own = 0; } }); if (!Sand.dead) Game.killed = ''; return false;
   },
-  rm() { if (this.e) disposeTree(this.e.m); this.e = null; }, clear() { this.rm(); for (const s of this.shells) disposeTree(s.m); this.shells = []; this.t = 0; },
+  rm(e = this.e) { const i = this.a.indexOf(e); if (i < 0) return; this.a.splice(i, 1); disposeTree(e.m); }, clear() { while (this.a.length) this.rm(); for (const s of this.shells) disposeTree(s.m); this.shells = []; this.t = 0; },
   update(dt, P) {
-    const on = Heat.n >= 5 && Heavy.ok(), e = this.e; this.shells = this.shells.filter(s => this.shell(s, dt)); this.t -= dt;
-    if (!e) { if (on && this.t <= 0) this.t = this.spawn(P) ? 0 : 1.5; return; }
-    if (e.hp <= 0 || e.fuse > 0) { const { x, y, z } = e; this.rm(); this.t = 45; Force.quietly(() => { Boom.at(x, y + 1, z, 8, 160, 0); for (let i = 0; i < 18; i++) Wreck.bit(x, y + 1, z, pick(['#55603f', '#22251f', '#3b442c']), rnd(.4, .9)); }); UI.toast('Tank destroyed', 'They have more than one.', 3); return; }
-    const d = Math.hypot(e.x - P.x, e.z - P.z); if (d > 260 || !on && (d > 60 && !inView(e.x, e.z))) { this.rm(); this.t = 4; return; }
+    const on = Heat.n >= 5 && Heavy.ok(); this.shells = this.shells.filter(s => this.shell(s, dt)); this.t -= dt;
+    if (on && this.a.length < this.MOST && this.t <= 0) this.t = this.spawn(P) ? 6 : 1.5;
+    for (const e of [...this.a]) this.one(e, on, dt, P);
+  },
+  one(e, on, dt, P) {
+    if (e.hp <= 0 || e.fuse > 0) { const { x, y, z } = e; this.rm(e); this.t = Math.max(this.t, 45); Force.quietly(() => { Boom.at(x, y + 1, z, 8, 160, 0); for (let i = 0; i < 18; i++) Wreck.bit(x, y + 1, z, pick(['#55603f', '#22251f', '#3b442c']), rnd(.4, .9)); }); UI.toast('Tank destroyed', this.a.length ? 'One down. The other one saw that.' : 'They have more where those came from.', 3); return; }
+    const d = Math.hypot(e.x - P.x, e.z - P.z); if (d > 260 || !on && (d > 60 && !inView(e.x, e.z))) { this.rm(e); this.t = Math.max(this.t, 4); return; }
     if (on) { this.drive(e, dt, P); this.gun(e, dt); } else e.v = 0; if (e.hp < this.HP * .4 && Math.random() < dt * 8) Heavy.smoke(e.x, e.y + 2.2, e.z); this.place(e);
     if (d < 90 && (this.st = (this.st || 0) - dt) < 0) { this.st = .16; Snd.nz(.17, 85, { v: .2 * (1 - d / 90) * (.5 + Math.abs(e.v) / 9), type: 'lowpass', to: 50 }); }
   }
 };
 {
-  const cars = Hit.cars; Hit.cars = function () { const L = cars.call(this); for (const h of Chopper.a) if (h.st !== 'down') L.push({ kind: 'chopper', q: h, x: h.x, y: h.y, z: h.z, a: h.a, p: h.hb }); const e = Tank.e; if (e && !Tank.own) L.push({ kind: 'tank', q: e, x: e.x, y: e.y, z: e.z, a: e.a, p: e.hb }); return L; };
+  const cars = Hit.cars; Hit.cars = function () { const L = cars.call(this); for (const h of Chopper.a) if (h.st !== 'down') L.push({ kind: 'chopper', q: h, x: h.x, y: h.y, z: h.z, a: h.a, p: h.hb }); if (!Tank.own) for (const e of Tank.a) L.push({ kind: 'tank', q: e, x: e.x, y: e.y, z: e.z, a: e.a, p: e.hb }); return L; };
   const strike = Hit.strike; Hit.strike = function (h, dmg, d, av = 1) {
     if (h.kind === 'chopper') { if (h.part.startsWith('crew')) Chopper.crewHit(h.q, +h.part.slice(4), dmg * h.m, d); else { this.spark(h.T, h.t, d); h.q.hp -= dmg * av * h.m * .6; } return; }
     if (h.kind === 'tank') { this.spark(h.T, h.t, d); h.q.hp -= dmg * av * .04; return; } return strike.call(this, h, dmg, d, av);
   };
   /* a helicopter that sees you tells everybody on the ground */
-  const observe = Dispatch.observe; Dispatch.observe = function (dt, P) { let seen = observe.call(this, dt, P); if (Chopper.a.some(h => h.los) || Tank.e?.los) { seen = true; this.last.x = P.x; this.last.z = P.z; } return seen; };
+  const observe = Dispatch.observe; Dispatch.observe = function (dt, P) { let seen = observe.call(this, dt, P); if (Chopper.a.some(h => h.los) || Tank.a.some(e => e.los)) { seen = true; this.last.x = P.x; this.last.z = P.z; } return seen; };
   const wipe = Heat.wipe; Heat.wipe = function () { wipe.call(this); Chopper.clear(); Tank.clear(); };
   const street = Game.street; Game.street = function (dt) { street.call(this, dt); if (this.mode !== 'street') return; const P = this.P; if (Net.id || Under()) { if (Chopper.a.length || Tank.e) { Chopper.clear(); Tank.clear(); } return; } if (Heat.n >= 4 || Chopper.a.length) Chopper.update(dt, P); if (Heat.n >= 5 || Tank.e || Tank.shells.length) Tank.update(dt, P); };
   const step = Game.step; Game.step = function (dt) { step.call(this, dt); if ((Chopper.a.length || Tank.e || Tank.shells.length) && this.mode !== 'street') { Chopper.clear(); Tank.clear(); } };
-  const dots = Posse.dots; Posse.dots = function () { const L = dots.call(this); for (const h of Chopper.a) if (h.st === 'in') L.push({ x: h.x, z: h.z, c: '#7fb0ff', r: 6, edge: 1 }); if (Tank.e) L.push({ x: Tank.e.x, z: Tank.e.z, c: '#ff4a3a', r: 8, edge: 1 }); return L; };
-  const sky = DevUI.sky; DevUI.sky = function () { const base = sky.call(this); if (!Dev.on) return base; const heat = n => { if (Net.id) { UI.toast('Solo play only', 'Leave the room first.', 2); return; } sb().cops = 1; Heat.add(Math.max(0, n - Heat.n), 'You asked for it'); }; return base + this.seg([this.b('Four stars: helicopters', () => heat(4)), this.b('Five stars: tank', () => heat(5)), this.b('No stars', () => Heat.wipe())]); };
+  const dots = Posse.dots; Posse.dots = function () { const L = dots.call(this); for (const h of Chopper.a) if (h.st === 'in') L.push({ x: h.x, z: h.z, c: '#7fb0ff', r: 6, edge: 1 }); for (const e of Tank.a) L.push({ x: e.x, z: e.z, c: '#ff4a3a', r: 8, edge: 1 }); return L; };
+  const sky = DevUI.sky; DevUI.sky = function () { const base = sky.call(this); if (!Dev.on) return base; const heat = n => { if (Net.id) { UI.toast('Solo play only', 'Leave the room first.', 2); return; } sb().cops = 1; Heat.add(Math.max(0, n - Heat.n), 'You asked for it'); }; return base + this.seg([this.b('Four stars: helicopters', () => heat(4)), this.b('Five stars: two tanks', () => heat(5)), this.b('No stars', () => Heat.wipe())]); };
 }

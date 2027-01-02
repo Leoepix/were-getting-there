@@ -20,7 +20,7 @@ const Disasters = (() => {
     return s;
   }
   function schedule(rate) {
-    wait = rate === 'off' ? Infinity : rate === 'frequent' ? rnd(60, 120) : rnd(480, 840);
+    wait = rate === 'off' ? Infinity : rate === 'frequent' ? rnd(30, 60) : rnd(240, 420);
   }
   function rate(value) { state().rate = value; schedule(value); Game.store(); }
   function blocked(auto = false) {

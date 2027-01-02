@@ -1,0 +1,33 @@
+/* thumbs.css: the touch screen's buttons (js/thumbs.js). An arc round the right thumb; the rest is behind Menu. */
+#tb [hidden],#tray[hidden],#b-more[hidden],.thumbs #b-p,.thumbs #b-r,.thumbs #b-m,.thumbs.touch #chat-button,.thumbs #hud #prompt,.thumbs #hud #loadout{display:none!important}
+.thumbs.touch #tb,.thumbs.phone.touch #tb{--r:max(14px,env(safe-area-inset-right));--b:max(14px,env(safe-area-inset-bottom));display:block;right:0;bottom:0;left:auto;width:0;height:0;transform:none}
+.thumbs.touch #tb button,.thumbs.phone.touch #tb button{position:fixed;display:grid;place-items:center;width:58px;height:58px;min-height:0;padding:0;border-radius:50%;background:#141820a6;border:1.5px solid #ffffff38;color:#fff;font:700 14px/1.05 var(--d);text-shadow:0 1px 3px #000;touch-action:none}
+.thumbs.touch #tb #b-a{right:var(--r);bottom:var(--b);width:82px;height:82px;background:#e0243ab8!important;font-size:17px;grid-auto-rows:min-content;align-content:center;gap:2px}
+.thumbs #b-a svg{width:38px;height:auto;display:block}.thumbs #b-a small{font:700 13px/1 var(--d);max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.thumbs #b-a.empty{opacity:.55}
+.thumbs.touch #tb #b-j{right:calc(var(--r) + 92px);bottom:var(--b)}
+.thumbs.touch #tb #b-x{right:calc(var(--r) + 76px);bottom:calc(var(--b) + 68px);background:#2c6bd9a6}
+.thumbs.touch #tb #b-d{right:calc(var(--r) + 8px);bottom:calc(var(--b) + 92px)}.thumbs #tb #b-d.on{background:#ffd23fd9!important;color:#15181f;text-shadow:none}
+.thumbs.touch #tb #b-f{right:calc(var(--r) + 76px);bottom:calc(var(--b) + 68px)}
+.thumbs.touch #tb #b-q{right:calc(var(--r) + 158px);bottom:var(--b);background:#1f9fb8b8}
+.thumbs.touch #tb #b-w{right:calc(var(--r) + 142px);bottom:calc(var(--b) + 68px)}
+.thumbs.touch #tb #b-b{right:calc(var(--r) + 208px);bottom:calc(var(--b) + 68px);background:#ffd23fd9;color:#15181f;text-shadow:none}
+.thumbs.touch #tb #b-c{right:calc(var(--r) + 92px);bottom:var(--b)}
+.thumbs.touch #tb:has(#b-x:not([hidden])):has(#b-f:not([hidden])) #b-f{right:calc(var(--r) + 142px)}
+/* nothing to hit with in a car or a cab: the corner is the boost */
+.thumbs.touch #tb:has(#b-a[hidden]) #b-x{right:var(--r);bottom:var(--b);width:82px;height:82px;font-size:17px}
+.thumbs.touch #tb:has(#b-a[hidden]):has(#b-x[hidden]) #b-f{right:var(--r);bottom:var(--b);width:82px;height:82px;font-size:17px}
+/* what you can do right here */
+.thumbs.touch #tb #b-e{right:calc(var(--r) + 2px);bottom:calc(var(--b) + 158px);width:auto;max-width:min(240px,52vw);min-width:96px;height:auto;min-height:48px;padding:9px 18px;border-radius:25px;border:0;background:#f4f6faeb;color:#12151c;text-shadow:none;font:700 16px/1.2 var(--d);white-space:normal;text-align:center}
+.thumbs.touch #tb button:active{filter:brightness(1.35);scale:.95}
+#b-more{display:none}.thumbs.touch:not(.modal) #b-more{display:block;position:fixed;z-index:4;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));min-height:40px;padding:8px 16px;border-radius:20px;background:#141820b8;font:700 15px/1.3 var(--d)}
+#tray{position:fixed;z-index:5;right:max(12px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 46px);display:grid;grid-template-columns:repeat(3,minmax(92px,1fr));gap:7px;padding:10px;border-radius:14px;background:#10131af2;max-height:calc(100dvh - 70px);overflow-y:auto}
+#tray button{min-height:48px;padding:8px 10px;border-radius:10px;background:#262d3a;font:600 15px/1.2 var(--d)}
+body:has(#menu:not(.off)) #b-more,.film #b-more,.guest-break #b-more{display:none!important}
+/* the corner panels make room for it */
+.thumbs.phone.touch #mm{top:var(--st);right:calc(var(--sr) + 86px);width:84px;height:84px}
+.thumbs.phone.touch #strip{top:var(--st);right:calc(var(--sr) + 180px);max-width:min(230px,calc(100vw - 510px))}
+.thumbs #heat{top:calc(var(--st,8px) + 100px);right:auto;left:50%;transform:translateX(-50%);padding:5px 12px;font-size:14px}.thumbs #heat i{width:10px;height:10px}
+.thumbs.phone.touch #toasts{top:calc(var(--st) + 134px);right:auto;left:50%;bottom:auto;transform:translateX(-50%);width:min(230px,46vw)}
+.thumbs.phone #keyrow{display:none}
+.thumbs.touch #boo{display:none}
+@media(orientation:portrait){.thumbs.phone.touch #mm{top:calc(var(--st) + 48px);right:var(--sr)}.thumbs.phone.touch #strip{top:calc(var(--st) + 150px);right:auto;left:var(--sl);max-width:calc(100vw - 130px)}.thumbs #hood{top:auto;bottom:170px}.thumbs #heat{top:calc(var(--st,8px) + 260px)}.thumbs.phone #vitals{top:var(--st)}.thumbs.phone #goal{top:calc(var(--st) + 62px)}.thumbs.touch #tb #b-e{bottom:calc(var(--b) + 166px);max-width:60vw}.thumbs.phone.touch #toasts{top:calc(var(--st) + 300px);width:70vw}}

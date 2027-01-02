@@ -106,10 +106,10 @@ const Sirens = {
 /* One stabbing, or a spree, and as many at once as you start from the cheats. L holds them all, e is the latest: a the attacker, v whoever is next, left how many more there will be, n how many there were,
    phase 'hunt' after a victim, 'you' after the player, 'run' getting away, 'held' by the police (posse.js). */
 const Knife = {
-  EVERY: 300, CHANCE: .3, SPREE: .3, MOST: 100, YOU: 7, t: 0, at: null, L: [], n: 0,
+  EVERY: 150, CHANCE: .3, SPREE: .3, MOST: 100, YOU: 7, TURN: .4, /* how many of those on a spree go for the officer who gets to them */ t: 0, at: null, L: [], n: 0,
   get e() { return this.L.at(-1) || null; }, set e(v) { this.L = v ? [v] : []; },
   of(p) { return this.L.find(e => e.a === p) || null; },
-  /* Every five minutes on the street the dice are thrown: three times in ten it happens, at some moment in the next five. */
+  /* Every two and a half minutes on the street the dice are thrown: three times in ten it happens, at some moment until the next throw. */
   update(dt, P) {
     if (this.L.length) { for (const e of [...this.L]) this.tend(e); return; }
     if (typeof Net !== 'undefined' && Net.id || Under() || Miss.on || Combat.on || Posse.cars.length || typeof Takeovers !== 'undefined' && Takeovers.active) return;
@@ -150,11 +150,26 @@ const Knife = {
     e.t += dt; e.face = false; if (e.phase === 'held') return Posse.held(e, dt);
     if (e.over || p.out) { this.gone(e); return false; } // fading out
     p.age += dt; p.f = 1; e.calm -= dt; const P = Game.P;
+    if (this.turnOn(e, dt)) return true;
     if (e.phase !== 'you' && this.sees(e, P)) { e.phase = 'you'; e.yt = 0; e.jab = .5; this.release(e); UI.toast('They saw you', 'Run, or put them down.', 2.6); Snd.play('alarm'); }
     if (e.phase === 'you') return this.you(e, P, dt);
     if (e.phase === 'hunt') return this.hunt(e, dt);
     this.away(e, dt); return false;
   },
+  /* An officer has caught up with somebody on a spree: TURN of them, decided once per attack, put the knife into that officer. After that the police shoot (Posse.shoot). */
+  turnOn(e, dt) {
+    const p = e.a;
+    if (!(e.stab > 0)) {
+      if (e.turned !== undefined || e.gun || !e.n || !(e.big || e.left > 0 || e.n > 1)) return false; const o = Posse.men.find(o => !o.bye && Math.abs(o.y - p.y) < 1.5 && Math.hypot(o.x - p.x, o.z - p.z) < 2.6); if (!o) return false;
+      e.turned = Math.random() < this.TURN; if (!e.turned) return false; this.release(e); e.cop = o; e.stab = 1.1; e.jab = .3; e.hits = 0;
+    }
+    const o = e.cop; e.stab -= dt; if (!Posse.men.includes(o) || e.stab <= 0) { e.stab = 0; if (e.hits && e.phase !== 'run' && !e.big) this.flee(e); return false; }
+    const d = this.close(p, o, 7.2, dt); if (d > 1.15) e.jab = Math.max(e.jab, .2);
+    else { e.face = true; if ((e.jab -= dt) <= 0) { e.jab = .42; e.hits++; if (Math.hypot(p.x - EYE.p.x, p.z - EYE.p.z) < 45) Snd.play('swish'); if (!e.fought) { e.fought = 1; e.told2 = 1; if (Math.hypot(p.x - Game.P.x, p.z - Game.P.z) < 90) { Dispatch.shout('Officer stabbed! Open fire!'); UI.toast('They stabbed an officer', 'Now the police shoot.', 2.6); } } Posse.hit(o, 38, V3(o.x - p.x, .2, o.z - p.z).normalize(), e); } }
+    drawStreetPed(p); return true;
+  },
+  /* police all round them: nobody runs at full speed with officers hanging on to them */
+  drag: p => { const n = Posse.round(p, 5); return n > 1 ? .7 : n ? .88 : 1; },
   /* Close enough to be next: on foot, in plain sight, and no police about. Never before the first stabbing, so you can walk up and stop it. */
   /* you are only next if nobody else is closer */
   closer(e, P, by = 0) { const p = e.a, d = Math.hypot(P.x - p.x, P.z - p.z); return !!this.next(p, d - by, false, e.skip); },
@@ -181,7 +196,7 @@ const Knife = {
   pick(e, v) { this.release(e); e.v = v; e.vid = v.spawnId; e.vt = e.cuts = e.held = e.idle = 0; e.jab = .35; },
   /* at the one they picked, and then it goes quickly */
   strike(e, dt) {
-    const p = e.a, v = e.v, d = this.close(p, v, e.n || e.phase === 'you' ? e.big ? 7.2 : 6.1 : 2.7, dt) /* faster than people run */;
+    const p = e.a, v = e.v, d = this.close(p, v, e.n || e.phase === 'you' ? (e.big ? 7.2 : 6.1) * this.drag(p) : 2.7, dt) /* faster than people run */;
     if (d > .95) e.jab = .35;
     else {
       /* face to face: the other one stops, and it goes quickly */

@@ -4,12 +4,12 @@
 const Takeovers = (() => {
   const TA=2*Math.PI, limit=(v,a,b)=>Math.max(a,Math.min(b,v));
   const roll=(a,b)=>a+Math.random()*(b-a);
-  const interval=()=>roll(180,300), COUNT=56, duration=150;
+  const interval=()=>roll(90,150), COUNT=56, duration=150;
   const styles=['bmw_m3_f80','charger20','challenger20','corvette_c8','muscle'];
   const stats=()=>{const s=Game.save;if(!s.takeover)s.takeover={best:0,eventBest:0,entered:0,wins:0};return s.takeover;};
   SAVE0_EXTRA.takeover={best:0,eventBest:0,entered:0,wins:0};
   if(!Game.save.takeover)Game.save.takeover={...SAVE0_EXTRA.takeover};
-  let timer=75,event=null,combo=null,hud=null,lastVenue=null,clock=0,skids=null,skidIndex=0,skidPrev=null,skidCar=null,devMessage='';
+  let timer=38,event=null,combo=null,hud=null,lastVenue=null,clock=0,skids=null,skidIndex=0,skidPrev=null,skidCar=null,devMessage='';
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
   const roadOK=r=>r&&!r.gone&&!r.ramp&&!r.bfb&&!r.xt&&r.c>=1&&r.c<=4&&r.w>=4.5&&r.len>12;
   function candidates(P,roads=ROADS,nearest=roadAt,random=Math.random,closest=false){

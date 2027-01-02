@@ -1,9 +1,9 @@
-/* shootings.js: once in a while somebody on the street starts shooting. Every five minutes on the street the dice are thrown: three times in a hundred it happens, at some moment
+/* shootings.js: once in a while somebody on the street starts shooting. Every two and a half minutes on the street the dice are thrown: three times in a hundred it happens, at some moment
    in the next five. It is one of the attacks of Knife (street-drama.js) with e.gun set, so police, arrests, panic, the map and "Stop all attacks" work the same:
    only how they attack is different. They keep their distance, aim, and may miss. Solo play only. Run node --test raw/rig/shootings.test.cjs. */
 'use strict';
 const Shooting = {
-  EVERY: 300, CHANCE: .03, MORE: .3, MOST: 4, REACH: 13, HIT: .6, YOU: 15, t: 0, at: null,
+  EVERY: 150, CHANCE: .03, MORE: .3, MOST: 4, REACH: 13, HIT: .6, YOU: 15, t: 0, at: null,
   update(dt, P) {
     if (Net.id || Under() || Miss.on || Combat.on || Knife.L.length || Posse.cars.length || typeof Takeovers !== 'undefined' && Takeovers.active) return;
     if (this.t <= 0) { this.t = this.EVERY; this.at = Math.random() < this.CHANCE ? this.t * Math.random() : null; }

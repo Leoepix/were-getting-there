@@ -4,7 +4,7 @@
 'use strict';
 const Posse = {
   WAIT: .7, /* police take 30% less time to come than they first did, also after you (cars.js) */
-  SHOOT: 10, /* more victims than this, and they open fire */ cars: [], men: [], si: 0,
+  SHOOT: 10, /* more victims than this, or one of their own stabbed (e.fought), and they open fire */ RUN: 7.5, PACK: 2, /* how fast they run after somebody, a little faster than anybody with a knife, and how many it takes to get somebody down who isn't done yet */ cars: [], men: [], si: 0,
   /* somebody rang: one car, two for a spree, more when it goes on and on. Each attack has its own: e.want cars, the next in e.wait seconds. */
   call(e) { if (!sb().cops) return; if (!e.want) e.wait = (e.high ? 60 : e.big ? rnd(12, 18) : rnd(2.5, 5)) * this.WAIT; e.want = Math.max(e.want || 0, e.n > 25 ? 4 : e.n > 10 ? 3 : e.n > 1 || e.left > 1 ? 2 : 1); },
   /* which attack a car or an officer is on: their own, or the nearest other one that is still going */
@@ -14,6 +14,8 @@ const Posse = {
     /* one in cuffs is no work for a whole crew: whoever isn't holding them goes to the next */
     if (b) { o.ft = 0; return o.e = b; } return o.e = mine;
   },
+  /* how many of them have somebody surrounded */
+  round(p, R = 6) { let n = 0; for (const o of this.men) if (!o.bye && Math.hypot(o.x - p.x, o.z - p.z) < R && Math.abs(o.y - p.y) < 3) n++; return n; },
   /* how many officers are on somebody's heels */
   after(e) { const q = Knife.where(e.a); return this.men.filter(o => o.e === e && Math.hypot(o.x - q.x, o.z - q.z) < 60).length; },
   /* the nearest officer or police car on the job */
@@ -62,7 +64,11 @@ const Posse = {
     }
     if (e) {
       const p = e.a; if (this.shoot(o, e, q, dt)) return;
-      const d = this.walk(o, q, 6.5, dt, 1); if (d < 1.5 && Math.abs(q.y - o.y) < 1.6 && !(e.high && e.left > 0 && !p.rag)) this.arrest(e, o); return;
+      const d = this.walk(o, q, this.RUN, dt, 1);
+      /* right under them or over them, on a stair or a bridge: they find the way up after a moment */
+      if (d < 2 && Math.abs(q.y - o.y) >= 1.6) { if ((o.lvl = (o.lvl || 0) + dt) > 1.5) { o.lvl = 0; o.y = groundY(q.x, q.z, q.y + .5); } } else o.lvl = 0;
+      /* One officer alone can't stop somebody in the middle of a big spree. Two can. */
+      if (d < 1.7 && Math.abs(q.y - o.y) < 1.6 && !(e.stab > 0) && (!(e.high && e.left > 0) || p.rag || this.round(p) >= this.PACK)) this.arrest(e, o); return;
     }
     /* nobody left to chase: back to the car */
     o.ft = (o.ft || 0) + dt; const d = home ? this.walk(o, this.door(o, c), this.pace(o, c), dt) : this.walk(o, { x: o.x + Math.sin(o.a) * 5, z: o.z + Math.cos(o.a) * 5 }, 1.6, dt);
@@ -77,7 +83,7 @@ const Posse = {
   pace: (o, c) => Math.hypot(o.x - c.x, o.z - c.z) > 20 ? 4.6 : 2.8,
   /* Somebody who has killed that many, or has a gun (e.gun, shootings.js), gets no more warnings: they stop, aim and fire until the knife is on the ground. Then it is cuffs like for anybody else. */
   shoot(o, e, q, dt) {
-    const p = e.a, d = Math.hypot(q.x - o.x, q.z - o.z); o.cd -= dt; if (e.n <= this.SHOOT && !e.gun || p.rag || p.out || d > 24 || d < 1.5 || Math.abs(q.y - o.y) > 3 || !Heat.see(o.x, o.z, q.x, q.z)) return false;
+    const p = e.a, d = Math.hypot(q.x - o.x, q.z - o.z); o.cd -= dt; if (e.n <= this.SHOOT && !e.gun && !e.fought || p.rag || p.out || d > 24 || d < (e.fought ? .6 : 1.5) || Math.abs(q.y - o.y) > 3 || !Heat.see(o.x, o.z, q.x, q.z)) return false;
     if (!e.told2) { e.told2 = 1; Dispatch.shout(`Drop the ${e.gun ? 'gun' : 'knife'}! Drop it!`); }
     o.a += angDiff(o.a, Math.atan2(q.x - o.x, q.z - o.z)) * Math.min(1, dt * 9); o.v = damp(o.v || 0, 0, 10, dt); o.y = damp(o.y, groundY(o.x, o.z, o.y + .5), 14, dt); o.m.position.set(o.x, o.y + .03, o.z); o.m.rotation.y = o.a; o.m.userData.walk(0, 1);
     if (o.cd > 0 || Math.abs(angDiff(o.a, Math.atan2(q.x - o.x, q.z - o.z))) > .15) return true; o.cd = rnd(.6, 1.1);

@@ -10,8 +10,11 @@ const Dispatch = {
     this.nextShot = 0;
     this.stage = 0;
   },
+  /* They saw you shoot. Until the chase is over there are no warnings and no Taser: whoever sees you fires, at one star as at five. */
+  hot: false,
+  open() { if (this.hot) return; this.hot = true; if (Heat.n) this.shout('Shots fired! Take them down!'); },
   reset() {
-    this.report(Game.P);
+    this.report(Game.P); this.hot = false;
     for (const o of Law.a) { o.retired = true; o.los = false; }
   },
   // Parked cars are in COL. A stopped patrol vehicle is a live oriented box.
@@ -21,7 +24,7 @@ const Dispatch = {
     for (const c of Heat.cops) {
       if (c === self || c.bye || Math.abs(c.v)>1 || Math.abs(c.x-x)>3 || Math.abs(c.z-z)>3) continue;
       const dx=x-c.x, dz=z-c.z, s=Math.sin(c.a), k=Math.cos(c.a);
-      if (Math.abs(dx*k-dz*s)<.96 && Math.abs(dx*s+dz*k)<2.3) return true;
+      if (Math.abs(dx*k-dz*s)<(c.swat?1.2:.96) && Math.abs(dx*s+dz*k)<(c.swat?2.95:2.3)) return true;
     }
     return false;
   },
@@ -100,6 +103,7 @@ const Dispatch = {
       return;
     }
     this.contact+=dt;
+    if(this.hot) { this.zap=null; this.stage=5; return; }
     if(!this.stage) { this.stage=1; this.shout(Game.veh?'Pull over!':'Police! Stop running!'); }
     if(this.stage===1 && this.contact>=3) {
       this.stage=2; this.shout(Game.veh?'Stop the vehicle!':'Stop resisting! Hands up!');
@@ -127,7 +131,7 @@ const Dispatch = {
       this.stage=5; this.shout('Last warning! Stop now!');
     }
   },
-  armed() { return Heat.n>=2 && this.stage===5 && this.contact-this.attempt>=5; },
+  armed() { return this.hot && Heat.n>0 || Heat.n>=2 && this.stage===5 && this.contact-this.attempt>=5; },
   // Find a shielded point on the far side of a vehicle and a clear end to peek from.
   cover(o,P) {
     const candidates=Heat.cops.filter(c=>c.men && !c.dead && !c.bye && Math.abs(c.v)<1);
@@ -138,7 +142,7 @@ const Dispatch = {
     for(const c of candidates) {
       if(Law.a.some(other=>other.cover?.car===c) || this.distance(o,c)>15) continue;
       const s=c.s??Math.sin(c.a), k=c.c??Math.cos(c.a);
-      const w=c.w??.96, h=c.d??2.3, dx=P.x-c.x,dz=P.z-c.z;
+      const w=c.w??(c.swat?1.2:.96), h=c.d??(c.swat?2.95:2.3), dx=P.x-c.x,dz=P.z-c.z;
       const side=Math.abs(dx*k-dz*s)/w>Math.abs(dx*s+dz*k)/h;
       const nx=side?k:s,nz=side?-s:k;
       const offset=(dx*nx+dz*nz>0?-1:1)*((side?w:h)+.64);

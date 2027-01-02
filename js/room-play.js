@@ -53,7 +53,7 @@ const RoomPlay = {
         this.driver = m.id; this.seat = m.seat; this.yaw = 0;
         Game.P.pitch = -.1; Game.P.vy = Game.P.kx = Game.P.kz = Game.dash = 0;
         Game.act = () => this.exit(true);
-        UI.toast('Riding with ' + q.n, 'Seat ' + m.seat + '  ·  Use to get out');
+        UI.toast('Riding with ' + q.n, 'Seat ' + m.seat + (Inp.touch ? '  ·  Tap the white button to get out' : '  ·  E to get out'));
         return;
       }
       case 'busy': return UI.toast('Can’t board', 'Move closer to a stopped car with a free seat.');

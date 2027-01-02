@@ -74,7 +74,7 @@ const TipLine = {
   send() {
     const T = s10().tips, n = T.ev.length; if (!n) return 0; const sum = T.ev.reduce((a, e) => a + this.worth(e), 0); T.ev = []; T.sent += n; T.paid += sum; T.grudge += n;
     Game.earn(sum, n > 1 ? `${n} anonymous tips` : 'Anonymous tip'); Snd.play('win'); Scenes.reported(); Game.store();
-    if (T.grudge >= 4) { T.grudge = 0; this.fuse = rnd(50, 110); } return sum;
+    if (T.grudge >= 4) { T.grudge = 0; this.fuse = rnd(25, 55); } return sum;
   },
   open(back) {
     const T = s10().tips, sum = T.ev.reduce((a, e) => a + this.worth(e), 0);
@@ -93,7 +93,7 @@ const HATE = [
   { v: { seed: 219, body: 'h', w: { shirt: '#2f8f5a', x: ['pack'] } }, l: ['Speak English!', 'This is America!'], a: 'I speak three languages. You’re struggling with one.' }
 ];
 const Scenes = {
-  on: null, t: 45, last: '', note: '',
+  on: null, t: 22, last: '', note: '',
   /* a clear bit of sidewalk within reach, on a street with room */
   spot(P, near = 30, far = 62) {
     for (let i = 0; i < 40; i++) {
@@ -147,7 +147,7 @@ const Scenes = {
   },
   update(dt, P) {
     const E = this.on; if (!E) {
-      if (!free10() || Heat.n) return; this.t -= dt; if (this.t > 0) return; this.t = 12; if (Clinic.near(P, 60) || Allies.near(P, 40)) return; const k = Math.random() < .72 ? 'crime' : 'hate', q = this.start(k); if (!q) return; this.t = rnd(75, 150);
+      if (!free10() || Heat.n) return; this.t -= dt; if (this.t > 0) return; this.t = 6; if (Clinic.near(P, 60) || Allies.near(P, 40)) return; const k = Math.random() < .72 ? 'crime' : 'hate', q = this.start(k); if (!q) return; this.t = rnd(38, 75);
       if (!Game.veh && !(this.told > U.time.value)) { this.told = U.time.value + 240; UI.toast(k === 'crime' ? q.D.t : 'Somebody’s getting yelled at', k === 'crime' ? 'Look around. C for the camera.' : 'Look around. You could step in.', 4); } return;
     }
     E.t += dt; const far = gap10(P, E); if (far > 130 || E.t > E.life && far > 30 || E.t > E.life * 2 || E.gone && E.t > 9) { this.end(); return; }

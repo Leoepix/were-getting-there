@@ -3,11 +3,12 @@
    Only in solo play. Dev mode, World tab, starts one. Run node --test raw/rig/pickpocket.test.cjs. */
 'use strict';
 const Thief = {
-  FAST: 1.3, bag: null, EVERY: 240, CHANCE: .35, TIME: 60, LEAST: 10, t: 0, at: null, e: null, el: null,
+  /* FAST: how they run and walk off next to anybody else, a quarter slower than they once were. COME: how quickly they come up to you, a quarter sooner. */
+  FAST: .975, COME: 1.3 / .75, bag: null, EVERY: 120, CHANCE: .35, TIME: 60, LEAST: 10, t: 0, at: null, e: null, el: null,
   /* how much goes: 1 to 20 percent, a dollar at least */
   share: cash => Math.min(cash, Math.max(1, Math.round(cash * (.01 + Math.random() * .19)))),
   quiet: () => typeof Net !== 'undefined' && Net.id || Under() || Miss.on || Combat.on || Talk.on || Game.veh || Heat.n || Thief.bag || Knife.L.length || !(Game.save.cash >= Thief.LEAST) || typeof Takeovers !== 'undefined' && Takeovers.active,
-  /* every four minutes on the street the dice are thrown */
+  /* every two minutes on the street the dice are thrown */
   update(dt, P) {
     if (this.bag) this.lie(this.bag, dt, P);
     if (this.e) { this.tick(this.e, dt, P); return; } if (this.quiet()) return;
@@ -29,7 +30,7 @@ const Thief = {
   /* up to you, without a hurry */
   act(p, dt) {
     const e = this.e; if (!e || e.a !== p) { p.act = null; return false; } if (e.phase !== 'near') { p.act = null; return false; }
-    const P = Game.P, d = Knife.close(p, P, this.FAST * 1.9 + Math.min(2.4, Math.hypot(P.kx || 0, P.kz || 0)), dt); if (d < 1.15 && Math.abs(P.y - p.y) < 1.3) this.take(e); drawStreetPed(p); return true;
+    const P = Game.P, d = Knife.close(p, P, this.COME * 1.9 + Math.min(2.4, Math.hypot(P.kx || 0, P.kz || 0)), dt); if (d < 1.15 && Math.abs(P.y - p.y) < 1.3) this.take(e); drawStreetPed(p); return true;
   },
   take(e) {
     const S = Game.save, p = e.a; e.took = this.share(S.cash); S.cash -= e.took; e.phase = 'run'; e.t = 0; e.m.userData.arrow.visible = true; p.act = null; UI.hud(); Snd.play('swish'); Snd.play('bad');

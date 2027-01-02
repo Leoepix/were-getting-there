@@ -2,7 +2,7 @@
 // Keep the existing card, camera and UI state intact while the simulation stops.
 const RideUpdates = (() => {
   const box = $('release'), later = $('release-later'), install = $('release-install');
-  const minutes = 5 * 60000;
+  const minutes = 5 * 60000 / 1.5;
   const back=$('release-back');
   const historyButton=$('release-history'), versions=$('release-list');
   let generation=0;

@@ -144,7 +144,7 @@ const Learn = {
     o9().step = 9; Game.save.tut = 1; this.gone();
     if (Miss.on?.learn) Miss.end();
     Game.store();
-    if (!q) UI.toast('The city’s yours', this.t('The keys are along the bottom. Pause (P) lists all of them.', 'Pause lists every control.'), 5);
+    if (!q) UI.toast('The city’s yours', this.t('The keys are along the bottom. Pause (P) lists all of them.', 'Menu has the map, your phone and Pause.'), 5);
   },
   mission() { const M = Miss.start({ n: 'First stop', learn: 1, color: '#ffd23f', fail: why => { if (/dev mode/.test(why || '')) Learn.skip(1); else Learn.again(); }, upd: dt => this.upd(dt), off: () => { if (!Learn.quiet) Learn.gone(); } }); return M; },
   /* knocked out half way: pick it up again once the player is back on their feet */
@@ -154,11 +154,11 @@ const Learn = {
     const o = o9(); o.step = n; this.w = 0; const q = this.spot(), T = HUBS[0].pos, S0 = LN.L.st[0], el = S0.curb ? S0.sp[0] : S0.ent;
     if (n === 1) this.tell(...TELL9.hi);
     if (n === 1) Miss.go({ txt: this.t('Walk to Dolores. W A S D moves you, the mouse looks around.', 'Walk to Dolores. Left thumb moves you, right thumb looks around.'), x: q.x, z: q.z, r: 3, n: 'Dolores', fn: () => this.go(2) });
-    else if (n === 2 && !this.hit9) { this.w = 0; this.tell(...TELL9.pass); this.sign(); Game.wpn = 0; Miss.go({ txt: this.t('Look at the orange sign and click to throw a pretzel at it.', 'Look at the orange sign and tap Throw.') }); }
-    else if (n === 2) { let k = 0; this.unsign(); this.tell(...TELL9.arm); const go = () => { if (o9().step !== 2 || Combat.on) return; Miss.go({ txt: this.t('Click to throw pretzels at the cone-heads. X dodges.', 'Tap Throw to pelt the cone-heads. Dodge gets you clear.') }); Game.streetFight(['cone', 'cone'], { learn: 1, max: 2, at: () => { const c = L2W(HUBS[0].P, 6 + 2 * (k++ % 2), 1.4); return V3(c.x, groundY(c.x, c.z), c.z); }, onWin: () => { Snd.play('win'); Game.heal(40, true); this.go(3); }, onLose: () => { this.w = 1; } }); for (const e of Combat.list) { e.hp = e.max = 30; } }; if (Game.mode === 'street' && !Combat.on) go(); else this.w = 1; }
-    else if (n === 3) { this.tell(...TELL9.tower); Miss.go({ txt: this.t('Stand on the gold circle and press E to play the Tower.', 'Stand on the gold circle and tap Use to play the Tower.'), x: T.x, z: T.z, r: .01, n: 'The Tower Theater' }); }
-    else if (n === 4) { this.tell(...TELL9.el); Miss.go({ txt: this.t('Walk to the 69th Street station and press E to go in.', 'Walk to the 69th Street station and tap Use to go in.'), x: el.x, z: el.z, r: .01, n: '69th Street station' }); }
-    else if (n === 5) Miss.go({ txt: this.t('Wait for the doors to open, then press E to board.', 'Wait for the doors to open, then tap Use to board.') });
+    else if (n === 2 && !this.hit9) { this.w = 0; this.tell(...TELL9.pass); this.sign(); Game.wpn = 0; Miss.go({ txt: this.t('Look at the orange sign and click to throw a pretzel at it.', 'Look at the orange sign and tap the red button.') }); }
+    else if (n === 2) { let k = 0; this.unsign(); this.tell(...TELL9.arm); const go = () => { if (o9().step !== 2 || Combat.on) return; Miss.go({ txt: this.t('Click to throw pretzels at the cone-heads. X dodges.', 'Tap the red button to pelt the cone-heads. Dodge gets you clear.') }); Game.streetFight(['cone', 'cone'], { learn: 1, max: 2, at: () => { const c = L2W(HUBS[0].P, 6 + 2 * (k++ % 2), 1.4); return V3(c.x, groundY(c.x, c.z), c.z); }, onWin: () => { Snd.play('win'); Game.heal(40, true); this.go(3); }, onLose: () => { this.w = 1; } }); for (const e of Combat.list) { e.hp = e.max = 30; } }; if (Game.mode === 'street' && !Combat.on) go(); else this.w = 1; }
+    else if (n === 3) { this.tell(...TELL9.tower); Miss.go({ txt: this.t('Stand on the gold circle and press E to play the Tower.', 'Stand on the gold circle and tap the white button to play the Tower.'), x: T.x, z: T.z, r: .01, n: 'The Tower Theater' }); }
+    else if (n === 4) { this.tell(...TELL9.el); Miss.go({ txt: this.t('Walk to the 69th Street station and press E to go in.', 'Walk to the 69th Street station and tap the white button to go in.'), x: el.x, z: el.z, r: .01, n: '69th Street station' }); }
+    else if (n === 5) Miss.go({ txt: this.t('Wait for the doors to open, then press E to board.', 'Wait for the doors to open, then tap the white button to board.') });
     else this.done();
   },
   /* E beside her: out of the lesson, for people who know the way */
@@ -172,7 +172,7 @@ const Learn = {
     if (o.step < 4 && (m === 'platform' || m === 'train')) { this.go(m === 'train' ? 6 : 5); return; }
     if (o.step === 4 && m === 'platform') this.go(5); else if (o.step >= 4 && o.step < 6 && m === 'train') this.go(6); else if (o.step === 5 && m === 'street') this.go(4);
   },
-  done() { const o = o9(); o.step = 9; Miss.end(); this.gone(); Snd.play('win'); Game.earn(20, 'Dolores', true); Game.store(); UI.toast('You’re riding', `${this.t('Press M', 'Tap Map')} for your Passport and the map. The next stop on your list is already marked.`, 7); this.ride = { t: 0, st: 0 }; },
+  done() { const o = o9(); o.step = 9; Miss.end(); this.gone(); Snd.play('win'); Game.earn(20, 'Dolores', true); Game.store(); UI.toast('You’re riding', `${this.t('Press M', 'Tap Menu, then Map,')} for your Passport and the map. The next stop on your list is already marked.`, 7); this.ride = { t: 0, st: 0 }; },
   /* the first ride: he stops the train, says his piece, and lets it go */
   stop9(dt) {
     const R = this.ride, G = Game, T = G.T; if (G.mode !== 'train' || !T || T.state === 'final') { if (R.st) Radio.stop(); this.ride = null; return false; } if (Combat.on || G.pend || UI.open || Cab.on) return R.st === 1; if (T.state !== 'run') return false;
