@@ -303,6 +303,7 @@ const Rebuild=(()=>{
  function indoors(x,z,y){
   const i=Math.floor(x/128),j=Math.floor(z/128);
   for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const [h,rings,,fid] of Survey.data.tiles[tkey(a,b)]?.b||[]){
+   if(Terminal69.owns(fid))continue;
    if(typeof OuterLandmarks!=='undefined'&&OuterLandmarks.lift(fid)||typeof Industry!=='undefined'&&Industry.omit(fid)||typeof ParkingDecks!=='undefined'&&ParkingDecks.get(fid))continue;
    let hit=false;
    for(const ring of rings)for(let n=0,m=ring.length-1;n<ring.length;m=n++){
@@ -318,6 +319,7 @@ const Rebuild=(()=>{
  }
  // Whatever is built to stand on right at height h: a bridge, a platform, a pier, a parking deck.
  function deckAt(x,z,h,exact){
+  const terminal=Terminal69.floor(x,z,h);if(terminal!=null)return terminal;
   const d=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof Parks!=='undefined'?Parks.floor(x,z,h,exact):null)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null)??(typeof Stores!=='undefined'?Stores.floor(x,z,h):null)??(typeof WillowGrove!=='undefined'?WillowGrove.floor(x,z,h):null);
   // A footbridge that lies just over a street or a bank: its boards, not what is under them.
   const c=d!=null&&typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null;return c!=null&&c>d&&c-h<=.44?c:d

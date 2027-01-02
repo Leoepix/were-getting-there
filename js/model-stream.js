@@ -13,7 +13,7 @@ const Models=(()=>{
  const stats={homes:0,built:0,ms:0,worst:0};
  const other=b=>typeof BlockTypes==='undefined'?null:{block:BlockTypes.pick(b),party:0};
  function claim(b){
-  if(!on)return null;
+  if(!on&&!(typeof Terminal69!=='undefined'&&Terminal69.owns(b.fid)))return null;
   if(typeof Landmarks!=='undefined'&&Landmarks.BY_ID[b.fid])return {special:Landmarks.BY_ID[b.fid]};
   /* the few real gun shops get a shop front whatever the records call the building, so each has a door */
   if(typeof ShopNames!=='undefined'&&ShopNames.has(b.fid)&&ShopNames.of(b.fid).some(r=>r.k==='g'))return {block:b.area>1700||b.h<5.6?'strip':'storefront',party:0};

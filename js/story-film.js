@@ -151,8 +151,11 @@ const Learn9=(()=>{
   if(n===1){tell(...TELL9.hi);go({txt:'Walk to Dolores. W A S D moves you, the mouse looks around.',x:s.x,z:s.z,r:3,n:'Dolores',fn:()=>next(2)})}
   else if(n===2){tell(['dolores','See that orange sign? That’s theirs. Knock it down for me, hon.']);plant();go({txt:'Z takes out a gun. Shoot the orange sign.'})}
   else if(n===3){tell(...TELL9.tower);const t=tower().spot||at;go({txt:'Press E at the Tower’s stand, then play its game for your first stamp.',to:t,n:'Tower Theater'})}
-  else if(n===4){tell(...TELL9.el);const a=Metro.stations.find(s=>s.name.startsWith('69th')),p=Metro.at(a.s,0);go({txt:'Walk to the 69th Street station and up to the platform.',to:{x:p[0],z:p[2]},n:'69th Street station'})}
-  else if(n===5)go({txt:'Wait for the doors to open, then walk on.'});
+  else if(n===4){tell(...TELL9.el);guide()}
+  else if(n===5)guide();
+ }
+ function guide(q=Terminal69.goal(P)){
+  if(q&&q.txt!==Miss.on.txt){go({txt:q.txt,to:q,n:q.n});Quests.errand.y=q.y}
  }
  function fight(){
   unsign();tell(...TELL9.arm);let k=0;go({txt:'Knock out the cone-heads. X dodges, Space jumps.'});late=0;
@@ -167,7 +170,10 @@ const Learn9=(()=>{
   if(step===2&&late&&!Combat.on&&!UI.fading){late=0;tell(...TELL9.lost);go({txt:'Catch your breath, then go back to Dolores.',x:s.x,z:s.z,r:5,n:'Dolores',fn:()=>fight()});return}
   if(step<4&&Game.save.stamps.tower)next(4);
   if(Metro.ride){done();return false}
-  if(step===4&&Metro.on)next(5);else if(step===5&&!Metro.on)next(4);
+  if(step===4||step===5){
+   const q=Terminal69.goal(P);
+   if(step===4&&q?.platform)next(5);else if(step===5&&!q?.platform)next(4);else guide(q)
+  }
   if(far>1500)skip(1)
  }
  async function begin(n=1){

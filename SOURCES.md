@@ -3,6 +3,13 @@ Photos were looked at to get shapes, colours and layout. None are in the game or
 
 69th Street: Wikimedia Commons, Category:69th_Street_Transportation_Center (SEPTA69thStreetTerminalExterior2007.jpg, SEPTA69thStreetTerminalExterior2017.jpg, 69th_Street.jpg, 69thStrTerminalFront1908.jpg, 69th_Street_Transportation_Center.jpg and _2.jpg, SEPTA_Light_Rail.jpg); SAH Archipedia node 18010 (McClatchy Building); Wikipedia, 69th Street Transit Center.
 
+The 1:1 station model in `js/terminal69.js` also uses these architectural and photographic references.
+
+- [Historic American Engineering Record PA-507-A](https://tile.loc.gov/storage-services/master/pnp/habshaer/pa/pa3700/pa3703/data/pa3703data.pdf), pp. 1–3 and 8, for the 1906 station, arches, gables, mezzanine and circulation. The site plan is schematic.
+- SidewalkMD’s [Great Hall](https://commons.wikimedia.org/wiki/File:69th_St_Transit_Center_Great_Hall.jpg) and Ii2nmd’s [interior](https://commons.wikimedia.org/wiki/File:SEPTA69thStreetTerminalInterior2017.jpg), [entrance](https://commons.wikimedia.org/wiki/File:SEPTA69thStreetTerminalExterior2017.jpg) and [street view](https://commons.wikimedia.org/wiki/File:69th_Street_Transportation_Center_2.jpg) for the gallery, ceiling, fan, lamps, floor and facade.
+- Mtruch’s [footbridge](https://commons.wikimedia.org/wiki/File:SEPTA69thStreetTerminalExterior2007.jpg), Mr. Matté’s [Market Street view](https://commons.wikimedia.org/wiki/File:PA_3_wb_at_69th_Street_Transportation_Center,_March_2025.jpg) and Yesums’s [West Terminal](https://commons.wikimedia.org/wiki/File:69th_Street.jpg) for the truss, lettering and bus canopies.
+- David Wilson’s [El stairway](https://commons.wikimedia.org/wiki/File:20140526_15_Market_Frankford_El_@_69th_St._\(16602513850\).jpg) and [platform](https://commons.wikimedia.org/wiki/File:20140526_16_Market_Frankford_El_@_69th_St._\(16772888036\).jpg) for the railings, blue column bases and canopy supports.
+
 Other places, from Wikimedia Commons searches and categories:
 - City Hall (Category:Philadelphia_City_Hall), Dilworth Park, Clothespin
 - 30th Street Station (William H. Gray III 30th Street Station (53585709922).jpg)
