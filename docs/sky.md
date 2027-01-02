@@ -24,6 +24,16 @@ Asked for on January 1, 2027: volumetric clouds, pink and blue sunsets inspired 
 - A far building hides within 430 m (`HIDE`), where the real one stands. Lamps fade in between 260 and 470 m, cars between 330 and 430 m.
 - Materials with `defines.TALLFOG` let the upper parts of near tall buildings come out of the low haze too. `Sky.tall(material)` makes such a copy.
 - The Clouds setting also thins the lamps (`Sky.q.lamps`).
-- Approximate: the places and heights of the four Roxborough antenna masts, which windows are lit, the colors of the lit crowns.
+- Approximate: which windows are lit, the colors of the lit crowns.
 
 Cost, same view and software drawing at 960 by 540: from above at night 261 ms without and 328 with, by day nothing that stands out from the noise. Not measured on a real graphics card.
+
+## The masts over Manayunk
+
+`js/antenna-farm.js` holds the 12 radio and television masts of Roxborough. From far off `js/skyline.js` draws them as posts. Within 450 m the real mast stands there, with lattice, guy wires and anchors.
+
+- The towers of the skyline hide by distance, because the map has the real building. The masts had no real one, so they vanished as you came close. Now `AntennaFarm.up` says which masts stand, and the far drawing leaves out only those.
+- Places are OpenStreetMap's, set right by the 2022 laser survey, which also gave the tops. The Fox mast's top comes from its published 1,184 ft, because the survey lost it above 205 m.
+- Approximate: where the guy wires come down (`raw/rebuild/antenna_anchors.py` picks spots clear of buildings and streets), the antennas on the masts, and how the paint is banded.
+- Left out: a small mast at 40.0401, -75.2418, which the survey does not show above 150 m, and the three AM masts on Ridge Avenue.
+- Check: `node raw/rig/antennas.cjs [FOLDER for pictures] [PORT]` walks up to every mast and back and fails if one is ever missing or drawn twice.

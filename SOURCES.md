@@ -371,7 +371,8 @@ Looked up December 31, 2026. Times, prices and odds are game rules, not medicine
 ## The far skyline
 
 - Buildings, heights, lamps and roads come from the map's own files, listed above.
-- The stepped crowns of the best known towers (raw/rebuild/skyline.py) and the four Roxborough antenna masts (js/skyline.js) are approximate, from general knowledge, not surveyed.
+- The stepped crowns of the best known towers (raw/rebuild/skyline.py) are approximate, from general knowledge, not surveyed.
+- The Roxborough masts (js/antenna-farm.js): places from OpenStreetMap, tops and shapes from the [2022 Philadelphia lidar survey](https://noaa-nos-coastal-lidar-pds.s3.us-east-1.amazonaws.com/entwine/geoid18/9848/ept.json), the Fox mast's height and who used which mast from [Tower Site of the Week](https://www.fybush.com/site-031009.html).
 
 ## City sounds
 
