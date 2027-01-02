@@ -21,8 +21,19 @@ Nothing is listed here right now; open pull requests show what is under way. Wha
 - Features added to the main game from January 1, 2027 are not brought over.
 - The recorded voices, the med spa's sounds (both ElevenLabs) and the friends' songs (Suno) come from free plans, which don't allow commercial use. Selling the game would need paid plans and new recordings ([SOURCES.md](SOURCES.md)).
 
+### Done January 2
+
+- **Helicopters** no longer stop the game when your wanted level climbs back while one is leaving.
+- **Police**: two tanks instead of one and a new tank model, SWAT vans with four officers from four dots, officers who shoot as soon as they see you shoot, harder hitting helicopter marksmen. Fighting back against robbers, shooters and knife attackers brings no police. Attackers sometimes turn on the officer chasing them ([npcs.md](docs/npcs.md)).
+- **Events twice as often**, and three new things on the sidewalk: somebody who wants a smoke, poop from a roof, top hats with double the money. Pickpockets run 25% slower and come 25% sooner ([events.md](docs/events.md)).
+- **Cyclists** from the region's real bike counts, in bike lanes, on streets and on park paths ([npcs.md](docs/npcs.md)).
+- **Playing by touch**: a stick, looking with the right thumb, and buttons that change with what you are doing ([hud.md](docs/hud.md)).
+
 ### Done January 1
 
+- **The radio towers over Manayunk** stay when you walk up to them. All 12 stand at their real places, with lattice and guy wires ([sky.md](docs/sky.md)).
+- **People in the parks**: walkers, joggers, dogs on leashes, people on benches, at picnic tables and on the grass, in 415 parks. Busy by day, nearly empty at night and in the rain ([npcs.md](docs/npcs.md)).
+- **City sounds.** Traffic, trains, voices, birds, water, weather, stations and a quieter night, from what is really around you, with a City sounds slider. The dungeon, vaults and side-story rooms have their music back ([city-sound.md](docs/city-sound.md)).
 - **The Pulse arcade, Market Shift and McGillin's quizzo**: three rhythm cabinets off South Street with four modes each, the Reading Terminal kitchen on 12th Street and five questions for cash on Drury Street. They stand on the sidewalk until their rooms are built ([side-games.md](docs/side-games.md)).
 - **Wheelies and close passes** on motorcycles, scooters, dirt bikes and quads: hold Space to lift the front wheel, squeeze past traffic, and ride away clean for cash. Parked cars don't count ([stunts.md](docs/stunts.md)).
 - **Fishing** on the Schuylkill and the Delaware: 14 signed places, ten kinds of fish, a log in the Esc menu. Any other bank works too. Landing a fish is easier than in the first game ([fishing.md](docs/fishing.md)).

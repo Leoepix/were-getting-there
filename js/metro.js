@@ -92,7 +92,9 @@ const Metro=(()=>{
     add(a-d*2.6,a,g*st.box,g*(r+STAIR),()=>mezz,{pass:1,d,g})
    }
   }else if(island){
-   for(const [d,,a,,ga] of live)st.stairs.push({a,b:a+d*12,ya:ga,yb:rail(a+d*12)+PLAT,v0:-STAIR,v1:STAIR,street:-1,d,g:0});
+   if(west&&id===0&&name.startsWith('69th')&&typeof Terminal69!=='undefined'){
+    st.terminal=true;st.stairs.push(Terminal69.flight(s,floor))
+   }else for(const [d,,a,,ga] of live)st.stairs.push({a,b:a+d*12,ya:ga,yb:rail(a+d*12)+PLAT,v0:-STAIR,v1:STAIR,street:-1,d,g:0});
    split(-HALF,HALF,-edge,(a,b,v0,v1)=>add(a,b,v0,v1,floor))
   }else{
    for(const [d,g,a,r0,,gb] of live){
@@ -289,7 +291,7 @@ const Metro=(()=>{
  function openStation(c,g,st){
   const {s,edge,outer,island}=st,cream='#cfcabb',roof='#5a6f74';
   for(const r of st.rects)if(!r.stair){
-   run(g,r.a,r.b,r.v0,PLAT,r.v1,PLAT,'#a8a59b');run(g,r.a,r.b,r.v0,PLAT-.32,r.v1,PLAT-.32,'#6d6f6a');
+   run(g,r.a,r.b,r.v0,PLAT,r.v1,PLAT,st.terminal?'#a15e45':'#a8a59b');run(g,r.a,r.b,r.v0,PLAT-.32,r.v1,PLAT-.32,'#6d6f6a');
    for(const v of[r.v0,r.v1])run(g,r.a,r.b,v,PLAT-.32,v,PLAT,cream)
   }
   for(const d of[-1,1]){
@@ -310,6 +312,9 @@ const Metro=(()=>{
    run(g,s-27,s+27,d*(edge+.25),PLAT+3.15,d*(outer+.2),PLAT+2.85,roof);run(g,s-27,s+27,d*(edge+.25),PLAT+3.0,d*(edge+.25),PLAT+3.2,cream);
    for(let a=s-27;a<=s+27;a+=9){post(g,a,d*(outer-.12),PLAT,.16,2.95,.16,steel);post(g,a,d*(edge+2.1),PLAT+2.86,3.6,.12,.12,steel)}
    for(const o of[-18,0,18])hang(c.grp,st,s+o,d*(edge+1.5),PLAT+2.62,turn(s+o),2.6)
+  }else if(st.terminal){
+   Terminal69.platform(g,st,PLAT,at,post,run);
+   for(const o of[-38,-17,32,47])hang(c.grp,st,s+o,0,PLAT+2.72,turn(s+o),3.8)
   }else{
    run(g,s-27,s+27,-edge+.3,PLAT+3.1,0,PLAT+3.35,roof);run(g,s-27,s+27,edge-.3,PLAT+3.1,0,PLAT+3.35,roof);
    for(let a=s-9;a<=s+9;a+=9)post(g,a,0,PLAT,.24,3.3,.24,steel);
@@ -324,6 +329,7 @@ const Metro=(()=>{
   for(const r of st.rects)if(r.link)cross(g,r.d>0?r.a:r.b,r.v0,PLAT,r.v1,PLAT+1.1,'#7f9396');
   for(const q of st.stairs){
    stairs(g,q);
+   if(st.terminal)continue; // descending from the bridge, not up through a hole in the island
    // Rail around the well at platform level, leaving the head open.
    if(island){
     for(const v of[q.v0,q.v1])run(g,Math.min(q.a,q.b),Math.max(q.a,q.b),v,PLAT,v,PLAT+1.05,'#7f9396');
@@ -766,9 +772,12 @@ const Metro=(()=>{
  const DOORS=[-2,6.2];
  const doorway=(i,u)=>DOORS.some(d=>Math.abs((i===CARS-1?-u:u)-d)<.55);
  function board(x,z){
-  for(const p of now)if(p.open>.8)for(let i=0;i<CARS;i++){
+  // At 69th the westbound arrival unloads and leaves service.
+  for(const p of now)if(p.open>.8&&!(p.st?.terminal&&p.dir<0))for(let i=0;i<CARS;i++){
    const o=p.cars[i],[w,u]=local(o,x,z);
-   if(Math.abs(o.y-P.y)<.5&&Math.sign(w)===p.sx&&Math.abs(w)<1.78&&doorway(i,u)){
+   // The track fans out by up to 15 cm alongside the straight island.
+   const gap=p.st?.terminal?Math.max(0,half(o.s)-p.st.half):0;
+   if(Math.abs(o.y-P.y)<.5&&Math.sign(w)===p.sx&&Math.abs(w)<1.78+gap&&doorway(i,u)){
     ride={k:p.k,i,w,u,dir:p.dir,pose:o};on=true;settle();return true
    }
   }

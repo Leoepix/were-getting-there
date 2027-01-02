@@ -19,6 +19,7 @@ const OuterLandmarks=(()=>{
   await load();if(typeof WillowGrove!=='undefined')WillowGrove.lay(p);const X=p.u*1024,Z=p.v*1024;
   for(const o of list){
    if(o.x1<X||o.x0>X+1024||o.z1<Z||o.z0>Z+1024)continue;
+   if(o.model==='terminal69')Terminal69.place(o);
    for(let i=Math.floor(o.x0/128)-1;i<=Math.floor(o.x1/128)+1;i++)for(let j=Math.floor(o.z0/128)-1;j<=Math.floor(o.z1/128)+1;j++){
     const t=p.tiles[tkey(i,j)];if(!t)continue;
     t.b=t.b.filter(b=>{if(SPEC[b[3]])return true;let x=0,z=0;for(const [a,c] of b[1][0]){x+=a/b[1][0].length;z+=c/b[1][0].length}return !inside(o.rings[0],x,z)&&!inside(b[1][0],o.x,o.z)})
@@ -112,20 +113,6 @@ const OuterLandmarks=(()=>{
  const M=(name,fn)=>{Landmarks[name]=function*(g,b,t){at(g,SPEC[b.fid]);yield* fn(g,b,t,v=>b.base+v,SPEC[b.fid])}};
 
  /* ---------- Delaware County ---------- */
- M('terminal69',function*(g,b,t,y){ /* 1907 hall, brick with a broad gable; a cream arcade runs west along Market Street */
-  const B=0x7a4a3c,C=0xd8ccb2,TILE=0xa4503c,H=[5.4,36.7,-57,-20.3];
-  block(g,b,[-18.6,13.9,-57.2,-6.9],null,7,{col:B,trim:C,rows:[[1,4.6,2,'arch']],bay:4,cornice:.7,hide:[0]});block(g,b,[13.8,36.7,-80.6,-57],null,8,{col:B,trim:C,rows:[[1,3.4,1.6],[4.8,6.8,1.4]],bay:4,cornice:.7});yield;
-  block(g,b,[-47.8,5.4,-6.9,0],null,6.4,{col:C,kind:S.stone,trim:0x8a857b,rows:[[.8,4.7,2.7,'arch']],bay:4.4,cornice:.8,foot:.9,footCol:0x767c84,hide:[2]});
-  for(const u of [-46.4,-20.5,3.8]){g.box(u-1.7,u+1.7,b.bottom,y(7.4),-.2,.35,0x8a4c3c,S.brick);g.poly([[u-1.8,y(7.4),.35],[u+1.8,y(7.4),.35],[u,y(9.2),.35]],[0,0,1],0x8a4c3c,S.brick)}
-  block(g,b,H,null,11,{col:B,trim:C,rows:[[1.4,5,2,'arch'],[7,9.2,1.4,'arch']],bay:5.2,foot:1,roof:null,hide:[0]});yield;
-  gable(g,H,y(11),7.6,'d',TILE,B,S.slate,.6);
-  sides(g,H,(w,i)=>{if(i)return;const m=w/2;
-   for(const s of [-1,1]){g.box(m+s*13-2.6,m+s*13+2.6,b.bottom,y(11.6),0,.7,B,S.brick);g.box(m+s*13-2.8,m+s*13+2.8,y(11.6),y(12.1),-.3,1,C);arch(g,m+s*13,1.8,y(1.4),y(5),.74,{col:C,seed:.4,k:.2});square(g,m+s*13,1.6,y(7),y(9.4),.74,{col:C,seed:.7})}
-   for(const u of [-6.4,0,6.4])arch(g,m+u,4.4,y(.2),y(6.4),.06,{col:C,seed:.15+u*.01,k:.35,t:.3});
-   for(let k=0;k<5;k++)arch(g,m-6.8+k*3.4,1.7,y(8),y(11.2),.06,{col:C,seed:hash2(k,4),k:.2});
-   g.box(m-9.4,m+9.4,y(7.2),y(7.6),0,.4,C);g.box(m-9.4,m+9.4,y(12),y(13.3),0,.2,0x5d372d);sign(t,g,'69TH STREET TERMINAL',m,y(12.65),.2,17,1.1,null,'#d3cab6');
-   dial(g,m,y(15.6),.05,1);for(let k=0;k<5&&!g.lod;k++)g.box(m-10.5,m+10.5,b.bottom,y(.17-k*.17),k*.35,(k+1)*.35,0xb9b2a4,0,'bu')})
- });
  M('tower69',function*(g,b,t,y){ /* Tower Theater, 1927: a long brick hall behind a slim cream front on 69th Street, with a spire on top */
   const C=0xe0d6bd,B=0xa88f6e,F=[-31.5,-22,-57,0],a=[-31.5,31.5,-57.5,-23.3];
   block(g,b,a,null,19,{col:B,trim:C,rows:[[13,15.4,1.2]],bay:9,cornice:1.1});block(g,b,[-20,20,-52,-29],19,23,{col:B,trim:C,rows:[],cornice:.8});yield;

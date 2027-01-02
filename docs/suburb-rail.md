@@ -31,7 +31,7 @@ Checks: `node raw/rebuild/suburb/railcheck.cjs` (paths, stops, grades, ends), `r
 - PATCO: a train every 8 minutes at the speed the curves allow, which is quicker than the real trip; the seven stations' roofs, steps and ramps (the platforms are the mapped ones); Haddonfield's footbridge; viaduct heights. Ferry Avenue's platform fills the whole gap between the mapped tracks, up to 12 m.
 - Headways of M1 (15 min) and of D1 and D2 (20 min); Regional Rail keeps the city's 20 min on every line, more often than the real suburbs get.
 - Which stations have high platforms (`HIGH` in railbuild.py), all shelters, stairs and ramps, and heights on bridges.
-- The two curves that join T3 to the Darby loop are not mapped. El trains turn back in the platform at 69th Street instead of running round the yard loop, and of its platforms only the island is built.
+- The two curves that join T3 to the Darby loop are not mapped. At [69th Street](metro.md#69th-street), El trains turn back at the island. The separate unloading platform and yard loop are omitted.
 - The N-5 and K cars are plain shells in the right size and colours.
 
 ## Known faults

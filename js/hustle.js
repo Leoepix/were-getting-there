@@ -55,7 +55,7 @@ const Hustle=(()=>{
  function lift(p){
   p.picked=1;Me.atk=.5;const miss=(Moves.crouched?.12:.26)*(1-.005*(Skills.level('sn')-10));
   if(Math.random()<miss){Crowd.talk(p,pick(['Yo! Get your hand outta there!','Thief! THIEF!','You serious right now?']),'#ff9a8a');Crowd.alarm(p.x,p.z,14,1);Police.crime(1,'Pickpocket',p);Snd.play('bad');return}
-  const n=Math.round(rnd(3,16)+Skills.level('hu')*.1);Ride.earn(n,'Light fingers');Skills.gain('hu',6);Skills.gain('sn',3)
+  const n=Math.round((rnd(3,16)+Skills.level('hu')*.1)*(typeof TopHat!=='undefined'&&TopHat.has(p)?TopHat.TIMES:1));Ride.earn(n,'Light fingers');Skills.gain('hu',6);Skills.gain('sn',3)
  }
  function smooth(){S().smooth=today();Skills.gain('hu',20);Police.ease('“…Alright. Get outta here.”','One star less. That works once a day.');Ride.store()}
  const own=()=>Object.values(S().blocks||{}).some(([x,z])=>Math.hypot(P.x-x,P.z-z)<120);

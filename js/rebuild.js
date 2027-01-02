@@ -233,10 +233,9 @@ const Rebuild=(()=>{
   ['Chemical plant · Bridesburg',7985,-5905,0,.4,,.2],
   ['Parking deck · 10th Street',984,196,0,-1.4,,.1]
  ];
- let journey=0,loading=false,flight=null,sprint=false,flyButton,runButton;
+ let journey=0,loading=false,flight=null,sprint=false,runButton;
  const driving=()=>typeof Driver!=='undefined'&&!!Driver.on;
  function controls(){
-  flyButton.setAttribute('aria-pressed',String(!!flight));
   runButton.setAttribute('aria-pressed',String(sprint));
   Hud.hint(mouse.refused>2?'Drag to look around':'Click to look around')
  }
@@ -248,7 +247,7 @@ const Rebuild=(()=>{
   want:true,refused:0,canvas:null,gave:false,
   locked(){return !!this.canvas&&document.pointerLockElement===this.canvas},
   grab(){
-   if(this.locked()||Inp.free||document.querySelector('dialog[open],#wheel')||!this.canvas.requestPointerLock)return;
+   if(Inp.touch||this.locked()||Inp.free||document.querySelector('dialog[open],#wheel')||!this.canvas.requestPointerLock)return;
    try{this.canvas.requestPointerLock()?.catch?.(()=>{})}catch(e){}
   },
   turn(e,k){
@@ -304,6 +303,7 @@ const Rebuild=(()=>{
  function indoors(x,z,y){
   const i=Math.floor(x/128),j=Math.floor(z/128);
   for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const [h,rings,,fid] of Survey.data.tiles[tkey(a,b)]?.b||[]){
+   if(Terminal69.owns(fid))continue;
    if(typeof OuterLandmarks!=='undefined'&&OuterLandmarks.lift(fid)||typeof Industry!=='undefined'&&Industry.omit(fid)||typeof ParkingDecks!=='undefined'&&ParkingDecks.get(fid))continue;
    let hit=false;
    for(const ring of rings)for(let n=0,m=ring.length-1;n<ring.length;m=n++){
@@ -319,6 +319,7 @@ const Rebuild=(()=>{
  }
  // Whatever is built to stand on right at height h: a bridge, a platform, a pier, a parking deck.
  function deckAt(x,z,h,exact){
+  const terminal=Terminal69.floor(x,z,h);if(terminal!=null)return terminal;
   const d=Rails.floor(x,z,h)??East.floor(x,z,h)??West.floor(x,z,h)??HighwayPhase.floor(x,z,h)??(typeof Parks!=='undefined'?Parks.floor(x,z,h,exact):null)??(typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null)??(typeof ParkingDecks!=='undefined'?ParkingDecks.floor(x,z,h):null)??(typeof Industry!=='undefined'?Industry.floor(x,z):null)??(typeof Stores!=='undefined'?Stores.floor(x,z,h):null)??(typeof WillowGrove!=='undefined'?WillowGrove.floor(x,z,h):null);
   // A footbridge that lies just over a street or a bank: its boards, not what is under them.
   const c=d!=null&&typeof CityParks!=='undefined'?CityParks.floor(x,z,h):null;return c!=null&&c>d&&c-h<=.44?c:d
@@ -468,17 +469,18 @@ const Rebuild=(()=>{
  const again=()=>{requestAnimationFrame(t=>frame(GunPerks.clock(t)))};
  function frame(now){
   if(LaunchIntro.on){last=now;return again()}
+  Thumbs.tick();
   if(MiniHost.frame()){last=now;return again()}
   if(MainMenu.on){last=now;MainMenu.frame(now);return again()}
   if(Hud.paused){last=now;renderFrame();return again()}
   const real=clamp((now-last)/1000,0,.05),rate=Dev.on?Dev.rate:1,dt=real*rate;last=now;
-  const on=k=>Number(keys.has(k)),f=on('KeyW')-on('KeyS'),r=on('KeyD')-on('KeyA');
+  const on=k=>Number(keys.has(k)),r=on('KeyD')-on('KeyA')+Thumbs.axis.x,f=on('KeyW')-on('KeyS')-Thumbs.axis.y;
   mouse.check();
   const view=flight||P,cam=W.cam;
   view.yaw+=real*1.6*(on('ArrowLeft')-on('ArrowRight'));
   view.pitch=clamp(view.pitch+real*(on('ArrowUp')-on('ArrowDown')),-1.56,1.56);
   const s=Math.sin(view.yaw),c=Math.cos(view.yaw);
-  const fast=sprint||keys.has('ShiftLeft')||keys.has('ShiftRight');
+  const fast=sprint||Thumbs.run||keys.has('ShiftLeft')||keys.has('ShiftRight');
   if(below()&&!flight){Depths.frame(dt,f,r,fast);Dev.tick();Hud.tick();return again()}
   if(Film.on)Film.update(real);
   const still=Story.frozen();Traffic.still=Crowd.still=still;
@@ -536,12 +538,10 @@ const Rebuild=(()=>{
   document.body.append(panel);Hud.init(panel);Hud.load(.75,'Putting people on the street');readout=panel.querySelector('div');
   mapUpdate=cityPicker(panel,start,starts);
   const section=panel.querySelector('section');
-  flyButton=document.createElement('button');flyButton.textContent='Freecam · F';
   runButton=document.createElement('button');runButton.textContent='Sprint';
   const lookButton=document.createElement('button'),wear=()=>lookButton.textContent='Outfit · '+LOOKS[Game.save.look].n;wear();
   lookButton.onclick=()=>{Hero.dress();wear()};
-  section.append(flyButton,runButton,lookButton);Sky.button(section);
-  flyButton.onclick=toggleFlight;
+  section.append(runButton,lookButton);Sky.button(section);
   runButton.onclick=()=>{sprint=!sprint;controls()};
   controls();
   addEventListener('keydown',e=>{
@@ -550,9 +550,9 @@ const Rebuild=(()=>{
    if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.()}
    keys.add(e.code);if(e.repeat)return;
    mouse.key(e);
-   if(e.code==='KeyF'){if(!flight&&Hero.riding())Operator.press();else toggleFlight()}
+   // Flying is dev mode's. Out of it F only lands, after an address like ?cam= or ?aerial.
+   if(e.code==='KeyF'){if(!flight&&Hero.riding())Operator.press();else if((Dev.on||flight||overview)&&!Film.on)toggleFlight()}
    if(e.code==='KeyG'||e.code==='KeyR')keys.clear();
-   if(e.code==='KeyM'&&!flight&&!below())overview=!overview;
    if(!flight&&!overview&&!loading&&Hero.riding()&&(Buses.key(e.code)||Operator.key(e.code))){}
    else if(!flight&&!driving()){
     const on=k=>Number(keys.has(k));
@@ -560,8 +560,7 @@ const Rebuild=(()=>{
     if(e.code==='KeyX')Hero.dodge(on('KeyW')-on('KeyS'),on('KeyD')-on('KeyA'));
     if(e.code==='KeyV'){Hero.view();controls()}
    }
-   if(!flight&&!overview&&!loading&&!Home.in&&typeof Driver!=='undefined')Driver.key(e.code);
-   if(/^Digit[0-9]$/.test(e.code))start((+e.code.slice(-1)||10)-1)
+   if(!flight&&!overview&&!loading&&!Home.in&&typeof Driver!=='undefined')Driver.key(e.code)
   });
   addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyF')Operator.lift()});addEventListener('blur',()=>keys.clear());
   Hud.load(.88,'Almost there');const params=new URLSearchParams(location.search);
@@ -607,7 +606,7 @@ const Rebuild=(()=>{
    flight={x,y,z,yaw:Math.atan2(x-a,z-c),pitch:Math.atan2(b-y,Math.hypot(a-x,c-z))};stream(true,flight);controls()
   }finally{if(current===journey)loading=false}
  }
- return {boot,ground,indoors,set level(v){level=v},eye,go,aboard,starts,land,get loading(){return loading},get level(){return level},grab(){if(mouse.want)mouse.grab()},controls,footing,deckAt,settle,nearestStreet,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':Operator.on?'driving a train':driving()?'driving':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),
+ return {boot,ground,indoors,set level(v){level=v},eye,go,aboard,starts,land,get loading(){return loading},get level(){return level},grab(){if(mouse.want)mouse.grab()},/** A thumb moved over the screen (js/thumbs.js). */turn(x,y){mouse.turn({movementX:x,movementY:y},.0062)},controls,footing,deckAt,settle,nearestStreet,toggleFlight,get flight(){return flight},mode:()=>flight?'freecam':overview?'aerial view':Operator.on?'driving a train':driving()?'driving':'on foot',surface,sample,move,start,tiles,streamTest:p=>stream(false,p),
   // Build everything round a point now, and build the tiles again that touch a box [x0,z0,x1,z1].
   async load(p){await Geography.near(p.x,p.z);stream(true,p)},
   reload([x,z,u,v]){for(const [k,t] of tiles)if(t.i*128<u&&t.i*128+128>x&&t.j*128<v&&t.j*128+128>z){remove(t);tiles.delete(k)}},

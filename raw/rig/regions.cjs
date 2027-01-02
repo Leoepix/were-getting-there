@@ -47,7 +47,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   if(n===11||n===12)assert(result.h!==null);
   assert.equal(result.steps,n===11||n===12?300:30)
  }
- await p.keyboard.press('f');await p.keyboard.down('w');
+ await p.keyboard.press('F2');await p.keyboard.press('f');await p.keyboard.down('w');
  await p.waitForFunction(()=>Math.abs(Game.P.z-W.cam.position.z)>10);await p.keyboard.up('w');
  await p.keyboard.press('g');
  await dialog.waitFor();

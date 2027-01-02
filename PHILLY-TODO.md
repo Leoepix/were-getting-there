@@ -14,6 +14,8 @@ One list for the whole project: the main game's content, the owner's own changes
 
 January 1:
 
+- [x] **People in the parks:** walking, jogging, with dogs, on benches and on the grass ([npcs.md](docs/npcs.md))
+- [x] **City sounds:** traffic, trains, voices, birds, water, weather, stations and a quieter night, from what is really around you ([city-sound.md](docs/city-sound.md))
 - [x] **The Pulse arcade, Market Shift and McGillin's quizzo,** on the sidewalk until their rooms are built ([side-games.md](docs/side-games.md))
 - [x] **Wheelies and close passes** on motorcycles, dirt bikes and quads ([stunts.md](docs/stunts.md))
 - [x] **Fishing** on the Schuylkill and the Delaware: 14 signed places, ten kinds of fish, a log ([fishing.md](docs/fishing.md))
@@ -102,7 +104,8 @@ A suggestion, not the owner's decision. Nobody is known to have started these.
 - [ ] Check whether three or more wanted dots are still too deadly after the rework
 - [ ] Tank drives through poles and thin trees
 - [ ] Walkers sometimes pace back and forth
-- [ ] More things for people to do: reading on benches, walking dogs, haggling in the street, plus ideas from the main game
+- [x] People in the parks, with dogs, on benches and on the grass
+- [ ] More things for people to do: reading on benches, haggling in the street, plus ideas from the main game
 - [x] People in the train stations and on the trains: waiting, wandering, getting on and off ([npcs.md](docs/npcs.md))
 - [x] Passengers on buses and at bus stops, who get on and off: at most 30 at a time, near you ([buses.md](docs/buses.md))
 - [ ] Shop, quest and story characters, and vendors. The 12 friends and CJ are in
@@ -565,6 +568,7 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 - [x] Trees clip into roads
 - [x] I-76 and the Schuylkill missing from the player map
 - [x] Burnouts should spawn smoke
+- [x] Radio towers over Manayunk vanish when you get close ([sky.md](docs/sky.md))
 
 ### Roads, highways and ground
 
@@ -597,6 +601,7 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 - [x] Industry, factories, ports and walkable piers
 - [x] Map past the city line, which 23 of the original landmarks need
 - [x] Made-up fountains in playgrounds and rec centers: decided
+- [ ] Manayunk visual update, with its real, distinct bridges. The owner wants it "eventually"
 - [ ] Piers 3, 5 and 9 and Navy Yard Piers 4 and 5: sheds fill the decks, leaving only a ledge to walk on
 - [ ] Trim 87 suburban tree crowns that hang over train tracks
 - [ ] Ground spike under the Henry Avenue Bridge blocks a Wissahickon trail, (-4604, -10102)

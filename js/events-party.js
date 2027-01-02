@@ -92,7 +92,7 @@ const Parties=(()=>{
   house:{name:'House party',R:85,life:180,min:6,max:14,col:['#f5a94e','#ed6577','#725cf7'],area:[25,520],h:[3,15],far:16,kinds:/^(row|twin|house|flats)$/},
   rave:{name:'Warehouse rave',R:145,life:240,min:14,max:30,col:['#4be5fd','#c54aff','#ff437a'],area:[700,1e6],h:[4,17],far:16,kinds:/^(warehouse|factory|loft|storage)$/}
  };
- let on=null,t=60;const night=()=>W.day>=.79||W.day<.24;
+ let on=null,t=30;const night=()=>W.day>=.79||W.day<.24;
  const area=p=>{let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=p[j][0]*p[i][1]-p[i][0]*p[j][1];return Math.abs(a/2)},within=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
  /* The building at x, z: how high it is and how much ground it covers. */
  function building(x,z){for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const T=Survey.data.tiles[tkey(Math.floor(x/128)+a,Math.floor(z/128)+b)];for(const o of T?.b||[]){const r=o[1]?.[0];if(r&&Math.abs(r[0][0]-x)<160&&Math.abs(r[0][1]-z)<160&&within(r,x,z))return {h:o[0],area:area(r),kind:Survey.data.uses[o[3]]?.[2]||''}}}return null}
@@ -124,7 +124,7 @@ const Parties=(()=>{
   if(e.L.length<D.min){on=e;stop();t=20;return}
   on=e;Tunes.add(e)
  }
- function stop(scare){const e=on;if(!e)return;on=null;Tunes.remove(e);disposeTree(e.m);for(const p of e.L)E.dist(p,P)<90?E.release(p,scare&&{x:P.x,z:P.z,gun:0,far:60}):E.gone(p);t=rnd(175,290)}
+ function stop(scare){const e=on;if(!e)return;on=null;Tunes.remove(e);disposeTree(e.m);for(const p of e.L)E.dist(p,P)<90?E.release(p,scare&&{x:P.x,z:P.z,gun:0,far:60}):E.gone(p);t=rnd(88,145)}
  return {k:'parties',DEF,start,stop,building,get on(){return on},off(k){if(k==='parties')stop()},
   update(dt){
    Tunes.mix();const e=on;if(!e){if(E.may('parties')&&E.calm()&&(t-=dt)<0){t=60;start()}return}
@@ -140,7 +140,7 @@ const Parties=(()=>{
 /* ---- car meets: a crossing taken over, two cars doing donuts, and room for you ---- */
 const Meets=(()=>{
  const P=Game.P,E=Events,TA=TAU,MOST=56,LONG=150,CARS=['bmw_m3_f80','charger20','challenger20','corvette_c8','muscle'];
- let on=null,t=75,last=null;
+ let on=null,t=38,last=null;
  const fresh=()=>({points:0,streak:0,quiet:0,burn:0,best:0});
  /* Points for a slide, a donut or a burnout: the original numbers. */
  function score(c,s,dt,hit){
@@ -206,7 +206,7 @@ const Meets=(()=>{
  }
  function stop(why='over',pay=true,scare){
   const e=on;if(!e)return;on=null;Tunes.remove(e);const i=Traffic.shut.indexOf(e.shut);if(i>=0)Traffic.shut.splice(i,1);for(const c of e.cars)if(c.box)rmCol(c.box);disposeTree(e.m);
-  for(const p of e.L)if(E.here(p))E.dist(p,P)<130?E.release(p,scare):E.gone(p);t=rnd(180,300);
+  for(const p of e.L)if(E.here(p))E.dist(p,P)<130?E.release(p,scare):E.gone(p);t=rnd(90,150);
   if(e.joined&&pay){const n=Math.floor(e.total),d=Math.min(300,Math.floor(n/15)),S=E.S();S.best=Math.max(S.best,n);if(d>0){Ride.earn(d,'',true);Skills.award(15)}UI.toast('Car meet '+why,n+' points'+(d?' · +$'+d:''),4);Ride.store()}
  }
  return {k:'meets',score,fresh,start,stop,venue,get on(){return on},off(k){if(k==='meets')stop('over',false)},

@@ -1,0 +1,34 @@
+/* thumbs.css: the touch screen's stick and buttons (js/thumbs.js) */
+#thumbs,#t-pad,#t-more,#t-stick{display:none}
+.thumbs #tb,.thumbs #b-p,.thumbs #b-r,.thumbs #look,.thumbs #keys,.thumbs .ask:not(.plain),.thumbs #act,.thumbs #guns #loadout,#t-pad [hidden],#t-tray[hidden]{display:none!important}
+.thumbs-on #thumbs{display:block;position:fixed;inset:0;z-index:7;touch-action:none}
+.thumbs-on #t-pad,.thumbs-on #t-more{display:block}.film #t-more{display:none!important}.thumbs-mini :is(#thumbs,#t-more){display:none}
+#t-pad,#t-more,#t-tray{--r:max(14px,env(safe-area-inset-right));--b:max(14px,env(safe-area-inset-bottom));--t:max(10px,env(safe-area-inset-top))}
+#t-stick{position:fixed;z-index:8;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:1.5px solid #ffffff59;background:#15181c40;pointer-events:none}
+#t-stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#f3f3f0b8}
+#t-pad button{position:fixed;z-index:10;display:grid;place-items:center;width:58px;height:58px;min-height:0;padding:0 3px;border-radius:50%;border:1.5px solid #ffffff38;background:#15181cb0;color:var(--u-text);font:600 13.5px/1.05 var(--d);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#t-pad button.held{background:#f3f3f0d9;color:#15181c;opacity:1}#t-pad button.on{background:var(--u-key);color:#15181c}
+#t-pad #t-main{right:var(--r);bottom:var(--b);width:82px;height:82px;font-size:16px;background:#c8412fcc;align-content:center;gap:3px}
+#t-main svg{width:40px;height:auto;display:block}#t-main small{font:600 13.5px/1 var(--d);max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#t-pad #t-jump{right:calc(var(--r) + 92px);bottom:var(--b)}
+#t-pad #t-dodge{right:calc(var(--r) + 76px);bottom:calc(var(--b) + 68px)}
+#t-pad #t-aim{right:calc(var(--r) + 8px);bottom:calc(var(--b) + 92px)}
+#t-pad #t-load{right:calc(var(--r) + 142px);bottom:calc(var(--b) + 68px)}
+/* what you can do right here */
+#t-asks{position:fixed;z-index:10;right:calc(var(--r) + 2px);bottom:calc(var(--b) + 160px);display:flex;flex-direction:column-reverse;align-items:flex-end;gap:8px}
+#t-pad #t-asks button{position:static;width:auto;height:auto;min-height:48px;max-width:min(240px,52vw);padding:9px 18px;border:0;border-radius:25px;background:#f3f3f0f0;color:#15181c;font:600 15.5px/1.2 var(--d)}
+#t-pad #t-asks button.held{background:var(--u-key)}
+#t-more{position:fixed;z-index:10;right:var(--r);top:var(--t);padding:8px 16px;border-radius:20px;background:#15181cc0;font-weight:600}
+#t-tray{position:fixed;z-index:11;right:var(--r);top:calc(var(--t) + 48px);display:grid;grid-template-columns:repeat(3,minmax(88px,1fr));gap:7px;padding:10px;border-radius:14px;background:#15181cf2;max-height:calc(100dvh - 70px);overflow-y:auto}
+#t-tray button{min-height:48px;padding:8px 10px}
+/* the corners: the left thumb gets the bottom left, so the small map goes up */
+.thumbs #mini-city{left:max(17px,env(safe-area-inset-left));bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 7px)}
+.thumbs #hero-health{left:calc(max(17px,env(safe-area-inset-left)) - 7px);bottom:auto;top:max(10px,env(safe-area-inset-top))}
+.thumbs #hero-health #hpn{left:0;top:calc(100% + 6px);width:100%;text-align:center;font-size:17px}.thumbs #hero-health #hpn::after{display:inline;margin-left:4px;font-size:13px}
+.thumbs #where{left:calc(max(17px,env(safe-area-inset-left)) + var(--u-map) + 22px);bottom:auto;top:max(12px,env(safe-area-inset-top));max-width:30vw}
+.thumbs #goal{left:calc(max(17px,env(safe-area-inset-left)) + var(--u-map) + 22px);top:calc(max(12px,env(safe-area-inset-top)) + 72px);max-width:34vw;font-size:14px}.thumbs #goal b{font-size:15px}
+.thumbs #heat{right:calc(max(14px,env(safe-area-inset-right)) + 84px)!important;font-size:13.5px}
+.thumbs body>#toasts,body.thumbs>#toasts{top:60px;right:max(14px,env(safe-area-inset-right));width:min(230px,32vw)}
+.thumbs #dials{right:auto!important;left:50%;transform:translateX(-50%);bottom:12px!important;min-width:0!important;text-align:center}
+.thumbs #stunts,.thumbs .ask{bottom:76px}
+@media(orientation:portrait){.thumbs #stunts,.thumbs .ask{bottom:250px}.thumbs #dials{bottom:210px!important}.thumbs #goal{left:max(17px,env(safe-area-inset-left));top:190px;max-width:70vw}.thumbs #where{max-width:38vw}}
