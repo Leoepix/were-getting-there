@@ -20,7 +20,7 @@ const Downtown=(()=>{
 
  /* ================= 30th Street Station ================= */
  Indoors.add('station',{
-  ll:[39.95562,-75.18295],n:'30th Street Station',hi:'Ninety-five feet of ceiling and no hurry at all.',doors:[{n:'30th Street Station, east doors',ll:[39.95545,-75.18085],in:[0,-85,PI]}],
+  ll:[39.95562,-75.18245],wall:'W',n:'30th Street Station',hi:'Ninety-five feet of ceiling and no hurry at all.',doors:[{n:'30th Street Station, east doors',wall:'E',ll:[39.95562,-75.1817],in:[0,-85,PI]}],
   start:[0,-2.6,0],sky:1.55,hue:'#fff0d6',hue2:'#c9a984',shine:true,cell:2.8,
   build(B){
    const g=B.g,I=B.I,X=20.5,Z=-88.4,H=29,T='#f0dfba',gold='#a98a4c',red='#74302a';
@@ -90,7 +90,7 @@ const Downtown=(()=>{
 
  /* ================= The Wanamaker Building ================= */
  Indoors.add('wana',{
-  ll:[39.95245,-75.16195],doors:[{n:'The Wanamaker Building, Chestnut Street',ll:[39.95062,-75.16232],in:[0,-46.4,PI]}],start:[0,-2.4,0],sky:1.6,hue:'#fff4e0',hue2:'#d6c3a0',shine:true,cell:2.8,
+  ll:[39.9514,-75.16205],wall:'W',start:[0,-2.4,0],sky:1.6,hue:'#fff4e0',hue2:'#d6c3a0',shine:true,cell:2.8,
   build(B){
    const g=B.g,I=B.I,CX=10,A=16,z0=-6,bay=7.44,z1=z0-5*bay,Z=z1-5.4,F=7.6,T=10.3,W1='#f4efe4',green='#3d5a4c',gold='#a98a48',mar='marble',col=(ax,u,at,y,h,r=.42)=>ax==='x'?B.col(u,at,h,y,r*12):B.col(at,u,h,y,r*12);
    B.floor(-A,Z,A,0,0,'#f4f0e8',mar);
@@ -102,7 +102,7 @@ const Downtown=(()=>{
    // outer walls, ground and above
    for(const e of[-1,1]){B.wall(e>0?A:-A-.4,Z,e>0?A+.4:-A,0,46,'#efe7d6',{tex:'plaster',dado:'#d8ccb4',dh:1.1})}
    B.wallx(-A,A,.2,.4,F,'#efe7d6',[[0,3.4,3.6]],{tex:mar});B.wallx(-A,A,Z-.2,.4,F,'#efe7d6',[[0,3.4,3.6]],{tex:mar});for(const [z,q] of[[.2,-1],[Z-.2,1]]){B.doors(0,z,q>0?0:PI,3.3,3.5);B.hit(0,z,1.8,.16);B.wall(-A,z-.2,A,z+.2,46-F,'#efe7d6',{y:F,tex:'plaster'})}
-   B.exit(0,-1.4,'Out to Market Street',0);B.exit(0,Z+1.4,'Out to Chestnut Street',1);
+   B.exit(0,-1.4,'Out to Juniper Street',0);B.exit(0,Z+1.4,'Out to Juniper Street',0);
    // the second floor is a gallery you can walk round; the stair comes up on the east side
    const sz0=-27,sz1=-8,deck=(a,b,c,d)=>{B.floor(a,b,c,d,F,'#e9dcc2',mar,.4)};deck(-CX-.5,Z,-CX-3.1,0);B.I.fl.pop();B.I.fl.push({x0:-CX-3.1,x1:-CX+.5,z0:Z,z1:0,y:F});
    deck(-A,Z,-CX-3.1,sz0);deck(-A,sz1,-CX-3.1,0);deck(CX-.5,Z,A,0);deck(-CX-.5,z0-.5,CX+.5,0);deck(-CX-.5,Z,CX+.5,z1+2.2);
@@ -182,7 +182,7 @@ const Downtown=(()=>{
   [['SEEDED ROLLS','pretzel'],['DELI','soup'],['OYSTERS','oyster'],['CANNOLI','choc'],null,null,['POULTRY','meat'],['LUNCH COUNTER','soup'],['FISH','oyster'],['DONUTS','dutch']],
   [['OLD COOKBOOKS','books'],['JERSEY TOMATOES','fruit'],['HONEY AND TEA','spice'],['CHEESESTEAKS','pork'],['ICED COFFEE','coffee'],['SCRAPPLE','meat'],['FUDGE','choc'],['GREENS','fruit'],['ORCHIDS','flower'],['CRAB CAKES','oyster']]];
  Indoors.add('market',{
-  ll:[39.95325,-75.15975],doors:[{n:'Reading Terminal Market, Arch Street',ll:[39.95412,-75.1588],in:[24.4,-57,PI]}],start:[0,-2.2,0],stores:1,sky:1.6,hue:'#fff3dc',hue2:'#c4b59c',shine:true,cell:2.4,
+  ll:[39.95325,-75.15925],wall:'W',doors:[{n:'Reading Terminal Market, Arch Street',wall:'N',ll:[39.95325,-75.15925],in:[24.4,-57,PI]}],start:[0,-2.2,0],stores:1,sky:1.6,hue:'#fff3dc',hue2:'#c4b59c',shine:true,cell:2.4,
   build(B){
    const g=B.g,I=B.I,X=27,Z=-60,H=5.2;I.st.eat0=S().stats.eat85||0;
    B.shell(-X,X,Z,H,'#efe6d0',{tex:'brick',dado:'#7a2f2a',dh:1.2,trim:'#7a2f2a',top:'#5d5850',ttex:'plaster',open:1,door:3.2});B.wallx(-X,X,Z-.2,.4,H,'#efe6d0',[[24.4,3.2,3]],{tex:'brick',dado:'#7a2f2a',dh:1.2});B.doors(24.4,Z-.1,0,3.1,2.9);B.hit(24.4,Z-.2,1.8,.15);B.exit(24.4,Z+1.4,'Out to Arch Street',1);
@@ -223,7 +223,7 @@ const Downtown=(()=>{
 
  /* ================= Independence Hall ================= */
  Indoors.add('indy',{
-  ll:[39.94915,-75.15005],doors:[{n:'Independence Hall, the square side',door:{...(([x,z])=>({x,z}))(CityScale.project(39.94845,-75.15012)),a:.17},in:[0,-20.4,PI]}],start:[0,-2,0],sky:1.5,hue:'#fff2dd',hue2:'#b8a080',cell:1.1,
+  ll:[39.94887,-75.15002],wall:'N',doors:[{n:'Independence Hall, the square side',wall:'S',ll:[39.94887,-75.15002],in:[0,-20.4,PI]}],start:[0,-2,0],sky:1.5,hue:'#fff2dd',hue2:'#b8a080',cell:1.1,
   build(B){
    const g=B.g,I=B.I,H=6.1,D=-12.4,C0=3.1,X=15.6,T=.5,wl='#e9e3d2',pan='#b4bdb2',wh='#f4efe2',blue='#a9b7b8',win=(ax,m,at,s,o={})=>{B.window(ax,m,at,s,1.35,1,4.5,{nu:3,nv:6,bar:.035,c:wh,light:46,...o});const b=(u,w,h,y,d,c)=>ax==='x'?g.box(u,y,at+s*.08,w,h,d,c):g.box(at+s*.08,y,u,d,h,w,c);b(m,1.9,.16,.92,.3,wh);b(m,1.9,.2,4.62,.2,wh)};
    // central hall

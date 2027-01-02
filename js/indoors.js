@@ -6,6 +6,7 @@
    Indoors.add(id, {
      n, hood, hi, aim        name, neighborhood, a line for the list, the task ("find the <b>...</b>.")
      ll:[lat,lon]            the free sidewalk nearest to there, or at:[x,z] in map metres,
+                             or wall:'N' with an ll inside the building: outside that wall of it
                              or door:{x,z,a}: exactly there, a is the way the sign faces, out to the street
      doors:[{n, ll|at|door, in:[x,z,yaw,y]}]   more ways in. B.exit(x, z, text, 1) leaves by the first of them
      start:[x,z,yaw]         where you stand when you come in
@@ -251,10 +252,23 @@ const Indoors=(()=>{
   const p=panel(canvasTex(512,236,(c,W0,h)=>{c.fillStyle='#1f3a2c';c.fillRect(0,0,W0,h);c.fillStyle='#f2e2b0';c.textAlign='center';c.textBaseline='middle';[w.slice(0,cut).join(' '),w.slice(cut).join(' ')].forEach((s,i,A)=>{if(!s)return;let z=92;do c.font=`800 ${z}px ${FONT}`;while(c.measureText(s).width>W0-36&&(z-=3)>20);c.fillText(s,W0/2,A[1]?68+i*104:h/2)})}),1.8,.83,.7,{double:true});p.position.set(0,2.06,.046);G.add(p);const r=p.clone();r.position.z=-.046;r.rotation.y=Math.PI;G.add(r);return G
  }
  const exact=o=>q=>{const y=K.loaded(o.x,o.z)?Rebuild.surface(o.x,o.z):NaN;return Number.isFinite(y)?{x:o.x,y:o.y??y,z:o.z,a:o.a}:null};
+ /* wall:'N': ll is inside the real building, and its sign stands outside that wall of it. */
+ const WAY={S:-.16,E:Math.PI/2-.16,N:Math.PI-.16,W:-Math.PI/2-.16};
+ const outside=(x,z,a)=>()=>{
+  if(!K.loaded(x,z))return null;const s=Math.sin(a),c=Math.cos(a);let best=null;
+  // The last way out within 110 m of the middle, as a building can have a court. Further along the wall if it meets the road there.
+  // A porch counts as outside already, so a second look takes the first free spot even if ll isn't indoors.
+  for(const loose of[0,1]){for(const k of[0,5,-5,10,-10,16,-16,24,-24,32,-32]){
+   const X=x+c*k,Z=z-s*k;best=null;
+   for(let d=0,was=false,at=0;d<110;d+=.5){const u=X+s*d,v=Z+c*d,y=Rebuild.surface(u,v);if(!Number.isFinite(y)||Walkways.road(u,v)){if(was||best)break;continue}if(Rebuild.indoors(u,v,y)){was=true;best=null;at=d;continue}if(best||!was&&!loose||was&&d-at<1)continue;const o=Rebuild.land(u,y+1,v);if(o&&Math.hypot(o.x-u,o.z-v)<.5&&!collide({x:o.x,y:o.y+.6,z:o.z},.7))best={x:o.x,y:o.y,z:o.z,a}}
+   if(best)return best
+  }}
+  return null
+ };
  function place(d,n){
   const o=n?d.doors[n-1]:d,[x,z]=o.door?[o.door.x,o.door.z]:o.at||CityScale.project(...o.ll);
   Quests.add({id:key(d,n),kind:'place',n:o.n||d.n,area:d.hood,say:d.hi,x,z,plain:1,act:'Go into '+d.n,over:()=>sig(d.id),hint:()=>sig(d.id)?'Done. Go in any time':n?'Another way in':(d.aim||'').replace(/<[^>]+>/g,'').replace(/^./,c=>c.toUpperCase()).replace(/\.$/,''),
-   run:()=>enter(d.id,n),...(o.door?{find:exact(o.door)}:{}),build:()=>{kit();const G=(d.outside||post)(o.n||d.n);G.position.z-=.5;return{m:[G],cols:[]}}})
+   run:()=>enter(d.id,n),...(o.door?{find:exact(o.door)}:o.wall?{find:outside(x,z,WAY[o.wall])}:{}),build:()=>{kit();const G=(d.outside||post)(o.n||d.n);G.position.z-=.5;return{m:[G],cols:[]}}})
  }
  let up=false;
  function add(id,o){const was=INN[id]||{},d={start:[0,-3,0],...Object.fromEntries(['n','hood','hi','aim','ll','sky','hue','hue2','build'].map(k=>[k,was[k]]).filter(e=>e[1]!==undefined)),...o,id};if(typeof d.ll?.[2]==='object')d.ll=d.ll.slice(0,2);list.push(d);by[id]=d;if(up)open(d);return d}
