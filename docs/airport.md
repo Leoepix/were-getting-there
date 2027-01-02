@@ -29,7 +29,7 @@ Still estimated: the curbside fronts and canopies, sign wording and places, vehi
 
 ## Known
 
-- Nothing can be entered except the garages' ground floors and the space under raised parts. Bridges between buildings are only seen.
+- The four terminals have rooms inside ([airport-mall-interiors.md](airport-mall-interiors.md)), entered at the signed doors. Nothing else can be entered except the garages' ground floors and the space under raised parts. Bridges between buildings are only seen.
 - Garage ramps are not modelled. 27 passenger aircraft have no jet bridge at their door: 20 of them have boarding stairs, the rest are parked away or had no room. Some bridges were shortened to keep them out of an aircraft.
 - The two moving aircraft appear and vanish at the runway's end.
 - A dark service street crosses the apron. It is in the street data and was left alone.
