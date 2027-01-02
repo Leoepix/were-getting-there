@@ -195,7 +195,7 @@ const BarRooms=(()=>{
    const A=shuffle([['Whiz wit',1],['Provolone, fried onions, long hots',1],['Could I see a menu?',0],['Swiss, please, and is it organic?',0],['American, no onions, extra chopped',1]]);
    UI.card(`<h2>“Next! What d’you want?”</h2><p class="lead">There are nineteen people behind you.</p><div class="list">${A.map((q,i)=>`<button data-i="${i}"><span>${esc(q[0])}</span><em>$14</em></button>`).join('')}</div><div class="row"><button id="mx">Still thinking</button></div>`);$('mx').onclick=()=>UI.card(null);
    $('card').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const q=A[+b.dataset.i];UI.card(null);if(!q[1]){Snd.play('bad');Snd.play('crowd');UI.say('Counter',pick(['Back of the line, chief.','Next! …Not you. NEXT.']));return}
-    const S=Game.save,free=typeof Bag!=='undefined'&&Bag.free?.('Cheesesteak'),c=free?0:I.price(14);if(S.cash<c){UI.toast('Cash',`${$n(c)}. You have ${$n(S.cash)}.`,2);return}S.cash-=c;Snd.play('eat');Hero.heal(S.hp+80);Game.buff.power=Math.max(Game.buff.power||0,120);UI.hud?.();Game.store();
+    const S=Game.save,free=typeof Bag!=='undefined'&&Bag.free?.('Cheesesteak'),c=free?0:I.price(14);if(c&&!Ride.pay(c))return;Snd.play('eat');Hero.heal(S.hp+80);Game.buff.power=Math.max(Game.buff.power||0,120);UI.hud?.();Game.store();
     if(!done(B))I.sig('You ordered right','He didn’t even look up. That’s respect.',90);else UI.toast('Chopped so fine it’s a rumor','You hit harder for a couple of minutes.',3)})});
   B.use(-.4,-10,1.1,'Work the window for an hour',()=>I.play('steaks','Dalessandro’s, behind the counter',st=>{if(st)Game.earn(20+st*25,'An hour on the window',1)}));
   B.plaque('dal',-2.2,-.03,Math.PI,'Dalessandro’s','William Dalessandro opened on Ridge Avenue in 1960 and moved to this corner, Henry and Wendover, a year later. The steak is chopped fine rather than sliced, and you can sit at the counter and watch your lunch happen. Ask anybody where the best one is and you’ll start a fight. This is one of the names that gets shouted.',{wall:1});
@@ -317,8 +317,9 @@ const BarRooms=(()=>{
  /* A front of its own on a plain building: a pair of doors, a canopy and a lit sign. */
  const front=(name,sub,c,bg,w=6)=>()=>{
   const G=new T3.Group(),g=new GB(),z=-.66;g.bx(0,0,z,2.5,2.75,.14,bg);for(const s of[-1,1]){g.bx(s*.52,.06,z+.06,.98,2.45,.08,shade(c,.45));g.box(s*.52,1.5,z+.11,.66,1.5,.02,'#ffe2b0',{glow:-1.2});g.box(s*.13,1.15,z+.15,.04,.5,.05,BRASS);g.box(s*1.5,2.2,z+.12,.16,.34,.16,'#ffe2b0',{glow:-2.2})}
-  g.box(0,2.95,z+.55,3,.14,1.2,bg);g.box(0,2.95,z+1.16,3,.1,.03,c,{glow:1});g.box(0,3.75,z+.06,w,1.15,.16,bg);for(const y of[3.2,4.3])g.box(0,y,z+.15,w,.05,.05,c,{glow:1.5});G.add(g.mesh(MAT.vc));
-  const t=(s,y,h,k)=>{const p=panel(signTex(s,{center:true,bg,ink:k,w:1024,h:Math.round(1024*h/(w-.2))}),w-.2,h,1);p.position.set(0,y,z+.15);G.add(p)};t(name,3.9,.62,c);t(sub,3.4,.26,CREAM);return G};
+  g.box(0,2.95,z+.55,3,.14,1.2,bg);g.box(0,2.95,z+1.16,3,.1,.03,c,{glow:1});// Far enough out to cover the sign of the shop behind it.
+  const f=z+.5;g.box(0,3.75,z+.25,w,1.15,.5,bg);for(const y of[3.2,4.3])g.box(0,y,f+.01,w,.05,.05,c,{glow:1.5});G.add(g.mesh(MAT.vc));
+  const t=(s,y,h,k)=>{const p=panel(signTex(s,{center:true,bg,ink:k,w:1024,h:Math.round(1024*h/(w-.2))}),w-.2,h,1);p.position.set(0,y,f+.01);G.add(p)};t(name,3.9,.62,c);t(sub,3.4,.26,CREAM);return G};
  const PLACES={
   ale:{n:'McGillin’s Olde Ale House',hood:'Midtown Village',hi:'Pouring since the year Lincoln was elected.',aim:'it’s <b>quizzo</b> night. Find the host at the back.',sky:1.3,hue:'#ffe8cc',door:{x:88.78,z:236.37,a:2.982},outside:chalk('QUIZZO','TONIGHT','EST. 1860')},
   ralphs:{n:'Ralph’s Italian Restaurant',hood:'Italian Market',hi:'Same family, same street, since 1900.',aim:'sit down and <b>eat a whole dinner</b>.',sky:1.45,hue:'#ffefd8',door:{x:505.17,z:1370.39,a:1.402},outside:chalk('GRAVY','ON SINCE','SIX')},
