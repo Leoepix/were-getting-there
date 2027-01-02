@@ -623,7 +623,7 @@ Coordinates are x (east), z (south) in meters. [handover.md](docs/handover.md) a
 - [ ] Saved game, cash, inventory, food and quest markers
 - [ ] 30 stamp minigames and the 12 friend quests
 - [ ] 11 bosses: difficulty and the levels that open them
-- [ ] Random events and disasters. Never run in the game, so try these first
+- [ ] Random events and disasters. Parties, car meets and the six disasters now run start to finish by script (`raw/rig/parties-disasters.cjs`); nobody has played them yet
 - [ ] Jobs, driving shifts, deliveries and races: times, pay and difficulty
 - [ ] Shops you walk into, the phone and its apps
 - [ ] Short waits, and people in the train stations. The speed with a full station is unmeasured
