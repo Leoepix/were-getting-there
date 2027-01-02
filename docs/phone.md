@@ -5,7 +5,7 @@ Y opens it, Y or Esc puts it away. The city keeps moving behind it. It is main's
 | App | Here |
 | --- | --- |
 | Map, Skills, Gear, Loadout, Settings | Open the screens this map already has |
-| Music | Main's player (`js/portable.js`), headphones and imported songs. In a car, "Car radio" appears as well. J plays and stops, comma and period change the song, minus and equals the volume, brackets the station |
+| Music | Main's player (`js/portable.js`), headphones and imported songs. In a car, "Car radio" appears as well. K opens the stereo's panel there (on foot K is the skill map), and its song, station and keys stand above the speedometer. J plays and stops, comma and period change the song, minus and equals the volume, brackets the station |
 | On Broad, TUID, TUportal, Studio | As on main. Jobs and deliveries can add print credit. The studio itself is in [studio.md](studio.md) |
 | Camera, Photos | 22 sights are recognized when they are in the frame and nothing is in the way. Each pays once |
 | Tip line | A picture of a crime (camera, or E beside it) is evidence. Sending it pays by how clear it is. Too many tips and people start to wonder |

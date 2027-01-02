@@ -123,7 +123,11 @@ const PhoneCity=(()=>{
    else if(/^Arrow(Left|Right)$/.test(e.code)&&!typing()&&BJL.key(e.code==='ArrowLeft'?-1:1))e.preventDefault();
    return
   }
+  // K and Esc put the stereo's panel away again.
+  if(document.getElementById('cr-menu')){if(e.code==='KeyK'||e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)UI.card(null)}return}
   if(e.repeat||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open],#wheel')||Inp.free)return;
+  // K is the skill map on foot, the stereo in a car that has one.
+  if(e.code==='KeyK'&&Driver.on&&CarRadio.active){e.preventDefault();e.stopImmediatePropagation();CarRadio.openMenu();return}
   if(e.code==='KeyY'){if(Snapshot.on)Snapshot.stop();if(open()){e.preventDefault();e.stopImmediatePropagation()}return}
   // The keys of the car's stereo, or of the player in your pocket.
   const k={KeyJ:'j',Comma:',',Period:'.',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']'}[e.code];if(!k)return;
@@ -142,10 +146,23 @@ const PhoneCity=(()=>{
   let kept=true;try{kept=!!localStorage.getItem('wgt-car-radio-v1')}catch(e){}if(!kept&&CarRadio.settings.power)CarRadio.power();
   Snapshot.init();Cornhub.init();Snapper.init();BJL.init()
  }
+ /* What the stereo plays and its keys, above the dials. From the driver's seat the dashboard shows it. */
+ let deck;
+ function stereo(){
+  const d=document.getElementById('dials');if(!d)return;
+  if(!deck){deck=document.createElement('div');deck.id='stereo';deck.innerHTML='<b></b><span></span><p></p>';d.append(deck)}
+  const on=!!CarRadio.active&&Game.save.chase;deck.hidden=!on;if(!on)return;
+  const s=CarRadio.settings,st=CarRadio.stations.find(q=>q.id===s.station)||CarRadio.stations[0],play=CarRadio.playing,now=[play,st.id,CarRadio.current?.title,s.volume].join('|');
+  if(now===deck.now)return;deck.now=now;
+  const [b,t,k]=deck.children,caps=(q,w)=>q.map(c=>`<kbd>${c}</kbd>`).join('')+w;
+  b.textContent=play?CarRadio.current?.title||st.name:'Radio off';
+  t.textContent=play?`${st.fm} ${st.name} · volume ${Math.round(s.volume*100)}%`:'';t.hidden=!play;
+  k.innerHTML=(play?[caps(['J'],'Off'),caps([',','.'],'Song'),caps(['[',']'],'Station'),caps(['−','='],'Volume'),caps(['K'],'All')]:[caps(['J'],'Turn on'),caps(['K'],'All controls')]).map(q=>`<i>${q}</i>`).join('')
+ }
  function update(dt){
   if(!box)return;
   if(Driver.on!==last){if(last)CarRadio.exit();last=Driver.on;if(last)CarRadio.enter(last)}
-  CarRadio.tick(dt);if(Snapshot.on)Snapshot.update();
+  CarRadio.tick(dt);stereo();if(Snapshot.on)Snapshot.update();
   if(Snd.beatSession){if(!pulse)pulse=setInterval(()=>{if(Snd.beatSession)Snd.seq();else{clearInterval(pulse);pulse=null}},40)}
   if(!(dt>0))return;BJL.tick(dt);
   if((wait-=dt)>0)return;wait=.4;people();boxes();
