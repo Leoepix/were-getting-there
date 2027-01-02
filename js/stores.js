@@ -81,6 +81,7 @@ const Stores=(()=>{
   if(S.named)for(const s of S.signs)if(!done.has(key(s))){let best=null,l=60;for(const d of D){const q=Math.hypot(s.x-d.x,s.z-d.z);if(!taken.has(d)&&q<l){l=q;best=d}}if(best)give(s,best)}
   const rooms=[];
   for(const d of units){
+   if(S.named&&away.has(d.s.n)){stats.closed++;continue}
    const v=d.v,s=d.s,U={S,v,x:d.x,z:d.z,n:[d.nx,d.nz],a:[d.nz,-d.nx],k:S.named?s.k:MADE[s.g],name:S.named?s.n:SHOPN[s.g].replace(/’/g,'’'),seed:(b.seed*7+Math.round(d.x*3+d.z*5)>>>0)%99991};
    if(API.swap)U.k=API.swap(U.k,U);
    U.to=(x,z)=>[(x-U.x)*U.a[0]+(z-U.z)*U.a[1],-((x-U.x)*U.n[0]+(z-U.z)*U.n[1])];U.at=(x,vv)=>[U.x+U.a[0]*x-U.n[0]*vv,U.z+U.a[1]*x-U.n[1]*vv];
