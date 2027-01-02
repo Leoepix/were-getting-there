@@ -26,7 +26,8 @@ const TESTS={
   const out=[];for(const [la,lo] of[[39.9560,-75.2250],[40.0420,-75.0550]]){
    await at(la,lo);Meets.start(true);ok(await run(10,()=>Meets.on),'no crossing');const e=Meets.on,n=[...StreetPlace.nodes.values()].find(n=>n.x===e.x&&n.z===e.z),free=l=>!e.cars.some(k=>(k.bay.x-e.x)*l.x+(k.bay.z-e.z)*l.z>0&&Math.abs((k.bay.x-e.x)*l.z-(k.bay.z-e.z)*l.x)<2.5),l=n.legs.find(free);ok(l,'both stunt cars and no street left');
    // drive in from down the street, through the gap in the crowd
-   const x=e.x+l.x*26,z=e.z+l.z*26,v=Driver.spawn('muscle',{x,z,y:Rebuild.surface(x,z),yaw:Math.atan2(l.x,l.z),col:'#ff8a1a'});Driver.enter(v);ok(await run(8,()=>{alone();key('KeyW',Math.abs(v.v)<6);return e.joined||!Meets.on})&&Meets.on,'could not drive in');
+   const x=e.x+l.x*26,z=e.z+l.z*26,v=Driver.spawn('muscle',{x,z,y:Rebuild.surface(x,z),yaw:Math.atan2(l.x,l.z),col:'#ff8a1a'});Driver.enter(v);ok(await run(8,()=>{alone();key('KeyW',Math.abs(v.v)<6);return dist(v,e)<2.5||!Meets.on})&&Meets.on&&e.joined,'could not drive in');
+   key('KeyW',0);key('KeyS',1);await run(4,()=>Math.abs(v.v)<1);key('KeyS',0);
    key('KeyW',1);key('KeyS',1);key('KeyA',1);await run(6);for(const k of['KeyW','KeyS','KeyA'])key(k,0);ok(Meets.on&&e.total>100,'no points for a donut: '+e.total);const c=Ride.cash,t=Math.floor(e.total);e.left=.1;await run(1);ok(!Meets.on&&Ride.cash-c>=Math.min(300,Math.floor(t/15)),'not paid');ok(!left(),'something was left behind');out.push([e.name,e.L.length,t,Ride.cash-c]);Driver.leave()}
   // a car into the crowd
   await at(39.9560,-75.2250);Meets.start(true);ok(await run(10,()=>Meets.on),'no crossing');const e=Meets.on,turn=(p,k)=>Math.abs(angDiff(Math.atan2(p.x-e.x,p.z-e.z),Math.atan2(k.x-e.x,k.z-e.z))),p=e.L.find(p=>e.cars.every(k=>turn(p,k.bay)>.6&&turn(p,k)>.9)),d=dist(p,e),u=(p.x-e.x)/d,w=(p.z-e.z)/d,v=Driver.spawn('muscle',{x:p.x-u*4.5,z:p.z-w*4.5,y:e.y,yaw:Math.atan2(-u,-w),col:'#ff8a1a'});

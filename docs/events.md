@@ -1,6 +1,6 @@
 # Random events
 
-The original game's random events on the 1:1 map, with its words, odds, rewards and songs. Written on 2026-12-31 and **not played or tested yet**.
+The original game's random events on the 1:1 map, with its words, odds, rewards and songs. Written on 2026-12-31. Parties, car meets and disasters were run from start to finish by script on 2027-01-02, not yet by a person.
 
 | File | What it does | Ported from (`main`) |
 | --- | --- | --- |
@@ -31,11 +31,20 @@ One person in a hundred wears a top hat and drops twice the money.
 - Pictures are taken with E near the scene or with the phone's camera, and pay when you send them on the phone's tip line.
 - Standing with somebody who is harassed is one press of E. How it ends depends on chance, on a passer-by and on how often you have done it.
 - The corner crowd wants 4 seconds of drift, donut or burnout. Wheelies are in [stunts.md](stunts.md) and don't count for it.
+- House parties only come to homes and raves only to warehouses, factories, lofts and storage buildings, by the city's records. Where there are none nearby, like Center City, nothing comes. In the suburbs guests stand on the lawn.
+- A car meet keeps a lane clear in every street that leads to it, so you can drive in.
 - You can't go inside a house party or a rave. Interiors are a task of their own.
 - Disasters throw loose cars about but don't break street furniture.
 - Car meets avoid crossings with trolley tracks. Traffic waits outside while one is on.
 
+## Testing
+
+`python3 play.py 8172`, then `node raw/rig/parties-disasters.cjs 8172`. It starts house parties, raves, car meets and all six disasters, follows each disaster's hint and ignores it, and lets them come by themselves for seven minutes. About two minutes in all.
+
 ## Adding one
+
+People made with `Events.folk` may have no sidewalk (`p.way`). `Crowd.scare` leaves those alone, so the event says itself when they run (`Events.release`).
+
 
 A part is `{k, update(dt), hand(), pins(), clear(), off(kind)}`, added with `Events.parts.push(part)`. `Events.seek({lo,hi,...}, f)` finds a free spot on a sidewalk, a few milliseconds a frame. `Events.folk` and `Events.actor` make people, `Events.start(list, {win, lose})` a goon fight, `Events.begin({n, t, upd, off})` a mission with a clock. `Traffic.shut` holds circles `{x,y,z,r}` that cars and buses don't enter.
 
