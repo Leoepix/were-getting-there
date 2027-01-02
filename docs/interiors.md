@@ -20,6 +20,8 @@ A green sign on the sidewalk, E, a fade, and you are in. The map corner shows th
 - `B.arcade` (walls with round arches), `B.window`, `B.coffers`, `B.doors`, `B.label` (signs that cost one draw together), `B.part` (things that move or vanish)
 - `B.light`, as many as you like
 
+**The sign.** `ll` alone takes the nearest free sidewalk, which can be across the street. With `wall:'N'` (or S, E, W) and an `ll` inside the building, it stands outside that wall. Market and Chestnut Streets have no free sidewalk along the Wanamaker's walls on this map, so its one sign is on Juniper Street.
+
 **Light.** The old rooms had two lamps and were almost black. Here everything is cut into pieces no longer than `cell` metres, and the light at each corner is worked out once, with walls in the way, then evened out to `sky`. It costs nothing per frame. A big room can take a larger `cell`.
 
 **Mirror.** `shine:true` makes the floor at height 0 reflect, on High graphics and up.
