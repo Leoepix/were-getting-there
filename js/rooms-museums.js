@@ -95,7 +95,7 @@ const RoomKit=(()=>{
  const TAP=k=>(g,w,h)=>{const R=new RNG(k*71+3);g.fillStyle='#5c4630';g.fillRect(0,0,w,h);g.fillStyle='#8c6a34';g.fillRect(w*.03,h*.03,w*.94,h*.94);K.daubs(g,w,h,R,120,['#b98a44','#5c6a44','#8a4434','#d0ac64'],h*.02,h*.98,8,5);g.save();g.beginPath();g.rect(w*.1,h*.11,w*.8,h*.78);g.clip();K.sky(g,w,h,'#8fa0a0','#c9b88c',h*.6);g.fillStyle='#6f7448';g.fillRect(0,h*.62,w,h);K.daubs(g,w,h,R,90,['#5c6a40','#8a8450','#a89a64'],h*.62,h,16,5);
   for(let i=0;i<11;i++){const x=w*R.r(.14,.86),y=h*R.r(.55,.74),s=h*R.r(.1,.14),c=R.pick(['#8a3430','#37507a','#b98a38','#d0c0a0','#5a3a4a']);K.ell(g,x,y+s*.6,s*.34,s*.85,c);K.ell(g,x,y-s*.42,s*.17,s*.2,'#c99a74');g.strokeStyle='#4a3420';g.lineWidth=3;if(R.chance(.5)){g.beginPath();g.moveTo(x+s*.3,y+s);g.lineTo(x+s*.5,y-s*1.9);g.stroke()}if(R.chance(.3)){K.ell(g,x+s*.5,y+s*.9,s*.8,s*.42,'#a88a68');K.ell(g,x+s*1.2,y+s*.4,s*.25,s*.36,'#a88a68')}}
   if(k%2){g.fillStyle='#b9a888';for(let i=0;i<4;i++)g.fillRect(w*(.16+i*.2),h*.16,w*.04,h*.34);g.fillRect(w*.13,h*.13,w*.72,h*.05)}g.restore()};
- add('art',{ll:[39.96555,-75.1802],start:[0,-2.2,0],hi:'You ran up the steps. Most people stop there.',aim:'The guard has <b>three crooked paintings</b>.',sky:1.3,hue:'#fff6ea',
+ add('art',{ll:[39.96555,-75.1810],wall:'E',start:[0,-2.2,0],hi:'You ran up the steps. Most people stop there.',aim:'The guard has <b>three crooked paintings</b>.',sky:1.3,hue:'#fff6ea',
   build(B){
    const g=B.g,I=B.I,W=13,HH=18,Y=6;
    /* the east foyer */
@@ -141,7 +141,7 @@ const RoomKit=(()=>{
      q.add('cyl24',0,2.62,-.05,.27,.62,.22,s);q.sph(0,3.16,-.05,.19,s);q.box(0,3.17,.12,.26,.03,.06,'#15181c');q.cone(0,3.3,-.05,.07,.3,'#a82a2c');for(const a of[-1,1]){q.sph(a*.33,2.84,-.05,.15,d);q.rod(V3(a*.34,2.8,-.05),V3(a*.4,2.45,.2),.085,s);q.rod(V3(a*.4,2.45,.2),V3(a*.22,2.35,.5),.07,s);q.rod(V3(a*.24,2.2,0),V3(a*.52,1.75,.3),.12,s);q.rod(V3(a*.52,1.75,.3),V3(a*.54,1.2,.15),.09,d);q.box(a*.54,1.14,.25,.13,.1,.3,d)}q.rod(V3(.42,1.5,-.1),V3(.42,4.2,1.1),.03,'#8a5a34')});B.hit(21.4,-28,1.9,.85,0,{y0:Y,y1:Y+3});
     for(const z of[-33,-23])K.vitrine(B,26.6,z,-H,2.6,.8,{y:Y,in:q=>{for(let i=0;i<4;i++){q.rod(V3(-1+i*.6,.95,-.2),V3(-.6+i*.6,.95,.28),.018,'#c8ced4');q.box(-.95+i*.6,.95,-.14,.2,.03,.03,gold)}}});
     for(const z of[-31.5,-28,-24.5]){g.box(28.92,Y+3.4,z,.05,1.5,1.1,['#2f4f86','#c9a040','#7d2f33'][Math.abs(z|0)%3]);g.box(28.88,Y+3.4,z,.04,1.3,.16,'#eee4cc')}B.light(21,Y+4.8,-28,90);B.light(17,Y+4.4,-34,40);B.light(25,Y+4.4,-22,40);B.sign('ARMS AND ARMOR',W-.03,Y+4.25,-28,-H,3,.45,{bg:'#3a2c24'});
-    B.plaque('armor',16.2,-25.4,H,'Arms and armor','Carl Otto Kretzschmar von Kienbusch spent a lifetime collecting armor, and it came to this museum when he died in 1976. The horse’s suit takes longer to put on than the rider’s, and the horse doesn’t help.',{y:Y})}
+    B.plaque('armor',16.2,-25.4,H,'Arms and armor','Carl Otto Kretzschmar von Kienbusch spent a lifetime collecting armor, and he left it all to this museum when he died in 1976. The horse’s suit takes longer to put on than the rider’s, and the horse doesn’t help.',{y:Y})}
    /* upstairs on the left: paintings */
    {const x1=-W-.4,x0=-29,z0=-38,z1=-18,h=6,c='#5d7468';K.floor(B,'wood',x0,z0,-W,z1,Y,'#8a5f3a');K.ceil(B,'plaster',x0,z0,x1,z1,Y+h,'#e6dcc6');K.run(B,'plaster','x',x0,x1,z0-.2,h,c,[],{y:Y,trim});K.run(B,'plaster','x',x0,x1,z1+.2,h,c,[],{y:Y,trim});K.run(B,'plaster','z',z0,z1,x0-.2,h,c,[],{y:Y,trim});g.box(-21,Y+h-.05,-28,9,.08,10,'#eaf2f4',{glow:1.1});
     for(const z of[-31,-25])B.m('i_waitbench',-21,Y,z,0,.9);B.light(-21,Y+4.8,-28,90);B.light(-25,Y+4.4,-34,40);B.light(-25,Y+4.4,-22,40);B.sign('PAINTINGS',-W+.03,Y+4.25,-28,H,3,.45,{bg:'#3a2c24'})}
@@ -175,7 +175,7 @@ const RoomKit=(()=>{
   for(const q of gaps){const m=(q[0]+q[1])/2/L;K.frame(B.g,lerp(x0,x1,m),0,lerp(z0,z1,m),a+H,g=>{for(const s of[-1,1])for(let j=0;j<5;j++)g.add('sph',s*((q[1]-q[0])/2-.04-j*.05),2.25-j*.24,0,.14,.26,.3,'#f0c8b4');})}
  }
  const chart=(t,f)=>(c,w,h)=>{c.fillStyle='#10131a';c.fillRect(0,0,w,h);c.fillStyle='#f4efe2';c.font=`700 ${h*.13|0}px ${FONT}`;c.textAlign='center';c.fillText(t,w/2,h*.17);f(c,w,h)};
- add('frank',{ll:[39.9582,-75.1723],start:[0,-2,0],hi:'Please touch some of it.',aim:'Walk through the <b>Giant Heart</b>, the way the blood goes.',sky:1.35,hue:'#fff4e6',
+ add('frank',{ll:[39.9582,-75.1732],wall:'E',start:[0,-2,0],hi:'Please touch some of it.',aim:'Walk through the <b>Giant Heart</b>, the way the blood goes.',sky:1.35,hue:'#fff4e6',
   build(B){
    const g=B.g,I=B.I,m='#e6decb',tr='#f4eedf',P=Game.P,px=()=>P.x-IX;
    /* portico door and vestibule */
@@ -216,7 +216,7 @@ const RoomKit=(()=>{
     /* a platform and steps up into the cab */
     K.steps(B,-31,z+4.4,-29,z+7,1.8,0,'#5a5f64');K.floor(B,'concrete',-31.4,z+1.85,-28.6,z+4.4,1.8,'#6a6f74',.2);for(const x of[-31.4,-28.6])B.rail(x,z+1.9,x,z+4.4,1.8,'#e0b02a','#5a5f64');
     B.use(-30,z+2.3,1.7,'Blow the whistle',()=>{for(const f of[311,370,466])Snd.tone(f,1.5,{v:.09});UI.say('Somebody’s kid','Again! Do it again!')},{y:1.8});
-    B.plaque('60000',-24,cz+5.4,0,'Baldwin 60000','The sixty-thousandth locomotive from Baldwin, which started out on North Broad Street. Built in 1926, here since 1933, and about 350 tons with its tender. No railroad ever bought it. For years it moved a few feet on its track to give visitors a ride. It’s retired from that now too.');B.npc(-17,cz+6.4,-2.2,{shirt:'#c8641a'},'Explainer',['They put it in first and finished the building around it. You don’t carry 350 tons through a gift shop.','Ten driving wheels, each one taller than a fourth grader. We check.']);B.crowd([[-36,cz+5.2,Math.PI],[-43,cz+6,2.7]]);B.m('i_waitbench',-36,0,cz+8.4,0,.9)}
+    B.plaque('60000',-24,cz+5.4,0,'Baldwin 60000','The sixty-thousandth locomotive from Baldwin, which started out on North Broad Street. Built in 1926, here since 1933, and about 350 tons with its tender. No railroad ever bought it. For years it moved a few feet on its track to give visitors a ride. It’s retired from that now too.');B.npc(-17,cz+6.4,-2.2,{shirt:'#c8641a'},'Explainer',['Nobody carried it in. You don’t carry 350 tons through a gift shop.','Ten driving wheels, each one taller than a fourth grader. We check.']);B.crowd([[-36,cz+5.2,Math.PI],[-43,cz+6,2.7]]);B.m('i_waitbench',-36,0,cz+8.4,0,.9)}
    /* ---- the Giant Heart ---- */
    const Z0=cz-R-.4,Z1=-70,hc=-52,h=10.5;K.floor(B,'terrazzo',-16,Z1,16,Z0+.4,0,'#3f4654');for(const s of[-1,1])K.run(B,'plaster','z',Z1,Z0,s*16.2,h,'#343b4c',[],{trim:'#22262f'});K.run(B,'plaster','x',-16.4,16.4,Z1-.2,h,'#343b4c',[],{trim:'#22262f'});for(const s of[-1,1])K.run(B,'plaster','x',s<0?-16.4:R,s<0?-R:16.4,Z0,h,'#343b4c',[],{trim:'#22262f'});K.ceil(B,'plaster',-16,Z1,16,Z0,h,'#1c2028');
    const red=['#a8323a','#b83e42','#8f2832','#c04a48'],blu=['#3a4f92','#465ea6','#2f4180','#5468a8'],mix=['#7a3a62','#8f4468','#6a3458'],HW=6.6,zf=hc+6,zb=hc-5.4,hh=3.1;

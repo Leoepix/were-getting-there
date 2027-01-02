@@ -24,6 +24,7 @@ Nothing is listed here right now; open pull requests show what is under way. Wha
 ### Done January 2
 
 - **Five downtown landmarks inside, rebuilt at real size**: City Hall, Reading Terminal Market, 30th Street Station, the Wanamaker Building and Independence Hall, with the first game's tasks. City Hall's elevator goes up to the real deck, 150 m over the city. `js/indoors.js` is the shared way to add more ([interiors.md](docs/interiors.md)).
+- **Seven museums, libraries and bookshops inside, rebuilt**: the Art Museum, the Franklin Institute with its Giant Heart, the Parkway Central and Fishtown libraries, Head House Books, West Philly Book Nook and Friends' Central School, with the first game's tasks ([museums-libraries.md](docs/museums-libraries.md)).
 - **Helicopters** no longer stop the game when your wanted level climbs back while one is leaving.
 - **Police**: two tanks instead of one and a new tank model, SWAT vans with four officers from four dots, officers who shoot as soon as they see you shoot, harder hitting helicopter marksmen. Fighting back against robbers, shooters and knife attackers brings no police. Attackers sometimes turn on the officer chasing them ([npcs.md](docs/npcs.md)).
 - **Events twice as often**, and three new things on the sidewalk: somebody who wants a smoke, poop from a roof, top hats with double the money. Pickpockets run 25% slower and come 25% sooner ([events.md](docs/events.md)).

@@ -51,7 +51,7 @@
    K.floor(B,'marble',-12,-15,12,-13,Y,'#d9ccb2',.4);
    /* William Pepper, seated, on the landing */
    K.frame(g,0,3,-25.4,0,q=>{const b='#5a4a34',d='#463926';q.bx(0,0,0,2.4,1.3,2.4,'#cfc2a6');q.bx(0,1.3,0,2.6,.12,2.6,tr);q.bx(0,1.42,-.2,1.1,.75,1,d);q.bx(0,2.1,-.68,1.15,1.1,.14,d);for(const e of[-1,1]){q.bx(e*.55,2.1,-.15,.13,.42,1,d);q.rod(V3(e*.24,2.3,-.2),V3(e*.3,2.24,.55),.17,b);q.rod(V3(e*.3,2.24,.55),V3(e*.3,1.5,.62),.13,b);q.box(e*.3,1.47,.74,.2,.12,.42,d);q.rod(V3(e*.42,3.02,-.3),V3(e*.52,2.55,-.05),.12,b);q.rod(V3(e*.52,2.55,-.05),V3(e*.34,2.5,.32),.1,b)}q.add('sph',0,2.72,-.32,.42,.56,.3,b);q.sph(0,3.5,-.26,.22,b);q.add('sph',0,3.38,-.1,.13,.15,.1,d);q.box(.1,2.56,.36,.34,.05,.26,d)});B.hit(0,-25.4,1.3,1.3,0,{y0:3,y1:6});
-   B.plaque('pepper',2.3,-23.4,0,'Dr. William Pepper','He ran the University of Pennsylvania, and he talked his uncle into leaving the money that started the Free Library, chartered in 1891. Karl Bitter made the statue. There’s another cast of it at Penn. This one sees more people.',{y:3});
+   B.plaque('pepper',2.3,-23.4,0,'Dr. William Pepper','He ran the University of Pennsylvania, and he founded the Free Library in 1891 with the money his uncle left. Karl Bitter made the statue. There’s another cast of it at Penn. This one sees more people.',{y:3});
    for(const x of[-6.4,0,6.4])K.window(B,x,8.9,-26.98,0,2.8,4.6,{arch:1});for(const s of[-1,1]){g.cyl(s*3.35,3.9,-22.2,.08,1.5,'#8a6a2c');g.sph(s*3.35,5.6,-22.2,.26,'#fff2d0',{glow:1.9});B.light(s*3.4,6.4,-21,60)}B.light(0,11,-20,110);B.light(-8,9.5,-18,40);B.light(8,9.5,-18,40);B.m('i_chandelier',0,hh-1.6,-19,0,1.3);
    /* Pepper Hall, upstairs over the entrance: the great reading room */
    {const h=8;K.floor(B,'herringbone',-16,-13,16,0,Y,'#a87c50',.4);K.floor(B,'marble',-16,-15,-12,-13,Y,'#d9ccb2',.4);K.floor(B,'marble',12,-15,16,-13,Y,'#d9ccb2',.4);
@@ -101,7 +101,7 @@
   }});
 
  /* ================= Head House Books ================= */
- set('headhousebooks',{ll:[39.9412,-75.1447],start:[0,-1.8,0],hi:'A real shop, here since 2005. The stories at the back are ours.',sky:1.55,hue:'#ffe8c6',
+ set('headhousebooks',{ll:[39.9406,-75.14567],wall:'W',ll:[39.9412,-75.1447],start:[0,-1.8,0],hi:'A real shop, here since 2005. The stories at the back are ours.',sky:1.55,hue:'#ffe8c6',
   build(B){
    const g=B.g,W=3.9,D=-21,h=3.7,wd='#e9e2d0',c='#dfe6dc',ids=Indoors.by.headhousebooks.ids;
    K.floor(B,'wood',-W,D,W,0,0,'#a87646');K.run(B,'plaster','x',-W-.4,W+.4,.2,h,c,[[0,1.5,2.5]],{trim:wd});for(const s of[-1,1])K.run(B,s<0?'brick':'plaster','z',D,0,s*(W+.2),h,s<0?'#a8634a':c,[],{trim:wd});K.run(B,'plaster','x',-W-.4,W+.4,D-.2,h,c,[],{trim:wd});K.ceil(B,'plaster',-W,D,W,0,h,'#f4efe2');K.door(B,1.5,2.5,{frame:'#2f4a44'});
