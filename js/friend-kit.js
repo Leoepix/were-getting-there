@@ -105,8 +105,10 @@ const FriendKit=(()=>{
   drop(id){const i=this.a.findIndex(m=>m.id===id);if(i>=0){disposeTree(this.a[i].m);this.a.splice(i,1)}},place(){},
   update(dt){
    follow();const ride=Trains.ride||Metro.ride||Buses.ride,away=!!(Driver.on||Rebuild.flight);let back=0;
+   for(const f of this.a)if(f.ride||Driver.on)f.out=RideAlong.move(f,dt);else f.out=false;
+   RideAlong.update(dt);
    this.a.forEach((f,i)=>{
-    f.m.visible=!away;if(away){f.fresh=1;return}let t;
+    if(f.out)return;f.m.visible=!away;if(away){f.fresh=1;return}let t;
     if(ride){
      // Along the car, on the side of its middle, turning with it.
      const o=ride.pose,s=Math.sin(o.yaw),c=Math.cos(o.yaw),u=(P.x-o.x)*s+(P.z-o.z)*c,k=(u>0?-1:1)*(1.15+i*.75);t={x:P.x+s*k,y:floor(),z:P.z+c*k};Object.assign(f,t);f.sp=0

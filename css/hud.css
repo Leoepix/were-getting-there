@@ -112,6 +112,12 @@ body.at-cab #skill-bar{bottom:140px}
 #dials>div:nth-child(3){height:2px!important;background:#ffffff33!important}
 body.driving #guns #loadout{display:none}
 .devui #dials{right:calc(min(420px,46vw) + 26px)!important}
+/* the car's stereo, above the dials */
+#stereo{position:absolute;right:0;bottom:calc(100% + 14px);text-align:right;white-space:nowrap;font:400 14px/1.4 var(--d)}#stereo[hidden],#stereo [hidden]{display:none}
+#stereo b{display:block;font:600 16px/1.3 var(--d);max-width:300px;margin-left:auto;overflow:hidden;text-overflow:ellipsis}#stereo span{display:block;opacity:.9}
+#stereo p{margin-top:5px;display:flex;gap:10px;justify-content:flex-end}#stereo i{font-style:normal;font-size:13px}#stereo kbd{background:#15181ccc;margin-right:4px}
+.thumbs #stereo{display:none}
+body:has(#cr-menu) :is(#mini-city,#hero-health,#where,#goal,#act,#dials,#stunts,#keys,#look,.ask){visibility:hidden}
 .devui :is(#guns #loadout,#perks-now){right:calc(min(420px,46vw) + 26px)}
 
 /* the driver's desk of a train or bus */
