@@ -6,7 +6,8 @@
    Indoors.add(id, {
      n, hood, hi, aim        name, neighborhood, a line for the list, the task ("find the <b>...</b>.")
      ll:[lat,lon]            the free sidewalk nearest to there, or at:[x,z] in map metres,
-                             or door:{x,z,a}: exactly there, a is the way you face walking out
+                             or wall:'N' with an ll inside the building: outside that wall of it
+                             or door:{x,z,a}: exactly there, a is the way the sign faces, out to the street
      doors:[{n, ll|at|door, in:[x,z,yaw,y]}]   more ways in. B.exit(x, z, text, 1) leaves by the first of them
      start:[x,z,yaw]         where you stand when you come in
      sky, hue, hue2          how bright (1.5 is a normal room), colour of the light from above and below
@@ -19,12 +20,14 @@
    B is a Hall: everything Rooms (inside85.js) has, and
      B.tex(kind)             a GB whose boxes wear a real surface (SURF below), tinted by their colour
      o.tex / floor(.., kind) the same for wall, wallx, wallz, ceil and floor
+     B.arcade, B.window, B.coffers, B.label   arches, tall windows, a panelled ceiling, and signs that
+                           cost one draw together
      B.light(x,y,z,k,colour) as many as you like. Light is worked out once, for every corner of
                              everything built, and evened out to `sky`, so k only matters against the others
      B.part(fn)              fn(g) draws into a mesh of its own, lit the same: for things that move or vanish */
 'use strict';
 const Indoors=(()=>{
- const P=Game.P,K=FriendKit,S=()=>Game.save,list=[],by={},TARGET=1.9,XP=150,FULL=20;let cur=null,hall=null;
+ const P=Game.P,K=FriendKit,S=()=>Game.save,list=[],by={},TARGET=1.3,XP=150,FULL=20;let cur=null,hall=null;
  Quests.KIND.place=['Go inside','#7fe3c4'];
  /* ---- surfaces ---- [metres one picture covers, roughness, how much it mirrors, draw(g, px)] */
  const PX=512,rng=n=>new RNG(n),wrap=(g,f)=>{for(const x of[-PX,0,PX])for(const y of[-PX,0,PX]){g.save();g.translate(x,y);f();g.restore()}};
@@ -60,7 +63,7 @@ const Indoors=(()=>{
     .replace('#include <begin_vertex>','#include <begin_vertex>\nvGlow=glow;vBake=bake;vP9=position;vN9=normal;vW9=(modelMatrix*vec4(position,1.)).xyz;');
    o.fragmentShader=o.fragmentShader.replace('#include <common>','#include <common>\nvarying float vGlow;varying vec3 vBake,vP9,vN9,vW9;uniform float uNight;uniform sampler2D hMap;uniform vec3 hK;')
     .replace('#include <normal_pars_fragment>','#include <normal_pars_fragment>\n'+Gfx.HEAD)
-    .replace('#include <color_fragment>','#include <color_fragment>'+(map?'\n{vec3 a=abs(vN9);vec2 u=(a.y>.6?vP9.xz:a.x>a.z?vP9.zy:vP9.xy)*hK.x;diffuseColor.rgb*=texture2D(hMap,u).rgb*hK.y;}':''))
+    .replace('#include <color_fragment>','#include <color_fragment>'+(map?'\n{vec3 a=abs(vN9);vec2 u=(a.y>.6?vP9.xz:a.x>a.z?vP9.zy:vP9.xy)*hK.x;diffuseColor.rgb*=texture2D(hMap,u).rgb*hK.y;}':'')+'\ndiffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,.8);')
     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat gg=vGlow>=0.?vGlow:-vGlow*uNight;totalEmissiveRadiance+=vColor*gg;'+(s[2]?'if(uReflA>.01&&vN9.y>.8&&abs(vW9.y-uReflY)<.25){float fr=.05+.6*pow(1.-max(dot(normalize(vViewPosition),normal),0.),3.);totalEmissiveRadiance+=d8r(vW9,vec2(0.))*fr*uReflA*hK.z;}':''))
     // Its light is in the corners already: no lamps and no sun.
     .replace('#include <lights_fragment_begin>',T3.ShaderChunk.lights_fragment_begin.replace(/NUM_(POINT|SPOT|DIR|HEMI)_LIGHTS/g,'0')+'\n#if defined(RE_IndirectDiffuse)\nirradiance=vBake;\n#endif\n')
@@ -80,6 +83,7 @@ const Indoors=(()=>{
  class Lamps{
   constructor(H){
    this.L=H.I.L.map(l=>{const c=C(l[4]||H.d.hue||'#ffe9cc');return{x:l[0],y:l[1],z:l[2],k:l[3]||40,r:c.r,g:c.g,b:c.b,R:l[5]||Math.max(9,Math.min(34,Math.sqrt(l[3]||40)*3.4)),v:new Map()}});
+   const A=this.near=new Map();for(const l of this.L)for(let i=Math.floor((l.x-l.R)/6);i<=(l.x+l.R)/6;i++)for(let j=Math.floor((l.z-l.R)/6);j<=(l.z+l.R)/6;j++){const k=i*4096+j;A.get(k)?.push(l)??A.set(k,[l])}
    // Walls that stop light, on a half-metre grid: how low and how high they reach.
    const W_=this.w=new Map();for(const o of H.I.box){if(o.low||o.lid||o.walker||Math.max(o.w,o.d)<.9)continue;const y0=o.y0??0,y1=o.y1??3;if(y1-y0<1.9)continue;const n=Math.ceil(o.w/.24),m=Math.ceil(o.d/.24);for(let i=-n;i<=n;i++)for(let j=-m;j<=m;j++){const u=o.w*i/n,v=o.d*j/m,k=this.key(o.x-IX+u*o.c+v*o.s,o.z-u*o.s+v*o.c),e=W_.get(k);if(e){e[0]=Math.min(e[0],y0);e[1]=Math.max(e[1],y1)}else W_.set(k,[y0,y1])}}
    this.F=H.I.fl.filter(f=>f.y1===undefined&&f.y>1.5&&(f.x1-f.x0)*(f.z1-f.z0)>8);this.scale=1;this.amb=.12;
@@ -95,7 +99,7 @@ const Indoors=(()=>{
   }
   at(x,y,z,nx,ny,nz,o){
    let r=0,g=0,b=0;const px=x+nx*.6,pz=z+nz*.6,py=y+ny*.1;
-   for(const l of this.L){const dx=l.x-x,dy=l.y-y,dz=l.z-z,d2=dx*dx+dy*dy+dz*dz;if(d2>l.R*l.R)continue;const d=Math.sqrt(d2)+.001,f=1-d2/(l.R*l.R),w=.3+.7*Math.max(0,(dx*nx+dy*ny+dz*nz)/d),e=l.k/Math.max(1.6,d*Math.sqrt(d))*f*f*w*(this.sees(l,px,py,pz)?1:.05);r+=e*l.r;g+=e*l.g;b+=e*l.b}
+   for(const l of this.near.get(Math.floor(x/6)*4096+Math.floor(z/6))||[]){const dx=l.x-x,dy=l.y-y,dz=l.z-z,d2=dx*dx+dy*dy+dz*dz;if(d2>l.R*l.R)continue;const d=Math.sqrt(d2)+.001,f=1-d2/(l.R*l.R),w=.3+.7*Math.max(0,(dx*nx+dy*ny+dz*nz)/d),e=l.k/Math.max(1.6,d*Math.sqrt(d))*f*f*w*(this.sees(l,px,py,pz)?1:.05);r+=e*l.r;g+=e*l.g;b+=e*l.b}
    const k=this.scale,u=.5+.5*ny,a=this.amb*(.75+.25*u);r=r*k+a*(this.dn.r+(this.up.r-this.dn.r)*u);g=g*k+a*(this.dn.g+(this.up.g-this.dn.g)*u);b=b*k+a*(this.dn.b+(this.up.b-this.dn.b)*u);
    // Right under a lamp is bright, not white.
    const m=Math.max(r,g,b),c=m>3?(3+(m-3)*.3)/m:1;o[0]=r*c;o[1]=g*c;o[2]=b*c;return o
@@ -106,9 +110,14 @@ const Indoors=(()=>{
    const t=v.reduce((a,b)=>a+b[0]*b[1],0)/Math.max(1,v.reduce((a,b)=>a+b[1],0)),want=TARGET*sky/1.5;this.amb=want*.42;this.scale=t>.001?want*.86/t:1
   }
  }
+ /* One flat face with its normal given, whichever way round its corners come. */
+ function face(g,q,n,c,glow=0){
+  const k=g.p.length/3,[a,b,d]=q,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],w=(u[1]*v[2]-u[2]*v[1])*n[0]+(u[2]*v[0]-u[0]*v[2])*n[1]+(u[0]*v[1]-u[1]*v[0])*n[2];c=C(c);
+  for(const p of q){g.p.push(...p);g.n.push(...n);g.c.push(c.r,c.g,c.b);g.g.push(glow)}for(let i=2;i<q.length;i++)w>=0?g.i.push(k,k+i-1,k+i):g.i.push(k,k+i,k+i-1)
+ }
  /* ---- the builder ---- */
  class Hall extends Rooms{
-  constructor(I,G,d){super(I,G);this.d=d;this.cell=d.cell||1.25;this.T={};this.parts=[]}
+  constructor(I,G,d){super(I,G);this.d=d;this.cell=d.cell||1.25;this.T={};this.parts=[];this.words=[];this.day=1-clamp(U.night.value)}
   tex(k){if(!SURF[k])throw Error('no surface '+k);return this.T[k]??=new GB()}
   on(k,f){const g=this.g;if(k)this.g=this.tex(k);try{return f()}finally{this.g=g}}
   part(f,o={}){const g=new GB(),G=new T3.Group();f(g);this.parts.push([g,G,o.tex||'']);this.G.add(G);return G}
@@ -122,7 +131,7 @@ const Indoors=(()=>{
    const y=o.y||0,X=ax==='x',box=(g,m,yy,w,hh,d,col)=>X?g.bx(m,yy,at,w,hh,d,col):g.bx(at,yy,m,d,hh,w,col);let a=a0;
    for(const [m,w,dh=2.6] of[...gaps,[a1+50,100]]){
     const b=Math.min(a1,m-w/2);if(b>a+.01)X?this.wall(a,at-t/2,b,at+t/2,h,c,o):this.wall(at-t/2,a,at+t/2,b,h,c,o);
-    if(m-w/2<a1){if(h>dh)this.on(o.tex,()=>box(this.g,m,y+dh,w,h-dh,t,c));const k=o.trim||'#e8dfc8';for(const e of[-1,1])box(this.g,m+e*(w/2-.06),y,.14,dh,t+.14,k);box(this.g,m,y+dh-.06,w+.2,.2,t+.16,k);if(h>dh)X?this.hit(m,at,w/2,t/2,0,{y0:y+dh,y1:y+h,lid:1}):this.hit(at,m,t/2,w/2,0,{y0:y+dh,y1:y+h,lid:1})}
+    if(m-w/2<a1-.01){if(h>dh)this.on(o.tex,()=>box(this.g,m,y+dh,w,h-dh,t,c));const k=o.trim||'#e8dfc8';for(const e of[-1,1])box(this.g,m+e*(w/2-.06),y,.14,dh,t+.14,k);box(this.g,m,y+dh-.06,w+.2,.2,t+.16,k);if(h>dh)X?this.hit(m,at,w/2,t/2,0,{y0:y+dh,y1:y+h,lid:1}):this.hit(at,m,t/2,w/2,0,{y0:y+dh,y1:y+h,lid:1})}
     a=m+w/2
    }
   }
@@ -134,6 +143,43 @@ const Indoors=(()=>{
   }
   ceil(x0,z0,x1,z1,y,c,o={}){this.on(o.tex,()=>this.g.box((x0+x1)/2,y+.1,(z0+z1)/2,x1-x0,.2,z1-z0,c,o));this.hit((x0+x1)/2,(z0+z1)/2,Math.abs(x1-x0)/2,Math.abs(z1-z0)/2,0,{y0:y,y1:y+.3,lid:1})}
   stairs(...a){const o=typeof a[9]==='object'?a[9]:{};return this.on(o.tex,()=>super.stairs(...a))}
+  /* A wall along x or z with round arches open to its foot: [[middle, width, height at the crown]]. `ring` is the colour of the moulding. */
+  arcade(ax,a0,a1,at,t,y,h,list,c,o={}){
+   const X=ax==='x',P=(u,v,d)=>X?[u,v,at+d]:[at+d,v,u],N=s=>X?[0,0,s]:[s,0,0],g=o.tex?this.tex(o.tex):this.g;let a=a0;const q={...o,y};
+   for(const [m,w,top] of[...list,[a1+500,1,1]]){
+    const b=Math.min(a1,m-w/2);if(b>a+.01)X?this.wall(a,at-t/2,b,at+t/2,h,c,q):this.wall(at-t/2,a,at+t/2,b,h,c,q);if(m-w/2>=a1)break;a=m+w/2;
+    const R=w/2,sp=y+top-R,n=w>4?16:10,A=i=>[m-Math.cos(Math.PI*i/n)*R,sp+Math.sin(Math.PI*i/n)*R];
+    for(let i=0;i<n;i++){
+     const p=A(i),r=A(i+1),f=Math.PI*(i+.5)/n,nn=[Math.cos(f),-Math.sin(f)];
+     for(const s of[-1,1]){face(g,[P(p[0],p[1],s*t/2),P(r[0],r[1],s*t/2),P(r[0],y+h,s*t/2),P(p[0],y+h,s*t/2)],N(s),c);
+      if(o.ring){const e=(o.rw||.3)/R+1,O=v=>[m+(v[0]-m)*e,sp+(v[1]-sp)*e],d=s*(t/2+.07),u=O(p),v=O(r);face(this.g,[P(...p,d),P(...r,d),P(...v,d),P(...u,d)],N(s),o.ring);face(this.g,[P(...u,d),P(...v,d),P(...v,s*t/2),P(...u,s*t/2)],X?[-nn[0],-nn[1],0]:[0,-nn[1],-nn[0]],o.ring)}}
+     face(g,[P(...p,-t/2),P(...p,t/2),P(...r,t/2),P(...r,-t/2)],X?[nn[0],nn[1],0]:[0,nn[1],nn[0]],o.soffit||c)
+    }
+   }
+  }
+  /* A tall window on a wall: daylight by day, dark by night. side 1 or -1 is the way it faces along the other axis */
+  window(ax,m,at,side,w,y0,y1,o={}){
+   const X=ax==='x',P=(u,v,d)=>X?[u,v,at+side*d]:[at+side*d,v,u],n=X?[0,0,side]:[side,0,0],g=this.g,k=this.day,c=o.glass||(k>.5?'#eaf1f3':'#20304a'),gl=.08+k*(o.glow??.5),R=o.round?w/2:0,sp=y1-R,col=o.c||'#6a5a40',bar=(u,v,uw,vh,d=.07)=>X?g.box(u,v,at+side*.05,uw,vh,d,col):g.box(at+side*.05,v,u,d,vh,uw,col);
+   face(g,[P(m-w/2,y0,.03),P(m+w/2,y0,.03),P(m+w/2,sp,.03),P(m-w/2,sp,.03)],n,c,gl);if(R){const q=[];for(let i=0;i<=12;i++)q.push(P(m-Math.cos(Math.PI*i/12)*R,sp+Math.sin(Math.PI*i/12)*R,.03));face(g,q,n,c,gl)}
+   const nu=o.nu||Math.max(2,Math.round(w/1)),nv=o.nv||Math.max(2,Math.round((sp-y0)/1.3)),b=o.bar||.07;for(let i=0;i<=nu;i++){const u=-w/2+w*i/nu,top=R?sp+Math.sqrt(Math.max(0,R*R-u*u)):sp;bar(m+u,(y0+top)/2,i%nu?b:b*2.2,top-y0)}for(let j=0;j<=nv;j++)bar(m,lerp(y0,sp,j/nv),w,j%nv?b:b*2.2);
+   if(o.light!==0)this.light(...P(m,(y0+y1)/2,1.2),o.light||60*(.25+k),k>.5?'#f2f4f4':'#7f93b8',o.R)
+  }
+  /* A ceiling of square panels between beams */
+  coffers(x0,z0,x1,z1,y,nx,nz,deep,beam,field,o={}){
+   const w=(x1-x0)/nx,d=(z1-z0)/nz,b=o.b||Math.min(w,d)*.2,g=this.g,cx=(x0+x1)/2,cz=(z0+z1)/2;this.ceil(x0,z0,x1,z1,y,field);
+   for(let i=0;i<=nx;i++)g.box(x0+i*w,y-deep/2,cz,b,deep,z1-z0,beam);for(let j=0;j<=nz;j++)g.box(cx,y-deep/2,z0+j*d,x1-x0,deep*.96,b,beam);
+   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=x0+(i+.5)*w,z=z0+(j+.5)*d;if(o.edge)for(const s of[-1,1]){g.box(x+s*(w/2-b/2-.08),y-deep*.55,z,.16,.16,d-b,o.edge);g.box(x,y-deep*.55,z+s*(d/2-b/2-.08),w-b,.16,.16,o.edge)}if(o.rose)g.box(x,y-.08,z,w*.3,.14,d*.3,o.rose,{ry:(i+j)%2?Math.PI/4:0})}
+  }
+  /* Like sign(), but all of a room's are one picture and one draw. both: readable from behind too */
+  label(t,x,y,z,ry,w,h,o={}){this.words.push({t,x,y,z,ry,w,h,...o});if(o.both)this.words.push({t,x:x-Math.sin(ry)*(o.both===1?0:o.both),y,z:z-Math.cos(ry)*(o.both===1?0:o.both),ry:ry+Math.PI,w,h,...o})}
+  letters(){
+   const L=this.words,H=96,W0=2048,at=new Map();if(!L.length)return;let x=0,y=0;
+   for(const l of L){l.k=l.t+(l.bg||'')+(l.ink||'')+Math.round(l.w/l.h*8);if(at.has(l.k))continue;const w=Math.min(1000,Math.round(H*l.w/l.h));if(x+w>W0){x=0;y+=H}at.set(l.k,[x,y,w,l]);x+=w}
+   const HH=Math.max(H,2**Math.ceil(Math.log2(y+H))),tex=canvasTex(W0,HH,g=>{for(const [x,y,w,l] of at.values()){g.fillStyle=l.bg||'#1b2a24';g.fillRect(x,y,w,H);g.fillStyle=l.ink||'#f2e6c4';g.textAlign='center';g.textBaseline='middle';fitText(g,l.t,w-20,70,l.bold||700);g.fillText(l.t,x+w/2,y+H/2+4)}});
+   const p=[],uv=[],ix=[],n=[],e=[];for(const l of L){const [x,y,w]=at.get(l.k),c=Math.cos(l.ry),s=Math.sin(l.ry),k=p.length/3;for(const [a,b] of[[-1,-1],[1,-1],[1,1],[-1,1]]){p.push(l.x+a*l.w/2*c+s*.02,l.y+b*l.h/2,l.z-a*l.w/2*s+c*.02);n.push(s,0,c);uv.push((x+(a>0?w-1:1))/W0,1-(y+(b>0?1:H-1))/HH);const q=l.glow??.55;e.push(q,q,q)}ix.push(k,k+1,k+2,k,k+2,k+3)}
+   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(p,3));g.setAttribute('normal',new T3.Float32BufferAttribute(n,3));g.setAttribute('uv',new T3.Float32BufferAttribute(uv,2));g.setAttribute('color',new T3.Float32BufferAttribute(e.map(v=>.3+v*.7),3));g.setIndex(ix);
+   const m=new T3.MeshBasicMaterial({map:tex,vertexColors:true});m.userData.own=true;const q=new T3.Mesh(g,m);q.name='Hall signs';this.G.add(q)
+  }
   light(x,y,z,k=40,c,R){this.I.L.push([x,y,z,k,c,R])}
   exit(x=0,z=-1,t='Walk out',n=0){this.use(x,z,2,t,()=>leave(typeof n==='number'?n:0),{out:1})}
   /* a pair of glazed doors in a wall, daylight behind them. ry: the way they face, into the room */
@@ -152,7 +198,7 @@ const Indoors=(()=>{
    const Q=this.lamps=new Lamps(this);Q.level(this.d.sky||1.5);
    const put=(g,k,to)=>{if(!g.p.length)return;split(g,this.cell);const n=g.p.length/3,b=new Float32Array(n*3),o=[0,0,0];for(let i=0;i<n;i++){const j=i*3;Q.at(g.p[j],g.p[j+1],g.p[j+2],g.n[j],g.n[j+1],g.n[j+2],o);b[j]=o[0];b[j+1]=o[1];b[j+2]=o[2]}const geo=g.geo();geo.setAttribute('bake',new T3.BufferAttribute(b,3));const e=new T3.Mesh(geo,surface(k));e.name='Hall '+k;to.add(e)};
    put(this.g,'',this.G);for(const k in this.T)put(this.T[k],k,this.G);for(const [g,G,k] of this.parts)put(g,k,G);
-   if(this.d.shine)Gfx.mirror={y:IY}
+   this.letters();if(this.d.shine)Gfx.mirror={y:IY}
   }
  }
  const make=Inn.make;Inn.make=function(id){
@@ -167,24 +213,26 @@ const Indoors=(()=>{
  }
  /* ---- in and out ---- */
  let ready=null;const kit=()=>ready??=(async()=>{for(const D of[MESHD,MESHD6,MESHD85])await unpackKit(D,k=>!KIT.m[k])})();
+ /* The shops' furniture (s_*), for a place with stores:1. */
+ const shopkit=async()=>{for(let i=0;i<400&&typeof Stores!=='undefined'&&!Stores.ready&&!KIT.m.s_counter;i++)await new Promise(r=>setTimeout(r,25))};
  const sig=id=>!!s85().inn[id]?.sig,key=(d,n)=>'in-'+d.id+(n?'-'+n:'');
  async function enter(id,n=0){
   const d=by[id];if(!d||cur)return false;if(!SideRoom.free()||Police.n){return SideRoom.enter({n:d.n})}
-  await kit();if(cur||!SideRoom.free())return false;const o=room(d,n);return SideRoom.enter(o)
+  await kit();if(d.stores)await shopkit();if(cur||!SideRoom.free())return false;const o=room(d,n);return SideRoom.enter(o)
  }
  /* At once, without a fade: dev mode and the check. */
- async function begin(id,n=0){await kit();SideRoom.drop();SideRoom.begin(room(by[id],n))}
+ async function begin(id,n=0){await kit();if(by[id].stores)await shopkit();SideRoom.drop();SideRoom.begin(room(by[id],n))}
  function room(d,n){
   const at=n?d.doors[n-1].in:d.start,o={id:d.id,n:d.n,sub:d.hood,aim:d.aim,key:key(d,n),sky:d.sky,hue:d.hue,hue2:d.hue2,start:at,style:d.style,hush:d.hush,build:d.build,still:d.still,
    in(){
     cur.o=o;if(at[3])P.y=IY+at[3];const q=s85().inn[d.id],first=!q.n;q.n=(q.n||0)+1;if(first){Ride.earn(25,'First time in '+d.n);Skills.award(40);full()}d.in?.();Ride.store()
    },
-   out(){d.out?.();cur=null;hall=null;lit=null;Gfx.mirror=null;for(const l of W.pl){l.intensity=0;l.distance=32;l.decay=1.5}},tick:d.tick,after:()=>{glow();d.after?.()},
+   out(){d.out?.();cur=null;hall=null;lit=null;Gfx.mirror=null;for(const l of W.pl){l.intensity=0;l.distance=32;l.decay=1.5}},tick(dt){const q=Inn.esc.find(e=>Math.abs(P.x-IX-e.x)<.7&&P.z>Math.min(e.z0,e.z1)-.1&&P.z<Math.max(e.z0,e.z1)+.1);if(q)P.y=Inn.floor(P.x,P.z,P.y+.5);if(back&&!MiniHost.on&&(played-=dt)<0){const f=back;back=null;f()}d.tick?.(dt)},after:()=>{glow();d.after?.()},
    fall(){leave(0,'You sat down for a minute',()=>{S().hp=Hero.stat('health')*.6;UI.health(S().hp,Hero.stat('health'))})}};
   // Set before begin() builds it.
   const b=o.build;cur={id:d.id,d,o};o.build=b;return o
  }
- function leave(n=0,words='',then){if(!cur)return;cur.o.key=key(cur.d,n);SideRoom.leave(then,words)}
+ function leave(n=0,words='',then){if(!cur)return;cur.o.key=key(cur.d,n);SideRoom.leave(()=>{P.yaw+=Math.PI;then?.()},words)}
  const begin0=SideRoom.enter;SideRoom.enter=o=>{const ok=begin0(o);if(!ok&&cur?.o===o)cur=null;return ok};
  function full(){if(S().items.key85||list.length<FULL||!list.every(d=>s85().inn[d.id]?.n))return;S().items.key85=1;Ride.earn(1200,'Every building visited');UI.toast('A real key to the city','You’ve been inside all of them. Counters in there charge you half from now on.',7)}
  /* ---- what the rooms call ---- */
@@ -194,8 +242,9 @@ const Indoors=(()=>{
   $('mx').onclick=()=>UI.card(null);$('card').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const q=L[+b.dataset.i];if(!Ride.pay(this.price(q[1]),q[0]))return;if(q[2]){Game.heal(q[2]);S().stats.eat85=(S().stats.eat85||0)+1}Snd.play(q[2]?'eat':'coin');UI.card(null);if(q[4])q[4]();else UI.toast(q[0],q[3]||'',3);Ride.store()})
  };
  Inn.go=function(x,z,yaw,y=0){UI.fade(()=>{Object.assign(P,{x:IX+x,y:IY+y,z,yaw,pitch:0,vy:0,kx:0,kz:0});K.trail.length=0;for(const m of Mates.a)m.fresh=1},'',.25);Snd.play('open')};
+ let played=0,back=null; /* SideGames keeps its own stars and doesn't call back: see tick() */
  /* A minigame in there. The room waits, and you stand where you stood. */
- Inn.play=function(g,name,cb){if(!cur)return;const o=cur.o,h=o.hush,end=s=>{o.hush=h;cb?.(s)};o.hush=true;if(typeof SideGames!=='undefined'&&SideGames.has?.(g))SideGames.play(g,end);else Mini.run(g,name,end)};
+ Inn.play=function(g,name,cb){if(!cur)return;const o=cur.o,h=o.hush,end=s=>{o.hush=h;cb?.(s)};o.hush=true;if(typeof SideGames!=='undefined'&&SideGames.ids.includes(g)){played=1.5;back=()=>{o.hush=h;cb?.()};SideGames.play(g)}else Mini.run(g,name,end)};
  /* ---- the sign on the sidewalk ---- */
  function post(n){
   const G=new T3.Group(),g=new GB();for(const e of[-1,1]){g.cyl(e*.95,0,0,.07,2.5,'#2a3a34');g.sph(e*.95,2.62,0,.13,'#ffe6b0',{glow:3})}g.box(0,2.06,0,1.9,.9,.08,'#1f3a2c');for(const y of[1.6,2.52])g.box(0,y,0,1.9,.05,.1,'#c9a227');G.add(g.mesh(MAT.vc));
@@ -203,10 +252,23 @@ const Indoors=(()=>{
   const p=panel(canvasTex(512,236,(c,W0,h)=>{c.fillStyle='#1f3a2c';c.fillRect(0,0,W0,h);c.fillStyle='#f2e2b0';c.textAlign='center';c.textBaseline='middle';[w.slice(0,cut).join(' '),w.slice(cut).join(' ')].forEach((s,i,A)=>{if(!s)return;let z=92;do c.font=`800 ${z}px ${FONT}`;while(c.measureText(s).width>W0-36&&(z-=3)>20);c.fillText(s,W0/2,A[1]?68+i*104:h/2)})}),1.8,.83,.7,{double:true});p.position.set(0,2.06,.046);G.add(p);const r=p.clone();r.position.z=-.046;r.rotation.y=Math.PI;G.add(r);return G
  }
  const exact=o=>q=>{const y=K.loaded(o.x,o.z)?Rebuild.surface(o.x,o.z):NaN;return Number.isFinite(y)?{x:o.x,y:o.y??y,z:o.z,a:o.a}:null};
+ /* wall:'N': ll is inside the real building, and its sign stands outside that wall of it. */
+ const WAY={S:-.16,E:Math.PI/2-.16,N:Math.PI-.16,W:-Math.PI/2-.16};
+ const outside=(x,z,a)=>()=>{
+  if(!K.loaded(x,z))return null;const s=Math.sin(a),c=Math.cos(a);let best=null;
+  // The last way out within 110 m of the middle, as a building can have a court. Further along the wall if it meets the road there.
+  // A porch counts as outside already, so a second look takes the first free spot even if ll isn't indoors.
+  for(const loose of[0,1]){for(const k of[0,5,-5,10,-10,16,-16,24,-24,32,-32]){
+   const X=x+c*k,Z=z-s*k;best=null;
+   for(let d=0,was=false,at=0;d<110;d+=.5){const u=X+s*d,v=Z+c*d,y=Rebuild.surface(u,v);if(!Number.isFinite(y)||Walkways.road(u,v)){if(was||best)break;continue}if(Rebuild.indoors(u,v,y)){was=true;best=null;at=d;continue}if(best||!was&&!loose||was&&d-at<1)continue;const o=Rebuild.land(u,y+1,v);if(o&&Math.hypot(o.x-u,o.z-v)<.5&&!collide({x:o.x,y:o.y+.6,z:o.z},.7))best={x:o.x,y:o.y,z:o.z,a}}
+   if(best)return best
+  }}
+  return null
+ };
  function place(d,n){
   const o=n?d.doors[n-1]:d,[x,z]=o.door?[o.door.x,o.door.z]:o.at||CityScale.project(...o.ll);
   Quests.add({id:key(d,n),kind:'place',n:o.n||d.n,area:d.hood,say:d.hi,x,z,plain:1,act:'Go into '+d.n,over:()=>sig(d.id),hint:()=>sig(d.id)?'Done. Go in any time':n?'Another way in':(d.aim||'').replace(/<[^>]+>/g,'').replace(/^./,c=>c.toUpperCase()).replace(/\.$/,''),
-   run:()=>enter(d.id,n),...(o.door?{find:exact(o.door)}:{}),build:()=>{kit();const G=(d.outside||post)(o.n||d.n);G.position.z-=.5;return{m:[G],cols:[]}}})
+   run:()=>enter(d.id,n),...(o.door?{find:exact(o.door)}:o.wall?{find:outside(x,z,WAY[o.wall])}:{}),build:()=>{kit();const G=(d.outside||post)(o.n||d.n);G.position.z-=.5;return{m:[G],cols:[]}}})
  }
  let up=false;
  function add(id,o){const was=INN[id]||{},d={start:[0,-3,0],...Object.fromEntries(['n','hood','hi','aim','ll','sky','hue','hue2','build'].map(k=>[k,was[k]]).filter(e=>e[1]!==undefined)),...o,id};if(typeof d.ll?.[2]==='object')d.ll=d.ll.slice(0,2);list.push(d);by[id]=d;if(up)open(d);return d}
@@ -221,6 +283,6 @@ const Indoors=(()=>{
   const o=JSON.parse(JSON.stringify(SAVE0_EXTRA.s85)),num=q=>Object.fromEntries(Object.entries(q&&typeof q==='object'?q:{}).filter(([,n])=>Number.isFinite(n)));
   for(const [k,q] of Object.entries(v?.inn&&typeof v.inn==='object'?v.inn:{}))if(q&&typeof q==='object')o.inn[k]={n:0,...num(q)};if(Array.isArray(v?.read))o.read=[...new Set(v.read)].filter(k=>typeof k==='string'&&k.length<60);o.day=num(v?.day);return o
  };
- return{init,add,enter,begin,leave,list,by,SURF,Hall,get on(){return cur},get hall(){return hall}}
+ return{face,init,add,enter,begin,leave,list,by,SURF,Hall,get on(){return cur},get hall(){return hall}}
 })();
 SideStories.parts.push(Indoors);

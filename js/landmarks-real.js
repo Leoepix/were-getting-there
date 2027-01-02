@@ -196,6 +196,7 @@ const Landmarks=(()=>{
 
  /* arched ways through the middle of each side, 18 by 30 ft in the 1901 text */
  const WAY=2.75,WAYH=9.1,MID={'0,-1':1,'0,1':2.7,'1,-1':2.2,'1,1':1.45};
+ let top=null; /* the foot of City Hall's tower, once it has been built: rooms-downtown.js */
  function* cityHall(g,b,t){
   const base=b.base,O=[1,-3],oc=v=>[(v[0]-O[0])*CA+(v[1]-O[1])*SA,-(v[0]-O[0])*SA+(v[1]-O[1])*CA];
   for(const [ri,ring] of b.rings.entries()){
@@ -261,7 +262,7 @@ const Landmarks=(()=>{
   for(const [a,c,p,q] of [[-68.6,-52.5,-64.6,-48.5],[50.8,67.2,-66,-49.8],[-65.6,-49.9,53.8,69.8],[51.8,68.4,52.6,68.9]]){yield;crown(g,a,c,p,q,y,corner)}
   const mid={attic:5.9,top:61.8,steep:1,k:2,bay:4.5,dorm:3,big:1};
   for(const [a,c,p,q] of [[-14.2,13.4,-72.8,-53.2],[-12.6,15,48,73.4],[-70.8,-45,-10.5,16],[45,72.6,-11.4,15]]){yield;crown(g,a,c,p,q,y,mid)}
-  yield* tower(g,y)
+  top={x:O[0]+TC[0]*CA-TC[1]*SA,y,z:O[1]+TC[0]*SA+TC[1]*CA};yield* tower(g,y)
  }
  function wall(t,a,b,y0,y1){const w=Math.hypot(b[0]-a[0],b[1]-a[1]);if(w<.05)return;const o=addCol((a[0]+b[0])/2,(a[1]+b[1])/2,w/2,.065,Math.atan2(a[1]-b[1],b[0]-a[0]),'tower');o.y0=y0;o.y1=y1;t.colO.push(o)}
 
@@ -323,5 +324,5 @@ const Landmarks=(()=>{
   yield
  }
  const BY_ID={492450:'cityHall',316763:'oneLiberty'};
- return {cityHall,oneLiberty,BY_ID,parts:{glass,arch,square,pediment,column,belt,crown,figure,eagle,clock,wall}}
+ return {cityHall,oneLiberty,BY_ID,get top(){return top},parts:{glass,arch,square,pediment,column,belt,crown,figure,eagle,clock,wall}}
 })();
